@@ -422,8 +422,9 @@ function puffTree(u, v, z, cu, cv, hgt, r, s = 0) {
 
 /* —— A RESIDENCE. A pearl tower on a glass lobby, one storey (FH units) a floor, four homes a floor, one at
    each half of the two faces the camera sees (slot 0 and 1 on the +v face, 2 and 3 on the +u face).
-   A home's window says who lives there (`lit(floor, slot)`): 0 nobody yet (dark glass), 1 someone (glass
-   with a curtain and a plant), 2 you (Tria teal). Balcony slabs ring every floor, planted on the odd ones,
+   A home's window says who lives there (`lit(floor, slot)`): 0 nobody yet (dark glass), 1 someone, lights
+   on (warm glass with a curtain and a plant), 3 someone, lights off (the blind half down, dark), 2 you
+   (Tria teal). On or off is whether they are really using Tria (city-lights.sql, `r.on`). Balcony slabs ring every floor, planted on the odd ones,
    railed on the even; a vine climbs the front corner. The crown is the tower's own: Tria Tower's halo
    (a teal ring round a spire with a turbine on it, a glass bubble deck), a solar canopy, or a dome —— */
 const FH = 8;
@@ -469,6 +470,12 @@ function towerModel(T, lit, ph) {
         if (local < 3.2) return 'cream@3!';
         if (local > half - 3 && y < 3) return 'sprout@3';
         return mod(local + y, 6) < 1 ? 'aero@4!' : 'aero!';
+      }
+      if (k === 3) {
+        // lived in, lights off: the blind half down, the plant still on the sill, nothing shining
+        if (y >= 5) return mod(y, 1) < 0.5 || local < 2.2 || local > half - 2.2 ? 'pearl@3' : 'pearl+';
+        if (local > half - 3 && y < 3) return 'sprout@3';
+        return 'aero@1';
       }
       return 'aero@1';
     }
@@ -2715,7 +2722,7 @@ function parkGround(u, v) {
 function lit(lotIndex) {
   return (f, slot) => {
     const p = lotsNow[lotIndex].people[(f - 1) * 4 + slot];
-    return !p ? 0 : p.id === me.id ? 2 : 1;
+    return !p ? 0 : p.id === me.id ? 2 : p.on === false ? 3 : 1;
   };
 }
 function buildTowers() {
@@ -3161,7 +3168,6 @@ function drawGnomonShadow(L) {
   ctx.globalAlpha = 1;
 }
 let drawList = [];                         // what's on the board, front last, for a tap to ask
-let viewFrom = -1;                         // the lot whose tower drawCity leaves out (your own, behind your room)
 function drawCity() {
   if (!ground) return;
   const L = lightNow(), horizon = horizonNow(), night = L.night;
@@ -3228,7 +3234,6 @@ function drawCity() {
   const ph = reduce ? 0 : Math.floor(t * 3) % PH_N;
   const items = [];
   lotsNow.forEach((lot, li) => {
-    if (li === viewFrom) return;           // the tower you're inside, seen from your room, is the room
     const S = SPR.towers[li];
     if (!S) { items.push({ d: lot.L.cu + lot.L.cv, kind: 'stake', li }); return; }
     items.push({ d: lot.L.cu + lot.L.cv, kind: 'tower', li, s: S.frames[ph % S.frames.length], u: lot.L.cu, v: lot.L.cv });
@@ -3329,7 +3334,7 @@ function drawCity() {
   }
   // your window, marked: a teal pin over it
   const mine = lotOfId(me.id);
-  if (mine && home && SPR.towers[mine.lot] && viewFrom < 0) {
+  if (mine && home && SPR.towers[mine.lot]) {
     const L = lotsNow[mine.lot].L, w = windowAt({ ...L }, mine.f, mine.slot), c = toScr(L.cu + w.u, L.cv + w.v, w.z);
     const by = Math.round(c.y - 9 - (reduce ? 0 : Math.floor(t * 2) % 2));
     ctx.fillStyle = K; ctx.fillRect(c.x - 5, by - 1, 10, 5); ctx.fillRect(c.x - 1, by + 4, 3, 3);
@@ -3399,30 +3404,292 @@ function drawDayLife(a) {
   });
   ctx.globalAlpha = 1;
 }
-// THE VIEW FROM YOUR ROOM (Zoe, 2026-11-29: "make the background of my space look like it would based on the
-// city map and design"): the city itself, drawn with its sky, light and life at the hour, the camera put on
-// your own window so the room stands where your tower is, at your floor, a breath of the sky's haze over it so the
-// room reads in front, and the room's open round window showing it through. Your own tower is left out: you're
-// in it, and the room stands in its place. Nobody housed yet sees the town
+/* ════ THE VIEW FROM MY SPACE ══════════════════════════════════════════════════════════════════════════
+   Zoe, 2026-11-29: "make the background of my space look like it would based on where my space sits on the
+   city map and design. really just like 3 background variations of the city, park, pier. NOT just a different
+   looking version of the same map. it should look natural and built around the space". So the room is not a
+   window onto the map: it stands on its own plinth (a storey of pearl and lit glass) in a little scene laid
+   out round it, at the room's own scale, one of three, picked by what your window looks onto (`viewKind`):
+   THE PARK, a flagstone terrace in a meadow with a trail round it, a pond in front with reeds and a willow,
+   aspens and spruces behind and a forest line on the horizon; THE CITY, a forecourt with a teal inlay, a
+   street in front with lamps, planters and a café table, two neighbouring towers rising behind, the skyline
+   far off; THE PIER, a quay out on the water with the ferry tied up at its gangway, mooring posts and lamps,
+   buoys bobbing, and the shore with its towers and turbines across the sea. The things in it are the city's
+   own models drawn three times the size (`big`), so they keep the room's pixel; what's far off is the city's
+   own sprites at their own size, which is what makes it far. The hour's light, the sky, the night's glow and
+   a passer-by or two are the city's. `?view=park|city|pier` shows one */
+const VIEW_H = 14, VS = 3;
+const big = (m, s) => (u, v, z) => m(u / s, v / s, z / s);
+function viewKind() {
+  const q = Q.get('view'); if (q === 'city' || q === 'park' || q === 'pier') return q;
+  const p = lotOfId(me.id); if (!p) return 'city';
+  // out of your window (slot 0 and 1 look along +v, 2 and 3 along +u): the first of the park or the water
+  const L = LOTS[p.lot], w = windowAt(L, p.f, p.slot), du = p.slot < 2 ? 0 : 1, dv = 1 - du;
+  for (let s = 2; s < 120; s += 3) {
+    const T = tileAt(Math.floor((L.cu + w.u + du * s) / TS), Math.floor((L.cv + w.v + dv * s) / TS));
+    if (T === 'k') return 'park';
+    if (T === 'w' || T === 's') return 'pier';
+  }
+  return 'city';
+}
+// the plinth: the storey under your room, pearl with lit glass between its piers, chrome at its foot, teal at its head
+const plinthModel = (u, v, z) => {
+  if (u < -ROOM_R || v < -ROOM_R || u >= ROOM_IN + 1 || v >= ROOM_IN + 1 || z >= VIEW_H) return null;
+  if (z >= VIEW_H - 1.5) return 'tria@3';
+  if (z < 2) return 'chrome';
+  const w = u > ROOM_IN - 1.5 ? v : u > v ? v : u;
+  if (mod(w + 1, 14) < 2) return 'pearl+';
+  return z > 3.5 && z < VIEW_H - 3 ? (mod(w, 14) > 11 ? 'aero@4!' : 'aero!') : 'pearl';
+};
+const VSPR = {};
+function vBig(key, make, R, Z) { return VSPR[key] || (VSPR[key] = make().map(m => render(m, R, Z))); }
+function vPlant(k) {
+  const P = PLANTS[k], R = Math.ceil(P.R * VS) + 1, Z = Math.ceil(P.Z * VS) + 1;
+  return vBig(k, () => P.sway ? SWAYS.map(sw => big(P.m(sw), VS)) : P.ph ? Array.from({ length: PH_N }, (_, ph) => big(P.m(ph), VS)) : [big(P.m(), VS)], R, Z);
+}
+const vLamp = () => vBig('lamp', () => [big(lampModel, VS)], 4, 28);
+const vBollard = () => vBig('bollard', () => [big(bollardModel, VS)], 3, 15);
+const vFerry = () => vBig('ferry', () => [big(ferryModel(0), 2)], 46, 44);
+function vTower(key, T, seed) {
+  const s = 2.5;
+  return vBig(key, () => [big(towerModel(T, (f, sl) => hash(f, sl, seed) > 0.35 ? 1 : 0, 0), s)], Math.ceil((Math.max(T.hu, T.hv) + 5) * s), Math.ceil(((T.floors + 1) * FH + 16) * s));
+}
+const fieldGrass = (u, v, s = 0) => {
+  const h = hash(Math.floor(u / 2), Math.floor(v / 2), 310 + s), n = vnoise(u / 9, v / 9, 311 + s);
+  if (h > 0.94) return GC.grassL;
+  if (h < 0.05) return GC.grassD;
+  return n > 0.62 ? '#8fc24a' : n > 0.36 ? GC.grass : '#6db23a';
+};
+const flowersAt = (u, v, s = 0) => vnoise(u / 16, v / 16, 320 + s) > 0.55 && hash(Math.floor(u / 2.5), Math.floor(v / 2.5), 321 + s) > 0.78
+  ? WILDFLOWERS[Math.floor(hash(Math.floor(u / 2.5), Math.floor(v / 2.5), 322 + s) * WILDFLOWERS.length)] : null;
+const flagstone = (u, v) => {
+  const row = Math.floor(v / 10), off = row % 2 ? 5 : 0;
+  if (mod(v, 10) < 1 || mod(u + off, 12) < 1) return GC.flagJ;
+  return hash(Math.floor((u + off) / 12), row, 330) > 0.7 ? '#ddd6c4' : GC.flag;
+};
+// each scene: its ground (a colour, whether it's water, what glows after dark), what stands in it, and who walks by
+const SCENES = {
+  park: {
+    ground(u, v, dFar) {
+      const r = Math.hypot(u, v), a = Math.atan2(v, u);
+      const ter = rrIn(u, v, 0, 0, 54, 54, 12) + (vnoise(u / 4, v / 4, 301) - 0.5) * 4;
+      if (ter > 0) return [ter < 2 ? '#b8ad8f' : flagstone(u, v)];
+      const pd = 1 - Math.hypot((u - 112) / 46, (v - 58) / 32) + (vnoise(u / 9, v / 9, 302) - 0.5) * 0.22;
+      if (pd > -0.04) {
+        if (pd <= 0.03) return [hash(Math.floor(u), Math.floor(v), 303) > 0.7 ? '#b4a88c' : '#d8cfb8'];
+        const lp = hash(Math.floor(u / 7), Math.floor(v / 7), 304), cx = mod(u, 7) - 3.5, cy = mod(v, 7) - 3.5;
+        if (pd > 0.25 && lp > 0.78 && Math.hypot(cx, cy) < 2.4) return [lp > 0.96 && Math.hypot(cx, cy) < 0.9 ? '#ff9fb2' : GC.grass];
+        return [pd > 0.5 ? GC.mid : pd > 0.14 ? GC.near : '#5ccad8', true];
+      }
+      const tr = Math.abs(r - (82 + 7 * Math.sin(2 * a + 1))) + (vnoise(u / 3, v / 3, 305) - 0.5) * 1.6;
+      const spur = Math.abs(u - v) < 5 && u + v > 90 && u + v < 160;
+      if (tr < 5 || spur) return [hash(Math.floor(u * 0.7), Math.floor(v * 0.7), 306) > 0.82 ? '#cfc6ae' : '#e6dcc2'];
+      if (tr < 6.5) return [GC.grassD];
+      const d = u + v;
+      if (d < dFar + 60) return [vnoise(u / 5, v / 5, 307) > 0.5 ? '#3a7522' : '#4e8f2a'];
+      return [flowersAt(u, v) || fieldGrass(u, v)];
+    },
+    items: [
+      [-118, -6, 'aspen'], [-140, -34, 'aspen2'], [-100, -50, 'aspen'], [-152, 6, 'aspen2'], [-128, -64, 'spruce'],
+      [-8, -128, 'spruce'], [-40, -142, 'spruce'], [-62, -118, 'maple'], [6, -104, 'aspen2'],
+      [84, 40, 'willow'], [140, 92, 'reeds'], [96, 94, 'reeds'], [122, 100, 'reeds'], [146, 50, 'reeds'],
+      [16, 80, 'bench'], [70, 40, 'bollard'], [40, 70, 'bollard'], [80, 130, 'rock'], [-20, 98, 'rock'],
+      [50, 130, 'lupine'], [55, 95, 'paint'], [80, 150, 'sage'], [155, 75, 'rabbit'], [90, 110, 'lupine'], [130, 110, 'paint'],
+      [31, 119, 'maple'], [-30, 70, 'sage'], [70, -30, 'lupine'],
+    ],
+    far: ['spruce', 'spruce', 'aspen', 'spruce', 'juniper', 'spruce', 'aspen2'],
+    lamps: [[70, 40], [40, 70]],
+    walk: Array.from({ length: 13 }, (_, k) => { const a = -0.5 + k * 0.2, r = 82 + 7 * Math.sin(2 * a + 1); return [Math.cos(a) * r, Math.sin(a) * r]; }),
+  },
+  city: {
+    ground(u, v, dFar) {
+      const fc = rrIn(u, v, 0, 0, 60, 60, 8);
+      if (fc > 0) {
+        if (fc > 4 && fc < 6) return [GC.teal, false, '#00c9ce'];
+        const row = Math.floor(v / 6), off = row % 2 ? 6 : 0;
+        return [mod(v, 6) < 0.8 || mod(u + off, 12) < 0.8 ? GC.pave : hash(Math.floor((u + off) / 12), row, 340) > 0.75 ? GC.paveLit : GC.plaza];
+      }
+      const su = u >= 92 && u < 118, sv = v >= 92 && v < 118;
+      if (su || sv) {
+        const along = su && sv ? null : su ? v : u, across = su && sv ? null : su ? u - 105 : v - 105;
+        if (along === null) return [mod(u - v, 8) < 4 ? '#eef4f4' : GC.pave];                       // the crossing
+        if (Math.abs(across) > 11.5) return [Math.abs(across) > 12.4 ? GC.kerb : GC.kerbLit];
+        if (Math.abs(across) < 1.2) return [GC.teal, false, '#00c9ce'];
+        if (Math.abs(across) < 2 && mod(along, 10) < 5) return [GC.mint, false, '#00cc9e'];
+        return [hash(Math.floor(u / 3), Math.floor(v / 3), 341) > 0.85 ? GC.paveLit : GC.pave];
+      }
+      if (u >= 118 || v >= 118 || Math.max(u, v) > 58) {
+        // the verges and the lawns over the street: grass, a bed of flowers, a hedge's edge
+        if (Math.max(u, v) > 58 && Math.max(u, v) < 61) return [GC.grassD];
+        return [flowersAt(u, v, 2) || fieldGrass(u, v, 2)];
+      }
+      // behind: the town's plaza paving, ruled in a wide grid
+      return [mod(u, 24) < 1 || mod(v, 24) < 1 ? GC.pave : u + v < dFar + 40 ? GC.paveLit : GC.plaza];
+    },
+    items: [
+      [-128, -14, 'towerA'], [-14, -128, 'towerB'], [-96, -2, 'maple'], [0, -96, 'puff0'],
+      [10, 80, 'lamp'], [80, 10, 'lamp'], [130, 60, 'lamp'], [60, 130, 'lamp'],
+      [70, 30, 'planter'], [30, 70, 'planterV'], [76, 62, 'table'], [48, -40, 'flag'],
+      [150, 128, 'puff0'], [128, 150, 'maple'], [-40, 64, 'bollard'], [64, -40, 'bollard'],
+    ],
+    farTowers: true,
+    lamps: [[10, 80], [80, 10], [130, 60], [60, 130]],
+    walk: [[-70, 105], [105, 105], [105, -70]],
+  },
+  pier: {
+    ground(u, v, dFar) {
+      const q = rrIn(u, v, 0, 0, 64, 64, 10), shore = dFar + 34, d = u + v;
+      if (q > 0) {
+        if (q < 2.5) return [q < 1.2 ? GC.kerb : GC.kerbLit];
+        return [mod(u, 16) < 0.8 || mod(v, 16) < 0.8 ? GC.promJ : GC.prom];
+      }
+      // the gangway down to the ferry, planks on posts
+      if (Math.abs(u - v) < 9 && d > 120 && d < 156) return [Math.abs(u - v) > 8 ? '#7a5534' : mod(d, 4) < 0.8 ? '#7a5534' : Math.abs(u - v) > 6 ? '#a37a4e' : '#c9a06a'];
+      if (d < shore) {
+        // the far shore: its kerb, the promenade, then the town's lawns
+        if (d > shore - 3) return [GC.kerbLit];
+        if (d > shore - 10) return [GC.prom];
+        return [fieldGrass(u, v, 4)];
+      }
+      const dist = Math.min(-q, (d - shore) * 0.7) + (vnoise(u / 6, v / 6, 350) - 0.5) * 3;
+      if (dist < 2.2) return [hash(Math.floor(u), Math.floor(v), 351) > 0.5 ? '#c4f4f2' : GC.crest, true];
+      return [dist < 10 ? GC.near : dist < 30 ? GC.mid : GC.deep, true];
+    },
+    items: [
+      [84, 84, 'ferry'], [56, -20, 'lamp'], [-20, 56, 'lamp'], [62, 22, 'bollard'], [22, 62, 'bollard'],
+      [62, -40, 'bollard'], [-40, 62, 'bollard'], [80, 58, 'bollard'], [58, 80, 'bollard'],
+    ],
+    buoys: [[70, 130], [120, 50], [10, 170]],
+    farTowers: true, farTurbines: true,
+    lamps: [[56, -20], [-20, 56]],
+    walk: [[52, 52], [70, 70]],
+  },
+};
+const VITEM = {
+  towerA: () => vTower('towerA', { hu: 12, hv: 10, floors: 4, crown: 'solar' }, 361),
+  towerB: () => vTower('towerB', { hu: 10, hv: 12, floors: 3, crown: 'dome' }, 362),
+  lamp: vLamp, bollard: vBollard, ferry: vFerry,
+};
+let viewBake = null;
+function bakeView(kind, ox, gy, hz) {
+  const key = [kind, BW, BH, ox, gy, hz].join(':');
+  if (viewBake && viewBake.key === key) return viewBake;
+  const S = SCENES[kind], dFar = 2 * (hz - gy);
+  const c = document.createElement('canvas'); c.width = BW; c.height = BH;
+  const g = c.getContext('2d'), im = g.createImageData(BW, BH), d = im.data;
+  const gc = document.createElement('canvas'); gc.width = BW; gc.height = BH;
+  const gg = gc.getContext('2d'), gim = gg.createImageData(BW, BH), gd = gim.data;
+  const water = [];
+  for (let y = Math.max(0, hz); y < BH; y++) for (let x = 0; x < BW; x++) {
+    const a = x - ox, b = 2 * (y - gy), u = (a + b) / 2, v = (b - a) / 2;
+    const [hex, wet, glow] = S.ground(u, v, dFar), n = hexRgb(hex), k = (y * BW + x) * 4;
+    d[k] = n[0]; d[k + 1] = n[1]; d[k + 2] = n[2]; d[k + 3] = 255;
+    if (wet && hash(x, y, 355) > 0.9) water.push(x, y);
+    if (glow) { const m = hexRgb(glow); gd[k] = m[0]; gd[k + 1] = m[1]; gd[k + 2] = m[2]; gd[k + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0); gg.putImageData(gim, 0, 0);
+  // what stands: near things at the room's scale, far ones the city's own size along the horizon
+  const items = S.items.map(([u, v, k]) => ({ u, v, k, fr: VITEM[k] ? VITEM[k]() : vPlant(k), ph: !!(PLANTS[k] && PLANTS[k].ph) }));
+  const at = (x, dd) => ({ u: (dd + x) / 2, v: (dd - x) / 2 });
+  const far = [];
+  if (S.far) for (let x = -ox - 8, i = 0; x < BW - ox + 8; x += 6 + hash(i, 1, 356) * 5, i++) {
+    for (const row of [0, 1]) {
+      const k = S.far[Math.floor(hash(i, row, 357) * S.far.length)];
+      far.push({ ...at(Math.round(x + row * 3), dFar + 4 + row * 9 + hash(i, row, 358) * 4), fr: SPR.plants[k], far: true });
+    }
+  }
+  if (S.farTowers) SPR.towers.forEach((T, i) => { if (T) far.push({ ...at(Math.round((i - 1) * 46 + 8), dFar + 6 + i * 3), fr: [T.frames[0]], far: true }); });
+  if (S.farTurbines) for (const x of [-74, 82]) far.push({ ...at(x, dFar + 8), fr: SPR.turbine, ph: true, far: true });
+  viewBake = { key, kind, ground: c, glow: gc, water, items, far, dFar };
+  return viewBake;
+}
+// a passer-by: someone from the city (never you), walking the scene's way and back
+function viewWalkers(S) {
+  const pool = residents.filter(r => r.id !== me.id).slice(0, S.walk.length > 2 ? 2 : 1);
+  if (!pool.length) pool.push({ id: 'passer-by' });
+  return pool.map((r, k) => {
+    const pts = S.walk, segs = []; let len = 0;
+    for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); segs.push(l); len += l; }
+    let s = mod((reduce ? 0.3 : t * 9 / len) + k * 0.47, 2), back = s > 1; s = (back ? 2 - s : s) * len;
+    let i = 0; while (i < segs.length - 1 && s > segs[i]) s -= segs[i++];
+    const [u0, v0] = pts[i], [u1, v1] = pts[i + 1], f = Math.min(1, s / segs[i]);
+    const du = (u1 - u0) * (back ? -1 : 1), dv = (v1 - v0) * (back ? -1 : 1);
+    const mini = r.mini ? cleanMini(r.mini, r.id) : seededMini(r.id);
+    return { u: u0 + (u1 - u0) * f, v: v0 + (v1 - v0) * f, s: miniSpr(mini, reduce ? 'stand' : Math.floor(t * 6) % 2 ? 'walk0' : 'walk1', (du - dv) < 0, false), mini: true };
+  });
+}
+// the room's footprint, and whether something stands in front of it (drawn after it) or behind
+const inFront = (u, v) => (u > ROOM_IN + 1 || v > ROOM_IN + 1) && u > -ROOM_R && v > -ROOM_R;
 function drawRoomView(ox, oy) {
-  if (!ground) { drawSky(BH); return; }
-  const p = lotOfId(me.id), keep = { x: cam.x, y: cam.y };
-  let U = WORLD / 2, V = WORLD / 2, Z = 24;
-  if (p && SPR.towers[p.lot]) { const L = lotsNow[p.lot].L, w = windowAt({ ...L }, p.f, p.slot); U = L.cu + w.u; V = L.cv + w.v; Z = w.z; }
-  GS = WORLD + 2 * WM;
-  cam.x = Math.round(ox - GS - (U - V)); cam.y = Math.round(oy - 40 - WM - (U + V) / 2 + Z);
-  const list = drawList;
-  viewFrom = p ? p.lot : -1;
-  try { drawCity(); } finally { cam.x = keep.x; cam.y = keep.y; drawList = list; viewFrom = -1; }
-  const L = lightNow();
-  ctx.fillStyle = L.sky[4]; ctx.globalAlpha = 0.28; ctx.fillRect(0, 0, BW, BH); ctx.globalAlpha = 1;
+  const kind = viewKind(), S = SCENES[kind], gy = oy + VIEW_H, hz = Math.round(Math.min(BH * 0.26, oy - 130));
+  const B = bakeView(kind, ox, gy, hz), L = lightNow(), night = L.night, ph = reduce ? 0 : Math.floor(t * 3) % PH_N;
+  const scr = (u, v, z = 0) => ({ x: ox + (u - v), y: gy + (u + v) / 2 - z });
+  ctx = main;
+  drawSky(hz);
+  // the ground, washed by the hour; the water's glints; a ring on the park's pond now and then
+  ctx = octx; octx.clearRect(0, 0, BW, BH);
+  ctx.drawImage(B.ground, 0, 0);
+  if (!reduce && B.water.length) {
+    ctx.fillStyle = '#e8fbfa';
+    const n = B.water.length / 2, step = Math.floor(t * 2);
+    for (let k = 0; k < 36; k++) { const q = Math.floor(hash(k, step, 359) * n) * 2; ctx.fillRect(B.water[q], B.water[q + 1], 2, 1); }
+  }
+  if (kind === 'park' && !reduce) for (let k = 0; k < 2; k++) {
+    const age = mod(t * 0.4 + k * 0.5, 1), r = 2 + age * 10, cu = k ? 104 : 124, cv = k ? 64 : 50;
+    ctx.fillStyle = '#c4f4f2'; ctx.globalAlpha = 1 - age;
+    for (let a = 0; a < 20; a++) { const c = scr(cu + Math.cos(a * 0.314) * r, cv + Math.sin(a * 0.314) * r); ctx.fillRect(Math.round(c.x), Math.round(c.y), 1, 1); }
+    ctx.globalAlpha = 1;
+  }
+  // soft shade under the things that stand, and the plinth
+  ctx.fillStyle = 'rgba(16,40,24,0.2)';
+  for (const it of B.items) {
+    const r = it.k === 'ferry' || /^tower/.test(it.k) ? 0 : (it.fr[0].width / 5) | 0; if (r < 3) continue;
+    const c = scr(it.u, it.v);
+    for (let dy = -r >> 1; dy <= r >> 1; dy++) { const w = Math.round(r * Math.sqrt(Math.max(0, 1 - (2 * dy / r) ** 2))); ctx.fillRect(Math.round(c.x - w), Math.round(c.y + dy), 2 * w, 1); }
+  }
+  washLayer(L);
+  ctx = main; ctx.drawImage(off, 0, 0);
+  drawHaze(hz, L);
+  if (night > 0.04) {
+    ctx.globalAlpha = night * 0.7; ctx.drawImage(B.glow, 0, 0);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = night * 0.8;
+    for (const [u, v] of S.lamps) { const c = scr(u, v), s = poolSpr(20, '#ffd98a'); ctx.drawImage(s, Math.round(c.x - s.ax), Math.round(c.y - s.ay)); }
+    const c = scr(0, 0), s = poolSpr(56, '#ffd98a'); ctx.drawImage(s, Math.round(c.x - s.ax), Math.round(c.y - s.ay + 30));
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+  // what stands, back to front: the far line, then everything behind the room, then the plinth
+  const frameOf = (it) => it.fr.length === 1 ? it.fr[0] : it.ph ? it.fr[ph % it.fr.length] : it.fr[reduce ? 0 : Math.floor(t * 2 + hash(Math.floor(it.u), Math.floor(it.v), 5) * 4) % it.fr.length];
+  const all = [...B.far, ...B.items, ...viewWalkers(S)].sort((a, b) => (a.u + a.v) - (b.u + b.v));
+  const lay = (list) => {
+    ctx = octx; octx.clearRect(0, 0, BW, BH);
+    const drawn = [];
+    for (const it of list) {
+      if (it.plinth) { blit(SPR.plinth, ox, gy); drawn.push({ s: SPR.plinth, x: ox - SPR.plinth.ax, y: gy - SPR.plinth.ay }); continue; }
+      const s = it.mini ? it.s : frameOf(it), c = scr(it.u, it.v);
+      if (it.mini) { ctx.fillStyle = 'rgba(42,26,14,0.3)'; ctx.fillRect(Math.round(c.x - 7), Math.round(c.y - 1), 14, 2); }
+      const bob = it.k === 'ferry' && !reduce && Math.floor(t * 1.2) % 2 ? 1 : 0;
+      blit(s, c.x, c.y + bob);
+      drawn.push({ s, x: Math.round(c.x - s.ax), y: Math.round(c.y + bob - s.ay) });
+    }
+    if (list === front && S.buoys) for (const [u, v] of S.buoys) {
+      const c = scr(u, v), x = Math.round(c.x), y = Math.round(c.y) - (!reduce && Math.floor(t * 1.5 + u) % 2 ? 1 : 0);
+      ctx.fillStyle = K; ctx.fillRect(x - 3, y - 7, 6, 8);
+      ctx.fillStyle = '#ff6a5c'; ctx.fillRect(x - 2, y - 6, 4, 2); ctx.fillRect(x - 2, y - 2, 4, 2);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 4, 4, 2);
+      ctx.fillStyle = '#e8fbfa'; ctx.fillRect(x - 4, y + 1, 8, 1);
+    }
+    washLayer(L);
+    ctx = main; ctx.drawImage(off, 0, 0);
+    if (night > 0.04) { ctx.globalAlpha = Math.min(1, night * 1.1); for (const it of drawn) if (it.s.glow) ctx.drawImage(it.s.glow, it.x, it.y); ctx.globalAlpha = 1; }
+  };
+  const front = all.filter(it => !it.far && inFront(it.u, it.v));
+  lay([...all.filter(it => !inFront(it.u, it.v)), { plinth: true, u: 0, v: 0 }]);
+  return () => lay(front);
 }
 function drawRoom() {
   const ox = Math.round(BW / 2), oy = Math.round(BH * 0.5 + 34);
-  drawRoomView(ox, oy);
-  // the room floats: a soft shadow on the air under its slab
-  ctx.fillStyle = 'rgba(21,98,122,0.22)';
-  for (let k = 0; k < 4; k++) ctx.fillRect(ox - 66 + k * 10, oy + 48 + k * 3, 132 - k * 20, 2);
+  if (!SPR.plinth) SPR.plinth = render(plinthModel, ROOM_R, VIEW_H);
+  const front = drawRoomView(ox, oy);
   blit(SPR.room, ox, oy);
   const m = roomMini, sx = ox + (m.u - m.v), sy = oy + (m.u + m.v) / 2 - ROOM_FLOOR;
   const moving = Math.hypot(m.tu - m.u, m.tv - m.v) > 0.6 && !reduce;
@@ -3431,6 +3698,7 @@ function drawRoom() {
   // a shadow under the feet
   ctx.fillStyle = 'rgba(42,26,14,0.35)'; ctx.fillRect(Math.round(sx - 8), Math.round(sy - 1), 16, 2); ctx.fillRect(Math.round(sx - 5), Math.round(sy), 10, 1);
   blit(s, sx, sy);
+  front();                                  // what stands in front of the room, over it
   drawList = [{ kind: 'me', s, x: Math.round(sx - s.ax), y: Math.round(sy - s.ay) }];
   roomOrigin = { ox, oy };
 }
@@ -3819,9 +4087,9 @@ $('#back').addEventListener('click', () => { buzz('select'); if (scene === 'room
 let started = false;
 function start(city) {
   if (city && city.me && city.me.id) me = { id: String(city.me.id), name: String(city.me.name || ''), username: String(city.me.username || '') };
-  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), mini: r.mini || null, n: +r.n > 0 ? Math.floor(+r.n) : 0 })) : [];
-  if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null });
-  if (DEMO) for (let k = 0; k < 41; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null });
+  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), mini: r.mini || null, n: +r.n > 0 ? Math.floor(+r.n) : 0, on: r.on !== false })) : [];
+  if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null, on: true });
+  if (DEMO) for (let k = 0; k < 41; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null, on: hash(k, 5, 190) > 0.45 });
   home = readHome();
   const theirs = city && city.home;
   if (theirs && theirs.mini && (!home || (+theirs.at || 0) > home.at)) { home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), at: +theirs.at || 0 }; try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } }
@@ -3847,6 +4115,13 @@ window.addEventListener('message', (e) => {
     for (const r of residents) { const h = by.get(r.id); if (h && h.mini) r.mini = h.mini; }
     for (const w of walkers) if (w.r.id !== me.id) w.mini = cleanMini(w.r.mini, w.r.id);
     draw();
+  }
+  else if (m.tria === 'lights' && Array.isArray(m.on) && started) {
+    // whose lights are on, from the account (they came after the city): rebuild the towers only on a change
+    const on = new Set(m.on.map(String));
+    let changed = false;
+    for (const r of residents) { const k = r.id === me.id || on.has(r.id); if (k !== r.on) { r.on = k; changed = true; } }
+    if (changed) { buildTowers(); draw(); }
   }
 });
 addEventListener('resize', () => layout());
