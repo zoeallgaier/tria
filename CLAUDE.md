@@ -308,7 +308,14 @@ promenade, paths in a cross and a ring, four blocks: Tria Tower (halo crown),
 Sunstack (solar), Bloom House (dome) and the Commons (greenhouse, pond), the
 fountain at the middle, shore turbines. **Residents fill the towers in
 account order** (`Store.users()`'s, blocks left out), four homes a floor on
-the two faces the camera sees, Tria Tower first; a tower rises a floor at a
+the two faces the camera sees, Tria Tower first; **a home's number is its
+resident's signup number** (Zoe, 2026-11-29: "the user's number in the order of people who
+signed up", "room number not home #": `cityInit` sorts by `joined` and stamps `n` before
+blocks are dropped, so a number is the same to everyone, shown "Room 1" by `aptName`);
+**three skybridges tie the towers in a triangle** (Zoe: "interconnect the towers";
+`BRIDGES`, `bridgeModel`: a glass tube on a pearl deck with a garden roof at the second
+floor, Tria Tower to Sunstack and to Bloom House along the paths, Sunstack to Bloom House
+over the fountain, only while both stand); a tower rises a floor at a
 time and a lot with nobody yet is staked out. A home is a window: dark empty,
 curtained lived in, Tria teal yours with a pin. Up to 24 residents walk the
 paths. Drag pans, a tap opens a card. **The Mini** is v3 since 2026-11-29 (Zoe: "audit and redesign

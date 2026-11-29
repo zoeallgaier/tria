@@ -32525,8 +32525,12 @@
        if they answer within a second, else behind it (`homes`), so the city never waits on them */
     function cityInit() {
       const meU = Store.currentUser();
-      const residents = Store.users().filter(u => u && u.id && u.username && !Store.isBlocked(u.username))
-        .map(u => ({ id: u.id, name: displayNameOf(u.username), username: u.username }));
+      // oldest account first: a home's number in the city is its resident's place in signing up
+      // (numbered before blocks are left out, so a number is the same to everyone)
+      const residents = Store.users().filter(u => u && u.id && u.username)
+        .map((u, k) => ({ u, k })).sort((x, y) => (x.u.joined || '￿').localeCompare(y.u.joined || '￿') || x.k - y.k)
+        .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, blocked: Store.isBlocked(u.username) }))
+        .filter(r => !r.blocked).map(({ blocked, ...r }) => r);
       const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents };
       let sent = false;
       const send = (homes) => {

@@ -484,6 +484,35 @@ function windowAt(T, f, slot) {
   return { u: T.hu, v: (slot === 2 ? -1 : 1) * T.hv / 2, z };
 }
 
+/* —— THE SKYBRIDGES (Zoe, 2026-11-29: "interconnect the towers"): a glass tube on a pearl deck between two
+   towers, chrome-white ribs every six units, a Tria teal stripe along its foot and a strip of garden on its
+   roof. Three of them, a triangle, the mark's triad: Tria Tower to Sunstack and to Bloom House along the
+   paths, and Sunstack to Bloom House straight across over the fountain. Each runs between the two towers'
+   faces at the second floor (the first while either has only one), and only while both stand. The model
+   is laid in the bridge's own coordinates: `s` along it, `p` across */
+const BRIDGES = [[0, 1], [0, 2], [1, 2]];
+const BRIDGE_W = 2.4;                      // half its width: it lands between a face's two windows
+function bridgeSpan(A, B) {
+  const du = B.cu - A.cu, dv = B.cv - A.cv, len = Math.hypot(du, dv), eu = du / len, ev = dv / len;
+  // how far out from a tower's middle its body ends, walking toward the other
+  const out = (L, sgn) => { let t = 0; while (t < len && rrIn(L.cu + sgn * eu * t, L.cv + sgn * ev * t, L.cu, L.cv, L.hu, L.hv, L.rc ?? 4) > 0) t += 0.25; return t; };
+  const t0 = out(A, 1) - 1, t1 = len - out(B, -1) + 1, mid = (t0 + t1) / 2;
+  return { cu: A.cu + eu * mid, cv: A.cv + ev * mid, eu, ev, half: (t1 - t0) / 2 };
+}
+function bridgeModel(S, z0) {
+  const W = BRIDGE_W, TH = 6;
+  return (u, v, z) => {
+    const s = u * S.eu + v * S.ev, p = -u * S.ev + v * S.eu, ap = Math.abs(p), y = z - z0;
+    if (Math.abs(s) > S.half || ap > W || y < 0 || y > TH + 1) return null;
+    if (y < 1) return 'pearl+';
+    if (Math.hypot(p / W, (y - 1) / TH) > 1) return null;
+    if (y < 2 && ap > W - 0.9) return 'tria@3';
+    if (y >= TH - 0.4 && ap < 1.3) return vnoise(s / 2.5, 3, 9) > 0.38 ? (hash(Math.floor(s), 1, 4) > 0.9 ? 'blush@4' : 'sprout~') : 'pearl+';
+    if (mod(s, 6) < 1) return 'pearl';
+    return mod(s + y, 9) < 1 ? 'aero@4' : 'aero';
+  };
+}
+
 /* —— THE COMMONS, a greenhouse bubble on a pearl ring with a pond at its foot; THE FOUNTAIN at the city's
    middle; turbines on the shore; shade trees; teal lamps —— */
 const greenhouseModel = (u, v, z) => {
@@ -1843,22 +1872,25 @@ function keepHome() {
   try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ }
   say({ cd: 'home', home: { mini: home.mini, room: home.room } });
 }
-// everyone's place: lot, floor (1 up), slot. Assigned in order, Tria Tower first
+// everyone's place: lot, floor (1 up), slot. Assigned in order, Tria Tower first. A home's number is its
+// resident's number on Tria (Zoe, 2026-11-29: "the user's number in the order of people who signed up"):
+// the first account is #1, the newest the highest, so the numbers run on from tower to tower
 let places = new Map();                    // id → { lot, f, slot, apt }
 let lotsNow = [];                          // per lot: { L, people: [], floors, staked }
 let waiting = 0;
+const aptName = (p) => `Room ${p.apt}`;   // Zoe: "room number not home #"
 function settle() {
   places = new Map(); lotsNow = LOTS.map(L => ({ L, people: [], floors: 0, staked: false }));
   waiting = 0;
   let li = 0;
-  for (const r of residents) {
+  residents.forEach((r, n) => {
     while (li < LOTS.length && lotsNow[li].people.length >= UNITS(LOTS[li])) li++;
-    if (li >= LOTS.length) { waiting++; continue; }
+    if (li >= LOTS.length) { waiting++; return; }
     const lot = lotsNow[li], k = lot.people.length;
     lot.people.push(r);
     const f = 1 + Math.floor(k / 4), slot = k % 4;
-    places.set(r.id, { lot: li, f, slot, apt: `${f}${'ABCD'[slot]}` });
-  }
+    places.set(r.id, { lot: li, f, slot, apt: String(r.n || n + 1) });
+  });
   for (const lot of lotsNow) {
     lot.floors = Math.max(lot.L.min, Math.ceil(lot.people.length / 4));
     lot.staked = lot.floors === 0;
@@ -1988,6 +2020,13 @@ function buildTowers() {
     const n = T.crown === 'halo' || T.crown === 'solar' ? PH_N : 1;
     return { T, frames: Array.from({ length: n }, (_, ph) => render(towerModel(T, lit(li), ph), R, H)) };
   });
+  SPR.bridges = BRIDGES.map(([a, b]) => {
+    const A = lotsNow[a], B = lotsNow[b];
+    if (A.staked || B.staked) return null;
+    const S = bridgeSpan(A.L, B.L), z0 = Math.min(2, A.floors, B.floors) * FH;
+    const R = Math.ceil(Math.max(Math.abs(S.eu), Math.abs(S.ev)) * S.half + BRIDGE_W + 2);
+    return { a, b, u: S.cu, v: S.cv, s: render(bridgeModel(S, z0), R, z0 + 9) };
+  }).filter(Boolean);
 }
 function buildStatic() {
   SPR.turbine = Array.from({ length: PH_N }, (_, ph) => render(turbineModel(ph), 11, 42));
@@ -2081,6 +2120,8 @@ function drawCity() {
     if (!S) { items.push({ d: lot.L.cu + lot.L.cv, kind: 'stake', li }); return; }
     items.push({ d: lot.L.cu + lot.L.cv, kind: 'tower', li, s: S.frames[ph % S.frames.length], u: lot.L.cu, v: lot.L.cv });
   });
+  // a bridge sorts just before the nearer of its towers, so that tower's body covers the end tucked into it
+  for (const B of SPR.bridges || []) items.push({ d: Math.min(B.u + B.v, Math.max(LOTS[B.a].cu + LOTS[B.a].cv, LOTS[B.b].cu + LOTS[B.b].cv) - 0.1), kind: 'bridge', a: B.a, b: B.b, s: B.s, u: B.u, v: B.v });
   items.push({ d: COMMONS.cu + COMMONS.cv, kind: 'commons', s: SPR.greenhouse, u: COMMONS.cu, v: COMMONS.cv });
   items.push({ d: FOUNTAIN.cu + FOUNTAIN.cv, kind: 'fountain', s: SPR.fountain[ph], u: FOUNTAIN.cu, v: FOUNTAIN.cv });
   for (const [u, v, k] of DECOR) {
@@ -2152,7 +2193,7 @@ function draw() {
 }
 let last = performance.now();
 function frame(now) {
-  const dt = Math.min(0.25, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.25, (now - last) / 1000)); last = now;   // a first frame can be stamped before `last`; a step back made a phase of -1
   if (!document.hidden) {
     t += dt;
     if (scene === 'city') stepWalkers(dt);
@@ -2203,6 +2244,7 @@ function tap(x, y) {
     if (!it.s || !inkAt(it.s, x - it.x, y - it.y)) continue;
     if (it.kind === 'mini') return showResident(it.w.r);
     if (it.kind === 'tower') return showLot(it.li);
+    if (it.kind === 'bridge') return showCard('Skybridge', `${LOTS[it.a].name} to ${LOTS[it.b].name}`, 'A glass walkway with a garden on its roof. Every tower is tied to the others, so the whole city is one neighborhood.');
     if (it.kind === 'commons') return showCard('The Commons', 'Greenhouse', 'A garden under glass and a pond for everyone. What happens here comes later.');
     if (it.kind === 'fountain') return showCard('The Fountain', 'The middle', 'Where every path in Tria City meets.');
     if (it.kind === 'turbine') return showCard('Turbine', 'The shore', 'Part of what keeps the city running on wind and sun.');
@@ -2217,9 +2259,9 @@ function setTitle() {
   $('#title').textContent = scene === 'room' ? 'Home' : 'Tria City';
   const lived = residents.length;
   $('#reads').innerHTML = scene === 'room'
-    ? (p ? `<span>${esc(LOTS[p.lot].name)}</span><span>Floor <b>${p.f}</b></span><span>Home <b class="you">${esc(p.apt)}</b></span>` : '')
+    ? (p ? `<span>${esc(LOTS[p.lot].name)}</span><span>Floor <b>${p.f}</b></span><span>Room <b class="you">${esc(p.apt)}</b></span>` : '')
     : `<span><b>${lived}</b> ${lived === 1 ? 'resident' : 'residents'}</span>` +
-      (p && home ? `<span>Home <b class="you">${esc(p.apt)}</b></span>` : '');
+      (p && home ? `<span>Room <b class="you">${esc(p.apt)}</b></span>` : '');
 }
 function setDock() {
   const dock = $('#dock');
@@ -2272,7 +2314,7 @@ function showLot(li) {
   showCard(L.name, `${lot.floors} floors`, sub);
 }
 function showResident(r) {
-  const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${p.apt}` : 'Waiting for a new tower';
+  const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : 'Waiting for a new tower';
   if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`);
   showCard(nameOf(r), r.username ? '@' + r.username : '', r.mini ? `Lives in <b>${esc(where)}</b>.` : 'Hasn’t moved in yet.');
 }
@@ -2495,7 +2537,7 @@ function saveMaker() {
   if (first) {
     seedWalkers(); buildTowers();
     const p = lotOfId(me.id);
-    toast(p ? `Welcome home. You live in ${LOTS[p.lot].name}, ${p.apt}.` : 'Welcome to Tria City.');
+    toast(p ? `Welcome home. You live in ${LOTS[p.lot].name}, ${aptName(p)}.` : 'Welcome to Tria City.');
     goHome();
   } else { roomMini.wave = 1.1; setDock(); draw(); }
 }
@@ -2516,7 +2558,7 @@ $('#back').addEventListener('click', () => { buzz('select'); if (scene === 'room
 let started = false;
 function start(city) {
   if (city && city.me && city.me.id) me = { id: String(city.me.id), name: String(city.me.name || ''), username: String(city.me.username || '') };
-  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), mini: r.mini || null })) : [];
+  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), mini: r.mini || null, n: +r.n > 0 ? Math.floor(+r.n) : 0 })) : [];
   if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null });
   if (DEMO) for (let k = 0; k < 41; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null });
   home = readHome();
