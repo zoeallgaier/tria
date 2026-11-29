@@ -36,7 +36,13 @@ const HALVE = `(c) => {
     let best = 0, bn = 0; for (const [v, c2] of n) if (c2 > bn) { best = v; bn = c2; }
     px[y * W + x] = 0xff000000 | best;
   }
-  return { w: W, h: H, ax: Math.round(c.ax / 2), ay: Math.round(c.ay / 2), px };
+  // trimmed to its ink, the anchor carried with it
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (px[y * W + x]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) return { w: 1, h: 1, ax: 0, ay: 0, px: [0] };
+  const tw = x1 - x0 + 1, th = y1 - y0 + 1, tp = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) tp.push(px[y * W + x]);
+  return { w: tw, h: th, ax: Math.round(c.ax / 2) - x0, ay: Math.round(c.ay / 2) - y0, px: tp };
 }`;
 
 const sprites = {};
@@ -45,16 +51,22 @@ await page.goto(`${HOST}/games/cyberdefense/index.html?test`);
 await page.waitForFunction(() => window.__cd && window.__cd.SPR);
 sprites.cdBase = await page.evaluate(`(() => { const H = ${HALVE}; return window.__cd.SPR.base.map(H); })()`);
 
-// TRIASSIC PARK: the station at each level, the plants, the soils
+// TRIASSIC PARK: the station at each level, the plants, the soils, Hell Creek's dinosaurs
+const DINOS = ['herrerasaurus', 'hyperodapedon'];
 await page.goto(`${HOST}/games/triassicpark/index.html?dev`);
 await page.waitForFunction(() => window.TP && window.TP.stationSpr);
-const park = await page.evaluate(`(() => {
+const park = await page.evaluate(`((DINOS) => {
   const H = ${HALVE}, T = window.TP;
   const station = T.LEVELS.map((_, i) => [0, 1].map(f => H(T.stationSpr(i + 1, f))));
   const kinds = [...new Set(T.AGES.flatMap(A => A.flora || []))].filter(k => k !== 'rocks');
   const flora = {}; for (const k of kinds) { try { flora[k] = H(T.floraSpr(k, 0)); } catch (e) {} }
-  return { station, flora };
-})()`);
+  // the Triassic floodplain's own animals, grown (stage 3), every pose (0 to 2 the walk, 1
+  // standing, 3 head down) in all eight headings, for the menu's plot (Zoe, 2026-11-28: "mini
+  // dino sprites", "if its triassic park it should be triassic")
+  const dino = {};
+  for (const id of DINOS) for (let d = 0; d < 8; d++) for (let p = 0; p < 4; p++) dino[id + '.' + d + '.' + p] = H(T.creatureSpr(id, 3, p, d, true));
+  return { station, flora, dino };
+})(${JSON.stringify(DINOS)})`);
 // the ages and soils are read off the source, which the page keeps to itself
 const src = await (await fetch(`${HOST}/games/triassicpark/index.html`)).text();
 const soils = {};
@@ -69,6 +81,7 @@ const list = [];
 sprites.cdBase.forEach((s, f) => list.push(['cd.base.' + f, s]));
 park.station.forEach((fs, i) => fs.forEach((s, f) => list.push([`tp.station.${i + 1}.${f}`, s])));
 for (const [k, s] of Object.entries(park.flora)) list.push(['tp.flora.' + k, s]);
+for (const [k, s] of Object.entries(park.dino)) list.push(['tp.dino.' + k, s]);
 const AW = 512; let x = 0, y = 0, rowH = 0;
 const rects = {};
 for (const [id, s] of list) {

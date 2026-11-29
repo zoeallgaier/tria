@@ -31995,18 +31995,20 @@
       if (fieldHash(x - OX, y - OY, 23) > 0.97) return C(P[2]);
       return C(n > 0.64 ? P[2] : n < 0.3 ? P[0] : P[1]);
     }
-    /* YOUR PARK, off its save on this phone (games/triassicpark keeps `triassicpark.park`, the
-       same origin as Tria): the biome unearthed last (`open` is in the order they opened), its
-       soil and plants as games/plots/plots.json has them, and the station's level (`lv`) */
-    let park = { soil: GROVE, flora: ['cypress', 'fern', 'cypress'], lv: 1 };
+    /* THE PLOT IS THE TRIASSIC FLOODPLAIN (Zoe, 2026-11-28: "mini dino sprites", then "if its
+       triassic park it should be triassic"): the park's Late Triassic biome, always, its flood
+       soil and Dicroidium, conifers and horsetails as games/plots/plots.json has them, with its
+       own Herrerasaurus and Hyperodapedon. Only the station's level (`lv`) is read off your
+       save on this phone (`triassicpark.park`, the same origin as Tria) */
+    const PLOT_AGE = 'ltriassic';
+    let park = { soil: GROVE, flora: ['dicroidium', 'conifer', 'horse'], lv: 1 };
     function readPark() {
       let s = null;
       try { s = JSON.parse(localStorage.getItem('triassicpark.park') || 'null'); } catch {}
       const lv = Math.max(1, Math.min(PLOTS.data ? PLOTS.data.levels : 5, (s && +s.lv) || 1));
-      const id = s && Array.isArray(s.open) && s.open[s.open.length - 1];
-      const age = id && PLOTS.data && PLOTS.data.ages[id];
+      const age = PLOTS.data && PLOTS.data.ages[PLOT_AGE];
       const soil = age && PLOTS.data.soils[age.soil];
-      park = soil ? { soil: soil.slice(0, 3), flora: age.flora.length ? age.flora : ['fern'], lv } : { soil: GROVE, flora: ['cypress', 'fern', 'cypress'], lv };
+      park = soil ? { soil: soil.slice(0, 3), flora: age.flora.length ? age.flora : ['fern'], lv } : { soil: GROVE, flora: ['dicroidium', 'conifer', 'horse'], lv };
     }
     function bake() {
       img = ctx.createImageData(BW, BH); base = new Uint8ClampedArray(BW * BH * 4);
@@ -32090,9 +32092,32 @@
     }
     // Triassic Park's plot, as your park is: the station at your level (its mast's lamp blinking
     // at the game's pace), with a few of your latest biome's own plants round it, back to front
-    const FLORA_AT = [[0.3, -2.4], [-2.3, 0.2], [1.9, -1.7], [2.3, 1.0], [-1.1, 2.3]];
+    const FLORA_AT = [[0.3, -2.4], [-2.4, -0.6], [-3.6, -0.6], [2.9, -2.6]];
+    // the floodplain's animals, the game's own sprites halved (pose 0 to 2 the walk, 1 standing,
+    // 3 head down; eight headings, a = d * 45 degrees in ground space, as the game reads them):
+    // a Herrerasaurus pacing the plot's left, always side on (heading 0 down the u axis, 4 back
+    // up it), and two Hyperodapedon grazing on its right, a head up now and then, all of them
+    // clear of the sign. Reduce Motion stands them still
+    const WALK = [0, 1, 2, 1];
+    const REX = { u0: -2.6, u1: -0.2, v: 1.2, pace: 0.3, rest: 1.5 };
+    const TRIKES = [[2.5, -0.6, 4, 0], [1.5, -2.6, 6, 1.7]];
+    function dinos(p) {
+      const out = [], leg = (REX.u1 - REX.u0) / REX.pace, lap = 2 * (leg + REX.rest);
+      // where in its lap: out (walking, resting at the far end), then back
+      const s = reduce ? leg + 0.5 : t % lap, back = s >= leg + REX.rest, w = back ? s - leg - REX.rest : s;
+      const walking = w < leg, f = Math.min(1, w / leg);
+      const u = back ? REX.u1 - (REX.u1 - REX.u0) * f : REX.u0 + (REX.u1 - REX.u0) * f;
+      const pose = walking ? WALK[Math.floor(w * REX.pace / 0.28) % 4] : 1;
+      out.push([p.u + u, p.v + REX.v, `tp.dino.herrerasaurus.${back ? 4 : 0}.${pose}`]);
+      for (const [ou, ov, d, k] of TRIKES) {
+        const up = !reduce && (Math.floor(t / 2.5 + k) % 3 === 0);
+        out.push([p.u + ou, p.v + ov, `tp.dino.hyperodapedon.${d}.${up ? 1 : 3}`]);
+      }
+      return out;
+    }
     function drawTriassic(p, lift) {
       const items = FLORA_AT.map(([du, dv], i) => [p.u + du, p.v + dv, 'tp.flora.' + park.flora[i % park.flora.length]]);
+      items.push(...dinos(p));
       items.push([p.u, p.v, `tp.station.${park.lv}.${reduce ? 0 : Math.floor(t * 1.2) % 2}`]);
       items.sort((a, b) => a[0] + a[1] - b[0] - b[1]);
       for (const [u, v, id] of items) { const c = scr(u, v, lift); spr(id, c.x, c.y); }

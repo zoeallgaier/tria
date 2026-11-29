@@ -190,16 +190,20 @@ in game sprites better"): `games/plots/atlas.png` and `plots.json`, made by
 **`node gen-game-plots.mjs`** (a local server on 8765, Playwright's Chrome),
 which opens each game (CyberDefense with `?test`, whose `__cd` hands over
 `SPR`; Triassic Park with `?dev`, `window.TP`) and takes CyberDefense's Base
-loop, the park's station at every level, every biome's plants, and the ages'
-soils off its source. **Rerun it when either game's art changes.** `games/plots`
+loop, the park's station at every level, every biome's plants, the floodplain's
+Herrerasaurus and Hyperodapedon, and the ages' soils off its source, each
+sprite trimmed to its ink. **Rerun it when either game's art changes.** `games/plots`
 is Tria's, not the draft's, so pull-triassicpark.sh never touches it.
 **Each game has its own ground and they blend** (Zoe: "blend into the other
 and into the background like they do on triassic park", "smaller. blend more.
 less detail"): CyberDefense's night ground lit from the Base in stepped bands,
-**Triassic Park as YOUR park is now** (Zoe: "whatever the current ... unlocked
-environment that the user has in game"): it reads the save,
-`triassicpark.park` (same origin), and draws the soil and plants of the last
-biome in `open` and the station at `lv`, today's grove before any. Where two
+**Triassic Park is THE TRIASSIC FLOODPLAIN** (Zoe, 2026-11-28: "mini dino
+sprites", then "if its triassic park it should be triassic"; Hell Creek for a
+few minutes, the save's latest biome that morning): `ltriassic`'s soil and
+plants always (`PLOT_AGE`), the game's own Herrerasaurus pacing side on and
+two Hyperodapedon grazing (`dinos`, `tp.dino.<id>.<heading>.<pose>` in the
+atlas, every heading and pose, grown), the station still at the save's `lv`
+(`triassicpark.park`). Where two
 grounds meet they mingle in a wide ragged dither; at their edges each crumbles
 into the paper a pixel at a time (an ordered dither roughened with clumped
 noise), never a gradient. A tap lifts the plot and opens THE STANDARD SHEET
@@ -215,8 +219,8 @@ confusing cyberdefense with triassic park. fix that problem now."):
   and its Triassic skin (all removed the same day). Don't bring worlds back.
 - **Triassic Park** (`games/triassicpark/`, slug `triassicpark`): a park
   builder through deep time on the real clock. Not scored, no runs, no board,
-  no multiplayer (`park`). Its plot is `drawTriassic` (your station and your
-  latest biome's plants, from its own sprites). The ONLY thing it shares with CyberDefense is the
+  no multiplayer (`park`). Its plot is `drawTriassic` (your station on the
+  Triassic floodplain with its animals, from its own sprites). The ONLY thing it shares with CyberDefense is the
   Mini Games field's pixel art and the Michroma font. There is no way from one
   into the other. It is the draft copied VERBATIM by `./pull-triassicpark.sh`;
   Tria adds its back chevrons and the bundled fonts from outside (`dressPark`),
