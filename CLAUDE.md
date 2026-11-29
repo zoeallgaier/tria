@@ -226,6 +226,13 @@ confusing cyberdefense with triassic park. fix that problem now."):
   Tria adds its back chevrons and the bundled fonts from outside (`dressPark`),
   so never hand edit the copy: edit the draft in `Tria Minigames/TriassicPark`,
   pull, bump, sync. A park is kept on the phone (`triassicpark.park`).
+  **Its buildings are solarpunk in the Frutiger Aero hand since 2026-11-28**
+  (Zoe: "more futuristic frutiger aero solarpunk and more detailed and
+  microanimations"): pearl pods and shells, aqua glass with a white shine,
+  living roofs, solar glass, wind turbines (the windmill is one now), the
+  basecamp at every level, each biome's station, the boat and the lighthouse,
+  each two lamp frames by four phases of motion (`PH_N`). The plot shows phase
+  0 only, so its blades stand still and its lamp blinks.
 Everything below about rooms, seats, the lockstep, wallets and `game_runs` is
 CyberDefense only.
 **The menu wears YOUR PAPER** (Zoe: "make the background ... dark or light

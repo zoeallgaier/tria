@@ -502,6 +502,13 @@ const RAMP = {
   maroon:['#2e0a08', '#5c1410', '#8a2019', '#b03424', '#d55c3f'],
   shutter:['#0e1c12', '#18321f', '#24502e', '#346c3e', '#4c8c52'],
   lime:  ['#1f3008', '#3f5e10', '#76a41c', '#a5cf34', '#d4ee7a'],   // the tour cars' lime
+  // the buildings since 2026-11-28, solarpunk in the Frutiger Aero hand: pearl shells, aqua glass holding
+  // the sky, solar cells, chrome trim, and the living roofs' green
+  pearl: ['#46565c', '#8798a0', '#c0d0d4', '#e6f0f0', '#ffffff'],
+  aero:  ['#0b3442', '#15627a', '#2696ae', '#5ccad8', '#c4f4f2'],
+  solar: ['#070d1a', '#0e1c34', '#18305c', '#264f8e', '#78a6dc'],
+  chrome:['#262e32', '#4e5a60', '#86949a', '#bcc8cc', '#eef4f4'],
+  sprout:['#13290e', '#244a17', '#3a7522', '#5fa532', '#a2d458'],
   // hides: earthy, a step brighter than the ground's grade so a creature reads against the coast
   ochre: ['#3a2a12', '#654a22', '#93703a', '#bb9550', '#ddba70'],
   olive: ['#1f2711', '#38481c', '#566c27', '#768f35', '#9bb24a'],
@@ -556,64 +563,142 @@ const fbm = (x, y, s) => vnoise(x, y, s) * 0.58 + vnoise(x * 2.1, y * 2.1, s + 1
 const mulberry = a => () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 let WS = 0;
 const LIGHT =(() => { const l = [-0.35, 0.55, 0.76], n = Math.hypot(...l); return l.map(x => x / n); })();
-/* —— the architecture: the 1993 park's lodge style (stucco, palm thatch, heavy timber), taken toward the
-   Mediterranean: whitewashed walls on a sandstone plinth, arched doors and loggias, green shutters folded
-   back, terracotta barrel-tile roofs, a bell tower. Each helper answers one voxel, or null outside it.
-   Detail on the faces is paint at least one unit wide, so it holds at one model unit to a pixel. */
-// an opening on a wall, in the wall's own frame: w runs along the face, y up from the floor; arched tops are a half circle
-function inOpen(w, y, o) {
-  const dx = Math.abs(w - o.c), r = o.w / 2;
-  if (dx >= r || y < o.y || y >= o.y + o.h) return false;
-  if (!o.arch) return true;
-  const sy = o.y + o.h - r; return y < sy || Math.hypot(dx, y - sy) < r;
-}
-/* A whitewashed house, walls u0..u1 × v0..v1 from z0 to z1. Only the two faces the camera sees carry
-   openings: `ou` on the +u face (c measured along v), `ov` on the +v face (c along u). An opening is
-   { c, w, y, h, arch, m: 'door' | 'glass' | 'dark', deep }: a reveal `deep` units into the wall, then the door,
-   the pane or the shade behind it. Windows get green shutters and a sandstone sill, arches a ring of voussoirs. */
-function house(u, v, z, H) {
-  const z0 = H.z0 || 0;
-  if (!inBox(u, v, z, H.u0, H.u1, H.v0, H.v1, z0, H.z1)) return null;
-  const du = H.u1 - u, dv = H.v1 - v, y = z - z0;
-  for (const [d, w, list] of [[du, v, H.ou], [dv, u, H.ov]]) {
-    if (!list || d >= 5) continue;
-    for (const o of list) {
-      const deep = o.deep || 1;
-      if (inOpen(w, y, o)) {
-        if (d < deep) return null;
-        if (d < deep + 1) return o.m === 'door' ? (mod(w, 2) < 1 ? 'timber' : 'timber-') : o.m === 'glass' ? 'glass' : o.m === 'dark' ? 'ink@1' : 'stucco-';
-      } else if (d < 1) {
-        const r = o.w / 2, dx = Math.abs(w - o.c);
-        if (o.m === 'glass' && !o.arch && dx >= r && dx < r + 1.5 && y >= o.y && y < o.y + o.h) return 'shutter';
-        if (o.m === 'glass' && dx < r + 1 && y >= o.y - 1 && y < o.y) return 'sandst+';
-        if (o.arch) { const sy = o.y + o.h - r; if (y >= sy && Math.hypot(dx, y - sy) < r + 1) return 'sandst'; }
-      }
-    }
+/* —— the architecture (2026-11-28): solarpunk in the Frutiger Aero hand. Pearl-white shells with soft
+   corners and domes, aqua glass that holds the sky and catches a white shine where the light meets it
+   square, living roofs, solar panels turned to the sun and small wind turbines, with timber and vines
+   where people sit. The park's yellow is still its lamps, and its maroon the livery (the blades' tips, the
+   banners). Each helper answers one voxel, or null outside it. Detail on a face is paint at least one unit
+   wide, so it holds at one model unit to a pixel. What moves takes `ph`, the frame's phase, 0 to PH_N − 1 */
+const PH_N = 4;
+// how square a surface with this normal faces the light, so glass can put its shine where the sun lands
+const facing = (nu, nv, nz) => (nu * LIGHT[0] + nv * LIGHT[1] + nz * LIGHT[2]) / (Math.hypot(nu, nv, nz) || 1);
+// how far inside a rounded rectangle (cu ± hu, cv ± hv, corners of radius rc) a point is, up to rc; below 0 is out
+const rrIn = (u, v, cu, cv, hu, hv, rc) => rc - Math.hypot(Math.max(0, Math.abs(u - cu) - (hu - rc)), Math.max(0, Math.abs(v - cv) - (hv - rc)));
+// a living roof's ground: moss green, lighter tufts, and a few blooms in the wildflowers' blush and cream
+const lawn = (u, v, s = 0) => { const h = hash(Math.floor(u), Math.floor(v), 40 + s); return h > 0.95 ? 'blush@4' : h > 0.91 ? 'cream@4' : h > 0.68 ? 'sprout+' : 'sprout'; };
+/* a pearl shell: walls round a rounded rectangle (cu ± hu, cv ± hv, corners rc) from z0 to z1. `win` [y0, y1]
+   is a ribbon of aqua glass round it, pearl mullions every 3 and a diagonal shine across each pane; `door`
+   is a door on the +v face at u = door, glass in a gold frame, set a unit into the wall. A chrome skirt at
+   the foot, a pearl cornice at the top */
+function shell(u, v, z, B) {
+  const z0 = B.z0 || 0, y = z - z0;
+  if (y < 0 || z >= B.z1) return null;
+  const skin = rrIn(u, v, B.cu, B.cv, B.hu, B.hv, B.rc ?? 3);
+  if (skin <= 0) return null;
+  const onV = v > B.cv && Math.abs(v - B.cv) > B.hv - 2.5;
+  if (B.door != null && onV && Math.abs(u - B.door) < 1.7 && y < 6.5) {
+    if (skin < 1) return null;
+    if (skin < 2) return y >= 5.6 || Math.abs(u - B.door) >= 1.1 ? 'gold@3' : 'aero@1';
   }
-  const nearU = du < 2 || u - H.u0 < 2, nearV = dv < 2 || v - H.v0 < 2;
-  if (nearU && nearV) return mod(Math.floor(y / 2), 2) ? 'sandst' : 'sandst+';   // quoins up the corners
-  if (H.plinth !== false && y < 1.5) return 'sandst-';
-  if (H.band && Math.abs(y - H.band) < 0.5) return 'sandst';                       // a string course
-  if (z >= H.z1 - 1) return 'stucco+';                                             // the cornice under the eaves
-  return 'stucco';
+  if (skin >= 1.2) return 'pearl';
+  if (y < 1) return 'chrome';
+  if (z >= B.z1 - 1) return 'pearl+';
+  if (B.win && y >= B.win[0] && y < B.win[1]) {
+    const w = onV ? u : v;
+    if (mod(w, 3) < 0.8) return 'pearl+';
+    return mod(w + y, 6) < 1 ? 'aero@4' : 'aero';
+  }
+  return 'pearl';
 }
-// a hip roof of terracotta barrel tiles over u0..u1 × v0..v1, eaves at z0 overhanging by oh, rising p per unit in
-function hipRoof(u, v, z, u0, u1, v0, v1, z0, p = 0.5, oh = 1, m = 'terra') {
-  const a0 = u0 - oh, a1 = u1 + oh, b0 = v0 - oh, b1 = v1 + oh;
-  if (u < a0 || u >= a1 || v < b0 || v >= b1 || z < z0) return null;
-  const eu = Math.min(u - a0, a1 - u), ev = Math.min(v - b0, b1 - v), d = Math.min(eu, ev);
-  if (z >= z0 + 1 + d * p) return null;
-  if (d < 1) return m + '-';                                   // the eave course
-  if (Math.abs(eu - ev) < 0.8) return m + '+';                 // the hips catch the light
-  return mod(eu < ev ? v : u, 2) < 1 ? m : m + '-';            // barrel courses run down each slope
+// a living roof over a shell: a pearl parapet two units high round the rim, moss and flowering tufts inside it
+function liveRoof(u, v, z, B, s = 0) {
+  if (z < B.z1 || z >= B.z1 + 2) return null;
+  const skin = rrIn(u, v, B.cu, B.cv, B.hu, B.hv, B.rc ?? 3);
+  if (skin <= 0) return null;
+  if (skin < 1) return 'pearl+';
+  if (z < B.z1 + 1) return lawn(u, v, s);
+  return vnoise(u / 2, v / 2, 70 + s) > 0.62 ? lawn(u, v, s + 1) : null;
 }
-// a palm-thatch cone, the park's lodge roofs: centre (cu, cv), radius r at its eaves on z0, apex hgt above
-function thatchCone(u, v, z, cu, cv, r, z0, hgt) {
-  if (z < z0 || z >= z0 + hgt) return null;
-  const d = Math.hypot(u - cu, v - cv), rr = r * (1 - (z - z0) / hgt);
-  if (d >= rr) return null;
-  if (rr - d < 1.2) return mod(z - z0, 2.5) < 1 ? 'thatch-' : hash(Math.floor(Math.atan2(v - cv, u - cu) * r), Math.floor(z), 3) > 0.7 ? 'thatch+' : 'thatch';
-  return 'thatch';
+/* a pod: a stadium along u (cu ± hl, round ends of radius hw), walled to `wall` of its height h and domed
+   over, a band of aqua glass round it at y w0 to w1, a door on the +u end in a gold frame if it has one */
+function pod(u, v, z, P) {
+  const y = z - (P.z0 || 0), { cu, cv, hl, hw, h } = P;
+  if (y < 0 || y >= h) return null;
+  const du = Math.max(0, Math.abs(u - cu) - (hl - hw)), dv = v - cv, d = Math.hypot(du, dv), wz = h * (P.wall ?? 0.4);
+  const r = y < wz ? hw : hw * Math.sqrt(Math.max(0, 1 - ((y - wz) / (h - wz)) ** 2));
+  if (d >= r) return null;
+  const skin = r - d;
+  if (P.door && u - cu > hl - 2.5 && Math.abs(dv) < 1.6 && y < P.door) {
+    if (skin < 0.8) return null;
+    return y >= P.door - 0.8 || Math.abs(dv) >= 1 ? 'gold@3' : 'aero@1';
+  }
+  if (skin > 1.4) return 'pearl~';
+  if (y < 1) return 'chrome';
+  if (y >= P.w0 && y < P.w1) return facing(Math.sign(u - cu) * du, dv, 0) > 0.58 ? 'aero@4' : 'aero~';
+  return 'pearl~';
+}
+/* a glass bubble: a dome of aqua panes on pearl ribs over (cu, cv) from cz, radius r, `ribs` meridians and two
+   rings; where the light meets it square the panes shine white, as Frutiger Aero's glass does */
+function bubble(u, v, z, cu, cv, cz, r, ribs = 8) {
+  const du = u - cu, dv = v - cv, dz = z - cz;
+  if (dz < 0) return null;
+  const d = Math.hypot(du, dv, dz);
+  if (d >= r) return null;
+  if (d < r - 1.5) return 'aero';
+  const rh = Math.hypot(du, dv), step = Math.PI * 2 / ribs;
+  if (rh > 1 && Math.abs(mod(Math.atan2(dv, du) + step / 2, step) - step / 2) * rh < 0.55) return 'pearl~';
+  if (Math.abs(dz - r * 0.38) < 0.5 || Math.abs(dz - r * 0.72) < 0.5) return 'pearl~';
+  const f = facing(du, dv, dz);
+  return f > 0.9 ? 'pearl@4' : f > 0.74 ? 'aero@4' : 'aero~';
+}
+/* a solar panel turned to the sun: its face rising k a unit toward −v from z0 at its +v edge, cells of solar
+   glass in a chrome grid on posts at its corners. One tone a step, so its stepped slope reads as one sheet. A
+   glint runs across it with the phase */
+function solar(u, v, z, S, ph = -1) {
+  const { u0, u1, v0, v1, z0, k = 0.45 } = S;
+  if (u < u0 || u >= u1 || v < v0 || v >= v1) return null;
+  const top = z0 + (v1 - v) * k;
+  if (z >= top && z < top + 1) {
+    if (u - u0 < 0.8 || u1 - u < 0.8 || v - v0 < 0.8 || v1 - v < 0.8) return 'chrome@3';
+    if (mod(u - u0, 3) < 0.6 || mod(v - v0, 2.5) < 0.6) return 'chrome@2';
+    if (ph >= 0 && mod((u - u0) + (v1 - v) - ph * 4, 16) < 1.4) return 'solar@4';
+    return 'solar@2';
+  }
+  if (z < top && (Math.abs(u - u0 - 1.5) < 0.6 || Math.abs(u1 - u - 1.5) < 0.6) && (Math.abs(v - v0 - 1.5) < 0.6 || Math.abs(v1 - v - 1.5) < 0.6)) return 'chrome';
+  return null;
+}
+/* a wind turbine's rotor, in the upright plane square to (1, 1) so the camera sees it face on: the hub at
+   (hu, hv, hz), three pearl blades L long tipped in the park's maroon. Each phase turns it a quarter of the
+   120 degrees between blades, so four phases bring it round to where it began */
+function rotor(u, v, z, hu, hv, hz, L, ph) {
+  if (Math.abs((u + v - hu - hv) * Math.SQRT1_2) > 0.72) return null;
+  const x = (u - v - hu + hv) * Math.SQRT1_2, y = z - hz;
+  if (Math.hypot(x, y) < 1.3) return 'chrome+';
+  for (let k = 0; k < 3; k++) {
+    const an = Math.PI / 2 + k * Math.PI * 2 / 3 + ph * Math.PI / 6, c = Math.cos(an), s = Math.sin(an);
+    const t = x * c + y * s, off = -x * s + y * c, w = 1.1 - t / L * 0.45;
+    if (t > 1 && t < L && Math.abs(off) < w) return t > L - 1.6 ? 'maroon' : 'pearl';
+  }
+  return null;
+}
+// a whole turbine: a pearl tower tapering r0 to r1 up to the nacelle at h, which reaches forward to the rotor;
+// a beacon on the nacelle if it has one
+function turbine(u, v, z, cu, cv, h, r0, r1, L, ph, beacon) {
+  const R = rotor(u, v, z, cu + 1.25, cv + 1.25, h, L, ph); if (R) return R;
+  const d = Math.hypot(u - cu, v - cv);
+  if (z < h && d < r0 + (r1 - r0) * z / h) return z < 1 ? 'chrome' : 'pearl~';
+  const al = (u - cu + v - cv) * Math.SQRT1_2, cr = (u - cu - v + cv) * Math.SQRT1_2;
+  if (al > -2 && al < 1.9 && Math.abs(cr) < 1.2 && z >= h - 1.2 && z < h + 1.4) return 'pearl~';
+  if (beacon && d < 0.8 && z >= h + 1.4 && z < h + 2.4) return beacon;
+  return null;
+}
+// a round shade tree, the courtyard's: a short trunk under a ball of leaves, a few blossoms in it
+function puffTree(u, v, z, cu, cv, hgt, r, s = 0) {
+  const d = Math.hypot(u - cu, v - cv), cz = hgt - r;
+  if (d < 0.9 && z < cz + 1) return 'bark';
+  if (Math.hypot(u - cu, v - cv, (z - cz) * 1.1) < r && vnoise((u + v) / 2, z / 2, 60 + s) > 0.22) {
+    const h = hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 7, s);
+    return h > 0.94 ? 'blush@4' : h > 0.8 ? 'sprout~+' : 'sprout~';
+  }
+  return null;
+}
+// a lamp bollard: a pearl post (on a cell, so cu and cv end in .5) with the park's yellow lamp under a pearl cap
+function bollard(u, v, z, cu, cv, hgt, lamp) {
+  const d = Math.max(Math.abs(u - cu), Math.abs(v - cv));
+  if (d >= 1.1 || z >= hgt + 1) return null;
+  if (z >= hgt) return 'pearl+';
+  if (z >= hgt - 2) return lamp;
+  return d < 0.7 ? 'pearl' : null;
 }
 // a cypress: a dark spire, the Mediterranean's own tree (the family is Jurassic)
 function cypressAt(u, v, z, cu, cv, hgt, r0 = 2.4) {
@@ -622,13 +707,6 @@ function cypressAt(u, v, z, cu, cv, hgt, r0 = 2.4) {
   if (z >= hgt) return null;
   const t = (z - 2) / (hgt - 2), r = r0 * Math.min(1, 0.55 + t * 2.2) * (1 - t * 0.92);
   return d < r ? (hash(Math.floor(u), Math.floor(z), Math.floor(v)) > 0.78 ? 'leaf~+' : 'leaf~') : null;
-}
-// a lamp on a post: an iron standard with the park's yellow lamp, flickering between two frames
-function lampPost(u, v, z, cu, cv, hgt, lit) {
-  const d = Math.max(Math.abs(u - cu), Math.abs(v - cv));
-  if (d < 0.6 && z < hgt) return 'iron';
-  if (d < 1.1 && z >= hgt && z < hgt + 2) return z >= hgt + 1 ? (lit ? 'gold@4' : 'gold@3') : 'gold@2';
-  return null;
 }
 
 /* —— the renderer (CyberDefense's, plus `fine` for the habitat view: checkered steps on round parts, a
@@ -1210,20 +1288,24 @@ function hoodoo(seed) {
 }
 const HOODOO = [0, 1].map(s => render(hoodoo(s * 5 + 2), 8, 20));
 
-/* —— the basecamp: your base, in the present day in the middle of the island. It starts as a camp of tents
-   and grows into an institute, built the way the 1993 park built its lodges, in a Mediterranean hand ——
+/* —— the basecamp: your base, in the present day in the middle of the island. It starts as a camp of pods
+   and grows into a solarpunk institute, pearl and glass under living roofs, run on the sun and the wind ——
    The centre 3 × 3 tiles; the back corner is (−24, −24), the front corner (24, 24) faces the sea.
    Levels add to it in place:
-   1 Basecamp: safari tents, a work awning over a green-screen terminal, a generator, a campfire,
-     and the radio mast flying the park's pennant
-   2 Lodge: a whitewashed lodge with a terracotta roof in place of the small tent, a power house,
-     a vine pergola, and flagstones underfoot
-   3 Villa: the lodge gains an upper storey behind an arcaded loggia; an iron-and-glass orangery in place
-     of the big tent
-   4 Campus: a second wing along the back, the mast becomes a bell tower, and a fountain between two
-     cypresses in place of the awning
-   5 Institute: the orangery becomes a rotunda under a palm-thatch cone, hung with the park's maroon
-     banners (the 1993 visitor centre's), the tower rises, and torches mark the way in
+   1 Basecamp: two pearl pods with glass bands, a solar array, a holo terminal, a battery charging, a
+     campfire, and a small wind turbine at the back
+   2 Lodge: a pearl pavilion under a living roof with a skylight in place of the small pod, an energy hub
+     under solar glass, a vine pergola, pale paving with moss in the joints and a rill running through it
+   3 Villa: the lodge gains a glass upper storey behind a planted terrace, vines hanging over its edge,
+     solar on its roof; a glass biodome in place of the big pod; the turbine grows
+   4 Campus: a second wing along the back, the turbine becomes a spire wound with glass and a climbing vine
+     under a sky deck of solar petals, and a pond with a fountain between two shade trees
+   5 Institute: the biodome becomes the atrium, a glass bubble on a drum hung with the park's maroon
+     banners, a tree growing out of its oculus and a halo round it with a light running along it; the
+     spire rises, and lamp bollards mark the way in
+   Two frames for the lamps (f) by four phases for what moves (ph): the turbine's blades, the rill and the
+   pond's ripples, the fountain, the battery's and the hub's charge, the terminal's scrolling lines, the
+   glint across the solar glass, the halo's running light and the bollards' pulse.
    Each level reaches the next stretch of time (the biomes' tiers): the Triassic, the Jurassic, the Early
    Cretaceous, the Late Cretaceous */
 const LEVELS = [
@@ -1233,152 +1315,161 @@ const LEVELS = [
   { name: 'Campus', cost: 25000, time: 2 * HOUR },
   { name: 'Institute', cost: 80000, time: 5 * HOUR },
 ];
-const ST_R = 24, ST_Z = 52;
-// a safari wall tent: straight khaki walls, a fly pitched over them to a ridge along u, a dark doorway on the
-// +u end with its flaps tied back, and a maroon band round the eaves
-function tent(u, v, z, cu, cv, hl, hw, hz, m, door) {
-  const du = u - cu, dv = Math.abs(v - cv), wall = Math.round(hz * 0.4);
-  if (Math.abs(du) > hl || dv > hw || z > hz) return null;
-  const roof = wall + (hz - wall) * (1 - dv / hw);
-  if (z > roof) return null;
-  if (dv < 1 && z > roof - 1.5) return m + '@4';                         // the ridge catches the light
-  if (door && du > hl - 1 && dv < hw * 0.4 && z < wall + (hz - wall) * 0.5) return dv < hw * 0.25 ? 'ink@1' : m + '-';
-  if (z < 1) return 'timber';                                            // the pegged hem
-  if (z >= wall && z < wall + 1 && dv > hw - 1.5) return 'maroon';
-  // the fly is one tone, so its stepped slope reads as a single sheet of canvas, not a stair
-  return z >= wall && Math.abs(du) <= hl - 1 ? m + '@3' : m;
-}
-function stationModel(lv, f) {
+const ST_R = 24, ST_Z = 60;
+function stationModel(lv, f, ph = 0) {
   const lit = f % 2 === 0, beacon = lit ? 'gold@4' : 'gold@2', flame = lit ? 'gold@4' : 'amber@4';
-  // the lodge, on the right: its door and windows face the courtyard (+v), two windows look out to the side (+u)
-  const LODGE = { u0: 2, u1: 20, v0: -21, v1: -8, z1: 10, band: lv >= 3 ? 8.5 : 0,
-    ov: [{ c: 11, w: 4, y: 0, h: 7, arch: true, m: 'door' }, { c: 5.5, w: 3, y: 3, h: 4, m: 'glass' }, { c: 16.5, w: 3, y: 3, h: 4, m: 'glass' }],
-    ou: [{ c: -17, w: 3, y: 3, h: 4, m: 'glass' }, { c: -12, w: 3, y: 3, h: 4, m: 'glass' }] };
-  // its upper storey (3+): an arcaded loggia over the courtyard, three units deep
-  const UPPER = { u0: 2, u1: 20, v0: -21, v1: -8, z0: 10, z1: 18, plinth: false,
-    ov: [5, 9, 13, 17].map(c => ({ c, w: 3, y: 1, h: 6, arch: true, deep: 3 })),
-    ou: [{ c: -14.5, w: 3, y: 2, h: 4, m: 'glass' }] };
-  // the wing along the back (4+), from the lodge to the tower
-  const WING = { u0: -14, u1: 2, v0: -22, v1: -12, z1: 9,
-    ov: [{ c: -10.5, w: 3, y: 3, h: 4, m: 'glass' }, { c: -5.5, w: 3, y: 0, h: 6, arch: true, m: 'door' }, { c: -1, w: 3, y: 3, h: 4, m: 'glass' }] };
-  // the bell tower (4+) at the back corner, its belfry open on the two seen faces
-  const TH = lv >= 5 ? 34 : 28;
-  const TOWER = { u0: -22, u1: -14, v0: -22, v1: -14, z1: TH, band: TH - 9,
-    ou: [{ c: -18, w: 4, y: TH - 8, h: 6, arch: true, deep: 3, m: 'dark' }], ov: [{ c: -18, w: 4, y: TH - 8, h: 6, arch: true, deep: 3, m: 'dark' }] };
-  // the power house (2+), behind the courtyard
-  const POWER = { u0: -10, u1: -3, v0: -6, v1: 0, z1: 6, ov: [{ c: -7, w: 3, y: 0, h: 5, m: 'door' }] };
-  const MAST = 20 + lv * 3;
+  // the lodge (2+), on the right: its door and glass ribbon face the courtyard (+v)
+  const LODGE = { cu: 11, cv: -14.5, hu: 9, hv: 6.5, rc: 3.5, z1: 10, win: [3.5, 7.5], door: 11 };
+  // its upper storey (3+), set back behind a planted terrace: glass nearly floor to ceiling
+  const UPPER = { cu: 11.5, cv: -15.5, hu: 6.5, hv: 4.5, rc: 2.5, z0: 10, z1: 18, win: [1.5, 7] };
+  // the wing along the back (4+), from the lodge to the spire
+  const WING = { cu: -6, cv: -17, hu: 8, hv: 5, rc: 2.5, z1: 8, win: [3, 6], door: -6 };
+  // the energy hub (2+), behind the courtyard
+  const HUB = { cu: -6.5, cv: -3, hu: 4, hv: 3, rc: 1.5, z1: 6, door: -6 };
+  const TH = lv >= 5 ? 36 : 30;
   return (u, v, z) => {
-    // underfoot: packed earth at the camp, then pale limestone flags with sandstone kerbs
+    const qr = Math.hypot(u - 12, v - 11);
+    // the pond and its fountain (4+): a pearl rim, ripples stepping out, lily pads, a jet rising and falling
+    if (lv >= 4 && qr < 5.5) {
+      if (qr > 4.3) return z < 2 ? (z >= 1 ? 'pearl+' : 'pearl') : null;
+      if (z < 1) return vnoise(u / 1.5, v / 1.5, 44) > 0.7 && qr > 2 ? 'sprout+' : Math.abs(qr - 1.4 - ph * 0.8) < 0.5 ? 'water@4' : 'water@2';
+      const jet = [6, 8, 9, 7.5][ph];
+      if (qr < 0.8 && z < jet) return 'water@4';
+      if (qr > 1.1 && qr < 2.6 && Math.abs(z - (jet - 1 - qr * 1.1)) < 0.5 && hash(Math.floor(u), Math.floor(v), ph) > 0.45) return 'water@4';
+      if (qr < 1.2 && z < 2) return 'pearl';
+    }
+    // underfoot (2+): pale paving with moss in the joints, pearl kerbs, and a rill whose water runs down it
     if (z < 1) {
       if (lv < 2 || Math.abs(u) >= 23 || Math.abs(v) >= 23) return null;
-      if (Math.abs(u) >= 22 || Math.abs(v) >= 22) return 'sandst';
+      if (Math.abs(u) >= 22 || Math.abs(v) >= 22) return 'pearl';
+      if (Math.abs(v - 1) < 1 && u > -2.5 && u < 21.5) return mod(u - ph * 2, 8) < 1.2 ? 'water@4' : 'water@2';
+      if (vnoise(u / 5, v / 5, 31) > 0.72) return lawn(u, v, 3);
       const row = Math.floor(v / 4), jog = mod(row, 2) * 3;
-      if (mod(v, 4) < 1 || mod(u + jog, 6) < 1) return 'conc-';
+      if (mod(v, 4) < 1 || mod(u + jog, 6) < 1) return hash(Math.floor(u), Math.floor(v), 32) > 0.55 ? 'sprout-' : 'conc-';
       return hash(Math.floor((u + jog) / 6), row, 9) > 0.8 ? 'conc+' : 'conc';
     }
-    // the back corner: the radio mast flying the park's pennant (1–3), then the bell tower (4+)
-    const mu = u + 18, mv = v + 18;
+    // the back corner: a wind turbine (1–3), then the spire (4+)
     if (lv < 4) {
-      // a timber pole (two units square, on the cell grid) on a sandstone foot, a yard across near the top
-      if (Math.abs(mu) < 1.6 && Math.abs(mv) < 1.6 && z < 2) return 'sandst';
-      if (Math.abs(mu) < 1 && Math.abs(mv) < 1 && z < MAST) return mod(z, 6) < 1 ? 'steel' : 'timber';
-      if (mu >= -1 && mu < 0 && Math.abs(mv) < 3 && z >= MAST - 6 && z < MAST - 5) return 'timber+';
-      if (Math.abs(mu) < 1.6 && Math.abs(mv) < 1.6 && z >= MAST && z < MAST + 2) return beacon;
-      // the pennant, the park's maroon with a yellow stripe, its tail lifting between the frames
-      const pz = MAST - 4, tail = lit ? 0 : 1;
-      if (mv >= 0 && mv < 1 && mu >= 1 && mu < 8 && z >= pz + (mu > 5 ? tail : 0) && z < pz + 4 - (mu > 5 ? 1 - tail : 0)) return z >= pz + 1.5 && z < pz + 2.5 ? 'gold@3' : 'maroon';
+      if (Math.hypot(u + 18, v + 18) < 2.4 && z < 1.5) return 'chrome';
+      const t = turbine(u, v, z, -18, -18, 18 + lv * 4, 1.3, 0.7, 7 + lv, ph, beacon); if (t) return t;
     } else {
-      const t = house(u, v, z, TOWER); if (t) return t;
-      const r = hipRoof(u, v, z, -22, -14, -22, -14, TH, 1, 1); if (r) return r;
-      if (Math.abs(mu) < 0.6 && Math.abs(mv) < 0.6 && z >= TH && z < TH + 11) return 'iron';
-      if (Math.abs(mu) < 1.2 && Math.abs(mv) < 1.2 && z >= TH + 11 && z < TH + 13) return beacon;
+      const mu = u + 18, mv = v + 18, d = Math.hypot(mu, mv), a = Math.atan2(mv, mu);
+      const rr = 4.2 - 1.4 * Math.min(1, z / TH);
+      if (z < TH && d < rr + 0.9) {
+        const sp = mod(a / (Math.PI * 2) + z / 14, 1);
+        if (d < rr) return z < 1 ? 'chrome' : sp < 0.16 ? (facing(mu, mv, 0) > 0.55 ? 'aero@4' : 'aero~') : 'pearl~';
+        // the vine climbing it, half a turn round from the glass
+        if (sp > 0.44 && sp < 0.6 && z > 2) return hash(Math.floor(a * 6), Math.floor(z), 81) > 0.86 ? 'blush@4' : 'sprout~';
+      }
+      // the sky deck: a pearl disc, a ring of solar petals round it (a glint going round), a glass bubble on it
+      if (z >= TH && z < TH + 1 && d < 6) {
+        if (d < 4.4) return d > 3.6 ? 'pearl+' : 'pearl';
+        const k = Math.floor(mod(a, Math.PI * 2) / (Math.PI * 2) * 12);
+        return mod(a * 12 / (Math.PI * 2), 1) < 0.2 ? 'chrome@3' : k === ph * 3 ? 'solar@4' : 'solar@2';
+      }
+      const b = bubble(u, v, z, -18, -18, TH + 1, 3.4, 6); if (b) return b;
+      const t = turbine(u, v, z, -18, -18, TH + 11, 0.7, 0.6, 8, ph, beacon); if (t && z > TH + 4) return t;
     }
-    // the generator (1), then the power house with its stack and lamp (2+)
+    // the battery charging (1), then the energy hub under solar glass, its charge climbing beside the door (2+)
     if (lv < 2) {
-      if (inBox(u, v, z, -10, -4, -6, -1, 1, 5)) return z >= 4 ? 'steel+' : (u > -5 && z > 2 && z < 3.5 ? 'gold@3' : 'steel');
+      if (z < 5 && rrIn(u, v, -7, -3.5, 3, 2.5, 1) > 0) {
+        if (u > -4.6 && z >= 2 && z < 3 && v > -5.5 && v < -1.5) return Math.floor(v + 5.5) <= ph ? 'data@4' : 'data@1';
+        return z < 1 ? 'chrome' : z >= 4 ? 'pearl+' : 'pearl';
+      }
     } else {
-      const p = house(u, v, z, POWER); if (p) return p;
-      const r = hipRoof(u, v, z, -10, -3, -6, 0, 6, 0.6, 0.6); if (r) return r;
-      if (Math.abs(u + 8.5) < 0.7 && Math.abs(v + 4.5) < 0.7 && z < 12) return 'iron';
-      if (inBox(u, v, z, -4.5, -3.5, 0, 1, 4, 5)) return lit ? 'gold@4' : 'gold@3';
+      if (rrIn(u, v, HUB.cu, HUB.cv, HUB.hu, HUB.hv, HUB.rc) > 0 && v > -1 && u >= -9 && u < -8 && z >= 1 && z < 5) return Math.floor(z - 1) <= ph ? 'data@4' : 'data@1';
+      const p = shell(u, v, z, HUB); if (p) return p;
+      const s = solar(u, v, z, { u0: -10, u1: -3, v0: -5.5, v1: -0.5, z0: 6, k: 0.5 }, ph); if (s) return s;
     }
-    // the pergola (2+): timber posts and beams under a roof of vines, a table and potted cypress beneath
+    // the pergola (2+): pearl posts and timber beams under a roof of vines, hanging planters, a bench beneath
     if (lv >= 2 && u >= -23 && u < -12 && v >= -11 && v < -1) {
       const pu = Math.min(u + 23, -12 - u), pv = Math.min(v + 11, -1 - v);
-      if (pu < 1.2 && pv < 1.2 && z < 8) return 'timber';
-      if (z >= 8 && z < 9 && (pv < 1.2 || pu < 1.2)) return 'timber+';
+      if (pu < 1.2 && pv < 1.2 && z < 8) return vnoise(z / 2, u + v, 18) > 0.55 ? 'sprout~' : 'pearl';
+      if (z >= 8 && z < 9 && (pv < 1.2 || pu < 1.2)) return 'pearl+';
       if (z >= 9 && z < 10 && mod(u, 2.5) < 1) return 'timber';
-      if (z >= 9.5 && z < 11 && vnoise(u / 2.2, v / 2.2, 17) > 0.42) return hash(Math.floor(u), Math.floor(v), 4) > 0.8 ? 'moss~' : 'leaf~';
-      if (pu < 1.2 && pv < 1.2 && z < 8 && vnoise(z / 2, u + v, 18) > 0.5) return 'leaf';
-      if (inBox(u, v, z, -20, -15, -8, -4, 3, 4)) return 'timber+';
-      if ((Math.abs(u + 19.5) < 0.6 || Math.abs(u + 15.5) < 0.6) && (Math.abs(v + 7.5) < 0.6 || Math.abs(v + 4.5) < 0.6) && z < 3) return 'timber';
+      if (z >= 9.5 && z < 11 && vnoise(u / 2.2, v / 2.2, 17) > 0.42) return hash(Math.floor(u), Math.floor(v), 4) > 0.88 ? 'blush@4' : hash(Math.floor(u), Math.floor(v), 5) > 0.7 ? 'sprout~' : 'leaf~';
+      for (const [hu, hv] of [[-17.5, -9.5], [-14.5, -3.5]]) {
+        const dh = Math.hypot(u - hu, v - hv);
+        if (dh < 0.6 && z >= 7 && z < 9) return 'chrome';
+        if (z >= 5 && z < 7 && dh < 1.5 - Math.abs(z - 6) * 0.4) return z >= 6.5 ? 'sprout~' : 'terra~';
+        if (dh < 1.2 && z >= 3.5 && z < 5 && hash(Math.floor(u), Math.floor(v), 6) > 0.4) return 'leaf';
+      }
+      if (inBox(u, v, z, -21, -16, -8, -4, 3, 4)) return 'timber+';
+      if ((Math.abs(u + 20.5) < 0.6 || Math.abs(u + 16.5) < 0.6) && (Math.abs(v + 7.5) < 0.6 || Math.abs(v + 4.5) < 0.6) && z < 3) return 'chrome';
     }
-    // the courtyard, front: the work awning (1–3), then a fountain between two cypresses (4+)
+    // the courtyard, front: the solar array, the holo terminal, storage pods and rain tanks (1–3), then the
+    // pond and two shade trees (4+)
     if (lv < 4) {
-      const fz = 9 - (u - 6) * 0.12;
-      if (z >= fz && z < fz + 1 && u > 6 && u < 18 && v > 5 && v < 15) return mod(v, 3) < 1.5 ? 'canvas' : 'canvas-';
-      if (z < fz && (Math.abs(u - 6.5) < 0.6 || Math.abs(u - 17.5) < 0.6) && (Math.abs(v - 5.5) < 0.6 || Math.abs(v - 14.5) < 0.6)) return 'timber';
-      if (inBox(u, v, z, 8, 16, 7, 13, 1, 4)) return z > 3 ? 'timber+' : (Math.abs(u - 8.5) < 0.6 || Math.abs(u - 15.5) < 0.6) ? 'timber' : null;
-      // the terminal: the control room's green screen on the bench
-      if (inBox(u, v, z, 10, 12, 8, 12, 4, 7)) return u > 11 ? (lit ? 'data@3' : 'data@2') : 'steel';
-      if (inBox(u, v, z, 15, 19, 13, 17, 1, 4)) return z >= 3 ? 'timber+' : 'timber';
-      if (inBox(u, v, z, 16, 19, 13.5, 16.5, 4, 6.5)) return 'timber';
-      // two amphorae by the crates
-      for (const [au, av] of [[20.5, 9], [20.5, 12]]) { const d = Math.hypot(u - au, v - av); if (z < 5 && d < 1.6 - Math.abs(z - 2.2) * 0.25) return 'terra~'; }
+      const sa = solar(u, v, z, { u0: 5, u1: 11, v0: 3.5, v1: 8.5, z0: 3, k: 0.5 }, ph) || solar(u, v, z, { u0: 11, u1: 17, v0: 3.5, v1: 8.5, z0: 3, k: 0.5 }, ph); if (sa) return sa;
+      // the terminal: a pearl pedestal under a green screen whose lines scroll up
+      if (z < 4 && rrIn(u, v, 11, 11, 1.5, 2, 1) > 0) return z < 1 ? 'chrome' : z >= 3 ? 'pearl+' : 'pearl';
+      if (inBox(u, v, z, 12, 13, 9.5, 12.5, 5, 9)) return Math.abs(v - 11) > 1 || z >= 8 ? 'data@3' : mod(Math.floor(z) + ph, 3) === 0 ? 'data@4' : 'data@2';
+      if (inBox(u, v, z, 11.5, 12.5, 10.5, 11.5, 4, 5)) return 'chrome';
+      { const q = pod(u, v, z, { cu: 16.5, cv: 15.5, hl: 3, hw: 2.2, h: 5, w0: 2, w1: 3 }); if (q) return q; }
+      // two rain tanks, glass with the water showing to its line, on chrome feet under pearl caps
+      for (const [au, av] of [[20.5, 7.5], [20.5, 11.5]]) {
+        const d = Math.hypot(u - au, v - av);
+        if (d < 1.7 && z < 8) return z < 1 ? 'chrome' : z >= 7 ? 'pearl~+' : Math.abs(z - 4) < 0.5 ? 'pearl' : z < 4 ? 'water~' : 'aero~';
+      }
     } else {
-      const du = u - 12, dv = v - 11, r = Math.hypot(du, dv);
-      if (r < 5 && z < 2.5) return r > 3.8 ? (z >= 1.5 ? 'sandst+' : 'sandst') : z < 1.5 ? 'water~+' : null;
-      if (r < 1 && z < 5) return 'sandst';
-      if (r < 2.2 && z >= 5 && z < 6) return 'sandst+';
-      if (r < 0.8 && z >= 6 && z < (lit ? 8.5 : 7.5)) return 'water@4';
-      for (const [cu, cv] of [[20.5, 3], [3, 20.5]]) { const c = cypressAt(u, v, z, cu, cv, 19); if (c) return c; }
+      for (const [cu, cv, sd] of [[20.5, 3.5, 1], [3.5, 20.5, 2]]) { const c = puffTree(u, v, z, cu, cv, 17, 4.6, sd); if (c) return c; }
     }
-    // the right: the small tent (1), then the lodge, its upper storey and the wing (2+)
-    if (lv < 2) { const t = tent(u, v, z, 9, -13, 7, 5, 8, 'canvas', true); if (t) return t; }
+    // the right: the small pod (1), then the lodge, its upper storey and the wing (2+)
+    if (lv < 2) { const q = pod(u, v, z, { cu: 9, cv: -13, hl: 7, hw: 5, h: 8, w0: 3.5, w1: 5, door: 5.5 }); if (q) return q; }
     else {
-      const h = house(u, v, z, LODGE); if (h) return h;
-      if (lv >= 3) { const h2 = house(u, v, z, UPPER); if (h2) return h2; }
-      const r = hipRoof(u, v, z, 2, 20, -21, -8, lv >= 3 ? 18 : 10); if (r) return r;
+      const out = -rrIn(u, v, LODGE.cu, LODGE.cv, LODGE.hu, LODGE.hv, LODGE.rc);
+      // vines hanging over the terrace's edge (3+), each its own length
+      if (lv >= 3 && out >= 0 && out < 0.9 && z < 10 && z >= 1) {
+        const col = Math.floor(u) * 3 + Math.floor(v) * 7;
+        if (hash(col, 1, 78) > 0.5 && z > 10 - 2 - hash(col, 0, 77) * 5) return hash(col, Math.floor(z), 79) > 0.9 ? 'blush@4' : 'leaf~';
+      }
+      const h = shell(u, v, z, LODGE); if (h) return h;
+      if (lv >= 3) {
+        const h2 = shell(u, v, z, UPPER); if (h2) return h2;
+        const s = solar(u, v, z, { u0: 6, u1: 11.5, v0: -19, v1: -12, z0: 18, k: 0.4 }, ph) || solar(u, v, z, { u0: 11.5, u1: 17, v0: -19, v1: -12, z0: 18, k: 0.4 }, ph); if (s) return s;
+        if (z >= 18 && z < 19 && rrIn(u, v, UPPER.cu, UPPER.cv, UPPER.hu, UPPER.hv, UPPER.rc) > 0) return 'pearl+';
+      } else {
+        const b = bubble(u, v, z, 7, -12, 10, 2.6, 4); if (b) return b;
+      }
+      const r = liveRoof(u, v, z, LODGE, 1); if (r) return r;
       if (lv >= 4) {
-        const w = house(u, v, z, WING); if (w) return w;
-        const wr = hipRoof(u, v, z, -14, 2, -22, -12, 9); if (wr) return wr;
+        const w = shell(u, v, z, WING); if (w) return w;
+        const s = solar(u, v, z, { u0: -12, u1: -1, v0: -20.5, v1: -17, z0: 8, k: 0.5 }, ph); if (s) return s;
+        const wr = liveRoof(u, v, z, WING, 2); if (wr) return wr;
       }
     }
-    // the left: the big tent (1–2), the orangery (3–4), the rotunda (5)
+    // the left: the big pod (1–2), the biodome (3–4), the atrium (5)
     const cu = -9, cvv = 11, du = u - cu, dv = v - cvv, r = Math.hypot(du, dv), a = Math.atan2(dv, du);
-    if (lv < 3) { const t = tent(u, v, z, -8, 10, 9, 6.5, 10, 'canvas', true); if (t) return t; }
+    if (lv < 3) { const q = pod(u, v, z, { cu: -8, cv: 10, hl: 9, hw: 6, h: 10, w0: 4, w1: 6, door: 6.5 }); if (q) return q; }
     else if (lv < 5) {
-      // an iron-and-glass orangery: a drum of twelve tall panes under a glass dome
-      const pane = mod(a * 6 / Math.PI, 1) < 0.27;
-      if (r < 8.6 && z < 1.5) return 'sandst';
-      if (r < 8.6 && r > 7.4 && z < 9) return pane || Math.abs(z - 5) < 0.5 ? 'iron' : 'glass+';
-      const dz = z - 9, d = Math.hypot(du, dv, dz);
-      if (dz >= 0 && d < 8.6 && d > 7.4) return pane || Math.abs(dz - 4.5) < 0.5 ? 'iron' : 'glass+';
-      if (r < 0.9 && dz >= 8.4 && dz < 10.5) return lit ? 'gold@4' : 'gold@3';
+      if (r < 9.4 && z < 1.5) return r > 8.6 ? 'chrome' : 'pearl';
+      const q = pod(u, v, z, { cu: -1, cv: 11, hl: 2.5, hw: 2.2, h: 5.5, w0: 2.5, w1: 3.5, door: 4.5 }); if (q) return q;
+      const b = bubble(u, v, z, cu, cvv, 1.5, 8.8, 10); if (b) return b;
+      if (r < 0.8 && z >= 10.3 && z < 12.3) return beacon;
     } else {
-      // the rotunda: a whitewashed drum, arched windows and maroon banners by turns, under palm thatch
-      if (r < 10 && z < 14) {
-        if (z < 1.5) return 'sandst-';
-        if (z >= 13) return 'sandst+';
-        if (r > 8) {
+      // the drum: aqua windows and maroon banners by turns
+      if (r < 10 && z < 7) {
+        if (z < 1) return 'chrome';
+        if (z >= 6) return 'pearl+';
+        if (r > 8.8) {
           const slot = a / (Math.PI / 6), k = Math.round(slot), off = (slot - k) * (Math.PI / 6) * r;
-          if (mod(k, 2) === 0 && inOpen(off, z, { c: 0, w: 3, y: 3, h: 8, arch: true })) return r > 9 ? null : 'glass';
-          if (mod(k, 2) === 1 && r > 9 && Math.abs(off) < 1.5 && z >= 4 && z < 12) return Math.hypot(off, z - 9) < 1.2 ? 'gold@3' : 'maroon';
+          if (mod(k, 2) === 0 && Math.abs(off) < 1.5 && z >= 1.5 && z < 5) return mod(off + z, 5) < 1 ? 'aero@4' : 'aero';
+          if (mod(k, 2) === 1 && Math.abs(off) < 1.2 && z >= 1.5 && z < 6) return z >= 3.5 && z < 4.5 && Math.abs(off) < 0.6 ? 'gold@3' : 'maroon';
         }
-        return 'stucco';
+        return 'pearl';
       }
-      const th = thatchCone(u, v, z, cu, cvv, 12, 13.5, 14); if (th) return th;
-      if (r < 1.4 && z >= 26 && z < 29) return z >= 27 && z < 28.5 ? (lit ? 'gold@4' : 'gold@3') : 'timber';
-      // the torches at the way in, the park's gate in small
-      for (const [tu, tv] of [[22, 15], [15, 22]]) {
-        const d = Math.max(Math.abs(u - tu), Math.abs(v - tv));
-        if (d < 0.7 && z < 7) return 'timber';
-        if (d < 1.2 && z >= 7 && z < 8) return 'iron';
-        if (d < 0.8 && z >= 8 && z < (lit ? 10 : 9.5)) return flame;
-      }
+      // the halo, a pearl ring round the glass with a light running along it
+      if (Math.abs(r - 10.2) < 0.7 && Math.abs(z - 11.5) < 0.6) return Math.floor(mod(a, Math.PI * 2) / (Math.PI * 2) * 16) === ph * 4 ? 'gold@4' : 'pearl+';
+      // the tree growing out of the oculus
+      const tz = 7 + 9.4 - 1;
+      if (Math.hypot(du, dv, (z - tz - 1.5) * 1.15) < 4.2 && z > tz - 0.5 && vnoise((u + v) / 2, z / 2, 64) > 0.2) return hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 7, 8) > 0.92 ? 'blush@4' : 'sprout~';
+      const dz = z - 7;
+      if (dz > 9.4 - 2.4 && r < 3.3) return r > 2.4 && dz < 9.4 - 1 ? 'pearl+' : null;
+      const b = bubble(u, v, z, cu, cvv, 7, 9.4, 12); if (b) return b;
+      // the bollards at the way in, pulsing
+      for (const [tu, tv] of [[22.5, 15.5], [15.5, 22.5]]) { const q = bollard(u, v, z, tu, tv, 6, ph % 2 ? 'gold@4' : 'gold@3'); if (q) return q; }
     }
-    // the campfire, out in the open between the generator and the small tent (1)
+    // the campfire, out in the open between the battery and the small pod (1)
     if (lv < 2) {
       const d = Math.hypot(u + 1, v + 5);
       if (d < 2.6 && d > 1.6 && z < 1.4) return 'sandst';
@@ -1388,50 +1479,59 @@ function stationModel(lv, f) {
     return null;
   };
 }
+// a sprite per level, lamp frame (f, 0 lit or 1 dark) and phase (ph)
 const STATION = [];
-const stationSpr = (lv, f) => (STATION[lv * 2 + f] ||= render(stationModel(lv, f), ST_R, ST_Z));
-/* a biome's research station, on its site: a whitewashed field lab under terracotta, a radio mast at the back
-   whose lamp blinks while it researches, crates by the wall and a lamp at the door. Two frames, lit and dark */
-const labModel = lit => {
-  const HUT = { u0: -9, u1: 5, v0: -11, v1: 3, z1: 8, ov: [{ c: -2, w: 3, y: 0, h: 6, arch: true, m: 'door' }], ou: [{ c: -4, w: 3, y: 3, h: 3, m: 'glass' }] };
+const stationSpr = (lv, f, ph = 0) => (STATION[(lv * PH_N + ph) * 2 + f] ||= render(stationModel(lv, f, ph), ST_R, ST_Z));
+/* a biome's research station, on its site: a pearl pod lab with a glass band, a glass bubble observatory on
+   its roof, a small wind turbine at the back whose beacon blinks while it researches, a solar panel by the
+   wall, a planter and a lamp bollard at the door. Two frames, lit and dark, by four phases (the blades, the
+   panel's glint) */
+const LAB_R = 16, LAB_Z = 32;
+const labModel = (lit, ph = 0) => {
+  const LAB = { cu: -2, cv: -4, hl: 7.5, hw: 5.5, h: 8, w0: 3, w1: 5, door: 5 };
   return (u, v, z) => {
-    if (z < 1) return Math.abs(u + 2) < 9.5 && Math.abs(v + 4) < 9.5 ? (mod(u + v, 4) < 1 ? 'conc-' : 'conc') : null;   // a limestone pad
-    const h = house(u, v, z, HUT); if (h) return h;
-    const r = hipRoof(u, v, z, -9, 5, -11, 3, 8, 0.6, 1); if (r) return r;
-    const mu = u + 12, mv = v + 12;
-    if (Math.abs(mu) < 1.4 && Math.abs(mv) < 1.4 && z < 2) return 'sandst';
-    if (Math.abs(mu) < 0.6 && Math.abs(mv) < 0.6 && z < 22) return mod(z, 6) < 1 ? 'steel' : 'timber';
-    if (Math.abs(mu) < 1.2 && Math.abs(mv) < 1.2 && z >= 22 && z < 24) return lit ? 'gold@4' : 'gold@2';
-    if (inBox(u, v, z, 7, 11, -8, -4, 1, 4)) return z >= 3 ? 'timber+' : 'timber';
-    if (inBox(u, v, z, 7.5, 10, -7.5, -5, 4, 6)) return 'timber+';
-    return lampPost(u, v, z, 8, 6, 7, lit);
+    if (z < 1) {   // a pale pad with moss in its joints and a pearl kerb
+      const k = rrIn(u, v, -1, -2, 10, 10, 4);
+      if (k <= 0) return null;
+      if (k < 1) return 'pearl';
+      return mod(u + v, 4) < 1 ? (hash(Math.floor(u), Math.floor(v), 33) > 0.5 ? 'sprout-' : 'conc-') : 'conc';
+    }
+    const b = bubble(u, v, z, -4, -5, 4.6, 4.4, 6); if (b && z > 6) return b;
+    const p = pod(u, v, z, LAB); if (p) return p;
+    if (Math.hypot(u - 3, v + 12) < 1.8 && z < 1.5) return 'chrome';
+    const t = turbine(u, v, z, 3, -12, 18, 0.9, 0.6, 7, ph, lit ? 'gold@4' : 'gold@2'); if (t) return t;
+    const s = solar(u, v, z, { u0: 6, u1: 11, v0: -9, v1: -3.5, z0: 2, k: 0.5 }, ph); if (s) return s;
+    if (inBox(u, v, z, -9, -3, 3, 5.5, 1, 3)) return z >= 2 ? lawn(u, v, 5) : 'pearl';
+    if (inBox(u, v, z, -8.5, -3.5, 3.5, 5, 3, 4) && vnoise(u / 1.5, v, 35) > 0.4) return hash(Math.floor(u), 0, 36) > 0.8 ? 'blush@4' : 'sprout~';
+    return bollard(u, v, z, 8.5, 5.5, 6, lit ? 'gold@4' : 'gold@3');
   };
 };
 const LAB_SPR = [];
-const labSpr = f => (LAB_SPR[f] ||= render(labModel(f === 0), 16, 26));
+const labSpr = (f, ph = 0) => (LAB_SPR[f * PH_N + ph] ||= render(labModel(f === 0, ph), LAB_R, LAB_Z));
 
 /* the landing: a long timber jetty out from the beach in front of the camp, where the supply boat ties up.
    It is drawn on the sea, three tiles long; its +u points out to sea */
 const dockModel = (u, v, z) => {
   if (u >= -24 && u < 22 && Math.abs(v) < 3 && z >= 2 && z < 3) return mod(u, 2) < 1 ? 'timber+' : 'timber';
   if (u >= -24 && u < 22 && Math.abs(Math.abs(v) - 2.5) < 0.5 && mod(u, 6) < 1 && z < 2) return 'timber-';
-  if (Math.abs(Math.abs(v) - 2.4) < 0.6 && mod(u + 3, 12) < 1.2 && z >= 3 && z < 4) return 'iron';
-  { const lp = lampPost(u, v, z, 20, -2.2, 8, true); if (lp) return lp; }
-  // the supply boat: a cream hull, a maroon band, a wheelhouse with its windows, a mast with a yellow light
-  const t = (u - 3) / 13, dv = v - 7.2, half = 3.4 * Math.sqrt(Math.max(0, 1 - t * t * (t > 0 ? 1.25 : 0.7)));
-  if (Math.abs(t) < 1 && Math.abs(dv) < half && z < 5) {
-    const inner = Math.abs(dv) < half - 1;
-    if (inner && z >= 3) return null;          // open above the deck
-    if (inner && z >= 2) return 'timber+';     // the deck
-    return z >= 4 ? 'white+' : z >= 3 ? 'maroon' : z >= 1 ? 'white' : 'white-';
+  if (Math.abs(Math.abs(v) - 2.4) < 0.6 && mod(u + 3, 12) < 1.2 && z >= 3 && z < 4) return 'chrome';
+  { const lp = bollard(u, v, z, 20.5, -2.5, 8, 'gold@4'); if (lp) return lp; }
+  // the supply boat: an electric catamaran, two pearl hulls banded in the park's maroon under a timber deck,
+  // a glass cabin with solar glass for its roof, a chrome mast with a yellow light
+  const t = (u - 3) / 13;
+  for (const hv of [4.6, 9.8]) {
+    const half = 1.7 * Math.sqrt(Math.max(0, 1 - t * t * (t > 0 ? 1.3 : 0.8)));
+    if (Math.abs(t) < 1 && Math.abs(v - hv) < half && z < 3) return z >= 2 ? 'maroon' : z >= 1 ? 'pearl' : 'pearl-';
   }
-  if (inBox(u, v, z, -6, 1, 4.8, 9.6, 3.5, 9)) {
-    if (z >= 8) return 'white+';
-    if (z >= 5.5 && z < 7.5 && (u >= 0 || v >= 8.6) && mod(u >= 0 ? v : u, 2) < 1.2) return 'glass';
-    return 'white';
+  if (Math.abs(t) < 0.8 && v > 3.6 && v < 10.8 && z >= 3 && z < 4) return mod(u, 2) < 1 ? 'timber+' : 'timber';
+  if (inBox(u, v, z, -7, 3, 4.2, 10.2, 8, 9)) return u < -6.2 || u > 2.2 || v < 5 || v > 9.4 ? 'chrome@3' : mod(u, 2.5) < 0.6 ? 'chrome@2' : 'solar@2';
+  if (inBox(u, v, z, -6, 2, 5, 9.4, 4, 8)) {
+    if (z < 5) return 'pearl';
+    if ((u >= 1 || v >= 8.4) && z < 7.5) return mod(u >= 1 ? v : u, 2.5) < 0.6 ? 'pearl+' : mod((u >= 1 ? v : u) + z, 5) < 1 ? 'aero@4' : 'aero';
+    return 'pearl';
   }
-  if (Math.hypot(u + 2.5, v - 7.2) < 0.6 && z >= 9 && z < 17) return 'timber';
-  if (Math.hypot(u + 2.5, v - 7.2) < 1 && z >= 17 && z < 18) return 'gold@3';
+  if (Math.hypot(u + 2.5, v - 7.2) < 0.6 && z >= 9 && z < 15) return 'chrome';
+  if (Math.hypot(u + 2.5, v - 7.2) < 1 && z >= 15 && z < 16) return 'gold@3';
   return null;
 };
 // a nest: a low mound of scraped earth ringed with a clutch of eggs, for the species that brood
@@ -1451,35 +1551,36 @@ const steleModel = (u, v, z) => {
   if (z >= 17 && z < 20 && Math.abs(u) < 3 - (z - 17) && Math.abs(v) < 3 - (z - 17)) return 'sandst+';
   return null;
 };
-// a lighthouse on the rocks: whitewashed, banded in the park's maroon, its lamp turning (two frames, lit and dark)
+// a lighthouse on the rocks: a pearl tower wound with a band of glass, a maroon band for the livery, a planted
+// gallery, and its lantern a glass bubble that glows in the park's yellow as it turns (two frames, lit and dark)
 const lighthouseModel = lit => (u, v, z) => {
-  const r = Math.hypot(u, v);
+  const r = Math.hypot(u, v), a = Math.atan2(v, u);
   if (z < 3) return r < 5.6 && vnoise(u / 2, v / 2, 71) > 0.25 - z * 0.1 ? 'stone' : null;
-  if (z < 28) return r < 3.4 - z * 0.03 ? ((z >= 9 && z < 11) || (z >= 19 && z < 21) ? 'maroon' : u > v + 2.5 && z > 5 && z < 8 ? 'ink@1' : 'white') : null;
-  if (z < 29) return r < 4.2 ? 'iron' : null;
-  if (z < 33) return r < 2.4 ? (Math.abs(mod(Math.atan2(v, u) * 2, Math.PI) - Math.PI / 2) < 0.35 ? 'iron' : lit ? 'gold@4' : 'glass') : r < 4 && r > 3.4 && z < 30 ? 'iron' : null;
-  if (z < 35) return r < 2.6 - (z - 33) ? 'maroon' : null;
+  if (z < 26) {
+    const rr = 3.4 - z * 0.035; if (r >= rr) return null;
+    if (z < 4) return 'chrome';
+    if (z >= 12 && z < 14) return 'maroon';
+    if (u > v + 2.4 && z >= 4 && z < 7.5) return Math.abs(u - v - 3) < 1 && z < 7 ? 'aero@1' : 'gold@3';
+    return mod(a / (Math.PI * 2) + z / 11, 1) < 0.15 ? (facing(u, v, 0) > 0.55 ? 'aero@4' : 'aero~') : 'pearl~';
+  }
+  if (z < 27) return r < 4.6 ? (r > 3.8 ? 'pearl+' : 'pearl') : null;
+  if (z < 28) return r < 4.6 && r > 3.6 ? lawn(u, v, 9) : null;
+  if (z < 32) {
+    if (r >= 2.6) return null;
+    if (Math.abs(mod(a * 2, Math.PI) - Math.PI / 2) < 0.3) return 'pearl';
+    if (lit) return r < 1.4 ? 'gold@4' : 'gold@3';
+    return facing(u, v, 0) > 0.55 ? 'aero@4' : 'aero';
+  }
+  if (z < 34) return r < 2.9 - (z - 32) * 0.9 ? 'pearl~' : null;
+  if (z < 35.5) return r < 0.7 ? (lit ? 'gold@4' : 'gold@2') : null;
   return null;
 };
-/* a windmill of the islands: a whitewashed drum under a terracotta cap, four canvas sails on lattice spars
-   turned to the camera's side. Two frames, the sails a quarter turn apart, so they turn as the wind blows */
+/* a wind turbine on the open ground, where the island's windmill stood: a pearl tower on a chrome pad, its
+   door at the foot, the nacelle facing the camera and three blades turning. Four frames, a blade's turn */
 const millModel = f => (u, v, z) => {
-  const r = Math.hypot(u, v);
-  if (z < 20 && r < 4.4 - z * 0.06) return z < 1.5 ? 'sandst-' : u > 3 && Math.abs(v) < 1 && z < 6 ? 'timber' : u > 2.6 && Math.abs(v - 1.5) < 0.8 && z > 10 && z < 13 ? 'ink@1' : 'stucco';
-  if (z >= 20 && z < 25 && r < 3.6 - (z - 20) * 0.7) return 'terra';
-  // the sails, in the plane square to (1, 1) a little in front of the cap: along it a, up it z. Each sail is a
-  // timber spar with a canvas blade down one side of its outer two-thirds
-  const hu = 3.6, hv = 3.6, hz = 18.5, a = (u - v) / SQ2, depth = (u + v) / SQ2 - (hu + hv) / SQ2;
-  if (Math.abs(depth) > 0.7) return null;
-  if (Math.hypot(a, z - hz) < 1.3) return 'timber+';
-  for (let k = 0; k < 4; k++) {
-    const ph = 0.4 + f * Math.PI / 4 + k * Math.PI / 2, da = Math.cos(ph), dz = Math.sin(ph);
-    const t = a * da + (z - hz) * dz, off = -a * dz + (z - hz) * da;
-    if (t < 0.5 || t > 9.5) continue;
-    if (Math.abs(off) < 0.55) return 'timber';
-    if (t > 3 && off > 0 && off < 2.6) return mod(t, 2.2) < 0.55 || off > 2 ? 'canvas' : 'white+';
-  }
-  return null;
+  if (z < 1) return Math.hypot(u + 1, v + 1) < 3 ? 'chrome' : null;
+  if (z < 4.5 && Math.abs(u - v) < 1.2 && u + v > 0.6 && Math.hypot(u + 1, v + 1) < 2.1) return z >= 4 ? 'gold@3' : 'aero@1';
+  return turbine(u, v, z, -1, -1, 27, 1.7, 0.9, 10, f, null);
 };
 /* ---------- the creatures ----------
    Every animal is built from a few primitives (tapered capsules, ellipsoids, kite plates, discs, sails and
@@ -3744,9 +3845,26 @@ let CLOUDS = null;
 function airLife(t, vis) {
   const still = reduceMotion, lt = still ? 0 : t, old = a => { const A = ageAt(a.i, a.j); return A && isAlive(A); };
   for (const f of FALL) { ctx.fillStyle = f.c; ctx.fillRect(snap(f.x), snap(f.y), 1, 1); }
-  // smoke: the campfire at the field camp, the power house's stack from the field station on
-  {
-    const c = stationAt(), src = S.lv < 2 ? { x: c.x + 4, y: c.y - 6 } : { x: c.x - 4, y: c.y - 19 };
+  // smoke from the campfire at the basecamp; from the lodge on, nothing burns: bubbles rise off its water
+  // instead (the rill's foot, then the fountain), each a whole pixel at a time, a glint on its top left, popping
+  if (S.lv >= 2 && !still) {
+    const c = stationAt(), src = S.lv < 4 ? { x: c.x + 19, y: c.y + 9 } : { x: c.x + 1, y: c.y + 2 };
+    if (vis(src.x, src.y)) {
+      const n = Math.floor(t / 0.7);
+      for (let p = 0; p < 5; p++) {
+        const k = n - p, age = t - k * 0.7, life = 2.4 + hash(k, 2, 151);
+        if (age > life || hash(k, 1, 150) < 0.25) continue;
+        const x = snap(src.x + (hash(k, 3, 152) - 0.5) * 8 + Math.sin(age * 2.2 + k) * 2), y = snap(src.y - age * 9);
+        if (age > life - 0.15) { ctx.fillStyle = RAMP.aero[4]; for (const [a, b] of [[-2, 0], [2, 0], [0, -2], [0, 2]]) ctx.fillRect(x + a, y + b, 1, 1); continue; }
+        if (hash(k, 4, 153) > 0.5) {
+          ctx.fillStyle = RAMP.aero[3]; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.fillRect(x + a, y + b, 1, 1);
+          ctx.fillStyle = RAMP.pearl[4]; ctx.fillRect(x - 1, y - 1, 1, 1);
+        } else { ctx.fillStyle = RAMP.aero[4]; ctx.fillRect(x, y, 1, 1); }
+      }
+    }
+  }
+  if (S.lv < 2) {
+    const c = stationAt(), src = { x: c.x + 4, y: c.y - 6 };
     if (vis(src.x, src.y) && !still) {
       const n = Math.floor(t / 0.45), SM = ['#e6dfd0', '#bdb6a6', '#8f8a7e'];
       for (let p = 0; p < 7; p++) {
@@ -3856,6 +3974,8 @@ function draw(now) {
      every other tile, by the kind of ground; the camp's olives and vines; the landmarks, the basecamp, each
      biome's research station, the nests, the landing and the animals. The surf runs in along every beach */
   const items = [], air = [], pnow = performance.now();
+  // the buildings' phase: what moves on them (blades, water, charge, glints) steps three times a second
+  const PH = reduceMotion ? 0 : Math.floor(t * 3) % PH_N;
   const plant = (kind, alt, x, y) => { const img = floraSpr(kind, alt); return () => sprite(swayOf(img)[swayFrame(kind, x, y, t)], x, y); };
   eachVisible((i, j) => {
     const L = landOf(i, j), r = regAt(i, j);
@@ -3883,13 +4003,13 @@ function draw(now) {
       }
     }
   });
-  { const c = scr(ST_AT.tx + 1.5, ST_AT.ty + 1.5); if (vis(c.x, c.y)) items.push([ST_AT.tx + ST_AT.ty + 3, () => putPrint(stationSpr(S.lv, Math.floor(t * 1.2) % 2), c.x, c.y, STATION_T0)]); }
+  { const c = scr(ST_AT.tx + 1.5, ST_AT.ty + 1.5); if (vis(c.x, c.y)) items.push([ST_AT.tx + ST_AT.ty + 3, () => putPrint(stationSpr(S.lv, Math.floor(t * 1.2) % 2, PH), c.x, c.y, STATION_T0)]); }
   // each unearthed biome's research station, printed in as the terraform starts; its lamp blinks while it researches
   for (const A of AGES) {
     if (!isAlive(A)) continue;
     const c = scr(A.pit.i + 0.5, A.pit.j + 0.5); if (!vis(c.x, c.y)) continue;
     const f = labOf(A).length && Math.floor(t * 2) % 2 ? 1 : 0;
-    items.push([A.pit.i + A.pit.j + 1.6, () => putPrint(labSpr(f), c.x, c.y, A.t0 + 250)]);
+    items.push([A.pit.i + A.pit.j + 1.6, () => putPrint(labSpr(f, PH), c.x, c.y, A.t0 + 250)]);
   }
   // a nest, by the founders that lay eggs, until the young hatch
   for (const id in S.rev) {
@@ -3901,11 +4021,11 @@ function draw(now) {
     const c = scr(DOCK.at.i + 0.5, DOCK.at.j + 0.5);
     if (vis(c.x, c.y)) { DOCK_SPR ||= render(dockModel, 24, 19, null, {}, 1, DOCK.k * Math.PI / 2); items.push([DOCK.at.i + DOCK.at.j + 1, () => sprite(DOCK_SPR, c.x, c.y)]); }
   }
-  // the landmarks: the K–Pg stone, the lighthouse (its lamp lit a beat in every three seconds), the windmill turning
+  // the landmarks: the K–Pg stone, the lighthouse (its lamp lit a beat in every three seconds), the wind turbine turning
   const mark = (L, img) => { if (!L) return; const c = scr(L.i + 0.5, L.j + 0.5); if (vis(c.x, c.y)) items.push([L.i + L.j + 1, () => sprite(img(), c.x, c.y)]); };
   mark(STELE, () => (LMK.stele ||= render(steleModel, 8, 21)));
   mark(LHOUSE, () => { const f = !reduceMotion && mod(t, 3) < 0.45 ? 1 : 0; return (LMK['lh' + f] ||= render(lighthouseModel(f), 8, 37)); });
-  mark(MILL, () => { const f = reduceMotion ? 0 : Math.floor(t * 2.5) % 2; return (LMK['mill' + f] ||= render(millModel(f), 12, 30)); });
+  mark(MILL, () => (LMK['mill' + PH] ||= render(millModel(PH), 12, 40)));
   DRAWN = [];
   for (const c of CR) {
     const p = scr(c.u, c.v);
@@ -5708,7 +5828,7 @@ if (DEV) {
   // for the review scripts: the roster's sprites, the world and the save, from the console
   window.TP = { SPECIES, SP, AGES, AGE, SLOTS, CR, GROUP, TREE, creatureSpr, stationSpr, labSpr, floraSpr, devSkip, get S() { return S; }, LEVELS, save, tick, hud, camTo, goSlot, goCamp,
     openPhylo, openCard, unearth, research, collect, logNote, spawn, scr, screenAt, landOf, regAt, ageAt, ST_AT, rebake, storedOf, genWorld, regen, overview, slotNear, TER, TI, goal, upgradeStation,
-    get DOCK() { return DOCK; }, get STELE() { return STELE; }, get LHOUSE() { return LHOUSE; }, get MILL() { return MILL; }, get CHUNKS() { return CHUNKS; }, get WB() { return WB; }, get WN() { return WN; }, get TT() { return TT; }, get LIFE() { return LIFE; }, landmarks: () => [render(steleModel, 8, 21), render(lighthouseModel(0), 8, 37), render(lighthouseModel(1), 8, 37), render(millModel(0), 12, 30), render(millModel(1), 12, 30)], researchCost, unearthCost, baseYield,
+    get DOCK() { return DOCK; }, get STELE() { return STELE; }, get LHOUSE() { return LHOUSE; }, get MILL() { return MILL; }, get CHUNKS() { return CHUNKS; }, get WB() { return WB; }, get WN() { return WN; }, get TT() { return TT; }, get LIFE() { return LIFE; }, landmarks: () => [render(steleModel, 8, 21), render(lighthouseModel(0), 8, 37), render(lighthouseModel(1), 8, 37), ...[0, 1, 2, 3].map(f => render(millModel(f), 12, 40))], researchCost, unearthCost, baseYield,
     get CAM() { return CAM; }, openLens, closeLens, get LENS() { return LENS; }, poke, dropFood, portions, FOODS, AMB, worldAt,
     traceCam, voxelizeP, buildOf, centreOf, paint, stageOf, cst, get DIO() { return DIO; } };
   // the tree must hold every species once, each branch point older than what's on it
