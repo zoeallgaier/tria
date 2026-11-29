@@ -290,7 +290,12 @@ status bar isn't restyled over the dark pages (Tria has no API for it).
 `ios-sync.sh` copies `games/`. Headless: `?test` on Tria's address passes the
 game its handle (`window.__cd`).
 
-## Tria City, the Minis and their homes (2026-11-28)
+## Mini City (was Tria City), the Minis and their homes (2026-11-28)
+
+**Renamed Mini City on 2026-11-29** (Zoe: "rename Tria City to Mini City"). Every word on
+screen says Mini City; code keeps `triacity` (the slug, `#/games/triacity`, `TC`, the
+`triacity.*` keys, `city_homes`, `tria-city.sql`) so saved homes and links carry over. Its
+buildings keep their names (Tria Tower stays). Older notes below say Tria City.
 
 **Zoe: "create a new 'mini game' that is actually a city. Tria City is a
 solarpunk futuristic mini city housing all the residents of Tria. Users can
@@ -390,13 +395,13 @@ bollard, lobby, shop door, the pergola and the plaza (`poolsNow`, `poolSpr`, `li
 and the low sun's light breaks on the sea (`glitter`, `waterMask`), the plaza's bulbs
 twinkle and fireflies drift in the park. `?at=HH:MM` sets Utah's clock for a look, with
 `?day=YYYY-MM-DD` for another day. The dock says **My Mini** and **My Space** (Zoe; My Room until
-2026-11-29), and the room's title is My Space. **Every game opens on THE GAMES SPLASH** (Zoe,
-2026-11-29: "a tria games splash, same as default but with the tile logo front and center and
-tria below", the tile being THE GAMES' isometric plinth, never the app icon:
-`games/plots/tile.svg`, pixel art from `node gen-game-tile.mjs`) over the turning wordmark, on your
+2026-11-29), and the room's title is My Space. **Every game opens on Tria's REGULAR splash**
+(Zoe, 2026-11-29: "use the regular splash load for everything, no separate one for games"; a
+games splash with an isometric tile over the wordmark lived a few hours that day and is gone with
+its `tile.svg` and `gen-game-tile.mjs`): the boot splash's `.splash-t` turning wordmark on your
 paper, laid over the frame while it loads (`gameSplash`, `.gsplash`) and gone as the game fades
-up; Tria City draws the same lockup in its `#loading` while it builds (`.ld-*`, kept equal by
-hand). CyberDefense's line is "Hold the base against waves of bots." A home is a window: dark empty,
+up; Mini City draws the same wordmark at the same size in its `#loading` while it builds
+(`.ld-word`, kept equal by hand). CyberDefense's line is "Hold the base against waves of bots." A home is a window: dark empty,
 curtained lived in, Tria teal yours with a pin. Up to 24 residents walk the
 paths. Drag pans, a tap opens a card. **The Mini** is v3 since 2026-11-29 (Zoe: "audit and redesign
 Tria Minis ... MODERN designs despite the 8bit design", "create cool gen z

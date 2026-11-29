@@ -16323,7 +16323,7 @@
     // from Tria City's sundial, back is the city (STEP_BACK steps onto it)
     const fromCity = navTrail[1] === CITY_HOME;
     mountToolbar({
-      leading: fromCity ? toolbarBackEl(CITY_HOME, 'Tria City') : toolbarBackEl('#/discover', 'Discover'),
+      leading: fromCity ? toolbarBackEl(CITY_HOME, 'Mini City') : toolbarBackEl('#/discover', 'Discover'),
       title: 'Daily',
       actions: canAnswer
         ? `<button type="button" class="toolbar-cta publish-fill" id="daily-answer" data-slots="2">` +
@@ -19113,7 +19113,7 @@
     // (and Tria City when its town hall did, 2026-11-29)
     const cxFrom = navTrail[1] === '#/' ? '#/' : navTrail[1] === CITY_HOME ? CITY_HOME : '#/discover';
     mountToolbar({
-      leading: toolbarBackEl(cxFrom, cxFrom === '#/' ? 'My Circle' : cxFrom === CITY_HOME ? 'Tria City' : 'Discover'),
+      leading: toolbarBackEl(cxFrom, cxFrom === '#/' ? 'My Circle' : cxFrom === CITY_HOME ? 'Mini City' : 'Discover'),
       title: 'Circles',
       actions: Store.communitiesReady()
         ? `<button type="button" class="toolbar-cta publish-fill" id="cx-new" data-slots="2">New circle</button>`
@@ -22152,7 +22152,7 @@
        filter is open or chosen tags dont need to be there"). A picked type
        tints the sliders, as on Updates and a profile. */
     mountToolbar(place
-      ? { leading: toolbarBackEl(CITY_HOME, 'Tria City'), title: place.title }
+      ? { leading: toolbarBackEl(CITY_HOME, 'Mini City'), title: place.title }
       : {
         leading: filterBtnEl('discover-filter-btn', discoverType, 'Filter search'),
         field: searchBar,
@@ -31600,7 +31600,7 @@
       '#/chats': 'Chats', '#/circles': 'Circles', '#/profile': 'Profile', '#/games': 'Mini Games' };
     if (fixed[path]) return fixed[path];
     if (path.startsWith('#/games/')) return gameOf(path.slice(8))?.name || 'Mini Games';
-    if (path.startsWith('#/city/')) return CITY_LISTS[path.slice(7)]?.title || 'Tria City';
+    if (path.startsWith('#/city/')) return CITY_LISTS[path.slice(7)]?.title || 'Mini City';
     if (path.startsWith('#/c/')) {
       const c = Store.community(decodeURIComponent(path.slice(4).split('/')[0]));
       return c ? c.name : 'Circle';
@@ -31860,7 +31860,7 @@
     // TRIA CITY (2026-11-28) is its own game too: the solarpunk city where everyone on Tria
     // has a home (games/triacity, Tria's own, so edited in place). You make your Mini and move
     // into your apartment. Not scored, no runs, no board, no rooms (`city`)
-    { slug: 'triacity', name: 'Tria City', live: true, city: true, mark: 'city',
+    { slug: 'triacity', name: 'Mini City', live: true, city: true, mark: 'city',
       line: 'Where everyone on Tria lives.',
       about: 'A mini city for everyone on Tria. Create a Mini and move in today.' },
   ];
@@ -32515,13 +32515,13 @@
     d.querySelector('.console .top')?.prepend(make('triaBack'));
     d.body.appendChild(make('triaOvBack'));
   }
-  /* THE GAMES SPLASH: the games' isometric tile over the turning wordmark, on your paper, while a
-     game's page loads (see .gsplash in app.css) */
+  /* THE SPLASH over a loading game: Tria's own boot splash, the turning wordmark on your paper
+     (Zoe, 2026-11-29: "use the regular splash load for everything, no separate one for games") */
   function gameSplash() {
     const el = document.createElement('div');
     el.className = 'gsplash';
     el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<div class="gsplash-lock"><div class="gsplash-tile"></div><div class="gsplash-word"><div class="wordmark splash-ramp"></div></div></div>`;
+    el.innerHTML = `<div class="splash-t"><div class="wordmark splash-ramp"></div></div>`;
     return el;
   }
 

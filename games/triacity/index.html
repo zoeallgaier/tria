@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="Tria City is a little solarpunk city where everyone on Tria has a home. Make your Mini and move into your apartment.">
+<meta name="description" content="Mini City is a little solarpunk city where everyone on Tria has a home. Make your Mini and move into your apartment.">
 <meta name="color-scheme" content="light dark">
-<title>Tria City</title>
+<title>Mini City</title>
 <!-- Tria's own tokens and faces (Oxygen, Instrument Serif), out of the bundle -->
 <link rel="stylesheet" href="../../css/tokens.css">
 <script>
@@ -146,23 +146,21 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .mk-foot{flex:none;display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:0.5px solid var(--rule);background:var(--bg)}
 .mk-foot > *{max-width:560px}
 
-/* THE GAMES SPLASH while the city builds: Tria's own lockup (.gsplash in Tria's app.css), the app
-   icon's tile over the wordmark, so the way in from Tria's splash is one unbroken picture. Keep equal. */
+/* THE SPLASH while the city builds: Tria's own boot splash (.splash-t in Tria's app.css), the wordmark
+   alone at its size, so the way in from Tria's splash is one unbroken picture. Keep equal. */
 .loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);transition:opacity .3s var(--ease-soft)}
 .loading.gone{opacity:0;pointer-events:none}
-.ld-lock{display:flex;flex-direction:column;align-items:center;gap:18px}
-.ld-tile{width:128px;height:80px;image-rendering:pixelated;background:url(../plots/tile.svg) center/100% 100% no-repeat}
-.ld-word{width:5.25rem;aspect-ratio:1650/1028;-webkit-mask:url(../../icons/wordmark.svg) center/contain no-repeat;mask:url(../../icons/wordmark.svg) center/contain no-repeat;
+.ld-word{width:clamp(7rem,28vw,11.5rem);aspect-ratio:1650/1028;-webkit-mask:url(../../icons/wordmark.svg) center/contain no-repeat;mask:url(../../icons/wordmark.svg) center/contain no-repeat;
   background:var(--splash-band,linear-gradient(115deg,#00c9ce,#00cc9e))}
 @media (prefers-reduced-motion: reduce){.card,.maker{animation:none}}
 </style>
 </head>
 <body>
-<canvas id="cv" aria-label="Tria City"></canvas>
+<canvas id="cv" aria-label="Mini City"></canvas>
 <div class="app">
   <header class="bar">
     <button class="disc" id="back" type="button" aria-label="Back to Mini Games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="bar-mid"><h1 class="bar-title" id="title">Tria City</h1><p class="bar-stats" id="reads"></p></div>
+    <div class="bar-mid"><h1 class="bar-title" id="title">Mini City</h1><p class="bar-stats" id="reads"></p></div>
     <span aria-hidden="true"></span>
   </header>
   <div class="stage" id="stage"></div>
@@ -179,14 +177,14 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
     <div class="mk-show">
       <button class="mk-stage" id="mkStage" type="button" aria-label="Wave"><canvas id="mkCv" aria-hidden="true"></canvas></button>
       <p class="mk-name" id="mkName">You</p>
-      <p class="mk-hint" id="mkHint">This is you in Tria City.</p>
+      <p class="mk-hint" id="mkHint">This is you in Mini City.</p>
     </div>
     <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div>
     <div class="mk-opts" id="mkOpts"></div>
   </div>
   <div class="mk-foot" id="mkFoot"></div>
 </section>
-<div class="loading" id="loading" role="status" aria-label="Loading Tria City"><div class="ld-lock" aria-hidden="true"><div class="ld-tile"></div><div class="ld-word"></div></div></div>
+<div class="loading" id="loading" role="status" aria-label="Loading Mini City"><div class="ld-word" aria-hidden="true"></div></div>
 <script>
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -3508,7 +3506,7 @@ function tap(x, y) {
 const stage = $('#stage');
 function setTitle() {
   const p = lotOfId(me.id);
-  $('#title').textContent = scene === 'room' ? 'My Space' : 'Tria City';
+  $('#title').textContent = scene === 'room' ? 'My Space' : 'Mini City';
   const lived = residents.length;
   $('#reads').innerHTML = scene === 'room'
     ? (p ? `<span>${esc(LOTS[p.lot].name)}</span><span>Floor <b>${p.f}</b></span><span>Room <b class="you">${esc(p.apt)}</b></span>` : '')
@@ -3563,7 +3561,7 @@ stage.addEventListener('click', (e) => {
     // a place in Tria: the posts it holds, Discover narrowed to them; the way back lands you here again
     buzz('select');
     if (inTria) { keepCam(); say({ cd: 'go', to: k.slice(3) }); }
-    else toast('Open Tria City in Tria to see these.');
+    else toast('Open Mini City in Tria to see these.');
   }
 });
 const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
@@ -3669,7 +3667,7 @@ function openMaker(first) {
   undoDraft = null; asking = false;
   $('#mkTitle').textContent = first && !home ? 'Make your Mini' : 'Your Mini';
   $('#mkName').textContent = me.name || 'You';
-  $('#mkHint').textContent = first ? 'Make a little you, then move into your home in Tria City.' : 'Tap yourself to wave.';
+  $('#mkHint').textContent = first ? 'Make a little you, then move into your home in Mini City.' : 'Tap yourself to wave.';
   $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}">${label}</button>`).join('');
   $('#maker').hidden = false;
   $('.mk-body').scrollTop = 0;
@@ -3800,7 +3798,7 @@ function saveMaker() {
   if (first) {
     seedWalkers(); buildTowers();
     const p = lotOfId(me.id);
-    toast(p ? `Welcome home. You live in ${LOTS[p.lot].name}, ${aptName(p)}.` : 'Welcome to Tria City.');
+    toast(p ? `Welcome home. You live in ${LOTS[p.lot].name}, ${aptName(p)}.` : 'Welcome to Mini City.');
     goHome();
   } else { roomMini.wave = 1.1; setDock(); draw(); }
 }
