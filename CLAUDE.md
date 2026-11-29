@@ -454,7 +454,14 @@ space as the main board and use the same background as the city.
 simpliffffyyyyyyy!!!!! only one background basically go back to the first
 draft with refinements"): `drawRoomView` is the city's sky at its resting
 horizon (`skyLine`), its moving sea, haze and the sun's or moon's path on
-the water, washed by the hour, and a soft shadow under the room. Tried and
+the water, washed by the hour. **It stands on a piece of the city** (Zoe:
+"add land, like a touch of the sidewalk and landscaping and stuff of the city
+around the space"): `bakeLot`/`lotTop`, the town's paving with a teal inlay
+that glows after dark, a kerb, a planted lawn border and a hedge's edge, the
+island's pearl wall into the sea with surf at its foot, and `LOT_ITEMS` (the
+city's trees, lamps, a bench, a planter, flowers as 3x models, `vPlant`, in
+front of the room drawn over it). Nothing goes right behind the round window
+(it is open, a maple there read as a blob). Tried and
 taken out the same day: the live map behind the room, three scenes built
 round it (park, city, pier, picked by a `viewKind` ray; their city scene drew
 five towers where the city has three), and an overlook down from your tower.

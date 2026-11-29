@@ -3439,31 +3439,133 @@ function drawDayLife(a) {
 }
 /* ════ THE VIEW FROM MY SPACE ══════════════════════════════════════════════════════════════════════════
    Zoe, 2026-11-29: "just use the space as the main board and use the same background as the city.
-   simplify!!! only one background basically go back to the first draft with refinements". So My Space is
-   the room on the city's own backdrop, the way the island is the board on it: the same sky (the hour, the
-   sun and the real moon, the stars, the ranges, the birds, the clouds), the same horizon at the same height,
-   the same moving sea, its haze and the sun's or moon's path on the water, all washed by the hour. The room
-   floats over the sea with a soft shadow under it. One background for everyone; three scenes built round the
-   room (park, city, pier) and an overlook from your tower were tried the same day and taken out. */
+   simplify!!! only one background basically go back to the first draft with refinements", then "add land,
+   like a touch of the sidewalk and landscaping and stuff of the city around the space". So My Space is the
+   room on the city's own backdrop, the way the island is the board on it: the same sky (the hour, the sun
+   and the real moon, the stars, the ranges, the birds, the clouds), the same horizon at the same height, the
+   same moving sea, its haze and the sun's or moon's path on the water, all washed by the hour. The room stands
+   on A PIECE OF THE CITY (`LOT_GROUND`, baked once a size): the town's paving round it with a teal inlay that
+   glows after dark, a kerb, a lawn border planted with the ground's wildflowers and a hedge's edge, and the
+   island's pearl wall dropping into the sea with surf at its foot. On it the city's own trees, lamps, a bench,
+   planters and flowers, its models drawn 3x so they keep the room's pixel (`big`, `vPlant`); what stands in
+   front of the room draws over it. One background for everyone; three scenes built round the room and an
+   overlook from your tower were tried the same day and taken out. */
+const VS = 3, LOT_R = 76, LOT_WALL = 10;
+const big = (m, s) => (u, v, z) => m(u / s, v / s, z / s);
+const VSPR = {};
+function vBig(key, make, R, Z) { return VSPR[key] || (VSPR[key] = make().map(m => render(m, R, Z))); }
+function vPlant(k) {
+  if (k === 'lamp') return vBig('lamp', () => [big(lampModel, VS)], 4, 28);
+  const P = PLANTS[k], R = Math.ceil(P.R * VS) + 1, Z = Math.ceil(P.Z * VS) + 1;
+  return vBig(k, () => P.sway ? SWAYS.map(sw => big(P.m(sw), VS)) : P.ph ? Array.from({ length: PH_N }, (_, ph) => big(P.m(ph), VS)) : [big(P.m(), VS)], R, Z);
+}
+const lotGrass = (u, v) => {
+  const h = hash(Math.floor(u / 2), Math.floor(v / 2), 310), n = vnoise(u / 9, v / 9, 311);
+  if (h > 0.94) return GC.grassL;
+  if (h < 0.05) return GC.grassD;
+  return n > 0.62 ? '#8fc24a' : n > 0.36 ? GC.grass : '#6db23a';
+};
+const lotFlower = (u, v) => vnoise(u / 14, v / 14, 320) > 0.5 && hash(Math.floor(u / 2.5), Math.floor(v / 2.5), 321) > 0.74
+  ? WILDFLOWERS[Math.floor(hash(Math.floor(u / 2.5), Math.floor(v / 2.5), 322) * WILDFLOWERS.length)] : null;
+// the top of the lot: [colour, what glows after dark]
+function lotTop(u, v) {
+  const e = rrIn(u, v, 0, 0, LOT_R, LOT_R, 16);
+  if (e < 0) return null;
+  if (e < 1.5) return [GC.kerbLit];                                  // the island wall's lip
+  if (e < 13) return [lotFlower(u, v) || lotGrass(u, v)];            // the lawn border, planted
+  if (e < 14.5) return [GC.grassD];                                  // a hedge's edge
+  if (e < 16) return [GC.kerb];
+  if (e < 17) return [GC.kerbLit];
+  if (e > 22 && e < 24) return [GC.teal, '#00c9ce'];                 // the town's teal inlay
+  const row = Math.floor(v / 6), off = row % 2 ? 6 : 0;
+  return [mod(v, 6) < 0.8 || mod(u + off, 12) < 0.8 ? GC.pave : hash(Math.floor((u + off) / 12), row, 340) > 0.75 ? GC.paveLit : GC.plaza];
+}
+let lotBake = null;
+function bakeLot(ox, oy) {
+  const key = [BW, BH, ox, oy].join(':');
+  if (lotBake && lotBake.key === key) return lotBake;
+  const c = document.createElement('canvas'); c.width = BW; c.height = BH;
+  const g = c.getContext('2d'), im = g.createImageData(BW, BH), d = im.data;
+  const gc = document.createElement('canvas'); gc.width = BW; gc.height = BH;
+  const gg = gc.getContext('2d'), gim = gg.createImageData(BW, BH), gd = gim.data;
+  const uvOf = (x, y) => { const a = x - ox, b = 2 * (y - oy); return [(a + b) / 2, (b - a) / 2]; };
+  for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+    let hex = null, glow = null;
+    const [u, v] = uvOf(x, y), top = lotTop(u, v);
+    if (top) [hex, glow] = top;
+    else for (let dz = 1; dz <= LOT_WALL; dz++) {
+      // the wall: the lot's edge seen from the front, pearl with a teal band, surf at its foot
+      const [wu, wv] = uvOf(x, y - dz);
+      if (!lotTop(wu, wv)) continue;
+      const left = wv > wu;
+      hex = dz > LOT_WALL - 1.5 ? (hash(x, 0, 352) > 0.5 ? '#c4f4f2' : GC.crest)
+        : dz < 2.5 ? (left ? '#00a3a6' : GC.teal)
+        : mod(x, 10) < 1 ? GC.promJ : left ? '#b9c9cd' : '#e2ecee';
+      break;
+    }
+    if (!hex) continue;
+    const n = hexRgb(hex), k = (y * BW + x) * 4;
+    d[k] = n[0]; d[k + 1] = n[1]; d[k + 2] = n[2]; d[k + 3] = 255;
+    if (glow) { const m = hexRgb(glow); gd[k] = m[0]; gd[k + 1] = m[1]; gd[k + 2] = m[2]; gd[k + 3] = 255; }
+  }
+  g.putImageData(im, 0, 0); gg.putImageData(gim, 0, 0);
+  lotBake = { key, ground: c, glow: gc };
+  return lotBake;
+}
+// what stands on the lot, in the room's own units (the room is -42 to 41 a side)
+const LOT_ITEMS = [
+  [-70, -12, 'spruce'], [-66, 24, 'aspen'], [24, -66, 'aspen2'], [-40, -70, 'aspen'],
+  [62, 8, 'lamp'], [8, 62, 'lamp'], [60, -34, 'bench'], [-34, 60, 'planterV'],
+  [68, 40, 'sage'], [40, 68, 'rabbit'], [70, -8, 'lupine'], [-8, 70, 'lupine'],
+];
+const LOT_LAMPS = LOT_ITEMS.filter(i => i[2] === 'lamp');
+const inFront = (u, v) => u > ROOM_IN + 1 || v > ROOM_IN + 1;
 function drawRoomView(ox, oy) {
-  const L = lightNow(), hz = skyLine(), beat = reduce ? 0 : Math.floor(t * 3);
+  const L = lightNow(), hz = skyLine(), beat = reduce ? 0 : Math.floor(t * 3), night = L.night;
+  const B = bakeLot(ox, oy), scr = (u, v) => ({ x: ox + (u - v), y: oy + (u + v) / 2 });
   ctx = main;
   drawSky(hz);
+  // the sea and the lot, washed by the hour
   ctx = octx; octx.clearRect(0, 0, BW, BH);
   drawSea(hz, L);
   octx.clearRect(0, 0, BW, hz);
+  ctx.drawImage(B.ground, 0, 0);
+  ctx.fillStyle = 'rgba(16,40,24,0.2)';
+  for (const [u, v, k] of LOT_ITEMS) {
+    const r = (vPlant(k)[0].width / 5) | 0; if (r < 3) continue;
+    const c = scr(u, v);
+    for (let dy = -r >> 1; dy <= r >> 1; dy++) { const w = Math.round(r * Math.sqrt(Math.max(0, 1 - (2 * dy / r) ** 2))); ctx.fillRect(Math.round(c.x - w), Math.round(c.y + dy), 2 * w, 1); }
+  }
   washLayer(L);
   ctx = main; ctx.drawImage(off, 0, 0);
   drawHaze(hz, L);
-  if (L.moonXY && L.moon.alt > 0 && L.night > 0.3) glitter(L.moonXY.x, hz, '#e6ecff', L.night * (0.35 + 0.65 * L.moon.lit), beat);
+  if (L.moonXY && L.moon.alt > 0 && night > 0.3) glitter(L.moonXY.x, hz, '#e6ecff', night * (0.35 + 0.65 * L.moon.lit), beat);
   if (L.sunXY && L.sun.alt > -1 && L.sun.alt < 14) glitter(L.sunXY.x, hz, '#ffd49a', 1 - smooth(4, 14, L.sun.alt), beat);
-  // the room floats: a soft shadow on the water under its slab
-  ctx.fillStyle = 'rgba(8,40,60,0.22)';
-  for (let k = 0; k < 4; k++) { const w = ROOM_R * 2 - k * 16; ctx.fillRect(Math.round(ox - w / 2), oy + ROOM_R + 14 + k * 3, w, 2); }
+  if (night > 0.04) {
+    ctx.globalAlpha = night * 0.7; ctx.drawImage(B.glow, 0, 0);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = night * 0.8;
+    for (const [u, v] of LOT_LAMPS) { const c = scr(u, v), s = poolSpr(20, '#ffd98a'); ctx.drawImage(s, Math.round(c.x - s.ax), Math.round(c.y - s.ay)); }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+  // what stands, back to front; behind the room now, in front of it after it
+  const lay = (list) => {
+    ctx = octx; octx.clearRect(0, 0, BW, BH);
+    const drawn = [];
+    for (const [u, v, k] of list) {
+      const fr = vPlant(k), s = fr.length === 1 || reduce ? fr[0] : fr[Math.floor(t * 2 + hash(u, v, 5) * 4) % fr.length], c = scr(u, v);
+      blit(s, c.x, c.y); drawn.push({ s, x: Math.round(c.x - s.ax), y: Math.round(c.y - s.ay) });
+    }
+    washLayer(L);
+    ctx = main; ctx.drawImage(off, 0, 0);
+    if (night > 0.04) { ctx.globalAlpha = Math.min(1, night * 1.1); for (const it of drawn) if (it.s.glow) ctx.drawImage(it.s.glow, it.x, it.y); ctx.globalAlpha = 1; }
+  };
+  const order = [...LOT_ITEMS].sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+  lay(order.filter(([u, v]) => !inFront(u, v)));
+  return () => lay(order.filter(([u, v]) => inFront(u, v)));
 }
 function drawRoom() {
   const ox = Math.round(BW / 2), oy = Math.round(BH * 0.5 + 44);
-  drawRoomView(ox, oy);
+  const front = drawRoomView(ox, oy);
   blit(SPR.room, ox, oy);
   const m = roomMini, sx = ox + (m.u - m.v), sy = oy + (m.u + m.v) / 2 - ROOM_FLOOR;
   const moving = Math.hypot(m.tu - m.u, m.tv - m.v) > 0.6 && !reduce;
@@ -3472,6 +3574,7 @@ function drawRoom() {
   // a shadow under the feet
   ctx.fillStyle = 'rgba(42,26,14,0.35)'; ctx.fillRect(Math.round(sx - 8), Math.round(sy - 1), 16, 2); ctx.fillRect(Math.round(sx - 5), Math.round(sy), 10, 1);
   blit(s, sx, sy);
+  front();                                  // what stands in front of the room, over it
   drawList = [{ kind: 'me', s, x: Math.round(sx - s.ax), y: Math.round(sy - s.ay) }];
   roomOrigin = { ox, oy };
 }
