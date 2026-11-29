@@ -311,24 +311,40 @@ account order** (`Store.users()`'s, blocks left out), four homes a floor on
 the two faces the camera sees, Tria Tower first; a tower rises a floor at a
 time and a lot with nobody yet is staked out. A home is a window: dark empty,
 curtained lived in, Tria teal yours with a pin. Up to 24 residents walk the
-paths. Drag pans, a tap opens a card. **The Mini** is v2 since the same day
-(Zoe: "audit and redesign Tria Minis ... more detailed customization with
-MODERN designs despite the 8bit design. create cool gen z starter outfits",
-two moodboards: tall pixel kids in oversized fits, and chibi townsfolk with
-beards and hats): twenty-two small numbers (`MINI_KEYS`, `LISTS`), a v1 Mini
-carried over by `fromV1`. Face (skin, eyes and their colour, mouth, cheeks,
-facial hair), hair (14 styles, 15 colours), clothes (top, a print on a graphic
-tee, a layer, bottoms by cut, shoes, each with its colour) and extras (hat,
-glasses, jewelry, carry). Drawn big at 24 x 40 (the maker and the room), about
-two and a half heads tall, shaded by region with a selective outline (a part
-behind another darkened where they meet), and as a 10 x 13 chibi in the city.
-**The starter fits** (`FITS`, seventeen: Lo-fi, Study hall, Alt, Off duty,
-Commute, Grunge, Studio, Thrifted, Cozy, Y2K, Gorpcore, Skate, Prep, Minimal,
-Pleats, Flannel, Tria) set the clothes and extras, never the face or hair; the
-maker opens on them, each drawn on your own Mini, then tabs for Face, Hair,
-Clothes and Extras (a group shows only when it means something). Someone who
-hasn't made one walks as `seededMini(id)`, dressed in a starter fit. The room
-is 58 tall for the taller Mini (its door and window grew with it). **The home**
+paths. Drag pans, a tap opens a card. **The Mini** is v3 since 2026-11-29 (Zoe: "audit and redesign
+Tria Minis ... MODERN designs despite the 8bit design", "create cool gen z
+starter outfits", a favourite board (a skull tee, a belt and wallet chain,
+ripped cuffed jeans, chunky boots: the Alt fit), "silver jewelry, more
+options ... 2026 gen z trendy", "difference in ability, physical or mental,
+in race or whatever should be represented fairly", "gender and culture and
+everything too"): forty-five small numbers (`MINI_KEYS`, `LISTS`), kept by
+NAME across versions (`namesV1`, `namesV2`, `fromNames`), so a v1 or v2 Mini
+carries over. Drawn big at 24 x 46 (legs long as the favourite's), shaded by
+region with a selective outline, and as a 10 x 13 chibi in the city.
+**Fairness is built in** (after CHI 2025's inclusive avatar guidelines, Toca
+Boca, Bitmoji and Meta): Body is the FIRST tab (fourteen skins deep to light
+with undertones, build, chest apart from build, height, and ability: a
+wheelchair that rolls the city and the room, a cane, a white cane, crutches,
+a prosthetic arm or leg, a running blade, a limb difference, hearing aids or
+a cochlear implant in colours, a CGM, an insulin pump, the sunflower lanyard,
+ear defenders); faces and hair across heritage (monolid and hooded eyes,
+four noses, fuller lips, vitiligo, a birthmark; coils, locs, box braids,
+cornrows, bantu knots, an afro; a hijab, turban, headwrap, kippah, durag, a
+bindi); nothing gendered, pride flags are pins. **A fit never takes off what
+is someone's own** (`PROTECTED`: faith and culture's headwear, ear defenders,
+a comfort item) and **a guessed Mini never guesses a disability or a faith**
+(`seededMini`). Jewelry is silver by default (`metal`: Silver, Gold, Mixed).
+**The starter fits** (`FITS`, thirty, Alt first) set clothes and what goes
+with them, never the body, face, hair or piercings. **The maker** (audited
+the same day): no cards; your Mini breathes, blinks, hops on a change and
+waves when tapped, and a copy rides the bar once scrolled away (`#mkPeek`);
+every shape option is a thumbnail of YOUR Mini cropped to the part
+(`cropOf`, `drawThumb`), colours are swatches, a label names the pick; six
+tabs (Body first for a new Mini, then where you left off); groups only
+where they mean something; the foot is Shuffle (this tab only, then Undo for
+five seconds) and Done or Move in; the X asks Keep editing or Discard over
+changes. `city_homes.mini`'s check is 2000 bytes now (it was 600, before the
+SQL ever ran). The room is 58 tall for the taller Mini. **The home**
 is `roomModel`: a cutaway room over the sky, a 6 x 6 cell floor for furniture
 (`room.items`, empty; Furnish says Soon). **Kept** per account on the phone
 (`triacity.home.<id>`) and on the account in `city_homes`

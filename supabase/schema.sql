@@ -740,7 +740,7 @@ create table if not exists public.city_homes (
   mini       jsonb not null,
   room       jsonb,
   updated_at timestamptz not null default now(),
-  constraint city_homes_mini check (jsonb_typeof(mini) = 'object' and octet_length(mini::text) <= 600),
+  constraint city_homes_mini check (jsonb_typeof(mini) = 'object' and octet_length(mini::text) <= 2000),
   constraint city_homes_room check (room is null or (jsonb_typeof(room) = 'object' and octet_length(room::text) <= 20000))
 );
 
