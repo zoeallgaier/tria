@@ -4723,6 +4723,26 @@ const Store = (() => {
     if (error) return null;
     return (data || []).map(r => ({ id: r.user_id, mini: r.mini, room: r.room, at: Date.parse(r.updated_at) || 0 }));
   }
+  /* MINI CITY'S LIGHTS (city-lights.sql): a Set of the ids who opened Tria
+     today or yesterday, or null until the function answers. Otherwise a window
+     lights off what this reader can already see: a post, comment or like by
+     them in the last 36 hours. You are always home. */
+  const LIGHTS_MS = 36 * 3600e3;
+  async function cityLights() {
+    if (!state.session) return null;
+    const { data, error } = await sb.rpc('city_lights');
+    if (error) return null;
+    return new Set((data || []).map(r => String(typeof r === 'object' && r ? r.city_lights ?? Object.values(r)[0] : r)));
+  }
+  function cityLightsSeen() {
+    const since = new Date(Date.now() - LIGHTS_MS).toISOString(), seen = new Set();
+    const byName = new Map(state.users.map(u => [u.username, u.id]));
+    const note = (name, ts) => { if (name && ts && ts >= since) { const id = byName.get(name); if (id) seen.add(String(id)); } };
+    for (const p of state.posts) note(p.author, p._ts);
+    for (const c of state.comments) note(c.author, c._ts || c.date);
+    for (const l of state.likes) note(l.user, l._ts);
+    return seen;
+  }
   async function saveHome({ mini, room }) {
     const me = currentUser();
     if (!me || !mini || typeof mini !== 'object' || !(await probeCity())) return { ok: false };
@@ -4825,7 +4845,7 @@ const Store = (() => {
   return {
     noteOpen,
     // Minigames
-    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, saveHome, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
+    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
     init, refresh, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth

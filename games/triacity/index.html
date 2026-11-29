@@ -193,7 +193,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
    character and apartment skeleton"):
      THE CITY   an island of residential towers in the Frutiger Aero solarpunk hand Triassic Park's
                 buildings wear (pearl shells, aqua glass, living roofs, turbines), where every resident of
-                Tria has a home: a window that is theirs, lit while it is lived in, yours in Tria teal.
+                Tria has a home: a window that is theirs, its lights on while they are around on Tria, yours in Tria teal.
                 The towers rise a floor at a time as people move in; a lot nobody lives on yet is staked
                 out. Residents' Minis walk the paths.
      YOUR MINI  a little you: skin, hair and its colour, eyes, mouth, a top, its colour, bottoms, and one
@@ -469,11 +469,16 @@ function towerModel(T, lit, ph) {
       if (k === 1) {
         if (local < 3.2) return 'cream@3!';
         if (local > half - 3 && y < 3) return 'sprout@3';
+        // a warm bulb hung in the room, so lights on reads by day too
+        const lamp = Math.abs(local - half * 0.62);
+        if (lamp < 0.6 && y >= 5) return 'chrome@1';
+        if (lamp < 1.1 && y >= 4) return 'gold@4!';
         return mod(local + y, 6) < 1 ? 'aero@4!' : 'aero!';
       }
       if (k === 3) {
         // lived in, lights off: the blind half down, the plant still on the sill, nothing shining
-        if (y >= 5) return mod(y, 1) < 0.5 || local < 2.2 || local > half - 2.2 ? 'pearl@3' : 'pearl+';
+        if (y >= 5) return 'cream@3';
+        if (y >= 4) return 'cream@1';
         if (local > half - 3 && y < 3) return 'sprout@3';
         return 'aero@1';
       }
@@ -3332,15 +3337,43 @@ function drawCity() {
     drawFireflies(night);
     ctx.globalAlpha = 1;
   }
-  // your window, marked: a teal pin over it
+  // your window, marked: a little speech bubble with a heart in it, floating over it on a soft bob, its
+  // heart beating now and then and a sparkle winking beside it (Zoe: "redesign the indicator above my
+  // space to be cuter")
   const mine = lotOfId(me.id);
   if (mine && home && SPR.towers[mine.lot]) {
     const L = lotsNow[mine.lot].L, w = windowAt({ ...L }, mine.f, mine.slot), c = toScr(L.cu + w.u, L.cv + w.v, w.z);
-    const by = Math.round(c.y - 9 - (reduce ? 0 : Math.floor(t * 2) % 2));
-    ctx.fillStyle = K; ctx.fillRect(c.x - 5, by - 1, 10, 5); ctx.fillRect(c.x - 1, by + 4, 3, 3);
-    ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 4, by, 8, 3);
-    ctx.fillStyle = '#8ff4ee'; ctx.fillRect(c.x - 4, by, 8, 1);
-    ctx.fillStyle = '#00a884'; ctx.fillRect(c.x, by + 3, 1, 3);
+    drawHomeMark(Math.round(c.x), Math.round(c.y - 5), reduce ? 0 : t);
+  }
+}
+const HOME_MARK = [
+  '..KKKKKKK..',
+  '.KwwwwwwwK.',
+  'KwwLTwTTwwK',
+  'KwTLTTTTTwK',
+  'KwwTTTTTwwK',
+  'KwwwDTDwwwK',
+  '.KwwwDwwwK.',
+  '..KKKwKKK..',
+  '....KwK....',
+  '.....K.....',
+];
+const HOME_INK = { K, w: '#ffffff', T: '#00c9ce', L: '#8ff4ee', D: '#00a3a6' };
+const HOME_BEAT = { ...HOME_INK, T: '#8ff4ee', D: '#00c9ce', L: '#ffffff' };
+function drawHomeMark(x, foot, t) {
+  // a slow float: up a pixel, two, then back (never a jump), with a beat every few seconds
+  const bob = [0, 0, 1, 2, 2, 1][Math.floor(t * 3) % 6];
+  const beat = t && (t % 3.2) < 0.18, ink = beat ? HOME_BEAT : HOME_INK;
+  const ox = x - 5, oy = foot - HOME_MARK.length - bob;
+  HOME_MARK.forEach((row, ry) => { for (let rx = 0; rx < row.length; rx++) { const c = ink[row[rx]]; if (c) { ctx.fillStyle = c; ctx.fillRect(ox + rx, oy + ry, 1, 1); } } });
+  // a sparkle winks at the bubble's shoulder, one side then the other
+  if (t) {
+    const ph = Math.floor(t * 1.6) % 4;
+    if (ph < 2) {
+      const sx = ph ? ox + 12 : ox - 2, sy = oy + (ph ? 1 : 3);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(sx, sy, 1, 1);
+      ctx.fillStyle = '#8ff4ee'; ctx.fillRect(sx - 1, sy, 1, 1); ctx.fillRect(sx + 1, sy, 1, 1); ctx.fillRect(sx, sy - 1, 1, 1); ctx.fillRect(sx, sy + 1, 1, 1);
+    }
   }
 }
 // the hour's light over whatever is on the offscreen layer
@@ -3839,13 +3872,15 @@ function showLot(li) {
   const ppl = lot.people, mine = ppl.some(r => r.id === me.id);
   const names = ppl.slice(0, 3).map(r => r.id === me.id ? `<b class="you">You</b>` : `<b>${esc(nameOf(r))}</b>`);
   const more = ppl.length > 3 ? ` and ${ppl.length - 3} more` : '';
-  const sub = `${ppl.length} of ${UNITS(L)} homes lived in. ` + (names.length ? `${names.join(', ')}${more} live here.` : esc(L.about));
+  const on = ppl.filter(r => r.on !== false).length;
+  const sub = `${ppl.length} of ${UNITS(L)} homes lived in, ${on} with the lights on. ` + (names.length ? `${names.join(', ')}${more} live here.` : esc(L.about));
   showCard(L.name, `${lot.floors} floors`, sub);
 }
 function showResident(r) {
   const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : 'Waiting for a new tower';
   if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`);
-  showCard(nameOf(r), r.username ? '@' + r.username : '', r.mini ? `Lives in <b>${esc(where)}</b>.` : 'Hasn’t moved in yet.');
+  const lights = r.on === false ? ' Lights off.' : ' Lights on.';
+  showCard(nameOf(r), r.username ? '@' + r.username : '', (r.mini ? `Lives in <b>${esc(where)}</b>.` : 'Hasn’t moved in yet.') + (p ? lights : ''));
 }
 let toastTimer = 0;
 function toast(s) {

@@ -32589,7 +32589,17 @@
         .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, blocked: Store.isBlocked(u.username) }))
         .filter(r => !r.blocked).map(({ blocked, ...r }) => r);
       const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents };
+      // whose lights are on (city-lights.sql: opened Tria today or yesterday; until it runs, a sign of
+      // life this reader can see), handed over with the homes, or behind them if it comes later
+      const lightsOn = (set) => { for (const r of residents) r.on = set.has(String(r.id)); };
+      lightsOn(Store.cityLightsSeen());
       let sent = false;
+      Store.cityLights().then((set) => {
+        if (!set) return;
+        if (meU) set.add(String(meU.id));
+        lightsOn(set);
+        if (sent) post({ tria: 'lights', on: residents.filter(r => r.on).map(r => r.id) });
+      }, () => {});
       const send = (homes) => {
         if (sent) return;
         sent = true;

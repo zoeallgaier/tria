@@ -402,7 +402,16 @@ its `tile.svg` and `gen-game-tile.mjs`): the boot splash's `.splash-t` turning w
 paper, laid over the frame while it loads (`gameSplash`, `.gsplash`) and gone as the game fades
 up; Mini City draws the same wordmark at the same size in its `#loading` while it builds
 (`.ld-word`, kept equal by hand). CyberDefense's line is "Hold the base against waves of bots." A home is a window: dark empty,
-curtained lived in, Tria teal yours with a pin. Up to 24 residents walk the
+Tria teal yours. **Its lights say whether its resident is really around** (Zoe, 2026-11-29: "use
+people's apartment lights on or off as indicators of actually being active or not on the app"): on
+(warm, a curtain and a hung bulb, `lit()` 1) if they opened Tria today or yesterday, off (a beige
+blind half down, nothing shining, 3) if not. `supabase/city-lights.sql`'s `city_lights()` reads the
+open ping's `user_days` and hands out only WHO, never when (**NOT run** as of 2026-11-29); until it
+answers, `Store.cityLightsSeen` lights anyone with a post, comment or like the reader can see from the
+last 36 hours. `r.on` rides `init`, `{tria: lights}` if it lands later; the cards say Lights on or off.
+**Your window wears a heart bubble** (`drawHomeMark`, `HOME_MARK`; Zoe: "redesign the indicator above
+my space to be cuter"; it was a teal pin): a white speech bubble with a teal heart, floating on a soft
+bob, the heart beating every 3.2s and a sparkle winking at its shoulder, still under Reduce Motion. Up to 24 residents walk the
 paths. Drag pans, a tap opens a card. **The Mini** is v3 since 2026-11-29 (Zoe: "audit and redesign
 Tria Minis ... MODERN designs despite the 8bit design", "create cool gen z
 starter outfits", a favourite board (a skull tee, a belt and wallet chain,
