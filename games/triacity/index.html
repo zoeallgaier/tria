@@ -70,6 +70,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .card-sub{margin:0;font-size:.9rem;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .card-sub b{font-weight:700;color:var(--text)}
 .card-sub b.you{color:var(--heart)}
+.card-acts{display:flex;gap:8px;margin-top:10px}
+.card-acts .pill{min-height:44px;flex:1 1 0;font-size:.95rem}
 .card-x{flex:none;align-self:flex-start;width:36px;height:36px;margin:-4px -2px 0 0}
 .card-x svg{width:16px;height:16px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
@@ -655,17 +657,303 @@ const spikes = (ramp) => (sw) => (u, v, z) => {
 };
 // a mast for the plaza's string lights
 const mastModel = (u, v, z) => Math.hypot(u, v) > 0.8 || z >= 13 ? null : z > 12 ? 'chrome+' : 'pearl';
-// the solar ferry round the island: a pearl hull with a teal stripe, a glass cabin lit after dark, solar roof
-const ferryModel = (alongV) => (u, v, z) => {
-  if (alongV) [u, v] = [v, u];
-  const au = Math.abs(u), w = 2.4 * Math.sqrt(Math.max(0, 1 - (u / 6.5) ** 2));
-  if (au > 6.5 || Math.abs(v) >= w) return null;
-  if (z < 1) return 'pearl';
-  if (z < 1.6) return 'tria@3';
-  if (au < 3.4 && Math.abs(v) < w - 0.6) {
-    if (z < 3.6) return mod(u, 1.7) < 0.4 ? 'pearl+' : 'aero@4!';
-    if (z < 4.2) return au > 3 ? 'chrome+' : 'solar@2';
+// a café table under a parasol, two stools by it
+const tableModel = (u, v, z) => {
+  const d = Math.hypot(u, v);
+  if (z >= 7 && z < 8.2 && d < 4 - (z - 7) * 1.6) return mod(Math.atan2(v, u) * 6 / Math.PI, 2) < 1 ? 'mint@4' : 'pearl@4';
+  if (d < 0.35 && z < 7) return 'chrome+';
+  if (d < 1.5 && z >= 2.6 && z < 3.2) return 'pearl+';
+  if (d < 0.5 && z < 2.6) return 'chrome';
+  for (const s of [-1, 1]) if (Math.hypot(u - s * 2.4, v + s * 0.6) < 0.8 && z < 1.8) return z > 1.2 ? 'timber+' : 'chrome';
+  return null;
+};
+// a flag on a pole, Tria teal, waving through the phases
+const flagModel = (ph) => (u, v, z) => {
+  if (Math.hypot(u, v) < 0.45 && z < 17) return z > 16 ? 'chrome+' : 'pearl+';
+  const w = u - v;                                     // the flag runs out across the view
+  if (w > 0.4 && w < 7 && Math.abs(u + v) < 0.9) { const off = Math.sin(w * 0.9 - ph * Math.PI / 2) * 0.7; if (z > 12 + off && z < 16 + off) return z > 14 + off ? 'tria@4' : 'mint@3'; }
+  return null;
+};
+
+/* —— THE PLACES' BUILDINGS, in the town's pearl hand with a colour each. A shop is its shell (shopShell: a box
+   on a chrome plinth with soft corners, a glass front showing what's inside, a striped awning over the door, a
+   band, an upper floor of windows lit warm after dark, vines falling off a green roof) and what makes it itself,
+   asked first (`own`, which answers undefined to fall through). In the shop's frame: x out of its door, y along
+   the street, z up; the faces seen are +x and +y —— */
+const GF = 10;   // a shop's ground floor
+const CLOTHES = ['blush@3', 'tria@3', 'gold@4', 'lupin@3', 'cream@4', 'solar@3', 'ember@3', 'mint@3', 'pearl@4'];
+const SLEEVES = ['blush@4', 'gold@4', 'tria@4', 'lupin@4', 'mint@4', 'cream@4', 'ember@4', 'aero@4'];
+function shopShell(S, ph) {
+  const { hx, hy, H } = S, P = LOOKS[S.id], wall = P.wall || 'pearl', trim = P.trim || 'pearl+';
+  const rc = S.kiosk ? 1.5 : 2.5, AZ = S.kiosk ? H - 0.6 : GF + 0.4;
+  return (x, y, z) => {
+    if (P.own) { const o = P.own(S, x, y, z, ph); if (o !== undefined) return o; }
+    // the awning, out over the forecourt, falling away from the wall to a scalloped hem
+    if (P.awn && x >= hx && x < hx + 3.2 && Math.abs(y) < hy - 1.5) {
+      const top = AZ - (x - hx) * 0.45;
+      if (z >= top - 0.9 && z < top) return mod(y, 3.2) < 1.6 ? P.awn[0] : P.awn[1];
+      if (x > hx + 2.4 && z >= top - 1.7 && z < top && mod(y, 1.6) < 0.8) return P.awn[0];
+      return null;
+    }
+    const s = rrIn(x, y, 0, 0, hx, hy, rc);
+    if (s <= 0) return null;
+    if (z < 1) return 'chrome';
+    if (z >= H) {
+      if (z < H + 1.3 && s < 1) return trim;
+      if (z < H + 0.7) return P.roof === 'solar' ? (mod(x, 3) < 0.5 || mod(y, 3) < 0.5 ? 'chrome@3' : 'solar@2') : lawn(x, y, 3);
+      return null;
+    }
+    if (P.roof !== 'solar' && s < 0.9 && z > H - 4 && vnoise((x + y) / 1.6, z / 1.3, 172) > 0.62 + (H - z) * 0.04) return 'sprout~';
+    const fx = x > hx - 1, fy = y > hy - 1;
+    if (fx && z < Math.min(GF, H)) {
+      if (z >= Math.min(GF, H) - 1.4) return trim;                         // the fascia
+      if (!S.kiosk && Math.abs(y) < 2 && z < GF - 2.4) return Math.abs(y) > 1.4 || z > GF - 2.9 ? trim : 'aero@1';   // the door
+      if (z < 1.8) return trim;                                             // the stall riser
+      if (Math.abs(mod(y + 1, 7) - 3.5) > 3) return trim;                  // slim pillars
+      return P.goods ? P.goods(y, z, ph) : 'aero';
+    }
+    if (z >= GF - 0.2 && z < GF + 1) return trim;                          // the band between floors
+    if (fx || fy) {
+      const a = fx ? y : x, zz = z > GF ? z - GF : z, top = z > GF ? H - GF - 1.6 : GF - 2;
+      if (zz > 2.4 && zz < top && Math.abs(mod(a, 5) - 2.5) < 1.6) return hash(Math.floor(a / 5), (fx ? 1 : 2) + (z > GF ? 4 : 0), 173 + hx) > 0.55 ? 'aero@4!' : 'aero';
+    }
+    return wall;
+  };
+}
+// the bulbs of a marquee chasing round it: lit, or resting
+const bulb = (t, ph) => mod(t - ph * 0.6, 2.4) < 0.8 ? 'gold@4!' : 'gold@2';
+// a point on a line segment's distance, for hangers and hands
+const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, q = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - ax - q * dx, py - ay - q * dy); };
+const LOOKS = {
+  // THE CINEMA: brick red with a marquee of chasing bulbs over the door and a tall blade sign at its corner,
+  // posters in the windows, a roof of solar glass
+  cinema: { wall: 'blush@1', trim: 'pearl+', roof: 'solar',
+    goods: (y, z) => {
+      const k = Math.floor((y + 1) / 7), a = Math.abs(mod(y + 1, 7) - 3.5);
+      if (z < 2.6 || z > 8.4 || a > 2.3) return 'solar@1';
+      if (a > 1.8 || z < 3.1 || z > 7.9) return 'gold@3';
+      const r = ['lupin', 'tria', 'ember', 'mint', 'gold'][mod(k, 5)];
+      return z > 6.4 ? r + '@4' : Math.hypot(mod(y + 1, 7) - 3.5, z - 5.2) < 1.1 ? 'pearl@4' : r + '@2';
+    },
+    own: (S, x, y, z, ph) => {
+      const { hx, hy } = S;
+      // the marquee: a lit board of letters on a box out over the door, bulbs round its face
+      if (x >= hx - 0.5 && x < hx + 3 && Math.abs(y) < 10 && z >= 11 && z < 15.6) {
+        if (x < hx + 2.2) return z < 11.8 ? 'chrome' : 'blush@2';
+        if (z < 11.8 || z > 14.8 || Math.abs(y) > 9.2) return bulb(y + z, ph);
+        const row = z > 13.3 ? 1 : 0, c = Math.floor(y / 1.6);
+        return mod(y, 1.6) < 1 && Math.abs(z - (row ? 14 : 12.6)) < 0.5 && hash(c, row, 175) > 0.25 ? 'solar@1' : 'pearl@4';
+      }
+      // the blade sign up the corner, its edges bulbs running up it
+      if (y > hy - 4 && y < hy - 2.6 && x > hx - 2.4 && x < hx + 2.6 && z >= 11 && z < 31) {
+        if (x < hx - 1.6 || x > hx + 1.8 || z > 30.2) return bulb(z, ph);
+        return mod(z, 3.2) < 2.2 && x > hx - 0.8 && x < hx + 1 ? 'pearl@4!' : 'blush@3';
+      }
+      return undefined;
+    } },
+  // THE RECORD STORE: purple, crates of sleeves in its window, and a record the size of the shop standing on
+  // its roof, its label turning
+  records: { wall: 'lupin@2', trim: 'pearl+', awn: ['lupin@4', 'pearl@4'],
+    goods: (y, z) => {
+      if (z < 3.6) return mod(y, 2.4) < 0.3 ? 'timber@1' : 'timber@3';
+      if (z < 6.8) return mod(y, 1.5) < 0.3 || z > 6.4 ? 'aero@1' : SLEEVES[mod(Math.floor(y / 1.5) * 3 + Math.floor(z), SLEEVES.length)];
+      return 'aero';
+    },
+    own: (S, x, y, z, ph) => {
+      const zc = S.H + 8.6, dz = z - zc, r = Math.hypot(y, dz);
+      if (x > -1.6 && x < -0.4 && r < 8) {
+        if (r < 0.7) return 'pearl@4';
+        if (r < 2.8) return mod(Math.atan2(dz, y) + ph * Math.PI / 2, Math.PI * 2) < Math.PI ? 'blush@4' : 'gold@4';
+        const a = Math.atan2(dz, y);
+        if (r > 3.4 && r < 7.2 && Math.abs(a - 0.9) < 0.16) return 'chrome@3';      // the sheen, where the light falls
+        return mod(r, 1.2) < 0.3 ? 'chrome@1' : 'chrome@0';
+      }
+      if (Math.abs(x + 1) < 0.7 && Math.abs(Math.abs(y) - 4.2) < 0.7 && z >= S.H && z < S.H + 2.4) return 'chrome+';
+      return undefined;
+    } },
+  // THE GALLERY: a white cube, one great gold frame hung on its front with a painting of the island's hills
+  // and mountains in it, the door beside, a sawtooth roof of skylights
+  gallery: { wall: 'pearl@4', trim: 'chrome+',
+    own: (S, x, y, z) => {
+      const { hx, hy, H } = S, s = rrIn(x, y, 0, 0, hx, hy, 2.5);
+      if (s <= 0) return undefined;
+      if (z >= H) { const xr = mod(x + hx, 5); return z < H + xr * 0.9 ? (xr > 4.1 ? 'aero@4' : 'pearl@3') : null; }
+      if (x <= hx - 1 || z < 1) return undefined;
+      if (Math.abs(y) < 8.5 && z >= 3 && z < 15) {
+        if (Math.abs(y) > 7.6 || z < 3.9 || z > 14.1) return 'gold@3';
+        const pz = z - 3.9;
+        if (Math.hypot(y - 3.6, pz - 7.6) < 1.5) return 'gold@4';
+        if (pz < 2.4 + Math.sin(y / 2.2) * 0.8) return 'sprout@3';
+        const m = 8.6 - Math.abs(y + 1.6) * 1.1;
+        if (pz < m) return pz > m - 1.4 ? 'pearl@4' : 'lupin@3';
+        return 'aero@4';
+      }
+      if (y > 9.6 && y < 12 && z < 7) return y > 11.4 || z > 6.4 ? 'chrome+' : 'aero@1';
+      return z < 1.8 ? 'chrome+' : 'pearl@4';
+    } },
+  // THE NEWSSTAND: a mint kiosk, its counter stacked with papers and its window with magazines, a pitched roof
+  news: { wall: 'mint@2', trim: 'pearl+', awn: ['mint@4', 'pearl@4'],
+    own: (S, x, y, z) => {
+      const { hx, hy, H } = S, s = rrIn(x, y, 0, 0, hx, hy, 1.5);
+      if (z >= H) return s > -0.8 && z < H + 2.8 - Math.abs(y) * 0.42 ? (Math.abs(y) < 0.6 ? 'tria@3' : 'tria@2') : null;
+      if (s <= 0 || x <= hx - 1 || z < 1) return undefined;
+      if (z < 3.2) return z > 2.6 ? 'pearl@4' : 'timber@3';
+      if (z < 7.6) return mod(y, 1.3) < 0.25 ? 'aero@1' : z > 3.2 + 2.4 + hash(Math.floor(y / 1.3), 1, 176) * 1.8 ? 'aero@1' : SLEEVES[mod(Math.floor(y / 1.3) * 5, SLEEVES.length)];
+      return 'pearl+';
+    } },
+  // THE THRIFT STORE: sage green, a rail of clothes in its window, a giant silver hanger on its roof
+  thrift: { wall: 'sage@2', trim: 'cream@4', awn: ['gold@4', 'cream@4'],
+    goods: (y, z) => {
+      if (z > 7 && z < 7.6) return 'chrome@3';
+      const k = Math.floor(y / 1.3);
+      if (z > 2.4 && z <= 7 && mod(y, 1.3) < 1.05 && z > 7 - (2.6 + hash(k, 3, 174) * 2)) return CLOTHES[mod(k, CLOTHES.length)];
+      return 'cream@3';
+    },
+    own: (S, x, y, z) => {
+      if (Math.abs(x + 1) > 0.6) return undefined;
+      const zb = S.H + 2, za = S.H + 8;
+      if (z >= S.H && z < zb && Math.abs(y) < 0.5) return 'chrome+';
+      if (z < zb) return undefined;
+      if (segD(y, z, -7, zb + 0.4, 7, zb + 0.4) < 0.5 || segD(y, z, -7, zb + 0.4, 0, za) < 0.5 || segD(y, z, 7, zb + 0.4, 0, za) < 0.5) return 'chrome@3';
+      const r = Math.hypot(y, z - za - 1.5);
+      if (r > 0.9 && r < 1.6 && !(y < 0 && z < za + 1.5)) return 'chrome@3';
+      return undefined;
+    } },
+  // THE FURNITURE STORE: warm timber, a lamp-lit room in its window, an armchair as big as a room on its roof
+  furniture: { wall: 'timber@2', trim: 'cream@4', awn: ['timber@4', 'cream@4'],
+    goods: (y, z) => {
+      if (y > -9 && y < 1) {
+        if (z < 2.4) return Math.abs(y + 8.4) < 0.5 || Math.abs(y - 0.4) < 0.5 ? 'timber@1' : 'cream@3';
+        if (z < 3.8) return 'blush@3';
+        if ((y < -7.8 || y > -0.2) && z < 5.4) return 'blush@4';
+        if (z < 6.4) return 'blush@2';
+      }
+      if (Math.abs(y - 5) < 0.4 && z < 6.4) return 'chrome@2';
+      if (Math.abs(y - 5) < 1.5 - (z - 6.4) * 0.3 && z >= 6.4 && z < 8) return 'gold@4!';
+      if (Math.abs(y - 9.5) < 1 && z < 3) return 'timber@1';
+      if (Math.hypot(y - 9.5, z - 4.4) < 1.7) return 'sprout@3';
+      return 'cream@3';
+    },
+    own: (S, x, y, z) => {
+      const b = S.H;
+      if (z < b || x < -4.5 || x > 4.5 || Math.abs(y) > 5) return undefined;
+      if (z < b + 1.6) return (Math.abs(x) > 3.6 && Math.abs(y) > 4) ? 'timber@1' : undefined;
+      if (x < -2.8 && z < b + 9) return z > b + 8.2 ? 'blush@4' : 'blush';
+      if (Math.abs(y) > 3.4 && z < b + 5.6) return z > b + 4.8 ? 'blush@4' : 'blush';
+      if (z < b + 3.6) return z > b + 2.8 ? 'blush@4' : 'blush';
+      return undefined;
+    } },
+  // THE LIBRARY: cream stone, a portico of round columns up a flight of steps, a pediment with a teal oculus,
+  // tall windows lit warm, a garden on its roof
+  library: { wall: 'cream@3', trim: 'pearl+',
+    own: (S, x, y, z) => {
+      const { hx, hy } = S, s = rrIn(x, y, 0, 0, hx, hy, 2.5);
+      if (x >= hx - 3 && x < hx + 2.4 && Math.abs(y) < 9.5 && z < 2) return z < 0.7 || (z < 1.4 && x < hx + 1.2) || x < hx - 0.2 ? 'pearl@3' : null;
+      if (s <= 0 || x <= hx - 4.2 || Math.abs(y) >= 10) return undefined;
+      if (z >= 15 && z < 20) { const pz = z - 15; return pz < 4.6 - Math.abs(y) * 0.46 ? (Math.hypot(y, pz - 1.8) < 1.1 ? 'tria@3!' : 'pearl') : undefined; }
+      if (z >= 13.4) return z < 14.2 ? 'pearl@4' : 'pearl';
+      const cy = mod(y + 8, 4) - 2, wy = mod(y + 2, 4) - 2;      // columns between the windows
+      if (x > hx - 2.6) return Math.abs(cy) < 0.8 && z >= 2 ? 'pearl~' : null;
+      if (Math.abs(y) < 1.6 && z < 9) return z > 8.4 || Math.abs(y) > 1.1 ? 'pearl+' : 'timber@2';
+      if (Math.abs(wy) < 0.9 && z > 3.4 && z < 12) return z > 11 - Math.abs(wy) * 0.6 ? 'pearl+' : 'aero@4!';
+      return 'cream@3';
+    } },
+  // THE CAFÉ: a cream kiosk with a mint and white awning, its counter and the coffee machine in its window,
+  // tables out front under parasols
+  cafe: { wall: 'cream@4', trim: 'timber@3', awn: ['mint@4', 'cream@4'],
+    own: (S, x, y, z) => {
+      const { hx, hy } = S, s = rrIn(x, y, 0, 0, hx, hy, 1.5);
+      if (s <= 0 || x <= hx - 1 || z < 1 || z >= S.H) return undefined;
+      if (z < 3.4) return z > 2.8 ? 'timber@4' : 'timber@2';
+      if (z < 7.6) {
+        if (y > -4.2 && y < -1.4 && z < 6.6) return z > 6 ? 'chrome@4' : 'chrome@2';
+        if (z < 4.4 && mod(y, 1.6) < 0.8 && y > 0) return 'pearl@4';
+        return 'cream@2!';
+      }
+      return 'timber@3';
+    } },
+  // THE TOWN HALL: pearl, columns across its middle up a flight of steps, a clock tower rising over it to a
+  // teal spire with the flag on top, the clock telling Utah's time (drawn over it, drawHands)
+  hall: { wall: 'pearl@4', trim: 'chrome+',
+    own: (S, x, y, z, ph) => {
+      const { hx, H } = S, ay = Math.abs(y);
+      if (ay < 4 && x > -4 && x < 4 && z >= H) {
+        if (z < 33) {
+          const face = x > 3.2 && Math.hypot(y, z - 29) < 2.9;
+          if (face) return Math.hypot(y, z - 29) > 2.3 ? 'gold@3' : 'cream@4';
+          if (z > 20.5 && z < 25 && (ay < 1.8 || Math.abs(x) < 1.8) && Math.max(ay, Math.abs(x)) > 2.6) return 'solar@1';   // the belfry's openings
+          if (Math.max(ay, Math.abs(x)) > 3.3 || (z > 25 && z < 25.8) || z > 32.2) return 'pearl+';
+          return 'pearl@4';
+        }
+        const r = 4 * (1 - (z - 33) / 8);
+        if (z < 41 && Math.max(ay, Math.abs(x)) < r) return 'tria';
+        if (z < 49 && Math.hypot(x, y) < 0.45) return z > 48 ? 'gold@4' : 'chrome+';
+        const off = Math.sin(y * 0.9 - ph * Math.PI / 2) * 0.6;
+        if (Math.abs(x) < 0.5 && y > 0.4 && y < 6 && z > 44 + off && z < 47.6 + off) return z > 45.8 + off ? 'tria@4' : 'mint@3';
+        return null;
+      }
+      // the portico across the middle
+      if (ay < 9.5 && x >= hx - 3 && x < hx + 2.4 && z < 2) return z < 0.7 || (z < 1.4 && x < hx + 1.2) || x < hx - 0.2 ? 'pearl@3' : null;
+      if (ay < 9.5 && x > hx - 2.6 && x <= hx) {
+        if (z >= 13) return undefined;
+        if (z >= 12) return 'pearl@4';
+        return Math.abs(mod(y, 3.8) - 1.9) < 0.75 && z >= 2 ? 'pearl~' : null;
+      }
+      if (ay < 9.5 && x > hx - 4 && x <= hx - 2.6 && z < 12) {
+        if (ay < 2.2 && z < 9) return z > 8.4 || ay > 1.7 ? 'pearl+' : 'timber@2';
+        return Math.abs(mod(y + 1.9, 3.8) - 1.9) < 1 && z > 3 && z < 10 ? 'aero@4!' : 'pearl@4';
+      }
+      return undefined;
+    } },
+};
+// the ferry pier: a timber deck from the promenade out over the water on posts, railings along it, and at its
+// end a shelter with a teal roof and a bench, where the ferry ties up; laid round PIER
+const pierModel = (u, v, z) => {
+  const av = Math.abs(v);
+  if (u >= 5 && u < 11.5 && av < 3) {
+    const roof = 9 + (u - 5) * 0.12;
+    if (z >= roof && z < roof + 1) return u > 10.8 || u < 5.6 ? 'tria@4' : 'tria@3';
+    if ((u < 5.8 || u > 10.7) && av > 2.2 && z < roof) return 'pearl';
+    if (v < -2.3 && z > 2 && z < roof) return mod(u, 2.2) < 0.3 ? 'pearl+' : 'aero@4';
+    if (v < -0.6 && z >= 2 && z < 3.6 && u > 6 && u < 10.4) return z > 3 ? 'timber+' : 'timber@1';
   }
+  if (u < -6 || u >= 11.5 || av >= 3) return null;
+  if (z < 1.3) return u < 5 ? 'timber@1' : av > 2.2 && mod(u, 4) < 1 ? 'bark' : null;
+  if (z < 2) return mod(u, 1.4) < 0.3 ? 'timber@2' : 'timber+';
+  if (av > 2.4 && z < 3.8) return z > 3.2 || mod(u, 2) < 0.4 ? 'chrome+' : null;
+  if (Math.hypot(u + 1, z - 4.3) < 1.2 && Math.hypot(u + 1, z - 4.3) > 0.6 && v > 2.6 && v < 3.2) return mod(Math.atan2(z - 4.3, u + 1) * 4 / Math.PI, 2) < 1 ? 'blush@4' : 'pearl@4';
+  return null;
+};
+// the sundial at the plaza's middle: a round dais with the hours marked in teal round its rim, and a gold
+// gnomon along the north and south line, its high end to the north (toward you), at Provo's 40 degrees
+const sundialModel = (u, v, z) => {
+  const d = Math.hypot(u, v);
+  if (d < 6.4 && z < 2) {
+    if (z >= 1 && d > 4.9 && d < 5.7 && mod(Math.atan2(v, u) * 12 / Math.PI, 1) < 0.34) return 'tria@3!';
+    return d > 5.7 ? 'pearl@4' : z < 1 ? 'pearl+' : 'pearl@3';
+  }
+  const s = (u + v) * Math.SQRT1_2, w = (u - v) * Math.SQRT1_2;
+  if (Math.abs(w) < 0.6 && s > -3.6 && s < 3.6 && z >= 2 && z < 2 + (s + 3.6) * 0.84) return 'gold@3';
+  return null;
+};
+// the solar ferry, at a ferry's size (Zoe, 2026-11-29: "Redesign the ferry at a proper scale"; it was smaller
+// than a Mini): forty-four units stem to stern, a pearl hull with a pointed bow and Tria teal along its waterline,
+// a timber deck with railings, a long glass cabin lit after dark under a roof of solar glass, a wheelhouse on top
+// with a mast and the flag. In its own frame, x to its bow
+const ferryHull = (x) => x > 8 ? 7 * (1 - ((x - 8) / 14) ** 1.7) : x < -19 ? 7 - (x + 19) * -2.2 : 7;
+const ferryModel = (bow) => (u, v, z) => {
+  const [x, y] = bow === 0 ? [u, v] : bow === 1 ? [v, -u] : bow === 2 ? [-u, -v] : [-v, u];
+  if (x < -22 || x > 22) return null;
+  const w = ferryHull(x), ay = Math.abs(y);
+  if (ay < w && z < 3) return z < 1.3 ? 'pearl+' : z < 2.2 ? (x > 18 ? 'pearl' : 'tria@3') : 'timber+';
+  if (ay >= w - 0.7 && ay < w && z < 4.6) return z > 4 || mod(x, 2) < 0.45 ? 'chrome+' : null;          // the rail
+  if (x > -15 && x < 7 && ay < 5.4) {
+    if (z < 10) return z < 3.6 || z > 9.2 || mod(x, 3) < 0.5 ? 'pearl' : hash(Math.floor(x / 3), y > 0 ? 1 : 2, 177) > 0.4 ? 'aero@4!' : 'aero';
+    if (z < 10.8) return ay > 5 || x < -14.4 || x > 6.4 ? 'chrome+' : mod(x, 2.4) < 0.4 ? 'chrome@3' : 'solar@2';
+  }
+  if (x > -2 && x < 4.5 && ay < 3.4 && z >= 10.8 && z < 15) return z > 14.3 ? 'pearl+' : z > 11.8 && z < 13.8 && (x > 3.8 || ay > 2.8) ? 'aero@1' : 'pearl';
+  if (Math.hypot(x - 1, y) < 0.4 && z >= 15 && z < 21) return 'chrome+';
+  if (Math.abs(x - 1) < 0.4 && y > 0.4 && y < 4 && z > 18.4 && z < 20.6) return 'tria@4';
   return null;
 };
 // every kind, what makes it and how big it is; `sway` trees get four frames of breeze, `ph` the phases
@@ -676,6 +964,9 @@ const PLANTS = {
   pergola: { m: () => pergolaModel, R: 7, Z: 11 },
   bench: { m: () => benchModel, R: 3, Z: 4 },
   planter: { m: () => planterModel, R: 5, Z: 5 },
+  planterV: { m: () => (u, v, z) => planterModel(v, u, z), R: 5, Z: 5 },
+  table: { m: () => tableModel, R: 4, Z: 9 },
+  flag: { m: flagModel, R: 8, Z: 18, ph: true },
   bollard: { m: () => bollardModel, R: 1, Z: 5 },
   rock: { m: () => rockModel, R: 3, Z: 3 },
   aspen: { m: aspenTree(13, 3), R: 4, Z: 14, sway: true },
@@ -699,18 +990,25 @@ const PLANTS = {
 // Nineteen tiles since 2026-11-29 (Zoe: "make the park bigger and the foundation land like 3 rows/columns
 // bigger on each side so everyone has breathing room"; it was thirteen): the town is where it was, three
 // tiles in (SH units), with a belt of lawns and trees round it, and the whole front corner is the park ('k')
-const TS = 16, NT = 19, WORLD = NT * TS, SH = 3 * TS;
-const ROADS = [5, 9, 13];
+// Twenty-one since the places came (2026-11-29, Zoe: "lets make locations on Tria city for features of Tria
+// ... Expand the map as needed"): the town a tile further in again (SH), and along the two shores you face a
+// HIGH STREET ('h', HIGH) behind the promenade, its shops on the town side with their doors to the sea, a lane
+// down to it from the town at each end of each row, and a tile of lawn between the town and the shops' backs
+const TS = 16, NT = 21, WORLD = NT * TS, SH = 4 * TS;
+const ROADS = [6, 10, 14], HIGH = NT - 3;
 function tileAt(i, j) {
   if (i <= 0 || j <= 0 || i >= NT - 1 || j >= NT - 1) return 'w';
   if ((i === 1 || i === NT - 2) && (j === 1 || j === NT - 2)) return 'w';
   if (i === 1 || i === NT - 2 || j === 1 || j === NT - 2) return 's';
-  if (i >= 10 && j >= 10) return 'k';
-  if (i === 9 && j === 9) return 'c';
-  const pi = ROADS.includes(i) && j >= 5 && j <= 13, pj = ROADS.includes(j) && i >= 5 && i <= 13;
+  if (i >= 11 && j >= 11) return 'k';
+  if (i === 10 && j === 10) return 'c';
+  const pi = ROADS.includes(i) && j >= 6 && j <= 14, pj = ROADS.includes(j) && i >= 6 && i <= 14;
   if (pi || pj) return 'p';
+  if ((i === HIGH && j >= 2 && j <= 10) || (j === HIGH && i >= 2 && i <= 10)) return 'h';
+  if (((j === 6 || j === 10) && i > 14 && i < HIGH) || ((i === 6 || i === 10) && j > 14 && j < HIGH)) return 'p';
   return 'g';
 }
+const walkable = (T) => T === 'p' || T === 'h';
 const LOTS = [
   { id: 'tower', name: 'Tria Tower', cu: 72 + SH, cv: 72 + SH, hu: 14, hv: 14, crown: 'halo', spire: 26, min: 3, max: 12,
     about: 'The first tower, where the city began.' },
@@ -720,35 +1018,43 @@ const LOTS = [
     about: 'A garden under glass on every roof.' },
 ];
 const UNITS = (L) => L.max * 4;
-const FOUNTAIN = { cu: 104 + SH, cv: 104 + SH };
+// the plaza where the paths meet, the sundial at its middle (the fountain went to the park)
+const PLAZA = { cu: 104 + SH, cv: 104 + SH };
 /* THE COMMONS, a natural park the size of the whole front corner (Zoe, 2026-11-29: "make the front half globe
    glass thing a park instead", "make the park bigger", "make it a park like a natural park not a fountain";
    "less trees more variety of uintah flora"; it was a glass greenhouse dome, then for an hour a lawn round a
    plaza with a supertree, "get rid of whatever this is"). Seven tiles square: a gravel trail wandering round
    it with two ways in from the town, a pond with lily pads, reeds, willows and a timber jetty, a meadow of
    wildflowers and low brush, groves of the Uintas' trees where the ground says woods, boulders, a rustic
-   pergola by the water, benches and warm bollards along the trail. The
-   park's middle is PC; everything below is in its own units (x along u, y along v) */
-const PC = { cu: 216, cv: 216 }, COMMONS = PC, PARK_HALF = 56;
+   pergola by the water, benches and warm bollards along the trail, and THE FOUNTAIN (Zoe, 2026-11-29: "put
+   the fountain in the park"), in a clearing of flagstones just inside the gate from the plaza, where the way
+   in from the town meets the trail down to the jetty. The park's middle is PC; everything below is in its
+   own units (x along u, y along v) */
+const PC = { cu: 240, cv: 240 }, COMMONS = PC, PARK_HALF = 64;
+const FOUNTAIN = { cu: PC.cu - 38, cv: PC.cv - 38 }, CLEARING = 10;
 const POND = [[14, 14, 12], [2, 24, 7], [26, 4, 6]].map(([x, y, r]) => [PC.cu + x, PC.cv + y, r]);
 const pondAt = (u, v) => Math.max(...POND.map(([cu, cv, r]) => r - Math.hypot(u - cu, v - cv)));   // > 0 in the water
-// how far a point is from the trail: the wandering loop, the two ways in, and the path down to the jetty
-const loopR = (a) => 37 + 5 * Math.sin(2 * a + 0.7) + 3 * Math.sin(3 * a - 1);
+// how far a point is from the trail: the wandering loop, a way in from each lane, the way in from the plaza
+// through the fountain's clearing, and on down to the jetty
+const loopR = (a) => 43 + 5 * Math.sin(2 * a + 0.7) + 3 * Math.sin(3 * a - 1);
 function trailAt(x, y) {
   const dc = Math.hypot(x, y);
   let d = Math.abs(dc - loopR(Math.atan2(y, x)));
-  if (y < 0 && -y > loopR(-Math.PI / 2) - 2) d = Math.min(d, Math.abs(x - 2.5 * Math.sin(y / 7)));
-  if (x < 0 && -x > loopR(Math.PI) - 2) d = Math.min(d, Math.abs(y - 2.5 * Math.sin(x / 7)));
-  if (x < 4 && y < 4 && x > -28 && y > -28) d = Math.min(d, Math.abs(x - y + 2 * Math.sin((x + y) / 9)) / Math.SQRT2);
+  if (y < 0 && -y > loopR(-Math.PI / 2) - 2) d = Math.min(d, Math.abs(x - 8 - 2.5 * Math.sin(y / 7)));
+  if (x < 0 && -x > loopR(Math.PI) - 2) d = Math.min(d, Math.abs(y - 8 - 2.5 * Math.sin(x / 7)));
+  if (x < 4 && y < 4 && x + y > -2 * PARK_HALF) d = Math.min(d, Math.abs(x - y + 2 * Math.sin((x + y) / 9)) / Math.SQRT2);
   return d;
 }
+const clearingAt = (x, y) => Math.hypot(x - (FOUNTAIN.cu - PC.cu), y - (FOUNTAIN.cv - PC.cv));
 const woodsAt = (x, y) => vnoise(x / 15 + 5, y / 15 + 5, 141) - 0.16 * (x + y) / PARK_HALF;
 const PARK = [
   [-16, 18, 'pergola'],
   [30, 16, 'willow'], [-8, 31, 'willow'], [24, 30, 'willow'],
   [-3, 15, 'reeds'], [28, 10, 'reeds'], [8, 27, 'reeds'], [21, 1, 'reeds'], [-5, 27, 'reeds'],
-  [-4, 9, 'rock'], [33, 2, 'rock'], [-31, 9, 'rock'], [18, -30, 'rock'], [-12, -36, 'rock'],
-  [-38, 14, 'bench'], [12, -40, 'bench'], [40, -10, 'bench'],
+  [-4, 9, 'rock'], [33, 2, 'rock'], [-36, 9, 'rock'], [18, -36, 'rock'], [-14, -42, 'rock'],
+  [-44, 16, 'bench'], [14, -46, 'bench'], [46, -11, 'bench'],
+  // round the fountain: benches on the clearing's far side facing it, and a lamp either side of the way in
+  [-44, -51, 'bench'], [-31, -51, 'bench'], [-52, -28, 'bollard'], [-28, -52, 'bollard'],
 ];
 // the bollards along the trail, every 40 degrees, and the groves, wherever the ground says woods and nothing
 // else stands; both read off the same seeded noise, so the park is the same for everyone
@@ -758,9 +1064,9 @@ for (let k = 0; k < 9; k++) {
 }
 {
   const clear = (x, y, gap) => PARK.every(([px, py]) => Math.hypot(px - x, py - y) >= gap);
-  const ok = (x, y, gap) => Math.max(Math.abs(x), Math.abs(y)) <= 51 && trailAt(x, y) >= gap * 0.7 && pondAt(PC.cu + x, PC.cv + y) <= -3 && clear(x, y, gap);
+  const ok = (x, y, gap) => Math.max(Math.abs(x), Math.abs(y)) <= PARK_HALF - 5 && trailAt(x, y) >= gap * 0.7 && pondAt(PC.cu + x, PC.cv + y) <= -3 && clearingAt(x, y) > CLEARING + gap && clear(x, y, gap);
   const KINDS = ['aspen', 'spruce', 'juniper', 'aspen', 'oak', 'maple', 'spruce', 'aspen2'];
-  for (let gy = -52; gy <= 52; gy += 9) for (let gx = -52; gx <= 52; gx += 9) {
+  for (let gy = -60; gy <= 60; gy += 9) for (let gx = -60; gx <= 60; gx += 9) {
     const x = gx + (hash(gx, gy, 142) - 0.5) * 5, y = gy + (hash(gx, gy, 143) - 0.5) * 5;
     if (woodsAt(x, y) < 0.6 || !ok(x, y, 6)) continue;
     const k = KINDS[Math.floor(hash(gx, gy, 144) * KINDS.length)];
@@ -769,14 +1075,15 @@ for (let k = 0; k < 9; k++) {
     if (k.startsWith('aspen')) for (const [ox, oy] of [[3.4, 1.6], [-1.2, 3.6]]) if (ok(x + ox, y + oy, 3)) PARK.push([x + ox, y + oy, 'aspen2']);
   }
   const LOW = ['sage', 'lupine', 'rabbit', 'paint', 'sage', 'lupine'];
-  for (let gy = -50; gy <= 50; gy += 6) for (let gx = -50; gx <= 50; gx += 6) {
+  for (let gy = -58; gy <= 58; gy += 6) for (let gx = -58; gx <= 58; gx += 6) {
     const x = gx + (hash(gx, gy, 145) - 0.5) * 4, y = gy + (hash(gx, gy, 146) - 0.5) * 4;
     if (hash(gx, gy, 147) < 0.72 || woodsAt(x, y) > 0.5 || !ok(x, y, 3.5)) continue;
     PARK.push([x, y, LOW[Math.floor(hash(gx, gy, 148) * LOW.length)]]);
   }
 }
 // the plaza's masts, string lights strung between each and the next
-const MASTS = [[97, 97], [111, 97], [111, 111], [97, 111]].map(([u, v]) => [u + SH, v + SH]);
+// (on the plaza's four sides, not its corners, so none stands in front of the sundial)
+const MASTS = [[104, 96.5], [111.5, 104], [104, 111.5], [96.5, 104]].map(([u, v]) => [u + SH, v + SH]);
 // what stands on the land besides the towers, each [u, v, kind]; the town's own set three tiles in
 const DECOR = [
   ...[
@@ -792,27 +1099,88 @@ const DECOR = [
     [98, 78, 'lamp'], [110, 142, 'lamp'], [78, 98, 'lamp'], [142, 110, 'lamp'],
   ].map(([u, v, k]) => [u + SH, v + SH, k]),
   ...MASTS.map(([u, v]) => [u, v, 'mast']),
-  // the shore's turbines and trees
-  [24, 120, 'turbine'], [120, 24, 'turbine'], [280, 168, 'turbine'], [168, 280, 'turbine'],
-  [24, 184, 'willow'], [184, 24, 'spruce'], [280, 104, 'aspen'], [104, 280, 'maple'], [24, 64, 'spruce'], [64, 24, 'juniper'],
-  [280, 232, 'oak'], [232, 280, 'aspen2'], [24, 248, 'juniper'], [248, 24, 'rabbit'],
+  // the back shores' turbines and trees (the front shores are the high streets')
+  [24, 120, 'turbine'], [120, 24, 'turbine'], [24, 232, 'turbine'], [248, 24, 'turbine'],
+  [24, 184, 'willow'], [184, 24, 'spruce'], [24, 64, 'spruce'], [64, 24, 'juniper'], [24, 280, 'juniper'], [290, 24, 'rabbit'],
   ...PARK.map(([x, y, k]) => [PC.cu + x, PC.cv + y, k, true]),
 ];
-// the belt of lawn round the town: a tree or two on most tiles, set where the noise puts them
-for (let i = 2; i < NT - 2; i++) for (let j = 2; j < NT - 2; j++) {
-  if (tileAt(i, j) !== 'g' || (i >= 5 && i <= 13 && j >= 5 && j <= 13)) continue;
-  for (let n = 0; n < 2; n++) {
-    const r = hash(i, j, 150 + n);
-    if (r < 0.4) continue;
-    const u = i * TS + 3 + hash(i, j, 152 + n) * 10, v = j * TS + 3 + hash(i, j, 154 + n) * 10, tree = n === 0 && r > 0.86;
-    if (DECOR.some(([du, dv]) => Math.hypot(du - u, dv - v) < (tree ? 9 : 5))) continue;
-    const pick = hash(i, j, 156 + n);
-    DECOR.push([u, v, tree ? ['aspen', 'spruce', 'juniper', 'oak', 'maple'][Math.floor(pick * 5)] : ['sage', 'rabbit', 'lupine', 'paint', 'sage'][Math.floor(pick * 5)]]);
-  }
+
+/* —— THE PLACES (Zoe, 2026-11-29: "lets make locations on Tria city for features of Tria. Tapping the park for
+   example, will show a card and allow you to view all activity posts. can just use discover filters. Expand the
+   map as needed for a movie theater for movie takes, record store for music takes, a thrift store for editing
+   my mini, a furniture store for furnishing the room. any other ideas based on post types??"). Each is a kind of
+   post, or a part of you, and a tap is a card whose button opens it: the posts in Tria (`{cd: go, to}`, a
+   Discover narrowed to them at #/city/<to>), or the maker or your room here. The shops stand along the high
+   streets, doors to the sea: on the right the cinema (film and TV takes), the record store (music and podcast
+   takes), the gallery (frames) and the newsstand (finds); on the left the thrift store (your Mini), the
+   furniture store (your room), the library (book takes) and the café (notes). The town hall (polls and circles)
+   faces the town from the back shore, the sundial in the plaza tells the real sun and holds today's daily, the
+   park is activities and the ferry pier is place takes. A shop is laid in its own frame, x out of its door and
+   y along the street; `side` says which way its door faces ('u' the right street, 'v' the left), `at` how far
+   along. `go` is what its buttons open, each [key, label]: a CITY_LISTS key in Tria, or 'mini' and 'room' */
+const SHOPS = [
+  { id: 'cinema', side: 'u', at: 48, hx: 11, hy: 14, H: 22, name: 'Cinema', small: 'Film and TV takes',
+    sub: 'What everyone has been watching, and what they made of it.', go: [['films', 'See takes']], ink: '#c8283c', icon: 'film', signZ: 17 },
+  { id: 'records', side: 'u', at: 80, hx: 11, hy: 13, H: 19, name: 'Record Store', small: 'Music and podcasts',
+    sub: 'What’s on repeat around town, and the podcasts people rate.', go: [['music', 'Music'], ['podcasts', 'Podcasts']], ink: '#5e4fb0', icon: 'vinyl', signZ: 13 },
+  { id: 'gallery', side: 'u', at: 128, hx: 11, hy: 13, H: 17, name: 'Gallery', small: 'Frames',
+    sub: 'Photos the town has hung up.', go: [['frames', 'See frames']], ink: '#2a2b30', icon: 'frame', signZ: 19 },
+  { id: 'news', side: 'u', at: 152, hx: 5, hy: 6, H: 9, kiosk: true, name: 'Newsstand', small: 'Finds',
+    sub: 'Links people found and passed along.', go: [['finds', 'See finds']], ink: '#00a884', icon: 'paper', signZ: 12 },
+  { id: 'thrift', side: 'v', at: 48, hx: 11, hy: 13, H: 18, name: 'Thrift Store', small: 'Your Mini',
+    sub: 'Swap your fit or try a whole new look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger', signZ: 13 },
+  { id: 'furniture', side: 'v', at: 80, hx: 11, hy: 14, H: 19, name: 'Furniture Store', small: 'Your room',
+    sub: 'Furniture for your room. Opening soon.', go: [['room', 'My Room']], ink: '#a37a4e', icon: 'chair', signZ: 13, soon: true },
+  { id: 'library', side: 'v', at: 128, hx: 11, hy: 14, H: 19, name: 'Library', small: 'Book takes',
+    sub: 'What people are reading, and what they thought.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book', signZ: 22 },
+  { id: 'cafe', side: 'v', at: 152, hx: 5, hy: 6, H: 9, kiosk: true, name: 'Café', small: 'Notes',
+    sub: 'Pull up a chair and read what people wrote.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup', signZ: 12 },
+];
+// a shop's middle on the map (a tile back from the high street, a kiosk nearer it), and a point in its frame
+// (x out of its door, y along the street) to the map's and back
+for (const S of SHOPS) {
+  const back = S.kiosk ? 9 : 16;
+  [S.cu, S.cv] = S.side === 'u' ? [HIGH * TS - back, S.at] : [S.at, HIGH * TS - back];
 }
-// warm bollards along the waterfront, every 16 units, where nothing else stands
+const shopUV = (S, x, y) => S.side === 'u' ? [S.cu + x, S.cv + y] : [S.cu + y, S.cv + x];
+const shopXY = (S, u, v) => S.side === 'u' ? [u - S.cu, v - S.cv] : [v - S.cv, u - S.cu];
+// the town hall on the back shore, facing the town over its own square (its door to +v); the sundial
+const HALL = { id: 'hall', side: 'v', cu: 184, cv: 62, hx: 12, hy: 18, H: 17, name: 'Town Hall', small: 'Polls and circles',
+  sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' };
+// the ferry pier, off the right high street's far end: a timber deck out over the water with a shelter at its end
+const PIER = { u: WORLD - TS - 5, v: 58, name: 'Ferry Pier', small: 'Place takes',
+  sub: 'Where people have been, and what they thought of it.', go: [['places', 'See places']], ink: '#3b6fd8', icon: 'boat' };
+// the park, the sundial and the ferry as places too; the park's signpost stands by its gate from the plaza
+const COMMONS_AT = { name: 'The Commons', small: 'Activities', sub: 'A wild park for everyone. See the plans people are making, and go along.',
+  go: [['activities', 'See plans']], ink: '#3f8a2e', icon: 'tree', u: PC.cu - 50, v: PC.cv - 40 };
+const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'It tells the real sun over Provo, and holds today’s question.',
+  go: [['daily', 'Today’s daily']], ink: '#c99a2e', icon: 'sun', u: PLAZA.cu, v: PLAZA.cv };
+const FERRY_AT = { name: 'The Ferry', small: 'Runs on sunshine', sub: 'Round the island and round again, stopping at the pier.', go: [['places', 'See places']] };
+// what stands round the shops: tables and parasols outside the café, a planter or two, a lamp at each lane's foot
+for (const S of SHOPS) {
+  if (S.id === 'cafe') for (const y of [-4, 4]) { const [u, v] = shopUV(S, S.hx + 7, y); DECOR.push([u, v, 'table']); }
+  else if (!S.kiosk) { const [u, v] = shopUV(S, S.hx + 2.5, S.hy + 2.4); DECOR.push([u, v, S.side === 'u' ? 'planter' : 'planterV']); }
+}
+for (const [u, v] of [[HIGH * TS + 8, 6 * TS + 8], [HIGH * TS + 8, 10 * TS + 8], [6 * TS + 8, HIGH * TS + 8], [10 * TS + 8, HIGH * TS + 8]]) DECOR.push([u - 7, v - 7, 'lamp']);
+for (const du of [-14, 14]) DECOR.push([HALL.cu + du, HALL.cv + HALL.hx + 12, 'flag']);
+// is a point on a shop's lot (its footprint and forecourt), or the hall's square?
+const onLot = (u, v, pad = 0) => SHOPS.some(S => { const [x, y] = shopXY(S, u, v); return x > -S.hx - 2 - pad && x < S.hx + 9 + pad && Math.abs(y) < S.hy + 1 + pad; })
+  || (Math.abs(u - HALL.cu) < HALL.hy + 3 + pad && v > HALL.cv - HALL.hx - 2 - pad && v < 6 * TS + pad);
+// the belt of lawn round the town, planted in drifts where the noise says so (a sweep of sage and lupine here,
+// a tree or two there) and left open between, rather than a shrub on every tile
+for (let gv = 2 * TS + 3; gv < (NT - 2) * TS - 3; gv += 5) for (let gu = 2 * TS + 3; gu < (NT - 2) * TS - 3; gu += 5) {
+  const u = gu + (hash(gu, gv, 150) - 0.5) * 3, v = gv + (hash(gu, gv, 151) - 0.5) * 3;
+  const T = tileAt(Math.floor(u / TS), Math.floor(v / TS));
+  if (T !== 'g' || (u > 6 * TS && u < 15 * TS && v > 6 * TS && v < 15 * TS) || onLot(u, v, 3)) continue;
+  const drift = vnoise(u / 26, v / 26, 152), tree = hash(gu, gv, 153) > 0.9;
+  if (drift < (tree ? 0.58 : 0.64)) continue;
+  if (DECOR.some(([du, dv]) => Math.hypot(du - u, dv - v) < (tree ? 9 : 4.5))) continue;
+  const pick = hash(gu, gv, 154);
+  DECOR.push([u, v, tree ? ['aspen', 'spruce', 'juniper', 'oak', 'maple', 'aspen2'][Math.floor(pick * 6)] : drift > 0.78 ? ['lupine', 'paint'][Math.floor(pick * 2)] : ['sage', 'rabbit', 'sage'][Math.floor(pick * 3)]]);
+}
+// warm bollards along the waterfront, where nothing else stands
 for (let s = 40; s <= WORLD - 40; s += 32) for (const [u, v] of [[19, s], [s, 19], [WORLD - 19, s], [s, WORLD - 19]]) {
-  if (!DECOR.some(([du, dv]) => Math.hypot(du - u, dv - v) < 8)) DECOR.push([u, v, 'bollard']);
+  if (!DECOR.some(([du, dv]) => Math.hypot(du - u, dv - v) < 8) && Math.hypot(u - PIER.u, v - PIER.v) > 12) DECOR.push([u, v, 'bollard']);
 }
 
 /* ════ YOUR MINI ═══════════════════════════════════════════════════════════════════════════════════════
@@ -2154,6 +2522,7 @@ function layout() {
   cv.width = BW; cv.height = BH; off.width = BW; off.height = BH;
   cv.style.width = BW * PX + 'px'; cv.style.height = BH * PX + 'px';
   main.imageSmoothingEnabled = false; octx.imageSmoothingEnabled = false;
+  if (!cam.set) restoreCam();
   if (!cam.set) aimCity(WORLD / 2, WORLD / 2, 0);
   clampCam();
   draw();
@@ -2162,19 +2531,27 @@ function layout() {
 const toScr = (u, v, z = 0) => ({ x: cam.x + GS + (u - v), y: cam.y + WM + (u + v) / 2 - z });
 function aimCity(u, v, z) {
   GS = WORLD + 2 * WM;
-  cam.x = Math.round(BW / 2 - GS - (u - v)); cam.y = Math.round(Math.max(BH * 0.6 - WM - (u + v) / 2 + z, skyLine() - WM - 10));
+  cam.x = Math.round(BW / 2 - GS - (u - v)); cam.y = Math.round(Math.max(BH * 0.6 - WM - (u + v) / 2 + z, skyLine() + SEA_GAP - WM));
   cam.set = true;
 }
 // THE HORIZON is the screen's, not the board's (Zoe, 2026-11-29: "dont squish the sky it shouldnt move with
 // the board"): the sky is always the top 30% of the screen, the sun and moon keep their places in it as you
-// pan, and the island can't be dragged up past it
-const skyLine = () => Math.round(BH * 0.3);
+// pan, and the island can't be dragged up to it: open sea always lies between its far corner and the horizon
+// (SEA_GAP, Zoe, the same day: "Separate the ocean and sky on the backdrop more")
+const skyLine = () => Math.round(BH * 0.3), SEA_GAP = 26;
 function clampCam() {
   const c = toScr(WORLD / 2, WORLD / 2);
   const dx = c.x - BW / 2, dy = c.y - BH / 2, mx = WORLD * 0.62, my = WORLD * 0.36;
   if (dx > mx) cam.x -= dx - mx; if (dx < -mx) cam.x -= dx + mx;
   if (dy > my) cam.y -= dy - my; if (dy < -my) cam.y -= dy + my;
-  cam.y = Math.max(cam.y, skyLine() - WM - 10);
+  cam.y = Math.max(cam.y, skyLine() + SEA_GAP - WM);
+  cam.x = Math.round(cam.x); cam.y = Math.round(cam.y);
+}
+// where you were looking, kept for the session, so coming back from a place in Tria lands you where you left
+const CAM_KEY = 'triacity.cam';
+const keepCam = () => { try { sessionStorage.setItem(CAM_KEY, JSON.stringify({ x: cam.x - Math.round(BW / 2), y: cam.y - Math.round(BH / 2) })); } catch { /* private */ } };
+function restoreCam() {
+  try { const c = JSON.parse(sessionStorage.getItem(CAM_KEY) || 'null'); if (c && isFinite(c.x) && isFinite(c.y)) { GS = WORLD + 2 * WM; cam.x = Math.round(BW / 2) + c.x; cam.y = Math.round(BH / 2) + c.y; cam.set = true; } } catch { /* fresh */ }
 }
 
 /* THE GROUND, baked once a city: the sea deepening away from the shore, the pearl promenade with its kerb,
@@ -2184,6 +2561,7 @@ const GC = {
   deep: '#15627a', mid: '#1d7c94', near: '#2696ae', crest: '#5ccad8', kerb: '#86949a', kerbLit: '#eef4f4',
   prom: '#d4e0e2', promJ: '#b4c4c8', pave: '#c0d0d4', paveLit: '#dde8ea', teal: '#00c9ce', mint: '#00cc9e',
   grass: '#5fa532', grassD: '#3a7522', grassL: '#a2d458', soil: '#6a583c', soilL: '#98825e', plaza: '#e6f0f0',
+  stone: '#e6d9bd', stoneL: '#f2e8d2', stoneJ: '#c8b590', flag: '#cfc7b4', flagJ: '#a99f88',
 };
 function bakeGround() {
   GS = WORLD + 2 * WM;
@@ -2209,6 +2587,9 @@ function bakeGround() {
       let dist = Math.hypot(du, dv);
       if (dist === 0) dist = Math.min(Math.abs(lu - 8), Math.abs(lv - 8)) < 8 ? 2 : 2;
       const n = vnoise(u / 10, v / 10, 3) * 6;
+      // out past the shallows the island's water gives way to the open sea (drawSea), dithered off, so the
+      // far water is the horizon's and drifts at its own pace
+      if (dist + n * 0.5 > 30 + 8 * bayer(X, Y)) continue;
       h = dist + n < 9 ? GC.near : dist + n < 18 + 6 * bayer(X, Y) ? GC.mid : GC.deep;
       if (mod(u + v + vnoise(u / 7, v / 7, 4) * 9, 19) < 1 && hash(Math.floor(u / 3), Math.floor(v / 3), 2) > 0.55 && dist < 40) h = GC.crest;
       if (hash(X, Y, 1) > 0.93) groundWater.push(X, Y);
@@ -2220,21 +2601,24 @@ function bakeGround() {
       else if (T === 's') {
         h = mod(u, 4) < 0.7 || mod(v, 4) < 0.7 ? GC.promJ : GC.prom;
         if (vnoise(u / 3, v / 3, 12) > 0.74) h = hash(Math.floor(u), Math.floor(v), 13) > 0.9 ? '#ff9fb2' : GC.grass;
-      } else if (T === 'p') {
-        h = (Math.floor(u / 4) + Math.floor(v / 4)) % 2 ? GC.pave : GC.paveLit;
+      } else if (T === 'p' || T === 'h') {
+        // the town's paths in pearl pavers; the high streets in warm stone laid in courses along the street
+        h = T === 'h' ? (mod(i === HIGH ? v : u, 3) < 0.4 || mod((i === HIGH ? u : v) + (Math.floor((i === HIGH ? v : u) / 3) % 2) * 1.5, 3) < 0.35 ? GC.stoneJ : hash(Math.floor(u / 3), Math.floor(v / 3), 23) > 0.8 ? GC.stoneL : GC.stone)
+          : (Math.floor(u / 4) + Math.floor(v / 4)) % 2 ? GC.pave : GC.paveLit;
         if (lu < 1 || lu > TS - 1 || lv < 1 || lv > TS - 1) {
           // the paths' edges, where they meet grass, a kerb of pearl
           const soft = (t) => t === 'g' || t === 'k';
           const side = (lu < 1 && soft(tileAt(i - 1, j))) || (lu > TS - 1 && soft(tileAt(i + 1, j))) || (lv < 1 && soft(tileAt(i, j - 1))) || (lv > TS - 1 && soft(tileAt(i, j + 1)));
-          if (side) h = GC.kerbLit;
+          if (side && !onLot(u, v)) h = GC.kerbLit;
         }
-        // Tria teal set into the path's middle, a dash every six units, along whichever way it runs
-        const alongU = ROADS.includes(j), alongV = ROADS.includes(i);
+        // Tria teal set into the path's middle, a dash every six units, along whichever way it runs (read off
+        // its neighbours, so the lanes and the high streets wear it too)
+        const alongU = walkable(tileAt(i - 1, j)) || walkable(tileAt(i + 1, j)), alongV = walkable(tileAt(i, j - 1)) || walkable(tileAt(i, j + 1));
         if (alongU && Math.abs(lv - 8) < 0.8 && mod(u, 6) < 2.5) h = mod(u, 12) < 6 ? GC.teal : GC.mint;
         if (alongV && Math.abs(lu - 8) < 0.8 && mod(v, 6) < 2.5) h = mod(v, 12) < 6 ? GC.teal : GC.mint;
       } else if (T === 'c') {
-        const dd = Math.hypot(u - FOUNTAIN.cu, v - FOUNTAIN.cv);
-        h = mod(dd, 4) < 1.1 ? (mod(dd, 8) < 4 ? GC.teal : GC.mint) : GC.plaza;
+        const dd = Math.hypot(u - PLAZA.cu, v - PLAZA.cv);
+        h = mod(dd, 4) < 1.1 && dd > 7 ? (mod(dd, 8) < 4 ? GC.teal : GC.mint) : GC.plaza;
       } else if (T === 'k') {
         h = parkGround(u, v);
         if (pondAt(u, v) > 0 && !jettyAt(u - PC.cu, v - PC.cv)) waterMask[Y * GW + X] = 1;
@@ -2258,6 +2642,12 @@ function bakeGround() {
             const f = vnoise(u / 1.6, v / 1.6, 35);
             h = f > 0.6 ? FLOWERS[Math.floor(hash(Math.floor(u), Math.floor(v), 36) * FLOWERS.length)] : f > 0.36 ? GC.grassD : '#5a4630';
           }
+        }
+        // a shop's lot: paved in the high street's stone from its back wall out to the street, edged in pearl,
+        // and the town hall's square, out to the town's ring road
+        if (onLot(u, v)) {
+          const edge = !onLot(u, v, -1.2);
+          h = edge ? GC.kerbLit : mod(u + v, 6) < 0.5 || mod(u - v, 6) < 0.5 ? GC.stoneJ : GC.stone;
         }
         // a lot nobody lives on yet: raw soil, its outline pegged out in teal dashes
         for (const L of staked) {
@@ -2283,6 +2673,12 @@ const jettyAt = (x, y) => Math.abs(x - y) < 1.6 && x + y > 4 && x + y < 21;
 function parkGround(u, v) {
   const x = u - PC.cu, y = v - PC.cv, p = pondAt(u, v), hu = Math.floor(u), hv = Math.floor(v);
   if (jettyAt(x, y) && p > -1.5) return mod(x + y, 1.8) < 0.35 ? '#7a5534' : Math.abs(x - y) > 1.1 ? '#a37a4e' : '#c9a06a';
+  // the fountain's clearing: flagstones, worn into the grass at their edge
+  const cl = clearingAt(x, y) + (vnoise(u / 1.4, v / 1.4, 179) - 0.5) * 1.6;
+  if (cl < CLEARING) {
+    const a = Math.atan2(y - (FOUNTAIN.cv - PC.cv), x - (FOUNTAIN.cu - PC.cu)), ring = Math.floor(cl / 2.6);
+    return mod(cl, 2.6) < 0.4 || mod(a * (3 + ring * 2) / Math.PI + ring * 0.5, 1) < 0.12 ? GC.flagJ : hash(Math.floor(cl / 2.6), Math.floor(a * 4), 180) > 0.75 ? '#ddd6c4' : GC.flag;
+  }
   if (p > -1.6) {
     if (p <= 0) return hash(hu, hv, 135) > 0.7 ? '#b4a88c' : '#d8cfb8';
     const lp = hash(Math.floor(u / 2), Math.floor(v / 2), 131);
@@ -2327,13 +2723,36 @@ function buildStatic() {
   for (const [k, P] of Object.entries(PLANTS)) {
     SPR.plants[k] = P.sway ? SWAYS.map(sw => render(P.m(sw), P.R, P.Z)) : P.ph ? Array.from({ length: PH_N }, (_, ph) => render(P.m(ph), P.R, P.Z)) : [render(P.m(), P.R, P.Z)];
   }
-  SPR.ferry = [render(ferryModel(false), 7, 5), render(ferryModel(true), 7, 5)];
+  SPR.ferry = [0, 1, 2, 3].map(bow => render(ferryModel(bow), 23, 22));
+  // the places: a shop turns through the phases only if something on it moves (the bulbs, the record, a flag)
+  const MOVES = { cinema: true, records: true, hall: true };
+  SPR.shops = {};
+  for (const S of [...SHOPS, HALL]) {
+    const R = Math.ceil(Math.max(S.hx + 4, S.hy + 1.5)) + 1, Z = S.id === 'hall' ? 50 : S.id === 'cinema' ? 32 : S.H + (S.id === 'records' ? 18 : S.id === 'thrift' ? 12 : S.id === 'furniture' ? 10 : 6);
+    const local = (ph) => { const m = shopShell(S, ph); return S.side === 'u' ? (u, v, z) => m(u, v, z) : (u, v, z) => m(v, u, z); };
+    SPR.shops[S.id] = Array.from({ length: MOVES[S.id] ? PH_N : 1 }, (_, ph) => render(local(ph), R, Z));
+  }
+  SPR.pier = render(pierModel, 13, 11);
+  SPR.sundial = render(sundialModel, 7, 7);
 }
-// the ferry's round, a loop of the sea seven units off the land: where it is at time t, and which way it faces
-const FERRY_IN = 7, FERRY_L = WORLD - 2 * FERRY_IN;
+/* THE FERRY'S ROUND: a loop of the sea fourteen units off the land, at a ferry's pace, that slows into the pier,
+   waits there a while, and pulls away again. Where it is at time t, which way it heads, and whether it's in */
+const FERRY_IN = 2, FERRY_L = WORLD - 2 * FERRY_IN, FERRY_SP = 5, FERRY_EASE = 24, FERRY_WAIT = 10;
+const FERRY_STOP = FERRY_L + (PIER.v - FERRY_IN);          // along the round, where the pier is
+const FERRY_T0 = (Date.now() / 1000) % 1e5;                // on the wall clock, so it's somewhere along its round as you arrive
 function ferryAt(t) {
-  const s = mod(t * 3, FERRY_L * 4), seg = Math.floor(s / FERRY_L), q = s - seg * FERRY_L, a = FERRY_IN, b = WORLD - FERRY_IN;
-  return [{ u: a + q, v: a, du: 1, dv: 0 }, { u: b, v: a + q, du: 0, dv: 1 }, { u: b - q, v: b, du: -1, dv: 0 }, { u: a, v: b - q, du: 0, dv: -1 }][seg];
+  const E = FERRY_EASE, slow = 2 * E / FERRY_SP, t1 = (FERRY_STOP - E) / FERRY_SP, t2 = t1 + slow, t3 = t2 + FERRY_WAIT, t4 = t3 + slow;
+  const T = t4 + (4 * FERRY_L - FERRY_STOP - E) / FERRY_SP, tau = mod(t, T);
+  let s, docked = false;
+  if (tau < t1) s = tau * FERRY_SP;
+  else if (tau < t2) { const k = (tau - t1) / slow; s = FERRY_STOP - E + E * (2 * k - k * k); }
+  else if (tau < t3) { s = FERRY_STOP; docked = true; }
+  else if (tau < t4) { const k = (tau - t3) / slow; s = FERRY_STOP + E * k * k; }
+  else s = FERRY_STOP + E + (tau - t4) * FERRY_SP;
+  s = mod(s, 4 * FERRY_L);
+  const seg = Math.min(3, Math.floor(s / FERRY_L)), q = s - seg * FERRY_L, a = FERRY_IN, b = WORLD - FERRY_IN;
+  const at = [{ u: a + q, v: a, du: 1, dv: 0 }, { u: b, v: a + q, du: 0, dv: 1 }, { u: b - q, v: b, du: -1, dv: 0 }, { u: a, v: b - q, du: 0, dv: -1 }][seg];
+  return { ...at, bow: seg, docked, slow: docked || (tau >= t1 && tau < t4) };
 }
 // the lights that fall on the ground after dark, each [u, v, radius, colour]
 function poolsNow() {
@@ -2342,9 +2761,17 @@ function poolsNow() {
     if (k === 'lamp') P.push([u, v, 8, '#4fe6dc']);
     else if (k === 'bollard') P.push([u, v, 5, '#ffcf7a']);
   }
-  P.push([FOUNTAIN.cu, FOUNTAIN.cv, 15, '#ffcf7a'], [FOUNTAIN.cu, FOUNTAIN.cv, 8, '#6fe8f0']);
+  P.push([FOUNTAIN.cu, FOUNTAIN.cv, 13, '#ffcf7a'], [FOUNTAIN.cu, FOUNTAIN.cv, 7, '#6fe8f0']);
+  P.push([PLAZA.cu, PLAZA.cv, 14, '#ffcf7a'], [PLAZA.cu, PLAZA.cv, 7, '#6fe8f0']);
   P.push([PC.cu - 16, PC.cv + 18, 7, '#ffcf7a']);
   lotsNow.forEach((lot, li) => { if (SPR.towers[li]) P.push([lot.L.cu, lot.L.cv + lot.L.hv + 4, 8, '#ffd98a']); });
+  // the shops' doors and windows spilling warm light onto their forecourts, the cinema's marquee brightest
+  for (const S of [...SHOPS, HALL]) {
+    const [u, v] = shopUV(S, S.hx + 4, 0);
+    P.push([u, v, S.kiosk ? 6 : 9, '#ffd98a']);
+    if (S.id === 'cinema') P.push([u + (S.side === 'u' ? 1 : 0), v, 13, '#ffcf7a']);
+  }
+  P.push([PIER.u + 8, PIER.v, 6, '#4fe6dc']);
   return P;
 }
 const poolCache = new Map();
@@ -2365,9 +2792,9 @@ function poolSpr(r, hex) {
 }
 
 /* THE WALKERS: residents' Minis on the paths, tile to tile, a pause now and then. Up to 24, you always
-   among them. The paths are tile centres; the fountain's tile is stepped round */
+   among them. The paths are tile centres (the lanes and the high streets too); the plaza's tile is stepped round */
 const PATH = [];
-for (let i = 1; i < NT - 1; i++) for (let j = 1; j < NT - 1; j++) if (tileAt(i, j) === 'p') PATH.push(i * 100 + j);
+for (let i = 1; i < NT - 1; i++) for (let j = 1; j < NT - 1; j++) if (walkable(tileAt(i, j))) PATH.push(i * 100 + j);
 const PSET = new Set(PATH);
 const nbrs = (n) => [n + 100, n - 100, n + 1, n - 1].filter(m => PSET.has(m));
 let walkers = [];
@@ -2461,7 +2888,10 @@ function lightNow() {
   const now = utahNow(), sun = sunAt(now), moon = moonAt(now, sun);
   let i = 0; while (i < SKIES.length - 2 && sun.alt > SKIES[i + 1].alt) i++;
   const A = SKIES[i], B = SKIES[i + 1], f = Math.max(0, Math.min(1, (sun.alt - A.alt) / (B.alt - A.alt)));
-  light = { sun, moon, sky: A.sky.map((h, k) => mix(h, B.sky[k], f)), wash: A.wash.map((x, k) => x + (B.wash[k] - x) * f), night: 1 - smooth(-9, 1, sun.alt) };
+  // Utah's wall clock, for the town hall's face
+  let clock = { h: now.getUTCHours() - 7, m: now.getUTCMinutes() };
+  try { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now); clock = { h: +p.find(x => x.type === 'hour').value, m: +p.find(x => x.type === 'minute').value }; } catch { /* an older engine: MST */ }
+  light = { sun, moon, clock, sky: A.sky.map((h, k) => mix(h, B.sky[k], f)), wash: A.wash.map((x, k) => x + (B.wash[k] - x) * f), night: 1 - smooth(-9, 1, sun.alt) };
   return light;
 }
 // where a body sits in the sky band: across by its bearing, as you'd see it looking south from Provo (east on
@@ -2540,6 +2970,71 @@ function drawBirds(h, L) {
   ctx.globalAlpha = 1;
 }
 
+/* THE HORIZON (Zoe, 2026-11-29: "Separate the ocean and sky on the backdrop more a more natural scroll horizon
+   effect"). Far off across the water, two ranges of mountains, a pale far one and a nearer one with snow on its
+   peaks by day, each sliding a little as you pan (a twenty-fifth and a tenth of the board's pace), with open
+   sea between them where the noise says so; at night they are the sky's dark cut out. Under them the open sea
+   (drawSea): rows from the horizon down, each nearer than the last, so each slides with the board by how near
+   it is, still at the horizon and at the board's own pace by the island, the swell longer and further apart
+   toward you and pale with the sky's haze toward the horizon, where a bright line and a haze sit on it */
+function drawRanges(h, L) {
+  const day = 1 - L.night;
+  for (const [k, col, amp, sc, seed] of [[0.04, mix(L.sky[4], L.sky[1], 0.42), 14, 36, 211], [0.1, mix(L.sky[4], L.sky[0], 0.7), 9, 21, 215]]) {
+    const ox = Math.round(cam.x * k), near = seed === 215, ridge = mix(col, L.sky[4], 0.4), snow = mix(col, '#ffffff', 0.8 * day);
+    for (let x = 0; x < BW; x++) {
+      const w = x - ox, mass = smooth(0.34, 0.6, vnoise(w / 96, 0.5, seed));
+      if (mass <= 0) continue;
+      const r = vnoise(w / sc, 1.5, seed + 1) * 0.72 + vnoise(w / (sc / 3.6), 2.5, seed + 2) * 0.28;
+      const ht = Math.round(amp * mass * (0.3 + 0.7 * r ** 1.5));
+      if (ht < 1) continue;
+      ctx.fillStyle = col; ctx.fillRect(x, h - ht, 1, ht);
+      // the far range's ridge catches the light; the near one's high peaks wear snow by day
+      const cap = near ? ht - Math.round(amp * 0.62) : 0;
+      if (near && cap > 0 && day > 0.2) { ctx.fillStyle = snow; ctx.fillRect(x, h - ht, 1, Math.min(cap + (bayer(x, ht) > 0.5 ? 1 : 0), ht)); }
+      else { ctx.fillStyle = ridge; ctx.fillRect(x, h - ht, 1, 1); }
+    }
+  }
+}
+let seaImg = null, seaFor = '';
+function drawSea(horizon, L) {
+  const key = BW + 'x' + BH + ':' + horizon + L.sky[4] + L.sky[3];
+  if (seaFor !== key) {
+    const H = Math.max(1, BH - horizon), c = document.createElement('canvas'); c.width = BW; c.height = H;
+    const g = c.getContext('2d'), im = g.createImageData(BW, H), d = im.data;
+    const haze = mix(L.sky[4], '#3aa6bc', 0.45), STOPS = [[0, haze], [5, mix('#2a93ab', L.sky[4], 0.22)], [16, GC.mid], [38, GC.deep]];
+    for (let y = 0; y < H; y++) for (let x = 0; x < BW; x++) {
+      let s = 0; while (s < STOPS.length - 2 && y >= STOPS[s + 1][0]) s++;
+      const [y0, a] = STOPS[s], [y1, b] = STOPS[s + 1], f = Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+      const n = hexRgb(f > bayer(x, y) ? b : a), k = (y * BW + x) * 4;
+      d[k] = n[0]; d[k + 1] = n[1]; d[k + 2] = n[2]; d[k + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); seaImg = c; seaFor = key;
+  }
+  ctx.drawImage(seaImg, 0, horizon);
+  // the swell: a few streaks a row, each row sliding by how near it is, drifting slowly on its own
+  const W0 = BW + 48, far = mix('#2a93ab', L.sky[4], 0.3);
+  for (let y = horizon + 1; y < BH; y++) {
+    const dd = y - horizon, p = Math.min(1, dd / 64) ** 1.25, row = y - Math.round(cam.y * p);
+    if (hash(row, 0, 193) < 0.35 - p * 0.15) continue;
+    const n = 1 + Math.floor(p * 3 + hash(row, 1, 193) * 2), dir = hash(row, 2, 193) > 0.5 ? 1 : -1;
+    for (let k = 0; k < n; k++) {
+      const r = hash(row, k, 190), len = 1 + Math.floor(hash(row, k, 192) * (2 + p * 9));
+      const x = Math.round(mod(hash(row, k, 191) * W0 + cam.x * p + (reduce ? 0 : t * (0.4 + p) * dir), W0)) - 24;
+      ctx.fillStyle = dd < 10 ? (r > 0.6 ? haze2(L) : far) : r > 0.9 ? GC.crest : r > 0.5 ? (p < 0.4 ? far : GC.mid) : '#11536a';
+      ctx.fillRect(x, y, r > 0.9 ? Math.min(2, len) : len, 1);
+    }
+  }
+}
+const haze2 = (L) => mix(L.sky[4], '#ffffff', 0.25);
+// on the screen, over the ground: the horizon's bright line and the haze lying on the far water under it
+function drawHaze(horizon, L) {
+  ctx.fillStyle = mix(L.sky[4], '#ffffff', 0.35 * (1 - L.night));
+  ctx.globalAlpha = 0.7; ctx.fillRect(0, horizon, BW, 1);
+  ctx.fillStyle = L.sky[4];
+  for (let k = 1; k <= 6; k++) { ctx.globalAlpha = 0.34 * (1 - k / 7); ctx.fillRect(0, horizon + k, BW, 1); }
+  ctx.globalAlpha = 1;
+}
+
 // the sky: the hour's bands, dithered where they meet; the stars and a moon after dark; the sun when it's
 // up (rising on the left and setting on the right, looking south); a few pixel clouds drifting in the hour's colour
 const CLOUDS = [[0.12, 0.1, 1.0], [0.58, 0.05, 0.8], [0.86, 0.18, 1.2], [0.34, 0.24, 0.7]];
@@ -2581,6 +3076,7 @@ function drawSky(h) {
     ctx.drawImage(s, sp.x - 15, sp.y - 15);
   }
   L.sunXY = sp;
+  if (scene === 'city') drawRanges(h, L);
   drawBirds(h, L);
   const cloud = L.night > 0.5 ? mix('#ffffff', '#2c3666', L.night) : mix('#ffffff', '#ffd8b8', Math.min(0.8, L.wash[3] * 4));
   for (const [fx, fy, s] of CLOUDS) {
@@ -2592,6 +3088,57 @@ function drawSky(h) {
 }
 
 function blit(s, x, y) { ctx.drawImage(s, Math.round(x - s.ax), Math.round(y - s.ay)); }
+/* THE SIGNS: a plate over each place's door in its colour, an icon in white on it saying what's inside, so a
+   place reads as what it is from across town and is a big target for a thumb; the park's on a post by its gate */
+const PLATE_ICONS = {
+  film: ['#.#.#.#', '#######', '.......', '#######', '#.....#', '#.....#', '#######'],
+  vinyl: ['..###..', '.#####.', '##...##', '##.#.##', '##...##', '.#####.', '..###..'],
+  frame: ['#######', '#.....#', '#..#..#', '#.###.#', '#######'],
+  paper: ['######.', '#....##', '#.##.##', '#....##', '#.##.##', '#....##', '######.'],
+  hanger: ['...#...', '..#.#..', '....#..', '...#...', '..#.#..', '.#...#.', '#######'],
+  chair: ['.#####.', '.#...#.', '##...##', '#######', '#######', '#.....#'],
+  book: ['##...##', '#.#.#.#', '#..#..#', '#..#..#', '#..#..#', '###.###'],
+  cup: ['..#.#..', '.#.#...', '######.', '#####.#', '#####.#', '######.', '.####..'],
+  hall: ['...#...', '.#####.', '#######', '.#.#.#.', '.#.#.#.', '.#.#.#.', '#######'],
+  boat: ['...#...', '...##..', '...###.', '...#...', '#######', '.#####.', '..###..'],
+  tree: ['..###..', '.#####.', '#######', '#######', '.#####.', '...#...', '...#...'],
+  sun: ['...#...', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '...#...'],
+};
+function drawPlate(it) {
+  const P = it.P, icon = PLATE_ICONS[P.icon], w = 11, h = 11, c = toScr(it.u, it.v, it.z);
+  const x0 = Math.round(c.x - w / 2), y0 = Math.round(c.y - h);
+  if (it.post) { ctx.fillStyle = K; ctx.fillRect(x0 + 4, y0 + h, 3, it.z * 1 + 1); ctx.fillStyle = '#c0d0d4'; ctx.fillRect(x0 + 5, y0 + h, 1, it.z); }
+  ctx.fillStyle = K; ctx.fillRect(x0, y0 + 1, w, h - 2); ctx.fillRect(x0 + 1, y0, w - 2, h);
+  ctx.fillStyle = P.ink; ctx.fillRect(x0 + 1, y0 + 1, w - 2, h - 2);
+  ctx.fillStyle = mix(P.ink, '#ffffff', 0.35); ctx.fillRect(x0 + 2, y0 + 1, w - 4, 1);
+  ctx.fillStyle = mix(P.ink, '#000000', 0.3); ctx.fillRect(x0 + 2, y0 + h - 2, w - 4, 1);
+  ctx.fillStyle = '#ffffff';
+  const ih = icon.length, iy = y0 + Math.floor((h - ih) / 2);
+  icon.forEach((row, r) => { for (let k = 0; k < row.length; k++) if (row[k] === '#') ctx.fillRect(x0 + 2 + k, iy + r, 1, 1); });
+  return [x0 - 2, y0 - 2, w + 4, h + 4 + (it.post ? it.z : 0)];
+}
+// the town hall's clock, telling Utah's time: its hands drawn on its face as you see it
+function drawHands(S, L) {
+  const [cu, cv] = shopUV(S, 4.1, 0), c = toScr(cu, cv, 29), { h, m } = L.clock;
+  ctx.fillStyle = '#2a2b30';
+  for (const [ang, len] of [[(h % 12 + m / 60) / 12, 1.3], [m / 60, 2.1]]) {
+    const a = ang * Math.PI * 2, rx = Math.sin(a), up = Math.cos(a);
+    // in the face's plane: across it is the screen's (1, 0.5) a unit, up it is (0, -1)
+    for (let s = 0; s <= len; s += 0.35) ctx.fillRect(Math.round(c.x + rx * s), Math.round(c.y + rx * s * 0.5 - up * s), 1, 1);
+  }
+}
+// the sundial's shadow on its dais and the plaza, thrown away from the real sun, longer as it gets low
+function drawGnomonShadow(L) {
+  if (L.sun.alt <= 0.5) return;
+  const az = L.sun.az * D2R, su = (Math.cos(az) - Math.sin(az)) * Math.SQRT1_2, sv = (Math.cos(az) + Math.sin(az)) * Math.SQRT1_2;
+  const len = Math.min(18, 6 / Math.tan(L.sun.alt * D2R));
+  ctx.fillStyle = '#2c3a3e'; ctx.globalAlpha = 0.45 * (1 - L.night);
+  for (let s = 0.6; s <= len; s += 0.5) {
+    const u = PLAZA.cu - su * s, v = PLAZA.cv - sv * s, c = toScr(u, v, s < 6.4 ? 2 : 0);
+    ctx.fillRect(Math.round(c.x), Math.round(c.y), s < len * 0.6 ? 2 : 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
 let drawList = [];                         // what's on the board, front last, for a tap to ask
 function drawCity() {
   if (!ground) return;
@@ -2601,10 +3148,8 @@ function drawCity() {
   drawSky(horizon);
   // THE GROUND LAYER, washed by the hour, then lit by what falls on it after dark
   ctx = octx; octx.clearRect(0, 0, BW, BH);
-  // the open sea pans with the board (Zoe: "the sea should move too and sky stays still"): a tile of swell
-  // laid from the horizon down, offset by the camera, under the island's own water
-  const ST = seaTile(), ox = mod(cam.x, ST.width) - ST.width, oy = mod(cam.y, ST.height) - ST.height;
-  for (let y = oy; y < BH; y += ST.height) if (y + ST.height > horizon) for (let x = ox; x < BW; x += ST.width) ctx.drawImage(ST, x, y);
+  // the open sea under the island's own water (Zoe: "the sea should move too and sky stays still")
+  drawSea(horizon, L);
   ctx.drawImage(ground, cam.x, cam.y);
   if (!reduce) {
     // the sea's sparkle, a few pixels at a time
@@ -2622,13 +3167,22 @@ function drawCity() {
       ctx.globalAlpha = 1;
     }
   }
-  // the ferry's wake, behind it on the water
-  const F = ferryAt(t);
-  if (!reduce) {
-    ctx.fillStyle = '#c4f4f2';
-    for (let k = 1; k <= 5; k++) {
-      const c = toScr(F.u - F.du * (5 + k * 2.2), F.v - F.dv * (5 + k * 2.2)), sp = (k + (beat % 2)) * 0.6;
-      ctx.globalAlpha = 1 - k / 6; ctx.fillRect(Math.round(c.x - sp), Math.round(c.y), 1, 1); ctx.fillRect(Math.round(c.x + sp), Math.round(c.y), 1, 1);
+  // the ferry's wake: a V of white water opening out behind its stern, churned at the stern, shorter as it
+  // slows into the pier and gone while it's tied up
+  const F = ferryAt(t + FERRY_T0);
+  if (!reduce && !F.docked) {
+    const reach = F.slow ? 12 : 26, pu = -F.dv, pv = F.du;     // across the ferry
+    for (let k = 0; k <= reach; k += 1.5) {
+      const back = 22 + k, spread = 5 + k * 0.42, a = 1 - k / (reach + 2);
+      for (const s of [-1, 1]) {
+        const jig = hash(Math.floor(k), beat + (s > 0 ? 7 : 0), 199) * 1.2;
+        const c = toScr(F.u - F.du * back + pu * s * (spread + jig), F.v - F.dv * back + pv * s * (spread + jig));
+        ctx.globalAlpha = a * 0.9; ctx.fillStyle = k < 6 ? '#ffffff' : '#c4f4f2'; ctx.fillRect(Math.round(c.x), Math.round(c.y), 2, 1);
+      }
+      if (k < 8 && hash(Math.floor(k * 2), beat, 198) > 0.4) {
+        const c = toScr(F.u - F.du * back + pu * (hash(k * 3, beat, 197) - 0.5) * 8, F.v - F.dv * back + pv * (hash(k * 3, beat, 196) - 0.5) * 8);
+        ctx.globalAlpha = a * 0.7; ctx.fillStyle = '#e8fbfa'; ctx.fillRect(Math.round(c.x), Math.round(c.y), 1, 1);
+      }
     }
     ctx.globalAlpha = 1;
   }
@@ -2636,6 +3190,7 @@ function drawCity() {
   washLayer(L);
   ctx = main;
   ctx.drawImage(off, 0, 0);
+  drawHaze(horizon, L);
   if (night > 0.04) {
     // the teal inlays glow, light pools under every lamp, bollard, lobby and the plaza's strings
     ctx.globalAlpha = night * 0.75; ctx.drawImage(groundGlow, cam.x, cam.y);
@@ -2656,6 +3211,20 @@ function drawCity() {
     items.push({ d: lot.L.cu + lot.L.cv, kind: 'tower', li, s: S.frames[ph % S.frames.length], u: lot.L.cu, v: lot.L.cv });
   });
   items.push({ d: FOUNTAIN.cu + FOUNTAIN.cv, kind: 'fountain', s: SPR.fountain[ph], u: FOUNTAIN.cu, v: FOUNTAIN.cv });
+  // the places: each shop and the hall, a sign over its door; the pier; the sundial and its shadow; the park's signpost
+  for (const S of [...SHOPS, HALL]) {
+    const fr = SPR.shops[S.id];
+    items.push({ d: S.cu + S.cv, kind: 'shop', P: S, s: fr[ph % fr.length], u: S.cu, v: S.cv });
+    const [su, sv] = shopUV(S, S.hx + 0.6, 0);
+    items.push({ d: S.cu + S.cv + 0.05, kind: 'sign', P: S, u: su, v: sv, z: S.id === 'hall' ? 15.4 : S.signZ });
+    if (S.id === 'hall') items.push({ d: S.cu + S.cv + 0.06, draw: () => drawHands(S, L) });
+  }
+  items.push({ d: PIER.u + PIER.v, kind: 'pier', P: PIER, s: SPR.pier, u: PIER.u, v: PIER.v });
+  items.push({ d: PIER.u + PIER.v + 0.05, kind: 'sign', P: PIER, u: PIER.u + 8, v: PIER.v, z: 12.6 });
+  items.push({ d: PLAZA.cu + PLAZA.cv, kind: 'sundial', P: SUNDIAL, s: SPR.sundial, u: PLAZA.cu, v: PLAZA.cv });
+  items.push({ d: PLAZA.cu + PLAZA.cv + 0.05, draw: () => drawGnomonShadow(L) });
+  items.push({ d: COMMONS_AT.u + COMMONS_AT.v, kind: 'sign', P: COMMONS_AT, u: COMMONS_AT.u, v: COMMONS_AT.v, z: 9, post: true });
+  items.push({ d: PLAZA.cu + PLAZA.cv + 4, kind: 'sign', P: SUNDIAL, u: PLAZA.cu + 6, v: PLAZA.cv - 2, z: 8, post: true });
   for (const [u, v, k, park] of DECOR) {
     let s;
     if (k === 'turbine') s = SPR.turbine[ph];
@@ -2667,7 +3236,7 @@ function drawCity() {
     }
     items.push({ d: u + v, kind: k === 'turbine' ? 'turbine' : park ? 'park' : 'decor', s, u, v });
   }
-  items.push({ d: F.u + F.v, kind: 'ferry', s: SPR.ferry[F.dv ? 1 : 0], u: F.u, v: F.v });
+  items.push({ d: F.u + F.v, kind: 'ferry', s: SPR.ferry[F.bow], u: F.u, v: F.v, bob: !reduce && !F.docked && Math.floor(t * 1.5) % 2 });
   // the plaza's string lights, one span between each mast and the next
   const bulbs = [];
   MASTS.forEach(([u0, v0], k) => {
@@ -2701,7 +3270,9 @@ function drawCity() {
       drawList.push({ ...it, box: [c.x - 9, c.y - 19, 19, 19] });
       continue;
     }
+    if (it.kind === 'sign') { drawList.push({ ...it, box: drawPlate(it) }); continue; }
     const c = toScr(it.u, it.v);
+    if (it.bob) c.y += 1;
     blit(it.s, c.x, c.y);
     drawList.push({ ...it, x: Math.round(c.x - it.s.ax), y: Math.round(c.y - it.s.ay) });
     if (it.kind === 'mini' && it.w.r.id === me.id) {
@@ -2721,6 +3292,10 @@ function drawCity() {
   if (night > 0.04) {
     ctx.globalAlpha = Math.min(1, night * 1.1);
     for (const it of drawList) if (it.s && it.s.glow) ctx.drawImage(it.s.glow, it.x, it.y);
+    // the places' signs are lit
+    ctx.globalAlpha = Math.min(0.85, night);
+    for (const it of drawList) if (it.kind === 'sign') drawPlate(it);
+    ctx.globalAlpha = Math.min(1, night * 1.1);
     for (let k = 0; k < bulbs.length; k += 3) {
       const on = reduce || hash(k, beat >> 1, 150) > 0.12;
       ctx.globalAlpha = night * (on ? 1 : 0.4); ctx.fillStyle = bulbs[k + 2]; ctx.fillRect(bulbs[k], bulbs[k + 1], 1, 1);
@@ -2739,21 +3314,6 @@ function drawCity() {
     ctx.fillStyle = '#8ff4ee'; ctx.fillRect(c.x - 4, by, 8, 1);
     ctx.fillStyle = '#00a884'; ctx.fillRect(c.x, by + 3, 1, 3);
   }
-}
-// a seamless tile of the open sea: deep water with a few darker and lighter swells and a white crest now and then
-let seaImg = null;
-function seaTile() {
-  if (seaImg) return seaImg;
-  const W = 96, H = 48, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  g.fillStyle = GC.deep; g.fillRect(0, 0, W, H);
-  for (let y = 0; y < H; y += 3) for (let k = 0; k < 3; k++) {
-    const r = hash(y, k, 190), x = Math.floor(hash(y, k, 191) * W), len = 3 + Math.floor(hash(y, k, 192) * 7);
-    g.fillStyle = r > 0.86 ? GC.crest : r > 0.45 ? GC.mid : '#11536a';
-    const L = r > 0.86 ? 2 : len;
-    for (let i = 0; i < L; i++) g.fillRect((x + i) % W, y, 1, 1);
-  }
-  return (seaImg = c);
 }
 // the hour's light over whatever is on the offscreen layer
 function washLayer(L) {
@@ -2888,13 +3448,14 @@ function tap(x, y) {
   }
   for (let k = drawList.length - 1; k >= 0; k--) {
     const it = drawList[k];
-    if (it.box) { const [bx, by, bw, bh] = it.box; if (x >= bx && y >= by && x < bx + bw && y < by + bh) return showLot(it.li); continue; }
+    if (it.box) { const [bx, by, bw, bh] = it.box; if (x >= bx && y >= by && x < bx + bw && y < by + bh) return it.P ? showPlace(it.P) : showLot(it.li); continue; }
     if (!it.s || !inkAt(it.s, x - it.x, y - it.y)) continue;
     if (it.kind === 'mini') return showResident(it.w.r);
     if (it.kind === 'tower') return showLot(it.li);
-    if (it.kind === 'park') return showCard('The Commons', 'Park', 'A wild park for everyone: aspen groves, a meadow, a trail round a pond with a jetty and a pergola. What happens here comes later.');
-    if (it.kind === 'ferry') return showCard('Ferry', 'The sea', 'Runs on sunshine, round the island and round again.');
-    if (it.kind === 'fountain') return showCard('The Fountain', 'The middle', 'Where every path in Tria City meets.');
+    if (it.P) return showPlace(it.P);
+    if (it.kind === 'park') return showPlace(COMMONS_AT);
+    if (it.kind === 'ferry') return showPlace(FERRY_AT);
+    if (it.kind === 'fountain') return showCard('The Fountain', 'The Commons', 'Where the way in from town meets the trail down to the pond.', COMMONS_AT.go);
     if (it.kind === 'turbine') return showCard('Turbine', 'The shore', 'Part of what keeps the city running on wind and sun.');
   }
   closeCard();
@@ -2934,22 +3495,33 @@ $('#dock').addEventListener('click', (e) => {
   else if (k === 'furnish') toast('Furnishing comes next. Your room is ready for it.');
 });
 let cardOpen = false;
-function showCard(name, small, sub, act) {
+// a card: the name, a small line, a sentence, and its buttons, each [key, label] (a place's `go`)
+function showCard(name, small, sub, acts) {
   buzz('pick');
   $('#toast').classList.remove('show');
   stage.innerHTML =
     `<div class="card" role="dialog" aria-label="${esc(name)}">` +
-      `<div class="card-main"><p class="card-nm">${esc(name)}${small ? `<small>${esc(small)}</small>` : ''}</p><p class="card-sub">${sub}</p></div>` +
-      (act ? `<button class="pill go tight" type="button" data-card="${act[0]}">${esc(act[1])}</button>` : '') +
+      `<div class="card-main"><p class="card-nm">${esc(name)}${small ? `<small>${esc(small)}</small>` : ''}</p><p class="card-sub">${sub}</p>` +
+      (acts && acts.length ? `<div class="card-acts">${acts.map(([k, label], i) => `<button class="pill ${i ? '' : 'go '}tight" type="button" data-card="go:${esc(k)}">${esc(label)}</button>`).join('')}</div>` : '') +
+      `</div>` +
       `<button class="disc card-x" type="button" aria-label="Close" data-card="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` +
     `</div>`;
   cardOpen = true;
 }
+const showPlace = (P) => showCard(P.name, P.small, esc(P.sub), P.go);
 function closeCard() { if (cardOpen) { stage.innerHTML = ''; cardOpen = false; } }
 stage.addEventListener('click', (e) => {
   const b = e.target.closest('[data-card]'); if (!b) return;
-  if (b.dataset.card === 'home') { closeCard(); goHome(); }
-  else closeCard();
+  const k = b.dataset.card;
+  closeCard();
+  if (k === 'home' || k === 'go:room') { buzz('select'); goHome(); }
+  else if (k === 'go:mini') { buzz('select'); openMaker(!home); }
+  else if (k.startsWith('go:')) {
+    // a place in Tria: the posts it holds, Discover narrowed to them; the way back lands you here again
+    buzz('select');
+    if (inTria) { keepCam(); say({ cd: 'go', to: k.slice(3) }); }
+    else toast('Open Tria City in Tria to see these.');
+  }
 });
 const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
 function showLot(li) {
@@ -3221,6 +3793,8 @@ function start(city) {
   setTitle(); setDock(); layout();
   $('#loading').classList.add('gone');
   if (!home) setTimeout(() => openMaker(true), 350);
+  // told once on this phone: the buildings are places now
+  else try { if (!localStorage.getItem('triacity.hint.places')) { localStorage.setItem('triacity.hint.places', '1'); setTimeout(() => { if (!cardOpen) toast('Tap a sign to visit a place.'); }, 900); } } catch { /* private */ }
 }
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;

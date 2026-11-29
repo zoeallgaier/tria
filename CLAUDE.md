@@ -303,17 +303,47 @@ carries a copy of the voxel renderer (voxelize, trace, paint) and Triassic
 Park's solarpunk helpers (bubble, solar, rotor, turbine, puffTree), not
 imported. **Tria teal is its livery**: `tria` and `mint` ramps up to the
 brand's #00c9ce and #00cc9e, your window, your marker, the halo, the path
-inlays, the commits. **The city**: 19 tiles of 16 units since 2026-11-29 (13 before;
-Zoe: "3 rows/columns bigger on each side so everyone has breathing room"): water, a pearl
-promenade, then a belt of lawn and low brush, the town three tiles in (`SH`): paths in a
-cross and a ring (`ROADS`), Tria Tower (halo crown), Sunstack (solar), Bloom House (dome,
-a community garden's beds), the fountain plaza at the middle with string lights between
-four masts, shore turbines, and a solar ferry going round the island (`ferryAt`).
-**The Commons is a natural park filling the whole front corner** ('k' tiles 10 to 16,
+inlays, the commits. **The city**: 21 tiles of 16 units since 2026-11-29 (13, then 19 the same day;
+Zoe: "3 rows/columns bigger on each side so everyone has breathing room", then "Expand the
+map as needed"): water, a pearl promenade, then a belt of lawn planted in drifts, the town
+three tiles in (`SH`): paths in a cross and a ring (`ROADS`), Tria Tower (halo crown),
+Sunstack (solar), Bloom House (dome, a community garden's beds), the plaza at the middle with
+string lights between four masts on its sides and THE SUNDIAL (its gnomon's shadow thrown off
+the real sun, `drawGnomonShadow`), turbines on the back shores, two HIGH STREETS of warm stone
+on the front shores (`HIGH`, 'h' tiles, with lanes 'p' between the shops), and a solar ferry
+at a ferry's size (Zoe: "Redesign the ferry at a proper scale"; `ferryModel`, 44 units, four
+headings) going round the island on the wall clock (`FERRY_T0`), slowing into THE PIER, tied
+up a while, a V wake behind it (`ferryAt`).
+**The places** (Zoe, 2026-11-29: "lets make locations on Tria city for features of Tria.
+Tapping the park for example, will show a card and allow you to view all activity posts. can
+just use discover filters ... a movie theater for movie takes, record store for music takes,
+a thrift store for editing my mini, a furniture store for furnishing the room. any other
+ideas based on post types??"): `SHOPS` along the high streets, doors to the sea, each its
+`shopShell` and its `LOOKS` (the Cinema's marquee and blade sign, the Record Store's rooftop
+record, the Gallery's gold frame, the Newsstand, the Thrift Store's hanger, the Furniture
+Store's armchair, the Library's portico, the Café's parasols), `HALL` (the Town Hall on the
+back shore, its clock telling Utah's time, `drawHands`), `PIER`, `SUNDIAL` and `COMMONS_AT`
+(the park's signpost). Each wears a sign plate in its colour with a pixel icon
+(`PLATE_ICONS`, `drawPlate`, lit after dark), and a tap on it or the building is a card
+(`showPlace`) whose buttons are its `go`: a key Tria opens (`{cd: 'go', to}`; app.js's
+`cityRoute`: `#/city/<key>` is Discover narrowed by `CITY_LISTS`, titled the place, its back
+to the city, the city's view kept in sessionStorage `triacity.cam`; `daily` is today's daily,
+`circles` Explore circles), or 'mini' (the maker) and 'room' (your room). Cinema film and show
+takes, Record Store music and podcast takes, Gallery frames, Newsstand finds, Library book
+takes, Café notes, Town Hall polls and circles, Pier place takes, the park activities, the
+sundial the daily. Played standalone a Tria button toasts. Told once a phone
+(`triacity.hint.places`). **The horizon** (Zoe: "Separate the ocean and sky on the backdrop
+more a more natural scroll horizon effect"): open sea always between the island and the
+horizon (`SEA_GAP`), two ranges of mountains on it sliding a little as you pan
+(`drawRanges`), the open sea in rows each sliding by how near it is (`drawSea`; the island's
+own water fades out past 30 units into it), a bright line and haze on it (`drawHaze`).
+**The Commons is a natural park filling the whole front corner** ('k' tiles 11 to 18,
 `PC`, `parkGround`; Zoe: "make the front half globe glass thing a park instead", "make it
 a park like a natural park not a fountain"; a glass greenhouse dome, then a lawn round a
 plaza with a supertree, both gone the same day, the supertree on "get rid of whatever this
-is"): a wandering gravel trail (`trailAt`, `loopR`) with two ways in, a pond with lily pads,
+is"): THE FOUNTAIN in a flagstone clearing just inside its gate from the plaza (Zoe,
+2026-11-29: "put the fountain in the park"; `FOUNTAIN`, `CLEARING`), benches facing it, a
+wandering gravel trail (`trailAt`, `loopR`) with two ways in, a pond with lily pads,
 reeds, willows and a timber jetty, a meadow, groves where `woodsAt` says woods, boulders, a
 pergola, benches, warm bollards. **The flora is the Uintas'** (Zoe: "less trees more
 variety of uintah flora"; `PLANTS`): aspen groves that shimmer, Engelmann spruce, Utah
@@ -349,7 +379,7 @@ shouldnt move with the board"): `skyLine` is the top 30%, `skyXY` puts east on t
 and `clampCam` keeps the island from being dragged up over it. **After dark the town is
 lit** (Zoe: "more nightime ambient lighting around town"): the ground draws as its own
 layer, then the teal inlays glow (`groundGlow`), light pools fall under every lamp,
-bollard, lobby, the pergola and the plaza (`poolsNow`, `poolSpr`, `lighter`), the moon's
+bollard, lobby, shop door, the pergola and the plaza (`poolsNow`, `poolSpr`, `lighter`), the moon's
 and the low sun's light breaks on the sea (`glitter`, `waterMask`), the plaza's bulbs
 twinkle and fireflies drift in the park. `?at=HH:MM` sets Utah's clock for a look, with
 `?day=YYYY-MM-DD` for another day. The dock says **My Mini** and **My Room** (Zoe), and

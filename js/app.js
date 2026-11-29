@@ -16320,8 +16320,10 @@
     // Discover — same geometry, same publish-fill dome, declared once for both
     // selectors in app.css. It used to wear a tri-colour glass of its own while
     // the card's copy was bare type, so one invitation was drawn two ways.
+    // from Tria City's sundial, back is the city (STEP_BACK steps onto it)
+    const fromCity = navTrail[1] === CITY_HOME;
     mountToolbar({
-      leading: toolbarBackEl('#/discover', 'Discover'),
+      leading: fromCity ? toolbarBackEl(CITY_HOME, 'Tria City') : toolbarBackEl('#/discover', 'Discover'),
       title: 'Daily',
       actions: canAnswer
         ? `<button type="button" class="toolbar-cta publish-fill" id="daily-answer" data-slots="2">` +
@@ -18425,6 +18427,26 @@
   let discoverQuery = '';     // live search over circles and people
   let discoverType = 'all';   // the search's post type, picked from its filter (2026-10-25)
   let discoverRepaint = null; // set while Discover is mounted: repaint the body in place
+  let placeKept = null;       // the tab's own [query, type], set aside while a Tria City place is open
+  /* TRIA CITY'S PLACES, what each opens at #/city/<key> (the game says `{cd: go, to: key}`). A place is
+     Discover narrowed to its posts (renderDiscover's `place`): `type` a post type, `kinds` a take's kinds.
+     The sundial's daily and the town hall's circles are pages of their own (cityRoute) */
+  const CITY_HOME = '#/games/triacity';
+  const CITY_LISTS = {
+    activities: { title: 'The Commons', type: 'activity', label: 'Activities', empty: 'No plans to see yet.' },
+    films:      { title: 'Cinema', type: 'take', kinds: ['film', 'show'], label: 'Film and TV takes', empty: 'No film or TV takes to see yet.' },
+    music:      { title: 'Record Store', type: 'song', label: 'Music', empty: 'No music to see yet.' },
+    podcasts:   { title: 'Record Store', type: 'take', kinds: ['podcast'], label: 'Podcast takes', empty: 'No podcast takes to see yet.' },
+    books:      { title: 'Library', type: 'take', kinds: ['book'], label: 'Book takes', empty: 'No book takes to see yet.' },
+    notes:      { title: 'Café', type: 'note', label: 'Notes', empty: 'No notes to see yet.' },
+    frames:     { title: 'Gallery', type: 'photo', label: 'Frames', empty: 'No frames to see yet.' },
+    finds:      { title: 'Newsstand', type: 'find', label: 'Finds', empty: 'No finds to see yet.' },
+    polls:      { title: 'Town Hall', type: 'poll', label: 'Polls', empty: 'No polls to see yet.' },
+    places:     { title: 'Ferry Pier', type: 'take', kinds: ['place'], label: 'Place takes', empty: 'No place takes to see yet.' },
+  };
+  const cityRoute = (key) => key === 'daily' ? `#/daily/${encodeURIComponent(todaysDaily().slug)}`
+    : key === 'circles' ? '#/circles'
+    : Object.hasOwn(CITY_LISTS, key) ? `#/city/${key}` : null;
   // The router still asks this on the way out. Discover had a grid to re-deal on
   // a width change and has none now, so nothing ever sets it.
   let discoverResizeOff = null;
@@ -19088,9 +19110,10 @@
     // sidebar's Explore circles brought you, else Discover. The chevron
     // steps back onto that entry (STEP_BACK's handler), so a back swipe and
     // the chevron agree and nothing is pushed for a swipe to walk into.
-    const cxFrom = navTrail[1] === '#/' ? '#/' : '#/discover';
+    // (and Tria City when its town hall did, 2026-11-29)
+    const cxFrom = navTrail[1] === '#/' ? '#/' : navTrail[1] === CITY_HOME ? CITY_HOME : '#/discover';
     mountToolbar({
-      leading: toolbarBackEl(cxFrom, cxFrom === '#/' ? 'My Circle' : 'Discover'),
+      leading: toolbarBackEl(cxFrom, cxFrom === '#/' ? 'My Circle' : cxFrom === CITY_HOME ? 'Tria City' : 'Discover'),
       title: 'Circles',
       actions: Store.communitiesReady()
         ? `<button type="button" class="toolbar-cta publish-fill" id="cx-new" data-slots="2">New circle</button>`
@@ -22041,8 +22064,19 @@
     });
   }
 
-  function renderDiscover() {
+  function renderDiscover(place = null) {
     const me = Store.session();
+    /* A PLACE IN TRIA CITY (2026-11-29, Zoe: "lets make locations on Tria city for features of Tria ...
+       can just use discover filters"): the cinema, the record store, the park and the rest each open
+       Discover narrowed to their kind of post (CITY_LISTS). It is a page you went INTO, not the tab: the
+       bar is the place's name and a chevron back to the city, with no search, no filter and no tab bar.
+       Its type is its own, the tab's query and type set aside until you leave (placeKept, restored by
+       route()), and a take's kinds narrow it further (the cinema is films and shows) */
+    if (place) {
+      if (!placeKept) placeKept = [discoverQuery, discoverType];
+      discoverQuery = '';
+      discoverType = place.type;
+    }
 
     // A post's searchable text, so a person can be found by what they have said
     // (see saidBy). Cached per post object for the life of the view: a re-pull
@@ -22117,14 +22151,18 @@
        header are the trending tags, put away while a type is picked ("If a
        filter is open or chosen tags dont need to be there"). A picked type
        tints the sliders, as on Updates and a profile. */
-    mountToolbar({
-      leading: filterBtnEl('discover-filter-btn', discoverType, 'Filter search'),
-      field: searchBar,
-      actions: Store.isAuthed() ? chatsBtnEl('#/discover') : '',
-    });
+    mountToolbar(place
+      ? { leading: toolbarBackEl(CITY_HOME, 'Tria City'), title: place.title }
+      : {
+        leading: filterBtnEl('discover-filter-btn', discoverType, 'Filter search'),
+        field: searchBar,
+        actions: Store.isAuthed() ? chatsBtnEl('#/discover') : '',
+      });
 
     view.innerHTML =
-      `<section class="view view--discover">` +
+      `<section class="view view--discover${place ? ' view--city-place' : ''}">` +
+        // a place has no search, but the page is written around its field: a quiet one, never shown
+        (place ? `<input type="search" id="discover-search" hidden tabindex="-1" aria-hidden="true">` : '') +
         `<nav class="discover-chips" id="discover-chips" aria-label="Trending tags"></nav>` +
         `<div class="discover-body" id="discover-body"></div>` +
         // THE SQUARE (Store.square): its own box under the body, never inside
@@ -22341,9 +22379,12 @@
     // ones too), a circle's I could find (circleFindable) and my own, never a
     // repost or a song (read in On repeat). Newest first, as posts() is.
     // A picked type narrows it to that type; an empty query is all of them.
+    // A Tria City place may ask for Music (the record store), the one way a song is listed here, and a
+    // take's kinds (the cinema's films and shows).
     const postsMatching = (q, type) => Store.posts().filter(p =>
-      !p.repostOf && p.type !== 'song' && !p.moment && !Blocks.has(p.author)
+      !p.repostOf && (p.type !== 'song' || type === 'song') && !p.moment && !Blocks.has(p.author)
       && (type === 'all' || p.type === type)
+      && (!place || !place.kinds || (!!p.take && place.kinds.includes(p.take.kind || 'film')))
       && (p.author === me || (p.communityId ? circleFindable(p) : discoverable.has(p)))
       && postHaystack(p).includes(q));
     // A tag's posts: the same set, by the tag itself rather than the words.
@@ -22501,7 +22542,8 @@
           `</section>`
         : '';
       // Under a type, the kicker is the type's own name.
-      const postsLabel = type === 'all' || type === 'people' ? 'Posts' : FILTERS.find(f => f.key === type).label;
+      const postsLabel = place ? place.label
+        : type === 'all' || type === 'people' ? 'Posts' : FILTERS.find(f => f.key === type).label;
       const postsHtml = found.length
         ? `<section class="discover-posts" aria-label="${postsLabel}">` +
             `<p class="discover-kicker">${postsLabel}</p>` +
@@ -22510,7 +22552,7 @@
         : '';
       const said = esc(discoverQuery.trim());
       const none = searching && !rooms.length && !people.length && !found.length
-        ? `<p class="feed-empty">${type === 'all' ? `Nothing matches “${said}”.`
+        ? `<p class="feed-empty">${place ? esc(place.empty) : type === 'all' ? `Nothing matches “${said}”.`
             : type === 'people' ? (q ? `No one matches “${said}”.` : 'No one here yet.')
             : q ? `No ${TYPE_PLURAL[type]} match “${said}”.`
             : `No ${TYPE_PLURAL[type]} to see yet.`}</p>` : '';
@@ -31487,7 +31529,7 @@
   // The same for a chat's "Back to Chats" (and New chat's): Chats, a chat,
   // its chevron pushing a second Chats left the chat under it, so a back
   // swipe from Chats walked into the chat it had just left.
-  const STEP_BACK = new Set(['#/circles', '#/chats', '#/games']);
+  const STEP_BACK = new Set(['#/circles', '#/chats', '#/games', CITY_HOME]);
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a.toolbar-back[href]');
     if (!a || e.defaultPrevented) return;
@@ -31558,6 +31600,7 @@
       '#/chats': 'Chats', '#/circles': 'Circles', '#/profile': 'Profile', '#/games': 'Mini Games' };
     if (fixed[path]) return fixed[path];
     if (path.startsWith('#/games/')) return gameOf(path.slice(8))?.name || 'Mini Games';
+    if (path.startsWith('#/city/')) return CITY_LISTS[path.slice(7)]?.title || 'Tria City';
     if (path.startsWith('#/c/')) {
       const c = Store.community(decodeURIComponent(path.slice(4).split('/')[0]));
       return c ? c.name : 'Circle';
@@ -32497,6 +32540,10 @@
         cityInit();
       } else if (m.cd === 'home' && g.city) {
         if (m.home && typeof m.home === 'object') Store.saveHome({ mini: m.home.mini, room: m.home.room });
+      } else if (m.cd === 'go' && g.city) {
+        // a place in the city: its posts, the daily or the circles, the city one step back
+        const to = typeof m.to === 'string' && cityRoute(m.to);
+        if (to) go(to);
       } else if (m.cd === 'ready') {
         const best = Math.max(localBest(g.slug, live ? 'duo' : 'solo'), 0);
         post({ tria: 'init', seed: run ? runSeed : undefined, intro: run ? runIntro : undefined, mate: { name: mate ? displayNameOf(mate) : '' }, best });
@@ -32771,6 +32818,10 @@
     // Minigames play signed out (alone); two players takes an account.
     if (path === '#/games') return renderGames();
     if (path.startsWith('#/games/')) return renderGame(decodeURIComponent(path.slice(8)), hash);
+    if (path.startsWith('#/city/')) {
+      const key = path.slice(7);
+      return Object.hasOwn(CITY_LISTS, key) ? renderDiscover(CITY_LISTS[key]) : replaceHash(CITY_HOME);
+    }
     if (path.startsWith('#/p/')) {
       const pane = new URLSearchParams(hash.split('?')[1] || '').get('pane');
       return renderPost(decodeURIComponent(path.slice(4)), pane);
@@ -33061,6 +33112,8 @@
     // Discover's grid is laid out by JS, so it keeps a resize listener alive.
     // Drop it on the way out; renderDiscover re-arms one on the way back in.
     if (path !== '#/discover') discoverResizeOff?.();
+    // out of a Tria City place, the tab's own search comes back as it was
+    if (placeKept && !path.startsWith('#/city/')) { [discoverQuery, discoverType] = placeKept; placeKept = null; }
     // A profile's tabs watch the scroll for when they stick; renderUser re-arms.
     profileTabsOff?.();
     // A profile's frame wall is the same deal, so it keeps the same listener.
@@ -33112,6 +33165,12 @@
       // menu at #/games. Neither has a tab bar: they are somewhere you went.
       if (path.startsWith('#/games/')) {
         renderGame(decodeURIComponent(path.slice(8)), hash);
+        return;
+      }
+      // A place in Tria City, #/city/<key>: Discover narrowed to its posts, somewhere you went
+      if (path.startsWith('#/city/')) {
+        const key = path.slice(7);
+        if (Object.hasOwn(CITY_LISTS, key)) renderDiscover(CITY_LISTS[key]); else replaceHash(CITY_HOME);
         return;
       }
       // A circle (the room) lives at #/c/<slug>, the way a subreddit lives at
@@ -33427,6 +33486,7 @@
       owedPaint = null;                                    // screen has caught up
       if (path === '#/') renderFeed();
       else if (path === '#/discover') { if (!discoverRepaint?.(force)) renderDiscover(); }
+      else if (path.startsWith('#/city/')) { if (!discoverRepaint?.(force)) route(); }
       else if (path === '#/chats') renderChats();
       else if (isCommunityPage(path)) { if (!communityRepaint?.()) route(); }
       else if (isProfilePage(path)) route();
