@@ -323,7 +323,8 @@ carries over. Drawn big at 24 x 46 (legs long as the favourite's), shaded by
 region with a selective outline, and as a 10 x 13 chibi in the city.
 **Fairness is built in** (after CHI 2025's inclusive avatar guidelines, Toca
 Boca, Bitmoji and Meta): Body is the FIRST tab (fourteen skins deep to light
-with undertones, build, chest apart from build, height, and ability: a
+with undertones, build (Slim, Medium, Broad, Curvy, Plus; no "Regular",
+and no Chest since 2026-11-29, Zoe: no visible difference), height, and ability: a
 wheelchair that rolls the city and the room, a cane, a white cane, crutches,
 a prosthetic arm or leg, a running blade, a limb difference, hearing aids or
 a cochlear implant in colours, a CGM, an insulin pump, the sunflower lanyard,

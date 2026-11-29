@@ -31819,7 +31819,7 @@
     // into your apartment. Not scored, no runs, no board, no rooms (`city`)
     { slug: 'triacity', name: 'Tria City', live: true, city: true, mark: 'city',
       line: 'Where everyone on Tria lives.',
-      about: 'A little solarpunk city with a home for every one of us. Make your Mini, move into your apartment, and see who lives down the hall.' },
+      about: 'A mini city for everyone on Tria. Create a Mini and move in today.' },
   ];
   const gameOf = (slug) => GAMES.find(g => g.slug === slug);
   const shownGames = () => GAMES.filter(g => !g.hidden);
@@ -32357,13 +32357,8 @@
     const authed = Store.isAuthed();
     const mineLine = () => {
       if (!g.live) return '';
-      if (g.city) {
-        // a home is kept on this phone under the game's own key, per account
-        let h = null;
-        try { h = JSON.parse(localStorage.getItem(`triacity.home.${Store.currentUser()?.id || 'local'}`) || 'null'); } catch { /* none */ }
-        return h && h.mini ? `<p class="gx-best"><span>Your Mini</span> · moved in and waiting for you</p>`
-          : `<p class="gx-best">Make your Mini and move in. There’s a home for you.</p>`;
-      }
+      // the city's sheet is its one line and the way in, no subheading (Zoe, 2026-11-29)
+      if (g.city) return '';
       if (g.park) {
         // a park is kept on this phone, under the game's own key: its name and how far along
         let s = null;
