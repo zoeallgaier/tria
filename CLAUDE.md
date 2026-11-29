@@ -312,11 +312,19 @@ the two faces the camera sees, Tria Tower first; **a home's number is its
 resident's signup number** (Zoe, 2026-11-29: "the user's number in the order of people who
 signed up", "room number not home #": `cityInit` sorts by `joined` and stamps `n` before
 blocks are dropped, so a number is the same to everyone, shown "Room 1" by `aptName`);
-**three skybridges tie the towers in a triangle** (Zoe: "interconnect the towers";
-`BRIDGES`, `bridgeModel`: a glass tube on a pearl deck with a garden roof at the second
-floor, Tria Tower to Sunstack and to Bloom House along the paths, Sunstack to Bloom House
-over the fountain, only while both stand); a tower rises a floor at a
-time and a lot with nobody yet is staked out. A home is a window: dark empty,
+a tower rises a floor at a time and a lot with nobody yet is staked out. **No
+skybridges** (built and taken out the same day, Zoe: "get rid of the bridges"; a Zaha
+Hadid redesign and a Namba Parks style terraced hill in a Utah valley were tried and
+dropped the same day too: "go back to the original towers design").
+**Day and night on Utah's clock** (Zoe, 2026-11-29: "a night day cycle that matches the utah
+time zone"): `sunAt` works out the sun's height and bearing over Provo from the moment
+itself, so it keeps Mountain time and daylight saving; `lightNow` blends five skies by it
+(`SKIES`: night, blue hour, sunset, golden hour, day) and a wash laid over the land and sea
+(the city draws onto `off`, washed `source-atop`, then over the sky); stars and a moon after
+dark, the sun when it's low (rising right, setting left); a material key ending in `!`
+shines after dark (`paint` keeps it on the sprite's `glow` canvas, drawn at the night's
+strength): lived-in windows warm, yours teal, the lobbies, lamps, the halo and turbine
+beacons. `?at=HH:MM` sets Utah's clock for a look. A home is a window: dark empty,
 curtained lived in, Tria teal yours with a pin. Up to 24 residents walk the
 paths. Drag pans, a tap opens a card. **The Mini** is v3 since 2026-11-29 (Zoe: "audit and redesign
 Tria Minis ... MODERN designs despite the 8bit design", "create cool gen z

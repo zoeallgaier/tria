@@ -216,7 +216,8 @@ const bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
 
 /* —— THE PALETTE. Triassic Park's solarpunk ramps, and Tria's own ramp as the city's livery (Zoe: "incorporate
    tria teal too"): `tria` climbs to the brand's #00c9ce, `mint` to its #00cc9e. A material key is a ramp
-   name, then '~' for a round part (shaded by its normal), '@n' to force step n, '+'/'-' a step lighter or darker —— */
+   name, then '~' for a round part (shaded by its normal), '@n' to force step n, '+'/'-' a step lighter or darker,
+   and a closing '!' for a part that shines after dark (a lived-in window, a lamp, a beacon) —— */
 const RAMP = {
   pearl: ['#46565c', '#8798a0', '#c0d0d4', '#e6f0f0', '#ffffff'],
   aero:  ['#0b3442', '#15627a', '#2696ae', '#5ccad8', '#c4f4f2'],
@@ -236,9 +237,9 @@ const MATS = [null], MAT_ID = new Map();
 function matId(key) {
   let id = MAT_ID.get(key);
   if (id === undefined) {
-    const m = /^([a-zA-Z]+)(~)?(?:@(\d))?([+-]*)$/.exec(key);
+    const m = /^([a-zA-Z]+)(~)?(?:@(\d))?([+-]*)(!)?$/.exec(key);
     const shift = m[4] ? (m[4][0] === '+' ? 1 : -1) * m[4].length : 0;
-    id = MATS.length; MATS.push({ ramp: m[1], round: !!m[2], idx: m[3] === undefined ? -1 : +m[3], shift }); MAT_ID.set(key, id);
+    id = MATS.length; MATS.push({ ramp: m[1], round: !!m[2], idx: m[3] === undefined ? -1 : +m[3], shift, emit: m[5] ? (m[1] === 'tria' || m[1] === 'mint' ? '#a6fff6' : '#ffd98a') : null }); MAT_ID.set(key, id);
   }
   return id;
 }
@@ -300,6 +301,7 @@ function paint(tr, { outline = true } = {}) {
     const n = Math.hypot(nu, nv, nz) || 1;
     return (nu * LIGHT[0] + nv * LIGHT[1] + nz * LIGHT[2]) / n;
   };
+  let glow = null;
   const set = (i, hex) => { const n = parseInt(hex.slice(1), 16); d[i * 4] = n >> 16; d[i * 4 + 1] = (n >> 8) & 255; d[i * 4 + 2] = n & 255; d[i * 4 + 3] = 255; };
   for (let i = 0; i < w * h; i++) {
     const k = hit[i]; if (k < 0) continue;
@@ -320,6 +322,7 @@ function paint(tr, { outline = true } = {}) {
       }
     }
     set(i, RAMP[M.ramp][Math.max(0, Math.min(4, s))]);
+    if (M.emit) (glow || (glow = [])).push(i, M.emit);
   }
   if (outline) {
     const op = i => d[i * 4 + 3] > 0, o = [];
@@ -333,6 +336,13 @@ function paint(tr, { outline = true } = {}) {
   c.ax = tr.ax; c.ay = tr.ay;
   // what's ink, for a tap to ask
   c.alpha = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) c.alpha[i] = d[i * 4 + 3] ? 1 : 0;
+  // what shines after dark, on a canvas of its own laid over the sprite at night
+  if (glow) {
+    const gc = document.createElement('canvas'); gc.width = w; gc.height = h;
+    const gx = gc.getContext('2d');
+    for (let k = 0; k < glow.length; k += 2) { gx.fillStyle = glow[k + 1]; gx.fillRect(glow[k] % w, Math.floor(glow[k] / w), 1, 1); }
+    c.glow = gc;
+  }
   return c;
 }
 const render = (model, R, Z) => paint(trace(voxelize(model, R, Z)));
@@ -432,7 +442,7 @@ function towerModel(T, lit, ph) {
       if (onV && Math.abs(u) < 2.6 && y < FH - 2) return Math.abs(u) > 1.8 ? 'mint@3' : 'aero@1';   // the door
       const w = onV ? u : v;
       if (y < 1) return 'chrome';
-      return mod(w, 6) < 1 ? 'pearl+' : mod(w + y, 9) < 1 ? 'aero@4' : 'aero';
+      return mod(w, 6) < 1 ? 'pearl+' : mod(w + y, 9) < 1 ? 'aero@4!' : 'aero!';
     }
     if (y < 1) return 'pearl+';
     if (onV && u < -hu + 3 && vnoise(z / 3, f, 11) > 0.42) return 'sprout~';
@@ -442,11 +452,11 @@ function towerModel(T, lit, ph) {
       if (local < 1.6 || local > half - 1.6) return 'pearl';
       if (Math.abs(local - half / 2) < 0.5) return 'pearl+';
       const k = lit(f, slot);
-      if (k === 2) return mod(local + y, 5) < 1 ? 'mint@4' : y < 3 ? 'tria@4' : 'tria@3';
+      if (k === 2) return mod(local + y, 5) < 1 ? 'mint@4!' : y < 3 ? 'tria@4!' : 'tria@3!';
       if (k === 1) {
-        if (local < 3.2) return 'cream@3';
+        if (local < 3.2) return 'cream@3!';
         if (local > half - 3 && y < 3) return 'sprout@3';
-        return mod(local + y, 6) < 1 ? 'aero@4' : 'aero';
+        return mod(local + y, 6) < 1 ? 'aero@4!' : 'aero!';
       }
       return 'aero@1';
     }
@@ -465,7 +475,7 @@ function crownAt(T, u, v, z, ph) {
     const S = T.spire, d = Math.hypot(u, v);
     const Rt = rotor(u, v, z, 1.25, 1.25, S, S * 0.32, ph); if (Rt) return Rt;
     if (d < 1.4 && z < S) return 'pearl~';
-    if (d < 0.8 && z >= S + 1 && z < S + 2) return ph % 2 ? 'tria@4' : 'mint@3';
+    if (d < 0.8 && z >= S + 1 && z < S + 2) return ph % 2 ? 'tria@4!' : 'mint@3!';
     const rr = Math.min(T.hu, T.hv) - 1.5, tz = S * 0.55;
     if (Math.hypot(d - rr, z - tz) < 1.3) return 'tria~';
     // four struts out to the halo, and its running light, a step round each phase
@@ -482,35 +492,6 @@ function windowAt(T, f, slot) {
   const z = f * FH + 4.5;
   if (slot < 2) return { u: (slot === 0 ? -1 : 1) * T.hu / 2, v: T.hv, z };
   return { u: T.hu, v: (slot === 2 ? -1 : 1) * T.hv / 2, z };
-}
-
-/* —— THE SKYBRIDGES (Zoe, 2026-11-29: "interconnect the towers"): a glass tube on a pearl deck between two
-   towers, chrome-white ribs every six units, a Tria teal stripe along its foot and a strip of garden on its
-   roof. Three of them, a triangle, the mark's triad: Tria Tower to Sunstack and to Bloom House along the
-   paths, and Sunstack to Bloom House straight across over the fountain. Each runs between the two towers'
-   faces at the second floor (the first while either has only one), and only while both stand. The model
-   is laid in the bridge's own coordinates: `s` along it, `p` across */
-const BRIDGES = [[0, 1], [0, 2], [1, 2]];
-const BRIDGE_W = 2.4;                      // half its width: it lands between a face's two windows
-function bridgeSpan(A, B) {
-  const du = B.cu - A.cu, dv = B.cv - A.cv, len = Math.hypot(du, dv), eu = du / len, ev = dv / len;
-  // how far out from a tower's middle its body ends, walking toward the other
-  const out = (L, sgn) => { let t = 0; while (t < len && rrIn(L.cu + sgn * eu * t, L.cv + sgn * ev * t, L.cu, L.cv, L.hu, L.hv, L.rc ?? 4) > 0) t += 0.25; return t; };
-  const t0 = out(A, 1) - 1, t1 = len - out(B, -1) + 1, mid = (t0 + t1) / 2;
-  return { cu: A.cu + eu * mid, cv: A.cv + ev * mid, eu, ev, half: (t1 - t0) / 2 };
-}
-function bridgeModel(S, z0) {
-  const W = BRIDGE_W, TH = 6;
-  return (u, v, z) => {
-    const s = u * S.eu + v * S.ev, p = -u * S.ev + v * S.eu, ap = Math.abs(p), y = z - z0;
-    if (Math.abs(s) > S.half || ap > W || y < 0 || y > TH + 1) return null;
-    if (y < 1) return 'pearl+';
-    if (Math.hypot(p / W, (y - 1) / TH) > 1) return null;
-    if (y < 2 && ap > W - 0.9) return 'tria@3';
-    if (y >= TH - 0.4 && ap < 1.3) return vnoise(s / 2.5, 3, 9) > 0.38 ? (hash(Math.floor(s), 1, 4) > 0.9 ? 'blush@4' : 'sprout~') : 'pearl+';
-    if (mod(s, 6) < 1) return 'pearl';
-    return mod(s + y, 9) < 1 ? 'aero@4' : 'aero';
-  };
 }
 
 /* —— THE COMMONS, a greenhouse bubble on a pearl ring with a pond at its foot; THE FOUNTAIN at the city's
@@ -530,13 +511,13 @@ const fountainModel = (ph) => (u, v, z) => {
   if (Math.abs(z - (jet - 1 - (ph % 2))) < 0.6 && Math.abs(d - (1.5 + ph * 0.6)) < 0.5) return 'aero@3';
   return null;
 };
-const turbineModel = (ph) => (u, v, z) => turbine(u, v, z, 0, 0, 30, 1.7, 0.9, 9, ph, ph % 2 ? 'tria@4' : 'tria@2');
+const turbineModel = (ph) => (u, v, z) => turbine(u, v, z, 0, 0, 30, 1.7, 0.9, 9, ph, ph % 2 ? 'tria@4!' : 'tria@2');
 const treeModel = (s, hgt, r) => (u, v, z) => puffTree(u, v, z, 0, 0, hgt, r, s);
 const lampModel = (u, v, z) => {
   const d = Math.max(Math.abs(u), Math.abs(v));
   if (d >= 1.1 || z >= 9) return null;
   if (z >= 8) return 'pearl+';
-  if (z >= 6) return 'tria@4';
+  if (z >= 6) return 'tria@4!';
   return d < 0.7 ? 'pearl' : null;
 };
 
@@ -1901,7 +1882,11 @@ const lotOfId = (id) => places.get(id);
 /* ════ THE SCENES ══════════════════════════════════════════════════════════════════════════════════════
    One canvas at a few screen pixels to a board pixel, as the suite draws. The city pans under a drag; a
    tap asks what's under it (a Mini, a building), back to front. Your home is the room scene */
-const cv = $('#cv'), ctx = cv.getContext('2d');
+const cv = $('#cv'), main = cv.getContext('2d');
+// the city draws onto its own canvas (the land, the sea and all on them), so the hour's light can fall on
+// it and not on the sky; `ctx` is whichever is being drawn on
+const off = document.createElement('canvas'), octx = off.getContext('2d');
+let ctx = main;
 let PX = 2, BW = 0, BH = 0, scene = 'city', t = 0;
 const SPR = { towers: [], turbine: [], fountain: [], trees: [], lamp: null, greenhouse: null, room: null };
 let ground = null, groundWater = [], WM = 56, GS = 0;
@@ -1910,9 +1895,9 @@ function layout() {
   const W = innerWidth, H = innerHeight;
   PX = scene === 'room' ? Math.max(2, Math.min(4, Math.floor(Math.min(W / 120, H / 214)))) : Math.max(2, Math.min(3, Math.round(Math.min(W / 200, H / 330))));
   BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
-  cv.width = BW; cv.height = BH;
+  cv.width = BW; cv.height = BH; off.width = BW; off.height = BH;
   cv.style.width = BW * PX + 'px'; cv.style.height = BH * PX + 'px';
-  ctx.imageSmoothingEnabled = false;
+  main.imageSmoothingEnabled = false; octx.imageSmoothingEnabled = false;
   if (!cam.set) aimCity(WORLD / 2, WORLD / 2, 0);
   clampCam();
   draw();
@@ -2020,13 +2005,6 @@ function buildTowers() {
     const n = T.crown === 'halo' || T.crown === 'solar' ? PH_N : 1;
     return { T, frames: Array.from({ length: n }, (_, ph) => render(towerModel(T, lit(li), ph), R, H)) };
   });
-  SPR.bridges = BRIDGES.map(([a, b]) => {
-    const A = lotsNow[a], B = lotsNow[b];
-    if (A.staked || B.staked) return null;
-    const S = bridgeSpan(A.L, B.L), z0 = Math.min(2, A.floors, B.floors) * FH;
-    const R = Math.ceil(Math.max(Math.abs(S.eu), Math.abs(S.ev)) * S.half + BRIDGE_W + 2);
-    return { a, b, u: S.cu, v: S.cv, s: render(bridgeModel(S, z0), R, z0 + 9) };
-  }).filter(Boolean);
 }
 function buildStatic() {
   SPR.turbine = Array.from({ length: PH_N }, (_, ph) => render(turbineModel(ph), 11, 42));
@@ -2070,28 +2048,95 @@ const walkerUV = (w) => { const a = nodeUV(w.from), b = nodeUV(w.to); return { u
 /* THE ROOM'S MINI: stands about, wanders now and then, walks where you tap, waves when you tap it */
 const roomMini = { u: 4, v: 6, tu: 4, tv: 6, flip: false, wave: 0, idle: 2, blink: 0 };
 
-// the sky: Frutiger Aero's, in stepped bands dithered where they meet, a few pixel clouds drifting
-const SKY = ['#5fb6e6', '#7cc6ee', '#9bd5f2', '#bde4f5', '#dcf1f6'];
+/* —— THE HOUR, at Provo, on the real clock (Zoe, 2026-11-29: "make a night day cycle that matches the utah
+   time zone"): the sun's height and bearing over Utah County from the moment itself, so the city's day
+   starts, ends and keeps Mountain time (and daylight saving) as Utah does. `?at=HH:MM` on the page sets
+   Utah's clock to that time today, for a look */
+const D2R = Math.PI / 180;
+const smooth = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
+function utahNow() {
+  const at = /^(\d{1,2}):(\d{2})$/.exec(Q.get('at') || ''), now = new Date();
+  if (!at) return now;
+  // Utah's offset from UTC right now (MST or MDT), then today at that wall clock time
+  let off = -7;
+  try { const z = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', timeZoneName: 'shortOffset' }).formatToParts(now).find(p => p.type === 'timeZoneName'); const m = /GMT([+-]\d+)/.exec(z && z.value || ''); if (m) off = +m[1]; } catch { /* an older engine: MST */ }
+  const d = new Date(now.getTime() + off * 3600e3);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), +at[1] - off, +at[2]));
+}
+function sunAt(date) {
+  const n = date.getTime() / 86400000 + 2440587.5 - 2451545.0, lat = 40.23 * D2R, lon = -111.66;
+  const L = mod(280.46 + 0.9856474 * n, 360), g = mod(357.528 + 0.9856003 * n, 360) * D2R;
+  const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * D2R, eps = (23.439 - 0.0000004 * n) * D2R;
+  const dec = Math.asin(Math.sin(eps) * Math.sin(lam)), ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
+  const H = mod(280.46061837 + 360.98564736629 * n + lon, 360) * D2R - ra;
+  const alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
+  const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H));   // 0 north, east positive
+  return { alt: alt / D2R, az: mod(az / D2R, 360) };
+}
+// the light by the sun's height: the sky's five bands (top to horizon) and a wash over the land and sea,
+// Frutiger Aero's day, a golden hour, a sunset, the blue hour, night
+const SKIES = [
+  { alt: -14, sky: ['#040918', '#071027', '#0b1836', '#102044', '#172a52'], wash: [8, 14, 46, 0.66] },
+  { alt: -7, sky: ['#141b48', '#24275c', '#45346e', '#744678', '#a85a74'], wash: [44, 40, 104, 0.42] },
+  { alt: -1, sky: ['#3a4a92', '#6c5c9c', '#b86e88', '#ec8f72', '#ffb878'], wash: [190, 90, 90, 0.2] },
+  { alt: 6, sky: ['#6e9fd6', '#98b4dc', '#dcc2b4', '#f4cc98', '#fde0b0'], wash: [255, 160, 90, 0.1] },
+  { alt: 16, sky: ['#5fb6e6', '#7cc6ee', '#9bd5f2', '#bde4f5', '#dcf1f6'], wash: [255, 255, 255, 0] },
+];
+let light = null, lightAt = -1e9;
+function lightNow() {
+  if (light && performance.now() - lightAt < 20000) return light;
+  lightAt = performance.now();
+  const sun = sunAt(utahNow());
+  let i = 0; while (i < SKIES.length - 2 && sun.alt > SKIES[i + 1].alt) i++;
+  const A = SKIES[i], B = SKIES[i + 1], f = Math.max(0, Math.min(1, (sun.alt - A.alt) / (B.alt - A.alt)));
+  light = { sun, sky: A.sky.map((h, k) => mix(h, B.sky[k], f)), wash: A.wash.map((x, k) => x + (B.wash[k] - x) * f), night: 1 - smooth(-9, 1, sun.alt) };
+  return light;
+}
+
+// the sky: the hour's bands, dithered where they meet; the stars and a moon after dark; the sun when it's
+// low (it rises on the right and sets on the left); a few pixel clouds drifting in the hour's colour
 const CLOUDS = [[0.12, 0.1, 1.0], [0.58, 0.05, 0.8], [0.86, 0.18, 1.2], [0.34, 0.24, 0.7]];
 let skyImg = null, skyFor = '';
 function drawSky(h) {
-  const key = BW + 'x' + h;
+  const L = lightNow(), key = BW + 'x' + h + L.sky.join('');
   if (skyFor !== key) {
     const c = document.createElement('canvas'); c.width = BW; c.height = Math.max(1, h);
-    const g = c.getContext('2d'), im = g.createImageData(BW, c.height), d = im.data;
+    const g = c.getContext('2d'), im = g.createImageData(BW, c.height), d = im.data, SK = L.sky;
     for (let y = 0; y < c.height; y++) for (let x = 0; x < BW; x++) {
-      const p = (y / Math.max(1, c.height)) * (SKY.length - 1), b = Math.floor(p), f = p - b;
-      const hex = SKY[Math.min(SKY.length - 1, f > bayer(x, y) ? b + 1 : b)], n = hexRgb(hex), k = (y * BW + x) * 4;
+      const p = (y / Math.max(1, c.height)) * (SK.length - 1), b = Math.floor(p), f = p - b;
+      const n = hexRgb(SK[Math.min(SK.length - 1, f > bayer(x, y) ? b + 1 : b)]), k = (y * BW + x) * 4;
       d[k] = n[0]; d[k + 1] = n[1]; d[k + 2] = n[2]; d[k + 3] = 255;
     }
     g.putImageData(im, 0, 0); skyImg = c; skyFor = key;
   }
   ctx.drawImage(skyImg, 0, 0);
+  if (L.night > 0.05) {
+    for (let k = 0; k < 90; k++) {
+      const x = Math.floor(hash(k, 1, 91) * BW), y = Math.floor(hash(k, 2, 91) * h * 0.92);
+      const tw = reduce ? 1 : hash(k, Math.floor(t * 1.5), 92) > 0.15 ? 1 : 0.3;
+      ctx.globalAlpha = L.night * tw; ctx.fillStyle = hash(k, 3, 91) > 0.8 ? '#ffe9c4' : '#e6eeff';
+      ctx.fillRect(x, y, 1, 1);
+      if (hash(k, 4, 91) > 0.93) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
+    }
+    ctx.globalAlpha = L.night;
+    const mx = Math.round(BW * 0.78), my = Math.round(Math.max(38, h * 0.34));   // under the bar
+    ctx.fillStyle = '#f4f1e2'; ctx.fillRect(mx - 3, my - 5, 7, 11); ctx.fillRect(mx - 5, my - 3, 11, 7); ctx.fillRect(mx - 4, my - 4, 9, 9);
+    ctx.fillStyle = L.sky[0]; ctx.fillRect(mx - 1, my - 5, 7, 9); ctx.fillRect(mx + 1, my - 3, 6, 7);
+    ctx.globalAlpha = 1;
+  }
+  const sun = L.sun;
+  if (sun.alt > -3 && sun.alt < 22) {
+    const sx = Math.round(BW / 2 + Math.sin(sun.az * D2R) * BW * 0.46), sy = Math.round(h - 6 - sun.alt * 4.2);
+    ctx.fillStyle = sun.alt < 6 ? '#ffd2a0' : '#fff2cc';
+    ctx.fillRect(sx - 4, sy - 6, 9, 13); ctx.fillRect(sx - 6, sy - 4, 13, 9); ctx.fillRect(sx - 5, sy - 5, 11, 11);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - 3, sy - 3, 7, 7);
+  }
+  const cloud = L.night > 0.5 ? mix('#ffffff', '#2c3666', L.night) : mix('#ffffff', '#ffd8b8', Math.min(0.8, L.wash[3] * 4));
   for (const [fx, fy, s] of CLOUDS) {
     const w = Math.round(30 * s), x0 = Math.round(mod(fx * (BW + 60) + (reduce ? 0 : t * 1.2 * s), BW + 60) - 30), y0 = Math.round(fy * Math.max(60, h));
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = cloud;
     ctx.fillRect(x0, y0 + 3, w, 3); ctx.fillRect(x0 + 4, y0, Math.round(w * 0.45), 3); ctx.fillRect(x0 + Math.round(w * 0.45), y0 + 1, Math.round(w * 0.3), 2);
-    ctx.fillStyle = '#e6f0f0'; ctx.fillRect(x0 + 2, y0 + 6, w - 4, 1);
+    ctx.fillStyle = mix(cloud, L.sky[2], 0.35); ctx.fillRect(x0 + 2, y0 + 6, w - 4, 1);
   }
 }
 
@@ -2099,10 +2144,11 @@ function blit(s, x, y) { ctx.drawImage(s, Math.round(x - s.ax), Math.round(y - s
 let drawList = [];                         // what's on the board, front last, for a tap to ask
 function drawCity() {
   if (!ground) return;
-  const g0 = toScr(0, 0);
-  const horizon = cam.y;                   // the ground canvas's top row is the far sea
-  ctx.fillStyle = GC.deep; ctx.fillRect(0, 0, BW, BH);
+  const L = lightNow(), horizon = cam.y;   // the ground canvas's top row is the far sea
+  ctx = main;
   if (horizon > 0) drawSky(horizon);
+  ctx = octx; octx.clearRect(0, 0, BW, BH);
+  ctx.fillStyle = GC.deep; ctx.fillRect(0, Math.max(0, horizon), BW, BH);
   ctx.drawImage(ground, cam.x, cam.y);
   // the sea's sparkle, a few pixels at a time
   if (!reduce) {
@@ -2120,8 +2166,6 @@ function drawCity() {
     if (!S) { items.push({ d: lot.L.cu + lot.L.cv, kind: 'stake', li }); return; }
     items.push({ d: lot.L.cu + lot.L.cv, kind: 'tower', li, s: S.frames[ph % S.frames.length], u: lot.L.cu, v: lot.L.cv });
   });
-  // a bridge sorts just before the nearer of its towers, so that tower's body covers the end tucked into it
-  for (const B of SPR.bridges || []) items.push({ d: Math.min(B.u + B.v, Math.max(LOTS[B.a].cu + LOTS[B.a].cv, LOTS[B.b].cu + LOTS[B.b].cv) - 0.1), kind: 'bridge', a: B.a, b: B.b, s: B.s, u: B.u, v: B.v });
   items.push({ d: COMMONS.cu + COMMONS.cv, kind: 'commons', s: SPR.greenhouse, u: COMMONS.cu, v: COMMONS.cv });
   items.push({ d: FOUNTAIN.cu + FOUNTAIN.cv, kind: 'fountain', s: SPR.fountain[ph], u: FOUNTAIN.cu, v: FOUNTAIN.cv });
   for (const [u, v, k] of DECOR) {
@@ -2156,6 +2200,17 @@ function drawCity() {
       ctx.fillStyle = K; ctx.fillRect(c.x - 4, by, 8, 3); ctx.fillRect(c.x - 2, by - 1, 4, 5);
       ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 3, by + 1, 6, 1); ctx.fillRect(c.x - 1, by, 2, 3);
     }
+  }
+  // the hour's light over the land and the sea, then the city onto the board over its sky
+  const [wr, wg, wb, wa] = L.wash;
+  if (wa > 0.005) { octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = `rgba(${wr | 0},${wg | 0},${wb | 0},${wa})`; octx.fillRect(0, 0, BW, BH); octx.globalCompositeOperation = 'source-over'; }
+  ctx = main;
+  ctx.drawImage(off, 0, 0);
+  // after dark, what shines: lived-in windows warm, yours teal, the lobbies, the lamps, the beacons
+  if (L.night > 0.04) {
+    ctx.globalAlpha = Math.min(1, L.night * 1.1);
+    for (const it of drawList) if (it.s && it.s.glow) ctx.drawImage(it.s.glow, it.x, it.y);
+    ctx.globalAlpha = 1;
   }
   // your window, marked: a teal pin over it
   const mine = lotOfId(me.id);
@@ -2244,7 +2299,6 @@ function tap(x, y) {
     if (!it.s || !inkAt(it.s, x - it.x, y - it.y)) continue;
     if (it.kind === 'mini') return showResident(it.w.r);
     if (it.kind === 'tower') return showLot(it.li);
-    if (it.kind === 'bridge') return showCard('Skybridge', `${LOTS[it.a].name} to ${LOTS[it.b].name}`, 'A glass walkway with a garden on its roof. Every tower is tied to the others, so the whole city is one neighborhood.');
     if (it.kind === 'commons') return showCard('The Commons', 'Greenhouse', 'A garden under glass and a pond for everyone. What happens here comes later.');
     if (it.kind === 'fountain') return showCard('The Fountain', 'The middle', 'Where every path in Tria City meets.');
     if (it.kind === 'turbine') return showCard('Turbine', 'The shore', 'Part of what keeps the city running on wind and sun.');
