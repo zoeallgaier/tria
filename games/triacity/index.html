@@ -2422,12 +2422,15 @@ function miniSpr(m, pose, flip, tiny) {
 }
 
 /* ════ THE ROOM ════════════════════════════════════════════════════════════════════════════════════════
-   An apartment is cut away like a doll's house: a timber floor 48 units a side on a pearl slab, two walls
+   An apartment is cut away like a doll's house: a timber floor 80 units a side on a pearl slab, two walls
    behind it (the −u wall with the teal door and a living wall of plants, the −v wall with the round window
-   onto the city), a teal band and a chrome skirting round both. The floor is laid as 6 x 6 cells of 8 units
+   onto the city), a teal band and a chrome skirting round both. The floor is laid as 10 x 10 cells of 8 units
    (ROOM_CELL), the grid what furnishes it will stand on. The room is THE ROOM'S DATA, kept with your Mini:
-   `{ floor, wall, items: [] }`, and items are `{ id, kind, c: [col, row], turn }` once furnishing lands */
-const ROOM_R = 26, ROOM_Z = 58, ROOM_IN = 24, ROOM_CELL = 8, ROOM_FLOOR = 2;
+   `{ floor, wall, items: [] }`, and items are `{ id, kind, c: [col, row], turn }` once furnishing lands.
+   Bigger since 2026-11-29 (Zoe: "make my mini smaller without losing detail and the room a bit bigger"): it
+   was 48 a side and 58 tall, drawn a size up. The round window is OPEN now, a pearl frame and its cross with
+   nothing in the panes, so what shows through is the real city behind the room (drawRoom) */
+const ROOM_R = 42, ROOM_Z = 64, ROOM_IN = 40, ROOM_CELL = 8, ROOM_FLOOR = 2, ROOM_WALK = ROOM_IN - 6;
 const blankRoom = () => ({ v: 1, floor: 'timber', wall: 'pearl', items: [] });
 function roomModel(u, v, z) {
   const inU = u >= -ROOM_IN && u < ROOM_IN, inV = v >= -ROOM_IN && v < ROOM_IN;
@@ -2442,27 +2445,25 @@ function roomModel(u, v, z) {
   const wallU = u >= -ROOM_R && u < -ROOM_IN && v >= -ROOM_R && v < ROOM_IN;
   const wallV = v >= -ROOM_R && v < -ROOM_IN && u >= -ROOM_R && u < ROOM_IN;
   // the living wall: a planter's worth of leaves on the −u wall's face
-  if (u >= -ROOM_IN && u < -ROOM_IN + 1.4 && v >= 8 && v < 21 && z >= 14 && z < 46 && vnoise(v / 2.2, z / 2.4, 5) > 0.3) {
+  if (u >= -ROOM_IN && u < -ROOM_IN + 1.4 && v >= 10 && v < 32 && z >= 14 && z < 50 && vnoise(v / 2.2, z / 2.4, 5) > 0.3) {
     return hash(Math.floor(v), Math.floor(z), 4) > 0.93 ? 'blush@4' : 'sprout~';
   }
-  if (u >= -ROOM_IN && u < -ROOM_IN + 2 && v >= 7 && v < 22 && z >= 10 && z < 12) return 'timber';
+  if (u >= -ROOM_IN && u < -ROOM_IN + 2 && v >= 9 && v < 33 && z >= 10 && z < 12) return 'timber';
   if (!wallU && !wallV) return null;
   if (z >= ROOM_Z - 2) return 'pearl+';
   if (z < ROOM_FLOOR + 2) return 'chrome';
   if (z >= ROOM_FLOOR + 4 && z < ROOM_FLOOR + 5) return 'tria';
   if (wallU) {
     // the door, a teal frame round frosted aero
-    if (v >= -15 && v < -3 && z < 46) return v < -14 || v >= -4 || z >= 45 ? 'tria@3' : (z > 24 && z < 25 ? 'pearl+' : 'aero@3');
+    if (v >= -24 && v < -10 && z < 48) return v < -23 || v >= -11 || z >= 47 ? 'tria@3' : (z > 25 && z < 26 ? 'pearl+' : 'aero@3');
     return 'pearl';
   }
-  // the round window: a pearl frame, the sky in it and the city's towers against it
-  const wu = u - 4, wz = z - 32, d = Math.hypot(wu, wz);
-  if (d < 14) {
-    if (d >= 12.6) return 'pearl+';
+  // the round window: a pearl frame and its cross, open onto the city
+  const wu = u - 6, wz = z - 36, d = Math.hypot(wu, wz);
+  if (d < 17) {
+    if (d >= 15.4) return 'pearl+';
     if (Math.abs(wu) < 0.5 || Math.abs(wz) < 0.5) return 'pearl+';
-    const sky = hash(Math.floor((u + 40) / 3), 7, 2), tower = wz < -2 + sky * 9 && mod(u, 3) < 2.4;
-    if (tower) return hash(Math.floor(u), Math.floor(z / 2), 5) > 0.82 ? 'tria@4' : 'aero@1';
-    return wz > 5 ? 'aero@4' : 'aero@3';
+    return null;
   }
   return 'pearl';
 }
@@ -2523,7 +2524,7 @@ let ground = null, groundGlow = null, waterMask = null, groundWater = [], WM = 5
 const cam = { x: 0, y: 0, set: false };
 function layout() {
   const W = innerWidth, H = innerHeight;
-  PX = scene === 'room' ? Math.max(2, Math.min(4, Math.floor(Math.min(W / 120, H / 214)))) : Math.max(2, Math.min(3, Math.round(Math.min(W / 200, H / 330))));
+  PX = scene === 'room' ? Math.max(2, Math.min(4, Math.floor(Math.min(W / 190, H / 330)))) : Math.max(2, Math.min(3, Math.round(Math.min(W / 200, H / 330))));
   BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
   cv.width = BW; cv.height = BH; off.width = BW; off.height = BH;
   cv.style.width = BW * PX + 'px'; cv.style.height = BH * PX + 'px';
@@ -3098,7 +3099,7 @@ function paintSky(h) {
     ctx.drawImage(s, sp.x - 15, sp.y - 15);
   }
   L.sunXY = sp;
-  if (scene === 'city') drawRanges(h, L);
+  drawRanges(h, L);
   drawBirds(h, L);
   const cloud = L.night > 0.5 ? mix('#ffffff', '#2c3666', L.night) : mix('#ffffff', '#ffd8b8', Math.min(0.8, L.wash[3] * 4));
   for (const [fx, fy, s] of CLOUDS) {
@@ -3162,6 +3163,7 @@ function drawGnomonShadow(L) {
   ctx.globalAlpha = 1;
 }
 let drawList = [];                         // what's on the board, front last, for a tap to ask
+let viewFrom = -1;                         // the lot whose tower drawCity leaves out (your own, behind your room)
 function drawCity() {
   if (!ground) return;
   const L = lightNow(), horizon = horizonNow(), night = L.night;
@@ -3228,6 +3230,7 @@ function drawCity() {
   const ph = reduce ? 0 : Math.floor(t * 3) % PH_N;
   const items = [];
   lotsNow.forEach((lot, li) => {
+    if (li === viewFrom) return;           // the tower you're inside, seen from your room, is the room
     const S = SPR.towers[li];
     if (!S) { items.push({ d: lot.L.cu + lot.L.cv, kind: 'stake', li }); return; }
     items.push({ d: lot.L.cu + lot.L.cv, kind: 'tower', li, s: S.frames[ph % S.frames.length], u: lot.L.cu, v: lot.L.cv });
@@ -3328,7 +3331,7 @@ function drawCity() {
   }
   // your window, marked: a teal pin over it
   const mine = lotOfId(me.id);
-  if (mine && home && SPR.towers[mine.lot]) {
+  if (mine && home && SPR.towers[mine.lot] && viewFrom < 0) {
     const L = lotsNow[mine.lot].L, w = windowAt({ ...L }, mine.f, mine.slot), c = toScr(L.cu + w.u, L.cv + w.v, w.z);
     const by = Math.round(c.y - 9 - (reduce ? 0 : Math.floor(t * 2) % 2));
     ctx.fillStyle = K; ctx.fillRect(c.x - 5, by - 1, 10, 5); ctx.fillRect(c.x - 1, by + 4, 3, 3);
@@ -3398,12 +3401,30 @@ function drawDayLife(a) {
   });
   ctx.globalAlpha = 1;
 }
+// THE VIEW FROM YOUR ROOM (Zoe, 2026-11-29: "make the background of my space look like it would based on the
+// city map and design"): the city itself, drawn with its sky, light and life at the hour, the camera put on
+// your own window so the room stands where your tower is, at your floor, a breath of the sky's haze over it so the
+// room reads in front, and the room's open round window showing it through. Your own tower is left out: you're
+// in it, and the room stands in its place. Nobody housed yet sees the town
+function drawRoomView(ox, oy) {
+  if (!ground) { drawSky(BH); return; }
+  const p = lotOfId(me.id), keep = { x: cam.x, y: cam.y };
+  let U = WORLD / 2, V = WORLD / 2, Z = 24;
+  if (p && SPR.towers[p.lot]) { const L = lotsNow[p.lot].L, w = windowAt({ ...L }, p.f, p.slot); U = L.cu + w.u; V = L.cv + w.v; Z = w.z; }
+  GS = WORLD + 2 * WM;
+  cam.x = Math.round(ox - GS - (U - V)); cam.y = Math.round(oy - 40 - WM - (U + V) / 2 + Z);
+  const list = drawList;
+  viewFrom = p ? p.lot : -1;
+  try { drawCity(); } finally { cam.x = keep.x; cam.y = keep.y; drawList = list; viewFrom = -1; }
+  const L = lightNow();
+  ctx.fillStyle = L.sky[4]; ctx.globalAlpha = 0.28; ctx.fillRect(0, 0, BW, BH); ctx.globalAlpha = 1;
+}
 function drawRoom() {
-  drawSky(BH);
-  const ox = Math.round(BW / 2), oy = Math.round(BH * 0.5 + 44);
+  const ox = Math.round(BW / 2), oy = Math.round(BH * 0.5 + 34);
+  drawRoomView(ox, oy);
   // the room floats: a soft shadow on the air under its slab
-  ctx.fillStyle = 'rgba(21,98,122,0.18)';
-  for (let k = 0; k < 4; k++) ctx.fillRect(ox - 40 + k * 6, oy + 30 + k * 3, 80 - k * 12, 2);
+  ctx.fillStyle = 'rgba(21,98,122,0.22)';
+  for (let k = 0; k < 4; k++) ctx.fillRect(ox - 66 + k * 10, oy + 48 + k * 3, 132 - k * 20, 2);
   blit(SPR.room, ox, oy);
   const m = roomMini, sx = ox + (m.u - m.v), sy = oy + (m.u + m.v) / 2 - ROOM_FLOOR;
   const moving = Math.hypot(m.tu - m.u, m.tv - m.v) > 0.6 && !reduce;
@@ -3426,11 +3447,11 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000)); last = now;   // a first frame can be stamped before `last`; a step back made a phase of -1
   if (!document.hidden) {
     t += dt;
-    if (scene === 'city') stepWalkers(dt);
-    else {
+    stepWalkers(dt);                       // the town goes on behind your room too
+    if (scene === 'room') {
       const m = roomMini, du = m.tu - m.u, dv = m.tv - m.v, d = Math.hypot(du, dv);
       if (d > 0.6) { const s = Math.min(d, dt * 14); m.u += du / d * s; m.v += dv / d * s; m.flip = (du - dv) < 0; }
-      else if ((m.idle -= dt) < 0 && !reduce) { m.idle = 3 + Math.random() * 5; m.tu = (Math.random() * 2 - 1) * 18; m.tv = (Math.random() * 2 - 1) * 18; }
+      else if ((m.idle -= dt) < 0 && !reduce) { m.idle = 3 + Math.random() * 5; m.tu = (Math.random() * 2 - 1) * (ROOM_WALK - 4); m.tv = (Math.random() * 2 - 1) * (ROOM_WALK - 4); }
       if (m.wave > 0) m.wave -= dt;
       if (m.blink > 0) m.blink -= dt; else if (Math.random() < dt / 3) m.blink = 0.14;
     }
@@ -3463,7 +3484,7 @@ function tap(x, y) {
     // the floor: walk there
     const a = x - roomOrigin.ox, b = 2 * (y - roomOrigin.oy + ROOM_FLOOR), u = (a + b) / 2, v = (b - a) / 2;
     if (Math.abs(u) <= ROOM_IN + 4 && Math.abs(v) <= ROOM_IN + 4) {
-      roomMini.tu = Math.max(-20, Math.min(20, u)); roomMini.tv = Math.max(-20, Math.min(20, v)); roomMini.idle = 6;
+      roomMini.tu = Math.max(-ROOM_WALK, Math.min(ROOM_WALK, u)); roomMini.tv = Math.max(-ROOM_WALK, Math.min(ROOM_WALK, v)); roomMini.idle = 6;
       buzz('select');
     }
     return;
@@ -3570,7 +3591,7 @@ function goHome() {
   if (!home) return openMaker(true);
   closeCard(); scene = 'room';
   if (!SPR.room) SPR.room = render(roomModel, ROOM_R, ROOM_Z);
-  roomMini.u = roomMini.tu = -8; roomMini.v = roomMini.tv = 14; roomMini.idle = 1.5;
+  roomMini.u = roomMini.tu = -10; roomMini.v = roomMini.tv = 20; roomMini.idle = 1.5;
   setTitle(); setDock(); layout();
 }
 function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); layout(); }

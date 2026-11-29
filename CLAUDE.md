@@ -432,9 +432,16 @@ tabs (Body first for a new Mini, then where you left off); groups only
 where they mean something; the foot is Shuffle (this tab only, then Undo for
 five seconds) and Done or Move in; the X asks Keep editing or Discard over
 changes. `city_homes.mini`'s check is 2000 bytes now (it was 600, before the
-SQL ever ran). The room is 58 tall for the taller Mini. **The home**
-is `roomModel`: a cutaway room over the sky, a 6 x 6 cell floor for furniture
-(`room.items`, empty; Furnish says Soon). **Kept** per account on the phone
+SQL ever ran). **The home**
+is `roomModel`: a cutaway room, 80 units a side and 64 tall, a 10 x 10 cell
+floor for furniture (`room.items`, empty; Furnish says Soon). **It stands IN
+the city** (Zoe, 2026-11-29: "make the background of my space look like it
+would based on the city map", "make my mini smaller without losing detail and
+the room a bit bigger"): `drawRoomView` draws the live city (sky, light,
+walkers) with the camera on your window, your own tower left out
+(`viewFrom`), a breath of haze over it; the round window is open onto it. The
+Mini is never scaled: the room scene's PX is a size down (2 on a phone, was 3)
+and the room grew in units instead. **Kept** per account on the phone
 (`triacity.home.<id>`) and on the account in `city_homes`
 (`supabase/tria-city.sql`, folded into schema.sql, **NOT run** as of
 2026-11-28; until it runs `Store.cityReady` is false and others' Minis are
