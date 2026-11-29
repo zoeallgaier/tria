@@ -303,10 +303,25 @@ carries a copy of the voxel renderer (voxelize, trace, paint) and Triassic
 Park's solarpunk helpers (bubble, solar, rotor, turbine, puffTree), not
 imported. **Tria teal is its livery**: `tria` and `mint` ramps up to the
 brand's #00c9ce and #00cc9e, your window, your marker, the halo, the path
-inlays, the commits. **The city**: 13 tiles of 16 units, water, a pearl
-promenade, paths in a cross and a ring, four blocks: Tria Tower (halo crown),
-Sunstack (solar), Bloom House (dome) and the Commons (greenhouse, pond), the
-fountain at the middle, shore turbines. **Residents fill the towers in
+inlays, the commits. **The city**: 19 tiles of 16 units since 2026-11-29 (13 before;
+Zoe: "3 rows/columns bigger on each side so everyone has breathing room"): water, a pearl
+promenade, then a belt of lawn and low brush, the town three tiles in (`SH`): paths in a
+cross and a ring (`ROADS`), Tria Tower (halo crown), Sunstack (solar), Bloom House (dome,
+a community garden's beds), the fountain plaza at the middle with string lights between
+four masts, shore turbines, and a solar ferry going round the island (`ferryAt`).
+**The Commons is a natural park filling the whole front corner** ('k' tiles 10 to 16,
+`PC`, `parkGround`; Zoe: "make the front half globe glass thing a park instead", "make it
+a park like a natural park not a fountain"; a glass greenhouse dome, then a lawn round a
+plaza with a supertree, both gone the same day, the supertree on "get rid of whatever this
+is"): a wandering gravel trail (`trailAt`, `loopR`) with two ways in, a pond with lily pads,
+reeds, willows and a timber jetty, a meadow, groves where `woodsAt` says woods, boulders, a
+pergola, benches, warm bollards. **The flora is the Uintas'** (Zoe: "less trees more
+variety of uintah flora"; `PLANTS`): aspen groves that shimmer, Engelmann spruce, Utah
+juniper, Gambel oak, bigtooth maple, a cottonwood or two, willows at the water,
+sagebrush, rabbitbrush, lupine and Indian paintbrush, and the ground's `WILDFLOWERS`
+(paintbrush, lupine, balsamroot, columbine, globemallow, fireweed, yarrow). Trees lean in a
+breeze (`SWAYS`, four frames each on its own beat); leaves fall off aspens and maples,
+butterflies by day, gulls in the sky, ripples on the pond. **Residents fill the towers in
 account order** (`Store.users()`'s, blocks left out), four homes a floor on
 the two faces the camera sees, Tria Tower first; **a home's number is its
 resident's signup number** (Zoe, 2026-11-29: "the user's number in the order of people who
@@ -321,10 +336,24 @@ time zone"): `sunAt` works out the sun's height and bearing over Provo from the 
 itself, so it keeps Mountain time and daylight saving; `lightNow` blends five skies by it
 (`SKIES`: night, blue hour, sunset, golden hour, day) and a wash laid over the land and sea
 (the city draws onto `off`, washed `source-atop`, then over the sky); stars and a moon after
-dark, the sun when it's low (rising right, setting left); a material key ending in `!`
-shines after dark (`paint` keeps it on the sprite's `glow` canvas, drawn at the night's
-strength): lived-in windows warm, yours teal, the lobbies, lamps, the halo and turbine
-beacons. `?at=HH:MM` sets Utah's clock for a look. A home is a window: dark empty,
+dark; a material key ending in `!` shines after dark (`paint` keeps it on the sprite's
+`glow` canvas, drawn at the night's strength, `EMIT` its colour by ramp): lived-in windows
+warm, yours teal, the lobbies, lamps, the halo and turbine beacons, the ferry's cabin.
+**The sun and the moon are real** (Zoe: "redesign the moon and sun to be pretty and make
+the moon cycles accurate to life"): `moonAt` places the moon from its orbit's main terms and
+gives its phase off its elongation from the sun (checked: full on 2026-11-24, new about
+2026-12-09), so it rises, sets and shows by day as Utah's does; `sunSpr` and `moonSpr` draw
+them pixel by pixel (the moon lit on the side toward the sun, earthshine on its dark limb).
+**The sky looks south and is the screen's, not the board's** (Zoe: "dont squish the sky it
+shouldnt move with the board"): `skyLine` is the top 30%, `skyXY` puts east on the left,
+and `clampCam` keeps the island from being dragged up over it. **After dark the town is
+lit** (Zoe: "more nightime ambient lighting around town"): the ground draws as its own
+layer, then the teal inlays glow (`groundGlow`), light pools fall under every lamp,
+bollard, lobby, the pergola and the plaza (`poolsNow`, `poolSpr`, `lighter`), the moon's
+and the low sun's light breaks on the sea (`glitter`, `waterMask`), the plaza's bulbs
+twinkle and fireflies drift in the park. `?at=HH:MM` sets Utah's clock for a look, with
+`?day=YYYY-MM-DD` for another day. The dock says **My Mini** and **My Room** (Zoe), and
+the room's title is My Room. A home is a window: dark empty,
 curtained lived in, Tria teal yours with a pin. Up to 24 residents walk the
 paths. Drag pans, a tap opens a card. **The Mini** is v3 since 2026-11-29 (Zoe: "audit and redesign
 Tria Minis ... MODERN designs despite the 8bit design", "create cool gen z

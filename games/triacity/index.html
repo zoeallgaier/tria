@@ -231,15 +231,21 @@ const RAMP = {
   blush: ['#3a1416', '#6a2426', '#9c3a34', '#e46a7e', '#ff9fb2'],
   timber:['#2a1a0e', '#4e3220', '#7a5534', '#a37a4e', '#c9a06a'],
   bark:  ['#1e140c', '#33241a', '#4d3728', '#6a4e38', '#8a6a4e'],
+  // the Uintas': a bigtooth maple's reds, sagebrush's grey green, lupine's purple
+  ember: ['#3a0f0a', '#6e1e12', '#a8321c', '#d9542a', '#f48a3a'],
+  sage:  ['#33422c', '#5c7450', '#8aa676', '#b4cc9a', '#dde9c8'],
+  lupin: ['#2a2050', '#43357e', '#5e4fb0', '#7b6fd6', '#b4a8f0'],
 };
 const K = '#050c0d';
+// what each ramp shines as after dark: teal light, pink and gold bulbs, a warm window or lantern otherwise
+const EMIT = { tria: '#a6fff6', mint: '#a6fff6', blush: '#ffc0cc', gold: '#ffe9a0' };
 const MATS = [null], MAT_ID = new Map();
 function matId(key) {
   let id = MAT_ID.get(key);
   if (id === undefined) {
     const m = /^([a-zA-Z]+)(~)?(?:@(\d))?([+-]*)(!)?$/.exec(key);
     const shift = m[4] ? (m[4][0] === '+' ? 1 : -1) * m[4].length : 0;
-    id = MATS.length; MATS.push({ ramp: m[1], round: !!m[2], idx: m[3] === undefined ? -1 : +m[3], shift, emit: m[5] ? (m[1] === 'tria' || m[1] === 'mint' ? '#a6fff6' : '#ffd98a') : null }); MAT_ID.set(key, id);
+    id = MATS.length; MATS.push({ ramp: m[1], round: !!m[2], idx: m[3] === undefined ? -1 : +m[3], shift, emit: m[5] ? (EMIT[m[1]] || '#ffd98a') : null }); MAT_ID.set(key, id);
   }
   return id;
 }
@@ -494,17 +500,12 @@ function windowAt(T, f, slot) {
   return { u: T.hu, v: (slot === 2 ? -1 : 1) * T.hv / 2, z };
 }
 
-/* —— THE COMMONS, a greenhouse bubble on a pearl ring with a pond at its foot; THE FOUNTAIN at the city's
-   middle; turbines on the shore; shade trees; teal lamps —— */
-const greenhouseModel = (u, v, z) => {
-  const d = Math.hypot(u, v);
-  if (z < 2 && d < 16 && d > 14) return z < 1 ? 'chrome' : 'pearl+';
-  return bubble(u, v, z, 0, 0, 0, 15, 12);
-};
+/* —— THE FOUNTAIN at the city's middle; turbines on the shore; teal lamps. The Commons is a park now (THE
+   PLANTING, below) —— */
 const fountainModel = (ph) => (u, v, z) => {
   const d = Math.hypot(u, v);
   if (d < 7.5 && d >= 6.2 && z < 2) return 'pearl+';
-  if (d < 6.2 && z < 1) return Math.abs(d - (1.5 + ph * 1.2)) < 0.5 ? 'aero@4' : 'aero';
+  if (d < 6.2 && z < 1) return Math.abs(d - (1.5 + ph * 1.2)) < 0.5 ? 'aero@4' : Math.abs(d - 5.4) < 0.45 && mod(Math.atan2(v, u) * 5.4, 3) < 1 ? 'tria@3!' : 'aero';
   if (d < 1.2 && z < 3) return 'pearl';
   const jet = 7 + (ph % 2) * 2;
   if (d < 0.7 && z >= 3 && z < jet) return 'aero@4';
@@ -512,7 +513,6 @@ const fountainModel = (ph) => (u, v, z) => {
   return null;
 };
 const turbineModel = (ph) => (u, v, z) => turbine(u, v, z, 0, 0, 30, 1.7, 0.9, 9, ph, ph % 2 ? 'tria@4!' : 'tria@2');
-const treeModel = (s, hgt, r) => (u, v, z) => puffTree(u, v, z, 0, 0, hgt, r, s);
 const lampModel = (u, v, z) => {
   const d = Math.max(Math.abs(u), Math.abs(v));
   if (d >= 1.1 || z >= 9) return null;
@@ -521,43 +521,299 @@ const lampModel = (u, v, z) => {
   return d < 0.7 ? 'pearl' : null;
 };
 
+/* —— THE PLANTING (Zoe, 2026-11-29: "more interesting trees and landscaping while maintaining the solarpunk
+   vibes", "make the front half globe glass thing a park instead"). Every kind is a model round its own foot.
+   A tree takes `sw`, the breeze's lean at its crown (four frames, 0 to 0.55 and back, each tree on its own
+   beat, so the town rustles) —— */
+const lean = (z, top, sw) => sw * Math.min(1, Math.max(0, z / top)) ** 2;
+const bent = (m, top) => (sw) => (u, v, z) => { const o = lean(z, top, sw); return m(u - o, v + o, z); };
+// a willow by the water: a crown, and strands hanging from it that sway at their tips
+const willowTree = (hgt, r) => (sw) => (u, v, z) => {
+  const cz = hgt - r * 0.7, d = Math.hypot(u, v);
+  if (d < 1 && z < cz + 1) return 'bark';
+  if (z >= cz - 1 && Math.hypot(u, v, (z - cz) * 1.4) < r && vnoise((u + v) / 2, z / 2, 97) > 0.2) return hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 5, 96) > 0.85 ? 'mint~' : 'sprout~+';
+  const o = sw * 1.6 * Math.max(0, (cz - z) / cz) ** 1.3, uu = u - o, vv = v + o, dd = Math.hypot(uu, vv);
+  if (z < cz && dd > r * 0.45 && dd < r + 0.4) {
+    const at = (Math.atan2(vv, uu) + Math.PI) * r * 0.9, bin = Math.floor(at);
+    if (mod(at, 1) < 0.62 && hash(bin, 2, 98) > 0.2 && z > cz - 2 - hash(bin, 1, 98) * (cz - 2)) return hash(bin, Math.floor(z), 99) > 0.8 ? 'sprout~' : 'sprout~+';
+  }
+  return null;
+};
+// a bench, its back to the north
+const benchAt = (u, v, z, w) => {
+  const au = Math.abs(u);
+  if (au >= w || v <= -1.4 || v >= 0.4) return null;
+  if (z >= 1.4 && z < 2.1) return 'timber+';
+  if (z < 1.4) return au > w - 0.7 ? 'chrome' : null;
+  if (v < -0.8 && z < 3.8) return 'timber';
+  return null;
+};
+const benchModel = (u, v, z) => benchAt(u, v, z, 2.6);
+// the pergola: four pearl posts, a roof of solar slats with a garden on it and vines falling off its front,
+// a lantern under it and a bench
+const pergolaModel = (u, v, z) => {
+  const au = Math.abs(u), av = Math.abs(v);
+  if (au > 6.2 || av > 3.2) return null;
+  const roof = 8 + (v + 3) * 0.2;
+  if (au > 5.2 && av > 2.2 && z < roof) return 'pearl';
+  if (z >= roof && z < roof + 0.9) return au > 5.6 || av > 2.7 ? 'chrome+' : mod(u, 1.6) < 0.35 ? 'chrome@3' : 'solar@2';
+  if (z >= roof + 0.9 && z < roof + 2) return vnoise(u / 1.8, v / 1.8, 111) > 0.5 ? (hash(Math.floor(u), Math.floor(v), 112) > 0.9 ? 'blush@4' : 'sprout~') : null;
+  const col = Math.floor(u * 1.3);
+  if (av > 2.4 && v > 0 && z < roof && hash(col, 2, 113) > 0.4 && z > roof - 1 - hash(col, 1, 113) * 4) return 'sprout~+';
+  if (au < 0.6 && av < 0.6) { if (z > roof - 1.4) return 'chrome'; if (z > roof - 2.6) return 'cream@4!'; }
+  return benchAt(u, v, z, 3.5);
+};
+// a raised bed of a community garden: greens, tomatoes, squash
+const planterModel = (u, v, z) => {
+  const s = rrIn(u, v, 0, 0, 4.2, 2.2, 1);
+  if (s <= 0) return null;
+  if (s < 0.8) return z < 2.2 ? 'pearl+' : null;
+  if (z < 1.8) return 'timber@1';
+  if (z < 4.2) {
+    const row = Math.floor((v + 2.2) / 1.5), n = vnoise(u / 1.2, row * 3, 121), h = hash(Math.floor(u), row, 122);
+    if (n > 0.32 && z < 2.6 + n * 2) return row === 0 ? 'sprout~+' : row === 1 ? (h > 0.72 ? 'blush@4' : 'sprout~') : (h > 0.7 ? 'gold@4' : 'sprout~-');
+  }
+  return null;
+};
+// a warm bollard light, the promenade's and the park's
+const bollardModel = (u, v, z) => Math.hypot(u, v) > 0.8 ? null : z < 3 ? 'pearl' : z < 4 ? 'cream@4!' : z < 4.6 ? 'pearl+' : null;
+// a boulder, lumpy and grey with moss on its back
+const rockModel = (u, v, z) => {
+  const r = Math.hypot(u * 0.8, v, z * 1.5) + (vnoise(u + 4, v + z, 145) - 0.5) * 1.4;
+  if (r >= 2.6 || z < 0) return null;
+  return z > 1.6 && vnoise(u / 1.3, v / 1.3, 146) > 0.5 ? 'sprout~' : 'chrome~';
+};
+// reeds at the water's edge, a few with a cattail's brown head, leaning with the breeze
+const reedsModel = (sw) => (u, v, z) => {
+  const o = lean(z, 6, sw) * 1.4;
+  for (let k = 0; k < 7; k++) {
+    const cu = (hash(k, 1, 147) - 0.5) * 3.4 + o, cv = (hash(k, 2, 147) - 0.5) * 3.4 - o, top = 3.5 + hash(k, 3, 147) * 3;
+    if (z < top && Math.hypot(u - cu, v - cv) < 0.5) return k % 3 === 0 && z > top - 1.3 ? 'bark+' : 'sprout+';
+  }
+  return null;
+};
+/* THE UINTAS' FLORA (Zoe, 2026-11-29: "less trees more variety of uintah flora"): what grows in the mountains
+   east of Utah County, a few of each. Quaking aspen in little clonal groves (white bark with black eyes, its
+   leaves shimmering frame to frame, a few gone gold), Engelmann spruce (tiered, blue green), Utah juniper
+   (shaggy, low, with blue berries), Gambel oak (a scrubby clump, rust at its edges), bigtooth maple (red and
+   orange), and under them sagebrush, rabbitbrush in yellow flower, lupine and Indian paintbrush */
+const aspenTree = (hgt, s) => (sw) => (u, v, z) => {
+  const o = lean(z, hgt, sw), uu = u - o, vv = v + o, cz = hgt - 3.2;
+  if (Math.hypot(u, v) < 0.65 && z < cz) return hash(0, Math.floor(z * 1.4), s) > 0.72 ? 'chrome@1' : 'pearl';
+  if (Math.hypot(uu, vv, (z - cz) * 0.62) < 2.7 && vnoise((uu + vv) / 1.4, z / 1.4, 160 + s) > 0.24) {
+    const h = hash(Math.floor(uu * 1.5), Math.floor(vv * 1.5) + Math.floor(z * 1.5) * 7, s + Math.round(sw * 20));
+    return h > 0.93 ? 'gold@4' : h > 0.62 ? 'sprout@4' : 'sprout~+';
+  }
+  return null;
+};
+const spruceTree = (hgt) => (u, v, z) => {
+  const d = Math.hypot(u, v);
+  if (d < 0.6 && z < 2) return 'bark';
+  const q = (z - 1.2) / (hgt - 1.2); if (q < 0 || q > 1) return null;
+  const rr = (1 - q) * 3.4 * (0.62 + 0.38 * (1 - mod(z, 2.4) / 2.4)) + 0.3;
+  if (d < rr) return hash(Math.floor(u * 2), Math.floor(v * 2) + Math.floor(z) * 5, 161) > 0.8 ? 'aero@1' : 'sprout~-';
+  return null;
+};
+const juniperTree = (u, v, z) => {
+  if (Math.hypot(u, v) < 0.7 && z < 2.5) return 'bark+';
+  const r = 2.8 - Math.abs(z - 4) * 0.35 + (vnoise(Math.atan2(v, u) * 2, z / 1.5, 162) - 0.5) * 1.6;
+  if (z > 1.5 && z < 7 && Math.hypot(u, v) < r) return hash(Math.floor(u * 2), Math.floor(v * 2) + Math.floor(z * 2) * 3, 163) > 0.94 ? 'aero@3' : 'sage~-';
+  return null;
+};
+const oakClump = (u, v, z) => {
+  for (const [cu, cv, h, r] of [[0, 0, 7, 2.6], [1.8, -1.2, 5.5, 2], [-1.5, 1.4, 5, 1.9]]) {
+    if (Math.hypot(u - cu, v - cv) < 0.45 && z < h - r) return 'bark';
+    if (Math.hypot(u - cu, v - cv, (z - (h - r)) * 1.2) < r && vnoise((u + v) / 1.3, z / 1.3, 164) > 0.25) {
+      const k = hash(Math.floor(u * 1.5), Math.floor(v * 1.5) + Math.floor(z) * 3, 165);
+      return k > 0.9 ? 'ember@2' : k > 0.82 ? 'gold@3' : 'sprout~';
+    }
+  }
+  return null;
+};
+const mapleTree = (u, v, z) => {
+  const d = Math.hypot(u, v), cz = 5.6;
+  if (d < 0.7 && z < cz) return 'bark';
+  if (Math.hypot(u, v, (z - cz) * 1.2) < 3.6 && vnoise((u + v) / 1.6, z / 1.6, 166) > 0.24) {
+    const k = hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 3, 167);
+    return k > 0.8 ? 'ember@4' : k > 0.35 ? 'ember~+' : 'ember~';
+  }
+  return null;
+};
+// low flora: a mound of sagebrush, rabbitbrush in yellow flower, and clumps of flowering spikes
+const sageMound = (top) => (u, v, z) => {
+  const r = Math.hypot(u, v, z * 1.3) + (vnoise(u * 1.3 + 2, v * 1.3 + z, 168) - 0.5) * 0.9;
+  if (r >= 2.2 || z < 0) return null;
+  return top && z > 1.1 && hash(Math.floor(u * 2), Math.floor(v * 2), 169) > 0.3 ? 'gold@4' : 'sage~+';
+};
+const spikes = (ramp) => (sw) => (u, v, z) => {
+  const o = lean(z, 3.5, sw);
+  for (let k = 0; k < 6; k++) {
+    const cu = (hash(k, 1, 171) - 0.5) * 2.8 + o, cv = (hash(k, 2, 171) - 0.5) * 2.8 - o, top = 2 + hash(k, 3, 171) * 1.6;
+    if (z < top && Math.hypot(u - cu, v - cv) < 0.55) return z > top - 1.4 ? (z > top - 0.5 ? ramp + '@4' : ramp + '@3') : 'sprout';
+  }
+  return null;
+};
+// a mast for the plaza's string lights
+const mastModel = (u, v, z) => Math.hypot(u, v) > 0.8 || z >= 13 ? null : z > 12 ? 'chrome+' : 'pearl';
+// the solar ferry round the island: a pearl hull with a teal stripe, a glass cabin lit after dark, solar roof
+const ferryModel = (alongV) => (u, v, z) => {
+  if (alongV) [u, v] = [v, u];
+  const au = Math.abs(u), w = 2.4 * Math.sqrt(Math.max(0, 1 - (u / 6.5) ** 2));
+  if (au > 6.5 || Math.abs(v) >= w) return null;
+  if (z < 1) return 'pearl';
+  if (z < 1.6) return 'tria@3';
+  if (au < 3.4 && Math.abs(v) < w - 0.6) {
+    if (z < 3.6) return mod(u, 1.7) < 0.4 ? 'pearl+' : 'aero@4!';
+    if (z < 4.2) return au > 3 ? 'chrome+' : 'solar@2';
+  }
+  return null;
+};
+// every kind, what makes it and how big it is; `sway` trees get four frames of breeze, `ph` the phases
+const SWAYS = [0, 0.3, 0.55, 0.3];
+const PLANTS = {
+  puff0: { m: bent((u, v, z) => puffTree(u, v, z, 0, 0, 14, 5, 1), 14), R: 6, Z: 15, sway: true },
+  willow: { m: willowTree(12, 5), R: 7, Z: 13, sway: true },
+  pergola: { m: () => pergolaModel, R: 7, Z: 11 },
+  bench: { m: () => benchModel, R: 3, Z: 4 },
+  planter: { m: () => planterModel, R: 5, Z: 5 },
+  bollard: { m: () => bollardModel, R: 1, Z: 5 },
+  rock: { m: () => rockModel, R: 3, Z: 3 },
+  aspen: { m: aspenTree(13, 3), R: 4, Z: 14, sway: true },
+  aspen2: { m: aspenTree(10, 5), R: 4, Z: 11, sway: true },
+  spruce: { m: bent(spruceTree(15), 15), R: 4, Z: 16, sway: true },
+  juniper: { m: () => juniperTree, R: 4, Z: 7 },
+  oak: { m: bent(oakClump, 7), R: 5, Z: 8, sway: true },
+  maple: { m: bent(mapleTree, 9), R: 5, Z: 10, sway: true },
+  sage: { m: () => sageMound(false), R: 3, Z: 3 },
+  rabbit: { m: () => sageMound(true), R: 3, Z: 3 },
+  lupine: { m: spikes('lupin'), R: 2, Z: 4, sway: true },
+  paint: { m: spikes('ember'), R: 2, Z: 4, sway: true },
+  reeds: { m: reedsModel, R: 3, Z: 7, sway: true },
+  mast: { m: () => mastModel, R: 1, Z: 13 },
+};
+
 /* —— THE MAP. Thirteen tiles of 16 units a side, the 2:1 grid. Water round the edge, a pearl promenade, the
    paths a cross and a ring, four blocks between them: three residences and the Commons, and the fountain
    where the paths meet. The residences fill in order, Tria Tower first; one nobody lives in yet is staked
    out (survey pegs, raw soil) until its first resident moves in —— */
-const TS = 16, NT = 13, WORLD = NT * TS;
+// Nineteen tiles since 2026-11-29 (Zoe: "make the park bigger and the foundation land like 3 rows/columns
+// bigger on each side so everyone has breathing room"; it was thirteen): the town is where it was, three
+// tiles in (SH units), with a belt of lawns and trees round it, and the whole front corner is the park ('k')
+const TS = 16, NT = 19, WORLD = NT * TS, SH = 3 * TS;
+const ROADS = [5, 9, 13];
 function tileAt(i, j) {
   if (i <= 0 || j <= 0 || i >= NT - 1 || j >= NT - 1) return 'w';
   if ((i === 1 || i === NT - 2) && (j === 1 || j === NT - 2)) return 'w';
-  if (i === 6 && j === 6) return 'c';
-  const pi = (i === 2 || i === 6 || i === 10) && j >= 2 && j <= 10, pj = (j === 2 || j === 6 || j === 10) && i >= 2 && i <= 10;
-  if (pi || pj) return 'p';
   if (i === 1 || i === NT - 2 || j === 1 || j === NT - 2) return 's';
+  if (i >= 10 && j >= 10) return 'k';
+  if (i === 9 && j === 9) return 'c';
+  const pi = ROADS.includes(i) && j >= 5 && j <= 13, pj = ROADS.includes(j) && i >= 5 && i <= 13;
+  if (pi || pj) return 'p';
   return 'g';
 }
 const LOTS = [
-  { id: 'tower', name: 'Tria Tower', cu: 72, cv: 72, hu: 14, hv: 14, crown: 'halo', spire: 26, min: 3, max: 12,
+  { id: 'tower', name: 'Tria Tower', cu: 72 + SH, cv: 72 + SH, hu: 14, hv: 14, crown: 'halo', spire: 26, min: 3, max: 12,
     about: 'The first tower, where the city began.' },
-  { id: 'sun', name: 'Sunstack', cu: 136, cv: 72, hu: 12, hv: 10, crown: 'solar', min: 0, max: 9,
+  { id: 'sun', name: 'Sunstack', cu: 136 + SH, cv: 72 + SH, hu: 12, hv: 10, crown: 'solar', min: 0, max: 9,
     about: 'Runs on its own roof of solar glass.' },
-  { id: 'bloom', name: 'Bloom House', cu: 72, cv: 136, hu: 10, hv: 12, crown: 'dome', min: 0, max: 9,
+  { id: 'bloom', name: 'Bloom House', cu: 72 + SH, cv: 136 + SH, hu: 10, hv: 12, crown: 'dome', min: 0, max: 9,
     about: 'A garden under glass on every roof.' },
 ];
 const UNITS = (L) => L.max * 4;
-const COMMONS = { cu: 136, cv: 136 }, FOUNTAIN = { cu: 104, cv: 104 };
-// what stands on the land besides the towers, each [u, v, kind]
-const DECOR = [
-  // the Commons' pond and trees round the greenhouse
-  [116, 118, 'tree0'], [156, 117, 'tree1'], [117, 156, 'tree2'],
-  // a tree at each residence's front corners
-  [92, 52, 'tree1'], [52, 92, 'tree2'], [92, 92, 'tree0'], [156, 52, 'tree2'], [156, 92, 'tree1'], [116, 52, 'tree0'],
-  [52, 156, 'tree1'], [92, 156, 'tree2'], [52, 116, 'tree0'],
-  // the shore's turbines and trees
-  [24, 72, 'turbine'], [72, 24, 'turbine'], [184, 104, 'turbine'], [104, 184, 'turbine'],
-  [24, 136, 'tree1'], [136, 24, 'tree2'], [184, 56, 'tree0'], [56, 184, 'tree1'], [184, 152, 'tree2'], [152, 184, 'tree0'],
-  // teal lamps where the paths meet
-  [46, 46, 'lamp'], [110, 46, 'lamp'], [174, 46, 'lamp'], [46, 110, 'lamp'], [174, 110, 'lamp'], [46, 174, 'lamp'], [110, 174, 'lamp'], [174, 174, 'lamp'],
+const FOUNTAIN = { cu: 104 + SH, cv: 104 + SH };
+/* THE COMMONS, a natural park the size of the whole front corner (Zoe, 2026-11-29: "make the front half globe
+   glass thing a park instead", "make the park bigger", "make it a park like a natural park not a fountain";
+   "less trees more variety of uintah flora"; it was a glass greenhouse dome, then for an hour a lawn round a
+   plaza with a supertree, "get rid of whatever this is"). Seven tiles square: a gravel trail wandering round
+   it with two ways in from the town, a pond with lily pads, reeds, willows and a timber jetty, a meadow of
+   wildflowers and low brush, groves of the Uintas' trees where the ground says woods, boulders, a rustic
+   pergola by the water, benches and warm bollards along the trail. The
+   park's middle is PC; everything below is in its own units (x along u, y along v) */
+const PC = { cu: 216, cv: 216 }, COMMONS = PC, PARK_HALF = 56;
+const POND = [[14, 14, 12], [2, 24, 7], [26, 4, 6]].map(([x, y, r]) => [PC.cu + x, PC.cv + y, r]);
+const pondAt = (u, v) => Math.max(...POND.map(([cu, cv, r]) => r - Math.hypot(u - cu, v - cv)));   // > 0 in the water
+// how far a point is from the trail: the wandering loop, the two ways in, and the path down to the jetty
+const loopR = (a) => 37 + 5 * Math.sin(2 * a + 0.7) + 3 * Math.sin(3 * a - 1);
+function trailAt(x, y) {
+  const dc = Math.hypot(x, y);
+  let d = Math.abs(dc - loopR(Math.atan2(y, x)));
+  if (y < 0 && -y > loopR(-Math.PI / 2) - 2) d = Math.min(d, Math.abs(x - 2.5 * Math.sin(y / 7)));
+  if (x < 0 && -x > loopR(Math.PI) - 2) d = Math.min(d, Math.abs(y - 2.5 * Math.sin(x / 7)));
+  if (x < 4 && y < 4 && x > -28 && y > -28) d = Math.min(d, Math.abs(x - y + 2 * Math.sin((x + y) / 9)) / Math.SQRT2);
+  return d;
+}
+const woodsAt = (x, y) => vnoise(x / 15 + 5, y / 15 + 5, 141) - 0.16 * (x + y) / PARK_HALF;
+const PARK = [
+  [-16, 18, 'pergola'],
+  [30, 16, 'willow'], [-8, 31, 'willow'], [24, 30, 'willow'],
+  [-3, 15, 'reeds'], [28, 10, 'reeds'], [8, 27, 'reeds'], [21, 1, 'reeds'], [-5, 27, 'reeds'],
+  [-4, 9, 'rock'], [33, 2, 'rock'], [-31, 9, 'rock'], [18, -30, 'rock'], [-12, -36, 'rock'],
+  [-38, 14, 'bench'], [12, -40, 'bench'], [40, -10, 'bench'],
 ];
+// the bollards along the trail, every 40 degrees, and the groves, wherever the ground says woods and nothing
+// else stands; both read off the same seeded noise, so the park is the same for everyone
+for (let k = 0; k < 9; k++) {
+  const a = -Math.PI + k * Math.PI * 2 / 9 + 0.2, r = loopR(a) + 2.4;
+  PARK.push([Math.cos(a) * r, Math.sin(a) * r, 'bollard']);
+}
+{
+  const clear = (x, y, gap) => PARK.every(([px, py]) => Math.hypot(px - x, py - y) >= gap);
+  const ok = (x, y, gap) => Math.max(Math.abs(x), Math.abs(y)) <= 51 && trailAt(x, y) >= gap * 0.7 && pondAt(PC.cu + x, PC.cv + y) <= -3 && clear(x, y, gap);
+  const KINDS = ['aspen', 'spruce', 'juniper', 'aspen', 'oak', 'maple', 'spruce', 'aspen2'];
+  for (let gy = -52; gy <= 52; gy += 9) for (let gx = -52; gx <= 52; gx += 9) {
+    const x = gx + (hash(gx, gy, 142) - 0.5) * 5, y = gy + (hash(gx, gy, 143) - 0.5) * 5;
+    if (woodsAt(x, y) < 0.6 || !ok(x, y, 6)) continue;
+    const k = KINDS[Math.floor(hash(gx, gy, 144) * KINDS.length)];
+    PARK.push([x, y, k]);
+    // an aspen is a grove: two more come up beside it, off the same root
+    if (k.startsWith('aspen')) for (const [ox, oy] of [[3.4, 1.6], [-1.2, 3.6]]) if (ok(x + ox, y + oy, 3)) PARK.push([x + ox, y + oy, 'aspen2']);
+  }
+  const LOW = ['sage', 'lupine', 'rabbit', 'paint', 'sage', 'lupine'];
+  for (let gy = -50; gy <= 50; gy += 6) for (let gx = -50; gx <= 50; gx += 6) {
+    const x = gx + (hash(gx, gy, 145) - 0.5) * 4, y = gy + (hash(gx, gy, 146) - 0.5) * 4;
+    if (hash(gx, gy, 147) < 0.72 || woodsAt(x, y) > 0.5 || !ok(x, y, 3.5)) continue;
+    PARK.push([x, y, LOW[Math.floor(hash(gx, gy, 148) * LOW.length)]]);
+  }
+}
+// the plaza's masts, string lights strung between each and the next
+const MASTS = [[97, 97], [111, 97], [111, 111], [97, 111]].map(([u, v]) => [u + SH, v + SH]);
+// what stands on the land besides the towers, each [u, v, kind]; the town's own set three tiles in
+const DECOR = [
+  ...[
+    // a tree at each residence's corners, a different kind at each, and shrubs by each lobby's door
+    [92, 52, 'maple'], [52, 92, 'aspen'], [55, 96, 'aspen2'], [92, 92, 'puff0'], [156, 52, 'spruce'], [156, 92, 'oak'], [116, 52, 'juniper'],
+    [52, 156, 'oak'], [92, 156, 'maple'], [52, 116, 'spruce'], [116, 92, 'aspen'], [92, 116, 'juniper'],
+    [66, 91, 'sage'], [78, 91, 'rabbit'], [130, 87, 'rabbit'], [142, 87, 'sage'], [66, 153, 'lupine'], [78, 153, 'sage'],
+    // a community garden's raised beds beside Bloom House
+    [54, 124, 'planter'], [54, 148, 'planter'],
+    // teal lamps where the paths meet, and along them
+    [46, 46, 'lamp'], [110, 46, 'lamp'], [174, 46, 'lamp'], [46, 110, 'lamp'], [174, 110, 'lamp'], [46, 174, 'lamp'], [110, 174, 'lamp'],
+    [78, 46, 'lamp'], [142, 46, 'lamp'], [46, 78, 'lamp'], [46, 142, 'lamp'], [174, 78, 'lamp'], [78, 174, 'lamp'],
+    [98, 78, 'lamp'], [110, 142, 'lamp'], [78, 98, 'lamp'], [142, 110, 'lamp'],
+  ].map(([u, v, k]) => [u + SH, v + SH, k]),
+  ...MASTS.map(([u, v]) => [u, v, 'mast']),
+  // the shore's turbines and trees
+  [24, 120, 'turbine'], [120, 24, 'turbine'], [280, 168, 'turbine'], [168, 280, 'turbine'],
+  [24, 184, 'willow'], [184, 24, 'spruce'], [280, 104, 'aspen'], [104, 280, 'maple'], [24, 64, 'spruce'], [64, 24, 'juniper'],
+  [280, 232, 'oak'], [232, 280, 'aspen2'], [24, 248, 'juniper'], [248, 24, 'rabbit'],
+  ...PARK.map(([x, y, k]) => [PC.cu + x, PC.cv + y, k, true]),
+];
+// the belt of lawn round the town: a tree or two on most tiles, set where the noise puts them
+for (let i = 2; i < NT - 2; i++) for (let j = 2; j < NT - 2; j++) {
+  if (tileAt(i, j) !== 'g' || (i >= 5 && i <= 13 && j >= 5 && j <= 13)) continue;
+  for (let n = 0; n < 2; n++) {
+    const r = hash(i, j, 150 + n);
+    if (r < 0.4) continue;
+    const u = i * TS + 3 + hash(i, j, 152 + n) * 10, v = j * TS + 3 + hash(i, j, 154 + n) * 10, tree = n === 0 && r > 0.86;
+    if (DECOR.some(([du, dv]) => Math.hypot(du - u, dv - v) < (tree ? 9 : 5))) continue;
+    const pick = hash(i, j, 156 + n);
+    DECOR.push([u, v, tree ? ['aspen', 'spruce', 'juniper', 'oak', 'maple'][Math.floor(pick * 5)] : ['sage', 'rabbit', 'lupine', 'paint', 'sage'][Math.floor(pick * 5)]]);
+  }
+}
+// warm bollards along the waterfront, every 16 units, where nothing else stands
+for (let s = 40; s <= WORLD - 40; s += 32) for (const [u, v] of [[19, s], [s, 19], [WORLD - 19, s], [s, WORLD - 19]]) {
+  if (!DECOR.some(([du, dv]) => Math.hypot(du - u, dv - v) < 8)) DECOR.push([u, v, 'bollard']);
+}
 
 /* ════ YOUR MINI ═══════════════════════════════════════════════════════════════════════════════════════
    v3 (2026-11-28/29). Zoe: "audit and redesign Tria Minis ... MODERN designs despite the 8bit design. create
@@ -1888,8 +2144,8 @@ const cv = $('#cv'), main = cv.getContext('2d');
 const off = document.createElement('canvas'), octx = off.getContext('2d');
 let ctx = main;
 let PX = 2, BW = 0, BH = 0, scene = 'city', t = 0;
-const SPR = { towers: [], turbine: [], fountain: [], trees: [], lamp: null, greenhouse: null, room: null };
-let ground = null, groundWater = [], WM = 56, GS = 0;
+const SPR = { towers: [], turbine: [], fountain: [], plants: {}, lamp: null, ferry: [], room: null };
+let ground = null, groundGlow = null, waterMask = null, groundWater = [], WM = 56, GS = 0;
 const cam = { x: 0, y: 0, set: false };
 function layout() {
   const W = innerWidth, H = innerHeight;
@@ -1906,14 +2162,19 @@ function layout() {
 const toScr = (u, v, z = 0) => ({ x: cam.x + GS + (u - v), y: cam.y + WM + (u + v) / 2 - z });
 function aimCity(u, v, z) {
   GS = WORLD + 2 * WM;
-  cam.x = Math.round(BW / 2 - GS - (u - v)); cam.y = Math.round(BH * 0.6 - WM - (u + v) / 2 + z);
+  cam.x = Math.round(BW / 2 - GS - (u - v)); cam.y = Math.round(Math.max(BH * 0.6 - WM - (u + v) / 2 + z, skyLine() - WM - 10));
   cam.set = true;
 }
+// THE HORIZON is the screen's, not the board's (Zoe, 2026-11-29: "dont squish the sky it shouldnt move with
+// the board"): the sky is always the top 30% of the screen, the sun and moon keep their places in it as you
+// pan, and the island can't be dragged up past it
+const skyLine = () => Math.round(BH * 0.3);
 function clampCam() {
   const c = toScr(WORLD / 2, WORLD / 2);
   const dx = c.x - BW / 2, dy = c.y - BH / 2, mx = WORLD * 0.62, my = WORLD * 0.36;
   if (dx > mx) cam.x -= dx - mx; if (dx < -mx) cam.x -= dx + mx;
   if (dy > my) cam.y -= dy - my; if (dy < -my) cam.y -= dy + my;
+  cam.y = Math.max(cam.y, skyLine() - WM - 10);
 }
 
 /* THE GROUND, baked once a city: the sea deepening away from the shore, the pearl promenade with its kerb,
@@ -1929,14 +2190,20 @@ function bakeGround() {
   const GW = 2 * GS + 1, GH = WORLD + 2 * WM + 1;
   const c = document.createElement('canvas'); c.width = GW; c.height = GH;
   const g = c.getContext('2d'), im = g.createImageData(GW, GH), d = im.data;
+  // what shines on the ground after dark (the teal inlays, the plaza's rings), and where the water is
+  const gc = document.createElement('canvas'); gc.width = GW; gc.height = GH;
+  const gg = gc.getContext('2d'), gim = gg.createImageData(GW, GH), gd = gim.data;
+  waterMask = new Uint8Array(GW * GH);
   const col = {}; const C = (h) => col[h] || (col[h] = hexRgb(h));
   groundWater = [];
-  const staked = lotsNow.filter(l => l.staked).map(l => l.L);
+  const staked = lotsNow.filter(l => l.staked).map(l => l.L), standing = lotsNow.filter(l => !l.staked).map(l => l.L);
+  const FLOWERS = WILDFLOWERS;
   for (let Y = 0; Y < GH; Y++) for (let X = 0; X < GW; X++) {
     const a = X - GS, b = 2 * (Y - WM), u = (a + b) / 2, v = (b - a) / 2;
     const i = Math.floor(u / TS), j = Math.floor(v / TS), T = tileAt(i, j), lu = u - i * TS, lv = v - j * TS;
     let h;
     if (T === 'w') {
+      waterMask[Y * GW + X] = 1;
       // how far out from the land, in units
       const du = Math.max(TS - u, u - (WORLD - TS), 0), dv = Math.max(TS - v, v - (WORLD - TS), 0);
       let dist = Math.hypot(du, dv);
@@ -1957,24 +2224,41 @@ function bakeGround() {
         h = (Math.floor(u / 4) + Math.floor(v / 4)) % 2 ? GC.pave : GC.paveLit;
         if (lu < 1 || lu > TS - 1 || lv < 1 || lv > TS - 1) {
           // the paths' edges, where they meet grass, a kerb of pearl
-          const side = (lu < 1 && tileAt(i - 1, j) === 'g') || (lu > TS - 1 && tileAt(i + 1, j) === 'g') || (lv < 1 && tileAt(i, j - 1) === 'g') || (lv > TS - 1 && tileAt(i, j + 1) === 'g');
+          const soft = (t) => t === 'g' || t === 'k';
+          const side = (lu < 1 && soft(tileAt(i - 1, j))) || (lu > TS - 1 && soft(tileAt(i + 1, j))) || (lv < 1 && soft(tileAt(i, j - 1))) || (lv > TS - 1 && soft(tileAt(i, j + 1)));
           if (side) h = GC.kerbLit;
         }
         // Tria teal set into the path's middle, a dash every six units, along whichever way it runs
-        const alongU = (j === 2 || j === 6 || j === 10), alongV = (i === 2 || i === 6 || i === 10);
+        const alongU = ROADS.includes(j), alongV = ROADS.includes(i);
         if (alongU && Math.abs(lv - 8) < 0.8 && mod(u, 6) < 2.5) h = mod(u, 12) < 6 ? GC.teal : GC.mint;
         if (alongV && Math.abs(lu - 8) < 0.8 && mod(v, 6) < 2.5) h = mod(v, 12) < 6 ? GC.teal : GC.mint;
       } else if (T === 'c') {
         const dd = Math.hypot(u - FOUNTAIN.cu, v - FOUNTAIN.cv);
         h = mod(dd, 4) < 1.1 ? (mod(dd, 8) < 4 ? GC.teal : GC.mint) : GC.plaza;
+      } else if (T === 'k') {
+        h = parkGround(u, v);
+        if (pondAt(u, v) > 0 && !jettyAt(u - PC.cu, v - PC.cv)) waterMask[Y * GW + X] = 1;
       } else {
         const n = vnoise(u / 4, v / 4, 21) + (bayer(X, Y) - 0.5) * 0.1;
         h = n > 0.66 ? GC.grassL : n < 0.3 ? GC.grassD : GC.grass;
         const hh = hash(Math.floor(u), Math.floor(v), 22);
         if (hh > 0.985) h = hh > 0.993 ? '#ff9fb2' : '#f5ecd8';
-        // the Commons' pond, a pearl rim round it
-        const pd = Math.hypot(u - (COMMONS.cu + 16), v - (COMMONS.cv + 16));
-        if (pd < 6) h = pd > 5 ? GC.kerbLit : pd > 4.2 ? GC.near : mod(pd, 2) < 0.6 ? GC.crest : GC.near;
+        // a planted border where the lawn meets the paths
+        const hard = (t) => t !== 'g' && t !== 'k';
+        if ((lu < 2.2 && hard(tileAt(i - 1, j))) || (lu > TS - 2.2 && hard(tileAt(i + 1, j))) || (lv < 2.2 && hard(tileAt(i, j - 1))) || (lv > TS - 2.2 && hard(tileAt(i, j + 1)))) {
+          const f = vnoise(u / 2, v / 2, 33);
+          h = f > 0.52 ? FLOWERS[Math.floor(hash(Math.floor(u), Math.floor(v), 34) * FLOWERS.length)] : f > 0.3 ? GC.grassD : '#4e8f2a';
+        }
+        // each tower's bed of shrubs and flowers round its foot, and a paved way to its door
+        for (const L of standing) {
+          const rc = (L.rc ?? 4) + 3, out = rrIn(u, v, L.cu, L.cv, L.hu + 6, L.hv + 6, rc + 3), inn = rrIn(u, v, L.cu, L.cv, L.hu + 3, L.hv + 3, rc);
+          if (Math.abs(u - L.cu) < 2.6 && v > L.cv + L.hv && v < L.cv + 24) {
+            h = Math.abs(u - L.cu) < 0.5 && mod(v, 4) < 2 ? GC.teal : Math.abs(u - L.cu) > 2 ? GC.kerbLit : GC.paveLit;
+          } else if (out > 0 && inn <= 0) {
+            const f = vnoise(u / 1.6, v / 1.6, 35);
+            h = f > 0.6 ? FLOWERS[Math.floor(hash(Math.floor(u), Math.floor(v), 36) * FLOWERS.length)] : f > 0.36 ? GC.grassD : '#5a4630';
+          }
+        }
         // a lot nobody lives on yet: raw soil, its outline pegged out in teal dashes
         for (const L of staked) {
           const s = rrIn(u, v, L.cu, L.cv, L.hu + 2, L.hv + 2, 3);
@@ -1984,9 +2268,38 @@ function bakeGround() {
     }
     const k = (Y * GW + X) * 4, rgb = C(h);
     d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = 255;
+    if (T !== 'w' && (h === GC.teal || h === GC.mint)) { gd[k] = 120; gd[k + 1] = 250; gd[k + 2] = 240; gd[k + 3] = 255; }
   }
-  g.putImageData(im, 0, 0);
-  ground = c;
+  g.putImageData(im, 0, 0); gg.putImageData(gim, 0, 0);
+  ground = c; groundGlow = gc;
+}
+// the Commons' ground, a natural park's: the pond (deep in the middle, shallow at a sandy pebbled edge, lily
+// pads), the timber jetty, the gravel trail with grass fraying its edges, the woods' floor (dark grass, leaf
+// litter, a mushroom), and a meadow of tall grass and wildflowers everywhere else
+// the wildflowers of the Uintas, on the ground: Indian paintbrush, lupine, arrowleaf balsamroot, columbine,
+// globemallow, fireweed, yarrow
+const WILDFLOWERS = ['#e0452c', '#7b6fd6', '#f2c230', '#a9c4f5', '#f08a3a', '#d6559a', '#f5ecd8'];
+const jettyAt = (x, y) => Math.abs(x - y) < 1.6 && x + y > 4 && x + y < 21;
+function parkGround(u, v) {
+  const x = u - PC.cu, y = v - PC.cv, p = pondAt(u, v), hu = Math.floor(u), hv = Math.floor(v);
+  if (jettyAt(x, y) && p > -1.5) return mod(x + y, 1.8) < 0.35 ? '#7a5534' : Math.abs(x - y) > 1.1 ? '#a37a4e' : '#c9a06a';
+  if (p > -1.6) {
+    if (p <= 0) return hash(hu, hv, 135) > 0.7 ? '#b4a88c' : '#d8cfb8';
+    const lp = hash(Math.floor(u / 2), Math.floor(v / 2), 131);
+    if (p > 1.5 && lp > 0.84 && Math.hypot(mod(u, 2) - 1, mod(v, 2) - 1) < 0.9) return lp > 0.97 ? '#ff9fb2' : GC.grass;
+    return p > 5 ? GC.mid : p > 1.2 ? GC.near : '#5ccad8';
+  }
+  const tr = trailAt(x, y) + (vnoise(u / 1.5, v / 1.5, 136) - 0.5) * 0.9;
+  if (tr < 1.4) return hash(Math.floor(u * 2), Math.floor(v * 2), 132) > 0.82 ? '#cfc6ae' : '#e6dcc2';
+  const w = woodsAt(x, y), h = hash(hu, hv, 134);
+  if (w > 0.46) {
+    if (h > 0.985) return '#f5ecd8';
+    if (h > 0.9) return '#7a6a3a';
+    return vnoise(u / 3, v / 3, 137) > 0.55 ? '#3a7522' : '#4e8f2a';
+  }
+  const f = vnoise(u / 5, v / 5, 133);
+  if (f > 0.45 && h > 0.6) return WILDFLOWERS[Math.floor(hash(hu, hv, 138) * WILDFLOWERS.length)];
+  return vnoise(u / 2.5, v / 2.5, 139) > 0.55 ? '#8fc24a' : h > 0.5 ? GC.grass : '#6db23a';
 }
 
 // the sprites a city needs, made once (a tower again when its floors change)
@@ -2009,15 +2322,52 @@ function buildTowers() {
 function buildStatic() {
   SPR.turbine = Array.from({ length: PH_N }, (_, ph) => render(turbineModel(ph), 11, 42));
   SPR.fountain = Array.from({ length: PH_N }, (_, ph) => render(fountainModel(ph), 8, 12));
-  SPR.trees = [render(treeModel(1, 14, 5), 6, 15), render(treeModel(2, 11, 4.4), 5, 12), render(treeModel(3, 16, 5.6), 7, 17)];
   SPR.lamp = render(lampModel, 2, 10);
-  SPR.greenhouse = render(greenhouseModel, 18, 18);
+  SPR.plants = {};
+  for (const [k, P] of Object.entries(PLANTS)) {
+    SPR.plants[k] = P.sway ? SWAYS.map(sw => render(P.m(sw), P.R, P.Z)) : P.ph ? Array.from({ length: PH_N }, (_, ph) => render(P.m(ph), P.R, P.Z)) : [render(P.m(), P.R, P.Z)];
+  }
+  SPR.ferry = [render(ferryModel(false), 7, 5), render(ferryModel(true), 7, 5)];
+}
+// the ferry's round, a loop of the sea seven units off the land: where it is at time t, and which way it faces
+const FERRY_IN = 7, FERRY_L = WORLD - 2 * FERRY_IN;
+function ferryAt(t) {
+  const s = mod(t * 3, FERRY_L * 4), seg = Math.floor(s / FERRY_L), q = s - seg * FERRY_L, a = FERRY_IN, b = WORLD - FERRY_IN;
+  return [{ u: a + q, v: a, du: 1, dv: 0 }, { u: b, v: a + q, du: 0, dv: 1 }, { u: b - q, v: b, du: -1, dv: 0 }, { u: a, v: b - q, du: 0, dv: -1 }][seg];
+}
+// the lights that fall on the ground after dark, each [u, v, radius, colour]
+function poolsNow() {
+  const P = [];
+  for (const [u, v, k] of DECOR) {
+    if (k === 'lamp') P.push([u, v, 8, '#4fe6dc']);
+    else if (k === 'bollard') P.push([u, v, 5, '#ffcf7a']);
+  }
+  P.push([FOUNTAIN.cu, FOUNTAIN.cv, 15, '#ffcf7a'], [FOUNTAIN.cu, FOUNTAIN.cv, 8, '#6fe8f0']);
+  P.push([PC.cu - 16, PC.cv + 18, 7, '#ffcf7a']);
+  lotsNow.forEach((lot, li) => { if (SPR.towers[li]) P.push([lot.L.cu, lot.L.cv + lot.L.hv + 4, 8, '#ffd98a']); });
+  return P;
+}
+const poolCache = new Map();
+function poolSpr(r, hex) {
+  const key = r + hex;
+  let c = poolCache.get(key); if (c) return c;
+  const W = 4 * r + 1, H = 2 * r + 1, [R, G, B] = hexRgb(hex);
+  c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const q = Math.hypot((x - 2 * r) / 2, y - r) / r + (bayer(x, y) - 0.5) * 0.16;
+    const a = q < 0.38 ? 0.5 : q < 0.68 ? 0.3 : q < 1 ? 0.13 : 0, k = (y * W + x) * 4;
+    d[k] = R; d[k + 1] = G; d[k + 2] = B; d[k + 3] = a * 255;
+  }
+  g.putImageData(im, 0, 0); c.ax = 2 * r; c.ay = r;
+  poolCache.set(key, c);
+  return c;
 }
 
 /* THE WALKERS: residents' Minis on the paths, tile to tile, a pause now and then. Up to 24, you always
    among them. The paths are tile centres; the fountain's tile is stepped round */
 const PATH = [];
-for (let i = 2; i <= 10; i++) for (let j = 2; j <= 10; j++) if (tileAt(i, j) === 'p') PATH.push(i * 100 + j);
+for (let i = 1; i < NT - 1; i++) for (let j = 1; j < NT - 1; j++) if (tileAt(i, j) === 'p') PATH.push(i * 100 + j);
 const PSET = new Set(PATH);
 const nbrs = (n) => [n + 100, n - 100, n + 1, n - 1].filter(m => PSET.has(m));
 let walkers = [];
@@ -2055,23 +2405,45 @@ const roomMini = { u: 4, v: 6, tu: 4, tv: 6, flip: false, wave: 0, idle: 2, blin
 const D2R = Math.PI / 180;
 const smooth = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
 function utahNow() {
-  const at = /^(\d{1,2}):(\d{2})$/.exec(Q.get('at') || ''), now = new Date();
-  if (!at) return now;
-  // Utah's offset from UTC right now (MST or MDT), then today at that wall clock time
+  const at = /^(\d{1,2}):(\d{2})$/.exec(Q.get('at') || ''), day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(Q.get('day') || ''), now = new Date();
+  if (!at && !day) return now;
+  // Utah's offset from UTC right now (MST or MDT), then that wall clock time (`?day=YYYY-MM-DD` for another day)
   let off = -7;
   try { const z = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', timeZoneName: 'shortOffset' }).formatToParts(now).find(p => p.type === 'timeZoneName'); const m = /GMT([+-]\d+)/.exec(z && z.value || ''); if (m) off = +m[1]; } catch { /* an older engine: MST */ }
   const d = new Date(now.getTime() + off * 3600e3);
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), +at[1] - off, +at[2]));
+  return new Date(Date.UTC(day ? +day[1] : d.getUTCFullYear(), day ? +day[2] - 1 : d.getUTCMonth(), day ? +day[3] : d.getUTCDate(),
+    (at ? +at[1] : d.getUTCHours()) - off, at ? +at[2] : d.getUTCMinutes()));
 }
-function sunAt(date) {
-  const n = date.getTime() / 86400000 + 2440587.5 - 2451545.0, lat = 40.23 * D2R, lon = -111.66;
-  const L = mod(280.46 + 0.9856474 * n, 360), g = mod(357.528 + 0.9856003 * n, 360) * D2R;
-  const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * D2R, eps = (23.439 - 0.0000004 * n) * D2R;
-  const dec = Math.asin(Math.sin(eps) * Math.sin(lam)), ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
-  const H = mod(280.46061837 + 360.98564736629 * n + lon, 360) * D2R - ra;
+// a body's height and bearing over Provo from its right ascension and declination, n days from J2000
+function overProvo(n, ra, dec) {
+  const lat = 40.23 * D2R, H = mod(280.46061837 + 360.98564736629 * n - 111.66, 360) * D2R - ra;
   const alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H));
   const az = Math.atan2(-Math.sin(H), Math.tan(dec) * Math.cos(lat) - Math.sin(lat) * Math.cos(H));   // 0 north, east positive
   return { alt: alt / D2R, az: mod(az / D2R, 360) };
+}
+const J2000 = (date) => date.getTime() / 86400000 + 2440587.5 - 2451545.0;
+function sunAt(date) {
+  const n = J2000(date);
+  const L = mod(280.46 + 0.9856474 * n, 360), g = mod(357.528 + 0.9856003 * n, 360) * D2R;
+  const lam = (L + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * D2R, eps = (23.439 - 0.0000004 * n) * D2R;
+  const dec = Math.asin(Math.sin(eps) * Math.sin(lam)), ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
+  return { ...overProvo(n, ra, dec), lam };
+}
+/* THE MOON, where it really is and how much of it is lit (Zoe, 2026-11-29: "make the moon cycles accurate to
+   life"): its ecliptic place from the main terms of its orbit (the equation of the centre, evection, variation
+   and the annual equation, good to a fraction of a degree), so it rises, sets and keeps its phase as Utah's
+   does, a day sky's pale moon included. `e` is its elongation from the sun, 0 new to PI full */
+function moonAt(date, sun) {
+  const n = J2000(date);
+  const L = 218.316 + 13.176396 * n, M = mod(134.963 + 13.064993 * n, 360) * D2R, F = mod(93.272 + 13.22935 * n, 360) * D2R;
+  const D = mod(297.85 + 12.190749 * n, 360) * D2R, g = mod(357.528 + 0.9856003 * n, 360) * D2R;
+  const lon = mod(L + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + 0.658 * Math.sin(2 * D) - 0.186 * Math.sin(g) + 0.214 * Math.sin(2 * M), 360) * D2R;
+  const lat = 5.128 * Math.sin(F) * D2R, eps = 23.439 * D2R;
+  const ra = Math.atan2(Math.sin(lon) * Math.cos(eps) - Math.tan(lat) * Math.sin(eps), Math.cos(lon));
+  const dec = Math.asin(Math.sin(lat) * Math.cos(eps) + Math.cos(lat) * Math.sin(eps) * Math.sin(lon));
+  const P = overProvo(n, ra, dec);
+  const e = Math.acos(Math.max(-1, Math.min(1, Math.cos(lat) * Math.cos(lon - sun.lam))));
+  return { alt: P.alt - 0.95 * Math.cos(P.alt * D2R), az: P.az, e, lit: (1 - Math.cos(e)) / 2, waxing: mod(lon - sun.lam, Math.PI * 2) < Math.PI };
 }
 // the light by the sun's height: the sky's five bands (top to horizon) and a wash over the land and sea,
 // Frutiger Aero's day, a golden hour, a sunset, the blue hour, night
@@ -2086,15 +2458,90 @@ let light = null, lightAt = -1e9;
 function lightNow() {
   if (light && performance.now() - lightAt < 20000) return light;
   lightAt = performance.now();
-  const sun = sunAt(utahNow());
+  const now = utahNow(), sun = sunAt(now), moon = moonAt(now, sun);
   let i = 0; while (i < SKIES.length - 2 && sun.alt > SKIES[i + 1].alt) i++;
   const A = SKIES[i], B = SKIES[i + 1], f = Math.max(0, Math.min(1, (sun.alt - A.alt) / (B.alt - A.alt)));
-  light = { sun, sky: A.sky.map((h, k) => mix(h, B.sky[k], f)), wash: A.wash.map((x, k) => x + (B.wash[k] - x) * f), night: 1 - smooth(-9, 1, sun.alt) };
+  light = { sun, moon, sky: A.sky.map((h, k) => mix(h, B.sky[k], f)), wash: A.wash.map((x, k) => x + (B.wash[k] - x) * f), night: 1 - smooth(-9, 1, sun.alt) };
   return light;
+}
+// where a body sits in the sky band: across by its bearing, as you'd see it looking south from Provo (east on
+// the left, so the sun rises left and sets right, and a moon is lit on the side it really is), up by its
+// height, the horizon at h; under the bar at most
+function skyXY(b, h) {
+  const top = Math.min(44, h - 12), y = b.alt >= 0 ? h - 4 - Math.max(8, h - 4 - top) * Math.min(1, b.alt / 62) ** 0.75 : h - 4 - b.alt * 2.2;
+  return { x: Math.round(BW / 2 - Math.sin(b.az * D2R) * BW * 0.44), y: Math.round(y) };
+}
+/* THE SUN AND THE MOON, drawn pixel by pixel and kept till they change (Zoe, 2026-11-29: "redesign the moon
+   and sun to be pretty"). The sun: a warm disc with a white catch light, stepped halo rings and four rays that
+   turn a beat at a time, deepening to tangerine and squashing a little at the horizon. The moon: a cream
+   disc with grey seas and a few craters, lit on the side toward the sun by its real phase (the terminator a
+   soft grey step), its dark limb a faint earthshine at night, a cool halo round it, pale by day */
+const bodyCache = new Map();
+const keepBody = (key, make) => { let c = bodyCache.get(key); if (!c) { if (bodyCache.size > 40) bodyCache.clear(); c = make(); bodyCache.set(key, c); } return c; };
+function sunSpr(low, beat) {
+  return keepBody('s' + low + ':' + beat, () => {
+    const S = 15, W = 2 * S + 1, c = document.createElement('canvas'); c.width = W; c.height = W;
+    const g = c.getContext('2d'), im = g.createImageData(W, W), d = im.data, q = low / 10;
+    const ink = [mix('#ffffff', '#fff1d6', q), mix('#fff6d2', '#ffd8a0', q), mix('#ffe08a', '#ffa868', q), mix('#ffc456', '#ff7a4e', q)].map(hexRgb);
+    const halo = hexRgb(mix('#fff4cc', '#ffb684', q)), sq = 1 + q * 0.18;
+    const put = (x, y, rgb, a) => { const k = (y * W + x) * 4; d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = a * 255; };
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      const dx = x - S, dy = (y - S) * sq, r = Math.hypot(dx, dy);
+      if (r <= 5.6) put(x, y, r < 3.4 && dx + dy < 0 ? (r < 2 ? ink[0] : ink[1]) : r < 4.4 ? ink[1] : r < 5.1 ? ink[2] : ink[3], 1);
+      else {
+        const rr = r + (bayer(x, y) - 0.5) * 0.9;
+        const a = rr < 7.6 ? 0.46 : rr < 10.2 ? 0.22 : rr < 14 ? 0.09 + q * 0.05 : 0;
+        // four rays, a cross on one beat and a saltire on the next
+        const ang = Math.atan2(dy, dx) + (beat % 2 ? Math.PI / 4 : 0), ray = r < 13 && Math.abs(Math.sin(ang * 2)) * r < 0.6 ? 0.34 : 0;
+        if (a || ray) put(x, y, halo, Math.min(0.7, a + ray));
+      }
+    }
+    g.putImageData(im, 0, 0);
+    return c;
+  });
+}
+function moonSpr(e, dir, night) {
+  return keepBody('m' + e + ':' + dir + ':' + night, () => {
+    const R = 7, S = R + 6, W = 2 * S + 1, c = document.createElement('canvas'); c.width = W; c.height = W;
+    const g = c.getContext('2d'), im = g.createImageData(W, W), d = im.data;
+    const el = e * Math.PI / 24, th = dir * Math.PI / 8, ce = Math.cos(el), cs = Math.cos(th), sn = Math.sin(th);
+    const lit = Math.max(0.05, (1 - ce) / 2);
+    const put = (x, y, hex, a) => { const k = (y * W + x) * 4, n = hexRgb(hex); d[k] = n[0]; d[k + 1] = n[1]; d[k + 2] = n[2]; d[k + 3] = a * 255; };
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      const dx = x - S, dy = y - S, r = Math.hypot(dx, dy);
+      if (r <= R + 0.35) {
+        // toward the sun is +x'; lit where x' passes the terminator, an ellipse that sweeps across with the phase
+        const xs = (dx * cs + dy * sn) / R, ys = (-dx * sn + dy * cs) / R, w = Math.sqrt(Math.max(0, 1 - ys * ys)), edge = xs - w * ce;
+        if (edge > 0.1) {
+          const sea = vnoise(dx * 0.42 + 3, dy * 0.42 + 7, 77) > 0.6, crater = hash(x, y, 78) > 0.94;
+          put(x, y, dx + dy < -5 && r > R - 2.5 ? '#fffdf3' : sea ? '#cdc7b0' : crater ? '#ddd6bf' : r > R - 1 ? '#e6e0ca' : '#f3efdc', night ? 1 : 0.78);
+        } else if (edge > -0.08) put(x, y, '#b9b3a0', night ? 1 : 0.6);
+        else if (night) put(x, y, vnoise(dx * 0.42 + 3, dy * 0.42 + 7, 77) > 0.6 ? '#232c52' : '#2a3560', 0.92);
+      } else if (night) {
+        const rr = r + (bayer(x, y) - 0.5) * 0.9, a = rr < R + 2.2 ? 0.2 : rr < R + 5 ? 0.08 : 0;
+        if (a) put(x, y, '#d8e2ff', a * (0.4 + 0.6 * lit));
+      }
+    }
+    g.putImageData(im, 0, 0);
+    return c;
+  });
+}
+// a few gulls by day, flapping across the sky
+function drawBirds(h, L) {
+  if (L.night > 0.45 || h < 70) return;
+  ctx.fillStyle = '#3d4c5c'; ctx.globalAlpha = 0.7 * (1 - L.night);
+  for (let k = 0; k < 3; k++) {
+    const x = Math.round(mod(k * 137 + (reduce ? 0 : t * (5 + k * 1.6)), BW + 40) - 20), y = Math.round(52 + k * 11 + Math.sin(t * 0.7 + k) * 3);
+    if (y > h - 12) continue;
+    const up = !reduce && Math.floor(t * 4 + k * 1.3) % 2;
+    ctx.fillRect(x - 1, y, 3, 1);
+    if (up) { ctx.fillRect(x - 2, y - 1, 1, 1); ctx.fillRect(x + 2, y - 1, 1, 1); } else { ctx.fillRect(x - 2, y + 1, 1, 1); ctx.fillRect(x + 2, y + 1, 1, 1); }
+  }
+  ctx.globalAlpha = 1;
 }
 
 // the sky: the hour's bands, dithered where they meet; the stars and a moon after dark; the sun when it's
-// low (it rises on the right and sets on the left); a few pixel clouds drifting in the hour's colour
+// up (rising on the left and setting on the right, looking south); a few pixel clouds drifting in the hour's colour
 const CLOUDS = [[0.12, 0.1, 1.0], [0.58, 0.05, 0.8], [0.86, 0.18, 1.2], [0.34, 0.24, 0.7]];
 let skyImg = null, skyFor = '';
 function drawSky(h) {
@@ -2118,19 +2565,23 @@ function drawSky(h) {
       ctx.fillRect(x, y, 1, 1);
       if (hash(k, 4, 91) > 0.93) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
     }
-    ctx.globalAlpha = L.night;
-    const mx = Math.round(BW * 0.78), my = Math.round(Math.max(38, h * 0.34));   // under the bar
-    ctx.fillStyle = '#f4f1e2'; ctx.fillRect(mx - 3, my - 5, 7, 11); ctx.fillRect(mx - 5, my - 3, 11, 7); ctx.fillRect(mx - 4, my - 4, 9, 9);
-    ctx.fillStyle = L.sky[0]; ctx.fillRect(mx - 1, my - 5, 7, 9); ctx.fillRect(mx + 1, my - 3, 6, 7);
     ctx.globalAlpha = 1;
   }
-  const sun = L.sun;
-  if (sun.alt > -3 && sun.alt < 22) {
-    const sx = Math.round(BW / 2 + Math.sin(sun.az * D2R) * BW * 0.46), sy = Math.round(h - 6 - sun.alt * 4.2);
-    ctx.fillStyle = sun.alt < 6 ? '#ffd2a0' : '#fff2cc';
-    ctx.fillRect(sx - 4, sy - 6, 9, 13); ctx.fillRect(sx - 6, sy - 4, 13, 9); ctx.fillRect(sx - 5, sy - 5, 11, 11);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(sx - 3, sy - 3, 7, 7);
+  const sun = L.sun, moon = L.moon, sp = skyXY(sun, h);
+  if (moon.alt > -2) {
+    const mp = skyXY(moon, h);
+    // the lit limb faces the sun, read off where the sun is in this same sky
+    const dir = mod(Math.round(Math.atan2(-(sun.alt - moon.alt), (Math.sin(moon.az * D2R) - Math.sin(sun.az * D2R)) * 60) / (Math.PI / 8)), 16);
+    const s = moonSpr(Math.round(moon.e * 24 / Math.PI), dir, L.night > 0.35);
+    ctx.drawImage(s, mp.x - (s.width >> 1), mp.y - (s.width >> 1));
+    L.moonXY = mp;
+  } else L.moonXY = null;
+  if (sun.alt > -4) {
+    const s = sunSpr(Math.round((1 - smooth(-2, 14, sun.alt)) * 10), reduce ? 0 : Math.floor(t * 1.5) % 2);
+    ctx.drawImage(s, sp.x - 15, sp.y - 15);
   }
+  L.sunXY = sp;
+  drawBirds(h, L);
   const cloud = L.night > 0.5 ? mix('#ffffff', '#2c3666', L.night) : mix('#ffffff', '#ffd8b8', Math.min(0.8, L.wash[3] * 4));
   for (const [fx, fy, s] of CLOUDS) {
     const w = Math.round(30 * s), x0 = Math.round(mod(fx * (BW + 60) + (reduce ? 0 : t * 1.2 * s), BW + 60) - 30), y0 = Math.round(fy * Math.max(60, h));
@@ -2144,21 +2595,59 @@ function blit(s, x, y) { ctx.drawImage(s, Math.round(x - s.ax), Math.round(y - s
 let drawList = [];                         // what's on the board, front last, for a tap to ask
 function drawCity() {
   if (!ground) return;
-  const L = lightNow(), horizon = cam.y;   // the ground canvas's top row is the far sea
+  const L = lightNow(), horizon = skyLine(), night = L.night;
+  const beat = reduce ? 0 : Math.floor(t * 3);
   ctx = main;
-  if (horizon > 0) drawSky(horizon);
+  drawSky(horizon);
+  // THE GROUND LAYER, washed by the hour, then lit by what falls on it after dark
   ctx = octx; octx.clearRect(0, 0, BW, BH);
-  ctx.fillStyle = GC.deep; ctx.fillRect(0, Math.max(0, horizon), BW, BH);
+  // the open sea pans with the board (Zoe: "the sea should move too and sky stays still"): a tile of swell
+  // laid from the horizon down, offset by the camera, under the island's own water
+  const ST = seaTile(), ox = mod(cam.x, ST.width) - ST.width, oy = mod(cam.y, ST.height) - ST.height;
+  for (let y = oy; y < BH; y += ST.height) if (y + ST.height > horizon) for (let x = ox; x < BW; x += ST.width) ctx.drawImage(ST, x, y);
   ctx.drawImage(ground, cam.x, cam.y);
-  // the sea's sparkle, a few pixels at a time
   if (!reduce) {
+    // the sea's sparkle, a few pixels at a time
     ctx.fillStyle = '#c4f4f2';
     const n = groundWater.length / 2, step = Math.floor(t * 2);
     for (let k = 0; k < 40 && n; k++) {
       const q = Math.floor(hash(k, step, 8) * n) * 2, X = groundWater[q] + cam.x, Y = groundWater[q + 1] + cam.y;
       if (X >= 0 && Y >= 0 && X < BW && Y < BH) ctx.fillRect(X, Y, 2, 1);
     }
+    // a ring spreading on the pond now and then
+    for (let k = 0; k < 2; k++) {
+      const age = mod(t * 0.5 + k * 0.5, 1), [pu, pv] = k ? [PC.cu + 3, PC.cv + 23] : [PC.cu + 16, PC.cv + 12], r = 0.6 + age * 3.6;
+      ctx.fillStyle = '#c4f4f2'; ctx.globalAlpha = 1 - age;
+      for (let a = 0; a < 12; a++) { const c = toScr(pu + Math.cos(a * 0.52) * r, pv + Math.sin(a * 0.52) * r); ctx.fillRect(Math.round(c.x), Math.round(c.y), 1, 1); }
+      ctx.globalAlpha = 1;
+    }
   }
+  // the ferry's wake, behind it on the water
+  const F = ferryAt(t);
+  if (!reduce) {
+    ctx.fillStyle = '#c4f4f2';
+    for (let k = 1; k <= 5; k++) {
+      const c = toScr(F.u - F.du * (5 + k * 2.2), F.v - F.dv * (5 + k * 2.2)), sp = (k + (beat % 2)) * 0.6;
+      ctx.globalAlpha = 1 - k / 6; ctx.fillRect(Math.round(c.x - sp), Math.round(c.y), 1, 1); ctx.fillRect(Math.round(c.x + sp), Math.round(c.y), 1, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+  octx.clearRect(0, 0, BW, horizon);        // the far sea stops at the horizon
+  washLayer(L);
+  ctx = main;
+  ctx.drawImage(off, 0, 0);
+  if (night > 0.04) {
+    // the teal inlays glow, light pools under every lamp, bollard, lobby and the plaza's strings
+    ctx.globalAlpha = night * 0.75; ctx.drawImage(groundGlow, cam.x, cam.y);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = night * 0.8;
+    for (const [u, v, r, hex] of poolsNow()) { const c = toScr(u, v), s = poolSpr(r, hex); ctx.drawImage(s, Math.round(c.x - s.ax), Math.round(c.y - s.ay)); }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+  // the moon's path on the sea at night, the low sun's in the evening
+  if (L.moonXY && L.moon.alt > 0 && night > 0.3) glitter(L.moonXY.x, horizon, '#e6ecff', night * (0.35 + 0.65 * L.moon.lit), beat);
+  if (L.sunXY && L.sun.alt > -1 && L.sun.alt < 14) glitter(L.sunXY.x, horizon, '#ffd49a', 1 - smooth(4, 14, L.sun.alt), beat);
+  // THE ITEMS LAYER: everything standing, back to front
+  ctx = octx; octx.clearRect(0, 0, BW, BH);
   const ph = reduce ? 0 : Math.floor(t * 3) % PH_N;
   const items = [];
   lotsNow.forEach((lot, li) => {
@@ -2166,12 +2655,32 @@ function drawCity() {
     if (!S) { items.push({ d: lot.L.cu + lot.L.cv, kind: 'stake', li }); return; }
     items.push({ d: lot.L.cu + lot.L.cv, kind: 'tower', li, s: S.frames[ph % S.frames.length], u: lot.L.cu, v: lot.L.cv });
   });
-  items.push({ d: COMMONS.cu + COMMONS.cv, kind: 'commons', s: SPR.greenhouse, u: COMMONS.cu, v: COMMONS.cv });
   items.push({ d: FOUNTAIN.cu + FOUNTAIN.cv, kind: 'fountain', s: SPR.fountain[ph], u: FOUNTAIN.cu, v: FOUNTAIN.cv });
-  for (const [u, v, k] of DECOR) {
-    const s = k === 'turbine' ? SPR.turbine[ph] : k === 'lamp' ? SPR.lamp : SPR.trees[+k.slice(4)];
-    items.push({ d: u + v, kind: k === 'turbine' ? 'turbine' : 'decor', s, u, v });
+  for (const [u, v, k, park] of DECOR) {
+    let s;
+    if (k === 'turbine') s = SPR.turbine[ph];
+    else if (k === 'lamp') s = SPR.lamp;
+    else {
+      const fr = SPR.plants[k];
+      // each tree on its own beat of the breeze
+      s = fr.length === 1 ? fr[0] : PLANTS[k].ph ? fr[ph] : fr[reduce ? 0 : Math.floor(t * 2 + hash(Math.floor(u), Math.floor(v), 5) * 4) % fr.length];
+    }
+    items.push({ d: u + v, kind: k === 'turbine' ? 'turbine' : park ? 'park' : 'decor', s, u, v });
   }
+  items.push({ d: F.u + F.v, kind: 'ferry', s: SPR.ferry[F.dv ? 1 : 0], u: F.u, v: F.v });
+  // the plaza's string lights, one span between each mast and the next
+  const bulbs = [];
+  MASTS.forEach(([u0, v0], k) => {
+    const [u1, v1] = MASTS[(k + 1) % MASTS.length];
+    items.push({ d: (u0 + u1) / 2 + (v0 + v1) / 2 + 0.2, kind: 'string', draw: () => {
+      const len = Math.hypot(u1 - u0, v1 - v0), n = Math.ceil(len * 1.4);
+      for (let i = 0; i <= n; i++) {
+        const s = i / n, c = toScr(u0 + (u1 - u0) * s, v0 + (v1 - v0) * s, 12.4 - 3 * 4 * s * (1 - s)), x = Math.round(c.x), y = Math.round(c.y);
+        ctx.fillStyle = '#3a4a50'; ctx.fillRect(x, y, 1, 1);
+        if (i % 3 === 1) { const hex = ['#ffe9a8', '#8ff4ee', '#ffb0c0'][(i / 3 | 0) % 3]; ctx.fillStyle = hex; ctx.fillRect(x, y + 1, 1, 1); bulbs.push(x, y + 1, hex); }
+      }
+    } });
+  });
   for (const w of walkers) {
     const p = walkerUV(w), moving = w.wait <= 0 && w.f < 1 && !reduce;
     const pose = moving ? (Math.floor(t * 6) % 2 ? 'walk0' : 'walk1') : 'stand';
@@ -2180,6 +2689,7 @@ function drawCity() {
   items.sort((a, b) => a.d - b.d);
   drawList = [];
   for (const it of items) {
+    if (it.draw) { it.draw(); continue; }
     if (it.kind === 'stake') {
       // a lot staked out: a little sign on a post, "SOON" in teal pixels' place
       const L = lotsNow[it.li].L, c = toScr(L.cu, L.cv);
@@ -2193,7 +2703,7 @@ function drawCity() {
     }
     const c = toScr(it.u, it.v);
     blit(it.s, c.x, c.y);
-    drawList.push({ ...it, x: c.x - it.s.ax, y: c.y - it.s.ay });
+    drawList.push({ ...it, x: Math.round(c.x - it.s.ax), y: Math.round(c.y - it.s.ay) });
     if (it.kind === 'mini' && it.w.r.id === me.id) {
       // you: a teal tile over your head, bobbing a pixel
       const by = c.y - it.s.ay - 5 - (reduce ? 0 : Math.floor(t * 2) % 2);
@@ -2201,15 +2711,22 @@ function drawCity() {
       ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 3, by + 1, 6, 1); ctx.fillRect(c.x - 1, by, 2, 3);
     }
   }
-  // the hour's light over the land and the sea, then the city onto the board over its sky
-  const [wr, wg, wb, wa] = L.wash;
-  if (wa > 0.005) { octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = `rgba(${wr | 0},${wg | 0},${wb | 0},${wa})`; octx.fillRect(0, 0, BW, BH); octx.globalCompositeOperation = 'source-over'; }
+  // by day, leaves off the aspens and maples and butterflies over the park's flowers
+  if (!reduce && night < 0.6) drawDayLife(1 - night);
+  washLayer(L);
   ctx = main;
   ctx.drawImage(off, 0, 0);
-  // after dark, what shines: lived-in windows warm, yours teal, the lobbies, the lamps, the beacons
-  if (L.night > 0.04) {
-    ctx.globalAlpha = Math.min(1, L.night * 1.1);
+  // after dark, what shines: lived-in windows warm, yours teal, the lobbies, the lamps, the beacons, the
+  // pergola's lantern, the ferry's cabin, the strings over the plaza, and fireflies in the park
+  if (night > 0.04) {
+    ctx.globalAlpha = Math.min(1, night * 1.1);
     for (const it of drawList) if (it.s && it.s.glow) ctx.drawImage(it.s.glow, it.x, it.y);
+    for (let k = 0; k < bulbs.length; k += 3) {
+      const on = reduce || hash(k, beat >> 1, 150) > 0.12;
+      ctx.globalAlpha = night * (on ? 1 : 0.4); ctx.fillStyle = bulbs[k + 2]; ctx.fillRect(bulbs[k], bulbs[k + 1], 1, 1);
+      if (on) { ctx.globalAlpha = night * 0.3; ctx.fillRect(bulbs[k] - 1, bulbs[k + 1], 3, 1); ctx.fillRect(bulbs[k], bulbs[k + 1] - 1, 1, 3); }
+    }
+    drawFireflies(night);
     ctx.globalAlpha = 1;
   }
   // your window, marked: a teal pin over it
@@ -2222,6 +2739,82 @@ function drawCity() {
     ctx.fillStyle = '#8ff4ee'; ctx.fillRect(c.x - 4, by, 8, 1);
     ctx.fillStyle = '#00a884'; ctx.fillRect(c.x, by + 3, 1, 3);
   }
+}
+// a seamless tile of the open sea: deep water with a few darker and lighter swells and a white crest now and then
+let seaImg = null;
+function seaTile() {
+  if (seaImg) return seaImg;
+  const W = 96, H = 48, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = GC.deep; g.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 3) for (let k = 0; k < 3; k++) {
+    const r = hash(y, k, 190), x = Math.floor(hash(y, k, 191) * W), len = 3 + Math.floor(hash(y, k, 192) * 7);
+    g.fillStyle = r > 0.86 ? GC.crest : r > 0.45 ? GC.mid : '#11536a';
+    const L = r > 0.86 ? 2 : len;
+    for (let i = 0; i < L; i++) g.fillRect((x + i) % W, y, 1, 1);
+  }
+  return (seaImg = c);
+}
+// the hour's light over whatever is on the offscreen layer
+function washLayer(L) {
+  const [wr, wg, wb, wa] = L.wash;
+  if (wa > 0.005) { octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = `rgba(${wr | 0},${wg | 0},${wb | 0},${wa})`; octx.fillRect(0, 0, BW, BH); octx.globalCompositeOperation = 'source-over'; }
+}
+// a body's light broken up on the sea under it: dashes that widen toward the shore, only on water
+function glitter(x0, horizon, hex, a, beat) {
+  if (a < 0.03) return;
+  const GW = ground.width, GH = ground.height;
+  ctx.fillStyle = hex;
+  for (let k = 0; k < 70; k++) {
+    const dy = 1 + Math.floor(hash(k, 1, 160) ** 1.6 * 90), y = horizon + dy, sp = 2 + dy * 0.45;
+    const x = Math.round(x0 + (hash(k, beat, 161) * 2 - 1) * sp), len = 1 + Math.floor(hash(k, beat, 162) * 3);
+    if (y < 0 || y >= BH) continue;
+    const gx = x - cam.x, gy = y - cam.y, inG = gx >= 0 && gy >= 0 && gx < GW && gy < GH;
+    // off the ground's canvas below the horizon is the open sea
+    if (inG && !waterMask[gy * GW + gx]) continue;
+    ctx.globalAlpha = a * (1 - dy / 100); ctx.fillRect(x, y, len, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+// fireflies drift over the park and the lawns after dark, each blinking on its own
+const FIREFLIES = Array.from({ length: 36 }, (_, k) => {
+  const inPark = k < 22, a = hash(k, 1, 170) * Math.PI * 2, r = 6 + hash(k, 2, 170) * 42;
+  const lawn = [[60, 100], [100, 60], [150, 100], [100, 150], [60, 130], [130, 60]][k % 6].map(c => c + SH);
+  return inPark ? [COMMONS.cu + Math.cos(a) * r, COMMONS.cv + Math.sin(a) * r, hash(k, 3, 170)] : [lawn[0] + Math.cos(a) * 6, lawn[1] + Math.sin(a) * 6, hash(k, 3, 170)];
+});
+function drawFireflies(night) {
+  if (night < 0.5) return;
+  const a0 = smooth(0.5, 0.9, night);
+  FIREFLIES.forEach(([bu, bv, s], k) => {
+    const tt = reduce ? k : t;
+    const u = bu + Math.sin(tt * 0.5 + k) * 2.6, v = bv + Math.cos(tt * 0.37 + k * 1.3) * 2.6, z = 2 + s * 5 + Math.sin(tt * 0.9 + k) * 1.2;
+    const glow = reduce ? 0.8 : Math.max(0, Math.sin(t * (1.3 + s) + k * 1.7));
+    if (glow < 0.15) return;
+    const c = toScr(u, v, z), x = Math.round(c.x), y = Math.round(c.y);
+    ctx.globalAlpha = a0 * glow; ctx.fillStyle = '#eeff9a'; ctx.fillRect(x, y, 1, 1);
+    if (glow > 0.75) { ctx.globalAlpha = a0 * 0.3 * glow; ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
+  });
+}
+// by day: a gold aspen leaf or a red maple leaf falling now and then, butterflies over the park's flowers
+const BUTTERFLIES = [[-30, 34, '#ff9fb2'], [40, -30, '#ffe08a'], [-40, -2, '#b7a4ea'], [36, 40, '#ffffff'], [-20, 44, '#ff9fb2'], [44, 24, '#ffe08a'], [-106, -72, '#ffe08a']].map(([x, y, c]) => [PC.cu + x, PC.cv + y, c]);
+function drawDayLife(a) {
+  ctx.globalAlpha = a;
+  for (const [u, v, k] of DECOR) {
+    if (k !== 'aspen' && k !== 'maple') continue;
+    for (let i = 0; i < 2; i++) {
+      const f = mod(t * 0.22 + hash(Math.floor(u), i, 180), 1), drift = f * 5;
+      const c = toScr(u + 2 - i * 3 + drift, v - 1 + i * 2 + Math.sin(t * 2 + i) * 0.8, 10 * (1 - f));
+      ctx.fillStyle = k === 'maple' ? (i ? '#d9542a' : '#f48a3a') : (i ? '#e0b23a' : '#ffe08a'); ctx.fillRect(Math.round(c.x), Math.round(c.y), 1, 1);
+    }
+  }
+  BUTTERFLIES.forEach(([bu, bv, hex], k) => {
+    const u = bu + Math.sin(t * 0.6 + k * 2) * 4, v = bv + Math.sin(t * 0.43 + k) * 4, z = 3 + Math.abs(Math.sin(t * 1.7 + k)) * 3;
+    const c = toScr(u, v, z), x = Math.round(c.x), y = Math.round(c.y), open = Math.floor(t * 7 + k) % 2;
+    ctx.fillStyle = '#2a2b30'; ctx.fillRect(x, y, 1, 1);
+    ctx.fillStyle = hex;
+    if (open) { ctx.fillRect(x - 1, y - 1, 1, 2); ctx.fillRect(x + 1, y - 1, 1, 2); } else ctx.fillRect(x, y - 1, 1, 1);
+  });
+  ctx.globalAlpha = 1;
 }
 function drawRoom() {
   drawSky(BH);
@@ -2299,7 +2892,8 @@ function tap(x, y) {
     if (!it.s || !inkAt(it.s, x - it.x, y - it.y)) continue;
     if (it.kind === 'mini') return showResident(it.w.r);
     if (it.kind === 'tower') return showLot(it.li);
-    if (it.kind === 'commons') return showCard('The Commons', 'Greenhouse', 'A garden under glass and a pond for everyone. What happens here comes later.');
+    if (it.kind === 'park') return showCard('The Commons', 'Park', 'A wild park for everyone: aspen groves, a meadow, a trail round a pond with a jetty and a pergola. What happens here comes later.');
+    if (it.kind === 'ferry') return showCard('Ferry', 'The sea', 'Runs on sunshine, round the island and round again.');
     if (it.kind === 'fountain') return showCard('The Fountain', 'The middle', 'Where every path in Tria City meets.');
     if (it.kind === 'turbine') return showCard('Turbine', 'The shore', 'Part of what keeps the city running on wind and sun.');
   }
@@ -2310,7 +2904,7 @@ function tap(x, y) {
 const stage = $('#stage');
 function setTitle() {
   const p = lotOfId(me.id);
-  $('#title').textContent = scene === 'room' ? 'Home' : 'Tria City';
+  $('#title').textContent = scene === 'room' ? 'My Room' : 'Tria City';
   const lived = residents.length;
   $('#reads').innerHTML = scene === 'room'
     ? (p ? `<span>${esc(LOTS[p.lot].name)}</span><span>Floor <b>${p.f}</b></span><span>Room <b class="you">${esc(p.apt)}</b></span>` : '')
@@ -2326,7 +2920,7 @@ function setDock() {
       `<button class="pill soon" type="button" data-do="furnish">Furnish <small>Soon</small></button>`;
   } else {
     dock.innerHTML = home
-      ? `<button class="pill" type="button" data-do="mini">My Mini</button><button class="pill go" type="button" data-do="home">Go home</button>`
+      ? `<button class="pill" type="button" data-do="mini">My Mini</button><button class="pill go" type="button" data-do="home">My Room</button>`
       : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
   }
 }
