@@ -9,8 +9,10 @@
 -- city still plays, each phone keeps its own Mini (localStorage), and everyone
 -- else walks the city as a Mini guessed from their id.
 --
--- `mini` is eleven small numbers ({v, skin, hair, hairC, eyes, mouth, top,
--- topC, botC, extra}), checked by the game, never read by SQL. `room` is the
+-- `mini` is small numbers ({v: 2, skin, hair, hairC, eyes, eyeC, mouth,
+-- cheeks, beard, glasses, hat, hatC, jewel, top, topC, print, outer, outerC,
+-- bottom, botC, shoes, shoeC, carry}, about 300 bytes; a v1 Mini of eleven is
+-- carried over by the game), checked by the game, never read by SQL. `room` is the
 -- apartment ({v, floor, wall, items: []}); furnishing it comes later.
 -- Which home is whose is not stored: the city lays residents into its towers
 -- in the order their accounts were made.

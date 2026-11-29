@@ -102,9 +102,22 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .mk-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .mk-body > *{max-width:560px;margin-inline:auto}
 .mk-show{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px 14px 4px;padding:18px 14px 16px;border-radius:var(--radius-soft);background:var(--surface);border:0.5px solid var(--rule)}
-.mk-stage{position:relative;width:180px;height:200px;display:grid;place-items:end center;padding-bottom:12px}
+.mk-stage{position:relative;width:180px;height:196px;display:grid;place-items:end center;padding-bottom:10px}
 .mk-stage::before{content:"";position:absolute;left:50%;bottom:8px;width:118px;height:22px;transform:translateX(-50%);border-radius:50%;background:var(--pill-band);opacity:.28}
-.mk-stage canvas{position:relative;width:126px;height:196px;image-rendering:pixelated;image-rendering:crisp-edges}
+.mk-stage canvas{position:relative;width:104px;height:180px;image-rendering:pixelated;image-rendering:crisp-edges}
+/* the maker's tabs, as a profile's are: even columns, the one you're on in ink with a short line under it,
+   held at the top of the scroll so another tab is always a tap away */
+.mk-tabs{position:sticky;top:0;z-index:2;display:flex;padding:6px 8px 0;background:var(--bg);border-bottom:0.5px solid var(--rule)}
+.tab{flex:1 1 0;min-width:0;min-height:44px;border:0;background:transparent;cursor:pointer;position:relative;font-weight:700;font-size:.9rem;color:var(--muted);transition:color var(--dur-quick) var(--ease)}
+.tab[aria-selected="true"]{color:var(--text)}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-0.5px;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--text)}
+/* a starter fit: a soft card with your Mini wearing it, chosen washed in your band as a chip is */
+.mk-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px;padding:0 14px}
+.fit{position:relative;isolation:isolate;border:0.5px solid var(--rule);border-radius:var(--radius-soft);background:var(--surface);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:14px 4px 10px;min-height:132px;font-weight:700;font-size:.85rem;color:var(--text)}
+.fit canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.fit[aria-pressed="true"]{border:var(--pill-edge)}
+.fit[aria-pressed="true"]::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
+.fit:active{transform:scale(.97)}
 .mk-name{margin:6px 0 0;font:italic 400 1.6rem/1.1 'Instrument Serif',Georgia,serif}
 .mk-hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
 .mk-opts{padding:10px 0 12px;display:flex;flex-direction:column;gap:16px}
@@ -147,10 +160,11 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   </header>
   <div class="mk-body">
     <div class="mk-show">
-      <div class="mk-stage"><canvas id="mkCv" width="18" height="28" aria-hidden="true"></canvas></div>
+      <div class="mk-stage"><canvas id="mkCv" width="26" height="45" aria-hidden="true"></canvas></div>
       <p class="mk-name" id="mkName">You</p>
       <p class="mk-hint" id="mkHint">This is you in Tria City.</p>
     </div>
+    <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div>
     <div class="mk-opts" id="mkOpts"></div>
   </div>
   <div class="mk-foot">
@@ -531,32 +545,116 @@ const DECOR = [
 ];
 
 /* ════ YOUR MINI ═══════════════════════════════════════════════════════════════════════════════════════
-   A Mini is eleven small numbers (`v` is its shape's version), so it travels and keeps in a few bytes.
-   The big one (16 x 26, the maker and your home) and the small one (6 x 11, the city's paths) are drawn
-   from the same numbers, light from the upper left and a 1px outline, as the games draw everything. */
-const SKIN = [['#ffe6d4', 'Porcelain'], ['#f7d2b4', 'Peach'], ['#ecb892', 'Sand'], ['#d9a074', 'Honey'], ['#c0845a', 'Caramel'], ['#9e6644', 'Cocoa'], ['#7a4a2e', 'Umber'], ['#58341f', 'Espresso']];
-const HAIR = ['Buzz', 'Crop', 'Swoop', 'Bob', 'Long', 'Curls', 'Bun', 'Puffs'];
-const HAIR_C = [['#1f1b22', 'Ink'], ['#43291c', 'Brunette'], ['#6e4126', 'Chestnut'], ['#a5502a', 'Copper'], ['#d8a44a', 'Honey'], ['#f1dc9e', 'Butter'], ['#dfe6ea', 'Silver'], ['#ff86b4', 'Bubblegum'], ['#00c9ce', 'Tria'], ['#a88cf6', 'Lilac']];
-const EYES = ['Dot', 'Tall', 'Happy', 'Lashes', 'Sleepy'];
-const MOUTH = ['Smile', 'Grin', 'Small', 'Open', 'Flat'];
-const TOP = ['Tee', 'Hoodie', 'Tank', 'Dress'];
-const CLOTH = [['#00c9ce', 'Tria'], ['#00cc9e', 'Mint'], ['#ff6f91', 'Pink'], ['#ffb23f', 'Marigold'], ['#7c6cf0', 'Violet'], ['#3b82f6', 'Ocean'], ['#f2f0ea', 'Cloud'], ['#2b2f36', 'Night'], ['#e5484d', 'Cherry'], ['#9bd35a', 'Lime']];
-const BOTTOM = [['#3d5d8e', 'Denim'], ['#24272d', 'Black'], ['#c7b186', 'Khaki'], ['#efece4', 'White'], ['#5b6a3a', 'Olive'], ['#00a3a6', 'Teal']];
-const EXTRA = ['None', 'Blush', 'Freckles', 'Glasses', 'Earrings'];
-const MINI_KEYS = ['skin', 'hair', 'hairC', 'eyes', 'mouth', 'top', 'topC', 'botC', 'extra'];
-const MINI_OPTS = { skin: SKIN.length, hair: HAIR.length, hairC: HAIR_C.length, eyes: EYES.length, mouth: MOUTH.length, top: TOP.length, topC: CLOTH.length, botC: BOTTOM.length, extra: EXTRA.length };
-// a Mini out of any seed (a resident who hasn't made theirs yet still walks the city, drawn from their id)
+   Redrawn 2026-11-28 (Zoe: "audit and redesign Tria Minis ... better, more detailed customization with
+   MODERN designs despite the 8bit design. create cool gen z starter outfits", with two moodboards: tall
+   pixel kids in oversized hoodies, wide-leg denim, chunky boots, headphones, wallet chains and soft big
+   eyes; and a sheet of chibi townsfolk with beards and hats). A Mini is v2 now: twenty-two small
+   numbers (MINI_KEYS), so it still travels and keeps in a few bytes. A v1 Mini (eleven numbers) is
+   carried over by `fromV1`, so nobody's Mini is lost.
+   Two drawings from the same numbers, light from the upper left:
+     THE BIG MINI   24 x 40 (the maker and your home), about two and a half heads tall like the first
+                    board: a face with real eyes (lash, iris, catch light), a nose, brows, ears, and
+                    clothes with their seams, prints, pockets, knit, quilting and denim fades. It is
+                    shaded as modern pixel art is: each part rounded by a darker far edge, and a part
+                    behind another darkened where they meet (selective outline), then the 1px K line.
+     THE CITY MINI  10 x 13, the second board's chibi: a big head, the hair and hat that make someone
+                    recognisable, the colours of their fit. */
+const SKIN = [['#ffe9da', 'Porcelain'], ['#f9d9c0', 'Fair'], ['#f2c4a0', 'Peach'], ['#e5ad84', 'Sand'], ['#d39a6a', 'Honey'], ['#b97a4f', 'Caramel'], ['#9a6040', 'Bronze'], ['#7e4a2f', 'Cocoa'], ['#613822', 'Umber'], ['#452618', 'Espresso']];
+const HAIR = ['Buzz', 'Fluffy', 'Curtains', 'Wolf', 'Shag', 'Bob', 'Waves', 'Sleek', 'Curls', 'Afro', 'Bun', 'Space buns', 'Pony', 'Braids'];
+const HAIR_C = [['#1c1a20', 'Ink'], ['#2e1f1a', 'Espresso'], ['#4a2e20', 'Brunette'], ['#6e3f24', 'Chestnut'], ['#8e3a22', 'Auburn'], ['#b35a2a', 'Copper'], ['#c98f4a', 'Honey'], ['#e9cf8c', 'Butter'], ['#ece6da', 'Platinum'], ['#b9bec4', 'Silver'], ['#f58ab8', 'Bubblegum'], ['#b0243a', 'Cherry'], ['#a68cf0', 'Lilac'], ['#00c9ce', 'Tria'], ['#3b6fd8', 'Ocean']];
+const EYES = ['Round', 'Soft', 'Lashes', 'Sharp', 'Happy', 'Sleepy'];
+const EYE_C = [['#4a2a1a', 'Brown'], ['#1e1416', 'Dark'], ['#7a5a2a', 'Hazel'], ['#3f7a4e', 'Green'], ['#3d6fb0', 'Blue'], ['#6c7a86', 'Grey']];
+const MOUTH = ['Soft', 'Smile', 'Grin', 'Smirk', 'Open', 'Pout'];
+const CHEEKS = ['None', 'Blush', 'Freckles', 'Both', 'Mole'];
+const BEARD = ['None', 'Stubble', 'Mustache', 'Goatee', 'Beard'];
+const GLASSES = ['None', 'Round', 'Square', 'Shades'];
+const HAT = ['None', 'Headphones', 'Beanie', 'Cap', 'Backwards', 'Bucket'];
+const JEWEL = ['None', 'Hoops', 'Choker', 'Chain', 'Cross', 'Pearls'];
+const TOP = ['Tee', 'Graphic tee', 'Baby tee', 'Tank', 'Hoodie', 'Sweater', 'Stripes', 'Button-up', 'Turtleneck'];
+const PRINT = ['Skull', 'Heart', 'Star', 'Smiley', 'Tria'];
+const OUTER = ['None', 'Zip hoodie', 'Leather', 'Denim', 'Cardigan', 'Puffer', 'Flannel'];
+const BOTTOM = ['Baggy', 'Flares', 'Cargo', 'Straight', 'Shorts', 'Mini skirt', 'Pleated', 'Overalls'];
+const SHOES = ['Sneakers', 'Skate', 'High-tops', 'Boots', 'Loafers', 'Socks', 'Runners'];
+const CARRY = ['None', 'Backpack', 'Tote', 'Mini bag', 'Wallet chain'];
+const CLOTH = [['#f1efe9', 'Cloud'], ['#b9b9b6', 'Heather'], ['#4a4c52', 'Charcoal'], ['#222328', 'Black'], ['#24305a', 'Navy'], ['#3b6fd8', 'Ocean'], ['#9cc3ea', 'Sky'], ['#7fa3c8', 'Denim'], ['#00c9ce', 'Tria'], ['#8fae99', 'Sage'], ['#5b6b3a', 'Olive'], ['#2f5a3a', 'Forest'], ['#f2d98a', 'Butter'], ['#e8a33a', 'Marigold'], ['#a4512c', 'Rust'], ['#5e3a28', 'Brown'], ['#b8243a', 'Cherry'], ['#f49ab8', 'Pink'], ['#b7a4ea', 'Lilac'], ['#6a3a6a', 'Plum']];
+const PANTS = [['#a9c3dc', 'Light wash'], ['#6f93bd', 'Mid wash'], ['#34507a', 'Dark wash'], ['#8a96a0', 'Grey wash'], ['#26272c', 'Black'], ['#4a4c52', 'Charcoal'], ['#c7b186', 'Khaki'], ['#6b4430', 'Brown'], ['#5b6a3a', 'Olive'], ['#8fae99', 'Sage'], ['#efece4', 'Cloud'], ['#f2a6c0', 'Pink'], ['#00a3a6', 'Tria']];
+const SHOE_C = [['#f4f4f0', 'White'], ['#26272c', 'Black'], ['#e9dfc8', 'Cream'], ['#5e3a28', 'Brown'], ['#8a9096', 'Grey'], ['#00c9ce', 'Tria'], ['#c8283c', 'Red']];
+const LISTS = {
+  skin: SKIN, hair: HAIR, hairC: HAIR_C, eyes: EYES, eyeC: EYE_C, mouth: MOUTH, cheeks: CHEEKS, beard: BEARD,
+  glasses: GLASSES, hat: HAT, hatC: CLOTH, jewel: JEWEL, top: TOP, topC: CLOTH, print: PRINT, outer: OUTER,
+  outerC: CLOTH, bottom: BOTTOM, botC: PANTS, shoes: SHOES, shoeC: SHOE_C, carry: CARRY,
+};
+const MINI_KEYS = Object.keys(LISTS);
+const MINI_OPTS = Object.fromEntries(MINI_KEYS.map(k => [k, LISTS[k].length]));
+const optName = (k, i) => { const o = LISTS[k][i]; return Array.isArray(o) ? o[1] : o; };
+const optIx = (k, name) => LISTS[k].findIndex(o => (Array.isArray(o) ? o[1] : o) === name);
+
+/* THE STARTER FITS: whole outfits off the first board and what Gen Z wears now, a tap to put one on. A
+   fit is the clothes and the extras that make it (headphones, a chain, a cap), never your face or hair */
+const FIT_KEYS = ['top', 'topC', 'print', 'outer', 'outerC', 'bottom', 'botC', 'shoes', 'shoeC', 'hat', 'hatC', 'jewel', 'carry'];
+const fit = (name, o) => {
+  const d = { print: 'Skull', outer: 'None', outerC: 'Black', hat: 'None', hatC: 'Black', jewel: 'None', carry: 'None', ...o };
+  return { name, set: Object.fromEntries(FIT_KEYS.map(k => [k, Math.max(0, optIx(k, d[k]))])) };
+};
+const FITS = [
+  fit('Lo-fi',      { top: 'Sweater', topC: 'Brown', bottom: 'Flares', botC: 'Mid wash', shoes: 'Sneakers', shoeC: 'White', hat: 'Headphones', hatC: 'Cloud' }),
+  fit('Study hall', { top: 'Hoodie', topC: 'Navy', bottom: 'Straight', botC: 'Black', shoes: 'Sneakers', shoeC: 'White' }),
+  fit('Alt',        { top: 'Graphic tee', topC: 'Cloud', print: 'Skull', bottom: 'Baggy', botC: 'Mid wash', shoes: 'Boots', shoeC: 'Black', jewel: 'Choker', carry: 'Wallet chain' }),
+  fit('Off duty',   { top: 'Tee', topC: 'Heather', outer: 'Zip hoodie', outerC: 'Black', bottom: 'Baggy', botC: 'Light wash', shoes: 'Loafers', shoeC: 'Black' }),
+  fit('Commute',    { top: 'Hoodie', topC: 'Forest', bottom: 'Straight', botC: 'Black', shoes: 'Skate', shoeC: 'Black', carry: 'Backpack' }),
+  fit('Grunge',     { top: 'Stripes', topC: 'Black', bottom: 'Straight', botC: 'Grey wash', shoes: 'Skate', shoeC: 'Black', carry: 'Wallet chain' }),
+  fit('Studio',     { top: 'Tee', topC: 'Cloud', bottom: 'Overalls', botC: 'Sage', shoes: 'Sneakers', shoeC: 'Cream' }),
+  fit('Thrifted',   { top: 'Tee', topC: 'Black', outer: 'Leather', outerC: 'Black', bottom: 'Baggy', botC: 'Brown', shoes: 'Boots', shoeC: 'Black', carry: 'Mini bag' }),
+  fit('Cozy',       { top: 'Tee', topC: 'Black', outer: 'Zip hoodie', outerC: 'Black', bottom: 'Mini skirt', botC: 'Black', shoes: 'Socks', shoeC: 'White', jewel: 'Cross' }),
+  fit('Y2K',        { top: 'Baby tee', topC: 'Pink', bottom: 'Flares', botC: 'Light wash', shoes: 'Sneakers', shoeC: 'White', jewel: 'Hoops' }),
+  fit('Gorpcore',   { top: 'Tee', topC: 'Charcoal', outer: 'Puffer', outerC: 'Sage', bottom: 'Cargo', botC: 'Khaki', shoes: 'Runners', shoeC: 'Grey', hat: 'Beanie', hatC: 'Rust' }),
+  fit('Skate',      { top: 'Graphic tee', topC: 'Ocean', print: 'Smiley', bottom: 'Baggy', botC: 'Mid wash', shoes: 'Skate', shoeC: 'Black', hat: 'Backwards', hatC: 'Black' }),
+  fit('Prep',       { top: 'Button-up', topC: 'Sky', outer: 'Cardigan', outerC: 'Cloud', bottom: 'Straight', botC: 'Khaki', shoes: 'Loafers', shoeC: 'Brown', jewel: 'Pearls' }),
+  fit('Minimal',    { top: 'Turtleneck', topC: 'Black', bottom: 'Straight', botC: 'Black', shoes: 'Loafers', shoeC: 'Black' }),
+  fit('Pleats',     { top: 'Sweater', topC: 'Lilac', bottom: 'Pleated', botC: 'Charcoal', shoes: 'Socks', shoeC: 'Black', hat: 'Headphones', hatC: 'Lilac' }),
+  fit('Flannel',    { top: 'Tee', topC: 'Cloud', outer: 'Flannel', outerC: 'Cherry', bottom: 'Baggy', botC: 'Dark wash', shoes: 'High-tops', shoeC: 'Black', hat: 'Beanie', hatC: 'Charcoal' }),
+  fit('Tria',       { top: 'Hoodie', topC: 'Tria', bottom: 'Cargo', botC: 'Charcoal', shoes: 'High-tops', shoeC: 'White', carry: 'Tote' }),
+];
+const wearing = (m, f) => FIT_KEYS.every(k => m[k] === f.set[k]);
+
+// a Mini out of any seed (a resident who hasn't made theirs yet still walks the city, drawn from their id):
+// a face and hair at random, dressed in one of the starter fits so the guessed ones look put together too
 function seededMini(seed) {
   let a = strHash(String(seed)) || 1;
   const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const m = { v: 1 };
-  for (const k of MINI_KEYS) m[k] = Math.floor(rnd() * MINI_OPTS[k]);
-  if (rnd() < 0.55) m.extra = 0;
+  const pick = (k) => Math.floor(rnd() * MINI_OPTS[k]);
+  const m = { v: 2 };
+  for (const k of MINI_KEYS) m[k] = pick(k);
+  Object.assign(m, FITS[Math.floor(rnd() * FITS.length)].set);
+  if (rnd() < 0.7) m.beard = 0;
+  if (rnd() < 0.7) m.glasses = 0;
+  if (rnd() < 0.4) m.cheeks = 0;
+  if (rnd() < 0.5) m.hairC = Math.floor(rnd() * 7);            // most heads are a natural shade
   return m;
 }
-// a Mini as kept, checked: anything missing or out of range becomes the seed's
+// a v1 Mini (skin, hair, hairC, eyes, mouth, top, topC, botC, extra), carried over to the v2 numbers
+function fromV1(m, seed) {
+  const s = seededMini(seed), at = (k, list, i) => (Number.isInteger(i) && list[i] !== undefined ? Math.max(0, optIx(k, list[i])) : s[k]);
+  const out = { ...s, ...FITS[1].set, v: 2 };
+  if (Number.isInteger(m.skin)) out.skin = [0, 2, 3, 4, 5, 7, 8, 9][m.skin] ?? s.skin;
+  out.hair = at('hair', ['Buzz', 'Fluffy', 'Curtains', 'Bob', 'Waves', 'Curls', 'Bun', 'Space buns'], m.hair);
+  out.hairC = at('hairC', ['Ink', 'Brunette', 'Chestnut', 'Copper', 'Honey', 'Butter', 'Silver', 'Bubblegum', 'Tria', 'Lilac'], m.hairC);
+  out.eyes = at('eyes', ['Round', 'Round', 'Happy', 'Lashes', 'Soft'], m.eyes);
+  out.mouth = at('mouth', ['Smile', 'Grin', 'Soft', 'Open', 'Soft'], m.mouth);
+  out.topC = at('topC', ['Tria', 'Sage', 'Pink', 'Marigold', 'Lilac', 'Ocean', 'Cloud', 'Charcoal', 'Cherry', 'Olive'], m.topC);
+  out.top = at('top', ['Tee', 'Hoodie', 'Tank', 'Tee'], m.top);
+  out.botC = at('botC', ['Mid wash', 'Black', 'Khaki', 'Cloud', 'Olive', 'Tria'], m.botC);
+  out.bottom = optIx('bottom', m.top === 3 ? 'Mini skirt' : 'Straight');
+  out.cheeks = m.extra === 1 ? 1 : m.extra === 2 ? 2 : 0;
+  out.glasses = m.extra === 3 ? 1 : 0;
+  out.jewel = m.extra === 4 ? 1 : 0;
+  out.beard = 0; out.hat = 0; out.outer = 0; out.carry = 0; out.eyeC = 0;
+  return out;
+}
+// a Mini as kept, checked: a v1 one carried over, anything missing or out of range the seed's
 function cleanMini(m, seed) {
-  const s = seededMini(seed), out = { v: 1 };
+  if (m && typeof m === 'object' && m.v !== 2 && Number.isInteger(m.skin)) m = fromV1(m, seed);
+  const s = seededMini(seed), out = { v: 2 };
   for (const k of MINI_KEYS) { const n = m && Number.isInteger(m[k]) ? m[k] : -1; out[k] = n >= 0 && n < MINI_OPTS[k] ? n : s[k]; }
   return out;
 }
@@ -564,122 +662,552 @@ const miniKey = (m) => MINI_KEYS.map(k => m[k]).join('.');
 const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const rgbHex = (r) => '#' + r.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
 const tone = (h, t) => { const c = hexRgb(h); return rgbHex(c.map(x => t > 0 ? x + (255 - x) * t : x * (1 + t))); };
+const mix = (a, b, t) => { const p = hexRgb(a), q = hexRgb(b); return rgbHex(p.map((x, i) => x + (q[i] - x) * t)); };
+const lum = (h) => { const [r, g, b] = hexRgb(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+const inE = (x, y, cx, cy, rx, ry) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
 
-/* the big Mini, 16 x 26 before its outline. Poses: stand, walk0, walk1 (a leg lifted), blink, wave */
+// what a Mini is wearing, read once for both drawings
+function look(m) {
+  const L = {
+    skin: SKIN[m.skin][0], hc: HAIR_C[m.hairC][0], ec: EYE_C[m.eyeC][0], tc: CLOTH[m.topC][0], oc: CLOTH[m.outerC][0],
+    bc: PANTS[m.botC][0], sc: SHOE_C[m.shoeC][0], hatc: CLOTH[m.hatC][0],
+    hs: HAIR[m.hair], eyes: EYES[m.eyes], mouth: MOUTH[m.mouth], cheeks: CHEEKS[m.cheeks], beard: BEARD[m.beard],
+    glasses: GLASSES[m.glasses], hat: HAT[m.hat], jewel: JEWEL[m.jewel], top: TOP[m.top], print: PRINT[m.print],
+    outer: OUTER[m.outer], bottom: BOTTOM[m.bottom], shoes: SHOES[m.shoes], carry: CARRY[m.carry],
+  };
+  L.denim = m.botC <= 3;
+  L.skirt = L.bottom === 'Mini skirt' || L.bottom === 'Pleated';
+  L.bare = L.skirt || L.bottom === 'Shorts';
+  L.covers = L.hat === 'Beanie' || L.hat === 'Cap' || L.hat === 'Backwards' || L.hat === 'Bucket';
+  L.big = ['Hoodie', 'Sweater', 'Stripes'].includes(L.top) || (L.outer !== 'None');
+  L.long = !['Tee', 'Graphic tee', 'Baby tee', 'Tank'].includes(L.top) || L.outer !== 'None';
+  L.sleeveC = L.outer !== 'None' ? L.oc : L.tc;
+  return L;
+}
+
+/* —— THE BIG MINI, 24 x 40 (OY rows of room over the head for buns and hats). Drawn back to front, each
+   part its own region; the shading pass reads the regions: a region's far (right) edge a step down, its
+   near edge a touch up, and a part behind another darkened along the join, so the arm stands off the
+   body and the bangs cast onto the brow. Poses: stand, walk0, walk1 (a leg lifted), blink, wave —— */
+const MW = 24, MH = 43, MOY = 3;
+const PRINTS = {
+  Skull:  ['.####.', '######', '#.##.#', '######', '.#..#.'],
+  Heart:  ['.#..#.', '######', '######', '.####.', '..##..'],
+  Star:   ['..##..', '######', '.####.', '##..##', '#....#'],
+  Smiley: ['.####.', '#.##.#', '######', '##..##', '.####.'],
+  Tria:   ['..##..', '..##..', '......', '##..##', '##..##'],
+};
 function miniPixels(m, pose = 'stand') {
-  const W = 16, H = 26, px = new Array(W * H).fill(null), part = new Array(W * H).fill(0);
-  const set = (x, y, c, p = 1) => { if (x >= 0 && y >= 0 && x < W && y < H) { px[y * W + x] = c; part[y * W + x] = p; } };
-  const skin = SKIN[m.skin][0], hc = HAIR_C[m.hairC][0], tc = CLOTH[m.topC][0], bc = BOTTOM[m.botC][0], hs = HAIR[m.hair];
-  const eye = '#1a1416', shoe = '#f4f8f8';
-  const inHead = (x, y) => ((x + 0.5 - 7.5) / 5.6) ** 2 + ((y + 0.5 - 8) / 5.2) ** 2 <= 1;
-  const inE = (x, y, cx, cy, rx, ry) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
-  const face = (x, y) => x >= 4 && x <= 11 && y >= 8;
-  // 1, the hair behind: Long to the shoulder blades, Bob and Curls round the head
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (hs === 'Long' && x >= 2 && x <= 13 && y >= 6 && y <= 18 && !((x === 2 || x === 13) && y === 18)) set(x, y, hc, 2);
-    if (hs === 'Bob' && inE(x, y, 7.5, 8, 6.6, 6.2) && y <= 13) set(x, y, hc, 2);
-    if (hs === 'Curls' && inE(x, y, 7.5, 7.6, 6.8, 6.6) && y <= 14 && (hash(x, y, 9) > 0.18 || inE(x, y, 7.5, 7.6, 5.8, 5.6))) set(x, y, hc, 2);
-  }
-  // 2, the body: legs, shoes, then the top, then the arms
-  const lift = pose === 'walk0' ? 0 : pose === 'walk1' ? 1 : -1;
-  for (let x = 5; x <= 10; x++) set(x, 20, bc, 3);
-  for (const [l, x0] of [[0, 5], [1, 9]]) {
-    const up = lift === l ? 1 : 0;
-    for (let y = 21; y <= 22 - up; y++) for (let x = x0; x <= x0 + 1; x++) set(x, y, TOP[m.top] === 'Dress' ? skin : bc, 3);
-    for (let x = x0 - (l ? 0 : 1); x <= x0 + 1 + (l ? 1 : 0); x++) set(x, 23 - up, shoe, 4);
-  }
-  const top = TOP[m.top];
-  for (let y = 14; y <= 19; y++) for (let x = 5; x <= 10; x++) set(x, y, tc, 5);
-  if (top === 'Tank') { set(5, 14, skin, 6); set(10, 14, skin, 6); for (let x = 7; x <= 8; x++) set(x, 14, skin, 6); }
-  if (top === 'Dress') for (let y = 19; y <= 21; y++) for (let x = 4 - (y > 20 ? 1 : 0); x <= 11 + (y > 20 ? 1 : 0); x++) set(x, y, tc, 5);
-  if (top === 'Hoodie') { for (let x = 4; x <= 11; x++) set(x, 13, tone(tc, -0.25), 5); for (let x = 6; x <= 9; x++) set(x, 18, tone(tc, -0.18), 5); set(7, 15, '#f4f8f8', 5); set(8, 16, '#f4f8f8', 5); }
-  const sleeve = (y) => top === 'Hoodie' ? y <= 17 : top === 'Tank' ? false : y <= 15;
-  for (let y = 14; y <= 18; y++) {
-    set(4, y, sleeve(y) ? tc : skin, sleeve(y) ? 5 : 6);
-    if (pose !== 'wave') set(11, y, sleeve(y) ? tc : skin, sleeve(y) ? 5 : 6);
-  }
-  if (pose === 'wave') { for (let y = 10; y <= 14; y++) set(12, y, y >= 13 && sleeve(15) ? tc : skin, 6); set(11, 14, sleeve(14) ? tc : skin, 5); }
-  // 3, the head
-  for (let y = 0; y < 14; y++) for (let x = 0; x < W; x++) if (inHead(x, y)) set(x, y, skin, 6);
-  // 4, the face
-  const eyesAt = [5, 10], es = EYES[m.eyes];
-  for (const cx of eyesAt) {
-    if (pose === 'blink' || es === 'Sleepy') { set(cx, 9, eye, 7); set(cx + (cx < 7 ? 1 : -1), 9, eye, 7); continue; }
-    if (es === 'Dot') set(cx, 9, eye, 7);
-    else if (es === 'Tall') { set(cx, 8, eye, 7); set(cx, 9, eye, 7); set(cx, 8, '#ffffff', 7); }
-    else if (es === 'Happy') { set(cx - 1, 9, eye, 7); set(cx, 8, eye, 7); set(cx + 1, 9, eye, 7); }
-    else if (es === 'Lashes') { set(cx, 8, eye, 7); set(cx, 9, eye, 7); set(cx + (cx < 7 ? -1 : 1), 7, eye, 7); }
-  }
-  const lip = tone(skin, -0.45), tongue = '#e46a7e', ms = MOUTH[m.mouth];
-  if (ms === 'Smile') { set(6, 10, lip, 7); set(9, 10, lip, 7); set(7, 11, lip, 7); set(8, 11, lip, 7); }
-  else if (ms === 'Grin') { for (let x = 6; x <= 9; x++) set(x, 11, eye, 7); set(7, 12, tongue, 7); set(8, 12, tongue, 7); set(5, 10, lip, 7); set(10, 10, lip, 7); }
-  else if (ms === 'Small') { set(7, 11, lip, 7); set(8, 11, lip, 7); }
-  else if (ms === 'Open') { set(7, 11, eye, 7); set(8, 11, eye, 7); set(7, 12, tongue, 7); set(8, 12, tongue, 7); }
-  else { for (let x = 6; x <= 9; x++) set(x, 11, lip, 7); }
-  const ex = EXTRA[m.extra];
-  if (ex === 'Blush') { set(3, 10, '#ff9fb2', 7); set(4, 10, '#ff9fb2', 7); set(11, 10, '#ff9fb2', 7); set(12, 10, '#ff9fb2', 7); }
-  if (ex === 'Freckles') { const fk = tone(skin, -0.28); for (const [x, y] of [[3, 10], [4, 11], [11, 11], [12, 10]]) set(x, y, fk, 7); }
-  if (ex === 'Earrings') { set(2, 11, '#ffe08a', 7); set(13, 11, '#ffe08a', 7); }
-  if (ex === 'Glasses') {
-    const gf = '#1a1416';
-    for (const cx of eyesAt) {
-      for (let x = cx - 1; x <= cx + 1; x++) { set(x, 7, gf, 7); set(x, 10, gf, 7); }
-      set(cx - 2, 8, gf, 7); set(cx - 2, 9, gf, 7); set(cx + 2, 8, gf, 7); set(cx + 2, 9, gf, 7);
+  const W = MW, H = MH, OY = MOY, L = look(m);
+  const px = new Array(W * H).fill(null), reg = new Int16Array(W * H).fill(-1), R = [];
+  let cur = -1;
+  const region = (kind) => { R.push(kind); cur = R.length - 1; };
+  const set = (x, y, c) => { y += OY; if (c && x >= 0 && y >= 0 && x < W && y < H) { px[y * W + x] = c; reg[y * W + x] = cur; } };
+  const has = (x, y) => { y += OY; return x >= 0 && y >= 0 && x < W && y < H && px[y * W + x] !== null; };
+  const box = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, typeof c === 'function' ? c(x, y) : c); };
+  const mir = (x) => W - 1 - x;
+  const { skin, hc, tc } = L, K2 = '#1a1216';
+  const liftL = pose === 'walk0' ? 1 : 0, liftR = pose === 'walk1' ? 1 : 0, wave = pose === 'wave';
+
+  // the hair's own colour at a pixel: strands running down, a sheen up on the left of the crown
+  const curly = L.hs === 'Curls' || L.hs === 'Afro';
+  const hcol = (x, y) => {
+    if (curly) { if ((x * 3 + y * 2) % 5 === 0) return tone(hc, -0.26); if ((x + y * 3) % 7 === 0) return tone(hc, 0.2); return hc; }
+    if (y >= 0 && y <= 3 && x >= 7 && x <= 12 && (x + y) % 3 !== 0) return tone(hc, lum(hc) > 0.7 ? 0.5 : 0.3);
+    const n = hash(x, Math.floor((y + (x % 3)) / 3), 31);
+    if (n > 0.78) return tone(hc, -0.24);
+    if (n < 0.12) return tone(hc, 0.14);
+    return hc;
+  };
+  const FACE = [null, null, [8, 15], [7, 16], [6, 17], [6, 17], [6, 17], [6, 17], [6, 17], [6, 17], [6, 17], [6, 17], [7, 16], [8, 15], [9, 14]];
+  const inFace = (x, y) => y >= 2 && y <= 14 && x >= FACE[y][0] && x <= FACE[y][1];
+  const HM = (x, y) => inE(x, y, 12, 7.6, 7.3, 7.6);
+
+  /* 1, THE HAIR BEHIND: the mass round the head, and long hair down the back */
+  region('hair');
+  const back = (x, y) => {
+    const hs = L.hs;
+    if (hs === 'Buzz') return false;
+    if (hs === 'Afro') return inE(x, y, 12, 6.6, 9.6, 8.2) && (hash(x, y, 5) > 0.25 || inE(x, y, 12, 6.6, 8.6, 7.4));
+    if (hs === 'Curls') return inE(x, y, 12, 7.4, 8.6, 8.4) && y <= 16 && (hash(x, y, 6) > 0.3 || inE(x, y, 12, 7.4, 7.6, 7.6));
+    if (hs === 'Fluffy') return inE(x, y, 12, 7, 8, 7.4) && y <= 11 && (hash(x, y, 2) > 0.2 || inE(x, y, 12, 7, 7.2, 6.8));
+    if (hs === 'Waves') {
+      if (HM(x, y)) return true;
+      if (y < 8 || y > 27) return false;
+      const hw = 8 + Math.round(Math.sin(y * 0.9) * 0.8) - Math.max(0, y - 24);
+      return Math.abs(x + 0.5 - 12) <= hw || (Math.abs(x + 0.5 - 12) <= hw + 1.5 && hash(x, y, 9) > 0.82);
     }
-    set(7, 8, gf, 7); set(8, 8, gf, 7);
+    if (hs === 'Sleek') return HM(x, y) || (y >= 8 && y <= 25 && Math.abs(x + 0.5 - 12) <= 7.2 - (y > 23 ? 1 : 0));
+    if (hs === 'Wolf' || hs === 'Shag') return HM(x, y) || (y >= 12 && y <= (hs === 'Wolf' ? 18 : 17) && x >= 6 && x <= 17 && (y < 16 || hash(x, 1, 4) > 0.35));
+    if (hs === 'Bob') return inE(x, y, 12, 8, 7.6, 7.6) && y <= 13;
+    if (hs === 'Pony') return (HM(x, y) && y <= 9) || (y >= 3 && y <= 21 && Math.abs(x + 0.5 - (18.6 + Math.sin(y * 0.35) * 0.8)) <= (y > 17 ? 1 : 1.6));
+    if (hs === 'Curtains') return HM(x, y) && y <= 12;
+    return HM(x, y) && y <= 9;
+  };
+  for (let y = -3; y < 30; y++) for (let x = 0; x < W; x++) if (back(x, y)) set(x, y, hcol(x, y));
+
+  /* 2, A BACKPACK behind the body, seen past the arms */
+  if (L.carry === 'Backpack') { region('cloth'); box(3, 17, 20, 27, (x, y) => (y === 17 && (x === 3 || x === 20)) ? null : y === 22 ? '#3a3d44' : '#2b2d33'); }
+
+  /* 3, THE BODY'S SKIN: the neck, and the body under the clothes (a tank's shoulders, a crop's midriff) */
+  region('skin'); box(10, 14, 13, 16, skin); box(7, 16, 16, 26, skin);
+
+  /* 4, THE LEGS: bare legs under a skirt or shorts, socks, the shoes, then trousers over the shoes' tops */
+  const legSpan = (side, y) => {
+    // the left leg's [x0, x1] at row y for the bottoms' cut; the right leg is its mirror
+    const b = L.bottom;
+    if (b === 'Baggy') return [y >= 30 ? 6 : 7, y >= 32 ? 10 : 11];
+    if (b === 'Flares') return [y >= 34 ? 6 : y >= 31 && y <= 32 ? 8 : 7, y >= 29 ? 10 : 11];
+    if (b === 'Cargo') return [7, y >= 30 ? 10 : 11];
+    return [y <= 27 ? 7 : 8, y >= 29 ? 10 : 11];              // Straight, Overalls, and the top of shorts
+  };
+  const legEnd = (side) => 36 - (side ? liftR : liftL);
+  if (L.bare) {
+    for (const side of [0, 1]) {
+      region('skin');
+      for (let y = 30; y <= legEnd(side); y++) for (let x = 8; x <= 10; x++) set(side ? mir(x) : x, y, y >= 33 && y <= 34 ? tone(skin, -0.05) : skin);
+    }
+    if (L.shoes === 'Socks') for (const side of [0, 1]) {
+      region('cloth');
+      for (let y = 33; y <= legEnd(side); y++) for (let x = 8; x <= 10; x++) set(side ? mir(x) : x, y, y === 33 ? '#dcdcd6' : '#f6f6f2');
+    }
   }
-  // 5, the hair in front
-  for (let y = 0; y < 16; y++) for (let x = 0; x < W; x++) {
-    let on = false;
-    const h = inHead(x, y), crop = h && (y <= 6 || (y <= 9 && (x <= 3 || x >= 12)));
-    if (hs === 'Buzz') on = h && (y <= 4 || (y <= 6 && (x <= 3 || x >= 12)));
-    else if (hs === 'Crop') on = crop;
-    else if (hs === 'Swoop') on = crop || (y === 7 && x >= 3 && x <= 10) || (y === 8 && x >= 2 && x <= 4);
-    else if (hs === 'Bob') on = (h && y <= 7) || (inE(x, y, 7.5, 8, 6.6, 6.2) && y <= 13 && !face(x, y));
-    else if (hs === 'Long') on = (h && y <= 6) || (y === 7 && h && x <= 6) || (inE(x, y, 7.5, 8, 6.6, 6.2) && y <= 15 && !face(x, y)) || ((x === 2 || x === 3 || x === 12 || x === 13) && y >= 12 && y <= 15);
-    else if (hs === 'Curls') on = (inE(x, y, 7.5, 7.6, 6.8, 6.6) && y <= 7 && (hash(x, y, 9) > 0.18 || h)) || (y === 8 && (x === 4 || x === 6 || x === 9 || x === 11)) || (inE(x, y, 7.5, 7.6, 6.8, 6.6) && y <= 12 && (x <= 3 || x >= 12));
-    else if (hs === 'Bun') on = crop || inE(x, y, 7.5, 1.6, 2.4, 2.1);
-    else if (hs === 'Puffs') on = crop || inE(x, y, 2.6, 3.2, 2.3, 2.3) || inE(x, y, 12.4, 3.2, 2.3, 2.3);
-    if (on) set(x, y, hc, 8);
+  // the shoes, the left drawn and mirrored for the right
+  const sc = L.sc, light = lum(sc) > 0.7, sole = light ? '#c9ccd0' : '#f2f2ee';
+  for (const side of [0, 1]) {
+    region('cloth');
+    const up = side ? liftR : liftL, S = (x, y, c) => set(side ? mir(x) : x, y - up, c);
+    const sh = L.shoes;
+    if (sh === 'Boots') {
+      for (let y = 34; y <= 37; y++) for (let x = (y >= 36 ? 5 : 7); x <= 10; x++) S(x, y, y === 34 ? tone(sc, 0.12) : (x === 8 && y <= 35) ? '#9aa4aa' : sc);
+      for (let x = 5; x <= 10; x++) { S(x, 38, tone(sc, -0.3)); S(x, 39, x % 2 ? tone(sc, -0.45) : tone(sc, -0.3)); }
+      for (let x = 5; x <= 10; x++) if (x % 2 === 0) S(x, 37, '#e0b23a');                   // the welt's stitching
+    } else if (sh === 'High-tops') {
+      for (let y = 34; y <= 38; y++) for (let x = (y >= 37 ? 6 : 7); x <= 10; x++) S(x, y, x === 9 && y <= 36 ? '#f2f2ee' : sc);
+      S(6, 38, '#f2f2ee'); S(7, 38, '#f2f2ee');
+      for (let x = 6; x <= 10; x++) S(x, 39, x === 10 ? '#c9ccd0' : '#f2f2ee');
+    } else if (sh === 'Loafers') {
+      for (let x = 7; x <= 10; x++) S(x, 37, sc);
+      for (let x = 6; x <= 10; x++) S(x, 38, x >= 7 && x <= 9 ? tone(sc, -0.2) : sc);
+      for (let x = 6; x <= 10; x++) S(x, 39, tone(sc, -0.45));
+    } else {
+      // Sneakers, Skate, Socks (a sneaker under the sock), Runners
+      for (let x = 7; x <= 10; x++) S(x, 37, sh === 'Runners' ? tone(sc, 0.1) : (x === 8 || x === 9) && sh === 'Sneakers' ? tone(sc, -0.12) : sc);
+      for (let x = 6; x <= 10; x++) S(x, 38, sh === 'Skate' && x >= 7 && x <= 9 ? '#f2f2ee' : sh === 'Runners' && x >= 7 && x <= 8 ? (light ? '#00a3a6' : tone(sc, 0.5)) : sc);
+      for (let x = 6; x <= 10; x++) S(x, 39, sh === 'Runners' ? (x % 2 ? '#e8e8e4' : '#b8bcc0') : sole);
+    }
   }
-  // the light from the upper left: an edge facing it a step up, one facing away a step down
+  if (!L.bare) {
+    for (const side of [0, 1]) {
+      region('cloth');
+      for (let y = 26; y <= legEnd(side); y++) {
+        const [x0, x1] = legSpan(side, y);
+        for (let x = x0; x <= x1; x++) {
+          let c = L.bc;
+          if (L.denim) {
+            if (y >= 28 && y <= 31 && x >= x0 + 1 && x <= x0 + 2) c = tone(c, 0.16);           // the thigh's fade
+            if (y === 32 && x >= x0 + 1 && x <= x1 - 1) c = tone(c, 0.1);                     // the knee
+            if (L.bottom === 'Baggy' && y >= 35) c = y === 35 ? tone(L.bc, 0.24) : tone(L.bc, 0.1);   // the turn up
+            if (L.bottom === 'Flares' && y >= 35) c = tone(L.bc, -0.12);
+          } else if (L.bottom === 'Baggy' && (y === 34 || y === 36)) c = tone(c, -0.16);              // the stack
+          if (L.bottom === 'Cargo') {
+            if (y >= 30 && y <= 32 && x <= x0 + 2) c = (y === 30 || x === x0 + 2) ? tone(L.bc, -0.24) : tone(L.bc, 0.06);
+            if (y === 35) c = tone(L.bc, -0.18);
+          }
+          if (y === 26) c = tone(L.bc, -0.14);
+          set(side ? mir(x) : x, y, c);
+        }
+      }
+    }
+  }
+  /* 5, THE TOP */
+  region('cloth');
+  const tx0 = L.big ? 6 : 7, tx1 = mir(tx0);
+  const hem = L.top === 'Baby tee' ? 24 : L.big && L.top !== 'Tee' ? 27 : 26;
+  const stripe = lum(tc) < 0.4 ? tone(tc, 0.28) : tone(tc, -0.28);
+  const topCol = (x, y) => {
+    const t = L.top, dx = Math.min(x, mir(x));                 // dx: the column measured from the nearer side
+    if (y === 16 && (x === tx0 || x === tx1)) return null;      // the shoulder's round
+    if (t === 'Tank') { if (y <= 18 && !(dx === 8 || dx === 9)) return null; if (y === 19 && dx >= 10) return null; }
+    if (t === 'Tee' || t === 'Graphic tee') { if ((y === 16 && dx >= 10) || (y === 17 && dx >= 11)) return null; if ((y === 16 && dx === 9) || (y === 17 && dx === 10)) return tone(tc, -0.16); }
+    if (t === 'Baby tee') { if ((y === 16 && dx >= 10) || (y === 17 && dx >= 10)) return null; if ((y === 16 && dx === 9) || (y === 17 && dx === 9) || y === hem) return tone(tc, 0.45); }
+    if (t === 'Hoodie') {
+      if (y === 16 && dx >= 10) return null;
+      if (y === 16 && dx === 9) return tone(tc, -0.26);
+      if (dx === 10 && y >= 17 && y <= 19 && x < 12) return tone(tc, 0.5);
+      if (dx === 10 && y >= 17 && y <= 19 && x >= 12) return tone(tc, 0.5);
+      if (y === 22 && dx >= 9) return tone(tc, -0.22);
+      if ((y === 23 || y === 24) && dx === 9) return tone(tc, -0.22);
+    }
+    if (t === 'Sweater' && y === 16 && dx >= 10) return tone(tc, -0.2);
+    if (t === 'Sweater' && (x + y) % 4 === 0) return tone(tc, -0.07);
+    if (t === 'Stripes') { if (y === 16 && dx >= 10) return tone(tc, -0.15); if (Math.floor((y - 16) / 2) % 2 === 1) return stripe; }
+    if (t === 'Button-up') {
+      if (y <= 17 && dx >= 11) return null;
+      if ((y === 16 && dx >= 9) || (y === 17 && dx === 10)) return tone(tc, 0.3);
+      if (x === 12 && y >= 18) return tone(tc, -0.14);
+      if (x === 11 && (y === 19 || y === 22 || y === 25)) return tone(tc, 0.45);
+      if (x >= 8 && x <= 9 && y === 19) return tone(tc, -0.14);
+    }
+    if (t === 'Turtleneck' && x % 2 === 0 && y >= 18) return tone(tc, -0.06);
+    if (y === hem && (L.big || t === 'Turtleneck')) return x % 2 ? tone(tc, -0.2) : tone(tc, -0.1);
+    return tc;
+  };
+  for (let y = 15; y <= hem; y++) for (let x = tx0; x <= tx1; x++) { if (y === 15 && !(L.top === 'Hoodie' && x >= 8 && x <= 15 && Math.min(x, mir(x)) <= 9)) continue; set(x, y, topCol(x, y)); }
+  if (L.top === 'Turtleneck') { region('cloth'); box(9, 14, 14, 16, (x) => x % 2 ? tone(tc, -0.12) : tc); }
+  if (L.top === 'Graphic tee') {
+    const art = PRINTS[L.print], pc = L.print === 'Smiley' ? '#f2d34a' : L.print === 'Heart' ? (lum(tc) > 0.6 ? '#e5484d' : '#ff8fb0') : lum(tc) > 0.55 ? '#1d1b20' : '#f4f2ec';
+    art.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '#') set(9 + i, 19 + j, L.print === 'Tria' ? (j < 2 ? '#00c9ce' : '#00cc9e') : pc); }));
+  }
+  /* 6, OVERALLS' bib and straps, over the top */
+  if (L.bottom === 'Overalls') {
+    region('cloth');
+    box(9, 20, 14, 26, (x, y) => (y === 21 && x >= 10 && x <= 13) ? tone(L.bc, -0.2) : (y === 22 && (x === 10 || x === 13)) ? tone(L.bc, -0.2) : L.bc);
+    box(9, 16, 9, 19, tone(L.bc, -0.08)); box(14, 16, 14, 19, tone(L.bc, -0.08));
+    set(9, 20, '#c9d2d6'); set(14, 20, '#c9d2d6');
+  }
+  /* 7, THE LAYER over the top: open down the middle, but a puffer zipped */
+  const oc = L.oc, ot = L.outer;
+  if (ot !== 'None') {
+    region('cloth');
+    const plaid = (x, y) => { const a = x % 4 === 0, b = y % 4 === 0; return a && b ? tone(oc, -0.45) : a || b ? tone(oc, -0.26) : (x % 4 === 2 && y % 4 === 2) ? tone(oc, 0.2) : oc; };
+    const ocol = (x, y) => {
+      const dx = Math.min(x, mir(x)), lx = x < 12;
+      if (ot === 'Puffer') {
+        if (y <= 16 && dx >= 9 && dx <= 11 && y >= 14) return tone(oc, 0.08);
+        if (x === 12 && y >= 17) return tone(oc, -0.3);
+        return (y - 16) % 3 === 1 ? tone(oc, -0.22) : oc;
+      }
+      if (dx >= 10) return null;                                                    // the open front
+      if (ot === 'Zip hoodie') { if (dx === 9 && y >= 17) return '#9aa0a6'; if (y === 15) return dx >= 8 ? tone(oc, -0.15) : null; if (y === 23 && dx >= 7) return tone(oc, -0.22); }
+      if (ot === 'Leather') { if (y > 25) return null; if (dx === 9 && y <= 19) return tone(oc, 0.24); if (dx === 9 && y === 19) return tone(oc, -0.3); if (dx === 7 && y >= 18 && y <= 21) return tone(oc, 0.32); if (dx === 8 && y === 22) return '#c9d2d6'; }
+      if (ot === 'Denim') { if (y > 26) return null; if (y === 16 && dx >= 8) return tone(oc, 0.16); if (y === 18 && dx >= 7 && dx <= 8) return tone(oc, -0.22); if (y === 19 && dx === 8) return tone(oc, 0.35); if (y >= 25) return tone(oc, -0.12); }
+      if (ot === 'Cardigan') { if (dx === 9 && lx && (y === 18 || y === 21 || y === 24)) return tone(oc, 0.45); if (y === 27) return x % 2 ? tone(oc, -0.18) : oc; if ((x + y) % 4 === 0) return tone(oc, -0.07); }
+      if (ot === 'Flannel') { if (y === 16 && dx >= 8) return tone(oc, 0.14); return plaid(x, y); }
+      if (y === 27) return x % 2 ? tone(oc, -0.2) : tone(oc, -0.1);
+      return oc;
+    };
+    const ox0 = ot === 'Puffer' ? 5 : 6, ohem = ot === 'Leather' ? 25 : ot === 'Denim' ? 26 : 27;
+    for (let y = ot === 'Puffer' ? 14 : 15; y <= ohem; y++) for (let x = ox0; x <= mir(ox0); x++) {
+      if (y === 15 && ot !== 'Zip hoodie' && ot !== 'Puffer') continue;
+      if (ot === 'Puffer' && y <= 15 && (Math.min(x, mir(x)) < 9 || Math.min(x, mir(x)) > 11)) continue;
+      if (y === 16 && (x === ox0 || x === mir(ox0))) continue;
+      set(x, y, ocol(x, y));
+    }
+  }
+  /* 8, THE ARMS: a sleeve in the top's (or the layer's) colour, then the hand */
+  const sleeveCol = (x, y) => {
+    if (ot === 'Flannel') { const a = x % 4 === 0, b = y % 4 === 0; return a && b ? tone(oc, -0.45) : a || b ? tone(oc, -0.26) : oc; }
+    if (ot === 'Puffer') return (y - 16) % 3 === 1 ? tone(oc, -0.22) : oc;
+    if (ot === 'Leather' && x % 6 === 4 && y < 22) return tone(oc, 0.3);
+    if (L.top === 'Stripes' && ot === 'None' && Math.floor((y - 16) / 2) % 2 === 1) return stripe;
+    return L.sleeveC;
+  };
+  for (const side of [0, 1]) {
+    const X = (x) => side ? mir(x) : x;
+    const ax = L.big ? (ot === 'Puffer' ? [3, 5] : [4, 5]) : [5, 6];
+    if (side === 1 && wave) {
+      // the right arm up and out, angled away from the head, its hand open
+      const armAt = (y) => y >= 13 ? 18 : y >= 9 ? 19 : 20;           // the arm's inner column at row y
+      const sl = L.long ? 8 : L.top === 'Tank' ? 99 : 14;
+      region('cloth');
+      for (let y = 8; y <= 17; y++) if (y >= sl) for (let x = armAt(y); x <= armAt(y) + 1; x++) set(x, y, sleeveCol(x, y));
+      region('skin');
+      for (let y = 8; y <= 17; y++) if (y < sl) for (let x = armAt(y); x <= armAt(y) + 1; x++) set(x, y, skin);
+      box(20, 5, 22, 7, (x, y) => (y === 5 && x === 22) ? null : y === 5 ? tone(skin, 0.06) : skin);
+      set(19, 7, skin);
+      continue;
+    }
+    region('cloth');
+    const cuff = L.big ? 26 : 25, sl = L.long ? cuff : L.top === 'Tank' ? 16 : L.top === 'Baby tee' ? 18 : 19;
+    for (let y = 17; y <= sl; y++) for (let x = ax[0]; x <= ax[1]; x++) {
+      if (y === 17 && x === ax[0]) continue;
+      if (!L.long && y === sl && x === ax[0] && L.top !== 'Baby tee') set(X(x - 1), y, sleeveCol(x, y));
+      set(X(x), y, (L.long && y === cuff && L.big) ? tone(sleeveCol(x, y), -0.15) : sleeveCol(x, y));
+    }
+    region('skin');
+    for (let y = Math.max(17, sl + 1); y <= cuff + 2; y++) for (let x = ax[1] - 1; x <= ax[1]; x++) {
+      if (y === 17 && x === ax[0]) continue;
+      set(X(x), y, y === cuff + 2 ? tone(skin, -0.1) : skin);
+    }
+  }
+  /* 9, A SKIRT or SHORTS, over the body's foot */
+  if (L.bare) {
+    region('cloth');
+    const b = L.bottom, end = b === 'Shorts' ? 30 : b === 'Pleated' ? 31 : 30;
+    for (let y = 26; y <= end; y++) {
+      const w = b === 'Shorts' ? (y >= 28 ? 6 : 7) : y <= 27 ? 7 : b === 'Pleated' && y === 31 ? 5 : 6;
+      for (let x = w; x <= mir(w); x++) {
+        if (b === 'Shorts' && y >= 29 && x >= 11 && x <= 12) continue;
+        let c = L.bc;
+        if (y === 26) c = tone(c, -0.14);
+        else if (b === 'Pleated' && y >= 28 && x % 2 === 0) c = tone(c, -0.18);
+        else if (y === end) c = tone(c, -0.1);
+        if (L.denim && b === 'Shorts' && y === end) c = tone(L.bc, 0.3);
+        set(x, y, c);
+      }
+    }
+  }
+  /* 10, THE CARRY in front: straps, a tote, a bag in hand, a belt and its chain */
+  if (L.carry === 'Backpack') { region('cloth'); for (let y = 16; y <= 23; y++) { set(8, y, y === 21 ? '#6a707a' : '#2b2d33'); set(15, y, y === 21 ? '#6a707a' : '#2b2d33'); } }
+  if (L.carry === 'Wallet chain') {
+    region('cloth'); box(7, 26, 16, 26, (x) => x >= 11 && x <= 12 ? '#c9d2d6' : '#1d1d22');
+    region('metal'); [[15, 27], [15, 28], [16, 29], [16, 30], [17, 31], [18, 30], [18, 29], [18, 28]].forEach(([x, y], i) => set(x, y, i % 2 ? '#8a959b' : '#dfe6e9'));
+  }
+  if (L.carry === 'Tote') {
+    region('cloth');
+    for (let y = 17; y <= 23; y++) { set(y < 20 ? 17 : 18, y, '#d8ccb0'); set(y < 20 ? 19 : 21, y, y >= 20 ? '#d8ccb0' : null); }
+    set(20, 19, '#d8ccb0');
+    box(18, 24, 21, 30, (x, y) => y === 27 ? '#00c9ce' : y === 28 && x >= 19 && x <= 20 ? '#00cc9e' : '#e9dfc8');
+  }
+  if (L.carry === 'Mini bag') {
+    region('cloth');
+    set(3, 28, '#4a1e18'); set(6, 28, '#4a1e18');
+    box(2, 29, 6, 32, (x, y) => y === 29 ? '#55221c' : (y === 30 && x === 4) ? '#e0b23a' : '#7a2e26');
+  }
+  /* 11, JEWELRY at the neck */
+  region('metal');
+  if (L.jewel === 'Choker') box(10, 15, 13, 15, (x) => x === 12 ? '#c9d2d6' : '#1a1416');
+  if (L.jewel === 'Chain' || L.jewel === 'Cross') {
+    [[10, 16], [10, 17], [11, 18], [13, 16], [13, 17], [12, 18]].forEach(([x, y], i) => set(x, y, i % 2 ? '#9aa4aa' : '#e6ecee'));
+    if (L.jewel === 'Cross') [[11, 19], [10, 20], [11, 20], [12, 20], [11, 21], [11, 22]].forEach(([x, y]) => set(x, y, '#e6ecee'));
+  }
+  if (L.jewel === 'Pearls') { for (let x = 9; x <= 14; x++) if (x % 2 === 1) set(x, 16, '#f8f3ea'); [[10, 17], [13, 17], [11, 18], [12, 18]].forEach(([x, y]) => set(x, y, '#f8f3ea')); }
+
+  /* 12, THE HEAD: the face and the ears, one region so they shade as one */
+  region('skin');
+  for (let y = 2; y <= 14; y++) for (let x = FACE[y][0]; x <= FACE[y][1]; x++) set(x, y, skin);
+  set(5, 9, skin); set(5, 10, tone(skin, -0.12)); set(18, 9, skin); set(18, 10, tone(skin, -0.12));
+
+  /* 13, THE FACE: brows, eyes, the nose, the mouth, the cheeks */
+  region('mark');
+  const brow = lum(hc) > 0.6 ? tone(hc, -0.45) : tone(hc, -0.1);
+  const browRow = L.eyes === 'Happy' ? 5 : 6;
+  for (const [x, y] of L.eyes === 'Sharp' ? [[7, 6], [8, 6], [9, 7]] : [[8, browRow], [9, browRow]]) { set(x, y, brow); set(mir(x), y, brow); }
+  const ec = L.ec, ed = tone(ec, -0.45), white = '#ffffff', sclera = '#f2ece8';
+  const EYE = pose === 'blink' ? { 9: '.kk.' }
+    : { Round:  { 7: '.kk.', 8: '.wd.', 9: '.id.', 10: '.ii.' },
+        Soft:   { 8: 'kkk.', 9: '.wd.', 10: '.ii.' },
+        Lashes: { 7: 'k...', 8: 'kkk.', 9: '.wd.', 10: '.ii.' },
+        Sharp:  { 8: 'kkkk', 9: 'swd.', 10: '.ii.' },
+        Happy:  { 8: '.kk.', 9: 'k..k' },
+        Sleepy: { 9: 'kkk.', 10: '.k..' } }[L.eyes];
+  const EC = { k: K2, w: white, d: ed, i: ec, s: sclera };
+  for (const [ry, row] of Object.entries(EYE)) [...row].forEach((ch, i) => { if (EC[ch]) { set(7 + i, +ry, EC[ch]); set(mir(7 + i), +ry, ch === 'w' ? EC.d : EC[ch]); } });
+  // the right eye's catch light sits on its left too, as the light comes from one side
+  if (EYE[8] === '.wd.' || EYE[9] === '.wd.' || EYE[9] === 'swd.') { const r = EYE[8] === '.wd.' ? 8 : 9; set(15, r, ed); set(14, r, white); }
+  set(12, 11, tone(skin, -0.16));
+  const lip = mix(skin, '#a8323e', 0.42), dark = '#3a1418', tongue = '#e46a7e', my = L.beard === 'Mustache' || L.beard === 'Goatee' || L.beard === 'Beard' ? 1 : 0;
+  const MO = { Soft: [[11, 13, lip], [12, 13, lip]], Smile: [[10, 12, lip], [13, 12, lip], [11, 13, lip], [12, 13, lip]],
+    Grin: [[10, 12, dark], [11, 12, white], [12, 12, white], [13, 12, dark], [11, 13, dark], [12, 13, dark]],
+    Smirk: [[11, 13, lip], [12, 13, lip], [13, 12, lip]], Open: [[11, 12, dark], [12, 12, dark], [11, 13, tongue], [12, 13, tongue]],
+    Pout: [[11, 12, lip], [12, 12, lip], [11, 13, tone(lip, 0.2)], [12, 13, tone(lip, 0.2)]] }[L.mouth];
+  for (const [x, y, c] of MO) set(x, Math.min(14, y + my), c);
+  const blush = mix(skin, '#ff6f86', 0.38), freck = tone(skin, -0.3);
+  if (L.cheeks === 'Blush' || L.cheeks === 'Both') for (const x of [7, 8]) { set(x, 11, blush); set(mir(x), 11, blush); }
+  if (L.cheeks === 'Freckles' || L.cheeks === 'Both') for (const [x, y] of [[7, 12], [9, 11], [8, 12]]) { set(x, y, freck); set(mir(x), y, freck); }
+  if (L.cheeks === 'Mole') set(15, 12, tone(skin, -0.5));
+  /* 14, FACIAL HAIR, in the hair's colour */
+  if (L.beard !== 'None') {
+    region(L.beard === 'Stubble' ? 'mark' : 'hair');
+    const bc = tone(hc, -0.08), stub = mix(skin, hc, lum(skin) < 0.45 ? 0.18 : 0.26);
+    if (L.beard === 'Stubble') { for (let y = 11; y <= 14; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (x + y) % 2 === 0 && !(y >= 12 && x >= 10 && x <= 13 && y <= 13) && (y >= 13 || x <= 7 || x >= 16)) set(x, y, stub); }
+    else {
+      box(10, 12, 13, 12, bc);
+      if (L.beard === 'Goatee') box(10, 14, 13, 14, bc);
+      if (L.beard === 'Beard') for (let y = 9; y <= 14; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (y >= 13 || x <= 7 || x >= 16 || (y === 12)) && !(y === 13 && x >= 11 && x <= 12)) set(x, y, hcol(x, y + 20));
+      if (L.beard === 'Beard') { box(9, 15, 14, 15, bc); }
+    }
+  }
+  /* 15, THE HAIR IN FRONT, over the brow and down past the face */
+  region('hair');
+  const front = (x, y) => {
+    const hs = L.hs, h = HM(x, y), side = (x <= 6 || x >= 17) && y >= 3;
+    const crown = h && y <= 3;
+    const part = (o, k) => h && y >= 4 && Math.abs(x + 0.5 - 12) >= o + (y - 4) * k;
+    switch (hs) {
+      case 'Buzz': return h && (y <= 2 || (y <= 4 && side));
+      case 'Fluffy': return inE(x, y, 12, 7, 8, 7.4) && (y <= 4 || (x >= 6 && x <= 17 && y <= 5 + Math.floor(hash(x, 1, 5) * 3)) || (side && y <= 10)) && (y > 0 || hash(x, y, 2) > 0.3);
+      case 'Curtains': return crown || (part(1.5, 1.1) && y <= 8) || (side && h && y <= 11);
+      case 'Wolf': return (h && (y <= 4 || (y <= 5 + Math.floor(hash(x, 3, 7) * 3) && x >= 6 && x <= 17))) || (side && y <= 14 && x >= 5 && x <= 18 && (y < 12 || hash(x, y, 1) > 0.4)) || ((x === 7 || x === 16) && y >= 9 && y <= 12 && y % 2);
+      case 'Shag': return (h && (y <= 6 + (hash(x, 2, 8) > 0.5 ? 1 : 0))) || ((x <= 7 || x >= 16) && x >= 5 && x <= 18 && y <= 15 && (y < 14 || hash(x, y, 3) > 0.45));
+      case 'Bob': return (h && y <= 6) || (side && x >= 5 && x <= 18 && y <= 13);
+      case 'Waves': return crown || (part(1.5, 1.2) && y <= 9) || (side && x >= 5 && x <= 18 && y <= 12) || ((x >= 5 && x <= 7 || x >= 16 && x <= 18) && y >= 13 && y <= 24 && Math.abs((x <= 7 ? 6 : 17) + Math.round(Math.sin(y * 0.9) * 0.8) - x) <= 1 && !(y > 22 && hash(x, y, 4) > 0.5));
+      case 'Sleek': return crown || (part(1, 1.6) && y <= 6) || (side && x >= 5 && x <= 18 && y <= 13) || ((x === 6 || x === 7 || x === 16 || x === 17) && y >= 13 && y <= 24);
+      case 'Curls': return (inE(x, y, 12, 7.4, 8.6, 8.4) && y <= 5) || (y === 6 && x >= 6 && x <= 17 && (x + Math.floor(hash(x, 0, 3) * 2)) % 2 === 0) || (side && inE(x, y, 12, 7.4, 8.6, 8.4) && y <= 12);
+      case 'Afro': return (inE(x, y, 12, 6.6, 9.6, 8.2) && y <= 3) || (side && inE(x, y, 12, 6.6, 9.6, 8.2) && y <= 11);
+      case 'Bun': return (h && (y <= 3 || (side && y <= 7))) || (!L.covers && inE(x, y, 12, -1, 3, 2.6)) || ((x === 7 || x === 16) && y >= 4 && y <= 10);
+      case 'Space buns': return (h && (y <= 3 || (side && y <= 7))) || (!L.covers && (inE(x, y, 6.6, 0.4, 2.6, 2.4) || inE(x, y, 17.4, 0.4, 2.6, 2.4)));
+      case 'Pony': return (h && (y <= 3 || (side && y <= 7))) || ((x === 7) && y >= 4 && y <= 9);
+      case 'Braids': return crown || (part(0.6, 2) && y <= 5) || (side && h && y <= 10) || ((x === 6 || x === 7 || x === 16 || x === 17) && y >= 10 && y <= 27);
+    }
+    return false;
+  };
+  for (let y = -3; y < 30; y++) for (let x = 0; x < W; x++) if (front(x, y)) {
+    let c = hcol(x, y);
+    if (L.hs === 'Braids' && y >= 10 && (x <= 7 || x >= 16)) c = y === 27 ? '#efe6d6' : (x + y) % 2 ? tone(hc, -0.22) : tone(hc, 0.12);
+    if (L.hs === 'Buzz') c = mix(hc, skin, 0.25);
+    if (L.hs === 'Bun' && inE(x, y, 12, -1, 3, 2.6) && y >= 1) c = tone(hc, -0.18);
+    set(x, y, c);
+  }
+  if (L.hs === 'Pony') set(17, 3, '#e8e0d0');
+  /* 16, GLASSES over the eyes */
+  if (L.glasses !== 'None') {
+    region('mark');
+    const g = L.glasses, fc = '#2a2226';
+    if (g === 'Shades') { for (const ox of [7, 13]) box(ox, 8, ox + 3, 10, (x, y) => (y === 8 && (x === ox + (ox === 7 ? 1 : 1))) ? '#6a8296' : '#141a20'); box(11, 8, 12, 8, fc); }
+    else {
+      for (const ox of [7, 13]) {
+        const sq = g === 'Square';
+        for (let x = ox; x <= ox + 3; x++) for (let y = 7; y <= 11; y++) {
+          const edge = y === 7 || y === 11 || x === ox || x === ox + 3;
+          const corner = (y === 7 || y === 11) && (x === ox || x === ox + 3);
+          if (edge && (sq || !corner) && !(y === 7 && !sq && false)) set(x, y, fc);
+        }
+        set(ox + (ox === 7 ? 2 : 1), 8, '#ffffff');
+      }
+      set(11, 8, fc); set(12, 8, fc); set(6, 8, fc); set(17, 8, fc);
+    }
+  }
+  /* 17, THE HAT, last on the head */
+  if (L.hat !== 'None') {
+    region('cloth');
+    const hcC = L.hatc, hat = L.hat;
+    if (hat === 'Headphones') {
+      const band = tone(hcC, -0.05);
+      [[9, -1], [10, -1], [11, -1], [12, -1], [13, -1], [14, -1], [7, 0], [8, 0], [6, 1], [5, 2], [5, 3], [4, 4], [4, 5]].forEach(([x, y]) => { set(x, y, band); set(mir(x), y, band); });
+      for (const ox of [3, 18]) box(ox, 6, ox + 2, 11, (x, y) => ((ox === 3 ? x === 5 : x === 18) ? tone(hcC, -0.35) : (y === 6 || y === 11) && (x === ox + (ox === 3 ? 0 : 2)) ? null : (ox === 3 && x === 3 && y <= 8) ? tone(hcC, 0.3) : hcC));
+    }
+    if (hat === 'Beanie') for (let y = -1; y <= 5; y++) for (let x = 4; x <= 19; x++) {
+      if (!inE(x, y, 12, 4.5, 7.8, 6.2) && y < 4) continue;
+      if (y >= 4 && (x < 5 || x > 18)) continue;
+      set(x, y, y >= 4 ? (x % 2 ? tone(hcC, -0.2) : tone(hcC, -0.06)) : (x % 2 && y > 0 ? tone(hcC, -0.08) : hcC));
+    }
+    if (hat === 'Cap' || hat === 'Backwards') {
+      for (let y = -1; y <= 4; y++) for (let x = 5; x <= 18; x++) if (inE(x, y, 12, 4.4, 7.4, 5.6)) set(x, y, x === 12 && y > 0 ? tone(hcC, -0.14) : hcC);
+      set(11, -1, tone(hcC, 0.2)); set(12, -1, tone(hcC, 0.2));
+      if (hat === 'Cap') { box(4, 5, 18, 5, tone(hcC, -0.06)); box(5, 6, 17, 6, tone(hcC, -0.32)); set(11, 2, tone(hcC, 0.45)); set(12, 2, tone(hcC, 0.45)); }
+      else { box(10, 3, 13, 3, tone(hcC, -0.25)); box(10, 4, 13, 4, hcol(10, 4)); box(15, -2, 19, -2, tone(hcC, -0.12)); box(17, -1, 20, -1, tone(hcC, -0.3)); }
+    }
+    if (hat === 'Bucket') {
+      for (let y = -1; y <= 3; y++) for (let x = 6; x <= 17; x++) if (y >= 0 || (x >= 9 && x <= 14)) set(x, y, y === 3 ? tone(hcC, -0.14) : hcC);
+      box(5, 4, 18, 4, hcC); box(4, 5, 19, 5, (x) => x % 2 ? tone(hcC, -0.1) : hcC); box(3, 6, 20, 6, tone(hcC, -0.18));
+    }
+  }
+  if (L.jewel === 'Hoops') { region('metal'); for (const x of [5, 18]) { set(x, 11, '#e8c25a'); set(x + (x === 5 ? -1 : 1), 12, '#e8c25a'); set(x, 13, '#c99a2e'); } }
+
+  /* THE LIGHT: each region rounded (its far edge down a step, its near edge up), then a region behind
+     another darkened where they meet, the modern pixel artist's selective outline */
   const out = px.slice();
+  const id = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : reg[y * W + x];
+  for (let y = 0; y < H; y++) {
+    let x = 0;
+    while (x < W) {
+      const r = reg[y * W + x];
+      if (r < 0) { x++; continue; }
+      let e = x; while (e + 1 < W && reg[y * W + e + 1] === r) e++;
+      const len = e - x + 1, kind = R[r];
+      if (kind !== 'mark' && kind !== 'metal') {
+        if (len >= 4) out[y * W + e] = tone(px[y * W + e], -0.17);
+        if (len >= 6) out[y * W + x] = tone(px[y * W + x], 0.1);
+      }
+      x = e + 1;
+    }
+  }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const c = px[y * W + x], p = part[y * W + x];
-    if (!c || p === 7) continue;
-    // (the face's own marks are drawn ON the skin, so they never count as an edge of it)
-    const empty = (dx, dy) => { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H || !px[Y * W + X]) return true; const q = part[Y * W + X]; return q !== p && !(q === 7 && p === 6); };
-    if (empty(1, 0) || empty(0, 1)) out[y * W + x] = tone(c, -0.2);
-    else if (empty(-1, 0) || empty(0, -1)) out[y * W + x] = tone(c, 0.22);
+    const r = reg[y * W + x]; if (r < 0) continue;
+    const kind = R[r]; if (kind === 'mark' || kind === 'metal') continue;
+    let front = false;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = id(x + dx, y + dy); if (q > r && R[q] !== 'mark' && R[q] !== 'metal' && !(kind === 'skin' && R[q] === 'hair' && dy !== -1)) { front = true; break; } }
+    if (front) out[y * W + x] = tone(px[y * W + x], kind === 'skin' ? -0.26 : kind === 'hair' ? -0.34 : -0.4);
+    // the crown of a region, lit from above
+    else if (kind === 'hair' && id(x, y - 1) < 0) out[y * W + x] = tone(px[y * W + x], 0.12);
   }
   return { W, H, px: out };
 }
-/* the small Mini, the city's: 6 x 11, a head of hair over a face, a top, legs and white shoes */
+
+/* —— THE CITY MINI, 10 x 13 (one row over for a bun): the chibi off the second board, a head as big as
+   the body, so the hair, the hat and the face are who someone is from across the city —— */
 function tinyPixels(m, pose = 'stand') {
-  const W = 6, H = 11, px = new Array(W * H).fill(null);
-  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) px[y * W + x] = c; };
-  const skin = SKIN[m.skin][0], hc = HAIR_C[m.hairC][0], tc = CLOTH[m.topC][0], bc = BOTTOM[m.botC][0], hs = HAIR[m.hair], top = TOP[m.top];
-  if (hs === 'Bun') { set(2, 0, hc); set(3, 0, hc); }
-  if (hs === 'Puffs') { set(0, 1, hc); set(5, 1, hc); }
-  for (let x = 1; x <= 4; x++) set(x, 1, hc);
-  for (let x = 0; x <= 5; x++) set(x, 2, x === 0 || x === 5 ? (hs === 'Buzz' ? null : hc) : hc);
-  for (let y = 3; y <= 4; y++) for (let x = 1; x <= 4; x++) set(x, y, skin);
-  if (hs === 'Swoop' || hs === 'Curls') set(1, 3, hc);
-  if (hs === 'Long' || hs === 'Bob' || hs === 'Curls') for (let y = 3; y <= (hs === 'Long' ? 6 : 4); y++) { set(0, y, hc); set(5, y, hc); }
-  set(2, 4, '#1a1416'); set(4, 4, '#1a1416');
-  for (let x = 1; x <= 4; x++) set(x, 5, tc);
-  for (let x = 1; x <= 4; x++) set(x, 6, tc);
-  if (!(hs === 'Long')) { set(0, 5, top === 'Tank' ? skin : tc); set(5, 5, top === 'Tank' ? skin : tc); set(0, 6, skin); set(5, 6, skin); }
-  for (let x = 1; x <= 4; x++) set(x, 7, top === 'Dress' ? tc : bc);
-  if (top === 'Dress') { set(0, 7, tc); set(5, 7, tc); }
-  const l = pose === 'walk0' ? 0 : pose === 'walk1' ? 1 : -1;
-  for (const [k, x0] of [[0, 1], [1, 3]]) {
-    const legC = top === 'Dress' ? skin : bc;
-    if (l === k) { set(x0, 8, '#f4f8f8'); set(x0 + 1, 8, '#f4f8f8'); }
-    else { set(x0, 8, legC); set(x0 + 1, 8, legC); set(x0, 9, '#f4f8f8'); set(x0 + 1, 9, '#f4f8f8'); }
+  const W = 10, H = 14, OY = 1, L = look(m);
+  const px = new Array(W * H).fill(null);
+  const set = (x, y, c) => { y += OY; if (c && x >= 0 && y >= 0 && x < W && y < H) px[y * W + x] = c; };
+  const mir = (x) => W - 1 - x, both = (x, y, c) => { set(x, y, c); set(mir(x), y, c); };
+  const { skin, hc, hs } = L;
+  const lift = pose === 'walk0' ? 0 : pose === 'walk1' ? 1 : -1;
+  // long hair behind the shoulders
+  const len = { Buzz: 2, Fluffy: 4, Curtains: 4, Wolf: 6, Shag: 6, Bob: 5, Waves: 9, Sleek: 9, Curls: 5, Afro: 5, Bun: 3, 'Space buns': 3, Pony: 3, Braids: 10 }[hs];
+  // the body: arms, the top, the layer, the bottoms, the shoes
+  const tc = L.tc, oc = L.oc, out = L.outer !== 'None';
+  for (let y = 7; y <= 9; y++) for (let x = 2; x <= 7; x++) set(x, y, out && (x <= 3 || x >= 6) ? oc : tc);
+  if (L.top === 'Stripes') for (let x = 2; x <= 7; x++) if (!(out && (x <= 3 || x >= 6))) set(x, 8, lum(tc) < 0.4 ? tone(tc, 0.3) : tone(tc, -0.3));
+  if (L.top === 'Graphic tee') { set(4, 8, lum(tc) > 0.55 ? '#1d1b20' : '#f4f2ec'); set(5, 8, lum(tc) > 0.55 ? '#1d1b20' : '#f4f2ec'); }
+  if (L.top === 'Hoodie') { set(4, 7, tone(tc, -0.22)); set(5, 7, tone(tc, -0.22)); }
+  if (L.top === 'Tank' || L.top === 'Tee' || L.top === 'Graphic tee' || L.top === 'Baby tee') if (!out) { set(4, 7, skin); set(5, 7, skin); }
+  if (L.outer === 'Puffer') { for (let x = 2; x <= 7; x++) set(x, 8, tone(oc, -0.2)); }
+  for (const x of [1, 8]) {
+    set(x, 7, L.top === 'Tank' && !out ? skin : L.sleeveC);
+    set(x, 8, L.long ? L.sleeveC : skin);
+    set(x, 9, skin);
   }
-  // a touch of the light: the right column a step down
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = px[y * W + x]; if (c && (x === W - 1 || !px[y * W + x + 1]) && y > 0) px[y * W + x] = tone(c, -0.18); }
+  if (L.bottom === 'Overalls') { set(3, 7, L.bc); set(6, 7, L.bc); for (let x = 3; x <= 6; x++) { set(x, 8, L.bc); set(x, 9, L.bc); } }
+  const bc = L.bc, sc = L.sc;
+  if (L.skirt) { for (let x = 1; x <= 8; x++) set(x, 10, x === 1 || x === 8 ? tone(bc, -0.15) : bc); }
+  for (const [k, x0] of [[0, 2], [1, 5]]) {
+    const up = lift === k;
+    if (!L.bare) { for (let x = x0; x <= x0 + 2; x++) set(x, 10, bc); if (!up) for (let x = x0; x <= x0 + 2; x++) set(x, 11, L.denim && L.bottom === 'Baggy' ? tone(bc, 0.2) : bc); }
+    else {
+      if (!L.skirt) for (let x = x0; x <= x0 + 2; x++) set(x, 10, bc);
+      const lx = k ? 6 : 3;
+      if (!up) set(lx, 11, L.shoes === 'Socks' ? '#f6f6f2' : skin);
+    }
+    const sy = up ? 11 : 12;
+    for (let x = x0; x <= x0 + 2; x++) set(x, sy, sc);
+    if (L.shoes === 'Boots' && !up && L.bare) { set(x0 + 1, 11, sc); }
+  }
+  if (L.carry === 'Backpack') { set(0, 7, '#2b2d33'); set(0, 8, '#2b2d33'); set(9, 7, '#2b2d33'); set(9, 8, '#2b2d33'); }
+  if (L.carry === 'Tote') { set(9, 9, '#e9dfc8'); set(9, 10, '#00c9ce'); }
+  // the head
+  for (let y = 2; y <= 6; y++) { const hw = y === 2 || y === 6 ? 2 : 3; for (let x = 5 - hw; x <= 4 + hw; x++) set(x, y, skin); }
+  const eye = pose === 'blink' || L.eyes === 'Happy' || L.eyes === 'Sleepy' ? tone(skin, -0.5) : '#1a1216';
+  set(3, 4, eye); set(6, 4, eye);
+  if (L.eyes === 'Lashes' || L.eyes === 'Sharp') { set(2, 4, '#1a1216'); set(7, 4, '#1a1216'); }
+  if (L.cheeks === 'Blush' || L.cheeks === 'Both') { set(2, 5, mix(skin, '#ff6f86', 0.4)); set(7, 5, mix(skin, '#ff6f86', 0.4)); }
+  if (L.mouth === 'Grin' || L.mouth === 'Open') { set(4, 5, '#3a1418'); set(5, 5, '#3a1418'); }
+  else if (L.mouth === 'Smile') set(5, 5, tone(skin, -0.35));
+  if (L.beard === 'Beard') { for (let x = 3; x <= 6; x++) set(x, 6, hc); both(2, 5, hc); set(4, 5, hc); set(5, 5, hc); }
+  if (L.beard === 'Mustache' || L.beard === 'Goatee') { set(4, 5, hc); set(5, 5, hc); }
+  if (L.beard === 'Goatee') { set(4, 6, hc); set(5, 6, hc); }
+  if (L.beard === 'Stubble') { set(3, 6, mix(skin, hc, 0.35)); set(5, 6, mix(skin, hc, 0.35)); }
+  if (L.glasses === 'Shades') { for (const x of [2, 3, 4, 5, 6, 7]) set(x, 4, '#141a20'); }
+  else if (L.glasses !== 'None') { set(2, 4, '#2a2226'); set(4, 4, '#2a2226'); set(5, 4, '#2a2226'); set(7, 4, '#2a2226'); }
+  // the hair
+  const curly = hs === 'Curls' || hs === 'Afro';
+  const H1 = curly ? tone(hc, -0.2) : tone(hc, 0.18);
+  if (hs === 'Afro') { for (let y = -1; y <= 2; y++) for (let x = 0; x <= 9; x++) if (inE(x, y, 5, 1.6, 5.2, 3.2)) set(x, y, (x + y) % 3 ? hc : H1); }
+  else { for (let x = 2; x <= 7; x++) set(x, 0, hc); for (let y = 1; y <= 2; y++) for (let x = 1; x <= 8; x++) set(x, y, hc); set(3, 1, H1); set(4, 1, H1); }
+  if (hs === 'Buzz') { set(1, 2, null); set(8, 2, null); for (let x = 2; x <= 7; x++) set(x, 0, mix(hc, skin, 0.25)); }
+  if (['Fluffy', 'Wolf', 'Shag', 'Bob', 'Curls'].includes(hs)) for (let x = 2; x <= 7; x++) if (hs === 'Bob' || hs === 'Shag' || (x + (hs === 'Curls' ? 1 : 0)) % 2 === 0 || x === 2 || x === 7) set(x, 3, hc);
+  if (hs === 'Fluffy' || hs === 'Wolf') { set(3, -1, hc); set(6, -1, hc); }
+  if (hs === 'Curtains' || hs === 'Waves') { set(2, 3, hc); set(3, 3, hc); set(6, 3, hc); set(7, 3, hc); }
+  if (hs !== 'Buzz') for (let y = 3; y <= 2 + len; y++) { set(1, y, y >= 7 && hs === 'Braids' && y % 2 ? tone(hc, -0.2) : hc); set(8, y, y >= 7 && hs === 'Braids' && y % 2 ? tone(hc, -0.2) : hc); }
+  if (hs === 'Afro') for (let y = 3; y <= 4; y++) { set(0, y, hc); set(9, y, hc); }
+  if (!L.covers) {
+    if (hs === 'Bun') { set(4, -1, hc); set(5, -1, hc); }
+    if (hs === 'Space buns') { set(1, -1, hc); set(1, 0, hc); set(8, -1, hc); set(8, 0, hc); }
+  }
+  if (hs === 'Pony') for (let y = 2; y <= 6; y++) set(9, y, hc);
+  // the hat
+  const hcC = L.hatc;
+  if (L.hat === 'Headphones') { for (let x = 2; x <= 7; x++) set(x, -1, hcC); set(1, 0, hcC); set(8, 0, hcC); for (const x of [0, 9]) { set(x, 2, hcC); set(x, 3, tone(hcC, -0.25)); } }
+  if (L.hat === 'Beanie') { for (let x = 2; x <= 7; x++) set(x, -1, hcC); for (let y = 0; y <= 1; y++) for (let x = 1; x <= 8; x++) set(x, y, hcC); for (let x = 1; x <= 8; x++) set(x, 2, tone(hcC, -0.2)); }
+  if (L.hat === 'Cap' || L.hat === 'Backwards') {
+    for (let x = 2; x <= 7; x++) set(x, -1, hcC); for (let x = 1; x <= 8; x++) set(x, 0, hcC);
+    if (L.hat === 'Cap') for (let x = 0; x <= 7; x++) set(x, 1, tone(hcC, -0.2)); else { set(8, -1, tone(hcC, -0.25)); set(9, -1, tone(hcC, -0.25)); for (let x = 1; x <= 8; x++) set(x, 1, x >= 4 && x <= 5 ? hc : hcC); }
+  }
+  if (L.hat === 'Bucket') { for (let x = 2; x <= 7; x++) { set(x, -1, hcC); set(x, 0, hcC); } for (let x = 0; x <= 9; x++) set(x, 1, tone(hcC, -0.15)); }
+  // a touch of the light: the right column of each run a step down
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = px[y * W + x]; if (c && (x === W - 1 || !px[y * W + x + 1]) && x > 4) px[y * W + x] = tone(c, -0.18); }
   return { W, H, px };
 }
 // pixels to a canvas wearing the 1px outline, its anchor at the feet
@@ -713,7 +1241,7 @@ function miniSpr(m, pose, flip, tiny) {
    onto the city), a teal band and a chrome skirting round both. The floor is laid as 6 x 6 cells of 8 units
    (ROOM_CELL), the grid what furnishes it will stand on. The room is THE ROOM'S DATA, kept with your Mini:
    `{ floor, wall, items: [] }`, and items are `{ id, kind, c: [col, row], turn }` once furnishing lands */
-const ROOM_R = 26, ROOM_Z = 40, ROOM_IN = 24, ROOM_CELL = 8, ROOM_FLOOR = 2;
+const ROOM_R = 26, ROOM_Z = 58, ROOM_IN = 24, ROOM_CELL = 8, ROOM_FLOOR = 2;
 const blankRoom = () => ({ v: 1, floor: 'timber', wall: 'pearl', items: [] });
 function roomModel(u, v, z) {
   const inU = u >= -ROOM_IN && u < ROOM_IN, inV = v >= -ROOM_IN && v < ROOM_IN;
@@ -728,7 +1256,7 @@ function roomModel(u, v, z) {
   const wallU = u >= -ROOM_R && u < -ROOM_IN && v >= -ROOM_R && v < ROOM_IN;
   const wallV = v >= -ROOM_R && v < -ROOM_IN && u >= -ROOM_R && u < ROOM_IN;
   // the living wall: a planter's worth of leaves on the −u wall's face
-  if (u >= -ROOM_IN && u < -ROOM_IN + 1.4 && v >= 8 && v < 21 && z >= 12 && z < 32 && vnoise(v / 2.2, z / 2.4, 5) > 0.3) {
+  if (u >= -ROOM_IN && u < -ROOM_IN + 1.4 && v >= 8 && v < 21 && z >= 14 && z < 46 && vnoise(v / 2.2, z / 2.4, 5) > 0.3) {
     return hash(Math.floor(v), Math.floor(z), 4) > 0.93 ? 'blush@4' : 'sprout~';
   }
   if (u >= -ROOM_IN && u < -ROOM_IN + 2 && v >= 7 && v < 22 && z >= 10 && z < 12) return 'timber';
@@ -738,13 +1266,13 @@ function roomModel(u, v, z) {
   if (z >= ROOM_FLOOR + 4 && z < ROOM_FLOOR + 5) return 'tria';
   if (wallU) {
     // the door, a teal frame round frosted aero
-    if (v >= -14 && v < -4 && z < 26) return v < -13 || v >= -5 || z >= 25 ? 'tria@3' : (z > 14 && z < 15 ? 'pearl+' : 'aero@3');
+    if (v >= -15 && v < -3 && z < 46) return v < -14 || v >= -4 || z >= 45 ? 'tria@3' : (z > 24 && z < 25 ? 'pearl+' : 'aero@3');
     return 'pearl';
   }
   // the round window: a pearl frame, the sky in it and the city's towers against it
-  const wu = u - 4, wz = z - 21, d = Math.hypot(wu, wz);
-  if (d < 12) {
-    if (d >= 10.6) return 'pearl+';
+  const wu = u - 4, wz = z - 32, d = Math.hypot(wu, wz);
+  if (d < 14) {
+    if (d >= 12.6) return 'pearl+';
     if (Math.abs(wu) < 0.5 || Math.abs(wz) < 0.5) return 'pearl+';
     const sky = hash(Math.floor((u + 40) / 3), 7, 2), tower = wz < -2 + sky * 9 && mod(u, 3) < 2.4;
     if (tower) return hash(Math.floor(u), Math.floor(z / 2), 5) > 0.82 ? 'tria@4' : 'aero@1';
@@ -802,7 +1330,7 @@ let ground = null, groundWater = [], WM = 56, GS = 0;
 const cam = { x: 0, y: 0, set: false };
 function layout() {
   const W = innerWidth, H = innerHeight;
-  PX = scene === 'room' ? Math.max(2, Math.min(4, Math.floor(Math.min(W / 120, H / 190)))) : Math.max(2, Math.min(3, Math.round(Math.min(W / 200, H / 330))));
+  PX = scene === 'room' ? Math.max(2, Math.min(4, Math.floor(Math.min(W / 120, H / 214)))) : Math.max(2, Math.min(3, Math.round(Math.min(W / 200, H / 330))));
   BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
   cv.width = BW; cv.height = BH;
   cv.style.width = BW * PX + 'px'; cv.style.height = BH * PX + 'px';
@@ -1055,7 +1583,7 @@ function drawCity() {
 }
 function drawRoom() {
   drawSky(BH);
-  const ox = Math.round(BW / 2), oy = Math.round(BH * 0.5 + 34);
+  const ox = Math.round(BW / 2), oy = Math.round(BH * 0.5 + 44);
   // the room floats: a soft shadow on the air under its slab
   ctx.fillStyle = 'rgba(21,98,122,0.18)';
   for (let k = 0; k < 4; k++) ctx.fillRect(ox - 40 + k * 6, oy + 30 + k * 3, 80 - k * 12, 2);
@@ -1065,7 +1593,7 @@ function drawRoom() {
   const pose = m.wave > 0 ? 'wave' : moving ? (Math.floor(t * 6) % 2 ? 'walk0' : 'walk1') : m.blink > 0 ? 'blink' : 'stand';
   const s = miniSpr(home ? home.mini : seededMini(me.id), pose, m.flip, false);
   // a shadow under the feet
-  ctx.fillStyle = 'rgba(42,26,14,0.35)'; ctx.fillRect(Math.round(sx - 6), Math.round(sy - 1), 12, 2); ctx.fillRect(Math.round(sx - 4), Math.round(sy), 8, 1);
+  ctx.fillStyle = 'rgba(42,26,14,0.35)'; ctx.fillRect(Math.round(sx - 8), Math.round(sy - 1), 16, 2); ctx.fillRect(Math.round(sx - 5), Math.round(sy), 10, 1);
   blit(s, sx, sy);
   drawList = [{ kind: 'me', s, x: Math.round(sx - s.ax), y: Math.round(sy - s.ay) }];
   roomOrigin = { ox, oy };
@@ -1218,42 +1746,84 @@ function goHome() {
 }
 function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); layout(); }
 
-/* ════ THE MAKER ═══════════════════════════════════════════════════════════════════════════════════════ */
-let draft = null, makerFirst = false;
-const GROUPS = [
-  ['skin', 'Skin', SKIN, true], ['hair', 'Hair', HAIR], ['hairC', 'Hair color', HAIR_C, true], ['eyes', 'Eyes', EYES],
-  ['mouth', 'Mouth', MOUTH], ['top', 'Top', TOP], ['topC', 'Top color', CLOTH, true], ['botC', 'Bottoms', BOTTOM, true], ['extra', 'Extra', EXTRA],
-];
+/* ════ THE MAKER ═══════════════════════════════════════════════════════════════════════════════════════
+   Five tabs (2026-11-28): FITS, the starter outfits, each drawn on your own Mini so you see yourself in it;
+   then FACE, HAIR, CLOTHES and EXTRAS, the pieces one at a time. A group shows only when it means
+   something (a print only on a graphic tee, a layer's colour only with a layer, a hat's only with a hat) */
+let draft = null, makerFirst = false, makerTab = 'fits';
+const TABS = [['fits', 'Fits'], ['face', 'Face'], ['hair', 'Hair'], ['clothes', 'Clothes'], ['extras', 'Extras']];
+const GROUPS = {
+  face: [['skin', 'Skin', true], ['eyes', 'Eyes'], ['eyeC', 'Eye color', true], ['mouth', 'Mouth'], ['cheeks', 'Cheeks'], ['beard', 'Facial hair']],
+  hair: [['hair', 'Style'], ['hairC', 'Color', true]],
+  clothes: [['top', 'Top'], ['topC', 'Top color', true], ['print', 'Print', false, (m) => TOP[m.top] === 'Graphic tee'],
+    ['outer', 'Layer'], ['outerC', 'Layer color', true, (m) => m.outer !== 0],
+    ['bottom', 'Bottoms'], ['botC', 'Bottoms color', true], ['shoes', 'Shoes'], ['shoeC', 'Shoe color', true]],
+  extras: [['hat', 'Hat'], ['hatC', 'Hat color', true, (m) => m.hat !== 0], ['glasses', 'Glasses'], ['jewel', 'Jewelry'], ['carry', 'Carry']],
+};
 function openMaker(first) {
   closeCard();
   makerFirst = first;
-  draft = { ...(home ? home.mini : cleanMini({ topC: 0, extra: 0 }, me.id)) };
-  $('#mkName').textContent = me.name || 'You';
+  draft = { ...(home ? home.mini : seededMini(me.id)) };
+  makerTab = 'fits';
   $('#mkTitle').textContent = first && !home ? 'Make your Mini' : 'Your Mini';
+  $('#mkName').textContent = me.name || 'You';
   $('#mkHint').textContent = first ? 'Make a little you. Then move into your home in Tria City.' : 'This is you in Tria City.';
   $('#mkDone').textContent = first ? 'Move in' : 'Done';
   $('#mkCancel').textContent = first && !home ? 'Not now' : 'Cancel';
-  $('#mkOpts').innerHTML = GROUPS.map(([k, label, list, sw]) =>
-    `<div class="mk-group"><span class="mk-k" id="mk-${k}">${label}</span><div class="mk-row" role="radiogroup" aria-labelledby="mk-${k}">` +
-      list.map((o, i) => sw
-        ? `<button class="sw" type="button" data-k="${k}" data-i="${i}" aria-pressed="${draft[k] === i}" aria-label="${esc(o[1])}" style="--c:${o[0]}"><i></i></button>`
-        : `<button class="chip" type="button" data-k="${k}" data-i="${i}" aria-pressed="${draft[k] === i}">${esc(o)}</button>`).join('') +
-    `</div></div>`).join('');
+  $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}">${label}</button>`).join('');
   $('#maker').hidden = false;
-  paintMaker();
+  paintOpts(); paintMaker();
+}
+function paintOpts() {
+  for (const b of document.querySelectorAll('#mkTabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === makerTab));
+  const box = $('#mkOpts');
+  if (makerTab === 'fits') {
+    box.innerHTML = `<div class="mk-fits">` + FITS.map((f, i) =>
+      `<button class="fit" type="button" data-fit="${i}" aria-pressed="${wearing(draft, f)}"><canvas aria-hidden="true"></canvas><span>${esc(f.name)}</span></button>`).join('') + `</div>`;
+    paintFits();
+  } else {
+    box.innerHTML = GROUPS[makerTab].filter(g => !g[3] || g[3](draft)).map(([k, label, sw]) => {
+      const list = LISTS[k];
+      return `<div class="mk-group"><span class="mk-k" id="mk-${k}">${label}</span><div class="mk-row" role="radiogroup" aria-labelledby="mk-${k}">` +
+        list.map((o, i) => sw
+          ? `<button class="sw" type="button" data-k="${k}" data-i="${i}" aria-pressed="${draft[k] === i}" aria-label="${esc(o[1])}" style="--c:${o[0]}"><i></i></button>`
+          : `<button class="chip" type="button" data-k="${k}" data-i="${i}" aria-pressed="${draft[k] === i}">${esc(o)}</button>`).join('') +
+        `</div></div>`;
+    }).join('');
+  }
+  const body = $('.mk-body'), tabs = $('#mkTabs'); if (body.scrollTop > tabs.offsetTop) body.scrollTop = tabs.offsetTop;
+}
+// each fit drawn on the Mini you're making, so a fit is a preview of you in it
+function paintFits() {
+  for (const b of document.querySelectorAll('#mkOpts [data-fit]')) {
+    const f = FITS[+b.dataset.fit], s = miniSpr({ ...draft, ...f.set }, 'stand', false, false), c = b.querySelector('canvas');
+    c.width = s.width; c.height = s.height; c.style.width = s.width * 2 + 'px'; c.style.height = s.height * 2 + 'px';
+    c.getContext('2d').drawImage(s, 0, 0);
+    b.setAttribute('aria-pressed', String(wearing(draft, f)));
+  }
 }
 function paintMaker() {
   const c = $('#mkCv'), s = miniSpr(draft, makerBlink ? 'blink' : 'stand', false, false), g = c.getContext('2d');
-  c.width = s.width; c.height = s.height; g.clearRect(0, 0, c.width, c.height); g.drawImage(s, 0, 0);
+  c.width = s.width; c.height = s.height; c.style.width = s.width * 4 + 'px'; c.style.height = s.height * 4 + 'px';
+  g.clearRect(0, 0, c.width, c.height); g.drawImage(s, 0, 0);
   for (const b of document.querySelectorAll('#mkOpts [data-k]')) b.setAttribute('aria-pressed', String(draft[b.dataset.k] === +b.dataset.i));
 }
 let makerBlink = false;
 setInterval(() => { if ($('#maker').hidden || reduce) return; makerBlink = true; paintMaker(); setTimeout(() => { makerBlink = false; paintMaker(); }, 140); }, 3200);
-$('#mkOpts').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-k]'); if (!b) return;
-  draft[b.dataset.k] = +b.dataset.i; buzz('select'); paintMaker();
+$('#mkTabs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === makerTab) return;
+  makerTab = b.dataset.tab; buzz('select'); paintOpts();
 });
-$('#mkShuffle').addEventListener('click', () => { draft = seededMini(Math.random()); buzz('place'); paintMaker(); });
+$('#mkOpts').addEventListener('click', (e) => {
+  const f = e.target.closest('[data-fit]');
+  if (f) { Object.assign(draft, FITS[+f.dataset.fit].set); buzz('place'); paintMaker(); paintFits(); return; }
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  const k = b.dataset.k, before = GROUPS[makerTab].filter(g => !g[3] || g[3](draft)).length;
+  draft[k] = +b.dataset.i; buzz('select'); paintMaker();
+  // a pick that shows or hides a group (a graphic tee's print, a layer's colour) redraws the tab in place
+  if (GROUPS[makerTab].filter(g => !g[3] || g[3](draft)).length !== before) { const y = $('.mk-body').scrollTop; paintOpts(); $('.mk-body').scrollTop = y; }
+});
+$('#mkShuffle').addEventListener('click', () => { draft = seededMini(Math.random()); buzz('place'); paintMaker(); if (makerTab === 'fits') paintFits(); else paintOpts(); });
 const closeMaker = () => { $('#maker').hidden = true; buzz('select'); };
 $('#mkCancel').addEventListener('click', closeMaker);
 $('#mkX').addEventListener('click', closeMaker);
@@ -1337,7 +1907,7 @@ function plotModel(ph) {
 }
 if (DEV) window.TC = {
   plotFrames: () => Array.from({ length: PH_N }, (_, ph) => render(plotModel(ph), 26, 60)),
-  miniSpr, seededMini, render, roomModel, ROOM_R, ROOM_Z,
+  miniSpr, seededMini, cleanMini, FITS, render, roomModel, ROOM_R, ROOM_Z,
 };
 </script>
 </body>

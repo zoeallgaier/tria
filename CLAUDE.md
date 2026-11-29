@@ -311,9 +311,24 @@ account order** (`Store.users()`'s, blocks left out), four homes a floor on
 the two faces the camera sees, Tria Tower first; a tower rises a floor at a
 time and a lot with nobody yet is staked out. A home is a window: dark empty,
 curtained lived in, Tria teal yours with a pin. Up to 24 residents walk the
-paths. Drag pans, a tap opens a card. **The Mini** is eleven small numbers
-(`MINI_KEYS`), drawn big (16 x 26, the maker and the room) and tiny (6 x 11,
-the city); someone who hasn't made one walks as `seededMini(id)`. **The home**
+paths. Drag pans, a tap opens a card. **The Mini** is v2 since the same day
+(Zoe: "audit and redesign Tria Minis ... more detailed customization with
+MODERN designs despite the 8bit design. create cool gen z starter outfits",
+two moodboards: tall pixel kids in oversized fits, and chibi townsfolk with
+beards and hats): twenty-two small numbers (`MINI_KEYS`, `LISTS`), a v1 Mini
+carried over by `fromV1`. Face (skin, eyes and their colour, mouth, cheeks,
+facial hair), hair (14 styles, 15 colours), clothes (top, a print on a graphic
+tee, a layer, bottoms by cut, shoes, each with its colour) and extras (hat,
+glasses, jewelry, carry). Drawn big at 24 x 40 (the maker and the room), about
+two and a half heads tall, shaded by region with a selective outline (a part
+behind another darkened where they meet), and as a 10 x 13 chibi in the city.
+**The starter fits** (`FITS`, seventeen: Lo-fi, Study hall, Alt, Off duty,
+Commute, Grunge, Studio, Thrifted, Cozy, Y2K, Gorpcore, Skate, Prep, Minimal,
+Pleats, Flannel, Tria) set the clothes and extras, never the face or hair; the
+maker opens on them, each drawn on your own Mini, then tabs for Face, Hair,
+Clothes and Extras (a group shows only when it means something). Someone who
+hasn't made one walks as `seededMini(id)`, dressed in a starter fit. The room
+is 58 tall for the taller Mini (its door and window grew with it). **The home**
 is `roomModel`: a cutaway room over the sky, a 6 x 6 cell floor for furniture
 (`room.items`, empty; Furnish says Soon). **Kept** per account on the phone
 (`triacity.home.<id>`) and on the account in `city_homes`
