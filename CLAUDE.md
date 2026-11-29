@@ -448,20 +448,17 @@ five seconds) and Done or Move in; the X asks Keep editing or Discard over
 changes. `city_homes.mini`'s check is 2000 bytes now (it was 600, before the
 SQL ever ran). **The home**
 is `roomModel`: a cutaway room, 80 units a side and 64 tall, a 10 x 10 cell
-floor for furniture (`room.items`, empty; Furnish says Soon). **It stands in
-ONE OF THREE SCENES built round it** (Zoe, 2026-11-29: "3 background
-variations of the city, park, pier. NOT just a different looking version of the
-same map. it should look natural and built around the space"; a camera on the
-live map was tried that morning and dropped): `SCENES` in THE VIEW FROM MY
-SPACE, picked by `viewKind` (a ray out of your window across `tileAt`: the park
-'k', the water 'w'/'s', else the town; `?view=park|city|pier`). The room stands
-on a lit plinth (`plinthModel`, `VIEW_H`); near things are the city's own
-models drawn 3x (`big`, `vPlant`, `vTower`, `vFerry`) so they share the room's
-pixel, far things (a forest line, the real towers, turbines) are the city's
-sprites at their own size, which reads as distance. Each has a baked ground
-(`bakeView`), passers-by from the city's residents, the hour's light and its
-night glow; things in front draw over the room (`inFront`). Tria Tower's homes
-all see the town, Sunstack's and Bloom House's the park or the pier. The Mini is
+floor for furniture (`room.items`, empty; Furnish says Soon). **It floats on the city's
+own backdrop, ONE background for everyone** (Zoe, 2026-11-29: "just use the
+space as the main board and use the same background as the city.
+simpliffffyyyyyyy!!!!! only one background basically go back to the first
+draft with refinements"): `drawRoomView` is the city's sky at its resting
+horizon (`skyLine`), its moving sea, haze and the sun's or moon's path on
+the water, washed by the hour, and a soft shadow under the room. Tried and
+taken out the same day: the live map behind the room, three scenes built
+round it (park, city, pier, picked by a `viewKind` ray; their city scene drew
+five towers where the city has three), and an overlook down from your tower.
+Don't bring scenes back. The Mini is
 never scaled: the room scene's PX is a size down (2 on a phone, was 3) and the
 room grew in units instead. **Kept** per account on the phone
 (`triacity.home.<id>`) and on the account in `city_homes`
