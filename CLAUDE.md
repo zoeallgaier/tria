@@ -290,6 +290,44 @@ status bar isn't restyled over the dark pages (Tria has no API for it).
 `ios-sync.sh` copies `games/`. Headless: `?test` on Tria's address passes the
 game its handle (`window.__cd`).
 
+## Tria City, the Minis and their homes (2026-11-28)
+
+**Zoe: "create a new 'mini game' that is actually a city. Tria City is a
+solarpunk futuristic mini city housing all the residents of Tria. Users can
+'play' by creating a mini version of themselves and an apartment ... for now
+build the structure of the Tria city solarpunk thing on the mini game map,
+and the mini character and apartment skeleton"**, then "incorporate tria teal
+too". **A THIRD SEPARATE GAME** (`games/triacity/`, slug `triacity`), Tria's
+own (no draft, edited in place), sharing only the suite's pixel hand: it
+carries a copy of the voxel renderer (voxelize, trace, paint) and Triassic
+Park's solarpunk helpers (bubble, solar, rotor, turbine, puffTree), not
+imported. **Tria teal is its livery**: `tria` and `mint` ramps up to the
+brand's #00c9ce and #00cc9e, your window, your marker, the halo, the path
+inlays, the commits. **The city**: 13 tiles of 16 units, water, a pearl
+promenade, paths in a cross and a ring, four blocks: Tria Tower (halo crown),
+Sunstack (solar), Bloom House (dome) and the Commons (greenhouse, pond), the
+fountain at the middle, shore turbines. **Residents fill the towers in
+account order** (`Store.users()`'s, blocks left out), four homes a floor on
+the two faces the camera sees, Tria Tower first; a tower rises a floor at a
+time and a lot with nobody yet is staked out. A home is a window: dark empty,
+curtained lived in, Tria teal yours with a pin. Up to 24 residents walk the
+paths. Drag pans, a tap opens a card. **The Mini** is eleven small numbers
+(`MINI_KEYS`), drawn big (16 x 26, the maker and the room) and tiny (6 x 11,
+the city); someone who hasn't made one walks as `seededMini(id)`. **The home**
+is `roomModel`: a cutaway room over the sky, a 6 x 6 cell floor for furniture
+(`room.items`, empty; Furnish says Soon). **Kept** per account on the phone
+(`triacity.home.<id>`) and on the account in `city_homes`
+(`supabase/tria-city.sql`, folded into schema.sql, **NOT run** as of
+2026-11-28; until it runs `Store.cityReady` is false and others' Minis are
+guessed). **The bridge**: on `ready` Tria posts `{tria: init, city: {me,
+residents, home}}` (`cityInit`, waiting up to 1s for `cityHomes`, else
+`{tria: homes}` behind it); the game posts `{cd: home}` on every save
+(`Store.saveHome`), `haptic` and `exit`. **The menu plot** is Tria Tower in
+miniature (`TC.plotFrames` under `?dev`, `tc.city.<ph>` in the atlas via
+gen-game-plots.mjs) on a teal-ringed promenade with three tiny Minis
+strolling; with three plots the angled line narrows so the outer signs stay
+on a phone. `?demo` on the game adds 41 sample residents.
+
 ## Double tap a post to like it (2026-11-13)
 
 **Zoe: "since I can tap a post to open comments let me double tap to like

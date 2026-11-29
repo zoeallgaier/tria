@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Tria City is a little solarpunk city where everyone on Tria has a home. Make your Mini and move into your apartment.">
+<meta name="theme-color" content="#0a1416">
+<title>Tria City</title>
+<style>
+/* —— Tria City (2026-11-28) ——
+   Zoe: "Tria City is a solarpunk futuristic mini city housing all the residents of Tria. Users can 'play'
+   by creating a mini version of themselves and an apartment." Then: "incorporate tria teal too".
+   The suite's chrome (CyberDefense's plates, Triassic Park's console, Michroma for the city's voice and
+   Oxygen for sentences), and colour that means something:
+     yours   --user Tria teal (#00c9ce to #00cc9e): your window, your Mini's marker, what you press,
+             the tower's halo and the paths' inlay. The city's livery is Tria's own ramp.
+   The fonts come out of the bundle, so the city reads the same with no network. */
+@font-face{font-family:'Michroma';src:url('../cyberdefense/fonts/Michroma-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'Oxygen';font-weight:300;src:url('../../css/fonts/oxygen-300-latin.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Oxygen';font-weight:400;src:url('../../css/fonts/oxygen-400-latin.woff2') format('woff2');font-display:swap}
+@font-face{font-family:'Oxygen';font-weight:700;src:url('../../css/fonts/oxygen-700-latin.woff2') format('woff2');font-display:swap}
+:root{
+  --bg:#0a1416; --text:#e8f4f2; --muted:rgba(232,244,242,.58);
+  --user:#00c9ce; --user2:#00cc9e; --on-user:#02201f;
+  --k:#050c0d; --plate:#10201f; --ledge:#2c4644; --foot:#071011;
+  --tile-s:polygon(33.33% 0,66.67% 0,66.67% 16.67%,83.33% 16.67%,83.33% 33.33%,100% 33.33%,100% 66.67%,83.33% 66.67%,83.33% 83.33%,66.67% 83.33%,66.67% 100%,33.33% 100%,33.33% 83.33%,16.67% 83.33%,16.67% 66.67%,0 66.67%,0 33.33%,16.67% 33.33%,16.67% 16.67%,33.33% 16.67%);
+  --f-title:"Michroma","Eurostile","Arial Black",sans-serif;
+  --f-body:"Oxygen",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--text)}
+body{font-family:var(--f-body);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button{font:inherit;color:inherit}
+
+/* the plate: the element is the outline, ::before the face with its lit ledge and dark foot */
+.plate{--c:10px;position:relative;isolation:isolate;background:var(--k);
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.plate::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;
+  background:linear-gradient(var(--ledge) 0 1px,transparent 1px calc(100% - 1px),var(--foot) 0) var(--plate)}
+
+#cv{position:fixed;left:0;top:0;display:block;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges;cursor:grab;z-index:0}
+.app{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;pointer-events:none;
+  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));
+  padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px))}
+.app > :not(.stage){pointer-events:auto}
+
+/* the console: the back, the name, one line of readouts, the engraved hairline, on a band run out to the screen's edges */
+.console{flex:none;position:relative;padding-bottom:9px;
+  background:linear-gradient(var(--k) 0 1px,var(--ledge) 1px 2px,transparent 2px) center bottom/100% 2px no-repeat,var(--bg);
+  box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
+.top{display:flex;align-items:center;gap:4px;min-height:44px}
+.ib{--c:7px;font-family:var(--f-body);font-weight:700;font-size:13px;color:var(--muted);background:transparent;border:0;min-width:44px;height:44px;padding:0 10px;cursor:pointer;
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));transition:color .2s,transform .15s}
+.ib:active{transform:scale(.94)}
+.ib svg{display:block;margin:auto}
+#back{margin-left:-12px;padding:0 6px 0 12px;color:var(--text)}
+.slot{flex:1 1 auto;min-width:0;height:44px;display:grid;align-items:center}
+.slot > *{grid-area:1/1;min-width:0;transition:opacity .2s steps(3,end)}
+.slot:has(.toast.show) > :not(.toast){opacity:0}
+h1{font-family:var(--f-title);font-weight:400;font-size:9px;letter-spacing:.24em;color:var(--muted);margin:0;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1 b{font-weight:400;color:var(--text)}
+.toast{font:700 11px/14px var(--f-body);color:#cfe9e6;pointer-events:none;opacity:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:balance}
+.toast.show{opacity:1}
+.toast::before{content:"";display:inline-block;width:12px;height:6px;margin:0 7px 1px 0;vertical-align:middle;background:var(--user);clip-path:var(--tile-s)}
+.reads{display:flex;align-items:baseline;gap:16px;padding:1px 2px 0;min-width:0;overflow:hidden}
+.rd{display:flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap}
+.rd .k{font-family:var(--f-title);font-size:7px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rd .v{font-family:var(--f-title);font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;color:var(--text)}
+.rd .v.you{color:var(--user)}
+
+.stage{flex:1 1 auto;min-height:0;position:relative}
+
+/* a card: what you tapped, and up to two plates */
+.card{--c:12px;position:absolute;left:0;right:0;bottom:4px;z-index:2;pointer-events:auto;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 16px;min-height:72px;animation:plateIn .2s steps(3,end) both}
+.card-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+.card-nm{margin:0;font:400 11px/14px var(--f-title);letter-spacing:.1em;text-transform:uppercase;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-nm small{font:400 9px/12px var(--f-title);letter-spacing:.1em;color:var(--muted);margin-left:8px}
+.card-sub{margin:0;font:400 12px/16px var(--f-body);color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.card-sub b{font-weight:700;color:var(--text)}
+.card-sub b.you{color:var(--user)}
+.card-x{flex:none;align-self:flex-start;margin:-8px -4px 0 0}
+@keyframes plateIn{from{opacity:0;transform:translateY(6px)}}
+
+/* the dock: the city's plates. The commit wears Tria's ramp */
+.dock{flex:none;display:flex;gap:8px}
+.btn{--c:10px;flex:1 1 0;min-height:48px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;
+  font:400 9.5px/1.2 var(--f-title);letter-spacing:.16em;text-transform:uppercase;color:var(--text);transition:transform .15s}
+.btn:active{transform:translateY(1px)}
+.btn small{font:700 10px/1 var(--f-body);letter-spacing:.02em;text-transform:none;color:var(--muted)}
+.btn.go{background:var(--k);color:var(--on-user)}
+.btn.go::before{background:linear-gradient(#7ff0e6 0 1px,transparent 1px calc(100% - 1px),#00786a 0),linear-gradient(100deg,var(--user),var(--user2))}
+.btn.go small{color:rgba(2,32,31,.62)}
+.btn.soon{color:var(--muted)}
+.btn.tight{flex:0 0 auto}
+
+/* THE MINI MAKER: the whole screen, your Mini big in its middle, and what it's made of under it */
+.maker{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);animation:fadeIn .2s steps(3,end) both;
+  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));
+  padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+@keyframes fadeIn{from{opacity:0}}
+.maker > *{width:100%;max-width:560px;margin-inline:auto}
+.mk-show{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 10px;
+  background:linear-gradient(var(--k) 0 1px,var(--ledge) 1px 2px,transparent 2px) center bottom/100% 2px no-repeat}
+.mk-stage{position:relative;width:180px;height:200px;display:grid;place-items:end center;padding-bottom:12px}
+.mk-stage::before{content:"";position:absolute;left:50%;bottom:6px;width:120px;height:24px;transform:translateX(-50%);background:var(--user);opacity:.22;clip-path:var(--tile-s)}
+.mk-stage canvas{position:relative;width:126px;height:196px;image-rendering:pixelated;image-rendering:crisp-edges}
+.mk-name{margin:0;font:400 11px/14px var(--f-title);letter-spacing:.2em;text-transform:uppercase}
+.mk-hint{margin:0;font:400 12px/16px var(--f-body);color:var(--muted);text-align:center}
+.mk-opts{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 0 8px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.mk-group{display:flex;flex-direction:column;gap:7px}
+.mk-k{font:400 8px/12px var(--f-title);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding-left:2px}
+.mk-row{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;touch-action:pan-x}
+.mk-row::-webkit-scrollbar{display:none}
+.chip{--c:7px;flex:none;min-width:44px;height:40px;padding:0 12px;border:0;cursor:pointer;font:700 12px/1 var(--f-body);color:var(--muted)}
+.chip[aria-pressed="true"]{color:var(--text)}
+.chip[aria-pressed="true"]::before{background:linear-gradient(var(--user) 0 2px,transparent 2px calc(100% - 1px),var(--foot) 0) var(--plate)}
+.sw{flex:none;width:44px;height:40px;border:0;padding:0;cursor:pointer;background:transparent;display:grid;place-items:center}
+.sw i{display:block;width:26px;height:13px;background:var(--c);clip-path:var(--tile-s);transition:transform .15s steps(2,end)}
+.sw[aria-pressed="true"] i{transform:scale(1.35);box-shadow:none;outline:none}
+.sw[aria-pressed="true"]{background:linear-gradient(var(--user),var(--user)) center bottom/14px 2px no-repeat}
+.mk-foot{flex:none;display:flex;gap:8px;padding-top:8px}
+
+.loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);font:400 9px/1 var(--f-title);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);transition:opacity .3s steps(3,end)}
+.loading.gone{opacity:0;pointer-events:none}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.card,.maker{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Tria City"></canvas>
+<div class="app">
+  <header class="console">
+    <div class="top">
+      <button class="ib" id="back" type="button" aria-label="Back to Mini Games"><svg viewBox="0 0 8 12" width="8" height="12" aria-hidden="true"><path d="M6 1L1 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <div class="slot"><h1 id="title"><b>Tria City</b></h1><p class="toast" id="toast" role="status" aria-live="polite"></p></div>
+    </div>
+    <div class="reads" id="reads"></div>
+  </header>
+  <div class="stage" id="stage"></div>
+  <nav class="dock" id="dock"></nav>
+</div>
+<section class="maker" id="maker" hidden aria-label="Your Mini">
+  <div class="mk-show">
+    <div class="mk-stage"><canvas id="mkCv" width="18" height="28" aria-hidden="true"></canvas></div>
+    <p class="mk-name" id="mkName">You</p>
+    <p class="mk-hint" id="mkHint">This is you in Tria City.</p>
+  </div>
+  <div class="mk-opts" id="mkOpts"></div>
+  <div class="mk-foot">
+    <button class="btn plate tight" type="button" id="mkShuffle">Shuffle</button>
+    <button class="btn plate tight" type="button" id="mkCancel">Cancel</button>
+    <button class="btn plate go" type="button" id="mkDone">Done</button>
+  </div>
+</section>
+<div class="loading" id="loading">Raising the city</div>
+<script>
+'use strict';
+/* ════════════════════════════════════════════════════════════════════════════════════════════════════
+   TRIA CITY. Three things, the skeleton of the game (Zoe, 2026-11-28: "we'll worry about that later
+   but for now build the structure of the Tria city solarpunk thing on the mini game map, and the mini
+   character and apartment skeleton"):
+     THE CITY   an island of residential towers in the Frutiger Aero solarpunk hand Triassic Park's
+                buildings wear (pearl shells, aqua glass, living roofs, turbines), where every resident of
+                Tria has a home: a window that is theirs, lit while it is lived in, yours in Tria teal.
+                The towers rise a floor at a time as people move in; a lot nobody lives on yet is staked
+                out. Residents' Minis walk the paths.
+     YOUR MINI  a little you: skin, hair and its colour, eyes, mouth, a top, its colour, bottoms, and one
+                extra. Drawn in the suite's pixel hand, light from the upper left, a 1px dark outline.
+     YOUR HOME  your apartment, a room cut away like a doll's house over the sky: two walls, a round
+                window onto the city, a teal door, a living wall, a timber floor laid out in a 6 by 6
+                grid of cells for what will furnish it later (`room.items`, empty for now).
+   Kept on this phone (`triacity.home.<account>`), and on the account once supabase/tria-city.sql runs
+   (Tria saves what the game says, THE BRIDGE at the foot).
+   ════════════════════════════════════════════════════════════════════════════════════════════════════ */
+const $ = (s) => document.querySelector(s);
+const Q = new URLSearchParams(location.search);
+const DEV = Q.has('dev'), DEMO = Q.has('demo');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hash = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const strHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mod = (a, n) => ((a % n) + n) % n;
+function vnoise(x, y, seed = 0) {
+  const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+  const a = hash(ix, iy, seed), b = hash(ix + 1, iy, seed), c = hash(ix, iy + 1, seed), d = hash(ix + 1, iy + 1, seed);
+  return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+}
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+
+/* —— THE PALETTE. Triassic Park's solarpunk ramps, and Tria's own ramp as the city's livery (Zoe: "incorporate
+   tria teal too"): `tria` climbs to the brand's #00c9ce, `mint` to its #00cc9e. A material key is a ramp
+   name, then '~' for a round part (shaded by its normal), '@n' to force step n, '+'/'-' a step lighter or darker —— */
+const RAMP = {
+  pearl: ['#46565c', '#8798a0', '#c0d0d4', '#e6f0f0', '#ffffff'],
+  aero:  ['#0b3442', '#15627a', '#2696ae', '#5ccad8', '#c4f4f2'],
+  solar: ['#070d1a', '#0e1c34', '#18305c', '#264f8e', '#78a6dc'],
+  chrome:['#262e32', '#4e5a60', '#86949a', '#bcc8cc', '#eef4f4'],
+  sprout:['#13290e', '#244a17', '#3a7522', '#5fa532', '#a2d458'],
+  tria:  ['#003c40', '#006f72', '#00a3a6', '#00c9ce', '#8ff4ee'],
+  mint:  ['#00402f', '#00785a', '#00a884', '#00cc9e', '#9af2d2'],
+  gold:  ['#3a2a08', '#6e5010', '#a8801c', '#e0b23a', '#ffe08a'],
+  cream: ['#4a4033', '#796b57', '#a7977d', '#cdbea2', '#f5ecd8'],
+  blush: ['#3a1416', '#6a2426', '#9c3a34', '#e46a7e', '#ff9fb2'],
+  timber:['#2a1a0e', '#4e3220', '#7a5534', '#a37a4e', '#c9a06a'],
+  bark:  ['#1e140c', '#33241a', '#4d3728', '#6a4e38', '#8a6a4e'],
+};
+const K = '#050c0d';
+const MATS = [null], MAT_ID = new Map();
+function matId(key) {
+  let id = MAT_ID.get(key);
+  if (id === undefined) {
+    const m = /^([a-zA-Z]+)(~)?(?:@(\d))?([+-]*)$/.exec(key);
+    const shift = m[4] ? (m[4][0] === '+' ? 1 : -1) * m[4].length : 0;
+    id = MATS.length; MATS.push({ ramp: m[1], round: !!m[2], idx: m[3] === undefined ? -1 : +m[3], shift }); MAT_ID.set(key, id);
+  }
+  return id;
+}
+const LIGHT = (() => { const l = [-0.35, 0.55, 0.76], n = Math.hypot(...l); return l.map(x => x / n); })();
+const facing = (nu, nv, nz) => (nu * LIGHT[0] + nv * LIGHT[1] + nz * LIGHT[2]) / (Math.hypot(nu, nv, nz) || 1);
+const rrIn = (u, v, cu, cv, hu, hv, rc) => rc - Math.hypot(Math.max(0, Math.abs(u - cu) - (hu - rc)), Math.max(0, Math.abs(v - cv) - (hv - rc)));
+
+/* —— THE RENDERER, the suite's own (CyberDefense's, as Triassic Park carries it): voxelize samples a model on a
+   unit grid, trace casts each screen pixel's ray through it down the 2:1 view, paint shades each face from
+   its ramp, adds the lit ledges and contact shadows, and wraps the piece in the 1px K outline. A sprite's
+   anchor (ax, ay) is its model's origin on the ground: one unit along u is one pixel across, half a pixel down —— */
+function voxelize(model, R, Z) {
+  const N = 2 * R, NZ = Z;
+  const g = new Uint16Array(N * N * NZ), cmin = new Int16Array(N * N).fill(NZ);
+  for (let iz = 0; iz < NZ; iz++) for (let iv = 0; iv < N; iv++) for (let iu = 0; iu < N; iu++) {
+    const k = model(iu + 0.5 - R, iv + 0.5 - R, iz + 0.5), i = (iz * N + iv) * N + iu;
+    if (k) { g[i] = matId(k); if (iz < cmin[iv * N + iu]) cmin[iv * N + iu] = iz; }
+  }
+  return { R, Z, N, NZ, g, cmin };
+}
+function trace(vx) {
+  const { R, Z, N, NZ, g } = vx, E = R;
+  const w = 4 * E + 4, hh = 2 * E + Z + 4, ax = w / 2, ay = Z + E + 2;
+  const hit = new Int32Array(w * hh).fill(-1), face = new Int8Array(w * hh);
+  const D = [-1, -1, -1], st = [-1, -1, -1], dl = [1, 1, 1];
+  const P = [0, 0, 0], cell = [0, 0, 0], tm = [0, 0, 0];
+  for (let py = 0; py < hh; py++) for (let px = 0; px < w; px++) {
+    const X = px + 0.5 - ax, Y = py + 0.5 - ay, U = X / 2 + Y + Z, V = -X / 2 + Y + Z;
+    P[0] = U + R; P[1] = V + R; P[2] = NZ;
+    for (let a = 0; a < 3; a++) {
+      cell[a] = Math.floor(P[a]); if (a === 2) cell[2] = NZ;
+      tm[a] = (P[a] - cell[a]) * dl[a];
+      if (a === 2) tm[2] = 0;
+    }
+    for (;;) {
+      const a = tm[0] < tm[1] ? (tm[0] < tm[2] ? 0 : 2) : (tm[1] < tm[2] ? 1 : 2);
+      cell[a] += st[a]; tm[a] += dl[a];
+      if (cell[2] < 0 || cell[0] < 0 || cell[1] < 0) break;
+      if (cell[0] >= N || cell[1] >= N || cell[2] >= NZ) continue;
+      const k = (cell[2] * N + cell[1]) * N + cell[0];
+      if (g[k]) { hit[py * w + px] = k; face[py * w + px] = a === 2 ? 0 : (a + 1); break; }
+    }
+  }
+  return { vx, w, h: hh, ax, ay, hit, face };
+}
+function paint(tr, { outline = true } = {}) {
+  const { vx, w, h, hit, face } = tr, { N, NZ, g, cmin } = vx, NN = N * N;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
+  const zOf = k => Math.floor(k / NN);
+  const sideLight = f => (f === 1 ? LIGHT[0] : LIGHT[1]);
+  const sideStep = f => sideLight(f) > 0.05 ? 2 : 1;
+  const isSide = i => i >= 0 && i < w * h && hit[i] >= 0 && face[i] !== 0;
+  const solid = (iu, iv, iz) => iu >= 0 && iv >= 0 && iz >= 0 && iu < N && iv < N && iz < NZ && g[(iz * N + iv) * N + iu] > 0;
+  const roundLight = k => {
+    const iu = k % N, iv = Math.floor(k / N) % N, iz = Math.floor(k / NN), r = 2;
+    let nu = 0, nv = 0, nz = 0;
+    for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let q = -r; q <= r; q++) if (!solid(iu + a, iv + b, iz + q)) { nu += a; nv += b; nz += q; }
+    const n = Math.hypot(nu, nv, nz) || 1;
+    return (nu * LIGHT[0] + nv * LIGHT[1] + nz * LIGHT[2]) / n;
+  };
+  const set = (i, hex) => { const n = parseInt(hex.slice(1), 16); d[i * 4] = n >> 16; d[i * 4 + 1] = (n >> 8) & 255; d[i * 4 + 2] = n & 255; d[i * 4 + 3] = 255; };
+  for (let i = 0; i < w * h; i++) {
+    const k = hit[i]; if (k < 0) continue;
+    const M = MATS[g[k]], f = face[i], z = zOf(k);
+    let s;
+    if (M.round) s = Math.round(1.6 + roundLight(k) * 2.2) + M.shift;
+    else if (M.idx >= 0) s = M.idx + (f !== 0 && sideStep(f) === 1 ? -1 : 0);
+    else {
+      s = (f === 0 ? 3 : sideStep(f)) + M.shift;
+      if (f === 0) {
+        const b = i + w, a = i - w;
+        if (isSide(b) && zOf(hit[b]) <= z && zOf(hit[b]) >= z - 2) s += 1;
+        else if (isSide(a) && zOf(hit[a]) > z + 1) s -= 1;
+      } else {
+        if (z - cmin[k % NN] < 2 && z > 0.5) s -= 1;
+        const r = i + 1;
+        if (i % w < w - 1 && isSide(r) && sideLight(face[r]) < sideLight(f) - 0.3 && Math.abs(zOf(hit[r]) - z) < 1.5) s += 1;
+      }
+    }
+    set(i, RAMP[M.ramp][Math.max(0, Math.min(4, s))]);
+  }
+  if (outline) {
+    const op = i => d[i * 4 + 3] > 0, o = [];
+    for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+      const i = py * w + px; if (op(i)) continue;
+      if ((px > 0 && op(i - 1)) || (px < w - 1 && op(i + 1)) || (py > 0 && op(i - w)) || (py < h - 1 && op(i + w))) o.push(i);
+    }
+    for (const i of o) set(i, K);
+  }
+  x.putImageData(im, 0, 0);
+  c.ax = tr.ax; c.ay = tr.ay;
+  // what's ink, for a tap to ask
+  c.alpha = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) c.alpha[i] = d[i * 4 + 3] ? 1 : 0;
+  return c;
+}
+const render = (model, R, Z) => paint(trace(voxelize(model, R, Z)));
+const inkAt = (s, x, y) => { x = Math.floor(x); y = Math.floor(y); return x >= 0 && y >= 0 && x < s.width && y < s.height && s.alpha[y * s.width + x] === 1; };
+
+/* —— THE ARCHITECTURE: the same hand as Triassic Park's station, so the two read as one suite. Each helper
+   answers one voxel or null. What moves takes `ph`, the frame's phase, 0 to PH_N − 1 —— */
+const PH_N = 4;
+const lawn = (u, v, s = 0) => { const h = hash(Math.floor(u), Math.floor(v), 40 + s); return h > 0.95 ? 'blush@4' : h > 0.91 ? 'cream@4' : h > 0.68 ? 'sprout+' : 'sprout'; };
+function bubble(u, v, z, cu, cv, cz, r, ribs = 8) {
+  const du = u - cu, dv = v - cv, dz = z - cz;
+  if (dz < 0) return null;
+  const d = Math.hypot(du, dv, dz);
+  if (d >= r) return null;
+  if (d < r - 1.5) return 'aero';
+  const rh = Math.hypot(du, dv), step = Math.PI * 2 / ribs;
+  if (rh > 1 && Math.abs(mod(Math.atan2(dv, du) + step / 2, step) - step / 2) * rh < 0.55) return 'pearl~';
+  if (Math.abs(dz - r * 0.38) < 0.5 || Math.abs(dz - r * 0.72) < 0.5) return 'pearl~';
+  const f = facing(du, dv, dz);
+  return f > 0.9 ? 'pearl@4' : f > 0.74 ? 'aero@4' : 'aero~';
+}
+function solar(u, v, z, S, ph = -1) {
+  const { u0, u1, v0, v1, z0, k = 0.45 } = S;
+  if (u < u0 || u >= u1 || v < v0 || v >= v1) return null;
+  const top = z0 + (v1 - v) * k;
+  if (z >= top && z < top + 1) {
+    if (u - u0 < 0.8 || u1 - u < 0.8 || v - v0 < 0.8 || v1 - v < 0.8) return 'chrome@3';
+    if (mod(u - u0, 3) < 0.6 || mod(v - v0, 2.5) < 0.6) return 'chrome@2';
+    if (ph >= 0 && mod((u - u0) + (v1 - v) - ph * 4, 16) < 1.4) return 'solar@4';
+    return 'solar@2';
+  }
+  if (z < top && (Math.abs(u - u0 - 1.5) < 0.6 || Math.abs(u1 - u - 1.5) < 0.6) && (Math.abs(v - v0 - 1.5) < 0.6 || Math.abs(v1 - v - 1.5) < 0.6)) return 'chrome';
+  return null;
+}
+// a rotor face on to the camera, its blades tipped in Tria teal; four phases bring it round
+function rotor(u, v, z, hu, hv, hz, L, ph) {
+  if (Math.abs((u + v - hu - hv) * Math.SQRT1_2) > 0.72) return null;
+  const x = (u - v - hu + hv) * Math.SQRT1_2, y = z - hz;
+  if (Math.hypot(x, y) < 1.3) return 'chrome+';
+  for (let k = 0; k < 3; k++) {
+    const an = Math.PI / 2 + k * Math.PI * 2 / 3 + ph * Math.PI / 6, c = Math.cos(an), s = Math.sin(an);
+    const t = x * c + y * s, off = -x * s + y * c, w = 1.1 - t / L * 0.45;
+    if (t > 1 && t < L && Math.abs(off) < w) return t > L - 1.6 ? 'tria@3' : 'pearl';
+  }
+  return null;
+}
+function turbine(u, v, z, cu, cv, h, r0, r1, L, ph, beacon) {
+  const R = rotor(u, v, z, cu + 1.25, cv + 1.25, h, L, ph); if (R) return R;
+  const d = Math.hypot(u - cu, v - cv);
+  if (z < h && d < r0 + (r1 - r0) * z / h) return z < 1 ? 'chrome' : 'pearl~';
+  const al = (u - cu + v - cv) * Math.SQRT1_2, cr = (u - cu - v + cv) * Math.SQRT1_2;
+  if (al > -2 && al < 1.9 && Math.abs(cr) < 1.2 && z >= h - 1.2 && z < h + 1.4) return 'pearl~';
+  if (beacon && d < 0.8 && z >= h + 1.4 && z < h + 2.4) return beacon;
+  return null;
+}
+function puffTree(u, v, z, cu, cv, hgt, r, s = 0) {
+  const d = Math.hypot(u - cu, v - cv), cz = hgt - r;
+  if (d < 0.9 && z < cz + 1) return 'bark';
+  if (Math.hypot(u - cu, v - cv, (z - cz) * 1.1) < r && vnoise((u + v) / 2, z / 2, 60 + s) > 0.22) {
+    const h = hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 7, s);
+    return h > 0.94 ? 'blush@4' : h > 0.8 ? 'sprout~+' : 'sprout~';
+  }
+  return null;
+}
+
+/* —— A RESIDENCE. A pearl tower on a glass lobby, one storey (FH units) a floor, four homes a floor, one at
+   each half of the two faces the camera sees (slot 0 and 1 on the +v face, 2 and 3 on the +u face).
+   A home's window says who lives there (`lit(floor, slot)`): 0 nobody yet (dark glass), 1 someone (glass
+   with a curtain and a plant), 2 you (Tria teal). Balcony slabs ring every floor, planted on the odd ones,
+   railed on the even; a vine climbs the front corner. The crown is the tower's own: Tria Tower's halo
+   (a teal ring round a spire with a turbine on it, a glass bubble deck), a solar canopy, or a dome —— */
+const FH = 8;
+function towerModel(T, lit, ph) {
+  const { hu, hv, floors } = T, H = (floors + 1) * FH, rc = T.rc ?? 4;
+  return (u, v, z) => {
+    if (z >= H) return crownAt(T, u, v, z - H, ph);
+    const f = Math.floor(z / FH), y = z - f * FH;
+    const skin = rrIn(u, v, 0, 0, hu, hv, rc);
+    if (skin <= 0) {
+      if (f === 0) {
+        // a teal canopy over the lobby's door, on the +v face
+        if (y >= FH - 2 && y < FH - 1 && v > hv && v < hv + 3 && Math.abs(u) < 5) return 'tria';
+        return null;
+      }
+      const b = rrIn(u, v, 0, 0, hu + 2.5, hv + 2.5, rc + 2);
+      if (b > 0) {
+        if (y < 1) return 'pearl+';
+        if (f % 2 === 1 && y < 3 && b < 1.4 && vnoise((u + v) / 2.5, f * 3, 7) > 0.3) return hash(Math.floor(u), Math.floor(v), f) > 0.9 ? 'blush@4' : 'sprout~';
+        if (f % 2 === 0 && y < 2.4 && b < 0.7) return 'aero@3';
+      }
+      return null;
+    }
+    if (skin >= 1.2) return 'pearl';
+    const onV = v > hv - 1.3, onU = u > hu - 1.3;
+    if (f === 0) {
+      if (y >= FH - 1) return 'tria@3';
+      if (onV && Math.abs(u) < 2.6 && y < FH - 2) return Math.abs(u) > 1.8 ? 'mint@3' : 'aero@1';   // the door
+      const w = onV ? u : v;
+      if (y < 1) return 'chrome';
+      return mod(w, 6) < 1 ? 'pearl+' : mod(w + y, 9) < 1 ? 'aero@4' : 'aero';
+    }
+    if (y < 1) return 'pearl+';
+    if (onV && u < -hu + 3 && vnoise(z / 3, f, 11) > 0.42) return 'sprout~';
+    if ((onV || onU) && y >= 2 && y < 7) {
+      const w = onV ? u : v, half = onV ? hu : hv;
+      const local = w < 0 ? w + half : w, slot = (onV ? 0 : 2) + (w < 0 ? 0 : 1);
+      if (local < 1.6 || local > half - 1.6) return 'pearl';
+      if (Math.abs(local - half / 2) < 0.5) return 'pearl+';
+      const k = lit(f, slot);
+      if (k === 2) return mod(local + y, 5) < 1 ? 'mint@4' : y < 3 ? 'tria@4' : 'tria@3';
+      if (k === 1) {
+        if (local < 3.2) return 'cream@3';
+        if (local > half - 3 && y < 3) return 'sprout@3';
+        return mod(local + y, 6) < 1 ? 'aero@4' : 'aero';
+      }
+      return 'aero@1';
+    }
+    return 'pearl';
+  };
+}
+function crownAt(T, u, v, z, ph) {
+  const skin = rrIn(u, v, 0, 0, T.hu, T.hv, T.rc ?? 4);
+  if (z < 2) {
+    if (skin <= 0) return null;
+    if (skin < 1) return 'pearl+';
+    if (z < 1) return lawn(u, v);
+    return vnoise(u / 2, v / 2, 70) > 0.62 ? lawn(u, v, 1) : null;
+  }
+  if (T.crown === 'halo') {
+    const S = T.spire, d = Math.hypot(u, v);
+    const Rt = rotor(u, v, z, 1.25, 1.25, S, S * 0.32, ph); if (Rt) return Rt;
+    if (d < 1.4 && z < S) return 'pearl~';
+    if (d < 0.8 && z >= S + 1 && z < S + 2) return ph % 2 ? 'tria@4' : 'mint@3';
+    const rr = Math.min(T.hu, T.hv) - 1.5, tz = S * 0.55;
+    if (Math.hypot(d - rr, z - tz) < 1.3) return 'tria~';
+    // four struts out to the halo, and its running light, a step round each phase
+    if (Math.abs(z - tz) < 0.6 && d < rr && (Math.abs(u) < 0.5 || Math.abs(v) < 0.5)) return 'chrome+';
+    const B = bubble(u, v, z, 0, 0, 2, Math.min(5, T.hu * 0.4)); if (B) return B;
+    return puffTree(u, v, z, T.hu - 3.5, -T.hv + 3.5, 8, 2.6, 3) || puffTree(u, v, z, -T.hu + 3.5, T.hv - 3.5, 8, 2.6, 5);
+  }
+  if (T.crown === 'solar') return solar(u, v, z, { u0: -T.hu + 2, u1: T.hu - 2, v0: -T.hv + 2, v1: T.hv - 2, z0: 3, k: 0.3 }, ph);
+  if (T.crown === 'dome') return bubble(u, v, z, 0, 0, 1, Math.min(T.hu, T.hv) - 2, 10) || puffTree(u, v, z, T.hu - 2.5, T.hv - 2.5, 7, 2.2, 2);
+  return null;
+}
+// where a home's window is on its tower, in the tower's own units (the middle of the pane, a storey up)
+function windowAt(T, f, slot) {
+  const z = f * FH + 4.5;
+  if (slot < 2) return { u: (slot === 0 ? -1 : 1) * T.hu / 2, v: T.hv, z };
+  return { u: T.hu, v: (slot === 2 ? -1 : 1) * T.hv / 2, z };
+}
+
+/* —— THE COMMONS, a greenhouse bubble on a pearl ring with a pond at its foot; THE FOUNTAIN at the city's
+   middle; turbines on the shore; shade trees; teal lamps —— */
+const greenhouseModel = (u, v, z) => {
+  const d = Math.hypot(u, v);
+  if (z < 2 && d < 16 && d > 14) return z < 1 ? 'chrome' : 'pearl+';
+  return bubble(u, v, z, 0, 0, 0, 15, 12);
+};
+const fountainModel = (ph) => (u, v, z) => {
+  const d = Math.hypot(u, v);
+  if (d < 7.5 && d >= 6.2 && z < 2) return 'pearl+';
+  if (d < 6.2 && z < 1) return Math.abs(d - (1.5 + ph * 1.2)) < 0.5 ? 'aero@4' : 'aero';
+  if (d < 1.2 && z < 3) return 'pearl';
+  const jet = 7 + (ph % 2) * 2;
+  if (d < 0.7 && z >= 3 && z < jet) return 'aero@4';
+  if (Math.abs(z - (jet - 1 - (ph % 2))) < 0.6 && Math.abs(d - (1.5 + ph * 0.6)) < 0.5) return 'aero@3';
+  return null;
+};
+const turbineModel = (ph) => (u, v, z) => turbine(u, v, z, 0, 0, 30, 1.7, 0.9, 9, ph, ph % 2 ? 'tria@4' : 'tria@2');
+const treeModel = (s, hgt, r) => (u, v, z) => puffTree(u, v, z, 0, 0, hgt, r, s);
+const lampModel = (u, v, z) => {
+  const d = Math.max(Math.abs(u), Math.abs(v));
+  if (d >= 1.1 || z >= 9) return null;
+  if (z >= 8) return 'pearl+';
+  if (z >= 6) return 'tria@4';
+  return d < 0.7 ? 'pearl' : null;
+};
+
+/* —— THE MAP. Thirteen tiles of 16 units a side, the 2:1 grid. Water round the edge, a pearl promenade, the
+   paths a cross and a ring, four blocks between them: three residences and the Commons, and the fountain
+   where the paths meet. The residences fill in order, Tria Tower first; one nobody lives in yet is staked
+   out (survey pegs, raw soil) until its first resident moves in —— */
+const TS = 16, NT = 13, WORLD = NT * TS;
+function tileAt(i, j) {
+  if (i <= 0 || j <= 0 || i >= NT - 1 || j >= NT - 1) return 'w';
+  if ((i === 1 || i === NT - 2) && (j === 1 || j === NT - 2)) return 'w';
+  if (i === 6 && j === 6) return 'c';
+  const pi = (i === 2 || i === 6 || i === 10) && j >= 2 && j <= 10, pj = (j === 2 || j === 6 || j === 10) && i >= 2 && i <= 10;
+  if (pi || pj) return 'p';
+  if (i === 1 || i === NT - 2 || j === 1 || j === NT - 2) return 's';
+  return 'g';
+}
+const LOTS = [
+  { id: 'tower', name: 'Tria Tower', cu: 72, cv: 72, hu: 14, hv: 14, crown: 'halo', spire: 26, min: 3, max: 12,
+    about: 'The first tower, where the city began.' },
+  { id: 'sun', name: 'Sunstack', cu: 136, cv: 72, hu: 12, hv: 10, crown: 'solar', min: 0, max: 9,
+    about: 'Runs on its own roof of solar glass.' },
+  { id: 'bloom', name: 'Bloom House', cu: 72, cv: 136, hu: 10, hv: 12, crown: 'dome', min: 0, max: 9,
+    about: 'A garden under glass on every roof.' },
+];
+const UNITS = (L) => L.max * 4;
+const COMMONS = { cu: 136, cv: 136 }, FOUNTAIN = { cu: 104, cv: 104 };
+// what stands on the land besides the towers, each [u, v, kind]
+const DECOR = [
+  // the Commons' pond and trees round the greenhouse
+  [116, 118, 'tree0'], [156, 117, 'tree1'], [117, 156, 'tree2'],
+  // a tree at each residence's front corners
+  [92, 52, 'tree1'], [52, 92, 'tree2'], [92, 92, 'tree0'], [156, 52, 'tree2'], [156, 92, 'tree1'], [116, 52, 'tree0'],
+  [52, 156, 'tree1'], [92, 156, 'tree2'], [52, 116, 'tree0'],
+  // the shore's turbines and trees
+  [24, 72, 'turbine'], [72, 24, 'turbine'], [184, 104, 'turbine'], [104, 184, 'turbine'],
+  [24, 136, 'tree1'], [136, 24, 'tree2'], [184, 56, 'tree0'], [56, 184, 'tree1'], [184, 152, 'tree2'], [152, 184, 'tree0'],
+  // teal lamps where the paths meet
+  [46, 46, 'lamp'], [110, 46, 'lamp'], [174, 46, 'lamp'], [46, 110, 'lamp'], [174, 110, 'lamp'], [46, 174, 'lamp'], [110, 174, 'lamp'], [174, 174, 'lamp'],
+];
+
+/* ════ YOUR MINI ═══════════════════════════════════════════════════════════════════════════════════════
+   A Mini is eleven small numbers (`v` is its shape's version), so it travels and keeps in a few bytes.
+   The big one (16 x 26, the maker and your home) and the small one (6 x 11, the city's paths) are drawn
+   from the same numbers, light from the upper left and a 1px outline, as the games draw everything. */
+const SKIN = [['#ffe6d4', 'Porcelain'], ['#f7d2b4', 'Peach'], ['#ecb892', 'Sand'], ['#d9a074', 'Honey'], ['#c0845a', 'Caramel'], ['#9e6644', 'Cocoa'], ['#7a4a2e', 'Umber'], ['#58341f', 'Espresso']];
+const HAIR = ['Buzz', 'Crop', 'Swoop', 'Bob', 'Long', 'Curls', 'Bun', 'Puffs'];
+const HAIR_C = [['#1f1b22', 'Ink'], ['#43291c', 'Brunette'], ['#6e4126', 'Chestnut'], ['#a5502a', 'Copper'], ['#d8a44a', 'Honey'], ['#f1dc9e', 'Butter'], ['#dfe6ea', 'Silver'], ['#ff86b4', 'Bubblegum'], ['#00c9ce', 'Tria'], ['#a88cf6', 'Lilac']];
+const EYES = ['Dot', 'Tall', 'Happy', 'Lashes', 'Sleepy'];
+const MOUTH = ['Smile', 'Grin', 'Small', 'Open', 'Flat'];
+const TOP = ['Tee', 'Hoodie', 'Tank', 'Dress'];
+const CLOTH = [['#00c9ce', 'Tria'], ['#00cc9e', 'Mint'], ['#ff6f91', 'Pink'], ['#ffb23f', 'Marigold'], ['#7c6cf0', 'Violet'], ['#3b82f6', 'Ocean'], ['#f2f0ea', 'Cloud'], ['#2b2f36', 'Night'], ['#e5484d', 'Cherry'], ['#9bd35a', 'Lime']];
+const BOTTOM = [['#3d5d8e', 'Denim'], ['#24272d', 'Black'], ['#c7b186', 'Khaki'], ['#efece4', 'White'], ['#5b6a3a', 'Olive'], ['#00a3a6', 'Teal']];
+const EXTRA = ['None', 'Blush', 'Freckles', 'Glasses', 'Earrings'];
+const MINI_KEYS = ['skin', 'hair', 'hairC', 'eyes', 'mouth', 'top', 'topC', 'botC', 'extra'];
+const MINI_OPTS = { skin: SKIN.length, hair: HAIR.length, hairC: HAIR_C.length, eyes: EYES.length, mouth: MOUTH.length, top: TOP.length, topC: CLOTH.length, botC: BOTTOM.length, extra: EXTRA.length };
+// a Mini out of any seed (a resident who hasn't made theirs yet still walks the city, drawn from their id)
+function seededMini(seed) {
+  let a = strHash(String(seed)) || 1;
+  const rnd = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const m = { v: 1 };
+  for (const k of MINI_KEYS) m[k] = Math.floor(rnd() * MINI_OPTS[k]);
+  if (rnd() < 0.55) m.extra = 0;
+  return m;
+}
+// a Mini as kept, checked: anything missing or out of range becomes the seed's
+function cleanMini(m, seed) {
+  const s = seededMini(seed), out = { v: 1 };
+  for (const k of MINI_KEYS) { const n = m && Number.isInteger(m[k]) ? m[k] : -1; out[k] = n >= 0 && n < MINI_OPTS[k] ? n : s[k]; }
+  return out;
+}
+const miniKey = (m) => MINI_KEYS.map(k => m[k]).join('.');
+const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const rgbHex = (r) => '#' + r.map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+const tone = (h, t) => { const c = hexRgb(h); return rgbHex(c.map(x => t > 0 ? x + (255 - x) * t : x * (1 + t))); };
+
+/* the big Mini, 16 x 26 before its outline. Poses: stand, walk0, walk1 (a leg lifted), blink, wave */
+function miniPixels(m, pose = 'stand') {
+  const W = 16, H = 26, px = new Array(W * H).fill(null), part = new Array(W * H).fill(0);
+  const set = (x, y, c, p = 1) => { if (x >= 0 && y >= 0 && x < W && y < H) { px[y * W + x] = c; part[y * W + x] = p; } };
+  const skin = SKIN[m.skin][0], hc = HAIR_C[m.hairC][0], tc = CLOTH[m.topC][0], bc = BOTTOM[m.botC][0], hs = HAIR[m.hair];
+  const eye = '#1a1416', shoe = '#f4f8f8';
+  const inHead = (x, y) => ((x + 0.5 - 7.5) / 5.6) ** 2 + ((y + 0.5 - 8) / 5.2) ** 2 <= 1;
+  const inE = (x, y, cx, cy, rx, ry) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
+  const face = (x, y) => x >= 4 && x <= 11 && y >= 8;
+  // 1, the hair behind: Long to the shoulder blades, Bob and Curls round the head
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (hs === 'Long' && x >= 2 && x <= 13 && y >= 6 && y <= 18 && !((x === 2 || x === 13) && y === 18)) set(x, y, hc, 2);
+    if (hs === 'Bob' && inE(x, y, 7.5, 8, 6.6, 6.2) && y <= 13) set(x, y, hc, 2);
+    if (hs === 'Curls' && inE(x, y, 7.5, 7.6, 6.8, 6.6) && y <= 14 && (hash(x, y, 9) > 0.18 || inE(x, y, 7.5, 7.6, 5.8, 5.6))) set(x, y, hc, 2);
+  }
+  // 2, the body: legs, shoes, then the top, then the arms
+  const lift = pose === 'walk0' ? 0 : pose === 'walk1' ? 1 : -1;
+  for (let x = 5; x <= 10; x++) set(x, 20, bc, 3);
+  for (const [l, x0] of [[0, 5], [1, 9]]) {
+    const up = lift === l ? 1 : 0;
+    for (let y = 21; y <= 22 - up; y++) for (let x = x0; x <= x0 + 1; x++) set(x, y, TOP[m.top] === 'Dress' ? skin : bc, 3);
+    for (let x = x0 - (l ? 0 : 1); x <= x0 + 1 + (l ? 1 : 0); x++) set(x, 23 - up, shoe, 4);
+  }
+  const top = TOP[m.top];
+  for (let y = 14; y <= 19; y++) for (let x = 5; x <= 10; x++) set(x, y, tc, 5);
+  if (top === 'Tank') { set(5, 14, skin, 6); set(10, 14, skin, 6); for (let x = 7; x <= 8; x++) set(x, 14, skin, 6); }
+  if (top === 'Dress') for (let y = 19; y <= 21; y++) for (let x = 4 - (y > 20 ? 1 : 0); x <= 11 + (y > 20 ? 1 : 0); x++) set(x, y, tc, 5);
+  if (top === 'Hoodie') { for (let x = 4; x <= 11; x++) set(x, 13, tone(tc, -0.25), 5); for (let x = 6; x <= 9; x++) set(x, 18, tone(tc, -0.18), 5); set(7, 15, '#f4f8f8', 5); set(8, 16, '#f4f8f8', 5); }
+  const sleeve = (y) => top === 'Hoodie' ? y <= 17 : top === 'Tank' ? false : y <= 15;
+  for (let y = 14; y <= 18; y++) {
+    set(4, y, sleeve(y) ? tc : skin, sleeve(y) ? 5 : 6);
+    if (pose !== 'wave') set(11, y, sleeve(y) ? tc : skin, sleeve(y) ? 5 : 6);
+  }
+  if (pose === 'wave') { for (let y = 10; y <= 14; y++) set(12, y, y >= 13 && sleeve(15) ? tc : skin, 6); set(11, 14, sleeve(14) ? tc : skin, 5); }
+  // 3, the head
+  for (let y = 0; y < 14; y++) for (let x = 0; x < W; x++) if (inHead(x, y)) set(x, y, skin, 6);
+  // 4, the face
+  const eyesAt = [5, 10], es = EYES[m.eyes];
+  for (const cx of eyesAt) {
+    if (pose === 'blink' || es === 'Sleepy') { set(cx, 9, eye, 7); set(cx + (cx < 7 ? 1 : -1), 9, eye, 7); continue; }
+    if (es === 'Dot') set(cx, 9, eye, 7);
+    else if (es === 'Tall') { set(cx, 8, eye, 7); set(cx, 9, eye, 7); set(cx, 8, '#ffffff', 7); }
+    else if (es === 'Happy') { set(cx - 1, 9, eye, 7); set(cx, 8, eye, 7); set(cx + 1, 9, eye, 7); }
+    else if (es === 'Lashes') { set(cx, 8, eye, 7); set(cx, 9, eye, 7); set(cx + (cx < 7 ? -1 : 1), 7, eye, 7); }
+  }
+  const lip = tone(skin, -0.45), tongue = '#e46a7e', ms = MOUTH[m.mouth];
+  if (ms === 'Smile') { set(6, 10, lip, 7); set(9, 10, lip, 7); set(7, 11, lip, 7); set(8, 11, lip, 7); }
+  else if (ms === 'Grin') { for (let x = 6; x <= 9; x++) set(x, 11, eye, 7); set(7, 12, tongue, 7); set(8, 12, tongue, 7); set(5, 10, lip, 7); set(10, 10, lip, 7); }
+  else if (ms === 'Small') { set(7, 11, lip, 7); set(8, 11, lip, 7); }
+  else if (ms === 'Open') { set(7, 11, eye, 7); set(8, 11, eye, 7); set(7, 12, tongue, 7); set(8, 12, tongue, 7); }
+  else { for (let x = 6; x <= 9; x++) set(x, 11, lip, 7); }
+  const ex = EXTRA[m.extra];
+  if (ex === 'Blush') { set(3, 10, '#ff9fb2', 7); set(4, 10, '#ff9fb2', 7); set(11, 10, '#ff9fb2', 7); set(12, 10, '#ff9fb2', 7); }
+  if (ex === 'Freckles') { const fk = tone(skin, -0.28); for (const [x, y] of [[3, 10], [4, 11], [11, 11], [12, 10]]) set(x, y, fk, 7); }
+  if (ex === 'Earrings') { set(2, 11, '#ffe08a', 7); set(13, 11, '#ffe08a', 7); }
+  if (ex === 'Glasses') {
+    const gf = '#1a1416';
+    for (const cx of eyesAt) {
+      for (let x = cx - 1; x <= cx + 1; x++) { set(x, 7, gf, 7); set(x, 10, gf, 7); }
+      set(cx - 2, 8, gf, 7); set(cx - 2, 9, gf, 7); set(cx + 2, 8, gf, 7); set(cx + 2, 9, gf, 7);
+    }
+    set(7, 8, gf, 7); set(8, 8, gf, 7);
+  }
+  // 5, the hair in front
+  for (let y = 0; y < 16; y++) for (let x = 0; x < W; x++) {
+    let on = false;
+    const h = inHead(x, y), crop = h && (y <= 6 || (y <= 9 && (x <= 3 || x >= 12)));
+    if (hs === 'Buzz') on = h && (y <= 4 || (y <= 6 && (x <= 3 || x >= 12)));
+    else if (hs === 'Crop') on = crop;
+    else if (hs === 'Swoop') on = crop || (y === 7 && x >= 3 && x <= 10) || (y === 8 && x >= 2 && x <= 4);
+    else if (hs === 'Bob') on = (h && y <= 7) || (inE(x, y, 7.5, 8, 6.6, 6.2) && y <= 13 && !face(x, y));
+    else if (hs === 'Long') on = (h && y <= 6) || (y === 7 && h && x <= 6) || (inE(x, y, 7.5, 8, 6.6, 6.2) && y <= 15 && !face(x, y)) || ((x === 2 || x === 3 || x === 12 || x === 13) && y >= 12 && y <= 15);
+    else if (hs === 'Curls') on = (inE(x, y, 7.5, 7.6, 6.8, 6.6) && y <= 7 && (hash(x, y, 9) > 0.18 || h)) || (y === 8 && (x === 4 || x === 6 || x === 9 || x === 11)) || (inE(x, y, 7.5, 7.6, 6.8, 6.6) && y <= 12 && (x <= 3 || x >= 12));
+    else if (hs === 'Bun') on = crop || inE(x, y, 7.5, 1.6, 2.4, 2.1);
+    else if (hs === 'Puffs') on = crop || inE(x, y, 2.6, 3.2, 2.3, 2.3) || inE(x, y, 12.4, 3.2, 2.3, 2.3);
+    if (on) set(x, y, hc, 8);
+  }
+  // the light from the upper left: an edge facing it a step up, one facing away a step down
+  const out = px.slice();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const c = px[y * W + x], p = part[y * W + x];
+    if (!c || p === 7) continue;
+    // (the face's own marks are drawn ON the skin, so they never count as an edge of it)
+    const empty = (dx, dy) => { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H || !px[Y * W + X]) return true; const q = part[Y * W + X]; return q !== p && !(q === 7 && p === 6); };
+    if (empty(1, 0) || empty(0, 1)) out[y * W + x] = tone(c, -0.2);
+    else if (empty(-1, 0) || empty(0, -1)) out[y * W + x] = tone(c, 0.22);
+  }
+  return { W, H, px: out };
+}
+/* the small Mini, the city's: 6 x 11, a head of hair over a face, a top, legs and white shoes */
+function tinyPixels(m, pose = 'stand') {
+  const W = 6, H = 11, px = new Array(W * H).fill(null);
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) px[y * W + x] = c; };
+  const skin = SKIN[m.skin][0], hc = HAIR_C[m.hairC][0], tc = CLOTH[m.topC][0], bc = BOTTOM[m.botC][0], hs = HAIR[m.hair], top = TOP[m.top];
+  if (hs === 'Bun') { set(2, 0, hc); set(3, 0, hc); }
+  if (hs === 'Puffs') { set(0, 1, hc); set(5, 1, hc); }
+  for (let x = 1; x <= 4; x++) set(x, 1, hc);
+  for (let x = 0; x <= 5; x++) set(x, 2, x === 0 || x === 5 ? (hs === 'Buzz' ? null : hc) : hc);
+  for (let y = 3; y <= 4; y++) for (let x = 1; x <= 4; x++) set(x, y, skin);
+  if (hs === 'Swoop' || hs === 'Curls') set(1, 3, hc);
+  if (hs === 'Long' || hs === 'Bob' || hs === 'Curls') for (let y = 3; y <= (hs === 'Long' ? 6 : 4); y++) { set(0, y, hc); set(5, y, hc); }
+  set(2, 4, '#1a1416'); set(4, 4, '#1a1416');
+  for (let x = 1; x <= 4; x++) set(x, 5, tc);
+  for (let x = 1; x <= 4; x++) set(x, 6, tc);
+  if (!(hs === 'Long')) { set(0, 5, top === 'Tank' ? skin : tc); set(5, 5, top === 'Tank' ? skin : tc); set(0, 6, skin); set(5, 6, skin); }
+  for (let x = 1; x <= 4; x++) set(x, 7, top === 'Dress' ? tc : bc);
+  if (top === 'Dress') { set(0, 7, tc); set(5, 7, tc); }
+  const l = pose === 'walk0' ? 0 : pose === 'walk1' ? 1 : -1;
+  for (const [k, x0] of [[0, 1], [1, 3]]) {
+    const legC = top === 'Dress' ? skin : bc;
+    if (l === k) { set(x0, 8, '#f4f8f8'); set(x0 + 1, 8, '#f4f8f8'); }
+    else { set(x0, 8, legC); set(x0 + 1, 8, legC); set(x0, 9, '#f4f8f8'); set(x0 + 1, 9, '#f4f8f8'); }
+  }
+  // a touch of the light: the right column a step down
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = px[y * W + x]; if (c && (x === W - 1 || !px[y * W + x + 1]) && y > 0) px[y * W + x] = tone(c, -0.18); }
+  return { W, H, px };
+}
+// pixels to a canvas wearing the 1px outline, its anchor at the feet
+function pixCanvas({ W, H, px }, flip) {
+  const c = document.createElement('canvas'); c.width = W + 2; c.height = H + 2;
+  const x = c.getContext('2d'), im = x.createImageData(W + 2, H + 2), d = im.data;
+  const at = (X, Y) => X >= 0 && Y >= 0 && X < W && Y < H ? px[Y * W + (flip ? W - 1 - X : X)] : null;
+  for (let Y = -1; Y <= H; Y++) for (let X = -1; X <= W; X++) {
+    let col = at(X, Y);
+    if (!col && (at(X - 1, Y) || at(X + 1, Y) || at(X, Y - 1) || at(X, Y + 1))) col = K;
+    if (!col) continue;
+    const i = ((Y + 1) * (W + 2) + X + 1) * 4, n = hexRgb(col);
+    d[i] = n[0]; d[i + 1] = n[1]; d[i + 2] = n[2]; d[i + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+  c.ax = Math.floor((W + 2) / 2); c.ay = H + 1;
+  c.alpha = new Uint8Array((W + 2) * (H + 2)); for (let i = 0; i < c.alpha.length; i++) c.alpha[i] = d[i * 4 + 3] ? 1 : 0;
+  return c;
+}
+const MINI_SPR = new Map();
+function miniSpr(m, pose, flip, tiny) {
+  const key = (tiny ? 't' : 'b') + miniKey(m) + pose + (flip ? 'f' : '');
+  let s = MINI_SPR.get(key);
+  if (!s) { s = pixCanvas(tiny ? tinyPixels(m, pose) : miniPixels(m, pose), flip); MINI_SPR.set(key, s); }
+  return s;
+}
+
+/* ════ THE ROOM ════════════════════════════════════════════════════════════════════════════════════════
+   An apartment is cut away like a doll's house: a timber floor 48 units a side on a pearl slab, two walls
+   behind it (the −u wall with the teal door and a living wall of plants, the −v wall with the round window
+   onto the city), a teal band and a chrome skirting round both. The floor is laid as 6 x 6 cells of 8 units
+   (ROOM_CELL), the grid what furnishes it will stand on. The room is THE ROOM'S DATA, kept with your Mini:
+   `{ floor, wall, items: [] }`, and items are `{ id, kind, c: [col, row], turn }` once furnishing lands */
+const ROOM_R = 26, ROOM_Z = 40, ROOM_IN = 24, ROOM_CELL = 8, ROOM_FLOOR = 2;
+const blankRoom = () => ({ v: 1, floor: 'timber', wall: 'pearl', items: [] });
+function roomModel(u, v, z) {
+  const inU = u >= -ROOM_IN && u < ROOM_IN, inV = v >= -ROOM_IN && v < ROOM_IN;
+  // the slab and the floor
+  if (z < ROOM_FLOOR && u >= -ROOM_R && v >= -ROOM_R && u < ROOM_IN + 1 && v < ROOM_IN + 1) {
+    if (z < 1 || !inU || !inV) return u > ROOM_IN - 0.5 || v > ROOM_IN - 0.5 ? 'pearl+' : 'pearl';
+    const cu = mod(u + ROOM_IN, ROOM_CELL), cv = mod(v + ROOM_IN, ROOM_CELL);
+    if (cu < 1 && cv < 1) return 'timber+';                     // a cell's corner: where furniture will stand
+    return mod(v + ROOM_IN, 4) < 0.7 ? 'timber-' : hash(Math.floor((u + 99) / 12), Math.floor(v / 4), 3) > 0.6 ? 'timber+' : 'timber';
+  }
+  if (z >= ROOM_Z) return null;
+  const wallU = u >= -ROOM_R && u < -ROOM_IN && v >= -ROOM_R && v < ROOM_IN;
+  const wallV = v >= -ROOM_R && v < -ROOM_IN && u >= -ROOM_R && u < ROOM_IN;
+  // the living wall: a planter's worth of leaves on the −u wall's face
+  if (u >= -ROOM_IN && u < -ROOM_IN + 1.4 && v >= 8 && v < 21 && z >= 12 && z < 32 && vnoise(v / 2.2, z / 2.4, 5) > 0.3) {
+    return hash(Math.floor(v), Math.floor(z), 4) > 0.93 ? 'blush@4' : 'sprout~';
+  }
+  if (u >= -ROOM_IN && u < -ROOM_IN + 2 && v >= 7 && v < 22 && z >= 10 && z < 12) return 'timber';
+  if (!wallU && !wallV) return null;
+  if (z >= ROOM_Z - 2) return 'pearl+';
+  if (z < ROOM_FLOOR + 2) return 'chrome';
+  if (z >= ROOM_FLOOR + 4 && z < ROOM_FLOOR + 5) return 'tria';
+  if (wallU) {
+    // the door, a teal frame round frosted aero
+    if (v >= -14 && v < -4 && z < 26) return v < -13 || v >= -5 || z >= 25 ? 'tria@3' : (z > 14 && z < 15 ? 'pearl+' : 'aero@3');
+    return 'pearl';
+  }
+  // the round window: a pearl frame, the sky in it and the city's towers against it
+  const wu = u - 4, wz = z - 21, d = Math.hypot(wu, wz);
+  if (d < 12) {
+    if (d >= 10.6) return 'pearl+';
+    if (Math.abs(wu) < 0.5 || Math.abs(wz) < 0.5) return 'pearl+';
+    const sky = hash(Math.floor((u + 40) / 3), 7, 2), tower = wz < -2 + sky * 9 && mod(u, 3) < 2.4;
+    if (tower) return hash(Math.floor(u), Math.floor(z / 2), 5) > 0.82 ? 'tria@4' : 'aero@1';
+    return wz > 5 ? 'aero@4' : 'aero@3';
+  }
+  return 'pearl';
+}
+
+/* ════ THE STATE ═══════════════════════════════════════════════════════════════════════════════════════
+   `me` is who you are (Tria says, THE BRIDGE), `residents` everyone with a home (Tria's order, oldest
+   account first, is the order they moved in), `home` your Mini and your room */
+let me = { id: 'local', name: 'You', username: '' };
+let residents = [];
+let home = null;                           // { v, mini, room, at } once you've moved in
+const homeKey = () => `triacity.home.${me.id || 'local'}`;
+function readHome() {
+  try { const h = JSON.parse(localStorage.getItem(homeKey()) || 'null'); if (h && h.mini) return { v: 1, mini: cleanMini(h.mini, me.id), room: h.room || blankRoom(), at: +h.at || 0 }; } catch { /* none */ }
+  return null;
+}
+function keepHome() {
+  home.at = Date.now();
+  try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ }
+  say({ cd: 'home', home: { mini: home.mini, room: home.room } });
+}
+// everyone's place: lot, floor (1 up), slot. Assigned in order, Tria Tower first
+let places = new Map();                    // id → { lot, f, slot, apt }
+let lotsNow = [];                          // per lot: { L, people: [], floors, staked }
+let waiting = 0;
+function settle() {
+  places = new Map(); lotsNow = LOTS.map(L => ({ L, people: [], floors: 0, staked: false }));
+  waiting = 0;
+  let li = 0;
+  for (const r of residents) {
+    while (li < LOTS.length && lotsNow[li].people.length >= UNITS(LOTS[li])) li++;
+    if (li >= LOTS.length) { waiting++; continue; }
+    const lot = lotsNow[li], k = lot.people.length;
+    lot.people.push(r);
+    const f = 1 + Math.floor(k / 4), slot = k % 4;
+    places.set(r.id, { lot: li, f, slot, apt: `${f}${'ABCD'[slot]}` });
+  }
+  for (const lot of lotsNow) {
+    lot.floors = Math.max(lot.L.min, Math.ceil(lot.people.length / 4));
+    lot.staked = lot.floors === 0;
+  }
+}
+const lotOfId = (id) => places.get(id);
+
+/* ════ THE SCENES ══════════════════════════════════════════════════════════════════════════════════════
+   One canvas at a few screen pixels to a board pixel, as the suite draws. The city pans under a drag; a
+   tap asks what's under it (a Mini, a building), back to front. Your home is the room scene */
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let PX = 2, BW = 0, BH = 0, scene = 'city', t = 0;
+const SPR = { towers: [], turbine: [], fountain: [], trees: [], lamp: null, greenhouse: null, room: null };
+let ground = null, groundWater = [], WM = 56, GS = 0;
+const cam = { x: 0, y: 0, set: false };
+function layout() {
+  const W = innerWidth, H = innerHeight;
+  PX = scene === 'room' ? Math.max(2, Math.min(4, Math.floor(Math.min(W / 120, H / 190)))) : Math.max(2, Math.min(3, Math.round(Math.min(W / 200, H / 330))));
+  BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
+  cv.width = BW; cv.height = BH;
+  cv.style.width = BW * PX + 'px'; cv.style.height = BH * PX + 'px';
+  ctx.imageSmoothingEnabled = false;
+  if (!cam.set) aimCity(WORLD / 2, WORLD / 2, 0);
+  clampCam();
+  draw();
+}
+// world (u, v, z) to the board, through the ground's canvas, whose origin (0, 0) is at (GS, WM)
+const toScr = (u, v, z = 0) => ({ x: cam.x + GS + (u - v), y: cam.y + WM + (u + v) / 2 - z });
+function aimCity(u, v, z) {
+  GS = WORLD + 2 * WM;
+  cam.x = Math.round(BW / 2 - GS - (u - v)); cam.y = Math.round(BH * 0.6 - WM - (u + v) / 2 + z);
+  cam.set = true;
+}
+function clampCam() {
+  const c = toScr(WORLD / 2, WORLD / 2);
+  const dx = c.x - BW / 2, dy = c.y - BH / 2, mx = WORLD * 0.62, my = WORLD * 0.36;
+  if (dx > mx) cam.x -= dx - mx; if (dx < -mx) cam.x -= dx + mx;
+  if (dy > my) cam.y -= dy - my; if (dy < -my) cam.y -= dy + my;
+}
+
+/* THE GROUND, baked once a city: the sea deepening away from the shore, the pearl promenade with its kerb,
+   the paving with Tria teal set into each path's middle, the grass, the plaza's rings, and a staked lot's
+   raw soil and pegs */
+const GC = {
+  deep: '#15627a', mid: '#1d7c94', near: '#2696ae', crest: '#5ccad8', kerb: '#86949a', kerbLit: '#eef4f4',
+  prom: '#d4e0e2', promJ: '#b4c4c8', pave: '#c0d0d4', paveLit: '#dde8ea', teal: '#00c9ce', mint: '#00cc9e',
+  grass: '#5fa532', grassD: '#3a7522', grassL: '#a2d458', soil: '#6a583c', soilL: '#98825e', plaza: '#e6f0f0',
+};
+function bakeGround() {
+  GS = WORLD + 2 * WM;
+  const GW = 2 * GS + 1, GH = WORLD + 2 * WM + 1;
+  const c = document.createElement('canvas'); c.width = GW; c.height = GH;
+  const g = c.getContext('2d'), im = g.createImageData(GW, GH), d = im.data;
+  const col = {}; const C = (h) => col[h] || (col[h] = hexRgb(h));
+  groundWater = [];
+  const staked = lotsNow.filter(l => l.staked).map(l => l.L);
+  for (let Y = 0; Y < GH; Y++) for (let X = 0; X < GW; X++) {
+    const a = X - GS, b = 2 * (Y - WM), u = (a + b) / 2, v = (b - a) / 2;
+    const i = Math.floor(u / TS), j = Math.floor(v / TS), T = tileAt(i, j), lu = u - i * TS, lv = v - j * TS;
+    let h;
+    if (T === 'w') {
+      // how far out from the land, in units
+      const du = Math.max(TS - u, u - (WORLD - TS), 0), dv = Math.max(TS - v, v - (WORLD - TS), 0);
+      let dist = Math.hypot(du, dv);
+      if (dist === 0) dist = Math.min(Math.abs(lu - 8), Math.abs(lv - 8)) < 8 ? 2 : 2;
+      const n = vnoise(u / 10, v / 10, 3) * 6;
+      h = dist + n < 9 ? GC.near : dist + n < 18 + 6 * bayer(X, Y) ? GC.mid : GC.deep;
+      if (mod(u + v + vnoise(u / 7, v / 7, 4) * 9, 19) < 1 && hash(Math.floor(u / 3), Math.floor(v / 3), 2) > 0.55 && dist < 40) h = GC.crest;
+      if (hash(X, Y, 1) > 0.93) groundWater.push(X, Y);
+    } else {
+      // the kerb where the land meets the water
+      const wl = tileAt(i - 1, j) === 'w' && lu < 1.6, wr = tileAt(i + 1, j) === 'w' && lu > TS - 1.6;
+      const wt = tileAt(i, j - 1) === 'w' && lv < 1.6, wb = tileAt(i, j + 1) === 'w' && lv > TS - 1.6;
+      if (wl || wr || wt || wb) h = (wr || wb) ? GC.kerb : GC.kerbLit;
+      else if (T === 's') {
+        h = mod(u, 4) < 0.7 || mod(v, 4) < 0.7 ? GC.promJ : GC.prom;
+        if (vnoise(u / 3, v / 3, 12) > 0.74) h = hash(Math.floor(u), Math.floor(v), 13) > 0.9 ? '#ff9fb2' : GC.grass;
+      } else if (T === 'p') {
+        h = (Math.floor(u / 4) + Math.floor(v / 4)) % 2 ? GC.pave : GC.paveLit;
+        if (lu < 1 || lu > TS - 1 || lv < 1 || lv > TS - 1) {
+          // the paths' edges, where they meet grass, a kerb of pearl
+          const side = (lu < 1 && tileAt(i - 1, j) === 'g') || (lu > TS - 1 && tileAt(i + 1, j) === 'g') || (lv < 1 && tileAt(i, j - 1) === 'g') || (lv > TS - 1 && tileAt(i, j + 1) === 'g');
+          if (side) h = GC.kerbLit;
+        }
+        // Tria teal set into the path's middle, a dash every six units, along whichever way it runs
+        const alongU = (j === 2 || j === 6 || j === 10), alongV = (i === 2 || i === 6 || i === 10);
+        if (alongU && Math.abs(lv - 8) < 0.8 && mod(u, 6) < 2.5) h = mod(u, 12) < 6 ? GC.teal : GC.mint;
+        if (alongV && Math.abs(lu - 8) < 0.8 && mod(v, 6) < 2.5) h = mod(v, 12) < 6 ? GC.teal : GC.mint;
+      } else if (T === 'c') {
+        const dd = Math.hypot(u - FOUNTAIN.cu, v - FOUNTAIN.cv);
+        h = mod(dd, 4) < 1.1 ? (mod(dd, 8) < 4 ? GC.teal : GC.mint) : GC.plaza;
+      } else {
+        const n = vnoise(u / 4, v / 4, 21) + (bayer(X, Y) - 0.5) * 0.1;
+        h = n > 0.66 ? GC.grassL : n < 0.3 ? GC.grassD : GC.grass;
+        const hh = hash(Math.floor(u), Math.floor(v), 22);
+        if (hh > 0.985) h = hh > 0.993 ? '#ff9fb2' : '#f5ecd8';
+        // the Commons' pond, a pearl rim round it
+        const pd = Math.hypot(u - (COMMONS.cu + 16), v - (COMMONS.cv + 16));
+        if (pd < 6) h = pd > 5 ? GC.kerbLit : pd > 4.2 ? GC.near : mod(pd, 2) < 0.6 ? GC.crest : GC.near;
+        // a lot nobody lives on yet: raw soil, its outline pegged out in teal dashes
+        for (const L of staked) {
+          const s = rrIn(u, v, L.cu, L.cv, L.hu + 2, L.hv + 2, 3);
+          if (s > 0) h = s < 1 ? (mod(u + v, 4) < 2 ? GC.teal : GC.soilL) : hash(Math.floor(u), Math.floor(v), 30) > 0.8 ? GC.soilL : GC.soil;
+        }
+      }
+    }
+    const k = (Y * GW + X) * 4, rgb = C(h);
+    d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  ground = c;
+}
+
+// the sprites a city needs, made once (a tower again when its floors change)
+function lit(lotIndex) {
+  return (f, slot) => {
+    const p = lotsNow[lotIndex].people[(f - 1) * 4 + slot];
+    return !p ? 0 : p.id === me.id ? 2 : 1;
+  };
+}
+function buildTowers() {
+  SPR.towers = lotsNow.map((lot, li) => {
+    if (lot.staked) return null;
+    const T = { ...lot.L, floors: lot.floors }, H = (lot.floors + 1) * FH + (T.crown === 'halo' ? T.spire + 14 : 14);
+    const R = Math.max(T.hu, T.hv) + 4;
+    // the halo's tower turns its rotor: four phases; the others one
+    const n = T.crown === 'halo' || T.crown === 'solar' ? PH_N : 1;
+    return { T, frames: Array.from({ length: n }, (_, ph) => render(towerModel(T, lit(li), ph), R, H)) };
+  });
+}
+function buildStatic() {
+  SPR.turbine = Array.from({ length: PH_N }, (_, ph) => render(turbineModel(ph), 11, 42));
+  SPR.fountain = Array.from({ length: PH_N }, (_, ph) => render(fountainModel(ph), 8, 12));
+  SPR.trees = [render(treeModel(1, 14, 5), 6, 15), render(treeModel(2, 11, 4.4), 5, 12), render(treeModel(3, 16, 5.6), 7, 17)];
+  SPR.lamp = render(lampModel, 2, 10);
+  SPR.greenhouse = render(greenhouseModel, 18, 18);
+}
+
+/* THE WALKERS: residents' Minis on the paths, tile to tile, a pause now and then. Up to 24, you always
+   among them. The paths are tile centres; the fountain's tile is stepped round */
+const PATH = [];
+for (let i = 2; i <= 10; i++) for (let j = 2; j <= 10; j++) if (tileAt(i, j) === 'p') PATH.push(i * 100 + j);
+const PSET = new Set(PATH);
+const nbrs = (n) => [n + 100, n - 100, n + 1, n - 1].filter(m => PSET.has(m));
+let walkers = [];
+function seedWalkers() {
+  const list = residents.slice(0, 24);
+  if (home && !list.find(r => r.id === me.id)) list.unshift(residents.find(r => r.id === me.id));
+  walkers = list.filter(Boolean).map((r, k) => {
+    const at = PATH[Math.floor(hash(k, strHash(r.id) % 997, 1) * PATH.length)];
+    return { r, mini: r.id === me.id && home ? home.mini : cleanMini(r.mini, r.id), from: at, to: at, f: 1, wait: hash(k, 3) * 3, prev: 0, flip: false };
+  });
+}
+const nodeUV = (n) => ({ u: Math.floor(n / 100) * TS + TS / 2, v: (n % 100) * TS + TS / 2 });
+function stepWalkers(dt) {
+  for (const w of walkers) {
+    if (w.wait > 0) { w.wait -= dt; continue; }
+    if (w.f >= 1) {
+      const next = nbrs(w.to).filter(n => n !== w.from);
+      w.from = w.to; w.to = next.length ? next[Math.floor(Math.random() * next.length)] : w.from; w.f = 0;
+      if (Math.random() < 0.18) w.wait = 1 + Math.random() * 3;
+      const a = nodeUV(w.from), b = nodeUV(w.to);
+      w.flip = (b.u - b.v) - (a.u - a.v) < 0;
+    }
+    w.f = Math.min(1, w.f + dt * 9 / TS);
+  }
+}
+const walkerUV = (w) => { const a = nodeUV(w.from), b = nodeUV(w.to); return { u: a.u + (b.u - a.u) * w.f, v: a.v + (b.v - a.v) * w.f }; };
+
+/* THE ROOM'S MINI: stands about, wanders now and then, walks where you tap, waves when you tap it */
+const roomMini = { u: 4, v: 6, tu: 4, tv: 6, flip: false, wave: 0, idle: 2, blink: 0 };
+
+// the sky: Frutiger Aero's, in stepped bands dithered where they meet, a few pixel clouds drifting
+const SKY = ['#5fb6e6', '#7cc6ee', '#9bd5f2', '#bde4f5', '#dcf1f6'];
+const CLOUDS = [[0.12, 0.1, 1.0], [0.58, 0.05, 0.8], [0.86, 0.18, 1.2], [0.34, 0.24, 0.7]];
+let skyImg = null, skyFor = '';
+function drawSky(h) {
+  const key = BW + 'x' + h;
+  if (skyFor !== key) {
+    const c = document.createElement('canvas'); c.width = BW; c.height = Math.max(1, h);
+    const g = c.getContext('2d'), im = g.createImageData(BW, c.height), d = im.data;
+    for (let y = 0; y < c.height; y++) for (let x = 0; x < BW; x++) {
+      const p = (y / Math.max(1, c.height)) * (SKY.length - 1), b = Math.floor(p), f = p - b;
+      const hex = SKY[Math.min(SKY.length - 1, f > bayer(x, y) ? b + 1 : b)], n = hexRgb(hex), k = (y * BW + x) * 4;
+      d[k] = n[0]; d[k + 1] = n[1]; d[k + 2] = n[2]; d[k + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); skyImg = c; skyFor = key;
+  }
+  ctx.drawImage(skyImg, 0, 0);
+  for (const [fx, fy, s] of CLOUDS) {
+    const w = Math.round(30 * s), x0 = Math.round(mod(fx * (BW + 60) + (reduce ? 0 : t * 1.2 * s), BW + 60) - 30), y0 = Math.round(fy * Math.max(60, h));
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(x0, y0 + 3, w, 3); ctx.fillRect(x0 + 4, y0, Math.round(w * 0.45), 3); ctx.fillRect(x0 + Math.round(w * 0.45), y0 + 1, Math.round(w * 0.3), 2);
+    ctx.fillStyle = '#e6f0f0'; ctx.fillRect(x0 + 2, y0 + 6, w - 4, 1);
+  }
+}
+
+function blit(s, x, y) { ctx.drawImage(s, Math.round(x - s.ax), Math.round(y - s.ay)); }
+let drawList = [];                         // what's on the board, front last, for a tap to ask
+function drawCity() {
+  if (!ground) return;
+  const g0 = toScr(0, 0);
+  const horizon = cam.y;                   // the ground canvas's top row is the far sea
+  ctx.fillStyle = GC.deep; ctx.fillRect(0, 0, BW, BH);
+  if (horizon > 0) drawSky(horizon);
+  ctx.drawImage(ground, cam.x, cam.y);
+  // the sea's sparkle, a few pixels at a time
+  if (!reduce) {
+    ctx.fillStyle = '#c4f4f2';
+    const n = groundWater.length / 2, step = Math.floor(t * 2);
+    for (let k = 0; k < 40 && n; k++) {
+      const q = Math.floor(hash(k, step, 8) * n) * 2, X = groundWater[q] + cam.x, Y = groundWater[q + 1] + cam.y;
+      if (X >= 0 && Y >= 0 && X < BW && Y < BH) ctx.fillRect(X, Y, 2, 1);
+    }
+  }
+  const ph = reduce ? 0 : Math.floor(t * 3) % PH_N;
+  const items = [];
+  lotsNow.forEach((lot, li) => {
+    const S = SPR.towers[li];
+    if (!S) { items.push({ d: lot.L.cu + lot.L.cv, kind: 'stake', li }); return; }
+    items.push({ d: lot.L.cu + lot.L.cv, kind: 'tower', li, s: S.frames[ph % S.frames.length], u: lot.L.cu, v: lot.L.cv });
+  });
+  items.push({ d: COMMONS.cu + COMMONS.cv, kind: 'commons', s: SPR.greenhouse, u: COMMONS.cu, v: COMMONS.cv });
+  items.push({ d: FOUNTAIN.cu + FOUNTAIN.cv, kind: 'fountain', s: SPR.fountain[ph], u: FOUNTAIN.cu, v: FOUNTAIN.cv });
+  for (const [u, v, k] of DECOR) {
+    const s = k === 'turbine' ? SPR.turbine[ph] : k === 'lamp' ? SPR.lamp : SPR.trees[+k.slice(4)];
+    items.push({ d: u + v, kind: k === 'turbine' ? 'turbine' : 'decor', s, u, v });
+  }
+  for (const w of walkers) {
+    const p = walkerUV(w), moving = w.wait <= 0 && w.f < 1 && !reduce;
+    const pose = moving ? (Math.floor(t * 6) % 2 ? 'walk0' : 'walk1') : 'stand';
+    items.push({ d: p.u + p.v + 0.5, kind: 'mini', w, s: miniSpr(w.mini, pose, w.flip, true), u: p.u, v: p.v });
+  }
+  items.sort((a, b) => a.d - b.d);
+  drawList = [];
+  for (const it of items) {
+    if (it.kind === 'stake') {
+      // a lot staked out: a little sign on a post, "SOON" in teal pixels' place
+      const L = lotsNow[it.li].L, c = toScr(L.cu, L.cv);
+      ctx.fillStyle = K; ctx.fillRect(c.x - 1, c.y - 12, 3, 12); ctx.fillRect(c.x - 9, c.y - 19, 19, 9);
+      ctx.fillStyle = '#c0d0d4'; ctx.fillRect(c.x, c.y - 11, 1, 11);
+      ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 8, c.y - 18, 17, 7);
+      ctx.fillStyle = '#8ff4ee'; ctx.fillRect(c.x - 8, c.y - 18, 17, 1);
+      ctx.fillStyle = '#003c40'; for (let x = -6; x <= 6; x += 3) ctx.fillRect(c.x + x, c.y - 15, 2, 1);
+      drawList.push({ ...it, box: [c.x - 9, c.y - 19, 19, 19] });
+      continue;
+    }
+    const c = toScr(it.u, it.v);
+    blit(it.s, c.x, c.y);
+    drawList.push({ ...it, x: c.x - it.s.ax, y: c.y - it.s.ay });
+    if (it.kind === 'mini' && it.w.r.id === me.id) {
+      // you: a teal tile over your head, bobbing a pixel
+      const by = c.y - it.s.ay - 5 - (reduce ? 0 : Math.floor(t * 2) % 2);
+      ctx.fillStyle = K; ctx.fillRect(c.x - 4, by, 8, 3); ctx.fillRect(c.x - 2, by - 1, 4, 5);
+      ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 3, by + 1, 6, 1); ctx.fillRect(c.x - 1, by, 2, 3);
+    }
+  }
+  // your window, marked: a teal pin over it
+  const mine = lotOfId(me.id);
+  if (mine && home && SPR.towers[mine.lot]) {
+    const L = lotsNow[mine.lot].L, w = windowAt({ ...L }, mine.f, mine.slot), c = toScr(L.cu + w.u, L.cv + w.v, w.z);
+    const by = Math.round(c.y - 9 - (reduce ? 0 : Math.floor(t * 2) % 2));
+    ctx.fillStyle = K; ctx.fillRect(c.x - 5, by - 1, 10, 5); ctx.fillRect(c.x - 1, by + 4, 3, 3);
+    ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 4, by, 8, 3);
+    ctx.fillStyle = '#8ff4ee'; ctx.fillRect(c.x - 4, by, 8, 1);
+    ctx.fillStyle = '#00a884'; ctx.fillRect(c.x, by + 3, 1, 3);
+  }
+}
+function drawRoom() {
+  drawSky(BH);
+  const ox = Math.round(BW / 2), oy = Math.round(BH * 0.5 + 34);
+  // the room floats: a soft shadow on the air under its slab
+  ctx.fillStyle = 'rgba(21,98,122,0.18)';
+  for (let k = 0; k < 4; k++) ctx.fillRect(ox - 40 + k * 6, oy + 30 + k * 3, 80 - k * 12, 2);
+  blit(SPR.room, ox, oy);
+  const m = roomMini, sx = ox + (m.u - m.v), sy = oy + (m.u + m.v) / 2 - ROOM_FLOOR;
+  const moving = Math.hypot(m.tu - m.u, m.tv - m.v) > 0.6 && !reduce;
+  const pose = m.wave > 0 ? 'wave' : moving ? (Math.floor(t * 6) % 2 ? 'walk0' : 'walk1') : m.blink > 0 ? 'blink' : 'stand';
+  const s = miniSpr(home ? home.mini : seededMini(me.id), pose, m.flip, false);
+  // a shadow under the feet
+  ctx.fillStyle = 'rgba(42,26,14,0.35)'; ctx.fillRect(Math.round(sx - 6), Math.round(sy - 1), 12, 2); ctx.fillRect(Math.round(sx - 4), Math.round(sy), 8, 1);
+  blit(s, sx, sy);
+  drawList = [{ kind: 'me', s, x: Math.round(sx - s.ax), y: Math.round(sy - s.ay) }];
+  roomOrigin = { ox, oy };
+}
+let roomOrigin = { ox: 0, oy: 0 };
+function draw() {
+  if (!BW) return;
+  if (scene === 'room') { if (SPR.room) drawRoom(); }
+  else drawCity();
+}
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.25, (now - last) / 1000); last = now;
+  if (!document.hidden) {
+    t += dt;
+    if (scene === 'city') stepWalkers(dt);
+    else {
+      const m = roomMini, du = m.tu - m.u, dv = m.tv - m.v, d = Math.hypot(du, dv);
+      if (d > 0.6) { const s = Math.min(d, dt * 14); m.u += du / d * s; m.v += dv / d * s; m.flip = (du - dv) < 0; }
+      else if ((m.idle -= dt) < 0 && !reduce) { m.idle = 3 + Math.random() * 5; m.tu = (Math.random() * 2 - 1) * 18; m.tv = (Math.random() * 2 - 1) * 18; }
+      if (m.wave > 0) m.wave -= dt;
+      if (m.blink > 0) m.blink -= dt; else if (Math.random() < dt / 3) m.blink = 0.14;
+    }
+  }
+  // pixel art moves in beats: eight frames a second is the suite's pace
+  if (Math.floor(t * 8) !== frame.beat || dragging) { frame.beat = Math.floor(t * 8); draw(); }
+  requestAnimationFrame(frame);
+}
+
+/* —— TOUCH: a drag pans the city, a tap asks the board what's under it, front first —— */
+let dragging = false, down = null;
+cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, id: e.pointerId }; feelWake(); });
+cv.addEventListener('pointermove', (e) => {
+  if (!down || e.pointerId !== down.id || scene !== 'city') return;
+  const dx = e.clientX - down.x, dy = e.clientY - down.y;
+  if (!dragging && Math.hypot(dx, dy) > 8) { dragging = true; cv.setPointerCapture?.(e.pointerId); closeCard(); }
+  if (dragging) { cam.x = Math.round(down.cx + dx / PX); cam.y = Math.round(down.cy + dy / PX); clampCam(); }
+});
+const endDrag = (e) => {
+  if (!down || e.pointerId !== down.id) return;
+  const was = dragging; dragging = false; down = null;
+  if (!was && e.type === 'pointerup') tap(e.clientX / PX, e.clientY / PX);
+};
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+function tap(x, y) {
+  if (scene === 'room') {
+    const me0 = drawList[0];
+    if (me0 && inkAt(me0.s, x - me0.x, y - me0.y)) { roomMini.wave = 1.1; roomMini.tu = roomMini.u; roomMini.tv = roomMini.v; buzz('pick'); return; }
+    // the floor: walk there
+    const a = x - roomOrigin.ox, b = 2 * (y - roomOrigin.oy + ROOM_FLOOR), u = (a + b) / 2, v = (b - a) / 2;
+    if (Math.abs(u) <= ROOM_IN + 4 && Math.abs(v) <= ROOM_IN + 4) {
+      roomMini.tu = Math.max(-20, Math.min(20, u)); roomMini.tv = Math.max(-20, Math.min(20, v)); roomMini.idle = 6;
+      buzz('select');
+    }
+    return;
+  }
+  for (let k = drawList.length - 1; k >= 0; k--) {
+    const it = drawList[k];
+    if (it.box) { const [bx, by, bw, bh] = it.box; if (x >= bx && y >= by && x < bx + bw && y < by + bh) return showLot(it.li); continue; }
+    if (!it.s || !inkAt(it.s, x - it.x, y - it.y)) continue;
+    if (it.kind === 'mini') return showResident(it.w.r);
+    if (it.kind === 'tower') return showLot(it.li);
+    if (it.kind === 'commons') return showCard('The Commons', 'Greenhouse', 'A garden under glass and a pond for everyone. What happens here comes later.');
+    if (it.kind === 'fountain') return showCard('The Fountain', 'The middle', 'Where every path in Tria City meets.');
+    if (it.kind === 'turbine') return showCard('Turbine', 'The shore', 'Part of what keeps the city running on wind and sun.');
+  }
+  closeCard();
+}
+
+/* —— THE CHROME: the title, the readouts, a card, the dock —— */
+const stage = $('#stage');
+function setTitle() {
+  const p = lotOfId(me.id);
+  $('#title').innerHTML = scene === 'room'
+    ? `<b>Home</b> · ${esc(p ? `${LOTS[p.lot].name}, ${p.apt}` : 'Tria City')}`
+    : `<b>Tria City</b>`;
+  const lived = residents.length;
+  $('#reads').innerHTML = scene === 'room'
+    ? `<div class="rd"><span class="k">Resident</span><span class="v you">${esc(me.name || 'You')}</span></div>` +
+      `<div class="rd"><span class="k">Floor</span><span class="v">${p ? p.f : '-'}</span></div>`
+    : `<div class="rd"><span class="k">Residents</span><span class="v">${lived}</span></div>` +
+      `<div class="rd"><span class="k">Towers</span><span class="v">${lotsNow.filter(l => !l.staked).length}</span></div>` +
+      (p && home ? `<div class="rd"><span class="k">Home</span><span class="v you">${esc(p.apt)}</span></div>` : '');
+}
+function setDock() {
+  const dock = $('#dock');
+  if (scene === 'room') {
+    dock.innerHTML =
+      `<button class="btn plate" type="button" data-do="city">City</button>` +
+      `<button class="btn plate" type="button" data-do="mini">My Mini</button>` +
+      `<button class="btn plate soon" type="button" data-do="furnish">Furnish <small>Soon</small></button>`;
+  } else {
+    dock.innerHTML = home
+      ? `<button class="btn plate" type="button" data-do="mini">My Mini</button><button class="btn plate go" type="button" data-do="home">Go home</button>`
+      : `<button class="btn plate go" type="button" data-do="make">Make your Mini</button>`;
+  }
+}
+$('#dock').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const k = b.dataset.do;
+  buzz('select');
+  if (k === 'home') goHome();
+  else if (k === 'city') goCity();
+  else if (k === 'mini' || k === 'make') openMaker(!home);
+  else if (k === 'furnish') toast('Furnishing comes next. Your room is ready for it.');
+});
+let cardOpen = false;
+function showCard(name, small, sub, act) {
+  buzz('pick');
+  stage.innerHTML =
+    `<div class="card plate" role="dialog" aria-label="${esc(name)}">` +
+      `<div class="card-main"><p class="card-nm">${esc(name)}${small ? `<small>${esc(small)}</small>` : ''}</p><p class="card-sub">${sub}</p></div>` +
+      (act ? `<button class="btn plate go tight" type="button" data-card="${act[0]}">${esc(act[1])}</button>` : '') +
+      `<button class="ib card-x" type="button" aria-label="Close" data-card="x"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.6"/></svg></button>` +
+    `</div>`;
+  cardOpen = true;
+}
+function closeCard() { if (cardOpen) { stage.innerHTML = ''; cardOpen = false; } }
+stage.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-card]'); if (!b) return;
+  if (b.dataset.card === 'home') { closeCard(); goHome(); }
+  else closeCard();
+});
+const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
+function showLot(li) {
+  const lot = lotsNow[li], L = lot.L;
+  if (lot.staked) return showCard(L.name, 'Staked out', `Rises when its first resident moves in. ${esc(L.about)}`);
+  const ppl = lot.people, mine = ppl.some(r => r.id === me.id);
+  const names = ppl.slice(0, 3).map(r => r.id === me.id ? `<b class="you">You</b>` : `<b>${esc(nameOf(r))}</b>`);
+  const more = ppl.length > 3 ? ` and ${ppl.length - 3} more` : '';
+  const sub = `${ppl.length} of ${UNITS(L)} homes lived in. ` + (names.length ? `${names.join(', ')}${more} live here.` : esc(L.about));
+  showCard(L.name, `${lot.floors} floors`, sub);
+}
+function showResident(r) {
+  const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${p.apt}` : 'Waiting for a new tower';
+  if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`);
+  showCard(nameOf(r), r.username ? '@' + r.username : '', `Lives in <b>${esc(where)}</b>.` + (r.mini ? '' : ' Hasn’t made their Mini yet, so the city guessed.'));
+}
+let toastTimer = 0;
+function toast(s) {
+  const el = $('#toast'); el.textContent = s; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function goHome() {
+  if (!home) return openMaker(true);
+  closeCard(); scene = 'room';
+  if (!SPR.room) SPR.room = render(roomModel, ROOM_R, ROOM_Z);
+  roomMini.u = roomMini.tu = -8; roomMini.v = roomMini.tv = 14; roomMini.idle = 1.5;
+  setTitle(); setDock(); layout();
+}
+function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); layout(); }
+
+/* ════ THE MAKER ═══════════════════════════════════════════════════════════════════════════════════════ */
+let draft = null, makerFirst = false;
+const GROUPS = [
+  ['skin', 'Skin', SKIN, true], ['hair', 'Hair', HAIR], ['hairC', 'Hair color', HAIR_C, true], ['eyes', 'Eyes', EYES],
+  ['mouth', 'Mouth', MOUTH], ['top', 'Top', TOP], ['topC', 'Top color', CLOTH, true], ['botC', 'Bottoms', BOTTOM, true], ['extra', 'Extra', EXTRA],
+];
+function openMaker(first) {
+  closeCard();
+  makerFirst = first;
+  draft = { ...(home ? home.mini : cleanMini({ topC: 0, extra: 0 }, me.id)) };
+  $('#mkName').textContent = me.name || 'You';
+  $('#mkHint').textContent = first ? 'Make a little you. Then move into your home in Tria City.' : 'This is you in Tria City.';
+  $('#mkDone').textContent = first ? 'Move in' : 'Done';
+  $('#mkCancel').textContent = first && !home ? 'Not now' : 'Cancel';
+  $('#mkOpts').innerHTML = GROUPS.map(([k, label, list, sw]) =>
+    `<div class="mk-group"><span class="mk-k" id="mk-${k}">${label}</span><div class="mk-row" role="radiogroup" aria-labelledby="mk-${k}">` +
+      list.map((o, i) => sw
+        ? `<button class="sw" type="button" data-k="${k}" data-i="${i}" aria-pressed="${draft[k] === i}" aria-label="${esc(o[1])}" style="--c:${o[0]}"><i></i></button>`
+        : `<button class="chip plate" type="button" data-k="${k}" data-i="${i}" aria-pressed="${draft[k] === i}">${esc(o)}</button>`).join('') +
+    `</div></div>`).join('');
+  $('#maker').hidden = false;
+  paintMaker();
+}
+function paintMaker() {
+  const c = $('#mkCv'), s = miniSpr(draft, makerBlink ? 'blink' : 'stand', false, false), g = c.getContext('2d');
+  c.width = s.width; c.height = s.height; g.clearRect(0, 0, c.width, c.height); g.drawImage(s, 0, 0);
+  for (const b of document.querySelectorAll('#mkOpts [data-k]')) b.setAttribute('aria-pressed', String(draft[b.dataset.k] === +b.dataset.i));
+}
+let makerBlink = false;
+setInterval(() => { if ($('#maker').hidden || reduce) return; makerBlink = true; paintMaker(); setTimeout(() => { makerBlink = false; paintMaker(); }, 140); }, 3200);
+$('#mkOpts').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  draft[b.dataset.k] = +b.dataset.i; buzz('select'); paintMaker();
+});
+$('#mkShuffle').addEventListener('click', () => { draft = seededMini(Math.random()); buzz('place'); paintMaker(); });
+$('#mkCancel').addEventListener('click', () => { $('#maker').hidden = true; buzz('select'); });
+$('#mkDone').addEventListener('click', () => {
+  const first = !home;
+  home = home || { v: 1, mini: null, room: blankRoom(), at: 0 };
+  home.mini = cleanMini(draft, me.id);
+  keepHome();
+  $('#maker').hidden = true;
+  buzz(first ? 'held' : 'place');
+  for (const w of walkers) if (w.r.id === me.id) w.mini = home.mini;
+  if (first) {
+    seedWalkers(); buildTowers();
+    const p = lotOfId(me.id);
+    toast(p ? `Welcome home. You live in ${LOTS[p.lot].name}, ${p.apt}.` : 'Welcome to Tria City.');
+    goHome();
+  } else { setDock(); draw(); }
+});
+
+/* ════ THE BRIDGE ══════════════════════════════════════════════════════════════════════════════════════
+   In Tria the city is in a frame. Out: `{cd: ready | home | haptic | exit}`. In: `{tria: init}` with
+   `city: { me, residents, home }` (residents oldest account first; home the account's, if newer than this
+   phone's), and `{tria: homes}` with everyone's Minis once the account answers. Alone (opened straight,
+   or ?demo), the city is you, and a demo crowd with ?demo */
+const inTria = window.parent !== window;
+const say = (m) => { if (inTria) try { window.parent.postMessage(m, location.origin); } catch { /* gone */ } };
+const HAPTIC = { select: 'select', pick: 'pick', place: 'place', held: 'held' };
+const buzz = (k) => say({ cd: 'haptic', kind: HAPTIC[k] || 'pick' });
+let wokeAt = 0;
+const feelWake = () => { wokeAt = performance.now(); };
+$('#back').addEventListener('click', () => { buzz('select'); if (scene === 'room') goCity(); else say({ cd: 'exit' }); });
+
+let started = false;
+function start(city) {
+  if (city && city.me && city.me.id) me = { id: String(city.me.id), name: String(city.me.name || ''), username: String(city.me.username || '') };
+  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), mini: r.mini || null })) : [];
+  if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null });
+  if (DEMO) for (let k = 0; k < 41; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null });
+  home = readHome();
+  const theirs = city && city.home;
+  if (theirs && theirs.mini && (!home || (+theirs.at || 0) > home.at)) { home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), at: +theirs.at || 0 }; try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } }
+  settle();
+  if (!started) {
+    started = true;
+    buildStatic();
+  }
+  buildTowers(); bakeGround(); seedWalkers();
+  setTitle(); setDock(); layout();
+  $('#loading').classList.add('gone');
+  if (!home) setTimeout(() => openMaker(true), 350);
+}
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
+  const m = e.data;
+  if (m.tria === 'init') start(m.city || {});
+  else if (m.tria === 'homes' && Array.isArray(m.homes)) {
+    // everyone's Minis, from the account: a resident's own, in place of the city's guess
+    const by = new Map(m.homes.map(h => [String(h.id), h]));
+    for (const r of residents) { const h = by.get(r.id); if (h && h.mini) r.mini = h.mini; }
+    for (const w of walkers) if (w.r.id !== me.id) w.mini = cleanMini(w.r.mini, w.r.id);
+    draw();
+  }
+});
+addEventListener('resize', () => layout());
+addEventListener('pagehide', () => { if (home) try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } });
+// wait for Tria to say who you are; alone, start as you
+requestAnimationFrame(() => {
+  say({ cd: 'ready' });
+  setTimeout(() => { if (!started) start({ me: { id: Q.get('me') || 'local', name: '' } }); }, inTria ? 1500 : 0);
+});
+requestAnimationFrame(frame);
+
+/* the menu's plot, for gen-game-plots.mjs (?dev): Tria Tower as a little three storey spire with its halo,
+   two pods beside it and a tree, every phase of its rotor */
+function plotModel(ph) {
+  const T = { hu: 8, hv: 8, rc: 3, floors: 3, crown: 'halo', spire: 16 };
+  const tw = towerModel(T, (f, s) => (hash(f, s, 4) > 0.35 ? 1 : 0) + (f === 2 && s === 1 ? 1 : 0), ph);
+  const A = { hu: 5, hv: 5, rc: 2, floors: 1, crown: 'dome' }, B = { hu: 5, hv: 4, rc: 2, floors: 2, crown: 'solar' };
+  const ta = towerModel(A, () => 1, ph), tb = towerModel(B, (f, s) => s % 2, ph);
+  return (u, v, z) => tw(u, v, z) || ta(u + 15, v - 10, z) || tb(u - 10, v + 15, z) || puffTree(u, v, z, 15, 14, 12, 4.4, 1) || puffTree(u, v, z, -16, -15, 9, 3.4, 2);
+}
+if (DEV) window.TC = {
+  plotFrames: () => Array.from({ length: PH_N }, (_, ph) => render(plotModel(ph), 26, 60)),
+  miniSpr, seededMini, render, roomModel, ROOM_R, ROOM_Z,
+};
+</script>
+</body>
+</html>

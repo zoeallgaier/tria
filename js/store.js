@@ -4703,6 +4703,34 @@ const Store = (() => {
     return [...best.values()];
   }
 
+  /* TRIA CITY'S HOMES (tria-city.sql): a person's Mini and room, so they follow
+     you and your neighbours see the Mini you made. `cityReady` is false until
+     the table answers; the city plays either way, each phone keeping its own. */
+  let cityLive = null;
+  async function probeCity() {
+    if (!state.session) return false;
+    if (cityLive !== null) return cityLive;
+    const { error } = await sb.from('city_homes').select('user_id').limit(1);
+    cityLive = !error;
+    if (error && error.code !== 'PGRST205' && error.code !== '42P01') cityLive = null;   // a blip: ask again later
+    return !!cityLive;
+  }
+  const cityReady = () => cityLive === true && !!state.session;
+  // every home you can read: [{ id, mini, room, at }] (at in ms), or null without the table
+  async function cityHomes() {
+    if (!(await probeCity())) return null;
+    const { data, error } = await sb.from('city_homes').select('user_id, mini, room, updated_at').limit(5000);
+    if (error) return null;
+    return (data || []).map(r => ({ id: r.user_id, mini: r.mini, room: r.room, at: Date.parse(r.updated_at) || 0 }));
+  }
+  async function saveHome({ mini, room }) {
+    const me = currentUser();
+    if (!me || !mini || typeof mini !== 'object' || !(await probeCity())) return { ok: false };
+    const { error } = await sb.from('city_homes').upsert({ user_id: me.id, mini, room: room || null, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    if (error) { console.warn('[tria] city home not saved:', error.message); return { ok: false }; }
+    return { ok: true };
+  }
+
   const ROOM_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const ROOM_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
   function newRoomCode() {
@@ -4797,7 +4825,7 @@ const Store = (() => {
   return {
     noteOpen,
     // Minigames
-    probeGames, gamesReady, saveRun, gameBoard, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
+    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, saveHome, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
     init, refresh, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth

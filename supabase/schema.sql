@@ -733,3 +733,35 @@ grant execute on function public.delete_account() to authenticated;
 create or replace function public.take_kinds()
 returns text[] language sql immutable as $$ select array['film','show','book','podcast','place'] $$;
 grant execute on function public.take_kinds() to anon, authenticated;
+
+-- Tria City: a Mini and a room per person (tria-city.sql).
+create table if not exists public.city_homes (
+  user_id    uuid primary key references public.users(id) on delete cascade,
+  mini       jsonb not null,
+  room       jsonb,
+  updated_at timestamptz not null default now(),
+  constraint city_homes_mini check (jsonb_typeof(mini) = 'object' and octet_length(mini::text) <= 600),
+  constraint city_homes_room check (room is null or (jsonb_typeof(room) = 'object' and octet_length(room::text) <= 20000))
+);
+
+alter table public.city_homes enable row level security;
+
+drop policy if exists "city homes read" on public.city_homes;
+create policy "city homes read" on public.city_homes
+  for select to authenticated using (
+    user_id = auth.uid() or not public.is_blocked_pair(auth.uid(), user_id)
+  );
+
+drop policy if exists "city homes insert self" on public.city_homes;
+create policy "city homes insert self" on public.city_homes
+  for insert to authenticated with check (user_id = auth.uid());
+
+drop policy if exists "city homes update self" on public.city_homes;
+create policy "city homes update self" on public.city_homes
+  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+drop policy if exists "city homes delete self" on public.city_homes;
+create policy "city homes delete self" on public.city_homes
+  for delete to authenticated using (user_id = auth.uid());
+
+grant select, insert, update, delete on public.city_homes to authenticated;

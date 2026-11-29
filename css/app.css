@@ -14085,6 +14085,8 @@ body.games-live .topbar--bare::before { opacity: 1; }
   clip-path: polygon(33.33% 0,66.67% 0,66.67% 16.67%,83.33% 16.67%,83.33% 33.33%,100% 33.33%,100% 66.67%,83.33% 66.67%,83.33% 83.33%,66.67% 83.33%,66.67% 100%,33.33% 100%,33.33% 83.33%,16.67% 83.33%,16.67% 66.67%,0 66.67%,0 33.33%,16.67% 33.33%,16.67% 16.67%,33.33% 16.67%);
 }
 .gx-sign--soon b::before, .gx-sign--park b::before { background: var(--gx-park); }
+/* Tria City's mark is Tria teal (Zoe, 2026-11-28: "incorporate tria teal too") */
+.gx-sign--city b::before { background: linear-gradient(100deg, #00c9ce, #00cc9e); }
 .gx-sign--soon small { color: var(--gx-park); letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; }
 .gx-plot:active .gx-sign { transform: translateX(-50%) translateY(1px); }
 

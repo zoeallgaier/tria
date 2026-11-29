@@ -4,7 +4,7 @@
 //   node gen-game-plots.mjs
 //
 // Opens each game headless (Playwright, Chrome) and takes its own sprites: CyberDefense's
-// Base (every frame of its loop) and Triassic Park's station at each level (lit and dark),
+// Base (every frame of its loop), Tria City's tower (every phase of its rotor) and Triassic Park's station at each level (lit and dark),
 // every biome's plants, and each biome's soil. Each sprite is halved (a 2 x 2 block becomes
 // its most common colour, or nothing when it is mostly clear), since the menu's tile is
 // half the games'. Writes games/plots/atlas.png and games/plots/plots.json. Rerun it when
@@ -74,11 +74,16 @@ for (const m of src.matchAll(/^\s+(\w+):\s+\{ name: '[^']*', c: (\[[^\]]*\]) \}/
 const ages = {};
 for (const m of src.matchAll(/\{ id: '(\w+)', name: '([^']*)', ma: \d+, tier: \d, soil: '(\w+)'(, river: true)?, flora: (\[[^\]]*\])/g))
   ages[m[1]] = { name: m[2], soil: m[3], flora: JSON.parse(m[5].replace(/'/g, '"')).filter(k => k !== 'rocks' && park.flora[k]) };
+// TRIA CITY: its Tria Tower in miniature, every phase of the halo's rotor (games/triacity, ?dev: window.TC)
+await page.goto(`${HOST}/games/triacity/index.html?dev`);
+await page.waitForFunction(() => window.TC && window.TC.plotFrames);
+sprites.city = await page.evaluate(`(() => { const H = ${HALVE}; return window.TC.plotFrames().map(H); })()`);
 await b.close();
 
 // the atlas: one row per group, laid left to right
 const list = [];
 sprites.cdBase.forEach((s, f) => list.push(['cd.base.' + f, s]));
+sprites.city.forEach((s, f) => list.push(['tc.city.' + f, s]));
 park.station.forEach((fs, i) => fs.forEach((s, f) => list.push([`tp.station.${i + 1}.${f}`, s])));
 for (const [k, s] of Object.entries(park.flora)) list.push(['tp.flora.' + k, s]);
 for (const [k, s] of Object.entries(park.dino)) list.push(['tp.dino.' + k, s]);
@@ -110,5 +115,5 @@ for (let j = 0; j < AH; j++) rgba.copy(raw, j * (AW * 4 + 1) + 1, j * AW * 4, (j
 const png = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
 mkdirSync('games/plots', { recursive: true });
 writeFileSync('games/plots/atlas.png', png);
-writeFileSync('games/plots/plots.json', JSON.stringify({ rects, baseFrames: sprites.cdBase.length, levels: park.station.length, soils, ages }) + '\n');
+writeFileSync('games/plots/plots.json', JSON.stringify({ rects, baseFrames: sprites.cdBase.length, cityFrames: sprites.city.length, levels: park.station.length, soils, ages }) + '\n');
 console.log(`games/plots: ${list.length} sprites in ${AW}x${AH}, ${Object.keys(ages).length} ages, ${Object.keys(soils).length} soils`);

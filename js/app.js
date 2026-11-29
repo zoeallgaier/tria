@@ -31814,6 +31814,12 @@
     { slug: 'triassicpark', name: 'Triassic Park', live: true, park: true, mark: 'park',
       line: 'Tend a park through deep time.',
       about: 'Unearth the ages from the Permian to the end of the Cretaceous, research their animals and raise their young. It runs on the real clock, so your park grows while you’re away.' },
+    // TRIA CITY (2026-11-28) is its own game too: the solarpunk city where everyone on Tria
+    // has a home (games/triacity, Tria's own, so edited in place). You make your Mini and move
+    // into your apartment. Not scored, no runs, no board, no rooms (`city`)
+    { slug: 'triacity', name: 'Tria City', live: true, city: true, mark: 'city',
+      line: 'Where everyone on Tria lives.',
+      about: 'A little solarpunk city with a home for every one of us. Make your Mini, move into your apartment, and see who lives down the hall.' },
   ];
   const gameOf = (slug) => GAMES.find(g => g.slug === slug);
   const shownGames = () => GAMES.filter(g => !g.hidden);
@@ -31915,7 +31921,9 @@
       // and to the left, each next game a step down and to the right, so more games carry the
       // line on. A plot's centre is a tile corner, so the grid runs through it
       const shown = shownGames();
-      const dy = Math.max(64, Math.min(116, avail * 0.34)), dx = Math.min(BW * 0.27, 56);
+      // (with three or more, the outer plots keep their signs, about 52 board pixels each side, on the screen)
+      const reach = Math.max(1, (shown.length - 1) / 2);
+      const dy = Math.max(64, Math.min(116, avail * 0.34)), dx = Math.min(BW * 0.27, 56, (BW / 2 - 52) / reach);
       const du = (dy / (GX.TH / 2) + dx / (GX.TW / 2)) / 2, dv = (dy / (GX.TH / 2) - dx / (GX.TW / 2)) / 2;
       plots = shown.map((g, i) => {
         const k = i - (shown.length - 1) / 2;
@@ -31988,6 +31996,17 @@
       if (vnoise(g.u / 1.2, g.v / 1.2, 7) > 0.72) { const m = 2 + lit * 0.25; rgb[0] -= m; rgb[1] += m; rgb[2] -= m * 1.2; }
       return rgb;
     }
+    // Tria City: a pearl promenade round its plot laid in quarter tiles, a ring of Tria teal set
+    // into it, then grass at its edge (games/triacity's own ground, kept plain)
+    const CITY_G = { pave: [192, 208, 212], lit: [214, 226, 228], joint: [160, 176, 182], grass: [84, 122, 58], grassD: [66, 99, 47], teal: [0, 201, 206], mint: [0, 204, 158] };
+    function cityPx(p, g, x, y) {
+      const d = Math.hypot(g.u - p.u, g.v - p.v) / p.r;
+      if (d > 0.95 + (vnoise(g.u / 1.3, g.v / 1.3, 41) - 0.5) * 0.5) return (vnoise(g.u / 1.1, g.v / 1.1, 42) > 0.45 ? CITY_G.grass : CITY_G.grassD).slice();
+      const qu = Math.floor(g.u * 4), qv = Math.floor(g.v * 4);
+      if (Math.abs(d - 0.74) < 0.05 && (qu + qv) % 3 === 0) return ((qu & 1) ? CITY_G.teal : CITY_G.mint).slice();
+      if (fieldHash(qu, qv, 43) > 0.94) return CITY_G.grass.slice();
+      return ((g.u * 4 - qu < 0.25 || g.v * 4 - qv < 0.25) ? CITY_G.joint : (qu + qv) & 1 ? CITY_G.pave : CITY_G.lit).slice();
+    }
     // Triassic Park: the soil of your latest biome (its first three tones: shade, base, light)
     function parkPx(g, x, y) {
       const P = park.soil;
@@ -32037,7 +32056,7 @@
           else if (diff < mix && 0.5 * bayer(x - OX, y - OY) + 0.5 * vnoise(g.u * 2.2, g.v * 2.2, 8) > 0.5 + 0.5 * diff / mix) own = o;
         }
         const p = plots[own], e = es[own];
-        const rgb = p.g.slug === 'cyberdefense' ? cyberPx(p, g, x, y) : parkPx(g, x, y);
+        const rgb = p.g.slug === 'cyberdefense' ? cyberPx(p, g, x, y) : p.g.slug === 'triacity' ? cityPx(p, g, x, y) : parkPx(g, x, y);
         // and out from the middle, the paper, crumbling in over a wide band
         const L = crumble((1.12 - e) / 0.82, x - OX, y - OY, 0.65 * vnoise(g.u * 1.1, g.v * 1.1, 31) + 0.35 * vnoise(g.u * 3, g.v * 3, 32)) ? 1 : 0;
         const k = (y * BW + x) * 4;
@@ -32122,6 +32141,26 @@
       items.sort((a, b) => a[0] + a[1] - b[0] - b[1]);
       for (const [u, v, id] of items) { const c = scr(u, v, lift); spr(id, c.x, c.y); }
     }
+    // Tria City's plot: the game's own Tria Tower in miniature, its halo's rotor turning at the
+    // game's pace, and three residents' little Minis strolling round the promenade
+    const STROLL = [['#00c9ce', '#43291c'], ['#ff6f91', '#d8a44a'], ['#7c6cf0', '#1f1b22']];
+    function drawCity(p, lift) {
+      const n = (PLOTS.data && PLOTS.data.cityFrames) || 1;
+      const c = scr(p.u, p.v, lift), back = [], front = [];
+      STROLL.forEach(([top, hair], i) => {
+        const a = reduce ? i * 2.1 : t * 0.22 + i * 2.1, u = p.u + Math.cos(a) * 2.35, v = p.v + Math.sin(a) * 2.35;
+        (u + v < p.u + p.v ? back : front).push([u, v, top, hair, i]);
+      });
+      const walker = ([u, v, top, hair, i]) => {
+        const q = scr(u, v, lift), step = reduce ? 0 : Math.floor(t * 4 + i) % 2;
+        for (let yy = -6; yy <= 0; yy++) for (let xx = -2; xx <= 2; xx++) put(q.x + xx, q.y + yy, C(GX.K));
+        for (let xx = -1; xx <= 1; xx++) { put(q.x + xx, q.y - 5, C(hair)); put(q.x + xx, q.y - 4, C('#ecb892')); put(q.x + xx, q.y - 3, C(top)); put(q.x + xx, q.y - 2, C(top)); }
+        put(q.x - 1 + step * 2, q.y - 1, C('#f4f8f8'));
+      };
+      back.forEach(walker);
+      spr('tc.city.' + (reduce ? 0 : Math.floor(t * 3) % n), c.x, c.y);
+      front.forEach(walker);
+    }
     let lifted = null, liftAt = 0;
     function draw() {
       if (!base) return;
@@ -32130,6 +32169,7 @@
         // a lifted plot rises two pixels, a step at a time
         const lift = p.g.slug === lifted ? Math.min(2, Math.floor((performance.now() - liftAt) / 60)) : 0;
         if (p.g.slug === 'cyberdefense') { drawCyber(p, lift); drawDrones(p); }
+        else if (p.g.slug === 'triacity') drawCity(p, lift);
         else drawTriassic(p, lift);
       }
       ctx.putImageData(img, 0, 0);
@@ -32168,7 +32208,7 @@
           `<div class="gx-plots" role="list" aria-label="Mini Games">` +
             shownGames().map(g =>
               `<button class="gx-plot" type="button" role="listitem" data-game="${g.slug}" aria-label="${esc(g.name)}. ${esc(g.live ? g.line : 'Coming soon.')}">` +
-                `<span class="gx-sign${g.mark === 'park' ? ' gx-sign--park' : g.live ? '' : ' gx-sign--soon'}">` +
+                `<span class="gx-sign${g.mark === 'park' ? ' gx-sign--park' : g.mark === 'city' ? ' gx-sign--city' : g.live ? '' : ' gx-sign--soon'}">` +
                   `<b>${esc(g.name)}</b><small>${esc(g.live ? g.line : 'Soon')}</small>` +
                 `</span>` +
               `</button>`).join('') +
@@ -32208,6 +32248,13 @@
     const authed = Store.isAuthed();
     const mineLine = () => {
       if (!g.live) return '';
+      if (g.city) {
+        // a home is kept on this phone under the game's own key, per account
+        let h = null;
+        try { h = JSON.parse(localStorage.getItem(`triacity.home.${Store.currentUser()?.id || 'local'}`) || 'null'); } catch { /* none */ }
+        return h && h.mini ? `<p class="gx-best"><span>Your Mini</span> · moved in and waiting for you</p>`
+          : `<p class="gx-best">Make your Mini and move in. There’s a home for you.</p>`;
+      }
       if (g.park) {
         // a park is kept on this phone, under the game's own key: its name and how far along
         let s = null;
@@ -32232,10 +32279,10 @@
         `<div class="gx-peek">` +
           `<p class="gx-about">${esc(g.about)}</p>` +
           `<div class="gx-mine">${mineLine()}</div>` +
-          (g.live && !g.park && authed ? `<ol class="gx-board" aria-label="Friends’ bests"></ol>` : '') +
+          (g.live && !g.park && !g.city && authed ? `<ol class="gx-board" aria-label="Friends’ bests"></ol>` : '') +
           (g.live
             ? `<div class="gx-acts">` +
-                `<button class="auth-submit publish-fill" type="button" data-act="solo">Play</button>` +
+                `<button class="auth-submit publish-fill" type="button" data-act="solo">${g.city ? 'Go to the city' : 'Play'}</button>` +
                 (g.duo ? `<button class="pill-quiet" type="button" data-act="duo">Play with a friend</button>` : '') +
               `</div>` +
               (g.duo && authed
@@ -32342,7 +32389,11 @@
       if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
       const m = e.data;
       if (!m || typeof m !== 'object') return;
-      if (m.cd === 'ready') {
+      if (m.cd === 'ready' && g.city) {
+        cityInit();
+      } else if (m.cd === 'home' && g.city) {
+        if (m.home && typeof m.home === 'object') Store.saveHome({ mini: m.home.mini, room: m.home.room });
+      } else if (m.cd === 'ready') {
         const best = Math.max(localBest(g.slug, live ? 'duo' : 'solo'), 0);
         post({ tria: 'init', seed: run ? runSeed : undefined, intro: run ? runIntro : undefined, mate: { name: mate ? displayNameOf(mate) : '' }, best });
       } else if (m.cd === 'net') {
@@ -32365,6 +32416,33 @@
       }
     }
     window.addEventListener('message', onFrame);
+    /* TRIA CITY'S INIT: who you are, and everyone with a home, in the order their accounts were
+       made (Store.users' own order), blocks either way left out. The account's homes come with it
+       if they answer within a second, else behind it (`homes`), so the city never waits on them */
+    function cityInit() {
+      const meU = Store.currentUser();
+      const residents = Store.users().filter(u => u && u.id && u.username && !Store.isBlocked(u.username))
+        .map(u => ({ id: u.id, name: displayNameOf(u.username), username: u.username }));
+      const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents };
+      let sent = false;
+      const send = (homes) => {
+        if (sent) return;
+        sent = true;
+        if (homes) {
+          const by = new Map(homes.map(h => [h.id, h]));
+          for (const r of residents) { const h = by.get(r.id); if (h) r.mini = h.mini; }
+          const mine = meU && by.get(meU.id);
+          if (mine) city.home = { mini: mine.mini, room: mine.room, at: mine.at };
+        }
+        post({ tria: 'init', city });
+      };
+      const later = setTimeout(() => send(null), 1000);
+      Store.cityHomes().then((homes) => {
+        clearTimeout(later);
+        if (!sent) send(homes);
+        else if (homes) post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini })) });
+      }, () => { clearTimeout(later); send(null); });
+    }
     let runSeed = 0, runIntro = false;
     // still in the game's first runs together (the game's own count, THE TUTORIAL in its page: keep the key equal)
     const introWanted = () => {
