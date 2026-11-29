@@ -413,6 +413,9 @@
     check:   '<path d="M5 12.5 10 17.5 19 7"/>',
     // My Circle's sidebar: a hamburger in uneven lines, softer than a stack of three.
     sidebar: '<path d="M4.5 7h15"/><path d="M4.5 12h9.5"/><path d="M4.5 17h12.5"/>',
+    // MINIGAMES (2026-11-28): a game pad, rounded to the set's line, its cross
+    // and two buttons. The sidebar's way to #/games.
+    games:   '<path d="M8 7.5h8a4.5 4.5 0 0 1 4.4 3.6l.8 4.2a2.5 2.5 0 0 1-4.3 2.2L15 15.5H9l-1.9 2a2.5 2.5 0 0 1-4.3-2.2l.8-4.2A4.5 4.5 0 0 1 8 7.5Z"/><path d="M8.5 10v3.4M6.8 11.7h3.4"/><path d="M15.3 11h.01M17.2 12.6h.01"/>',
     // Draws nothing on purpose. A sheet lays its rows out as icon-then-label, so
     // a RADIO list — where only the chosen row wears a check — needs the other
     // rows to hold the column open or their labels step left of it. Cheaper and
@@ -7801,6 +7804,11 @@
           `<span class="feed-side-all">${svgIcon('circle')}</span>` +
           `<span class="feed-side-name">Explore circles</span>` +
         `</button>` +
+        // Minigames, after it (Zoe, 2026-11-28): a way to #/games, not a pick.
+        `<button class="feed-side-row feed-side-games" type="button">` +
+          `<span class="feed-side-all">${svgIcon('games')}</span>` +
+          `<span class="feed-side-name">Mini Games</span>` +
+        `</button>` +
         section('Favorites', rows.filter(r => r.fav), true) +
         section('Circles', rows.filter(r => r.key.startsWith('c:') && !r.fav), true) +
         section('People', rows.filter(r => r.key.startsWith('u:')), activeFilter.startsWith('u:')) +
@@ -7809,6 +7817,7 @@
         scrim.querySelector('.sheet-items').addEventListener('click', (e) => {
           if (e.target.closest('.feed-side-find')) return close(() => go('#/discover'));
           if (e.target.closest('.feed-side-explore')) return close(() => goKept('#/circles'));
+          if (e.target.closest('.feed-side-games')) return close(() => goKept('#/games'));
           const fav = e.target.closest('.feed-side-fav');
           if (fav) {
             const c = Store.community(fav.dataset.circle) ||
@@ -31478,14 +31487,15 @@
   // The same for a chat's "Back to Chats" (and New chat's): Chats, a chat,
   // its chevron pushing a second Chats left the chat under it, so a back
   // swipe from Chats walked into the chat it had just left.
-  const STEP_BACK = new Set(['#/circles', '#/chats']);
+  const STEP_BACK = new Set(['#/circles', '#/chats', '#/games']);
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a.toolbar-back[href]');
     if (!a || e.defaultPrevented) return;
     const to = a.getAttribute('href');
     // The field's own way back steps onto the entry right under it (My
-    // Circle or Discover), never further.
-    const field = (location.hash || '').split('?')[0] === '#/circles' && navTrail[1] === to;
+    // Circle or Discover), never further. Minigames' too (2026-11-28).
+    const here = (location.hash || '').split('?')[0];
+    const field = (here === '#/circles' || here === '#/games') && navTrail[1] === to;
     if (!STEP_BACK.has(to) && !field) return;
     const n = field ? 1 : backStepsTo(to);
     if (!n) return;
@@ -31545,8 +31555,9 @@
   // What the page under this entry is called, for the chevron's label.
   function trailLabel(path = '') {
     const fixed = { '#/': 'My Circle', '#/discover': 'Discover', '#/updates': 'Updates',
-      '#/chats': 'Chats', '#/circles': 'Circles', '#/profile': 'Profile' };
+      '#/chats': 'Chats', '#/circles': 'Circles', '#/profile': 'Profile', '#/games': 'Mini Games' };
     if (fixed[path]) return fixed[path];
+    if (path.startsWith('#/games/')) return gameOf(path.slice(8))?.name || 'Mini Games';
     if (path.startsWith('#/c/')) {
       const c = Store.community(decodeURIComponent(path.slice(4).split('/')[0]));
       return c ? c.name : 'Circle';
@@ -31766,6 +31777,768 @@
      warning rather than as code: if a page transition is ever reintroduced, this
      is the bug it brings back with it, and `popstate` is NOT how to dodge it. */
 
+  /* ── MINIGAMES (2026-11-28) ──────────────────────────────────────────────────
+     Zoe: "Add minigames to the sidebar menu after explore circles ... Create a
+     minigames page like the circles page but in the style of cyberdefense and
+     triassic park and this will be the menu for all the minigames."
+
+     #/games (renderGames) is the menu: the whole window, as Explore circles
+     is, but a night field in the games' own pixel art (one 2:1 grid, light
+     from the upper left, a 1px dark outline, colour that means something), a
+     plot on it per game. A tap lifts the plot and opens THE STANDARD SHEET
+     with the game, your best and your friends'. Every plot is its own game:
+     CyberDefense (tower defense, alone or two) and Triassic Park (a park you
+     keep, no score). They share the field's pixel art and nothing else. A game still being made would stand staked out (survey dashes) as Soon.
+
+     #/games/<slug> (renderGame) plays one: the game is its own page in a
+     frame (games/<slug>/index.html, same origin, bundled with the app), with
+     Tria's bar and tab bar away and the game's own back leading out. Tria
+     holds what the game can't: the account, the room, the haptics. They talk
+     in postMessage, `{tria: …}` in and `{cd: …}` out (THE BRIDGE below).
+
+     TWO PLAYERS (CyberDefense): `?room=CODE` is a room (Store.openRoom). The
+     host opens it (`&host=1`) and invites friends who are in Tria right now
+     (Store.inviteToGame), or shares the code. The room shows who is in it,
+     and Start waits for two: both connected at the same time is the rule, and
+     the game keeps it from then on (it holds still while one is out of reach,
+     and a partner gone 45 seconds ends the run). The host's Start sends the
+     run's seed; each phone plays the same run (THE LOCKSTEP in the game). */
+  const GAMES = [
+    { slug: 'cyberdefense', name: 'CyberDefense', live: true, duo: true, unit: ['wave', 'waves'],
+      line: 'Hold the light against waves of bots.',
+      about: 'Build out from the Base with servers, turrets and missiles. Play alone, or with a friend holding the other half of the board.' },
+    // TRIASSIC PARK is its own game, nothing to do with CyberDefense: the park
+    // builder, games/triassicpark, a verbatim copy of the draft that Tria dresses
+    // from outside (dressPark), so a fresh copy of the draft is the whole of an
+    // update. A park is kept, not scored: no runs, no board (`park`).
+    { slug: 'triassicpark', name: 'Triassic Park', live: true, park: true, mark: 'park',
+      line: 'Tend a park through deep time.',
+      about: 'Unearth the ages from the Permian to the end of the Cretaceous, research their animals and raise their young. It runs on the real clock, so your park grows while you’re away.' },
+  ];
+  const gameOf = (slug) => GAMES.find(g => g.slug === slug);
+  const shownGames = () => GAMES.filter(g => !g.hidden);
+  let gamesOff = null;
+  // the best this phone has seen, alone and in two (the game keeps them under these keys)
+  const localBest = (slug, mode) => {
+    try { return +localStorage.getItem(`${slug}.best${mode === 'duo' ? '.duo' : ''}`) || 0; } catch { return 0; }
+  };
+  const scoreWords = (g, n) => `${n} ${g.unit ? g.unit[n === 1 ? 0 : 1] : ''}`.trim();
+
+  /* THE FIELD. Drawn on a canvas at a few screen pixels to one board pixel, as
+     the games draw theirs, so the art is real pixel art at any width. A tile is
+     16 x 8 board pixels here, half the games' own, and the buildings and plants
+     are THE GAMES' OWN SPRITES, halved (Zoe, 2026-11-28: "make buildings match
+     their in game sprites better"): games/plots/atlas.png and plots.json, made
+     by `node gen-game-plots.mjs` out of the games themselves. Rerun it when
+     either game's art changes. */
+  const GX = {
+    TW: 16, TH: 8, K: '#07080d',
+    purple: ['#1c1033', '#45277a', '#6c47b8', '#9b6ef0', '#c4a6ff'],
+    slate: ['#1a1d24', '#2a2f3a', '#3c4352'], red: '#ff5d57',
+  };
+  // the atlas, loaded once: its pixels to copy from, and where each sprite is in it
+  const PLOTS = { data: null, px: null, w: 0, loading: null };
+  function loadPlots() {
+    if (PLOTS.loading) return PLOTS.loading;
+    const pic = new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'games/plots/atlas.png'; });
+    PLOTS.loading = Promise.all([fetch('games/plots/plots.json').then(r => r.json()), pic]).then(([data, im]) => {
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+      PLOTS.px = x.getImageData(0, 0, im.width, im.height).data; PLOTS.w = im.width; PLOTS.data = data;
+    }).catch(() => { PLOTS.loading = null; });
+    return PLOTS.loading;
+  }
+  const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const fieldHash = (a, b, c = 0) => {
+    let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  };
+  function gamesField(canvas, place) {
+    const ctx = canvas.getContext('2d');
+    let BW = 0, BH = 0, PX = 3, OX = 0, OY = 0, img = null, base = null, plots = [], timer = 0, t = 0, drones = [];
+    const reduce = prefersReduced();
+    const scr = (u, v, z = 0) => ({ x: OX + (u - v) * GX.TW / 2, y: OY + (u + v) * GX.TH / 2 - z });
+    const gnd = (x, y) => { const a = (x - OX) / (GX.TW / 2), b = (y - OY) / (GX.TH / 2); return { u: (a + b) / 2, v: (b - a) / 2 }; };
+    // the frame's pixels; every drawing call below writes here, whole pixels only
+    let buf = null;
+    const put = (x, y, rgb) => {
+      x |= 0; y |= 0;
+      if (x < 0 || y < 0 || x >= BW || y >= BH) return;
+      const k = (y * BW + x) * 4;
+      buf[k] = rgb[0]; buf[k + 1] = rgb[1]; buf[k + 2] = rgb[2]; buf[k + 3] = 255;
+    };
+    const col = {};
+    const C = (h) => col[h] || (col[h] = hexRgb(h));
+    function line(a, b, h) {
+      const rgb = C(h), n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1);
+      for (let i = 0; i <= n; i++) put(Math.round(a.x + (b.x - a.x) * i / n), Math.round(a.y + (b.y - a.y) * i / n), rgb);
+    }
+    // THE PAPER (Zoe, 2026-11-28: "make the background ... dark or light match a user
+    // color preference background"): the ground is drawn round the reader's own --bg,
+    // so the field's far void IS the page's paper and the plots' light steps out of it,
+    // lighter on a dark paper and a shade deeper on a light one. Read through a canvas,
+    // so whatever colour syntax the paper is written in comes back as sRGB.
+    let paper = [12, 10, 10], darkPaper = true;
+    function readPaper() {
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;background:var(--bg)';
+      canvas.parentElement.appendChild(probe);
+      const css = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      c.fillStyle = '#0c0a0a'; c.fillStyle = css; c.fillRect(0, 0, 1, 1);
+      const d = c.getImageData(0, 0, 1, 1).data;
+      paper = [d[0], d[1], d[2]];
+      darkPaper = 0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2] < 128;
+    }
+    // AIM: a lifted plot glides (in whole board pixels, a step at a time) into the
+    // band between the bar and the sheet, so the sheet never covers what you tapped
+    let top = 0, avail = 0, shift = 0, aimTimer = 0;
+    function layout() {
+      const box0 = canvas.parentElement.getBoundingClientRect();
+      const W = Math.max(1, box0.width), H = Math.max(1, box0.height);
+      PX = Math.max(2, Math.min(3, Math.round(Math.min(W / 195, H / 330))));
+      BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
+      canvas.width = BW; canvas.height = BH;
+      canvas.style.width = BW * PX + 'px'; canvas.style.height = BH * PX + 'px';
+      const bar = document.querySelector('.topbar');
+      top = Math.max(0, ((bar ? bar.getBoundingClientRect().bottom : 0) - box0.top) / PX);
+      avail = BH - top;
+      readPaper();
+      stage(true);
+    }
+    function stage(fresh) {
+      OX = Math.round(BW / 2); OY = Math.round(top + avail / 2) + shift;
+      // the plots (Zoe, 2026-11-28: "angle them more side to side but still on top of each
+      // other ... we'll be adding more so go angled"): down an angled line, CyberDefense up
+      // and to the left, each next game a step down and to the right, so more games carry the
+      // line on. A plot's centre is a tile corner, so the grid runs through it
+      const shown = shownGames();
+      const dy = Math.max(64, Math.min(116, avail * 0.34)), dx = Math.min(BW * 0.27, 56);
+      const du = (dy / (GX.TH / 2) + dx / (GX.TW / 2)) / 2, dv = (dy / (GX.TH / 2) - dx / (GX.TW / 2)) / 2;
+      plots = shown.map((g, i) => {
+        const k = i - (shown.length - 1) / 2;
+        return { g, u: Math.round(k * du), v: Math.round(k * dv), r: 3 };
+      });
+      readPark();
+      bake();
+      place(plots.map(p => {
+        const c = scr(p.u, p.v), w = 30, up = 44, down = 12;
+        return { slug: p.g.slug, x: (c.x - w) * PX, y: (c.y - up) * PX, w: 2 * w * PX, h: (up + down) * PX, foot: (c.y + down) * PX, cx: c.x * PX };
+      }));
+      if (fresh) drones = [];
+      draw();
+    }
+    // the shift that sets a plot (its art over its ground, and its sign under) in the
+    // middle of the band from the bar's foot to `floor` (screen px from the field's top)
+    function aim(slug, floor) {
+      let to = 0;
+      const p = slug && plots.find(q => q.g.slug === slug);
+      if (p && floor) {
+        const c = scr(p.u, p.v);
+        const mid = (top + floor / PX) / 2;
+        to = shift + Math.round(mid - (c.y - 6));
+        // never further than the field's own size, so it can't be thrown off the screen
+        to = Math.max(-BH, Math.min(BH, to));
+      }
+      clearInterval(aimTimer);
+      if (reduce) { shift = to; stage(); return; }
+      // four stepped moves over ~130ms: pixel art moves in frames, not on a curve
+      const from = shift, n = 4;
+      let k = 0;
+      aimTimer = setInterval(() => {
+        k++;
+        shift = Math.round(from + (to - from) * (k / n));
+        stage();
+        if (k >= n) clearInterval(aimTimer);
+      }, 33);
+    }
+    /* THE GROUND, once per layout (Zoe, 2026-11-28: "make each game's environments beautifully
+       blend into the other and into the background like they do on triassic park"). Each game
+       has its own ground round its plot, the way the park's map runs one kind of country into
+       the next: CyberDefense's night apron (its light stepping out from the Base on quarter-tile
+       cells, a little moss), and Triassic Park's ground as YOUR park is now (Zoe: "whatever the
+       current most lastest ... unlocked environment that the user has in game"): the soil of
+       the biome you unearthed last, or today's grove before any. Kept plain (Zoe: "less
+       detail"): a tone, broad patches of a lighter and a darker one, a rare speck. Where two
+       meet they mingle in a wide ragged dither, and out at the edges each crumbles into the
+       reader's paper a pixel at a time, never a gradient. All of it is read in ground
+       coordinates, so a lifted plot carries its ground. */
+    const vnoise = (x, y, s) => {
+      const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
+      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+      const a = fieldHash(i, j, s), b = fieldHash(i + 1, j, s), c = fieldHash(i, j + 1, s), d = fieldHash(i + 1, j + 1, s);
+      return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy;
+    };
+    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    const bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+    // where a ground gives way to the paper it crumbles a pixel at a time, never fades: a pixel is
+    // the ground or the paper, by an ordered dither roughened with clumped noise (`n`, 0 to 1)
+    const crumble = (pr, x, y, n) => pr > 0.3 * bayer(x, y) + 0.7 * n;
+    // today's grove, before a park has unearthed anything (games/triassicpark: PAL.camp)
+    const GROVE = ['#5a6a2c', '#687a32', '#76883a'];
+    // CyberDefense: its night ground, lit from the Base in stepped bands, a little moss
+    function cyberPx(p, g, x, y) {
+      const cu = Math.floor(g.u * 4) / 4, cv = Math.floor(g.v * 4) / 4;
+      const d = Math.hypot(cu - p.u, cv - p.v) / p.r;
+      const lit = d < 0.6 ? 22 : d < 0.9 ? 15 : d < 1.25 ? 9 : d < 1.7 ? 4 : 0;
+      const s = lit * 1.4 + (fieldHash(x - OX, y - OY, 5) > 0.96 ? 3 : 0) + (vnoise(g.u / 1.4, g.v / 1.4, 2) - 0.5) * 4;
+      const rgb = [15 + s, 11 + s, 12 + s];
+      if (vnoise(g.u / 1.2, g.v / 1.2, 7) > 0.72) { const m = 2 + lit * 0.25; rgb[0] -= m; rgb[1] += m; rgb[2] -= m * 1.2; }
+      return rgb;
+    }
+    // Triassic Park: the soil of your latest biome (its first three tones: shade, base, light)
+    function parkPx(g, x, y) {
+      const P = park.soil;
+      const n = vnoise(g.u / 1.5, g.v / 1.5, 26) + (bayer(x - OX, y - OY) - 0.5) * 0.08;
+      if (fieldHash(x - OX, y - OY, 23) > 0.97) return C(P[2]);
+      return C(n > 0.64 ? P[2] : n < 0.3 ? P[0] : P[1]);
+    }
+    /* YOUR PARK, off its save on this phone (games/triassicpark keeps `triassicpark.park`, the
+       same origin as Tria): the biome unearthed last (`open` is in the order they opened), its
+       soil and plants as games/plots/plots.json has them, and the station's level (`lv`) */
+    let park = { soil: GROVE, flora: ['cypress', 'fern', 'cypress'], lv: 1 };
+    function readPark() {
+      let s = null;
+      try { s = JSON.parse(localStorage.getItem('triassicpark.park') || 'null'); } catch {}
+      const lv = Math.max(1, Math.min(PLOTS.data ? PLOTS.data.levels : 5, (s && +s.lv) || 1));
+      const id = s && Array.isArray(s.open) && s.open[s.open.length - 1];
+      const age = id && PLOTS.data && PLOTS.data.ages[id];
+      const soil = age && PLOTS.data.soils[age.soil];
+      park = soil ? { soil: soil.slice(0, 3), flora: age.flora.length ? age.flora : ['fern'], lv } : { soil: GROVE, flora: ['cypress', 'fern', 'cypress'], lv };
+    }
+    function bake() {
+      img = ctx.createImageData(BW, BH); base = new Uint8ClampedArray(BW * BH * 4);
+      const cs = plots.map(p => scr(p.u, p.v));
+      const ys = cs.map(c => c.y).sort((a, b) => a - b);
+      const sep = ys.length > 1 ? ys[1] - ys[0] : avail * 0.4;
+      // each ground's reach: most of the way to the next, a little wider than tall
+      const Ry = Math.max(36, sep * 0.7), Rx = Ry * 1.3;
+      const es = new Float64Array(plots.length);
+      for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+        const g = gnd(x + 0.5, y + 0.5);
+        const wob = (vnoise(g.u / 2.2, g.v / 2.2, 3) - 0.5) * 0.26 + (vnoise(g.u * 1.1, g.v * 1.1, 4) - 0.5) * 0.08;
+        let own = 0;
+        for (let i = 0; i < plots.length; i++) {
+          es[i] = Math.hypot((x + 0.5 - cs[i].x) / Rx, (y + 0.5 - cs[i].y) / Ry) + wob;
+          if (es[i] < es[own]) own = i;
+        }
+        if (plots.length > 1) {
+          // the seam: which game's ground this is wanders with the land, a checkered row where they meet
+          let o = own === 0 ? 1 : 0;
+          for (let i = 0; i < plots.length; i++) if (i !== own && es[i] < es[o]) o = i;
+          const sgn = own < o ? 1 : -1;
+          const diff = es[o] - es[own] + sgn * ((vnoise(g.u / 1.6, g.v / 1.6, 6) - 0.5) * 0.7 + (vnoise(g.u * 1.3, g.v * 1.3, 7) - 0.5) * 0.18);
+          const mix = 0.28;
+          if (diff < 0) own = o;
+          else if (diff < mix && 0.5 * bayer(x - OX, y - OY) + 0.5 * vnoise(g.u * 2.2, g.v * 2.2, 8) > 0.5 + 0.5 * diff / mix) own = o;
+        }
+        const p = plots[own], e = es[own];
+        const rgb = p.g.slug === 'cyberdefense' ? cyberPx(p, g, x, y) : parkPx(g, x, y);
+        // and out from the middle, the paper, crumbling in over a wide band
+        const L = crumble((1.12 - e) / 0.82, x - OX, y - OY, 0.65 * vnoise(g.u * 1.1, g.v * 1.1, 31) + 0.35 * vnoise(g.u * 3, g.v * 3, 32)) ? 1 : 0;
+        const k = (y * BW + x) * 4;
+        base[k] = paper[0] + (rgb[0] - paper[0]) * L;
+        base[k + 1] = paper[1] + (rgb[1] - paper[1]) * L;
+        base[k + 2] = paper[2] + (rgb[2] - paper[2]) * L;
+        base[k + 3] = 255;
+      }
+    }
+    // a sprite out of games/plots/atlas.png (the games' own art, halved), its anchor on (x, y)
+    function spr(id, x, y) {
+      const r = PLOTS.data && PLOTS.data.rects[id];
+      if (!r) return;
+      const [sx, sy, w, h, ax, ay] = r, d = PLOTS.px, X0 = Math.round(x) - ax, Y0 = Math.round(y) - ay;
+      for (let j = 0; j < h; j++) {
+        const Y = Y0 + j; if (Y < 0 || Y >= BH) continue;
+        for (let i = 0; i < w; i++) {
+          const X = X0 + i; if (X < 0 || X >= BW) continue;
+          const s = ((sy + j) * PLOTS.w + sx + i) * 4; if (d[s + 3] < 128) continue;
+          const k = (Y * BW + X) * 4;
+          buf[k] = d[s]; buf[k + 1] = d[s + 1]; buf[k + 2] = d[s + 2]; buf[k + 3] = 255;
+        }
+      }
+    }
+    // CyberDefense's plot: the game's own Base, its loop at the game's pace (3 frames a second)
+    function drawCyber(p, lift) {
+      const c = scr(p.u, p.v, lift), n = PLOTS.data ? PLOTS.data.baseFrames : 1;
+      spr('cd.base.' + (reduce ? 0 : Math.floor(t * 3) % n), c.x, c.y);
+    }
+    // the bots, out in the void round CyberDefense's plot: dark slate with a red optic, walking
+    // in a beat at a time; a purple round off the Base takes one when it comes in range
+    function drawDrones(p) {
+      if (reduce) return;
+      while (drones.length < 3) {
+        const a = Math.random() * Math.PI * 2;
+        drones.push({ a, r: p.r * 2.1 + Math.random() * 0.8 });
+      }
+      for (const d of drones) {
+        d.r -= 0.05;
+        const u = p.u + Math.cos(d.a) * d.r, v = p.v + Math.sin(d.a) * d.r;
+        const q = scr(u, v), bob = Math.floor(t * 4 + d.a * 3) % 2;
+        for (let y = -4; y <= 0; y++) for (let x = -2; x <= 2; x++) put(q.x + x, q.y + y - bob, C(Math.abs(x) === 2 || y === -4 ? GX.K : GX.slate[y < -2 ? 2 : 1]));
+        put(q.x + 1, q.y - 3 - bob, C(GX.red));
+        if (d.r < p.r * 1.25) {
+          const h0 = scr(p.u, p.v, 14);
+          line(h0, { x: q.x, y: q.y - 2 }, GX.purple[3]);
+          for (let i = 0; i < 4; i++) put(q.x + Math.round(Math.random() * 6 - 3), q.y - 2 + Math.round(Math.random() * 4 - 2), C(i % 2 ? GX.purple[4] : GX.red));
+          d.r = 99;
+        }
+      }
+      drones = drones.filter(d => d.r < 50);
+    }
+    // Triassic Park's plot, as your park is: the station at your level (its mast's lamp blinking
+    // at the game's pace), with a few of your latest biome's own plants round it, back to front
+    const FLORA_AT = [[0.3, -2.4], [-2.3, 0.2], [1.9, -1.7], [2.3, 1.0], [-1.1, 2.3]];
+    function drawTriassic(p, lift) {
+      const items = FLORA_AT.map(([du, dv], i) => [p.u + du, p.v + dv, 'tp.flora.' + park.flora[i % park.flora.length]]);
+      items.push([p.u, p.v, `tp.station.${park.lv}.${reduce ? 0 : Math.floor(t * 1.2) % 2}`]);
+      items.sort((a, b) => a[0] + a[1] - b[0] - b[1]);
+      for (const [u, v, id] of items) { const c = scr(u, v, lift); spr(id, c.x, c.y); }
+    }
+    let lifted = null, liftAt = 0;
+    function draw() {
+      if (!base) return;
+      buf = img.data; buf.set(base);
+      for (const p of plots) {
+        // a lifted plot rises two pixels, a step at a time
+        const lift = p.g.slug === lifted ? Math.min(2, Math.floor((performance.now() - liftAt) / 60)) : 0;
+        if (p.g.slug === 'cyberdefense') { drawCyber(p, lift); drawDrones(p); }
+        else drawTriassic(p, lift);
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    const tick = () => { t += 0.125; draw(); };
+    layout();
+    let gone = false;
+    if (!PLOTS.data) loadPlots().then(() => { if (!gone && PLOTS.data) stage(); });
+    if (!reduce) timer = setInterval(() => { if (!document.hidden) tick(); }, 125);
+    const ro = new ResizeObserver(() => layout());
+    ro.observe(canvas.parentElement);
+    // the paper eases in from the page before (a friend's, say) and turns with the
+    // scheme: read it again once it has settled, and on every change of scheme
+    const repaper = () => { readPaper(); stage(); };
+    const settle = setTimeout(repaper, 700);
+    const scheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+    scheme?.addEventListener?.('change', repaper);
+    return {
+      lift(slug, floor) {
+        lifted = slug; liftAt = performance.now(); draw(); setTimeout(draw, 70); setTimeout(draw, 130);
+        aim(slug, floor);
+      },
+      stop() { gone = true; clearInterval(timer); clearInterval(aimTimer); clearTimeout(settle); ro.disconnect(); scheme?.removeEventListener?.('change', repaper); },
+    };
+  }
+
+  function renderGames() {
+    // Back goes where you came from: My Circle when the sidebar brought you, else that page.
+    const from = navTrail[1] && !navTrail[1].startsWith('#/games') ? navTrail[1] : '#/';
+    mountToolbar({ leading: toolbarBackEl(from, trailLabel(from)), title: 'Mini Games' });
+    view.innerHTML =
+      `<section class="view view--games">` +
+        `<h1 class="visually-hidden">Mini Games</h1>` +
+        `<div class="gx" id="gx">` +
+          `<canvas class="gx-field" aria-hidden="true"></canvas>` +
+          `<div class="gx-plots" role="list" aria-label="Mini Games">` +
+            shownGames().map(g =>
+              `<button class="gx-plot" type="button" role="listitem" data-game="${g.slug}" aria-label="${esc(g.name)}. ${esc(g.live ? g.line : 'Coming soon.')}">` +
+                `<span class="gx-sign${g.mark === 'park' ? ' gx-sign--park' : g.live ? '' : ' gx-sign--soon'}">` +
+                  `<b>${esc(g.name)}</b><small>${esc(g.live ? g.line : 'Soon')}</small>` +
+                `</span>` +
+              `</button>`).join('') +
+          `</div>` +
+        `</div>` +
+      `</section>`;
+    document.body.classList.add('games-live');
+    const gx = view.querySelector('#gx');
+    const field = gamesField(gx.querySelector('.gx-field'), (rects) => {
+      for (const r of rects) {
+        const el = gx.querySelector(`.gx-plot[data-game="${r.slug}"]`);
+        if (!el) continue;
+        Object.assign(el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+        el.style.setProperty('--sign-y', (r.foot - r.y) + 'px');
+      }
+    });
+    gx.addEventListener('click', (e) => {
+      const btn = e.target.closest('.gx-plot');
+      if (!btn) return;
+      const g = gameOf(btn.dataset.game);
+      if (!g) return;
+      hapticPick();
+      openGameSheet(g, () => field.lift(null));
+      // the plot rises and comes up into the band over the sheet, so what you
+      // tapped stays in sight (the sheet was laid over the lower plot)
+      const sheet = document.querySelector('.sheet-scrim--game .sheet');
+      const fieldTop = gx.getBoundingClientRect().top;
+      field.lift(g.slug, sheet ? innerHeight - sheet.offsetHeight - 6 - fieldTop : innerHeight * 0.5);
+    });
+    gx.addEventListener('dragstart', (e) => e.preventDefault());
+    gamesOff = () => { field.stop(); document.body.classList.remove('games-live'); };
+  }
+
+  // A game's sheet: what it is, your best (this phone's and the account's), your friends' bests,
+  // and the ways in. Signed out on the web you can play alone; two takes an account.
+  function openGameSheet(g, onClose) {
+    const authed = Store.isAuthed();
+    const mineLine = () => {
+      if (!g.live) return '';
+      if (g.park) {
+        // a park is kept on this phone, under the game's own key: its name and how far along
+        let s = null;
+        try { s = JSON.parse(localStorage.getItem(`${g.slug}.park`) || 'null'); } catch { /* none */ }
+        if (!s || typeof s.name !== 'string') return `<p class="gx-best">A new park starts with a basecamp.</p>`;
+        const flo = Array.isArray(s.flo) ? s.flo.length : 0;
+        return `<p class="gx-best"><span>${esc(s.name.slice(0, 40))}</span>` +
+          (flo ? ` · ${flo} ${flo === 1 ? 'age' : 'ages'} flourishing` : ' · waiting for you') + `</p>`;
+      }
+      const solo = Math.max(localBest(g.slug, 'solo'), mineOn.solo), duo = Math.max(localBest(g.slug, 'duo'), mineOn.duo);
+      if (!solo && !duo) return `<p class="gx-best">No runs yet. Your best lands here.</p>`;
+      return `<p class="gx-best"><span>Your best</span>` +
+        (solo ? ` ${esc(scoreWords(g, solo))} alone` : '') + (solo && duo ? ' ·' : '') +
+        (duo ? ` ${esc(scoreWords(g, duo))} together` : '') + `</p>`;
+    };
+    const mineOn = { solo: 0, duo: 0 };
+    openSheet({
+      title: g.name,
+      scrimClass: 'sheet-scrim--game',
+      onClose,
+      head:
+        `<div class="gx-peek">` +
+          `<p class="gx-about">${esc(g.about)}</p>` +
+          `<div class="gx-mine">${mineLine()}</div>` +
+          (g.live && !g.park && authed ? `<ol class="gx-board" aria-label="Friends’ bests"></ol>` : '') +
+          (g.live
+            ? `<div class="gx-acts">` +
+                `<button class="auth-submit publish-fill" type="button" data-act="solo">Play</button>` +
+                (g.duo ? `<button class="pill-quiet" type="button" data-act="duo">Play with a friend</button>` : '') +
+              `</div>` +
+              (g.duo && authed
+                ? `<form class="gx-join" autocomplete="off">` +
+                    `<input class="gx-code" name="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="7" placeholder="Have a code?" aria-label="Room code">` +
+                    `<button class="pill-quiet" type="submit">Join</button>` +
+                  `</form>` : '')
+            : `<p class="gx-soon">Still being dug up. It lands here when it’s ready.</p>`) +
+        `</div>`,
+      wire: (scrim, close) => {
+        const root = scrim.querySelector('.gx-peek');
+        root.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-act]');
+          if (!b) return;
+          if (b.dataset.act === 'solo') return close(() => goKept(`#/games/${g.slug}`));
+          if (!authed) return close(() => go('#/join'));
+          close(() => goKept(`#/games/${g.slug}?room=${Store.newRoomCode()}&host=1`));
+        });
+        root.querySelector('.gx-join')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = Store.roomCode(e.target.code.value);
+          if (!code) { toast('That code is six letters and numbers.'); return; }
+          close(() => goKept(`#/games/${g.slug}?room=${code}`));
+        });
+        // the board, once it answers: your account's bests, then each friend's
+        const list = root.querySelector('.gx-board');
+        if (!list) return;
+        Store.gameBoard(g.slug).then((rows) => {
+          if (!rows || !list.isConnected) return;
+          const me = Store.session();
+          const own = rows.find(r => r.username === me);
+          if (own) { mineOn.solo = own.solo; mineOn.duo = own.duo; root.querySelector('.gx-mine').innerHTML = mineLine(); }
+          const friends = rows.filter(r => r.username !== me).sort((a, b) => Math.max(b.solo, b.duo) - Math.max(a.solo, a.duo)).slice(0, 8);
+          list.innerHTML = friends.map(r => {
+            const u = Store.user(r.username);
+            return `<li class="gx-row">${avatarEl(u, { cls: 'gx-face' })}` +
+              `<span class="gx-who">${esc(displayNameOf(r.username))}</span>` +
+              `<span class="gx-score">${r.solo ? esc(scoreWords(g, r.solo)) : ''}${r.solo && r.duo ? ' · ' : ''}${r.duo ? esc(scoreWords(g, r.duo)) + ' together' : ''}</span></li>`;
+          }).join('');
+        }, () => {});
+      },
+    });
+  }
+
+  /* THE GAME'S PAGE. The frame is the page; while it plays, Tria's chrome is
+     away (no bar, no tab bar) and the edges are the game's (TriaViewController
+     claims them on #/games/). A room shows its lobby first. */
+  const GAME_HAPTIC = { select: 'pick', pick: 'pick', place: 'LIGHT', arm: 'MEDIUM', impact: 'LIGHT', burst: 'HEAVY',
+    deny: 'WARNING', wave: 'WARNING', held: 'SUCCESS', lost: 'ERROR' };
+  /* DRESSING THE PARK. games/triassicpark is the draft copied as it is (so an update
+     is a fresh copy), and Tria adds what a game in a frame needs from outside, the
+     frame being same origin: the way out, as CyberDefense's own back (a chevron
+     leading its console, and the same one in that corner over its menu card,
+     where the console is put away), and the suite's two faces from the bundle,
+     so the park reads the same with no network. Leaving saves the park first. */
+  const BACK_SVG = '<svg viewBox="0 0 8 12" width="8" height="12" aria-hidden="true"><path d="M6 1L1 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  function dressPark(f, leave) {
+    let d = null;
+    try { d = f.contentDocument; } catch { return; }
+    if (!d || !d.body || d.getElementById('triaBack')) return;
+    const st = d.createElement('style');
+    st.textContent =
+      `@font-face{font-family:'Michroma';src:url('../cyberdefense/fonts/Michroma-Regular.ttf') format('truetype');font-display:swap}` +
+      [300, 400, 700].map(w => `@font-face{font-family:'Oxygen';font-weight:${w};src:url('../../css/fonts/oxygen-${w}-latin.woff2') format('woff2');font-display:swap}`).join('') +
+      `#triaBack{margin-left:-12px;padding:0 6px 0 12px}` +
+      // over the bright island the corner's chevron stands on a plate of the console's band
+      `#triaOvBack{position:fixed;z-index:21;top:max(10px,env(safe-area-inset-top,0px));left:max(8px,env(safe-area-inset-left,0px));padding:0;display:none;background:var(--bg);color:var(--text)}` +
+      `body.menu #triaOvBack{display:block}`;
+    d.head.appendChild(st);
+    const out = () => {
+      try { f.contentWindow.dispatchEvent(new Event('pagehide')); } catch { /* it saves every few seconds anyway */ }
+      hapticPick();
+      leave();
+    };
+    const make = (id) => {
+      const b = d.createElement('button');
+      b.className = 'ib'; b.id = id; b.type = 'button';
+      b.setAttribute('aria-label', 'Back to Mini Games');
+      b.innerHTML = BACK_SVG;
+      b.addEventListener('click', out);
+      return b;
+    };
+    d.querySelector('.console .top')?.prepend(make('triaBack'));
+    d.body.appendChild(make('triaOvBack'));
+  }
+  function renderGame(slug, hash) {
+    const g = gameOf(slug);
+    if (!g || !g.live) { replaceHash('#/games'); return; }
+    const q = new URLSearchParams(hash.split('?')[1] || '');
+    const code = Store.isAuthed() ? Store.roomCode(q.get('room')) : '';
+    const hosting = !!code && q.get('host') === '1';
+    view.innerHTML = `<section class="view view--game"><h1 class="visually-hidden">${esc(g.name)}</h1><div class="gm" id="gm"></div></section>`;
+    document.body.classList.add('game-live');
+    const root = view.querySelector('#gm');
+    let frame = null, room = null, seat = hosting ? 0 : -1, mate = null, run = 0, live = false, goTimer = 0, heardRun = 0;
+    let lastBuzz = 0;
+    const leaveTo = () => {
+      // out to the menu: back onto its entry when it's right under this one, else to it
+      const n = backStepsTo('#/games');
+      if (n) history.go(-n); else go('#/games');
+    };
+    const post = (m) => { try { frame?.contentWindow?.postMessage(m, location.origin); } catch { /* the frame is going */ } };
+    function onFrame(e) {
+      if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
+      const m = e.data;
+      if (!m || typeof m !== 'object') return;
+      if (m.cd === 'ready') {
+        const best = Math.max(localBest(g.slug, live ? 'duo' : 'solo'), 0);
+        post({ tria: 'init', seed: run ? runSeed : undefined, intro: run ? runIntro : undefined, mate: { name: mate ? displayNameOf(mate) : '' }, best });
+      } else if (m.cd === 'net') {
+        if (room && live) room.send({ n: run, m: m.m });
+      } else if (m.cd === 'haptic') {
+        const kind = GAME_HAPTIC[m.kind];
+        const now = performance.now();
+        // a turret line firing makes a lot of small impacts; the hand gets at most one every 120ms
+        if (!kind || (kind === 'LIGHT' && now - lastBuzz < 120)) return;
+        lastBuzz = now;
+        if (kind === 'pick') hapticPick();
+        else if (kind === 'LIGHT' || kind === 'MEDIUM' || kind === 'HEAVY') hapticTap(kind);
+        else hapticEvent(kind);
+      } else if (m.cd === 'over') {
+        Store.saveRun({ game: g.slug, mode: m.mode === 'duo' ? 'duo' : 'solo', score: m.waves,
+          partner: m.mode === 'duo' ? mate : null, detail: { kills: m.kills | 0, mined: m.mined | 0 } });
+      } else if (m.cd === 'exit') {
+        if (room) { unmount(); lobby(); }
+        else leaveTo();
+      }
+    }
+    window.addEventListener('message', onFrame);
+    let runSeed = 0, runIntro = false;
+    // still in the game's first runs together (the game's own count, THE TUTORIAL in its page: keep the key equal)
+    const introWanted = () => {
+      const id = Store.currentUser()?.id;
+      try { return (+localStorage.getItem(`${g.slug}.tutorial.duo${id ? '.' + id : ''}`) || 0) < 3; } catch { return false; }
+    };
+    function mount(duo) {
+      root.innerHTML = '';
+      frame = document.createElement('iframe');
+      frame.className = 'gm-frame';
+      frame.title = g.name;
+      frame.setAttribute('allow', 'autoplay');
+      // (?test on Tria's own address hands the game its test handle, for the headless checks)
+      // (me: whose first runs these are, so a game's tutorial counts per account, not per phone)
+      const qs = [duo && 'duo=1', duo && `seat=${seat}`,
+        Store.currentUser()?.id && `me=${encodeURIComponent(Store.currentUser().id)}`,
+        new URLSearchParams(location.search).has('test') && 'test'].filter(Boolean).join('&');
+      // ENTERING: the page stands on your paper while the game loads, then the game
+      // fades up over it once it has drawn (or after 2.5s whatever it's doing), so
+      // the way in is one soft change and never a black frame or a half-drawn board
+      frame.classList.add('is-loading');
+      const f = frame;
+      const shown = () => { if (f.isConnected) requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('is-loading'))); };
+      const late = setTimeout(shown, 2500);
+      f.addEventListener('load', () => {
+        clearTimeout(late);
+        if (g.park) dressPark(f, leaveTo);
+        shown();
+      }, { once: true });
+      frame.src = `games/${g.slug}/index.html${qs ? '?' + qs : ''}`;
+      root.appendChild(frame);
+      requestAnimationFrame(() => { try { frame.focus(); } catch { /* fine */ } });
+    }
+    function unmount() {
+      if (live && room) room.send({ n: run, m: { s: seat, bye: 1 } });
+      live = false; clearInterval(goTimer);
+      frame?.remove(); frame = null;
+    }
+
+    // ── the room ──
+    let peers = [];
+    const others = () => peers.filter(p => p.id !== room.me);
+    function lobby() {
+      if (!room) return;
+      const mine = room.seat();
+      const other = others().find(p => Store.seatOf(peers, p.id) >= 0);
+      mate = other ? other.username : mate;
+      const full = mine < 0 && peers.length > 1;
+      const friends = Store.friends().filter(u => !Store.isBlocked(u)).sort((a, b) => displayNameOf(a).localeCompare(displayNameOf(b)));
+      const seatHtml = (who, label) => {
+        const u = who && Store.user(who);
+        return `<div class="gm-seat${who ? ' is-in' : ''}">` +
+          (who ? avatarEl(u, { cls: 'gm-face' }) : `<span class="gm-face gm-face--empty" aria-hidden="true"></span>`) +
+          `<span class="gm-seat-k">${label}</span>` +
+          `<span class="gm-seat-v">${who ? esc(who === Store.session() ? 'You' : displayNameOf(who)) : 'Waiting…'}</span>` +
+        `</div>`;
+      };
+      const hostP = peers.find(p => p.host), guestP = peers.filter(p => !p.host).sort((a, b) => a.at - b.at)[0];
+      const ready = !!hostP && !!guestP;
+      root.innerHTML =
+        `<div class="gm-lobby">` +
+          `<div class="gm-bar">` +
+            `<button class="gm-back" type="button" aria-label="Leave the room">${svgIcon('chevron')}</button>` +
+            `<span class="gm-eyebrow">Two players</span>` +
+          `</div>` +
+          `<div class="gm-card">` +
+            `<h2 class="gm-name">${esc(g.name)}</h2>` +
+            `<p class="gm-line">You share the Base and the waves. The host holds the bottom half, their friend the top.</p>` +
+            (full
+              ? `<p class="gm-note">This room already has two players.</p>`
+              : `<div class="gm-seats">${seatHtml(hostP && hostP.username, 'Bottom half')}${seatHtml(guestP && guestP.username, 'Top half')}</div>` +
+                `<div class="gm-code"><span class="gm-code-k">Room code</span><span class="gm-code-v">${esc(room.code)}</span>` +
+                  `<button class="gm-copy" type="button">Copy</button></div>` +
+                (mine === 0
+                  ? `<button class="gm-start" type="button"${ready ? '' : ' disabled'}>${ready ? 'Start' : 'Waiting for a second player'}</button>`
+                  : `<p class="gm-note">${hostP ? `Waiting for ${esc(displayNameOf(hostP.username))} to start.` : 'Waiting for the host.'}</p>`)) +
+          `</div>` +
+          (mine === 0 && !ready && friends.length
+            ? `<div class="gm-card gm-invite"><h3 class="gm-k">Ask a friend in</h3>` +
+                `<p class="gm-line">They see it if they have Tria open. Or send them the code.</p>` +
+                `<ul class="gm-friends">${friends.map(u => `<li class="gm-friend">${avatarEl(Store.user(u), { cls: 'gm-face' })}` +
+                  `<span class="gm-who">${esc(displayNameOf(u))}</span>` +
+                  `<button class="gm-ask" type="button" data-u="${esc(u)}"${asked.has(u) ? ' disabled' : ''}>${asked.has(u) ? 'Asked' : 'Ask'}</button></li>`).join('')}</ul>` +
+              `</div>` : '') +
+        `</div>`;
+    }
+    const asked = new Set();
+    root.addEventListener('click', async (e) => {
+      if (e.target.closest('.gm-back')) { hapticPick(); return leaveTo(); }
+      if (e.target.closest('.gm-copy')) {
+        try { await navigator.clipboard.writeText(room.code); toast('Code copied.'); } catch { toast(room.code); }
+        return;
+      }
+      const ask = e.target.closest('.gm-ask');
+      if (ask) {
+        ask.disabled = true;
+        const r = await Store.inviteToGame(ask.dataset.u, { game: g.slug, code: room.code });
+        if (r.ok) { asked.add(ask.dataset.u); ask.textContent = 'Asked'; hapticPick(); }
+        else { ask.disabled = false; toast('That didn’t send. Try again?'); }
+        return;
+      }
+      const start = e.target.closest('.gm-start');
+      if (start && !start.disabled) {
+        // the run: its seed, and a number so a late message from the last run is never taken for this one
+        runSeed = (crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0;
+        // a tutorial run (a clear board, a one bot wave 1) when either player is still new to playing together
+        // (the host's own read fresh, the guest's as it joined)
+        runIntro = introWanted() || peers.some(p => !p.host && Store.seatOf(peers, p.id) === 1 && p.intro);
+        run = (run + 1) + Math.floor(Math.random() * 1000) * 1000;
+        hapticTap('MEDIUM');
+        begin();
+        // the guest may miss one broadcast: say it again until its game is heard from
+        clearInterval(goTimer);
+        const say = () => room.ctl({ k: 'go', run, seed: runSeed, intro: runIntro });
+        say(); goTimer = setInterval(() => { if (heardRun === run || !live) clearInterval(goTimer); else say(); }, 1000);
+      }
+    });
+    function begin() {
+      seat = room.seat();
+      if (seat < 0) return;
+      live = true;
+      mount(true);
+    }
+    if (code) {
+      room = Store.openRoom(g.slug, code, {
+        host: hosting,
+        intro: introWanted(),
+        on: {
+          peers(list) {
+            peers = list;
+            const other = others().find(p => Store.seatOf(peers, p.id) >= 0);
+            if (frame && live) post({ tria: 'peer', here: !!other });
+            if (!frame) lobby();
+          },
+          ctl(c) {
+            // (the host says it again until it hears back, so a run already played is ignored)
+            if (!c || c.k !== 'go' || room.seat() !== 1 || frame || !Number.isFinite(c.run) || c.run === run) return;
+            run = c.run; runSeed = c.seed >>> 0; runIntro = !!c.intro;
+            begin();
+          },
+          net(p) {
+            if (!p || p.n !== run || !live) return;
+            heardRun = run;
+            post({ tria: 'net', m: p.m });
+          },
+          status(s) {
+            if ((s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') && !frame) toast('The room isn’t answering. Check your connection.');
+          },
+        },
+      });
+      if (!room) { replaceHash(`#/games/${g.slug}`); return; }
+      lobby();
+    } else {
+      mount(false);
+    }
+    gamesOff = () => {
+      unmount();
+      room?.leave(); room = null;
+      clearInterval(goTimer);
+      window.removeEventListener('message', onFrame);
+      document.body.classList.remove('game-live');
+    };
+  }
+
+  /* AN INVITE, wherever you are in Tria: a friend asking you into their
+     room. Shown only from a mutual friend you haven't blocked, only while
+     it's fresh (five minutes), and never over a game you're playing. A glass
+     card at the top with their face, Join and Not now; it goes by itself. */
+  let inviteCard = null;
+  function onGameInvite(p) {
+    const g = p && gameOf(p.game);
+    const code = p && Store.roomCode(p.code);
+    if (!g || !g.live || !code || typeof p.from !== 'string') return;
+    if (!Store.friends().includes(p.from) || Store.isBlocked(p.from)) return;
+    if (!(Date.now() - (+p.at || 0) < 5 * 60e3)) return;
+    if (document.body.classList.contains('game-live')) return;
+    inviteCard?.remove();
+    const el = document.createElement('div');
+    el.className = 'game-invite';
+    el.setAttribute('role', 'alertdialog');
+    el.setAttribute('aria-label', `${displayNameOf(p.from)} asked you to play ${g.name}`);
+    el.innerHTML =
+      avatarEl(Store.user(p.from), { cls: 'game-invite-face' }) +
+      `<span class="game-invite-text"><b>${esc(displayNameOf(p.from))}</b> wants to play ${esc(g.name)}.</span>` +
+      `<span class="game-invite-acts">` +
+        `<button class="pill-quiet game-invite-no" type="button">Not now</button>` +
+        `<button class="auth-submit publish-fill game-invite-go" type="button">Join</button>` +
+      `</span>`;
+    document.body.appendChild(el);
+    inviteCard = el;
+    hapticEvent('SUCCESS');
+    const gone = () => { if (inviteCard === el) inviteCard = null; el.classList.add('is-gone'); setTimeout(() => el.remove(), 260); };
+    const t = setTimeout(gone, 30e3);
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('.game-invite-go')) { clearTimeout(t); gone(); goKept(`#/games/${g.slug}?room=${code}`); }
+      else if (e.target.closest('.game-invite-no')) { clearTimeout(t); gone(); }
+    });
+  }
+
   /* ── The public site (signed out, web only) ──────────────────────────────────
      1.7 stage 3. Someone who hasn't signed up gets the real app to look at, not
      a form: the nav, Discover, anyone's public post and public profile, About.
@@ -31784,6 +32557,9 @@
     if (path === '#/discover') return renderDiscover();
     // The field reads signed out too: sizes, and no overlaps (no rosters).
     if (path === '#/circles') return renderExploreCircles();
+    // Minigames play signed out (alone); two players takes an account.
+    if (path === '#/games') return renderGames();
+    if (path.startsWith('#/games/')) return renderGame(decodeURIComponent(path.slice(8)), hash);
     if (path.startsWith('#/p/')) {
       const pane = new URLSearchParams(hash.split('?')[1] || '').get('pane');
       return renderPost(decodeURIComponent(path.slice(4)), pane);
@@ -31891,6 +32667,11 @@
     stopPreview();   // a song preview belongs to the page it was played on
     // The circles' field runs a frame loop and holds the window's listeners.
     circlesOff?.(); circlesOff = null;
+    // So do Minigames' field and a game's page (its frame, and its room: leaving
+    // a run in two tells the partner and gives up the seat).
+    gamesOff?.(); gamesOff = null;
+    // A friend can ask you into a game from anywhere in Tria (onGameInvite).
+    if (Store.isAuthed()) Store.startGameInbox(onGameInvite);
 
     // A SHEET IS NOT A HISTORY ENTRY, so the back gesture walks out from under
     // one: the page behind it re-renders and the panel is left floating over a
@@ -32116,6 +32897,12 @@
         renderUserCircles(decodeURIComponent(path.slice(5)));
         return;
       }
+      // A minigame lives at #/games/<slug> (?room=CODE for two players), the
+      // menu at #/games. Neither has a tab bar: they are somewhere you went.
+      if (path.startsWith('#/games/')) {
+        renderGame(decodeURIComponent(path.slice(8)), hash);
+        return;
+      }
       // A circle (the room) lives at #/c/<slug>, the way a subreddit lives at
       // /r/<name>: #/c/new starts one, #/c/<slug>/edit is its owner's editor.
       // Like a profile it has no tab bar: it is somewhere you went.
@@ -32149,6 +32936,7 @@
         case '#/':         renderHome(); break;
         case '#/discover': renderDiscover(); break;
         case '#/circles':  renderExploreCircles(); break;
+        case '#/games':    renderGames(); break;
         case '#/friends':  go('#/discover'); break;   // Friends folded into Discover; keep old links alive
         case '#/updates':  renderUpdates(); break;
         case '#/chats':    renderChats(); break;

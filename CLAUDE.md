@@ -18,6 +18,8 @@ The same files also serve a website; that is a byproduct, not a target. See
 - `js/config.js` — Supabase URL + publishable key + VAPID key (safe to commit).
 - `ios/` — the Capacitor app: `App/` (Swift, entitlements, Info.plist),
   `CapApp-SPM/` (CLI-managed), `verify-plugins.sh`.
+- `games/<slug>/` — the minigames, each its own page with its sounds and fonts,
+  played in a frame at `#/games/<slug>` (see "Minigames" below).
 - `supabase/` — `schema.sql` (canonical) + additive migrations + `PUSH-SETUP.md`
   + `OAUTH-SETUP.md`.
 
@@ -166,6 +168,116 @@ device is `user_origin`, and a redeemed invite always wins its source. None
 of the three tables has a select policy. **App Store Connect's privacy label
 needs "Product Interaction, linked to user" before a build with the ping
 ships.**
+
+## Mini Games, CyberDefense for one or two, and Triassic Park (2026-11-28)
+
+**Zoe: "Add minigames to the sidebar menu after explore circles, and add
+Cyberdefense to Tria ... implement it cleanly into Tria with users accounts and
+make it a 2-sides (top bottom) multiplay or solo player endless game. We need to
+make sure for multiplay that two plays are both connected at the same time.
+Create a minigames page like the circles page but in the style of cyberdefense
+and triassic park."** Then: "hide triassic park for now".
+**The sidebar's Minigames row** follows Explore circles (`.feed-side-games`, the
+`games` icon), a way to `#/games`, not a pick. **`#/games` is the menu**
+(`renderGames`, `gamesField`): the whole window, fixed, as Explore circles is,
+a field drawn as real pixel art (2:1 grid at 16 x 8, half the games' tile, two
+or three screen pixels to a board pixel), a plot per game with a sign plate in
+the games' chrome (Michroma, now in app.css from `games/cyberdefense/fonts`).
+**The plots run down an ANGLED line** (Zoe: "we'll be adding more so go
+angled"), each next game a step down and to the right. **The buildings and
+plants are the games' OWN sprites, halved** (Zoe: "make buildings match their
+in game sprites better"): `games/plots/atlas.png` and `plots.json`, made by
+**`node gen-game-plots.mjs`** (a local server on 8765, Playwright's Chrome),
+which opens each game (CyberDefense with `?test`, whose `__cd` hands over
+`SPR`; Triassic Park with `?dev`, `window.TP`) and takes CyberDefense's Base
+loop, the park's station at every level, every biome's plants, and the ages'
+soils off its source. **Rerun it when either game's art changes.** `games/plots`
+is Tria's, not the draft's, so pull-triassicpark.sh never touches it.
+**Each game has its own ground and they blend** (Zoe: "blend into the other
+and into the background like they do on triassic park", "smaller. blend more.
+less detail"): CyberDefense's night ground lit from the Base in stepped bands,
+**Triassic Park as YOUR park is now** (Zoe: "whatever the current ... unlocked
+environment that the user has in game"): it reads the save,
+`triassicpark.park` (same origin), and draws the soil and plants of the last
+biome in `open` and the station at `lv`, today's grove before any. Where two
+grounds meet they mingle in a wide ragged dither; at their edges each crumbles
+into the paper a pixel at a time (an ordered dither roughened with clumped
+noise), never a gradient. A tap lifts the plot and opens THE STANDARD SHEET
+(`openGameSheet`): the game, your best (this phone's `localStorage` and the
+account's), friends' bests, **Play**, **Play with a friend**, and a room code
+field.
+**TWO SEPARATE GAMES. Never mix them up** (Zoe, 2026-11-28: "you keep
+confusing cyberdefense with triassic park. fix that problem now."):
+- **CyberDefense** (`games/cyberdefense/`, slug `cyberdefense`): tower defense
+  against waves of bots, endless, alone or two players, scored in waves held.
+  It has ONE ground and NO worlds or environments. There is no "Campus": that
+  was an internal name for its ground, now gone with the `ENV` / `?env=` switch
+  and its Triassic skin (all removed the same day). Don't bring worlds back.
+- **Triassic Park** (`games/triassicpark/`, slug `triassicpark`): a park
+  builder through deep time on the real clock. Not scored, no runs, no board,
+  no multiplayer (`park`). Its plot is `drawTriassic` (your station and your
+  latest biome's plants, from its own sprites). The ONLY thing it shares with CyberDefense is the
+  Mini Games field's pixel art and the Michroma font. There is no way from one
+  into the other. It is the draft copied VERBATIM by `./pull-triassicpark.sh`;
+  Tria adds its back chevrons and the bundled fonts from outside (`dressPark`),
+  so never hand edit the copy: edit the draft in `Tria Minigames/TriassicPark`,
+  pull, bump, sync. A park is kept on the phone (`triassicpark.park`).
+Everything below about rooms, seats, the lockstep, wallets and `game_runs` is
+CyberDefense only.
+**The menu wears YOUR PAPER** (Zoe: "make the background ... dark or light
+match a user color preference background"): `readPaper` reads `--bg` and the
+field's void IS it, the plots' light lifted on a dark paper and a shade deeper
+on a light one; the room's lobby and the page under a loading game are the
+paper too (the game fades up over it, `.is-loading`), the games themselves stay
+their night. A lifted plot glides (stepped) into the band over its sheet
+(`aim`). **Named "Mini Games"** on screen (Zoe: "Mini Games two words"); code
+keeps `games`. **Every game has a way out over its menu card** too
+(`#ovBack`, `#triaOvBack`: the console, which holds the back, is hidden there).
+**`#/games/<slug>` plays one** (`renderGame`): the game is its own page,
+`games/cyberdefense/index.html`, in a same-origin frame over everything (no bar,
+no tab bar; its console leads with its own back). **The draft is untouched in
+`Tria Minigames/`** (untracked); the copy in `games/` is the one that ships.
+**The bridge** is postMessage, origin-checked: `{tria: init | net | peer}` in,
+`{cd: ready | net | haptic | over | exit}` out. Haptics map onto Tria's
+(`GAME_HAPTIC`, small impacts thinned to one per 120ms); `over` writes the run.
+**Two players** (`?room=CODE`, `&host=1` for the host): a Supabase Realtime room
+(`Store.openRoom`, `game:cyberdefense:<code>`), PRESENCE for who is in it and
+BROADCAST for moves (`net`) and the room (`ctl`: the host's `go` with the seed,
+said again each second until the guest's game is heard). Nothing stored, no
+migration. **Seats**: host 0 holds the BOTTOM half, the first other person 1 the
+TOP (`Store.seatOf`, by first join time kept across a reconnect); a third is
+told the room is full. **Start waits for two**, and from then **THE LOCKSTEP**
+(in the game) keeps them together: both phones run the same seeded simulation
+and trade only orders, played DELAY (2) turns of 200ms on, so a phone runs a
+turn only with both players' orders for it; one out of reach (background,
+signal, closed) and the other holds still under "Waiting for X"; a partner
+absent from the room 45 seconds, or one who leaves, ends the run ("X left").
+**Determinism is load-bearing**: every gameplay roll is `SR()` (seeded, its
+state `S.rng` in S), Math.random and `rand()` are cosmetic only, the sim reads
+no wall clock and no local UI (a Warden holds still for your card only alone;
+its upgrade hold is `b.upAt` on the run's clock), and `simCalm()` (Reduce
+Motion's effect on the sim) is off in two. **Verified**: 34 waves through two
+Megapanzers and a Borer, bit for bit equal in Chromium and WebKit; a 20 turn
+digest each HASH_EVERY turns, and on a mismatch the host's state wins (`pack`,
+`restore`, a ~70KB JSON snapshot; the guest replays the turns it ran past it;
+timers are closures, so a resynced run starts with none and `restore` reopens
+what they would have). **Each player has a wallet** (`S.w[seat]`): a refinery
+or Auger pays its builder, a wave held and a bounty pay both in full; you build,
+scrap and upgrade only on your half and only your own pieces (`canPlace(…, who)`,
+`mine`). Each half gets the same kit and one deep well. No speed button in two.
+**Accounts**: `supabase/minigames.sql` (`game_runs`: game, mode solo or duo,
+score = waves held, partner, detail; read by you and mutual friends, blocks
+excepted; folded into schema.sql) is **NOT run** as of 2026-11-28; until it is,
+`Store.gamesReady` is false, runs aren't saved and the board is empty. **Invites**:
+each session listens on `games-inbox:<user id>`; the room's friend list asks one
+in (`Store.inviteToGame`, REST `httpSend`, never joining their inbox); the card
+(`onGameInvite`, `.game-invite`) shows only from a mutual friend, only fresh (5
+min), never over a game. **Native**: `TriaViewController` claims both screen
+edges on `/games/` (`inGame`), so a drag from the edge never walks out of a run.
+**Needs a new binary** for that; older ones keep the back swipe there. The
+status bar isn't restyled over the dark pages (Tria has no API for it).
+`ios-sync.sh` copies `games/`. Headless: `?test` on Tria's address passes the
+game its handle (`window.__cd`).
 
 ## Double tap a post to like it (2026-11-13)
 

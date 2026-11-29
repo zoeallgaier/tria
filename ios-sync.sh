@@ -20,5 +20,8 @@ rm -rf www
 mkdir -p www
 cp index.html site.webmanifest sw.js www/
 cp -R css js icons www/
+# The minigames (2026-11-28): each is its own page with its sounds and fonts,
+# played in a frame at #/games/<slug>. Its Oxygen is css/fonts', above.
+cp -R games www/
 
 npx cap sync ios

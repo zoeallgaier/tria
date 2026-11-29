@@ -661,6 +661,47 @@ create policy "drafts delete self" on public.drafts
   for delete to authenticated using (user_id = auth.uid());
 grant select, insert, update, delete on public.drafts to authenticated;
 
+-- ── Minigames (minigames.sql, 2026-11-28) ─────────────────────────────────────
+-- A finished run of a minigame, on its player's account. Self and mutual friends read.
+create table if not exists public.game_runs (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references public.users(id) on delete cascade,
+  game       text not null,
+  mode       text not null,
+  score      integer not null,
+  partner    uuid references public.users(id) on delete set null,
+  detail     jsonb,
+  created_at timestamptz not null default now(),
+  constraint game_runs_game check (game ~ '^[a-z0-9-]{1,32}$'),
+  constraint game_runs_mode check (mode in ('solo', 'duo')),
+  constraint game_runs_score check (score between 0 and 100000),
+  constraint game_runs_partner check (partner is null or (mode = 'duo' and partner <> user_id)),
+  constraint game_runs_detail check (detail is null or octet_length(detail::text) <= 2000)
+);
+
+create index if not exists game_runs_board_idx on public.game_runs (game, user_id, score desc);
+
+alter table public.game_runs enable row level security;
+
+drop policy if exists "game runs read self and friends" on public.game_runs;
+create policy "game runs read self and friends" on public.game_runs
+  for select to authenticated using (
+    user_id = auth.uid()
+    or (exists (select 1 from public.friends f1 join public.friends f2 on f2.a = f1.b and f2.b = f1.a
+                 where f1.a = auth.uid() and f1.b = game_runs.user_id)
+        and not public.is_blocked_pair(auth.uid(), user_id))
+  );
+
+drop policy if exists "game runs insert self" on public.game_runs;
+create policy "game runs insert self" on public.game_runs
+  for insert to authenticated with check (user_id = auth.uid());
+
+drop policy if exists "game runs delete self" on public.game_runs;
+create policy "game runs delete self" on public.game_runs
+  for delete to authenticated using (user_id = auth.uid());
+
+grant select, insert, delete on public.game_runs to authenticated;
+
 -- ── Delete your own account ───────────────────────────────────────────────────
 -- Leaving has to be as easy as joining, and it has to reach auth.users, which no
 -- signed-in client may touch. This SECURITY DEFINER function deletes exactly one

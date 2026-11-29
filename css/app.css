@@ -14011,3 +14011,210 @@ a.card-take:active { transform: scale(0.985); }
 @media (prefers-reduced-motion: reduce) {
   .cx-node.is-joining .cx-bubble { animation: none; }
 }
+
+/* ── MINIGAMES (#/games, #/games/<slug>; renderGames, renderGame) ─────────────
+   The menu is the whole window, fixed, as Explore circles is, but at night: a
+   pixel field drawn in the games' own art (gamesField), with a sign plate per
+   game in the games' chrome. Michroma is the games' title face, Oxygen their
+   words (Tria's own). A plate is the games' instrument plate: one flat warm
+   fill, a 1px dark outline, a lit ledge on top and a darker foot, the corners
+   cut at 45 degrees, nothing blurred. Purple is yours, park yellow Triassic
+   Park's, as on their boards. */
+@font-face {
+  font-family: 'Michroma';
+  src: url('../games/cyberdefense/fonts/Michroma-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+.view--games { padding: 0; }
+body.games-live .topbar--bare::before { opacity: 1; }
+.gx {
+  --gx-k: #0a0708; --gx-plate: #1a1516; --gx-ledge: #3a312f; --gx-foot: #0f0c0d;
+  --gx-text: #eee4d4; --gx-muted: rgba(238, 228, 212, 0.56); --gx-user: #9b6ef0; --gx-park: #f4bf2a;
+  position: fixed;
+  top: 0; bottom: 0; left: var(--sidebar-w); right: 0;
+  overflow: hidden;
+  /* your paper, light or dark (2026-11-28): the field is drawn round it (gamesField's readPaper) */
+  background: var(--bg);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+@media (max-width: 680px) { .gx { left: 0; } }
+.gx-field {
+  position: absolute; left: 0; top: 0;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.gx-plots { position: absolute; inset: 0; }
+/* A plot's tap target is its diamond and what stands on it; its sign hangs at the foot */
+.gx-plot {
+  position: absolute;
+  background: none; border: 0; padding: 0; margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
+  border-radius: 0;
+}
+.gx-plot:focus-visible { outline: 2px solid var(--gx-text); outline-offset: 2px; }
+.gx-sign {
+  --c: 7px;
+  position: absolute;
+  left: 50%; top: calc(var(--sign-y, 100%) + 6px);
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 14px 9px;
+  white-space: nowrap;
+  color: var(--gx-text);
+  background: var(--gx-k);
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  isolation: isolate;
+  transition: transform 0.15s steps(2, end);
+}
+.gx-sign::before {
+  content: ''; position: absolute; inset: 1px; z-index: -1; clip-path: inherit;
+  background: linear-gradient(var(--gx-ledge) 0 1px, transparent 1px calc(100% - 1px), var(--gx-foot) 0) var(--gx-plate);
+}
+.gx-sign b {
+  font: 400 10px/14px 'Michroma', 'Eurostile', 'Arial Black', sans-serif;
+  letter-spacing: 0.2em; text-transform: uppercase;
+}
+.gx-sign small { font: 700 11px/14px 'Oxygen', system-ui, sans-serif; color: var(--gx-muted); }
+.gx-sign b::before {
+  /* the games' tile mark, a 2:1 diamond stepped two across per one down, in the game's own colour */
+  content: ''; display: inline-block; width: 12px; height: 6px; margin: 0 8px 1px 0; vertical-align: middle;
+  background: var(--gx-user);
+  clip-path: polygon(33.33% 0,66.67% 0,66.67% 16.67%,83.33% 16.67%,83.33% 33.33%,100% 33.33%,100% 66.67%,83.33% 66.67%,83.33% 83.33%,66.67% 83.33%,66.67% 100%,33.33% 100%,33.33% 83.33%,16.67% 83.33%,16.67% 66.67%,0 66.67%,0 33.33%,16.67% 33.33%,16.67% 16.67%,33.33% 16.67%);
+}
+.gx-sign--soon b::before, .gx-sign--park b::before { background: var(--gx-park); }
+.gx-sign--soon small { color: var(--gx-park); letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; }
+.gx-plot:active .gx-sign { transform: translateX(-50%) translateY(1px); }
+
+/* The game's sheet is THE STANDARD SHEET; only what's inside it is the game's */
+.gx-peek { display: flex; flex-direction: column; gap: 0.85rem; padding: 0.35rem 0.85rem 0.9rem; }
+.gx-about { margin: 0; color: var(--text); line-height: 1.5; font-size: 0.98rem; }
+.gx-best { margin: 0; font-size: 0.9rem; color: var(--muted); }
+.gx-best span { color: var(--text); font-weight: 700; }
+.gx-board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.gx-board:empty { display: none; }
+.gx-row { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.gx-face { width: 28px; height: 28px; font-size: 0.8rem; flex-shrink: 0; }
+.gx-who { flex: 1; min-width: 0; font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gx-score { color: var(--muted); font-size: 0.86rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gx-acts { display: flex; flex-direction: column; gap: 0.5rem; }
+.gx-acts .auth-submit { margin-top: 0; }
+.gx-acts .pill-quiet, .gx-join .pill-quiet {
+  min-height: 48px; border-radius: var(--radius-pill); font-size: 0.98rem; padding: 0.6rem 1.1rem; cursor: pointer;
+}
+.gx-join { display: flex; gap: 0.5rem; }
+.gx-code {
+  flex: 1; min-width: 0; min-height: 48px;
+  font: inherit; font-size: 16px;            /* iOS zooms a field under 16px */
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text); background: var(--glass-bg); border: var(--pill-edge);
+  border-radius: var(--radius-pill); padding: 0 1rem;
+}
+.gx-code::placeholder { letter-spacing: 0; text-transform: none; color: var(--muted); }
+.gx-soon { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+/* A game's page: the frame is the whole window, over Tria's bar (which has nothing on it here) */
+.view--game { padding: 0; }
+/* The page under a game is your paper; the game fades up over it once it has drawn */
+body.game-live { overflow: hidden; background: var(--bg); }
+.gm { position: fixed; inset: 0; z-index: 200; background: var(--bg); }
+.gm-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0c0a0a;
+  transition: opacity 0.28s var(--ease); }
+.gm-frame.is-loading { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .gm-frame { transition: none; } }
+
+/* The room: the game's plates and type, standing on your paper as the menu's signs do */
+.gm-lobby {
+  --k: #0a0708; --plate: #1a1516; --ledge: #3a312f; --foot: #0f0c0d;
+  --g-text: #eee4d4; --g-muted: rgba(238, 228, 212, 0.56); --g-user: #9b6ef0; --g-li: #7fd48a;
+  position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  color: var(--text);
+  font-family: 'Oxygen', system-ui, sans-serif;
+}
+.gm-card { color: var(--g-text); }
+.gm-bar { width: 100%; max-width: 440px; display: flex; align-items: center; gap: 4px; min-height: 44px; }
+.gm-bar .gm-eyebrow { color: var(--muted); }
+.gm-back {
+  width: 44px; height: 44px; margin-left: -10px; display: grid; place-items: center;
+  background: none; border: 0; color: var(--text); cursor: pointer;
+}
+.gm-back svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.gm-eyebrow, .gm-k, .gm-seat-k, .gm-code-k {
+  font: 400 9px/13px 'Michroma', 'Eurostile', sans-serif; letter-spacing: 0.28em; text-transform: uppercase; color: var(--g-muted); margin: 0;
+}
+.gm-card {
+  --c: 14px;
+  position: relative; isolation: isolate;
+  width: 100%; max-width: 440px;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: 22px 20px 20px;
+  background: var(--k);
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.gm-card::before {
+  content: ''; position: absolute; inset: 1px; z-index: -1; clip-path: inherit;
+  background: linear-gradient(var(--ledge) 0 1px, transparent 1px calc(100% - 1px), var(--foot) 0) var(--plate);
+}
+.gm-name { margin: 0; font: 400 1.15rem/1.4 'Michroma', 'Eurostile', sans-serif; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
+.gm-line { margin: 0; color: var(--g-muted); font-size: 14px; line-height: 1.55; text-align: center; }
+.gm-note { margin: 0; color: var(--g-text); font-size: 14px; text-align: center; }
+.gm-seats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gm-seat {
+  display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 6px 12px; text-align: center;
+  background: #151112; box-shadow: inset 0 1px 0 #2c2523;
+}
+.gm-seat.is-in { box-shadow: inset 0 1px 0 var(--g-user); }
+.gm-seat-v { font-weight: 700; font-size: 13px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gm-seat:not(.is-in) .gm-seat-v { color: var(--g-muted); font-weight: 400; }
+.gm-face { width: 40px; height: 40px; font-size: 1rem; }
+.gm-face--empty { display: block; border-radius: 50%; border: 1px dashed rgba(238, 228, 212, 0.3); }
+.gm-code { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.gm-code-v { font: 400 18px/1 'Michroma', 'Eurostile', sans-serif; letter-spacing: 0.3em; color: var(--g-li); font-variant-numeric: tabular-nums; }
+.gm-copy, .gm-ask {
+  min-height: 44px; min-width: 64px; padding: 0 14px; cursor: pointer;
+  font: 700 13px/1 'Oxygen', system-ui, sans-serif; color: var(--g-text);
+  background: #241d1d; border: 0; box-shadow: inset 0 1px 0 #4a3f3b, 0 0 0 1px var(--k);
+}
+.gm-ask:disabled { color: var(--g-muted); background: transparent; cursor: default; }
+.gm-start {
+  --c: 10px;
+  min-height: 52px; cursor: pointer; border: 0;
+  font: 400 11px/1 'Michroma', 'Eurostile', sans-serif; letter-spacing: 0.2em; text-transform: uppercase;
+  color: #120a22; background: var(--g-user);
+  box-shadow: inset 0 1px 0 #c4a6ff, inset 0 -1px 0 #45277a;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+}
+.gm-start:disabled { color: var(--g-muted); background: #241d1d; box-shadow: inset 0 1px 0 #4a3f3b; cursor: default; }
+.gm-start:not(:disabled):active { transform: translateY(1px); }
+.gm-invite { gap: 10px; }
+.gm-friends { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.gm-friend { display: flex; align-items: center; gap: 10px; }
+.gm-friend .gm-face { width: 32px; height: 32px; }
+.gm-who { flex: 1; min-width: 0; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* A friend asking you into a game, from anywhere: a glass card at the top */
+.game-invite {
+  position: fixed; z-index: 450;
+  top: calc(env(safe-area-inset-top) + 10px); left: 50%;
+  width: min(420px, calc(100% - 24px));
+  transform: translateX(-50%);
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.5rem 0.75rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--glass-bg-panel);
+  -webkit-backdrop-filter: var(--glass-filter-panel); backdrop-filter: var(--glass-filter-panel);
+  border: var(--glass-edge); border-radius: var(--radius-modal);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  animation: game-invite-in 0.32s var(--ease) both;
+}
+.game-invite.is-gone { opacity: 0; transform: translateX(-50%) translateY(-8px); transition: opacity 0.22s, transform 0.22s; }
+.game-invite-face { width: 40px; height: 40px; }
+.game-invite-text { font-size: 0.95rem; line-height: 1.35; }
+.game-invite-acts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.game-invite-acts .auth-submit { margin: 0; min-height: 44px; padding: 0.5rem; font-size: 0.95rem; }
+.game-invite-acts .pill-quiet { min-height: 44px; border-radius: var(--radius-pill); font-size: 0.95rem; cursor: pointer; }
+@keyframes game-invite-in { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .game-invite { animation: none; } .game-invite.is-gone { transition: none; } }

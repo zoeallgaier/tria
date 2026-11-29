@@ -146,6 +146,8 @@ const Store = (() => {
   // answering a question that no longer has an asker.
   function clearWorld() {
     stopLive();
+    stopGameInbox();
+    gamesLive = null;
     localFaces.clear();
     worldGen++;
     pendingWrites = [];
@@ -4638,8 +4640,164 @@ const Store = (() => {
     }, () => { /* offline: the next open tries again */ });
   }
 
+  /* ── Minigames (2026-11-28) ──────────────────────────────────────────────────
+     THREE THINGS, none of them in the world cache (a game is somewhere you go,
+     not something the feed reads).
+
+     RUNS (minigames.sql): a finished run on the account, so a best follows you
+     and friends see how far you got. `gamesReady` is false until the table
+     answers; the games play either way and each phone keeps its own best.
+
+     ROOMS: a two player run's meeting place, a Supabase Realtime channel named
+     for the game and a code (`game:cyberdefense:K7Q2MX`). PRESENCE says who is
+     in it, which is the whole of "both connected at the same time": a run
+     starts only with two in the room, and the game holds still whenever one
+     drops (THE LOCKSTEP in the game). BROADCAST carries the moves, `net` for the
+     game's own lockstep and `ctl` for the room (start, again). Nothing is
+     stored. The code is the key: six letters from 31, about 887 million, and a
+     room past two refuses the third (`seatOf`).
+
+     INVITES: each signed-in session listens on its own inbox,
+     `games-inbox:<user id>`, and an invite is one broadcast to a friend's,
+     sent over REST (`httpSend`), so the sender never joins someone else's
+     inbox. Public channels can be written by anyone holding the anon key, so
+     the app only shows an invite FROM a mutual friend (app.js checks), and an
+     invite carries nothing but a room code. */
+  let gamesLive = null;
+  async function probeGames() {
+    if (!state.session) return false;
+    if (gamesLive !== null) return gamesLive;
+    const { error } = await sb.from('game_runs').select('id').limit(1);
+    gamesLive = !error;
+    if (error && error.code !== 'PGRST205' && error.code !== '42P01') gamesLive = null;   // a blip: ask again later
+    return !!gamesLive;
+  }
+  const gamesReady = () => gamesLive === true && !!state.session;
+  // a finished run, on your account. `partner` is a username (duo)
+  async function saveRun({ game, mode, score, partner, detail }) {
+    const me = currentUser();
+    if (!me || !(await probeGames())) return { ok: false };
+    const row = { user_id: me.id, game, mode, score: Math.max(0, Math.min(100000, Math.round(score) || 0)), detail: detail || null };
+    const p = partner && user(partner);
+    if (mode === 'duo' && p && p.id !== me.id) row.partner = p.id;
+    const { error } = await sb.from('game_runs').insert(row);
+    if (error) { console.warn('[tria] game run not saved:', error.message); return { ok: false }; }
+    return { ok: true };
+  }
+  // The board for a game: each person's best per mode, you and your friends
+  // (RLS reads no one else). Usernames, best first.
+  async function gameBoard(game) {
+    if (!(await probeGames())) return null;
+    const { data, error } = await sb.from('game_runs').select('user_id, mode, score')
+      .eq('game', game).order('score', { ascending: false }).limit(1000);
+    if (error) return null;
+    const byId = new Map(state.users.map(u => [u.id, u.username]));
+    const best = new Map();
+    for (const r of data || []) {
+      const name = byId.get(r.user_id);
+      if (!name) continue;
+      const b = best.get(name) || { username: name, solo: 0, duo: 0 };
+      if (r.score > (b[r.mode] || 0)) b[r.mode] = r.score;
+      best.set(name, b);
+    }
+    return [...best.values()];
+  }
+
+  const ROOM_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const ROOM_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
+  function newRoomCode() {
+    const n = crypto.getRandomValues(new Uint32Array(6));
+    return [...n].map(x => ROOM_ABC[x % ROOM_ABC.length]).join('');
+  }
+  const roomCode = (s) => {
+    const c = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    return ROOM_RE.test(c) ? c : '';
+  };
+  // Who sits where: the host is seat 0, the first other person in is seat 1,
+  // and anyone after them has no seat. `at` is the moment each first joined,
+  // kept across a reconnect so a dropped signal never reshuffles the seats.
+  function seatOf(peers, id) {
+    const host = peers.find(p => p.host);
+    if (host && host.id === id) return 0;
+    const guest = peers.filter(p => !p.host).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))[0];
+    return guest && guest.id === id ? 1 : -1;
+  }
+  // Open a room. `on.peers(list)` on every presence change, `on.net(m)` and
+  // `on.ctl(m)` for the partner's broadcasts, `on.status(s)` for the channel's.
+  // `intro`: this player is still in the game's first runs, so the host can
+  // make the run a tutorial run for both (it rides on presence).
+  function openRoom(game, code, { host = false, intro = false, on = {} } = {}) {
+    const me = currentUser();
+    if (!me || !roomCode(code)) return null;
+    const at = Date.now();
+    const ch = sb.channel(`game:${game}:${code}`, {
+      config: { broadcast: { self: false, ack: false }, presence: { key: me.id } },
+    });
+    let joined = false, closed = false;
+    const peers = () => Object.values(ch.presenceState()).map(l => l && l[0]).filter(Boolean)
+      .map(p => ({ id: p.id, username: p.username, host: !!p.host, at: p.at || 0, intro: !!p.intro }));
+    ch.on('presence', { event: 'sync' }, () => { if (!closed) on.peers?.(peers()); })
+      .on('broadcast', { event: 'net' }, ({ payload }) => { if (!closed) on.net?.(payload); })
+      .on('broadcast', { event: 'ctl' }, ({ payload }) => { if (!closed) on.ctl?.(payload); })
+      .subscribe((status) => {
+        if (closed) return;
+        joined = status === 'SUBSCRIBED';
+        if (joined) ch.track({ id: me.id, username: me.username, host, at, intro: !!intro }).catch(() => {});
+        on.status?.(status);
+      });
+    const say = (event, payload) => { if (joined && !closed) ch.send({ type: 'broadcast', event, payload }).catch(() => {}); };
+    return {
+      code, me: me.id,
+      peers, seat: () => seatOf(peers(), me.id),
+      send: (m) => say('net', m),
+      ctl: (m) => say('ctl', m),
+      leave() {
+        if (closed) return;
+        closed = true;
+        ch.untrack().catch(() => {});
+        sb.removeChannel(ch).catch(() => {});
+      },
+    };
+  }
+
+  let inbox = null;
+  function startGameInbox(fn) {
+    const me = currentUser();
+    if (inbox || !me) return;
+    const gen = worldGen;
+    inbox = sb.channel(`games-inbox:${me.id}`, { config: { broadcast: { self: false } } })
+      .on('broadcast', { event: 'invite' }, ({ payload }) => {
+        if (gen !== worldGen || !payload) return;
+        try { fn(payload); } catch (e) { console.warn('[tria] invite listener failed:', e); }
+      })
+      .subscribe();
+  }
+  function stopGameInbox() {
+    if (!inbox) return;
+    const ch = inbox; inbox = null;
+    sb.removeChannel(ch).catch(() => {});
+  }
+  // Ask a friend into a room: { game, code }. Only a mutual friend, and only
+  // what the invite needs.
+  async function inviteToGame(username, { game, code }) {
+    const me = currentUser(), them = user(username);
+    if (!me || !them || !friendsOf(state.session).includes(username) || !roomCode(code)) return { ok: false };
+    const ch = sb.channel(`games-inbox:${them.id}`);
+    try {
+      await ch.httpSend('invite', { game, code, from: me.username, fromId: me.id, at: Date.now() });
+      return { ok: true };
+    } catch (e) {
+      console.warn('[tria] invite not sent:', e && e.message);
+      return { ok: false };
+    } finally {
+      sb.removeChannel(ch).catch(() => {});
+    }
+  }
+
   return {
     noteOpen,
+    // Minigames
+    probeGames, gamesReady, saveRun, gameBoard, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
     init, refresh, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth

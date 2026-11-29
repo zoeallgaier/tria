@@ -204,6 +204,11 @@ class TriaViewController: CAPBridgeViewController {
 
     private static let tabRoots: Set<String> = ["", "/", "/discover", "/updates", "/profile"]
     fileprivate var onTab: Bool { Self.tabRoots.contains(route) }
+    /// A minigame (`#/games/cyberdefense`) fills the screen and is played with
+    /// drags, a piece carried in from the pad among them, so its edges are the
+    /// game's: a swipe that began at the edge must never walk out of a run (in
+    /// two, that ends it for the partner too). The game's own back is the way out.
+    fileprivate var inGame: Bool { route.hasPrefix("/games/") }
 
     @objc private func sideEdgeSwiped(_ gesture: UIScreenEdgePanGestureRecognizer) {
         guard gesture.state == .began else { return }
@@ -219,7 +224,7 @@ extension TriaViewController: UIGestureRecognizerDelegate {
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if let claim = gestureRecognizer as? TriaEdgeClaim {
             // My Circle's left edge is the sidebar's, which already holds it.
-            return onTab && !(claim.edges == .left && onMyCircle)
+            return inGame || (onTab && !(claim.edges == .left && onMyCircle))
         }
         return onMyCircle
     }
