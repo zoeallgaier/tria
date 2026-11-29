@@ -4,158 +4,162 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="Tria City is a little solarpunk city where everyone on Tria has a home. Make your Mini and move into your apartment.">
-<meta name="theme-color" content="#0a1416">
+<meta name="color-scheme" content="light dark">
 <title>Tria City</title>
+<!-- Tria's own tokens and faces (Oxygen, Instrument Serif), out of the bundle -->
+<link rel="stylesheet" href="../../css/tokens.css">
+<script>
+/* YOUR COLOURS: in Tria the city is a same-origin frame, so it wears what Tria's root wears (your band,
+   your heart, your paper), copied off its inline custom properties before the first paint */
+try {
+  const root = window.parent !== window && window.parent.document.documentElement;
+  if (root) for (let i = 0; i < root.style.length; i++) {
+    const p = root.style[i];
+    if (p.startsWith('--')) document.documentElement.style.setProperty(p, root.style.getPropertyValue(p));
+  }
+} catch { /* alone */ }
+</script>
 <style>
 /* —— Tria City (2026-11-28) ——
-   Zoe: "Tria City is a solarpunk futuristic mini city housing all the residents of Tria. Users can 'play'
-   by creating a mini version of themselves and an apartment." Then: "incorporate tria teal too".
-   The suite's chrome (CyberDefense's plates, Triassic Park's console, Michroma for the city's voice and
-   Oxygen for sentences), and colour that means something:
-     yours   --user Tria teal (#00c9ce to #00cc9e): your window, your Mini's marker, what you press,
-             the tower's halo and the paths' inlay. The city's livery is Tria's own ramp.
-   The fonts come out of the bundle, so the city reads the same with no network. */
-@font-face{font-family:'Michroma';src:url('../cyberdefense/fonts/Michroma-Regular.ttf') format('truetype');font-display:swap}
-@font-face{font-family:'Oxygen';font-weight:300;src:url('../../css/fonts/oxygen-300-latin.woff2') format('woff2');font-display:swap}
-@font-face{font-family:'Oxygen';font-weight:400;src:url('../../css/fonts/oxygen-400-latin.woff2') format('woff2');font-display:swap}
-@font-face{font-family:'Oxygen';font-weight:700;src:url('../../css/fonts/oxygen-700-latin.woff2') format('woff2');font-display:swap}
-:root{
-  --bg:#0a1416; --text:#e8f4f2; --muted:rgba(232,244,242,.58);
-  --user:#00c9ce; --user2:#00cc9e; --on-user:#02201f;
-  --k:#050c0d; --plate:#10201f; --ledge:#2c4644; --foot:#071011;
-  --tile-s:polygon(33.33% 0,66.67% 0,66.67% 16.67%,83.33% 16.67%,83.33% 33.33%,100% 33.33%,100% 66.67%,83.33% 66.67%,83.33% 83.33%,66.67% 83.33%,66.67% 100%,33.33% 100%,33.33% 83.33%,16.67% 83.33%,16.67% 66.67%,0 66.67%,0 33.33%,16.67% 33.33%,16.67% 16.67%,33.33% 16.67%);
-  --f-title:"Michroma","Eurostile","Arial Black",sans-serif;
-  --f-body:"Oxygen",system-ui,-apple-system,"Segoe UI",sans-serif;
-  color-scheme:dark;
-}
+   Zoe: "Tria City is a solarpunk futuristic mini city housing all the residents of Tria", "incorporate
+   tria teal too", then "For the UI on Tria City, use Tria styles, not CyberDefense styles. Same idea and
+   function and placement". The city itself is pixel art, as the Mini Games are; everything laid over it
+   is Tria's: the bar's blur and hairline with a glass back disc and a centred title, THE BUTTON at its
+   two weights (a commit wears the band, every other button is quiet glass), a glass card with the
+   serif's italic title, Tria's ink toast, and the maker set out as Edit profile is. Tria teal (#00c9ce
+   to #00cc9e) is still the city's livery in the art; the chrome wears YOUR band, as Tria does. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--text)}
-body{font-family:var(--f-body);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-button{font:inherit;color:inherit}
-
-/* the plate: the element is the outline, ::before the face with its lit ledge and dark foot */
-.plate{--c:10px;position:relative;isolation:isolate;background:var(--k);
-  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
-.plate::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:inherit;
-  background:linear-gradient(var(--ledge) 0 1px,transparent 1px calc(100% - 1px),var(--foot) 0) var(--plate)}
+body{font-family:'Oxygen',system-ui,sans-serif;font-weight:300;line-height:1.5;-webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 #cv{position:fixed;left:0;top:0;display:block;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges;cursor:grab;z-index:0}
-.app{position:relative;z-index:1;height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px;pointer-events:none;
-  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));
-  padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px))}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;pointer-events:none}
 .app > :not(.stage){pointer-events:auto}
 
-/* the console: the back, the name, one line of readouts, the engraved hairline, on a band run out to the screen's edges */
-.console{flex:none;position:relative;padding-bottom:9px;
-  background:linear-gradient(var(--k) 0 1px,var(--ledge) 1px 2px,transparent 2px) center bottom/100% 2px no-repeat,var(--bg);
-  box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(-100vmax -100vmax 0 -100vmax)}
-.top{display:flex;align-items:center;gap:4px;min-height:44px}
-.ib{--c:7px;font-family:var(--f-body);font-weight:700;font-size:13px;color:var(--muted);background:transparent;border:0;min-width:44px;height:44px;padding:0 10px;cursor:pointer;
-  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c));transition:color .2s,transform .15s}
-.ib:active{transform:scale(.94)}
-.ib svg{display:block;margin:auto}
-#back{margin-left:-12px;padding:0 6px 0 12px;color:var(--text)}
-.slot{flex:1 1 auto;min-width:0;height:44px;display:grid;align-items:center}
-.slot > *{grid-area:1/1;min-width:0;transition:opacity .2s steps(3,end)}
-.slot:has(.toast.show) > :not(.toast){opacity:0}
-h1{font-family:var(--f-title);font-weight:400;font-size:9px;letter-spacing:.24em;color:var(--muted);margin:0;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-h1 b{font-weight:400;color:var(--text)}
-.toast{font:700 11px/14px var(--f-body);color:#cfe9e6;pointer-events:none;opacity:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:balance}
-.toast.show{opacity:1}
-.toast::before{content:"";display:inline-block;width:12px;height:6px;margin:0 7px 1px 0;vertical-align:middle;background:var(--user);clip-path:var(--tile-s)}
-.reads{display:flex;align-items:baseline;gap:16px;padding:1px 2px 0;min-width:0;overflow:hidden}
-.rd{display:flex;align-items:baseline;gap:5px;min-width:0;white-space:nowrap}
-.rd .k{font-family:var(--f-title);font-size:7px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.rd .v{font-family:var(--f-title);font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;color:var(--text)}
-.rd .v.you{color:var(--user)}
+/* THE BAR: Tria's top bar. A blur with a whisper of the paper and one hairline, the back a glass disc,
+   the title centred over a quiet line of what the place holds */
+.bar{flex:none;position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;
+  padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 8px;isolation:isolate}
+.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 60%,transparent);
+  backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-bottom:0.5px solid var(--rule)}
+.disc{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;cursor:pointer;color:var(--text);
+  background:var(--glass-bg);border:var(--glass-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));
+  transition:transform var(--dur-quick) var(--ease)}
+.disc:active{transform:scale(.92)}
+.disc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar-mid{min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}
+.bar-title{margin:0;font-weight:700;font-size:1.02rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bar-stats{margin:0;display:flex;gap:12px;justify-content:center;font-size:.8rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar-stats b{font-weight:700;color:var(--text)}
+.bar-stats b.you{color:var(--heart)}
 
 .stage{flex:1 1 auto;min-height:0;position:relative}
 
-/* a card: what you tapped, and up to two plates */
-.card{--c:12px;position:absolute;left:0;right:0;bottom:4px;z-index:2;pointer-events:auto;display:flex;align-items:center;gap:12px;padding:12px 10px 12px 16px;min-height:72px;animation:plateIn .2s steps(3,end) both}
-.card-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
-.card-nm{margin:0;font:400 11px/14px var(--f-title);letter-spacing:.1em;text-transform:uppercase;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-nm small{font:400 9px/12px var(--f-title);letter-spacing:.1em;color:var(--muted);margin-left:8px}
-.card-sub{margin:0;font:400 12px/16px var(--f-body);color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+/* A CARD: what you tapped, floating glass over the city, the serif's italic name, a line, its door */
+.card{position:absolute;left:14px;right:14px;bottom:10px;z-index:2;pointer-events:auto;display:flex;align-items:center;gap:12px;
+  padding:14px 10px 14px 18px;border-radius:var(--radius-soft);
+  background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel);
+  animation:rise var(--dur-quick) var(--ease) both}
+.card-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.card-nm{margin:0;font:italic 400 1.45rem/1.15 'Instrument Serif',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-nm small{font:300 .8rem/1 'Oxygen',system-ui,sans-serif;font-style:normal;color:var(--muted);margin-left:8px}
+.card-sub{margin:0;font-size:.9rem;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .card-sub b{font-weight:700;color:var(--text)}
-.card-sub b.you{color:var(--user)}
-.card-x{flex:none;align-self:flex-start;margin:-8px -4px 0 0}
-@keyframes plateIn{from{opacity:0;transform:translateY(6px)}}
+.card-sub b.you{color:var(--heart)}
+.card-x{flex:none;align-self:flex-start;width:36px;height:36px;margin:-4px -2px 0 0}
+.card-x svg{width:16px;height:16px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 
-/* the dock: the city's plates. The commit wears Tria's ramp */
-.dock{flex:none;display:flex;gap:8px}
-.btn{--c:10px;flex:1 1 0;min-height:48px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;
-  font:400 9.5px/1.2 var(--f-title);letter-spacing:.16em;text-transform:uppercase;color:var(--text);transition:transform .15s}
-.btn:active{transform:translateY(1px)}
-.btn small{font:700 10px/1 var(--f-body);letter-spacing:.02em;text-transform:none;color:var(--muted)}
-.btn.go{background:var(--k);color:var(--on-user)}
-.btn.go::before{background:linear-gradient(#7ff0e6 0 1px,transparent 1px calc(100% - 1px),#00786a 0),linear-gradient(100deg,var(--user),var(--user2))}
-.btn.go small{color:rgba(2,32,31,.62)}
-.btn.soon{color:var(--muted)}
-.btn.tight{flex:0 0 auto}
+/* THE DOCK: THE BUTTON, 52px pills, a commit washed in your band and the rest quiet glass */
+.dock{flex:none;display:flex;gap:8px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 12px)}
+.pill{flex:1 1 0;min-height:52px;border-radius:var(--radius-pill,999px);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:0 16px;font-weight:700;font-size:1rem;position:relative;isolation:isolate;color:var(--text);
+  background:var(--glass-bg);border:var(--pill-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));
+  transition:transform var(--dur-quick) var(--ease)}
+.pill:active{transform:scale(.97)}
+.pill.go::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
+.pill small{font-weight:300;font-size:.82rem;color:var(--muted)}
+.pill.tight{flex:0 0 auto}
+.pill.soon{color:var(--muted)}
 
-/* THE MINI MAKER: the whole screen, your Mini big in its middle, and what it's made of under it */
-.maker{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);animation:fadeIn .2s steps(3,end) both;
-  padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));
-  padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
-@keyframes fadeIn{from{opacity:0}}
-.maker > *{width:100%;max-width:560px;margin-inline:auto}
-.mk-show{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0 10px;
-  background:linear-gradient(var(--k) 0 1px,var(--ledge) 1px 2px,transparent 2px) center bottom/100% 2px no-repeat}
+/* TRIA'S TOAST: the ink pill over the foot */
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,.8rem);z-index:50;width:max-content;
+  max-width:min(88vw,340px);padding:.95rem 1.3rem;background:var(--text);color:var(--bg);border-radius:var(--radius-soft);font-size:.9rem;
+  text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.24);opacity:0;pointer-events:none;
+  transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* THE MAKER: a page of its own, as Edit profile is. Your Mini on a soft card at the top with your name
+   in the serif, then each part as a labelled row: quiet pills for the shapes (the chosen one washed),
+   round swatches for the colours (the chosen one ringed in ink), and the doors at the foot */
+.maker{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);animation:fade var(--dur-quick) var(--ease) both}
+@keyframes fade{from{opacity:0}}
+.maker .bar{flex:none}
+.mk-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.mk-body > *{max-width:560px;margin-inline:auto}
+.mk-show{display:flex;flex-direction:column;align-items:center;gap:2px;margin:14px 14px 4px;padding:18px 14px 16px;border-radius:var(--radius-soft);background:var(--surface);border:0.5px solid var(--rule)}
 .mk-stage{position:relative;width:180px;height:200px;display:grid;place-items:end center;padding-bottom:12px}
-.mk-stage::before{content:"";position:absolute;left:50%;bottom:6px;width:120px;height:24px;transform:translateX(-50%);background:var(--user);opacity:.22;clip-path:var(--tile-s)}
+.mk-stage::before{content:"";position:absolute;left:50%;bottom:8px;width:118px;height:22px;transform:translateX(-50%);border-radius:50%;background:var(--pill-band);opacity:.28}
 .mk-stage canvas{position:relative;width:126px;height:196px;image-rendering:pixelated;image-rendering:crisp-edges}
-.mk-name{margin:0;font:400 11px/14px var(--f-title);letter-spacing:.2em;text-transform:uppercase}
-.mk-hint{margin:0;font:400 12px/16px var(--f-body);color:var(--muted);text-align:center}
-.mk-opts{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 0 8px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
-.mk-group{display:flex;flex-direction:column;gap:7px}
-.mk-k{font:400 8px/12px var(--f-title);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding-left:2px}
-.mk-row{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;touch-action:pan-x}
+.mk-name{margin:6px 0 0;font:italic 400 1.6rem/1.1 'Instrument Serif',Georgia,serif}
+.mk-hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
+.mk-opts{padding:10px 0 12px;display:flex;flex-direction:column;gap:16px}
+.mk-group{display:flex;flex-direction:column;gap:6px}
+.mk-k{font-size:.8rem;font-weight:700;color:var(--muted);padding:0 14px}
+.mk-row{display:flex;gap:8px;overflow-x:auto;padding:2px 14px 4px;scrollbar-width:none;touch-action:pan-x}
 .mk-row::-webkit-scrollbar{display:none}
-.chip{--c:7px;flex:none;min-width:44px;height:40px;padding:0 12px;border:0;cursor:pointer;font:700 12px/1 var(--f-body);color:var(--muted)}
-.chip[aria-pressed="true"]{color:var(--text)}
-.chip[aria-pressed="true"]::before{background:linear-gradient(var(--user) 0 2px,transparent 2px calc(100% - 1px),var(--foot) 0) var(--plate)}
-.sw{flex:none;width:44px;height:40px;border:0;padding:0;cursor:pointer;background:transparent;display:grid;place-items:center}
-.sw i{display:block;width:26px;height:13px;background:var(--c);clip-path:var(--tile-s);transition:transform .15s steps(2,end)}
-.sw[aria-pressed="true"] i{transform:scale(1.35);box-shadow:none;outline:none}
-.sw[aria-pressed="true"]{background:linear-gradient(var(--user),var(--user)) center bottom/14px 2px no-repeat}
-.mk-foot{flex:none;display:flex;gap:8px;padding-top:8px}
+.chip{flex:none;min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;font-weight:700;font-size:.95rem;position:relative;isolation:isolate;
+  color:var(--text);background:var(--glass-bg);border:var(--pill-edge)}
+.chip[aria-pressed="true"]::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
+.sw{flex:none;width:44px;height:44px;border-radius:50%;padding:0;cursor:pointer;background:transparent;border:0;display:grid;place-items:center}
+.sw i{display:block;width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent)}
+.sw[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--text)}
+.sw[aria-pressed="true"] i{width:30px;height:30px}
+.mk-foot{flex:none;display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:0.5px solid var(--rule);background:var(--bg)}
+.mk-foot > *{max-width:560px}
 
-.loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);font:400 9px/1 var(--f-title);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);transition:opacity .3s steps(3,end)}
+.loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);font-size:.95rem;color:var(--muted);transition:opacity .3s var(--ease-soft)}
 .loading.gone{opacity:0;pointer-events:none}
-.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion: reduce){.card,.maker{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="Tria City"></canvas>
 <div class="app">
-  <header class="console">
-    <div class="top">
-      <button class="ib" id="back" type="button" aria-label="Back to Mini Games"><svg viewBox="0 0 8 12" width="8" height="12" aria-hidden="true"><path d="M6 1L1 6l5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
-      <div class="slot"><h1 id="title"><b>Tria City</b></h1><p class="toast" id="toast" role="status" aria-live="polite"></p></div>
-    </div>
-    <div class="reads" id="reads"></div>
+  <header class="bar">
+    <button class="disc" id="back" type="button" aria-label="Back to Mini Games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="bar-mid"><h1 class="bar-title" id="title">Tria City</h1><p class="bar-stats" id="reads"></p></div>
+    <span aria-hidden="true"></span>
   </header>
   <div class="stage" id="stage"></div>
   <nav class="dock" id="dock"></nav>
 </div>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
 <section class="maker" id="maker" hidden aria-label="Your Mini">
-  <div class="mk-show">
-    <div class="mk-stage"><canvas id="mkCv" width="18" height="28" aria-hidden="true"></canvas></div>
-    <p class="mk-name" id="mkName">You</p>
-    <p class="mk-hint" id="mkHint">This is you in Tria City.</p>
+  <header class="bar">
+    <button class="disc" id="mkX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2></div>
+    <span aria-hidden="true"></span>
+  </header>
+  <div class="mk-body">
+    <div class="mk-show">
+      <div class="mk-stage"><canvas id="mkCv" width="18" height="28" aria-hidden="true"></canvas></div>
+      <p class="mk-name" id="mkName">You</p>
+      <p class="mk-hint" id="mkHint">This is you in Tria City.</p>
+    </div>
+    <div class="mk-opts" id="mkOpts"></div>
   </div>
-  <div class="mk-opts" id="mkOpts"></div>
   <div class="mk-foot">
-    <button class="btn plate tight" type="button" id="mkShuffle">Shuffle</button>
-    <button class="btn plate tight" type="button" id="mkCancel">Cancel</button>
-    <button class="btn plate go" type="button" id="mkDone">Done</button>
+    <button class="pill tight" type="button" id="mkShuffle">Shuffle</button>
+    <button class="pill tight" type="button" id="mkCancel">Cancel</button>
+    <button class="pill go" type="button" id="mkDone">Done</button>
   </div>
 </section>
-<div class="loading" id="loading">Raising the city</div>
+<div class="loading" id="loading">Raising the city…</div>
 <script>
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1136,28 +1140,25 @@ function tap(x, y) {
 const stage = $('#stage');
 function setTitle() {
   const p = lotOfId(me.id);
-  $('#title').innerHTML = scene === 'room'
-    ? `<b>Home</b> · ${esc(p ? `${LOTS[p.lot].name}, ${p.apt}` : 'Tria City')}`
-    : `<b>Tria City</b>`;
-  const lived = residents.length;
+  $('#title').textContent = scene === 'room' ? 'Home' : 'Tria City';
+  const lived = residents.length, towers = lotsNow.filter(l => !l.staked).length;
   $('#reads').innerHTML = scene === 'room'
-    ? `<div class="rd"><span class="k">Resident</span><span class="v you">${esc(me.name || 'You')}</span></div>` +
-      `<div class="rd"><span class="k">Floor</span><span class="v">${p ? p.f : '-'}</span></div>`
-    : `<div class="rd"><span class="k">Residents</span><span class="v">${lived}</span></div>` +
-      `<div class="rd"><span class="k">Towers</span><span class="v">${lotsNow.filter(l => !l.staked).length}</span></div>` +
-      (p && home ? `<div class="rd"><span class="k">Home</span><span class="v you">${esc(p.apt)}</span></div>` : '');
+    ? (p ? `<span>${esc(LOTS[p.lot].name)}</span><span>Floor <b>${p.f}</b></span><span>Home <b class="you">${esc(p.apt)}</b></span>` : '')
+    : `<span><b>${lived}</b> ${lived === 1 ? 'resident' : 'residents'}</span>` +
+      `<span><b>${towers}</b> ${towers === 1 ? 'tower' : 'towers'}</span>` +
+      (p && home ? `<span>Home <b class="you">${esc(p.apt)}</b></span>` : '');
 }
 function setDock() {
   const dock = $('#dock');
   if (scene === 'room') {
     dock.innerHTML =
-      `<button class="btn plate" type="button" data-do="city">City</button>` +
-      `<button class="btn plate" type="button" data-do="mini">My Mini</button>` +
-      `<button class="btn plate soon" type="button" data-do="furnish">Furnish <small>Soon</small></button>`;
+      `<button class="pill" type="button" data-do="city">City</button>` +
+      `<button class="pill" type="button" data-do="mini">My Mini</button>` +
+      `<button class="pill soon" type="button" data-do="furnish">Furnish <small>Soon</small></button>`;
   } else {
     dock.innerHTML = home
-      ? `<button class="btn plate" type="button" data-do="mini">My Mini</button><button class="btn plate go" type="button" data-do="home">Go home</button>`
-      : `<button class="btn plate go" type="button" data-do="make">Make your Mini</button>`;
+      ? `<button class="pill" type="button" data-do="mini">My Mini</button><button class="pill go" type="button" data-do="home">Go home</button>`
+      : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
   }
 }
 $('#dock').addEventListener('click', (e) => {
@@ -1172,11 +1173,12 @@ $('#dock').addEventListener('click', (e) => {
 let cardOpen = false;
 function showCard(name, small, sub, act) {
   buzz('pick');
+  $('#toast').classList.remove('show');
   stage.innerHTML =
-    `<div class="card plate" role="dialog" aria-label="${esc(name)}">` +
+    `<div class="card" role="dialog" aria-label="${esc(name)}">` +
       `<div class="card-main"><p class="card-nm">${esc(name)}${small ? `<small>${esc(small)}</small>` : ''}</p><p class="card-sub">${sub}</p></div>` +
-      (act ? `<button class="btn plate go tight" type="button" data-card="${act[0]}">${esc(act[1])}</button>` : '') +
-      `<button class="ib card-x" type="button" aria-label="Close" data-card="x"><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.6"/></svg></button>` +
+      (act ? `<button class="pill go tight" type="button" data-card="${act[0]}">${esc(act[1])}</button>` : '') +
+      `<button class="disc card-x" type="button" aria-label="Close" data-card="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` +
     `</div>`;
   cardOpen = true;
 }
@@ -1227,6 +1229,7 @@ function openMaker(first) {
   makerFirst = first;
   draft = { ...(home ? home.mini : cleanMini({ topC: 0, extra: 0 }, me.id)) };
   $('#mkName').textContent = me.name || 'You';
+  $('#mkTitle').textContent = first && !home ? 'Make your Mini' : 'Your Mini';
   $('#mkHint').textContent = first ? 'Make a little you. Then move into your home in Tria City.' : 'This is you in Tria City.';
   $('#mkDone').textContent = first ? 'Move in' : 'Done';
   $('#mkCancel').textContent = first && !home ? 'Not now' : 'Cancel';
@@ -1234,7 +1237,7 @@ function openMaker(first) {
     `<div class="mk-group"><span class="mk-k" id="mk-${k}">${label}</span><div class="mk-row" role="radiogroup" aria-labelledby="mk-${k}">` +
       list.map((o, i) => sw
         ? `<button class="sw" type="button" data-k="${k}" data-i="${i}" aria-pressed="${draft[k] === i}" aria-label="${esc(o[1])}" style="--c:${o[0]}"><i></i></button>`
-        : `<button class="chip plate" type="button" data-k="${k}" data-i="${i}" aria-pressed="${draft[k] === i}">${esc(o)}</button>`).join('') +
+        : `<button class="chip" type="button" data-k="${k}" data-i="${i}" aria-pressed="${draft[k] === i}">${esc(o)}</button>`).join('') +
     `</div></div>`).join('');
   $('#maker').hidden = false;
   paintMaker();
@@ -1251,7 +1254,9 @@ $('#mkOpts').addEventListener('click', (e) => {
   draft[b.dataset.k] = +b.dataset.i; buzz('select'); paintMaker();
 });
 $('#mkShuffle').addEventListener('click', () => { draft = seededMini(Math.random()); buzz('place'); paintMaker(); });
-$('#mkCancel').addEventListener('click', () => { $('#maker').hidden = true; buzz('select'); });
+const closeMaker = () => { $('#maker').hidden = true; buzz('select'); };
+$('#mkCancel').addEventListener('click', closeMaker);
+$('#mkX').addEventListener('click', closeMaker);
 $('#mkDone').addEventListener('click', () => {
   const first = !home;
   home = home || { v: 1, mini: null, room: blankRoom(), at: 0 };

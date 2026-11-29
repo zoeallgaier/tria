@@ -325,8 +325,30 @@ residents, home}}` (`cityInit`, waiting up to 1s for `cityHomes`, else
 (`Store.saveHome`), `haptic` and `exit`. **The menu plot** is Tria Tower in
 miniature (`TC.plotFrames` under `?dev`, `tc.city.<ph>` in the atlas via
 gen-game-plots.mjs) on a teal-ringed promenade with three tiny Minis
-strolling; with three plots the angled line narrows so the outer signs stay
-on a phone. `?demo` on the game adds 41 sample residents.
+strolling. `?demo` on the game adds 41 sample residents.
+**Its interface is TRIA'S, not the suite's** (Zoe, the same day: "use Tria
+styles, not CyberDefense styles. Same idea and function and placement"): it
+links `css/tokens.css` and copies Tria's root custom properties (your band,
+heart, paper) off the parent frame before first paint; the bar is Tria's
+blur and hairline with a glass back disc and a centred title over a stat line,
+the dock is THE BUTTON (`.pill`, `.pill.go` washed in `--pill-band`), the card
+is panel glass with an italic Instrument Serif name, the toast is Tria's ink
+pill, the maker is laid out as Edit profile (round swatches, quiet pills).
+The art keeps Tria teal; the chrome wears the reader's colour.
+**The Mini Games field is a TRIAD you look round** (Zoe: "Put the city
+centered on the mini games map. have the mini games in a triad formation",
+then "they can (and should) be bigger and fade into one another, the page can
+be scrollable like the circles page"): Tria City in the middle where the
+mark's three discs overlap, every other game on the mark's points round it
+(up left, up right, down the middle, then a ring out turned a sixth;
+`triad`, `TRIAD_R`). Three or four screen pixels to a board pixel; the
+field is baked once larger than the screen (`base`, FW x FH) and `cam` is
+the window onto it (`view`, `lay`): a drag anywhere moves it, a flick coasts
+(held to 2.5px/ms), a wheel scrolls, clamped to the plots' reach, and a drag
+is never a tap (`moved`). The grounds reach past halfway to each other and
+mingle in a wide band (`mix` 0.5). A lift aims the camera (no rebake) and a
+put away returns it. `.gx` is `overflow: clip`, so a focused plot off screen
+can't scroll the box out from under the art.
 
 ## Double tap a post to like it (2026-11-13)
 

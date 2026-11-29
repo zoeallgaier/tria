@@ -14037,7 +14037,13 @@ body.games-live .topbar--bare::before { opacity: 1; }
   /* your paper, light or dark (2026-11-28): the field is drawn round it (gamesField's readPaper) */
   background: var(--bg);
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  /* a place you look round (2026-11-28): a drag anywhere moves the view, as Explore circles' does.
+     clip, not just hidden, so focus on a plot off screen can't scroll the box out from under the art */
+  overflow: clip;
+  touch-action: none;
+  cursor: grab;
 }
+.gx:active { cursor: grabbing; }
 @media (max-width: 680px) { .gx { left: 0; } }
 .gx-field {
   position: absolute; left: 0; top: 0;
@@ -14077,8 +14083,7 @@ body.games-live .topbar--bare::before { opacity: 1; }
   font: 400 10px/14px 'Michroma', 'Eurostile', 'Arial Black', sans-serif;
   letter-spacing: 0.2em; text-transform: uppercase;
 }
-.gx-sign small { font: 700 11px/14px 'Oxygen', system-ui, sans-serif; color: var(--gx-muted); }
-.gx-sign b::before {
+.gx-sign small { font: 700 11px/14px 'Oxygen', system-ui, sans-serif; color: var(--gx-muted); }.gx-sign b::before {
   /* the games' tile mark, a 2:1 diamond stepped two across per one down, in the game's own colour */
   content: ''; display: inline-block; width: 12px; height: 6px; margin: 0 8px 1px 0; vertical-align: middle;
   background: var(--gx-user);

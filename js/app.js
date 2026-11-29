@@ -31898,13 +31898,21 @@
       paper = [d[0], d[1], d[2]];
       darkPaper = 0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2] < 128;
     }
-    // AIM: a lifted plot glides (in whole board pixels, a step at a time) into the
-    // band between the bar and the sheet, so the sheet never covers what you tapped
-    let top = 0, avail = 0, shift = 0, aimTimer = 0;
+    /* THE FIELD IS A PLACE YOU LOOK ROUND (Zoe, 2026-11-28: "they can (and should) be bigger and
+       fade into one another, the page can be scrollable like the circles page"). The plots are
+       drawn bigger (three or four screen pixels to a board pixel) on a field larger than the
+       screen, baked once (`base`, FW x FH, its middle the triad's centre), and the screen is a
+       window onto it: `cam` is the field point in the middle of the band under the bar, and a
+       drag moves it, as Explore circles' does, coasting a little on a flick. OX and OY, which
+       every drawing call reads, are the field's middle on the screen.
+       AIM: a lifted plot glides (in whole board pixels, a step at a time) into the band between
+       the bar and the sheet, so the sheet never covers what you tapped, and back on a put away */
+    let top = 0, avail = 0, aimTimer = 0, FW = 1, FH = 1, FOX = 0, FOY = 0, blank = null;
+    const cam = { x: 0, y: 0, set: false };
     function layout() {
       const box0 = canvas.parentElement.getBoundingClientRect();
       const W = Math.max(1, box0.width), H = Math.max(1, box0.height);
-      PX = Math.max(2, Math.min(3, Math.round(Math.min(W / 195, H / 330))));
+      PX = Math.max(3, Math.min(4, Math.round(Math.min(W / 130, H / 280))));
       BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
       canvas.width = BW; canvas.height = BH;
       canvas.style.width = BW * PX + 'px'; canvas.style.height = BH * PX + 'px';
@@ -31914,54 +31922,121 @@
       readPaper();
       stage(true);
     }
-    function stage(fresh) {
-      OX = Math.round(BW / 2); OY = Math.round(top + avail / 2) + shift;
-      // the plots (Zoe, 2026-11-28: "angle them more side to side but still on top of each
-      // other ... we'll be adding more so go angled"): down an angled line, CyberDefense up
-      // and to the left, each next game a step down and to the right, so more games carry the
-      // line on. A plot's centre is a tile corner, so the grid runs through it
-      const shown = shownGames();
-      // (with three or more, the outer plots keep their signs, about 52 board pixels each side, on the screen)
-      const reach = Math.max(1, (shown.length - 1) / 2);
-      const dy = Math.max(64, Math.min(116, avail * 0.34)), dx = Math.min(BW * 0.27, 56, (BW / 2 - 52) / reach);
-      const du = (dy / (GX.TH / 2) + dx / (GX.TW / 2)) / 2, dv = (dy / (GX.TH / 2) - dx / (GX.TW / 2)) / 2;
-      plots = shown.map((g, i) => {
-        const k = i - (shown.length - 1) / 2;
-        return { g, u: Math.round(k * du), v: Math.round(k * dv), r: 3 };
+    /* THE TRIAD (Zoe, 2026-11-28: "Put the city centered on the mini games map. have the mini
+       games in a triad formation rather than lined up"): Tria City in the middle, where the
+       three discs of Tria's own mark overlap (ICONS.circle, the Explore circles card's Venn),
+       and every other game on that mark's points round it: up to the left, up to the right,
+       then down the middle; past three, the next ring out, turned a sixth. Its grounds reach
+       into each other, so the city's promenade fades into each game's own country */
+    const TRIAD_R = 92;
+    function triad(shown) {
+      const atScr = (sx, sy) => ({ u: Math.round((sy / (GX.TH / 2) + sx / (GX.TW / 2)) / 2), v: Math.round((sy / (GX.TH / 2) - sx / (GX.TW / 2)) / 2) });
+      const mid = shown.find(g => g.city) || shown[0];
+      const out = [{ g: mid, ...atScr(0, 0), r: 3 }];
+      shown.filter(g => g !== mid).forEach((g, i) => {
+        const ring = Math.floor(i / 3), a = [-150, -30, 90][i % 3] * Math.PI / 180 + (ring % 2) * Math.PI / 3;
+        const R = TRIAD_R * (1 + ring);
+        out.push({ g, ...atScr(Math.cos(a) * R, Math.sin(a) * R * 0.8), r: 3 });
       });
+      return out;
+    }
+    function stage(fresh) {
+      plots = triad(shownGames());
       readPark();
       bake();
+      if (!cam.set || fresh) { if (!cam.set) { cam.x = 0; cam.y = 0; } cam.set = true; }
+      if (fresh) drones = [];
+      view();
+    }
+    // where the field's middle is on the screen, the buttons over the plots, and the frame
+    function view() {
+      clampCam();
+      OX = Math.round(BW / 2 - cam.x); OY = Math.round(top + avail / 2 - cam.y);
       place(plots.map(p => {
         const c = scr(p.u, p.v), w = 30, up = 44, down = 12;
         return { slug: p.g.slug, x: (c.x - w) * PX, y: (c.y - up) * PX, w: 2 * w * PX, h: (up + down) * PX, foot: (c.y + down) * PX, cx: c.x * PX };
       }));
-      if (fresh) drones = [];
       draw();
     }
-    // the shift that sets a plot (its art over its ground, and its sign under) in the
-    // middle of the band from the bar's foot to `floor` (screen px from the field's top)
+    // the view goes as far as the outermost plots and a little past, never off into bare paper
+    let reachX = 0, reachY = 0;
+    function clampCam() {
+      const mx = Math.max(0, reachX - BW / 4), my = Math.max(0, reachY - avail / 4);
+      cam.x = Math.max(-mx, Math.min(mx, cam.x)); cam.y = Math.max(-my, Math.min(my, cam.y));
+    }
+    // the camera that sets a plot (its art over its ground, and its sign under) in the middle
+    // of the band from the bar's foot to `floor` (screen px from the field's top); a put away
+    // (no slug) goes back to where you were looking
+    let camBack = null;
     function aim(slug, floor) {
-      let to = 0;
       const p = slug && plots.find(q => q.g.slug === slug);
+      let to;
       if (p && floor) {
-        const c = scr(p.u, p.v);
+        if (!camBack) camBack = { x: cam.x, y: cam.y };
+        const off = { x: (p.u - p.v) * GX.TW / 2, y: (p.u + p.v) * GX.TH / 2 };
         const mid = (top + floor / PX) / 2;
-        to = shift + Math.round(mid - (c.y - 6));
-        // never further than the field's own size, so it can't be thrown off the screen
-        to = Math.max(-BH, Math.min(BH, to));
+        to = { x: off.x, y: off.y - 6 + (top + avail / 2) - mid };
+      } else {
+        to = camBack || { x: cam.x, y: cam.y };
+        camBack = null;
       }
       clearInterval(aimTimer);
-      if (reduce) { shift = to; stage(); return; }
+      coast = null;
+      if (reduce) { cam.x = to.x; cam.y = to.y; view(); return; }
       // four stepped moves over ~130ms: pixel art moves in frames, not on a curve
-      const from = shift, n = 4;
+      const from = { x: cam.x, y: cam.y }, n = 4;
       let k = 0;
       aimTimer = setInterval(() => {
         k++;
-        shift = Math.round(from + (to - from) * (k / n));
-        stage();
+        cam.x = Math.round(from.x + (to.x - from.x) * (k / n)); cam.y = Math.round(from.y + (to.y - from.y) * (k / n));
+        view();
         if (k >= n) clearInterval(aimTimer);
       }, 33);
     }
+    /* THE DRAG: anywhere on the field moves the view (a plot's button too, which then isn't a
+       tap), one to one, and a flick coasts and settles. A trackpad or wheel scrolls it */
+    const host = canvas.parentElement;
+    let grab = null, moved = false, coast = null;
+    host.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      clearInterval(aimTimer); coast = null;
+      grab = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, t: performance.now(), vx: 0, vy: 0, lx: e.clientX, ly: e.clientY };
+      moved = false;
+    });
+    host.addEventListener('pointermove', (e) => {
+      if (!grab || e.pointerId !== grab.id) return;
+      const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+      if (!moved && Math.hypot(dx, dy) < 8) return;
+      if (!moved) { moved = true; try { host.setPointerCapture(e.pointerId); } catch { /* fine */ } }
+      const now = performance.now(), dt = Math.max(1, now - grab.t);
+      grab.vx = (e.clientX - grab.lx) / dt; grab.vy = (e.clientY - grab.ly) / dt;
+      grab.lx = e.clientX; grab.ly = e.clientY; grab.t = now;
+      cam.x = grab.cx - dx / PX; cam.y = grab.cy - dy / PX;
+      view();
+    });
+    const letGo = (e) => {
+      if (!grab || e.pointerId !== grab.id) return;
+      const g0 = grab; grab = null;
+      if (!moved || reduce || performance.now() - g0.t > 80) return;
+      // the flick: px per ms of screen (held to a hand's 2.5), carried on and eased out over about half a second
+      const cap = (v) => Math.max(-2.5, Math.min(2.5, v));
+      coast = { vx: -cap(g0.vx) / PX * 16, vy: -cap(g0.vy) / PX * 16 };
+      const step = () => {
+        if (!coast || gone) return;
+        cam.x += coast.vx; cam.y += coast.vy; coast.vx *= 0.88; coast.vy *= 0.88;
+        view();
+        if (Math.hypot(coast.vx, coast.vy) > 0.2) requestAnimationFrame(step); else coast = null;
+      };
+      requestAnimationFrame(step);
+    };
+    host.addEventListener('pointerup', letGo);
+    host.addEventListener('pointercancel', letGo);
+    host.addEventListener('wheel', (e) => {
+      if (e.ctrlKey) return;
+      e.preventDefault();
+      cam.x += e.deltaX / PX; cam.y += e.deltaY / PX;
+      view();
+    }, { passive: false });
     /* THE GROUND, once per layout (Zoe, 2026-11-28: "make each game's environments beautifully
        blend into the other and into the background like they do on triassic park"). Each game
        has its own ground round its plot, the way the park's map runs one kind of country into
@@ -32030,14 +32105,32 @@
       park = soil ? { soil: soil.slice(0, 3), flora: age.flora.length ? age.flora : ['fern'], lv } : { soil: GROVE, flora: ['dicroidium', 'conifer', 'horse'], lv };
     }
     function bake() {
-      img = ctx.createImageData(BW, BH); base = new Uint8ClampedArray(BW * BH * 4);
+      img = ctx.createImageData(BW, BH);
+      // the nearest two plots, a ground being a little wider than tall
+      const offs = plots.map(p => ({ x: (p.u - p.v) * GX.TW / 2, y: (p.u + p.v) * GX.TH / 2 }));
+      let sep = Infinity;
+      for (let i = 0; i < offs.length; i++) for (let j = i + 1; j < offs.length; j++) sep = Math.min(sep, Math.hypot((offs[i].x - offs[j].x) / 1.3, offs[i].y - offs[j].y));
+      if (!Number.isFinite(sep)) sep = 70;
+      // each ground's reach: past halfway to the next, so they run into each other (Zoe: "fade
+      // into one another") and meet in a wide mingled band rather than a seam
+      const Ry = Math.max(48, sep * 0.95), Rx = Ry * 1.3;
+      // the field: every ground and its crumbling edge, with room round it to look past
+      const xs = offs.map(o => o.x), ys = offs.map(o => o.y);
+      // (a ground crumbles out to about 1.45 of its reach, so the field holds 1.6 each side)
+      FW = Math.ceil(Math.max(...xs) - Math.min(...xs) + Rx * 3.2 + 20);
+      FH = Math.ceil(Math.max(...ys) - Math.min(...ys) + Ry * 3.2 + 60);
+      reachX = Math.max(...xs.map(Math.abs)) + 24; reachY = Math.max(...ys.map(Math.abs)) + 40;
+      FOX = Math.round(FW / 2 - (Math.max(...xs) + Math.min(...xs)) / 2);
+      FOY = Math.round(FH / 2 - (Math.max(...ys) + Math.min(...ys)) / 2);
+      base = new Uint8ClampedArray(FW * FH * 4);
+      blank = new Uint8ClampedArray(BW * BH * 4);
+      for (let k = 0; k < blank.length; k += 4) { blank[k] = paper[0]; blank[k + 1] = paper[1]; blank[k + 2] = paper[2]; blank[k + 3] = 255; }
+      // baked in the field's own pixels: the drawing calls' origin is the field's middle while it runs
+      const sx = OX, sy = OY;
+      OX = FOX; OY = FOY;
       const cs = plots.map(p => scr(p.u, p.v));
-      const ys = cs.map(c => c.y).sort((a, b) => a - b);
-      const sep = ys.length > 1 ? ys[1] - ys[0] : avail * 0.4;
-      // each ground's reach: most of the way to the next, a little wider than tall
-      const Ry = Math.max(36, sep * 0.7), Rx = Ry * 1.3;
       const es = new Float64Array(plots.length);
-      for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) {
+      for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
         const g = gnd(x + 0.5, y + 0.5);
         const wob = (vnoise(g.u / 2.2, g.v / 2.2, 3) - 0.5) * 0.26 + (vnoise(g.u * 1.1, g.v * 1.1, 4) - 0.5) * 0.08;
         let own = 0;
@@ -32051,7 +32144,7 @@
           for (let i = 0; i < plots.length; i++) if (i !== own && es[i] < es[o]) o = i;
           const sgn = own < o ? 1 : -1;
           const diff = es[o] - es[own] + sgn * ((vnoise(g.u / 1.6, g.v / 1.6, 6) - 0.5) * 0.7 + (vnoise(g.u * 1.3, g.v * 1.3, 7) - 0.5) * 0.18);
-          const mix = 0.28;
+          const mix = 0.5;
           if (diff < 0) own = o;
           else if (diff < mix && 0.5 * bayer(x - OX, y - OY) + 0.5 * vnoise(g.u * 2.2, g.v * 2.2, 8) > 0.5 + 0.5 * diff / mix) own = o;
         }
@@ -32059,11 +32152,23 @@
         const rgb = p.g.slug === 'cyberdefense' ? cyberPx(p, g, x, y) : p.g.slug === 'triacity' ? cityPx(p, g, x, y) : parkPx(g, x, y);
         // and out from the middle, the paper, crumbling in over a wide band
         const L = crumble((1.12 - e) / 0.82, x - OX, y - OY, 0.65 * vnoise(g.u * 1.1, g.v * 1.1, 31) + 0.35 * vnoise(g.u * 3, g.v * 3, 32)) ? 1 : 0;
-        const k = (y * BW + x) * 4;
+        const k = (y * FW + x) * 4;
         base[k] = paper[0] + (rgb[0] - paper[0]) * L;
         base[k + 1] = paper[1] + (rgb[1] - paper[1]) * L;
         base[k + 2] = paper[2] + (rgb[2] - paper[2]) * L;
         base[k + 3] = 255;
+      }
+      OX = sx; OY = sy;
+    }
+    // the screen's window onto the baked field, paper wherever it runs past the field's edge
+    function lay() {
+      buf.set(blank);
+      const x0 = OX - FOX, y0 = OY - FOY;       // where the field's top left lands on the screen
+      const a = Math.max(0, x0), b = Math.min(BW, x0 + FW);
+      if (b <= a) return;
+      for (let y = Math.max(0, y0); y < Math.min(BH, y0 + FH); y++) {
+        const fy = y - y0, s = (fy * FW + (a - x0)) * 4;
+        buf.set(base.subarray(s, s + (b - a) * 4), (y * BW + a) * 4);
       }
     }
     // a sprite out of games/plots/atlas.png (the games' own art, halved), its anchor on (x, y)
@@ -32164,7 +32269,7 @@
     let lifted = null, liftAt = 0;
     function draw() {
       if (!base) return;
-      buf = img.data; buf.set(base);
+      buf = img.data; lay();
       for (const p of plots) {
         // a lifted plot rises two pixels, a step at a time
         const lift = p.g.slug === lifted ? Math.min(2, Math.floor((performance.now() - liftAt) / 60)) : 0;
@@ -32192,7 +32297,9 @@
         lifted = slug; liftAt = performance.now(); draw(); setTimeout(draw, 70); setTimeout(draw, 130);
         aim(slug, floor);
       },
-      stop() { gone = true; clearInterval(timer); clearInterval(aimTimer); clearTimeout(settle); ro.disconnect(); scheme?.removeEventListener?.('change', repaper); },
+      // the last touch was a drag, not a tap
+      moved: () => moved,
+      stop() { gone = true; coast = null; clearInterval(timer); clearInterval(aimTimer); clearTimeout(settle); ro.disconnect(); scheme?.removeEventListener?.('change', repaper); },
     };
   }
 
@@ -32227,7 +32334,7 @@
     });
     gx.addEventListener('click', (e) => {
       const btn = e.target.closest('.gx-plot');
-      if (!btn) return;
+      if (!btn || field.moved()) return;
       const g = gameOf(btn.dataset.game);
       if (!g) return;
       hapticPick();
@@ -32239,6 +32346,8 @@
       field.lift(g.slug, sheet ? innerHeight - sheet.offsetHeight - 6 - fieldTop : innerHeight * 0.5);
     });
     gx.addEventListener('dragstart', (e) => e.preventDefault());
+    // (an engine without overflow: clip still scrolls a hidden box to bring a focused plot in)
+    gx.addEventListener('scroll', () => { gx.scrollLeft = 0; gx.scrollTop = 0; });
     gamesOff = () => { field.stop(); document.body.classList.remove('games-live'); };
   }
 
