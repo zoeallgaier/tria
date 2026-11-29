@@ -31848,7 +31848,7 @@
      run's seed; each phone plays the same run (THE LOCKSTEP in the game). */
   const GAMES = [
     { slug: 'cyberdefense', name: 'CyberDefense', live: true, duo: true, unit: ['wave', 'waves'],
-      line: 'Hold the light against waves of bots.',
+      line: 'Hold the base against waves of bots.',
       about: 'Build out from the Base with servers, turrets and missiles. Play alone, or with a friend holding the other half of the board.' },
     // TRIASSIC PARK is its own game, nothing to do with CyberDefense: the park
     // builder, games/triassicpark, a verbatim copy of the draft that Tria dresses
@@ -32240,7 +32240,7 @@
       if (reduce) return;
       while (drones.length < 3) {
         const a = Math.random() * Math.PI * 2;
-        drones.push({ a, r: p.r * 2.1 + Math.random() * 0.8 });
+        drones.push({ a, r: p.r * 1.55 + Math.random() * 0.4 });
       }
       for (const d of drones) {
         d.r -= 0.05;
@@ -32515,6 +32515,16 @@
     d.querySelector('.console .top')?.prepend(make('triaBack'));
     d.body.appendChild(make('triaOvBack'));
   }
+  /* THE GAMES SPLASH: the games' isometric tile over the turning wordmark, on your paper, while a
+     game's page loads (see .gsplash in app.css) */
+  function gameSplash() {
+    const el = document.createElement('div');
+    el.className = 'gsplash';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<div class="gsplash-lock"><div class="gsplash-tile"></div><div class="gsplash-word"><div class="wordmark splash-ramp"></div></div></div>`;
+    return el;
+  }
+
   function renderGame(slug, hash) {
     const g = gameOf(slug);
     if (!g || !g.live) { replaceHash('#/games'); return; }
@@ -32620,7 +32630,15 @@
       // the way in is one soft change and never a black frame or a half-drawn board
       frame.classList.add('is-loading');
       const f = frame;
-      const shown = () => { if (f.isConnected) requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('is-loading'))); };
+      const splash = gameSplash();
+      const shown = () => {
+        if (!f.isConnected) { splash.remove(); return; }
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          f.classList.remove('is-loading');
+          splash.classList.add('is-out');
+          setTimeout(() => splash.remove(), 320);
+        }));
+      };
       const late = setTimeout(shown, 2500);
       f.addEventListener('load', () => {
         clearTimeout(late);
@@ -32629,12 +32647,14 @@
       }, { once: true });
       frame.src = `games/${g.slug}/index.html${qs ? '?' + qs : ''}`;
       root.appendChild(frame);
+      root.appendChild(splash);
       requestAnimationFrame(() => { try { frame.focus(); } catch { /* fine */ } });
     }
     function unmount() {
       if (live && room) room.send({ n: run, m: { s: seat, bye: 1 } });
       live = false; clearInterval(goTimer);
       frame?.remove(); frame = null;
+      root.querySelector('.gsplash')?.remove();
     }
 
     // ── the room ──

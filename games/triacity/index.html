@@ -146,8 +146,14 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .mk-foot{flex:none;display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:0.5px solid var(--rule);background:var(--bg)}
 .mk-foot > *{max-width:560px}
 
-.loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);font-size:.95rem;color:var(--muted);transition:opacity .3s var(--ease-soft)}
+/* THE GAMES SPLASH while the city builds: Tria's own lockup (.gsplash in Tria's app.css), the app
+   icon's tile over the wordmark, so the way in from Tria's splash is one unbroken picture. Keep equal. */
+.loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);transition:opacity .3s var(--ease-soft)}
 .loading.gone{opacity:0;pointer-events:none}
+.ld-lock{display:flex;flex-direction:column;align-items:center;gap:18px}
+.ld-tile{width:128px;height:80px;image-rendering:pixelated;background:url(../plots/tile.svg) center/100% 100% no-repeat}
+.ld-word{width:5.25rem;aspect-ratio:1650/1028;-webkit-mask:url(../../icons/wordmark.svg) center/contain no-repeat;mask:url(../../icons/wordmark.svg) center/contain no-repeat;
+  background:var(--splash-band,linear-gradient(115deg,#00c9ce,#00cc9e))}
 @media (prefers-reduced-motion: reduce){.card,.maker{animation:none}}
 </style>
 </head>
@@ -180,7 +186,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   </div>
   <div class="mk-foot" id="mkFoot"></div>
 </section>
-<div class="loading" id="loading">Raising the city…</div>
+<div class="loading" id="loading" role="status" aria-label="Loading Tria City"><div class="ld-lock" aria-hidden="true"><div class="ld-tile"></div><div class="ld-word"></div></div></div>
 <script>
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1130,7 +1136,7 @@ const SHOPS = [
   { id: 'thrift', side: 'v', at: 48, hx: 11, hy: 13, H: 18, name: 'Thrift Store', small: 'Your Mini',
     sub: 'Swap your fit or try a whole new look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger', signZ: 13 },
   { id: 'furniture', side: 'v', at: 80, hx: 11, hy: 14, H: 19, name: 'Furniture Store', small: 'Your room',
-    sub: 'Furniture for your room. Opening soon.', go: [['room', 'My Room']], ink: '#a37a4e', icon: 'chair', signZ: 13, soon: true },
+    sub: 'Furniture for your room. Opening soon.', go: [['room', 'My Space']], ink: '#a37a4e', icon: 'chair', signZ: 13, soon: true },
   { id: 'library', side: 'v', at: 128, hx: 11, hy: 14, H: 19, name: 'Library', small: 'Book takes',
     sub: 'What people are reading, and what they thought.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book', signZ: 22 },
   { id: 'cafe', side: 'v', at: 152, hx: 5, hy: 6, H: 9, kiosk: true, name: 'Café', small: 'Notes',
@@ -2535,16 +2541,24 @@ function aimCity(u, v, z) {
   cam.set = true;
 }
 // THE HORIZON is the screen's, not the board's (Zoe, 2026-11-29: "dont squish the sky it shouldnt move with
-// the board"): the sky is always the top 30% of the screen, the sun and moon keep their places in it as you
-// pan, and the island can't be dragged up to it: open sea always lies between its far corner and the horizon
-// (SEA_GAP, Zoe, the same day: "Separate the ocean and sky on the backdrop more")
+// the board"): the sky rests as the top 30% of the screen, the sun and moon keep their places in it as you
+// pan, never squished, and open sea always lies between the island's far corner and the horizon (SEA_GAP,
+// Zoe, the same day: "Separate the ocean and sky on the backdrop more").
+// THE REACH (Zoe, 2026-11-29: "give me more scrollable room on tria city", "the bottom half is
+// unviewable"): the island is WORLD tall on the board, more than a phone's screen, so its far corner can't
+// stay pinned under a still horizon. Pan toward the front and the horizon slides up with it, sky whole
+// (horizonNow), until the front corner sits at REACH_FRONT of the screen; each side corner comes
+// REACH_SEA in from its edge with open sea past it; the far corner sinks REACH_BACK below the gap
 const skyLine = () => Math.round(BH * 0.3), SEA_GAP = 26;
+const REACH_SEA = 32, REACH_FRONT = 0.8, REACH_BACK = 0.12;
+const horizonNow = () => Math.min(skyLine(), cam.y + WM - SEA_GAP);
 function clampCam() {
-  const c = toScr(WORLD / 2, WORLD / 2);
-  const dx = c.x - BW / 2, dy = c.y - BH / 2, mx = WORLD * 0.62, my = WORLD * 0.36;
+  const c = toScr(WORLD / 2, WORLD / 2), dx = c.x - BW / 2;
+  const mx = Math.max(WORLD * 0.62, WORLD + REACH_SEA - BW / 2);
   if (dx > mx) cam.x -= dx - mx; if (dx < -mx) cam.x -= dx + mx;
-  if (dy > my) cam.y -= dy - my; if (dy < -my) cam.y -= dy + my;
-  cam.y = Math.max(cam.y, skyLine() + SEA_GAP - WM);
+  // cam.y + WM is the far corner's row, + WORLD the front corner's
+  const lo = Math.round(BH * REACH_FRONT) - WM - WORLD, hi = skyLine() + SEA_GAP + Math.round(BH * REACH_BACK) - WM;
+  cam.y = Math.max(Math.min(lo, hi), Math.min(cam.y, hi));
   cam.x = Math.round(cam.x); cam.y = Math.round(cam.y);
 }
 // where you were looking, kept for the session, so coming back from a place in Tria lands you where you left
@@ -2997,9 +3011,10 @@ function drawRanges(h, L) {
 }
 let seaImg = null, seaFor = '';
 function drawSea(horizon, L) {
-  const key = BW + 'x' + BH + ':' + horizon + L.sky[4] + L.sky[3];
+  // baked once tall enough for the horizon at rest or slid up off the screen, and drawn from it
+  const key = BW + 'x' + BH + ':' + L.sky[4] + L.sky[3];
   if (seaFor !== key) {
-    const H = Math.max(1, BH - horizon), c = document.createElement('canvas'); c.width = BW; c.height = H;
+    const H = BH + WORLD + 2 * WM, c = document.createElement('canvas'); c.width = BW; c.height = H;
     const g = c.getContext('2d'), im = g.createImageData(BW, H), d = im.data;
     const haze = mix(L.sky[4], '#3aa6bc', 0.45), STOPS = [[0, haze], [5, mix('#2a93ab', L.sky[4], 0.22)], [16, GC.mid], [38, GC.deep]];
     for (let y = 0; y < H; y++) for (let x = 0; x < BW; x++) {
@@ -3013,7 +3028,7 @@ function drawSea(horizon, L) {
   ctx.drawImage(seaImg, 0, horizon);
   // the swell: a few streaks a row, each row sliding by how near it is, drifting slowly on its own
   const W0 = BW + 48, far = mix('#2a93ab', L.sky[4], 0.3);
-  for (let y = horizon + 1; y < BH; y++) {
+  for (let y = Math.max(0, horizon + 1); y < BH; y++) {
     const dd = y - horizon, p = Math.min(1, dd / 64) ** 1.25, row = y - Math.round(cam.y * p);
     if (hash(row, 0, 193) < 0.35 - p * 0.15) continue;
     const n = 1 + Math.floor(p * 3 + hash(row, 1, 193) * 2), dir = hash(row, 2, 193) > 0.5 ? 1 : -1;
@@ -3039,7 +3054,14 @@ function drawHaze(horizon, L) {
 // up (rising on the left and setting on the right, looking south); a few pixel clouds drifting in the hour's colour
 const CLOUDS = [[0.12, 0.1, 1.0], [0.58, 0.05, 0.8], [0.86, 0.18, 1.2], [0.34, 0.24, 0.7]];
 let skyImg = null, skyFor = '';
-function drawSky(h) {
+function drawSky(at) {
+  // the sky is always drawn at its resting height and only slides up whole as you pan to the island's front
+  // (horizonNow), never squished
+  const h = skyLine();
+  ctx.save(); ctx.translate(0, at - h);
+  try { paintSky(h); } finally { ctx.restore(); }
+}
+function paintSky(h) {
   const L = lightNow(), key = BW + 'x' + h + L.sky.join('');
   if (skyFor !== key) {
     const c = document.createElement('canvas'); c.width = BW; c.height = Math.max(1, h);
@@ -3142,7 +3164,7 @@ function drawGnomonShadow(L) {
 let drawList = [];                         // what's on the board, front last, for a tap to ask
 function drawCity() {
   if (!ground) return;
-  const L = lightNow(), horizon = skyLine(), night = L.night;
+  const L = lightNow(), horizon = horizonNow(), night = L.night;
   const beat = reduce ? 0 : Math.floor(t * 3);
   ctx = main;
   drawSky(horizon);
@@ -3465,7 +3487,7 @@ function tap(x, y) {
 const stage = $('#stage');
 function setTitle() {
   const p = lotOfId(me.id);
-  $('#title').textContent = scene === 'room' ? 'My Room' : 'Tria City';
+  $('#title').textContent = scene === 'room' ? 'My Space' : 'Tria City';
   const lived = residents.length;
   $('#reads').innerHTML = scene === 'room'
     ? (p ? `<span>${esc(LOTS[p.lot].name)}</span><span>Floor <b>${p.f}</b></span><span>Room <b class="you">${esc(p.apt)}</b></span>` : '')
@@ -3481,7 +3503,7 @@ function setDock() {
       `<button class="pill soon" type="button" data-do="furnish">Furnish <small>Soon</small></button>`;
   } else {
     dock.innerHTML = home
-      ? `<button class="pill" type="button" data-do="mini">My Mini</button><button class="pill go" type="button" data-do="home">My Room</button>`
+      ? `<button class="pill" type="button" data-do="mini">My Mini</button><button class="pill go" type="button" data-do="home">My Space</button>`
       : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
   }
 }

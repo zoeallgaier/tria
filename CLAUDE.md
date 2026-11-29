@@ -376,14 +376,27 @@ gives its phase off its elongation from the sun (checked: full on 2026-11-24, ne
 them pixel by pixel (the moon lit on the side toward the sun, earthshine on its dark limb).
 **The sky looks south and is the screen's, not the board's** (Zoe: "dont squish the sky it
 shouldnt move with the board"): `skyLine` is the top 30%, `skyXY` puts east on the left,
-and `clampCam` keeps the island from being dragged up over it. **After dark the town is
+and the island never covers it. **Its reach is the screen's** (Zoe, 2026-11-29: "give me
+more scrollable room on tria city", "the bottom half is unviewable"): the island is WORLD
+(336) board pixels tall, more than a phone, so a horizon pinned still hid its whole front
+half. Now a pan toward the front slides the horizon up with the island, the sky whole and
+unsquished (`horizonNow`, `drawSky` translating `paintSky`), SEA_GAP kept, until the front
+corner sits at `REACH_FRONT` (80%) of the screen, over the dock; a side corner comes
+`REACH_SEA` (32) in from its edge; the far one sinks `REACH_BACK` (12%) below the gap. At
+rest the sky is the top 30% as before. **After dark the town is
 lit** (Zoe: "more nightime ambient lighting around town"): the ground draws as its own
 layer, then the teal inlays glow (`groundGlow`), light pools fall under every lamp,
 bollard, lobby, shop door, the pergola and the plaza (`poolsNow`, `poolSpr`, `lighter`), the moon's
 and the low sun's light breaks on the sea (`glitter`, `waterMask`), the plaza's bulbs
 twinkle and fireflies drift in the park. `?at=HH:MM` sets Utah's clock for a look, with
-`?day=YYYY-MM-DD` for another day. The dock says **My Mini** and **My Room** (Zoe), and
-the room's title is My Room. A home is a window: dark empty,
+`?day=YYYY-MM-DD` for another day. The dock says **My Mini** and **My Space** (Zoe; My Room until
+2026-11-29), and the room's title is My Space. **Every game opens on THE GAMES SPLASH** (Zoe,
+2026-11-29: "a tria games splash, same as default but with the tile logo front and center and
+tria below", the tile being THE GAMES' isometric plinth, never the app icon:
+`games/plots/tile.svg`, pixel art from `node gen-game-tile.mjs`) over the turning wordmark, on your
+paper, laid over the frame while it loads (`gameSplash`, `.gsplash`) and gone as the game fades
+up; Tria City draws the same lockup in its `#loading` while it builds (`.ld-*`, kept equal by
+hand). CyberDefense's line is "Hold the base against waves of bots." A home is a window: dark empty,
 curtained lived in, Tria teal yours with a pin. Up to 24 residents walk the
 paths. Drag pans, a tap opens a card. **The Mini** is v3 since 2026-11-29 (Zoe: "audit and redesign
 Tria Minis ... MODERN designs despite the 8bit design", "create cool gen z

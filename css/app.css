@@ -14131,6 +14131,21 @@ body.game-live { overflow: hidden; background: var(--bg); }
   transition: opacity 0.28s var(--ease); }
 .gm-frame.is-loading { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .gm-frame { transition: none; } }
+/* THE GAMES SPLASH (Zoe, 2026-11-29: "a tria games splash, same as default but with the tile logo front
+   and center and tria below. a kind of duo wordmark. apply to all games on first load"): the boot
+   splash's paper and turning wordmark, under THE GAMES' TILE (games/plots/tile.svg, the isometric
+   plinth every piece stands on, pixel art at 4 screen pixels to one; `node gen-game-tile.mjs`). Over
+   the frame while it loads (`gameSplash`), gone as the game fades up. Tria City draws the same
+   lockup inside its page while the city builds: keep the two equal by hand. */
+.gsplash { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; background: var(--bg);
+  pointer-events: none; transition: opacity 0.28s var(--ease); }
+.gsplash.is-out { opacity: 0; }
+.gsplash-lock { display: flex; flex-direction: column; align-items: center; gap: 18px;
+  animation: splash-in var(--dur-slow) var(--ease) both; }
+.gsplash-tile { width: 128px; height: 80px; display: block; image-rendering: pixelated;
+  background: url(../games/plots/tile.svg) center / 100% 100% no-repeat; }
+.gsplash-word { width: 5.25rem; }
+@media (prefers-reduced-motion: reduce) { .gsplash { transition: none; } .gsplash-lock { animation: none; } }
 
 /* The room: the game's plates and type, standing on your paper as the menu's signs do */
 .gm-lobby {
