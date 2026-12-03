@@ -265,6 +265,38 @@ game its handle (`window.__cd`).
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**Isometric since 2026-12-03** (Zoe: "use a smart, detailed isometric view of Tria city similar to
+the other games ... keep the ability to zoom in and out and the camera following the mini"). The
+suite's 2:1: `x = u - v`, `y = (u + v) / 2 - z` (`scr`, `unscr`, `isoX`, `isoY`), north at the
+diamond's top corner; a building shows its top, its SOUTH face (lower left, the doors) and its EAST
+face (lower right, one ramp step darker, never cast-shadowed). **`renderISteps`** is the head-on
+tracer made iso, lazy the same way (rays down (-1,-1,-1) clipped to a model's `boxes`, cells asked
+only along rays, a slice a frame); the head-on `renderOSteps` is deleted, and every model, box and
+anchor (`ax`, `ay` = the model's origin) carried over unchanged. **The ground** is `GT` 200 pixel
+tiles in screen space (`GX0`, `GY0`, `bakeTile` reads `groundAt` at each pixel's ground point,
+`tileNeeded` skips the far ones), the town in a `MARGIN` of countryside: the sea past the north shore
+(`v < 0`), meadow everywhere else settling to one green, a hedge at the town's edge. No sky in the
+city (My Space keeps it). Shadows are still baked on the ground plan and laid down through the iso
+transform; art on a south face (windows, the film, the record, turbine blades, the clock's hands,
+the flag) is sheared a pixel down per two across (`drawFace`, `onFace`), art on the ground through
+`drawFlat` (the jet's shadow). **Depth** (`drawCity`, `drawItem`): every standing thing has a
+footprint; small things draw by `u + v`, a building (`big`) after its far corner, and whatever is in
+front of it (`before`) but drew first is drawn again over it. Glow after dark is its own layer
+(`glowCv`), each sprite erasing what shines behind it. A building between you and the camera still
+goes see-through (`FADE`). **The pad is the screen's**: up is up the screen and its diagonals run
+along the streets (`D45` turn, `faceFor`: from behind going up, turned going across, front coming
+down), the speed evened across the screen. **A teal mat lies before every door** (`DOORS`, THE
+DOORSTEPS in `groundAt`). **The airport is NORTH WEST** (Zoe: "put the airport with the hangar on
+the top left"; "top left farms can be smaller for more airport space"): the runway along the shore
+(`RUNWAY` u 40 to 1100), a taxiway (`TAXI`), the stand west of the tower (`PLANE_AT`, `AIR_DX`
+-847, the jet climbing out east past the map), the terminal at (400, 360), the control tower
+(`CTRL`), and **THE HANGAR** (`hangarO`, a barrel vault on its apron, `HANGAR_APRON`); the farms
+went north east past the Town Hall. **No flourish** (Zoe: "remove all benches and flowers and lights
+and other uneeded flourish"): DECOR keeps only trees, the orchard, the farms' solar glass and domes
+(the filter at its foot); no wildflowers in the ground, no butterflies, leaves or fireflies, no lamp
+pools. My Space's own lot is untouched. Everything below about the head-on view, the sky band over
+the city and the backdrop sea behind it is history.
+
 **The town rebuilt 2026-12-03: eco futurism, a park in the middle, a smart city** (Zoe:
 "redesign Tria tower and other buildings from scratch. Make them all look more futurustic.
 buildings can be a bit smaller but keep minis the same size. ecofriendly overgrown futurism",
