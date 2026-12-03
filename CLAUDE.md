@@ -292,8 +292,8 @@ the top left"; "top left farms can be smaller for more airport space"): the runw
 -847, the jet climbing out east past the map), the terminal at (400, 360), the control tower
 (`CTRL`), and **THE HANGAR** (`hangarO`, a barrel vault on its apron, `HANGAR_APRON`); the farms
 went north east past the Town Hall. **No flourish** (Zoe: "remove all benches and flowers and lights
-and other uneeded flourish"): DECOR keeps only trees, the orchard, the farms' solar glass and domes
-(the filter at its foot); no wildflowers in the ground, no butterflies, leaves or fireflies, no lamp
+and other uneeded flourish"): DECOR keeps only trees, the orchard and the farms' solar glass
+(the filter at its foot; the farms' glass domes went the same day, Zoe: "remove all the domes from the farms"); no wildflowers in the ground, no butterflies, leaves or fireflies, no lamp
 pools. My Space's own lot is untouched.
 **Every building has an east face now** (Zoe, 2026-12-03: "facelift and polish each building, detail
 the side views now that things are isometric. the gallery's dome is wack and it looks like the back is
@@ -350,7 +350,8 @@ Wind Meadow across the south (`WIND`, `turbineO`, blades by `rotorSpr`). **No ca
 roads**: the one vehicle is THE TRAM (`shuttleO`, `SHUTTLE`, `stepShuttle`), two cars on
 steel rails down Main Street (`RAILS`), stopping at glass shelters (`SHELTERS`, `shelterO`)
 and the gate. **The farmbots** (`BOTS`, `stepBots`) are friendly machines with an eye and no
-face: rovers watering and picking, drones misting from above, harvesters in the wheat. **The
+face: rovers watering and picking, drones misting from above, harvesters in the wheat, half as many as were laid out (every other of each kind, Zoe, 2026-12-03: "halve the
+amount of farm robots"). **The
 signs** (`badgesNow`, `badgeArt`, `BADGE_ICONS`, `drawBadges`) float over every place, the
 tower's in the gap over its portal: a disc in the place's `ink` ringed white with a white
 pixel icon and a point, bobbing, drawn after the wash so they read by night; the one A

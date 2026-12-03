@@ -3344,7 +3344,7 @@ function roomModel(u, v, z) {
      the Library, the Thrift Store and the Furniture Store; up its east side the Gallery (a museum on the
      park, as a famous one is), the Cinema and the Record Store; Park South along its foot.
      THE EDGES, never empty: the robot farms down both sides (rovers in the rows, drones over the crops, a
-     harvester in the wheat, greenhouses, crops under solar glass, an orchard), and across the bottom the Wind
+     harvester in the wheat, crops under solar glass, an orchard), and across the bottom the Wind
      Meadow, the turbines in wildflowers.
    Everything faces south, toward you. In the world's units: u east, v south, 0,0 the north west corner —— */
 const WORLD_W = 1840, WORLD_H = 1720, LAND_V = 0, SHORE = 40;
@@ -3780,6 +3780,8 @@ const BOT_ROWS = [];
     if (kind === 5 && k > 0.6) BOT_ROWS.push(['rover', u0 + 6, u1 - 6, v0 + 34]);
   }
 }
+// HALF AS MANY (Zoe, 2026-12-03: "halve the amount of farm robots"): every other one of each kind, so the mix holds
+{ const seen = {}; for (let i = BOT_ROWS.length - 1; i >= 0; i--) { const n = (seen[BOT_ROWS[i][0]] = (seen[BOT_ROWS[i][0]] || 0) + 1); if (n % 2 === 0) BOT_ROWS.splice(i, 1); } }
 const BOTS = BOT_ROWS.map(([kind, a, b, v], k) => ({ kind, a, b, v, u: a + hash(k, 1, 164) * (b - a), dir: hash(k, 2, 164) > 0.5 ? 1 : -1, wait: hash(k, 3, 164) * 3, sp: kind === 'drone' ? 22 : kind === 'harvester' ? 9 : 14, k }));
 function stepBots(dt) {
   if (reduce) return;
@@ -3898,9 +3900,6 @@ const boatO = (fr) => (x, y, z) => {
   if (Math.abs(x) < 2.4 && Math.abs(y) < 4 && z >= 2.4 && z < 3.6) return 'tria@3';
   return null;
 };
-// a glass dome on the farms: a greenhouse in the suite's bubble, its ribs white, greens inside
-const domeO = (x, y, z) => { const b = bubble(x, y, z, 0, 0, 0, 28, 12); return b && z < 4 && Math.hypot(x, y) < 26.5 && b === 'aero' ? 'sprout~' : b; };
-PLANTS_O.dome = { m: domeO, r: 30, z: 30 };
 // the airport's control tower stands at
 const CTRL = { u: 46, v: 262 };
 // THE HANGAR on its apron west of the tower: a white barrel vault, solar glass down its back and a green ridge,
@@ -3998,14 +3997,14 @@ const DECOR = [];
     if (hash(u, v, 147) < 0.8 || woodsAt(x, y) > 0.55 || !ok(x, y, 14)) continue;
     put(x, y, LOW[Math.floor(hash(u, v, 148) * LOW.length)]);
   }
-  // THE FARMS: solar glass over the greens, glass domes, the orchard down the west side
+  // THE FARMS: solar glass over the greens, the orchard down the west side (no domes, Zoe, 2026-12-03: "remove all
+  // the domes from the farms")
   for (const F of FARMS) for (let fx = Math.floor(F.u0 / 110); fx * 110 < F.u1; fx++) for (let fy = Math.floor((F.v0 - SHORE) / 96); fy * 96 + SHORE < F.v1; fy++) {
     const u0 = fx * 110, v0 = fy * 96 + SHORE, cu = u0 + 55, cv = v0 + 48;
     if (cu < F.u0 + 30 || cu > F.u1 - 30 || cv < F.v0 + 20 || cv > F.v1 - 20) continue;
     const kind = cropAt(cu, cv), k = hash(fx, fy, 152);
     if (kind === 5) { for (let y = v0 + 22; y < v0 + 90; y += 40) for (let x = u0 + 20; x < u0 + 100; x += 44) put(x + (Math.floor(y / 40) % 2) * 16, y, 'fruit'); }
     else if (kind === 0 && k > 0.35) { for (let y = v0 + 26; y < v0 + 90; y += 34) put(cu, y, 'agri'); }
-    else if (k > 0.82) put(cu, cv + 22, 'dome');
   }
   // THE WIND MEADOW: aspens in its corners, flowers through its long grass
   for (const [u, v] of [[40, 1540], [70, 1600], [1790, 1550], [1810, 1620], [36, 1690], [1780, 1700]]) put(u, v, hash(u, v, 3) > 0.5 ? 'aspen' : 'aspen2');
@@ -4015,13 +4014,13 @@ const DECOR = [];
     put(x, y, ['lupine', 'paint', 'rabbit', 'lupine', 'sage'][Math.floor(hash(u, v, 156) * 5)]);
   }
   // NO FLOURISH (Zoe, 2026-12-03: "remove all benches and flowers and lights and other uneeded flourish"): what
-  // stands about is the trees, the orchard and the farms' solar glass and domes, nothing else
-  const KEEP = new Set([...TREES, 'agri', 'dome']);
+  // stands about is the trees, the orchard and the farms' solar glass, nothing else
+  const KEEP = new Set([...TREES, 'agri']);
   for (let i = DECOR.length - 1; i >= 0; i--) if (!KEEP.has(DECOR[i][2])) DECOR.splice(i, 1);
 }
 // what a Mini can't walk through: [u, v, r] circles (trunks, posts, the dial, the fountain) and footprints
 const SOLID_R = { cottonwood: 7, maple: 6, oak: 6, aspen: 4, aspen2: 4, spruce: 7, juniper: 6, fruit: 5, willow: 7, lamp: 3, mast: 3, rock: 10, parasol: 4, reeds: 0, sage: 0, rabbit: 0, lupine: 0, paint: 0, bollard: 3, agri: 0 };
-const SOLID_BOX = { bench: [17, 6, 3], bed: [22, 9, 9], pergola: [40, 18, 18], greenhouse: [46, 48, 0], dome: [28, 24, 24] };
+const SOLID_BOX = { bench: [17, 6, 3], bed: [22, 9, 9], pergola: [40, 18, 18], greenhouse: [46, 48, 0] };
 let solids = [];
 function bakeSolids() {
   solids = [];
