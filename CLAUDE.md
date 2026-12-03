@@ -294,7 +294,23 @@ the top left"; "top left farms can be smaller for more airport space"): the runw
 went north east past the Town Hall. **No flourish** (Zoe: "remove all benches and flowers and lights
 and other uneeded flourish"): DECOR keeps only trees, the orchard, the farms' solar glass and domes
 (the filter at its foot); no wildflowers in the ground, no butterflies, leaves or fireflies, no lamp
-pools. My Space's own lot is untouched. Everything below about the head-on view, the sky band over
+pools. My Space's own lot is untouched.
+**Every building has an east face now** (Zoe, 2026-12-03: "facelift and polish each building, detail
+the side views now that things are isometric. the gallery's dome is wack and it looks like the back is
+missing"). The models were made for a view that never showed a side, so every east face was a blank
+slab. A side is read off the shell's own distance in (`s` from `rrIn` < 3.6, behind the front), along
+`a = -y`, and glass sits 1.3 in (`rec`, a null at the skin). **A pod** (THE SIDE in `podModel`) carries
+its front round: the canopy's band, glass between piers on the ground floor (some lit within), the
+upstairs ribbon of glass, fins over it, a living wall at the back and a teal LED line under the roof's lip.
+**Tria Tower**: the west wing's face onto the gap is a green wall storey by storey, the east wing's end
+(behind its turret) has the corner homes' side windows, and the podium's glass goes round its east end.
+**The Town Hall, the Library (stacks, then timber fins, then a living wall, tier by tier) and the
+terminal** carry their facades round; the terminal's doors were drawn behind its wall and now show.
+**The Gallery's rotunda was cut at −D** (the wing's depth, 72, while the rotunda reaches 107 back): its
+model now runs to the rotunda's back. Each band has a ribbon of glass set into its face (lit after dark),
+the rim is a slim parapet with a teal line and a ring of planting, and a ribbed glass dome stands on a
+little drum with an oculus lantern (it was a squashed lens); the green strands are gone. Its sign floats
+at 144. Everything below about the head-on view, the sky band over
 the city and the backdrop sea behind it is history.
 
 **The town rebuilt 2026-12-03: eco futurism, a park in the middle, a smart city** (Zoe:
