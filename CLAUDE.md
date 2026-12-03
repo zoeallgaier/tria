@@ -177,39 +177,19 @@ make it a 2-sides (top bottom) multiplay or solo player endless game. We need to
 make sure for multiplay that two plays are both connected at the same time.
 Create a minigames page like the circles page but in the style of cyberdefense
 and triassic park."** Then: "hide triassic park for now".
-**The sidebar's Minigames row** follows Explore circles (`.feed-side-games`, the
-`games` icon), a way to `#/games`, not a pick. **`#/games` is the menu**
-(`renderGames`, `gamesField`): the whole window, fixed, as Explore circles is,
-a field drawn as real pixel art (2:1 grid at 16 x 8, half the games' tile, two
-or three screen pixels to a board pixel), a plot per game with a sign plate in
-the games' chrome (Michroma, now in app.css from `games/cyberdefense/fonts`).
-**The plots run down an ANGLED line** (Zoe: "we'll be adding more so go
-angled"), each next game a step down and to the right. **The buildings and
-plants are the games' OWN sprites, halved** (Zoe: "make buildings match their
-in game sprites better"): `games/plots/atlas.png` and `plots.json`, made by
-**`node gen-game-plots.mjs`** (a local server on 8765, Playwright's Chrome),
-which opens each game (CyberDefense with `?test`, whose `__cd` hands over
-`SPR`; Triassic Park with `?dev`, `window.TP`) and takes CyberDefense's Base
-loop, the park's station at every level, every biome's plants, the floodplain's
-Herrerasaurus and Hyperodapedon, and the ages' soils off its source, each
-sprite trimmed to its ink. **Rerun it when either game's art changes.** `games/plots`
-is Tria's, not the draft's, so pull-triassicpark.sh never touches it.
-**Each game has its own ground and they blend** (Zoe: "blend into the other
-and into the background like they do on triassic park", "smaller. blend more.
-less detail"): CyberDefense's night ground lit from the Base in stepped bands,
-**Triassic Park is THE TRIASSIC FLOODPLAIN** (Zoe, 2026-11-28: "mini dino
-sprites", then "if its triassic park it should be triassic"; Hell Creek for a
-few minutes, the save's latest biome that morning): `ltriassic`'s soil and
-plants always (`PLOT_AGE`), the game's own Herrerasaurus pacing side on and
-two Hyperodapedon grazing (`dinos`, `tp.dino.<id>.<heading>.<pose>` in the
-atlas, every heading and pose, grown), the station still at the save's `lv`
-(`triassicpark.park`). Where two
-grounds meet they mingle in a wide ragged dither; at their edges each crumbles
-into the paper a pixel at a time (an ordered dither roughened with clumped
-noise), never a gradient. A tap lifts the plot and opens THE STANDARD SHEET
-(`openGameSheet`): the game, your best (this phone's `localStorage` and the
-account's), friends' bests, **Play**, **Play with a friend**, and a room code
-field.
+**There is no Mini Games page since 2026-12-02** (Zoe: "remove the mini games
+page, add Mini City and CyberDefense to the sidebar menu instead of the mini
+games button"). The sidebar has a row per game after Explore circles
+(`.feed-side-game`, `data-game`): **Mini City** (the `city` icon, two towers)
+goes straight to `#/games/triacity`; **CyberDefense** (the `games` pad) raises
+THE STANDARD SHEET (`openGameSheet`): the game, your best (this phone's
+`localStorage` and the account's), friends' bests, **Play**, **Play with a
+friend**, and a room code field. Triassic Park has no row (hidden) and plays
+at its link. An old `#/games` lands on My Circle, and a game's back
+(`leaveTo`) steps back to wherever you came in from, else My Circle. The
+pixel field (`renderGames`, `gamesField`, its triad of plots and grounds),
+`games/plots` and `gen-game-plots.mjs` are deleted (in git before this date);
+the games' `?test`/`?dev` sprite hooks that fed it are still in their pages.
 **TWO SEPARATE GAMES. Never mix them up** (Zoe, 2026-11-28: "you keep
 confusing cyberdefense with triassic park. fix that problem now."):
 - **CyberDefense** (`games/cyberdefense/`, slug `cyberdefense`): tower defense
@@ -219,9 +199,8 @@ confusing cyberdefense with triassic park. fix that problem now."):
   and its Triassic skin (all removed the same day). Don't bring worlds back.
 - **Triassic Park** (`games/triassicpark/`, slug `triassicpark`): a park
   builder through deep time on the real clock. Not scored, no runs, no board,
-  no multiplayer (`park`). Its plot is `drawTriassic` (your station on the
-  Triassic floodplain with its animals, from its own sprites). The ONLY thing it shares with CyberDefense is the
-  Mini Games field's pixel art and the Michroma font. There is no way from one
+  no multiplayer (`park`). The ONLY thing it shares with CyberDefense is the
+  Michroma font. There is no way from one
   into the other. It is the draft copied VERBATIM by `./pull-triassicpark.sh`;
   Tria adds its back chevrons and the bundled fonts from outside (`dressPark`),
   so never hand edit the copy: edit the draft in `Tria Minigames/TriassicPark`,
@@ -231,18 +210,12 @@ confusing cyberdefense with triassic park. fix that problem now."):
   microanimations"): pearl pods and shells, aqua glass with a white shine,
   living roofs, solar glass, wind turbines (the windmill is one now), the
   basecamp at every level, each biome's station, the boat and the lighthouse,
-  each two lamp frames by four phases of motion (`PH_N`). The plot shows phase
-  0 only, so its blades stand still and its lamp blinks.
+  each two lamp frames by four phases of motion (`PH_N`).
 Everything below about rooms, seats, the lockstep, wallets and `game_runs` is
 CyberDefense only.
-**The menu wears YOUR PAPER** (Zoe: "make the background ... dark or light
-match a user color preference background"): `readPaper` reads `--bg` and the
-field's void IS it, the plots' light lifted on a dark paper and a shade deeper
-on a light one; the room's lobby and the page under a loading game are the
-paper too (the game fades up over it, `.is-loading`), the games themselves stay
-their night. A lifted plot glides (stepped) into the band over its sheet
-(`aim`). **Named "Mini Games"** on screen (Zoe: "Mini Games two words"); code
-keeps `games`. **Every game has a way out over its menu card** too
+**The room's lobby and the page under a loading game are YOUR PAPER** (the
+game fades up over it, `.is-loading`), the games themselves stay their night.
+**Every game has a way out over its menu card** too
 (`#ovBack`, `#triaOvBack`: the console, which holds the back, is hidden there).
 **`#/games/<slug>` plays one** (`renderGame`): the game is its own page,
 `games/cyberdefense/index.html`, in a same-origin frame over everything (no bar,
@@ -474,10 +447,9 @@ room grew in units instead. **Kept** per account on the phone
 guessed). **The bridge**: on `ready` Tria posts `{tria: init, city: {me,
 residents, home}}` (`cityInit`, waiting up to 1s for `cityHomes`, else
 `{tria: homes}` behind it); the game posts `{cd: home}` on every save
-(`Store.saveHome`), `haptic` and `exit`. **The menu plot** is Tria Tower in
-miniature (`TC.plotFrames` under `?dev`, `tc.city.<ph>` in the atlas via
-gen-game-plots.mjs) on a teal-ringed promenade with three tiny Minis
-strolling. `?demo` on the game adds 41 sample residents.
+(`Store.saveHome`), `haptic` and `exit`. It is the sidebar's Mini City row
+since 2026-12-02 (its menu plot went with the Mini Games page; `TC.plotFrames`
+under `?dev` is left over from it). `?demo` on the game adds 41 sample residents.
 **Its interface is TRIA'S, not the suite's** (Zoe, the same day: "use Tria
 styles, not CyberDefense styles. Same idea and function and placement"): it
 links `css/tokens.css` and copies Tria's root custom properties (your band,
@@ -487,20 +459,6 @@ the dock is THE BUTTON (`.pill`, `.pill.go` washed in `--pill-band`), the card
 is panel glass with an italic Instrument Serif name, the toast is Tria's ink
 pill, the maker is laid out as Edit profile (round swatches, quiet pills).
 The art keeps Tria teal; the chrome wears the reader's colour.
-**The Mini Games field is a TRIAD you look round** (Zoe: "Put the city
-centered on the mini games map. have the mini games in a triad formation",
-then "they can (and should) be bigger and fade into one another, the page can
-be scrollable like the circles page"): Tria City in the middle where the
-mark's three discs overlap, every other game on the mark's points round it
-(up left, up right, down the middle, then a ring out turned a sixth;
-`triad`, `TRIAD_R`). Three or four screen pixels to a board pixel; the
-field is baked once larger than the screen (`base`, FW x FH) and `cam` is
-the window onto it (`view`, `lay`): a drag anywhere moves it, a flick coasts
-(held to 2.5px/ms), a wheel scrolls, clamped to the plots' reach, and a drag
-is never a tap (`moved`). The grounds reach past halfway to each other and
-mingle in a wide band (`mix` 0.5). A lift aims the camera (no rebake) and a
-put away returns it. `.gx` is `overflow: clip`, so a focused plot off screen
-can't scroll the box out from under the art.
 
 ## Double tap a post to like it (2026-11-13)
 

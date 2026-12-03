@@ -414,8 +414,11 @@
     // My Circle's sidebar: a hamburger in uneven lines, softer than a stack of three.
     sidebar: '<path d="M4.5 7h15"/><path d="M4.5 12h9.5"/><path d="M4.5 17h12.5"/>',
     // MINIGAMES (2026-11-28): a game pad, rounded to the set's line, its cross
-    // and two buttons. The sidebar's way to #/games.
+    // and two buttons. The sidebar's CyberDefense row.
     games:   '<path d="M8 7.5h8a4.5 4.5 0 0 1 4.4 3.6l.8 4.2a2.5 2.5 0 0 1-4.3 2.2L15 15.5H9l-1.9 2a2.5 2.5 0 0 1-4.3-2.2l.8-4.2A4.5 4.5 0 0 1 8 7.5Z"/><path d="M8.5 10v3.4M6.8 11.7h3.4"/><path d="M15.3 11h.01M17.2 12.6h.01"/>',
+    // MINI CITY (2026-12-02): two towers, the taller with a crown of light, on
+    // the ground's line. The sidebar's Mini City row.
+    city:    '<path d="M3.5 20.5h17"/><path d="M6 20.5V10.5a1.5 1.5 0 0 1 1.5-1.5h3a1.5 1.5 0 0 1 1.5 1.5v10"/><path d="M12 20.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 18 6v14.5"/><path d="M15 2.5v2"/><path d="M8.5 12.5h1M8.5 16h1M14.5 8.5h1M14.5 12h1M14.5 15.5h1"/>',
     // Draws nothing on purpose. A sheet lays its rows out as icon-then-label, so
     // a RADIO list — where only the chosen row wears a check — needs the other
     // rows to hold the column open or their labels step left of it. Cheaper and
@@ -7804,10 +7807,17 @@
           `<span class="feed-side-all">${svgIcon('circle')}</span>` +
           `<span class="feed-side-name">Explore circles</span>` +
         `</button>` +
-        // Minigames, after it (Zoe, 2026-11-28): a way to #/games, not a pick.
-        `<button class="feed-side-row feed-side-games" type="button">` +
+        // The games, after it, each its own row (Zoe, 2026-12-02: "remove the mini games page,
+        // add Mini City and CyberDefense to the sidebar menu instead"): ways out, not picks.
+        // Mini City goes straight in; CyberDefense raises its sheet (Play, Play with a friend,
+        // a room code), since two players start there.
+        `<button class="feed-side-row feed-side-game" type="button" data-game="triacity">` +
+          `<span class="feed-side-all">${svgIcon('city')}</span>` +
+          `<span class="feed-side-name">Mini City</span>` +
+        `</button>` +
+        `<button class="feed-side-row feed-side-game" type="button" data-game="cyberdefense">` +
           `<span class="feed-side-all">${svgIcon('games')}</span>` +
-          `<span class="feed-side-name">Mini Games</span>` +
+          `<span class="feed-side-name">CyberDefense</span>` +
         `</button>` +
         section('Favorites', rows.filter(r => r.fav), true) +
         section('Circles', rows.filter(r => r.key.startsWith('c:') && !r.fav), true) +
@@ -7817,7 +7827,12 @@
         scrim.querySelector('.sheet-items').addEventListener('click', (e) => {
           if (e.target.closest('.feed-side-find')) return close(() => go('#/discover'));
           if (e.target.closest('.feed-side-explore')) return close(() => goKept('#/circles'));
-          if (e.target.closest('.feed-side-games')) return close(() => goKept('#/games'));
+          const game = e.target.closest('.feed-side-game');
+          if (game) {
+            const g = gameOf(game.dataset.game);
+            if (!g) return;
+            return close(() => (g.city ? goKept(CITY_HOME) : openGameSheet(g)));
+          }
           const fav = e.target.closest('.feed-side-fav');
           if (fav) {
             const c = Store.community(fav.dataset.circle) ||
@@ -31529,15 +31544,15 @@
   // The same for a chat's "Back to Chats" (and New chat's): Chats, a chat,
   // its chevron pushing a second Chats left the chat under it, so a back
   // swipe from Chats walked into the chat it had just left.
-  const STEP_BACK = new Set(['#/circles', '#/chats', '#/games', CITY_HOME]);
+  const STEP_BACK = new Set(['#/circles', '#/chats', CITY_HOME]);
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a.toolbar-back[href]');
     if (!a || e.defaultPrevented) return;
     const to = a.getAttribute('href');
     // The field's own way back steps onto the entry right under it (My
-    // Circle or Discover), never further. Minigames' too (2026-11-28).
+    // Circle or Discover), never further.
     const here = (location.hash || '').split('?')[0];
-    const field = (here === '#/circles' || here === '#/games') && navTrail[1] === to;
+    const field = here === '#/circles' && navTrail[1] === to;
     if (!STEP_BACK.has(to) && !field) return;
     const n = field ? 1 : backStepsTo(to);
     if (!n) return;
@@ -31597,9 +31612,9 @@
   // What the page under this entry is called, for the chevron's label.
   function trailLabel(path = '') {
     const fixed = { '#/': 'My Circle', '#/discover': 'Discover', '#/updates': 'Updates',
-      '#/chats': 'Chats', '#/circles': 'Circles', '#/profile': 'Profile', '#/games': 'Mini Games' };
+      '#/chats': 'Chats', '#/circles': 'Circles', '#/profile': 'Profile' };
     if (fixed[path]) return fixed[path];
-    if (path.startsWith('#/games/')) return gameOf(path.slice(8))?.name || 'Mini Games';
+    if (path.startsWith('#/games/')) return gameOf(path.slice(8))?.name || 'Back';
     if (path.startsWith('#/city/')) return CITY_LISTS[path.slice(7)]?.title || 'Mini City';
     if (path.startsWith('#/c/')) {
       const c = Store.community(decodeURIComponent(path.slice(4).split('/')[0]));
@@ -31825,13 +31840,12 @@
      minigames page like the circles page but in the style of cyberdefense and
      triassic park and this will be the menu for all the minigames."
 
-     #/games (renderGames) is the menu: the whole window, as Explore circles
-     is, but a night field in the games' own pixel art (one 2:1 grid, light
-     from the upper left, a 1px dark outline, colour that means something), a
-     plot on it per game. A tap lifts the plot and opens THE STANDARD SHEET
-     with the game, your best and your friends'. Every plot is its own game:
-     CyberDefense (tower defense, alone or two) and Triassic Park (a park you
-     keep, no score). They share the field's pixel art and nothing else. A game still being made would stand staked out (survey dashes) as Soon.
+     There is no games menu since 2026-12-02 (Zoe: "remove the mini games
+     page, add Mini City and CyberDefense to the sidebar menu instead"): the
+     sidebar has a row per game. Mini City goes straight in; CyberDefense
+     raises THE STANDARD SHEET (openGameSheet) with your best, your friends',
+     Play, Play with a friend and a room code. An old #/games lands on My
+     Circle. Triassic Park has no row (hidden for now) but plays at its link.
 
      #/games/<slug> (renderGame) plays one: the game is its own page in a
      frame (games/<slug>/index.html, same origin, bundled with the app), with
@@ -31865,534 +31879,12 @@
       about: 'A mini city for everyone on Tria. Create a Mini and move in today.' },
   ];
   const gameOf = (slug) => GAMES.find(g => g.slug === slug);
-  const shownGames = () => GAMES.filter(g => !g.hidden);
   let gamesOff = null;
   // the best this phone has seen, alone and in two (the game keeps them under these keys)
   const localBest = (slug, mode) => {
     try { return +localStorage.getItem(`${slug}.best${mode === 'duo' ? '.duo' : ''}`) || 0; } catch { return 0; }
   };
   const scoreWords = (g, n) => `${n} ${g.unit ? g.unit[n === 1 ? 0 : 1] : ''}`.trim();
-
-  /* THE FIELD. Drawn on a canvas at a few screen pixels to one board pixel, as
-     the games draw theirs, so the art is real pixel art at any width. A tile is
-     16 x 8 board pixels here, half the games' own, and the buildings and plants
-     are THE GAMES' OWN SPRITES, halved (Zoe, 2026-11-28: "make buildings match
-     their in game sprites better"): games/plots/atlas.png and plots.json, made
-     by `node gen-game-plots.mjs` out of the games themselves. Rerun it when
-     either game's art changes. */
-  const GX = {
-    TW: 16, TH: 8, K: '#07080d',
-    purple: ['#1c1033', '#45277a', '#6c47b8', '#9b6ef0', '#c4a6ff'],
-    slate: ['#1a1d24', '#2a2f3a', '#3c4352'], red: '#ff5d57',
-  };
-  // the atlas, loaded once: its pixels to copy from, and where each sprite is in it
-  const PLOTS = { data: null, px: null, w: 0, loading: null };
-  function loadPlots() {
-    if (PLOTS.loading) return PLOTS.loading;
-    const pic = new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'games/plots/atlas.png'; });
-    PLOTS.loading = Promise.all([fetch('games/plots/plots.json').then(r => r.json()), pic]).then(([data, im]) => {
-      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
-      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
-      PLOTS.px = x.getImageData(0, 0, im.width, im.height).data; PLOTS.w = im.width; PLOTS.data = data;
-    }).catch(() => { PLOTS.loading = null; });
-    return PLOTS.loading;
-  }
-  const hexRgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  const fieldHash = (a, b, c = 0) => {
-    let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0;
-    h = Math.imul(h ^ (h >>> 13), 1274126177);
-    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-  };
-  function gamesField(canvas, place) {
-    const ctx = canvas.getContext('2d');
-    let BW = 0, BH = 0, PX = 3, OX = 0, OY = 0, img = null, base = null, plots = [], timer = 0, t = 0, drones = [];
-    const reduce = prefersReduced();
-    const scr = (u, v, z = 0) => ({ x: OX + (u - v) * GX.TW / 2, y: OY + (u + v) * GX.TH / 2 - z });
-    const gnd = (x, y) => { const a = (x - OX) / (GX.TW / 2), b = (y - OY) / (GX.TH / 2); return { u: (a + b) / 2, v: (b - a) / 2 }; };
-    // the frame's pixels; every drawing call below writes here, whole pixels only
-    let buf = null;
-    const put = (x, y, rgb) => {
-      x |= 0; y |= 0;
-      if (x < 0 || y < 0 || x >= BW || y >= BH) return;
-      const k = (y * BW + x) * 4;
-      buf[k] = rgb[0]; buf[k + 1] = rgb[1]; buf[k + 2] = rgb[2]; buf[k + 3] = 255;
-    };
-    const col = {};
-    const C = (h) => col[h] || (col[h] = hexRgb(h));
-    function line(a, b, h) {
-      const rgb = C(h), n = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y), 1);
-      for (let i = 0; i <= n; i++) put(Math.round(a.x + (b.x - a.x) * i / n), Math.round(a.y + (b.y - a.y) * i / n), rgb);
-    }
-    // THE PAPER (Zoe, 2026-11-28: "make the background ... dark or light match a user
-    // color preference background"): the ground is drawn round the reader's own --bg,
-    // so the field's far void IS the page's paper and the plots' light steps out of it,
-    // lighter on a dark paper and a shade deeper on a light one. Read through a canvas,
-    // so whatever colour syntax the paper is written in comes back as sRGB.
-    let paper = [12, 10, 10], darkPaper = true;
-    function readPaper() {
-      const probe = document.createElement('span');
-      probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;background:var(--bg)';
-      canvas.parentElement.appendChild(probe);
-      const css = getComputedStyle(probe).backgroundColor;
-      probe.remove();
-      const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-      c.fillStyle = '#0c0a0a'; c.fillStyle = css; c.fillRect(0, 0, 1, 1);
-      const d = c.getImageData(0, 0, 1, 1).data;
-      paper = [d[0], d[1], d[2]];
-      darkPaper = 0.2126 * d[0] + 0.7152 * d[1] + 0.0722 * d[2] < 128;
-    }
-    /* THE FIELD IS A PLACE YOU LOOK ROUND (Zoe, 2026-11-28: "they can (and should) be bigger and
-       fade into one another, the page can be scrollable like the circles page"). The plots are
-       drawn bigger (three or four screen pixels to a board pixel) on a field larger than the
-       screen, baked once (`base`, FW x FH, its middle the triad's centre), and the screen is a
-       window onto it: `cam` is the field point in the middle of the band under the bar, and a
-       drag moves it, as Explore circles' does, coasting a little on a flick. OX and OY, which
-       every drawing call reads, are the field's middle on the screen.
-       AIM: a lifted plot glides (in whole board pixels, a step at a time) into the band between
-       the bar and the sheet, so the sheet never covers what you tapped, and back on a put away */
-    let top = 0, avail = 0, aimTimer = 0, FW = 1, FH = 1, FOX = 0, FOY = 0, blank = null;
-    const cam = { x: 0, y: 0, set: false };
-    function layout() {
-      const box0 = canvas.parentElement.getBoundingClientRect();
-      const W = Math.max(1, box0.width), H = Math.max(1, box0.height);
-      PX = Math.max(3, Math.min(4, Math.round(Math.min(W / 130, H / 280))));
-      BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
-      canvas.width = BW; canvas.height = BH;
-      canvas.style.width = BW * PX + 'px'; canvas.style.height = BH * PX + 'px';
-      const bar = document.querySelector('.topbar');
-      top = Math.max(0, ((bar ? bar.getBoundingClientRect().bottom : 0) - box0.top) / PX);
-      avail = BH - top;
-      readPaper();
-      stage(true);
-    }
-    /* THE TRIAD (Zoe, 2026-11-28: "Put the city centered on the mini games map. have the mini
-       games in a triad formation rather than lined up"): Tria City in the middle, where the
-       three discs of Tria's own mark overlap (ICONS.circle, the Explore circles card's Venn),
-       and every other game on that mark's points round it: up to the left, up to the right,
-       then down the middle; past three, the next ring out, turned a sixth. Its grounds reach
-       into each other, so the city's promenade fades into each game's own country */
-    const TRIAD_R = 92;
-    function triad(shown) {
-      const atScr = (sx, sy) => ({ u: Math.round((sy / (GX.TH / 2) + sx / (GX.TW / 2)) / 2), v: Math.round((sy / (GX.TH / 2) - sx / (GX.TW / 2)) / 2) });
-      const mid = shown.find(g => g.city) || shown[0];
-      const out = [{ g: mid, ...atScr(0, 0), r: 3 }];
-      shown.filter(g => g !== mid).forEach((g, i) => {
-        const ring = Math.floor(i / 3), a = [-150, -30, 90][i % 3] * Math.PI / 180 + (ring % 2) * Math.PI / 3;
-        const R = TRIAD_R * (1 + ring);
-        out.push({ g, ...atScr(Math.cos(a) * R, Math.sin(a) * R * 0.8), r: 3 });
-      });
-      return out;
-    }
-    function stage(fresh) {
-      plots = triad(shownGames());
-      readPark();
-      bake();
-      if (!cam.set || fresh) { if (!cam.set) { cam.x = 0; cam.y = 0; } cam.set = true; }
-      if (fresh) drones = [];
-      view();
-    }
-    // where the field's middle is on the screen, the buttons over the plots, and the frame
-    function view() {
-      clampCam();
-      OX = Math.round(BW / 2 - cam.x); OY = Math.round(top + avail / 2 - cam.y);
-      place(plots.map(p => {
-        const c = scr(p.u, p.v), w = 30, up = 44, down = 12;
-        return { slug: p.g.slug, x: (c.x - w) * PX, y: (c.y - up) * PX, w: 2 * w * PX, h: (up + down) * PX, foot: (c.y + down) * PX, cx: c.x * PX };
-      }));
-      draw();
-    }
-    // the view goes as far as the outermost plots and a little past, never off into bare paper
-    let reachX = 0, reachY = 0;
-    function clampCam() {
-      const mx = Math.max(0, reachX - BW / 4), my = Math.max(0, reachY - avail / 4);
-      cam.x = Math.max(-mx, Math.min(mx, cam.x)); cam.y = Math.max(-my, Math.min(my, cam.y));
-    }
-    // the camera that sets a plot (its art over its ground, and its sign under) in the middle
-    // of the band from the bar's foot to `floor` (screen px from the field's top); a put away
-    // (no slug) goes back to where you were looking
-    let camBack = null;
-    function aim(slug, floor) {
-      const p = slug && plots.find(q => q.g.slug === slug);
-      let to;
-      if (p && floor) {
-        if (!camBack) camBack = { x: cam.x, y: cam.y };
-        const off = { x: (p.u - p.v) * GX.TW / 2, y: (p.u + p.v) * GX.TH / 2 };
-        const mid = (top + floor / PX) / 2;
-        to = { x: off.x, y: off.y - 6 + (top + avail / 2) - mid };
-      } else {
-        to = camBack || { x: cam.x, y: cam.y };
-        camBack = null;
-      }
-      clearInterval(aimTimer);
-      coast = null;
-      if (reduce) { cam.x = to.x; cam.y = to.y; view(); return; }
-      // four stepped moves over ~130ms: pixel art moves in frames, not on a curve
-      const from = { x: cam.x, y: cam.y }, n = 4;
-      let k = 0;
-      aimTimer = setInterval(() => {
-        k++;
-        cam.x = Math.round(from.x + (to.x - from.x) * (k / n)); cam.y = Math.round(from.y + (to.y - from.y) * (k / n));
-        view();
-        if (k >= n) clearInterval(aimTimer);
-      }, 33);
-    }
-    /* THE DRAG: anywhere on the field moves the view (a plot's button too, which then isn't a
-       tap), one to one, and a flick coasts and settles. A trackpad or wheel scrolls it */
-    const host = canvas.parentElement;
-    let grab = null, moved = false, coast = null;
-    host.addEventListener('pointerdown', (e) => {
-      if (e.button) return;
-      clearInterval(aimTimer); coast = null;
-      grab = { id: e.pointerId, x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, t: performance.now(), vx: 0, vy: 0, lx: e.clientX, ly: e.clientY };
-      moved = false;
-    });
-    host.addEventListener('pointermove', (e) => {
-      if (!grab || e.pointerId !== grab.id) return;
-      const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
-      if (!moved && Math.hypot(dx, dy) < 8) return;
-      if (!moved) { moved = true; try { host.setPointerCapture(e.pointerId); } catch { /* fine */ } }
-      const now = performance.now(), dt = Math.max(1, now - grab.t);
-      grab.vx = (e.clientX - grab.lx) / dt; grab.vy = (e.clientY - grab.ly) / dt;
-      grab.lx = e.clientX; grab.ly = e.clientY; grab.t = now;
-      cam.x = grab.cx - dx / PX; cam.y = grab.cy - dy / PX;
-      view();
-    });
-    const letGo = (e) => {
-      if (!grab || e.pointerId !== grab.id) return;
-      const g0 = grab; grab = null;
-      if (!moved || reduce || performance.now() - g0.t > 80) return;
-      // the flick: px per ms of screen (held to a hand's 2.5), carried on and eased out over about half a second
-      const cap = (v) => Math.max(-2.5, Math.min(2.5, v));
-      coast = { vx: -cap(g0.vx) / PX * 16, vy: -cap(g0.vy) / PX * 16 };
-      const step = () => {
-        if (!coast || gone) return;
-        cam.x += coast.vx; cam.y += coast.vy; coast.vx *= 0.88; coast.vy *= 0.88;
-        view();
-        if (Math.hypot(coast.vx, coast.vy) > 0.2) requestAnimationFrame(step); else coast = null;
-      };
-      requestAnimationFrame(step);
-    };
-    host.addEventListener('pointerup', letGo);
-    host.addEventListener('pointercancel', letGo);
-    host.addEventListener('wheel', (e) => {
-      if (e.ctrlKey) return;
-      e.preventDefault();
-      cam.x += e.deltaX / PX; cam.y += e.deltaY / PX;
-      view();
-    }, { passive: false });
-    /* THE GROUND, once per layout (Zoe, 2026-11-28: "make each game's environments beautifully
-       blend into the other and into the background like they do on triassic park"). Each game
-       has its own ground round its plot, the way the park's map runs one kind of country into
-       the next: CyberDefense's night apron (its light stepping out from the Base on quarter-tile
-       cells, a little moss), and Triassic Park's ground as YOUR park is now (Zoe: "whatever the
-       current most lastest ... unlocked environment that the user has in game"): the soil of
-       the biome you unearthed last, or today's grove before any. Kept plain (Zoe: "less
-       detail"): a tone, broad patches of a lighter and a darker one, a rare speck. Where two
-       meet they mingle in a wide ragged dither, and out at the edges each crumbles into the
-       reader's paper a pixel at a time, never a gradient. All of it is read in ground
-       coordinates, so a lifted plot carries its ground. */
-    const vnoise = (x, y, s) => {
-      const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j;
-      const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
-      const a = fieldHash(i, j, s), b = fieldHash(i + 1, j, s), c = fieldHash(i, j + 1, s), d = fieldHash(i + 1, j + 1, s);
-      return (a * (1 - sx) + b * sx) * (1 - sy) + (c * (1 - sx) + d * sx) * sy;
-    };
-    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-    const bayer = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
-    // where a ground gives way to the paper it crumbles a pixel at a time, never fades: a pixel is
-    // the ground or the paper, by an ordered dither roughened with clumped noise (`n`, 0 to 1)
-    const crumble = (pr, x, y, n) => pr > 0.3 * bayer(x, y) + 0.7 * n;
-    // today's grove, before a park has unearthed anything (games/triassicpark: PAL.camp)
-    const GROVE = ['#5a6a2c', '#687a32', '#76883a'];
-    // CyberDefense: its night ground, lit from the Base in stepped bands, a little moss
-    function cyberPx(p, g, x, y) {
-      const cu = Math.floor(g.u * 4) / 4, cv = Math.floor(g.v * 4) / 4;
-      const d = Math.hypot(cu - p.u, cv - p.v) / p.r;
-      const lit = d < 0.6 ? 22 : d < 0.9 ? 15 : d < 1.25 ? 9 : d < 1.7 ? 4 : 0;
-      const s = lit * 1.4 + (fieldHash(x - OX, y - OY, 5) > 0.96 ? 3 : 0) + (vnoise(g.u / 1.4, g.v / 1.4, 2) - 0.5) * 4;
-      const rgb = [15 + s, 11 + s, 12 + s];
-      if (vnoise(g.u / 1.2, g.v / 1.2, 7) > 0.72) { const m = 2 + lit * 0.25; rgb[0] -= m; rgb[1] += m; rgb[2] -= m * 1.2; }
-      return rgb;
-    }
-    // Tria City: a pearl promenade round its plot laid in quarter tiles, a ring of Tria teal set
-    // into it, then grass at its edge (games/triacity's own ground, kept plain)
-    const CITY_G = { pave: [192, 208, 212], lit: [214, 226, 228], joint: [160, 176, 182], grass: [84, 122, 58], grassD: [66, 99, 47], teal: [0, 201, 206], mint: [0, 204, 158] };
-    function cityPx(p, g, x, y) {
-      const d = Math.hypot(g.u - p.u, g.v - p.v) / p.r;
-      if (d > 0.95 + (vnoise(g.u / 1.3, g.v / 1.3, 41) - 0.5) * 0.5) return (vnoise(g.u / 1.1, g.v / 1.1, 42) > 0.45 ? CITY_G.grass : CITY_G.grassD).slice();
-      const qu = Math.floor(g.u * 4), qv = Math.floor(g.v * 4);
-      if (Math.abs(d - 0.74) < 0.05 && (qu + qv) % 3 === 0) return ((qu & 1) ? CITY_G.teal : CITY_G.mint).slice();
-      if (fieldHash(qu, qv, 43) > 0.94) return CITY_G.grass.slice();
-      return ((g.u * 4 - qu < 0.25 || g.v * 4 - qv < 0.25) ? CITY_G.joint : (qu + qv) & 1 ? CITY_G.pave : CITY_G.lit).slice();
-    }
-    // Triassic Park: the soil of your latest biome (its first three tones: shade, base, light)
-    function parkPx(g, x, y) {
-      const P = park.soil;
-      const n = vnoise(g.u / 1.5, g.v / 1.5, 26) + (bayer(x - OX, y - OY) - 0.5) * 0.08;
-      if (fieldHash(x - OX, y - OY, 23) > 0.97) return C(P[2]);
-      return C(n > 0.64 ? P[2] : n < 0.3 ? P[0] : P[1]);
-    }
-    /* THE PLOT IS THE TRIASSIC FLOODPLAIN (Zoe, 2026-11-28: "mini dino sprites", then "if its
-       triassic park it should be triassic"): the park's Late Triassic biome, always, its flood
-       soil and Dicroidium, conifers and horsetails as games/plots/plots.json has them, with its
-       own Herrerasaurus and Hyperodapedon. Only the station's level (`lv`) is read off your
-       save on this phone (`triassicpark.park`, the same origin as Tria) */
-    const PLOT_AGE = 'ltriassic';
-    let park = { soil: GROVE, flora: ['dicroidium', 'conifer', 'horse'], lv: 1 };
-    function readPark() {
-      let s = null;
-      try { s = JSON.parse(localStorage.getItem('triassicpark.park') || 'null'); } catch {}
-      const lv = Math.max(1, Math.min(PLOTS.data ? PLOTS.data.levels : 5, (s && +s.lv) || 1));
-      const age = PLOTS.data && PLOTS.data.ages[PLOT_AGE];
-      const soil = age && PLOTS.data.soils[age.soil];
-      park = soil ? { soil: soil.slice(0, 3), flora: age.flora.length ? age.flora : ['fern'], lv } : { soil: GROVE, flora: ['dicroidium', 'conifer', 'horse'], lv };
-    }
-    function bake() {
-      img = ctx.createImageData(BW, BH);
-      // the nearest two plots, a ground being a little wider than tall
-      const offs = plots.map(p => ({ x: (p.u - p.v) * GX.TW / 2, y: (p.u + p.v) * GX.TH / 2 }));
-      let sep = Infinity;
-      for (let i = 0; i < offs.length; i++) for (let j = i + 1; j < offs.length; j++) sep = Math.min(sep, Math.hypot((offs[i].x - offs[j].x) / 1.3, offs[i].y - offs[j].y));
-      if (!Number.isFinite(sep)) sep = 70;
-      // each ground's reach: past halfway to the next, so they run into each other (Zoe: "fade
-      // into one another") and meet in a wide mingled band rather than a seam
-      const Ry = Math.max(48, sep * 0.95), Rx = Ry * 1.3;
-      // the field: every ground and its crumbling edge, with room round it to look past
-      const xs = offs.map(o => o.x), ys = offs.map(o => o.y);
-      // (a ground crumbles out to about 1.45 of its reach, so the field holds 1.6 each side)
-      FW = Math.ceil(Math.max(...xs) - Math.min(...xs) + Rx * 3.2 + 20);
-      FH = Math.ceil(Math.max(...ys) - Math.min(...ys) + Ry * 3.2 + 60);
-      reachX = Math.max(...xs.map(Math.abs)) + 24; reachY = Math.max(...ys.map(Math.abs)) + 40;
-      FOX = Math.round(FW / 2 - (Math.max(...xs) + Math.min(...xs)) / 2);
-      FOY = Math.round(FH / 2 - (Math.max(...ys) + Math.min(...ys)) / 2);
-      base = new Uint8ClampedArray(FW * FH * 4);
-      blank = new Uint8ClampedArray(BW * BH * 4);
-      for (let k = 0; k < blank.length; k += 4) { blank[k] = paper[0]; blank[k + 1] = paper[1]; blank[k + 2] = paper[2]; blank[k + 3] = 255; }
-      // baked in the field's own pixels: the drawing calls' origin is the field's middle while it runs
-      const sx = OX, sy = OY;
-      OX = FOX; OY = FOY;
-      const cs = plots.map(p => scr(p.u, p.v));
-      const es = new Float64Array(plots.length);
-      for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) {
-        const g = gnd(x + 0.5, y + 0.5);
-        const wob = (vnoise(g.u / 2.2, g.v / 2.2, 3) - 0.5) * 0.26 + (vnoise(g.u * 1.1, g.v * 1.1, 4) - 0.5) * 0.08;
-        let own = 0;
-        for (let i = 0; i < plots.length; i++) {
-          es[i] = Math.hypot((x + 0.5 - cs[i].x) / Rx, (y + 0.5 - cs[i].y) / Ry) + wob;
-          if (es[i] < es[own]) own = i;
-        }
-        if (plots.length > 1) {
-          // the seam: which game's ground this is wanders with the land, a checkered row where they meet
-          let o = own === 0 ? 1 : 0;
-          for (let i = 0; i < plots.length; i++) if (i !== own && es[i] < es[o]) o = i;
-          const sgn = own < o ? 1 : -1;
-          const diff = es[o] - es[own] + sgn * ((vnoise(g.u / 1.6, g.v / 1.6, 6) - 0.5) * 0.7 + (vnoise(g.u * 1.3, g.v * 1.3, 7) - 0.5) * 0.18);
-          const mix = 0.5;
-          if (diff < 0) own = o;
-          else if (diff < mix && 0.5 * bayer(x - OX, y - OY) + 0.5 * vnoise(g.u * 2.2, g.v * 2.2, 8) > 0.5 + 0.5 * diff / mix) own = o;
-        }
-        const p = plots[own], e = es[own];
-        const rgb = p.g.slug === 'cyberdefense' ? cyberPx(p, g, x, y) : p.g.slug === 'triacity' ? cityPx(p, g, x, y) : parkPx(g, x, y);
-        // and out from the middle, the paper, crumbling in over a wide band
-        const L = crumble((1.12 - e) / 0.82, x - OX, y - OY, 0.65 * vnoise(g.u * 1.1, g.v * 1.1, 31) + 0.35 * vnoise(g.u * 3, g.v * 3, 32)) ? 1 : 0;
-        const k = (y * FW + x) * 4;
-        base[k] = paper[0] + (rgb[0] - paper[0]) * L;
-        base[k + 1] = paper[1] + (rgb[1] - paper[1]) * L;
-        base[k + 2] = paper[2] + (rgb[2] - paper[2]) * L;
-        base[k + 3] = 255;
-      }
-      OX = sx; OY = sy;
-    }
-    // the screen's window onto the baked field, paper wherever it runs past the field's edge
-    function lay() {
-      buf.set(blank);
-      const x0 = OX - FOX, y0 = OY - FOY;       // where the field's top left lands on the screen
-      const a = Math.max(0, x0), b = Math.min(BW, x0 + FW);
-      if (b <= a) return;
-      for (let y = Math.max(0, y0); y < Math.min(BH, y0 + FH); y++) {
-        const fy = y - y0, s = (fy * FW + (a - x0)) * 4;
-        buf.set(base.subarray(s, s + (b - a) * 4), (y * BW + a) * 4);
-      }
-    }
-    // a sprite out of games/plots/atlas.png (the games' own art, halved), its anchor on (x, y)
-    function spr(id, x, y) {
-      const r = PLOTS.data && PLOTS.data.rects[id];
-      if (!r) return;
-      const [sx, sy, w, h, ax, ay] = r, d = PLOTS.px, X0 = Math.round(x) - ax, Y0 = Math.round(y) - ay;
-      for (let j = 0; j < h; j++) {
-        const Y = Y0 + j; if (Y < 0 || Y >= BH) continue;
-        for (let i = 0; i < w; i++) {
-          const X = X0 + i; if (X < 0 || X >= BW) continue;
-          const s = ((sy + j) * PLOTS.w + sx + i) * 4; if (d[s + 3] < 128) continue;
-          const k = (Y * BW + X) * 4;
-          buf[k] = d[s]; buf[k + 1] = d[s + 1]; buf[k + 2] = d[s + 2]; buf[k + 3] = 255;
-        }
-      }
-    }
-    // CyberDefense's plot: the game's own Base, its loop at the game's pace (3 frames a second)
-    function drawCyber(p, lift) {
-      const c = scr(p.u, p.v, lift), n = PLOTS.data ? PLOTS.data.baseFrames : 1;
-      spr('cd.base.' + (reduce ? 0 : Math.floor(t * 3) % n), c.x, c.y);
-    }
-    // the bots, out in the void round CyberDefense's plot: dark slate with a red optic, walking
-    // in a beat at a time; a purple round off the Base takes one when it comes in range
-    function drawDrones(p) {
-      if (reduce) return;
-      while (drones.length < 3) {
-        const a = Math.random() * Math.PI * 2;
-        drones.push({ a, r: p.r * 1.55 + Math.random() * 0.4 });
-      }
-      for (const d of drones) {
-        d.r -= 0.05;
-        const u = p.u + Math.cos(d.a) * d.r, v = p.v + Math.sin(d.a) * d.r;
-        const q = scr(u, v), bob = Math.floor(t * 4 + d.a * 3) % 2;
-        for (let y = -4; y <= 0; y++) for (let x = -2; x <= 2; x++) put(q.x + x, q.y + y - bob, C(Math.abs(x) === 2 || y === -4 ? GX.K : GX.slate[y < -2 ? 2 : 1]));
-        put(q.x + 1, q.y - 3 - bob, C(GX.red));
-        if (d.r < p.r * 1.25) {
-          const h0 = scr(p.u, p.v, 14);
-          line(h0, { x: q.x, y: q.y - 2 }, GX.purple[3]);
-          for (let i = 0; i < 4; i++) put(q.x + Math.round(Math.random() * 6 - 3), q.y - 2 + Math.round(Math.random() * 4 - 2), C(i % 2 ? GX.purple[4] : GX.red));
-          d.r = 99;
-        }
-      }
-      drones = drones.filter(d => d.r < 50);
-    }
-    // Triassic Park's plot, as your park is: the station at your level (its mast's lamp blinking
-    // at the game's pace), with a few of your latest biome's own plants round it, back to front
-    const FLORA_AT = [[0.3, -2.4], [-2.4, -0.6], [-3.6, -0.6], [2.9, -2.6]];
-    // the floodplain's animals, the game's own sprites halved (pose 0 to 2 the walk, 1 standing,
-    // 3 head down; eight headings, a = d * 45 degrees in ground space, as the game reads them):
-    // a Herrerasaurus pacing the plot's left, always side on (heading 0 down the u axis, 4 back
-    // up it), and two Hyperodapedon grazing on its right, a head up now and then, all of them
-    // clear of the sign. Reduce Motion stands them still
-    const WALK = [0, 1, 2, 1];
-    const REX = { u0: -2.6, u1: -0.2, v: 1.2, pace: 0.3, rest: 1.5 };
-    const TRIKES = [[2.5, -0.6, 4, 0], [1.5, -2.6, 6, 1.7]];
-    function dinos(p) {
-      const out = [], leg = (REX.u1 - REX.u0) / REX.pace, lap = 2 * (leg + REX.rest);
-      // where in its lap: out (walking, resting at the far end), then back
-      const s = reduce ? leg + 0.5 : t % lap, back = s >= leg + REX.rest, w = back ? s - leg - REX.rest : s;
-      const walking = w < leg, f = Math.min(1, w / leg);
-      const u = back ? REX.u1 - (REX.u1 - REX.u0) * f : REX.u0 + (REX.u1 - REX.u0) * f;
-      const pose = walking ? WALK[Math.floor(w * REX.pace / 0.28) % 4] : 1;
-      out.push([p.u + u, p.v + REX.v, `tp.dino.herrerasaurus.${back ? 4 : 0}.${pose}`]);
-      for (const [ou, ov, d, k] of TRIKES) {
-        const up = !reduce && (Math.floor(t / 2.5 + k) % 3 === 0);
-        out.push([p.u + ou, p.v + ov, `tp.dino.hyperodapedon.${d}.${up ? 1 : 3}`]);
-      }
-      return out;
-    }
-    function drawTriassic(p, lift) {
-      const items = FLORA_AT.map(([du, dv], i) => [p.u + du, p.v + dv, 'tp.flora.' + park.flora[i % park.flora.length]]);
-      items.push(...dinos(p));
-      items.push([p.u, p.v, `tp.station.${park.lv}.${reduce ? 0 : Math.floor(t * 1.2) % 2}`]);
-      items.sort((a, b) => a[0] + a[1] - b[0] - b[1]);
-      for (const [u, v, id] of items) { const c = scr(u, v, lift); spr(id, c.x, c.y); }
-    }
-    // Tria City's plot: the game's own Tria Tower in miniature, its halo's rotor turning at the
-    // game's pace, and three residents' little Minis strolling round the promenade
-    const STROLL = [['#00c9ce', '#43291c'], ['#ff6f91', '#d8a44a'], ['#7c6cf0', '#1f1b22']];
-    function drawCity(p, lift) {
-      const n = (PLOTS.data && PLOTS.data.cityFrames) || 1;
-      const c = scr(p.u, p.v, lift), back = [], front = [];
-      STROLL.forEach(([top, hair], i) => {
-        const a = reduce ? i * 2.1 : t * 0.22 + i * 2.1, u = p.u + Math.cos(a) * 2.35, v = p.v + Math.sin(a) * 2.35;
-        (u + v < p.u + p.v ? back : front).push([u, v, top, hair, i]);
-      });
-      const walker = ([u, v, top, hair, i]) => {
-        const q = scr(u, v, lift), step = reduce ? 0 : Math.floor(t * 4 + i) % 2;
-        for (let yy = -6; yy <= 0; yy++) for (let xx = -2; xx <= 2; xx++) put(q.x + xx, q.y + yy, C(GX.K));
-        for (let xx = -1; xx <= 1; xx++) { put(q.x + xx, q.y - 5, C(hair)); put(q.x + xx, q.y - 4, C('#ecb892')); put(q.x + xx, q.y - 3, C(top)); put(q.x + xx, q.y - 2, C(top)); }
-        put(q.x - 1 + step * 2, q.y - 1, C('#f4f8f8'));
-      };
-      back.forEach(walker);
-      spr('tc.city.' + (reduce ? 0 : Math.floor(t * 3) % n), c.x, c.y);
-      front.forEach(walker);
-    }
-    let lifted = null, liftAt = 0;
-    function draw() {
-      if (!base) return;
-      buf = img.data; lay();
-      for (const p of plots) {
-        // a lifted plot rises two pixels, a step at a time
-        const lift = p.g.slug === lifted ? Math.min(2, Math.floor((performance.now() - liftAt) / 60)) : 0;
-        if (p.g.slug === 'cyberdefense') { drawCyber(p, lift); drawDrones(p); }
-        else if (p.g.slug === 'triacity') drawCity(p, lift);
-        else drawTriassic(p, lift);
-      }
-      ctx.putImageData(img, 0, 0);
-    }
-    const tick = () => { t += 0.125; draw(); };
-    layout();
-    let gone = false;
-    if (!PLOTS.data) loadPlots().then(() => { if (!gone && PLOTS.data) stage(); });
-    if (!reduce) timer = setInterval(() => { if (!document.hidden) tick(); }, 125);
-    const ro = new ResizeObserver(() => layout());
-    ro.observe(canvas.parentElement);
-    // the paper eases in from the page before (a friend's, say) and turns with the
-    // scheme: read it again once it has settled, and on every change of scheme
-    const repaper = () => { readPaper(); stage(); };
-    const settle = setTimeout(repaper, 700);
-    const scheme = window.matchMedia?.('(prefers-color-scheme: dark)');
-    scheme?.addEventListener?.('change', repaper);
-    return {
-      lift(slug, floor) {
-        lifted = slug; liftAt = performance.now(); draw(); setTimeout(draw, 70); setTimeout(draw, 130);
-        aim(slug, floor);
-      },
-      // the last touch was a drag, not a tap
-      moved: () => moved,
-      stop() { gone = true; coast = null; clearInterval(timer); clearInterval(aimTimer); clearTimeout(settle); ro.disconnect(); scheme?.removeEventListener?.('change', repaper); },
-    };
-  }
-
-  function renderGames() {
-    // Back goes where you came from: My Circle when the sidebar brought you, else that page.
-    const from = navTrail[1] && !navTrail[1].startsWith('#/games') ? navTrail[1] : '#/';
-    mountToolbar({ leading: toolbarBackEl(from, trailLabel(from)), title: 'Mini Games' });
-    view.innerHTML =
-      `<section class="view view--games">` +
-        `<h1 class="visually-hidden">Mini Games</h1>` +
-        `<div class="gx" id="gx">` +
-          `<canvas class="gx-field" aria-hidden="true"></canvas>` +
-          `<div class="gx-plots" role="list" aria-label="Mini Games">` +
-            shownGames().map(g =>
-              `<button class="gx-plot" type="button" role="listitem" data-game="${g.slug}" aria-label="${esc(g.name)}. ${esc(g.live ? g.line : 'Coming soon.')}">` +
-                `<span class="gx-sign${g.mark === 'park' ? ' gx-sign--park' : g.mark === 'city' ? ' gx-sign--city' : g.live ? '' : ' gx-sign--soon'}">` +
-                  `<b>${esc(g.name)}</b><small>${esc(g.live ? g.line : 'Soon')}</small>` +
-                `</span>` +
-              `</button>`).join('') +
-          `</div>` +
-        `</div>` +
-      `</section>`;
-    document.body.classList.add('games-live');
-    const gx = view.querySelector('#gx');
-    const field = gamesField(gx.querySelector('.gx-field'), (rects) => {
-      for (const r of rects) {
-        const el = gx.querySelector(`.gx-plot[data-game="${r.slug}"]`);
-        if (!el) continue;
-        Object.assign(el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
-        el.style.setProperty('--sign-y', (r.foot - r.y) + 'px');
-      }
-    });
-    gx.addEventListener('click', (e) => {
-      const btn = e.target.closest('.gx-plot');
-      if (!btn || field.moved()) return;
-      const g = gameOf(btn.dataset.game);
-      if (!g) return;
-      hapticPick();
-      openGameSheet(g, () => field.lift(null));
-      // the plot rises and comes up into the band over the sheet, so what you
-      // tapped stays in sight (the sheet was laid over the lower plot)
-      const sheet = document.querySelector('.sheet-scrim--game .sheet');
-      const fieldTop = gx.getBoundingClientRect().top;
-      field.lift(g.slug, sheet ? innerHeight - sheet.offsetHeight - 6 - fieldTop : innerHeight * 0.5);
-    });
-    gx.addEventListener('dragstart', (e) => e.preventDefault());
-    // (an engine without overflow: clip still scrolls a hidden box to bring a focused plot in)
-    gx.addEventListener('scroll', () => { gx.scrollLeft = 0; gx.scrollTop = 0; });
-    gamesOff = () => { field.stop(); document.body.classList.remove('games-live'); };
-  }
 
   // A game's sheet: what it is, your best (this phone's and the account's), your friends' bests,
   // and the ways in. Signed out on the web you can play alone; two takes an account.
@@ -32507,7 +31999,7 @@
     const make = (id) => {
       const b = d.createElement('button');
       b.className = 'ib'; b.id = id; b.type = 'button';
-      b.setAttribute('aria-label', 'Back to Mini Games');
+      b.setAttribute('aria-label', 'Back');
       b.innerHTML = BACK_SVG;
       b.addEventListener('click', out);
       return b;
@@ -32527,7 +32019,7 @@
 
   function renderGame(slug, hash) {
     const g = gameOf(slug);
-    if (!g || !g.live) { replaceHash('#/games'); return; }
+    if (!g || !g.live) { replaceHash('#/'); return; }
     const q = new URLSearchParams(hash.split('?')[1] || '');
     const code = Store.isAuthed() ? Store.roomCode(q.get('room')) : '';
     const hosting = !!code && q.get('host') === '1';
@@ -32537,9 +32029,9 @@
     let frame = null, room = null, seat = hosting ? 0 : -1, mate = null, run = 0, live = false, goTimer = 0, heardRun = 0;
     let lastBuzz = 0;
     const leaveTo = () => {
-      // out to the menu: back onto its entry when it's right under this one, else to it
-      const n = backStepsTo('#/games');
-      if (n) history.go(-n); else go('#/games');
+      // out to wherever you came in from (the sidebar's page, an invite's), else My Circle:
+      // there is no games menu since 2026-12-02
+      if (navTrail[1]) history.back(); else go('#/');
     };
     const post = (m) => { try { frame?.contentWindow?.postMessage(m, location.origin); } catch { /* the frame is going */ } };
     function onFrame(e) {
@@ -32846,7 +32338,7 @@
     // The field reads signed out too: sizes, and no overlaps (no rosters).
     if (path === '#/circles') return renderExploreCircles();
     // Minigames play signed out (alone); two players takes an account.
-    if (path === '#/games') return renderGames();
+    if (path === '#/games') return replaceHash('#/');   // the games menu is gone (2026-12-02)
     if (path.startsWith('#/games/')) return renderGame(decodeURIComponent(path.slice(8)), hash);
     if (path.startsWith('#/city/')) {
       const key = path.slice(7);
@@ -33236,7 +32728,7 @@
         case '#/':         renderHome(); break;
         case '#/discover': renderDiscover(); break;
         case '#/circles':  renderExploreCircles(); break;
-        case '#/games':    renderGames(); break;
+        case '#/games':    replaceHash('#/'); break;   // the games menu is gone (2026-12-02); the sidebar has each game
         case '#/friends':  go('#/discover'); break;   // Friends folded into Discover; keep old links alive
         case '#/updates':  renderUpdates(); break;
         case '#/chats':    renderChats(); break;

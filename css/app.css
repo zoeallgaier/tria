@@ -14012,89 +14012,15 @@ a.card-take:active { transform: scale(0.985); }
   .cx-node.is-joining .cx-bubble { animation: none; }
 }
 
-/* ── MINIGAMES (#/games, #/games/<slug>; renderGames, renderGame) ─────────────
-   The menu is the whole window, fixed, as Explore circles is, but at night: a
-   pixel field drawn in the games' own art (gamesField), with a sign plate per
-   game in the games' chrome. Michroma is the games' title face, Oxygen their
-   words (Tria's own). A plate is the games' instrument plate: one flat warm
-   fill, a 1px dark outline, a lit ledge on top and a darker foot, the corners
-   cut at 45 degrees, nothing blurred. Purple is yours, park yellow Triassic
-   Park's, as on their boards. */
+/* ── MINIGAMES (#/games/<slug>; renderGame, openGameSheet) ─────────────────────
+   No menu page since 2026-12-02: the sidebar has a row per game. Michroma is the
+   games' title face (the room's lobby), Oxygen their words (Tria's own). */
 @font-face {
   font-family: 'Michroma';
   src: url('../games/cyberdefense/fonts/Michroma-Regular.ttf') format('truetype');
   font-weight: 400;
   font-display: swap;
 }
-.view--games { padding: 0; }
-body.games-live .topbar--bare::before { opacity: 1; }
-.gx {
-  --gx-k: #0a0708; --gx-plate: #1a1516; --gx-ledge: #3a312f; --gx-foot: #0f0c0d;
-  --gx-text: #eee4d4; --gx-muted: rgba(238, 228, 212, 0.56); --gx-user: #9b6ef0; --gx-park: #f4bf2a;
-  position: fixed;
-  top: 0; bottom: 0; left: var(--sidebar-w); right: 0;
-  overflow: hidden;
-  /* your paper, light or dark (2026-11-28): the field is drawn round it (gamesField's readPaper) */
-  background: var(--bg);
-  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-  /* a place you look round (2026-11-28): a drag anywhere moves the view, as Explore circles' does.
-     clip, not just hidden, so focus on a plot off screen can't scroll the box out from under the art */
-  overflow: clip;
-  touch-action: none;
-  cursor: grab;
-}
-.gx:active { cursor: grabbing; }
-@media (max-width: 680px) { .gx { left: 0; } }
-.gx-field {
-  position: absolute; left: 0; top: 0;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-.gx-plots { position: absolute; inset: 0; }
-/* A plot's tap target is its diamond and what stands on it; its sign hangs at the foot */
-.gx-plot {
-  position: absolute;
-  background: none; border: 0; padding: 0; margin: 0;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-user-drag: none;
-  border-radius: 0;
-}
-.gx-plot:focus-visible { outline: 2px solid var(--gx-text); outline-offset: 2px; }
-.gx-sign {
-  --c: 7px;
-  position: absolute;
-  left: 50%; top: calc(var(--sign-y, 100%) + 6px);
-  transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 8px 14px 9px;
-  white-space: nowrap;
-  color: var(--gx-text);
-  background: var(--gx-k);
-  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
-  isolation: isolate;
-  transition: transform 0.15s steps(2, end);
-}
-.gx-sign::before {
-  content: ''; position: absolute; inset: 1px; z-index: -1; clip-path: inherit;
-  background: linear-gradient(var(--gx-ledge) 0 1px, transparent 1px calc(100% - 1px), var(--gx-foot) 0) var(--gx-plate);
-}
-.gx-sign b {
-  font: 400 10px/14px 'Michroma', 'Eurostile', 'Arial Black', sans-serif;
-  letter-spacing: 0.2em; text-transform: uppercase;
-}
-.gx-sign small { font: 700 11px/14px 'Oxygen', system-ui, sans-serif; color: var(--gx-muted); }.gx-sign b::before {
-  /* the games' tile mark, a 2:1 diamond stepped two across per one down, in the game's own colour */
-  content: ''; display: inline-block; width: 12px; height: 6px; margin: 0 8px 1px 0; vertical-align: middle;
-  background: var(--gx-user);
-  clip-path: polygon(33.33% 0,66.67% 0,66.67% 16.67%,83.33% 16.67%,83.33% 33.33%,100% 33.33%,100% 66.67%,83.33% 66.67%,83.33% 83.33%,66.67% 83.33%,66.67% 100%,33.33% 100%,33.33% 83.33%,16.67% 83.33%,16.67% 66.67%,0 66.67%,0 33.33%,16.67% 33.33%,16.67% 16.67%,33.33% 16.67%);
-}
-.gx-sign--soon b::before, .gx-sign--park b::before { background: var(--gx-park); }
-/* Mini City's mark is Tria teal (Zoe, 2026-11-28: "incorporate tria teal too") */
-.gx-sign--city b::before { background: linear-gradient(100deg, #00c9ce, #00cc9e); }
-.gx-sign--soon small { color: var(--gx-park); letter-spacing: 0.08em; text-transform: uppercase; font-size: 10px; }
-.gx-plot:active .gx-sign { transform: translateX(-50%) translateY(1px); }
-
 /* The game's sheet is THE STANDARD SHEET; only what's inside it is the game's */
 .gx-peek { display: flex; flex-direction: column; gap: 0.85rem; padding: 0.35rem 0.85rem 0.9rem; }
 .gx-about { margin: 0; color: var(--text); line-height: 1.5; font-size: 0.98rem; }
