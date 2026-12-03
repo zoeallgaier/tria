@@ -265,6 +265,53 @@ game its handle (`window.__cd`).
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**The town rebuilt 2026-12-03: eco futurism, a park in the middle, a smart city** (Zoe:
+"redesign Tria tower and other buildings from scratch. Make them all look more futurustic.
+buildings can be a bit smaller but keep minis the same size. ecofriendly overgrown futurism",
+"Each building should have a clear user friendly icon above it ... tapping it will bring up
+the menu", "put the town hall next to Tria tower, make the park the center like NYCs central
+park, then the buildings can frame the map", "Make Tria tower wider and less tall ... maybe
+even two bridged buildings", "Make the gallery a contemporary museum like the frank lloyd
+wright one", "Mini City is a Smart city ... put the wind turbines in a field or meadow
+elsewhere not on tria tower; and have friendly nonhumanoid robots do the farming off to the
+sides", then "no cars only futuristic public transit"; that morning, uncommitted until
+7848d86: "everyone lives in one single Tria tower", the Sunbird jet). **Tria Tower**
+(`towerModel`) is the ONLY home: two wings of five homes a storey (`WING`, `per` 10, so
+~80 people is 8 storeys), a round garden turret ringed in planters at each end, an arched
+portal between the wings, garden sky bridges across the gap every third storey, and a white
+arch from turret to turret lit teal underneath with Tria's triad at its crown; the slabs wave
+(`slabY`), vines hang at the piers, clear of the panes (`bayAt`, `bayX0`, `paneAt`). No
+turbines on it. **Every shop is one hand, the pod** (`podModel`, `LOOKS`): a soft shell, glass
+ground floor and teal framed doors, a planted canopy trailing strands (`strand`), a ribbon
+window and a living wall (`livingAt`), the name raised, a green, solar or deck roof, and its
+landmark (`own`: the cinema's screen playing a film, `paintFilm`, and CINEMA blade; the
+record on the roof; the hanger; the armchair; the café's cup with steam; the newsstand's
+ticker). The **Town Hall** is a long white pavilion, columns under a waving planted canopy,
+a drum with the clock (`hallClock`) under a glass dome and the flag (`hallFlag`); the
+**Library** three terraces stepped back, book spines lit; the **Gallery** a white rotunda of
+four bands each wider than the last (`galR`), ribbons of glass, a garden rim and skylight,
+beside a low wing. **The plan** (THE TOWN PLAN in the code, the world now 1840 by 1720): Tria
+Tower and the Town Hall side by side on THE SQUARE (`PLAZA`) round the sundial, Café and
+Newsstand on its front corners; MAIN STREET (`HIGH`) the whole width; THE COMMONS
+(`COMMONS`) in the middle as Central Park, a north gate (`GATE`), the fountain's terrace, the
+lake with a jetty and a rowboat (`BOAT`), woods, the great lawn (`LAWN`), the loop trail;
+framing it on avenues (`PARKW`, `PARKE`, `PARKS`, `FRAME`) the Library, Thrift and Furniture
+up the west, the Gallery, Cinema and Records up the east; the airport north east (moved
+`AIR_DX` east); robot farms (`FARMS`, `farmAt`) at the north west and down both sides; the
+Wind Meadow across the south (`WIND`, `turbineO`, blades by `rotorSpr`). **No cars and no
+roads**: the one vehicle is THE TRAM (`shuttleO`, `SHUTTLE`, `stepShuttle`), two cars on
+steel rails down Main Street (`RAILS`), stopping at glass shelters (`SHELTERS`, `shelterO`)
+and the gate. **The farmbots** (`BOTS`, `stepBots`) are friendly machines with an eye and no
+face: rovers watering and picking, drones misting from above, harvesters in the wheat. **The
+signs** (`badgesNow`, `badgeArt`, `BADGE_ICONS`, `drawBadges`) float over every place, the
+tower's in the gap over its portal: a disc in the place's `ink` ringed white with a white
+pixel icon and a point, bobbing, drawn after the wash so they read by night; the one A
+reaches lifts with a breathing teal ring (findTarget's `key`); a tap is the card. They
+replaced the plates by the doors. Turbines, bots, the tram and its shelters have small cards
+(`MEADOW_AT`, `BOT_AT`, `SHUTTLE_AT`) with no buttons. **Everything below about the High
+Street, the civic row, the plates, the tower's six a storey and its roof turbines, Sunstack
+and Bloom House is history.**
+
 **Redesigned 2026-12-02: a town seen head on, walked with a pad** (Zoe: "Redesign Mini City
 for cleaner, simpler hierarchy. It should essentially be like poptropica for mobile in our
 style built to interact with Tria", two top-down town boards for the view and four solarpunk
@@ -387,7 +434,9 @@ account order** (`Store.users()`'s, blocks left out), four homes a floor on
 the two faces the camera sees, Tria Tower first; **a home's number is its
 resident's signup number** (Zoe, 2026-11-29: "the user's number in the order of people who
 signed up", "room number not home #": `cityInit` sorts by `joined` and stamps `n` before
-blocks are dropped, so a number is the same to everyone, shown "Room 1" by `aptName`);
+blocks are dropped, so a number is the same to everyone, shown "Room 1" by `aptName`;
+**numbered TOP DOWN** since 2026-12-03, Zoe: "number the apartments top down not bottom up": Room 1 is
+the top storey's first home, a new storey goes on top and everyone steps down one, `settle`, `lightOf`);
 a tower rises a floor at a time and a lot with nobody yet is staked out. **No
 skybridges** (built and taken out the same day, Zoe: "get rid of the bridges"; a Zaha
 Hadid redesign and a Namba Parks style terraced hill in a Utah valley were tried and
