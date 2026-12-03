@@ -785,70 +785,49 @@ const bedAt = (x, y, z, top, seed, box = 'timber@2') => {
   return null;
 };
 
-/* —— THE RESIDENCES. Three towers along the north of the town, against the sky, each a lobby and then a storey
-   for every few people who move in (`per` homes a storey, across its front), up to `max`. A home is a bay: a
-   window a Mini tall over a balcony. What the window says (nobody yet, lights on, lights off, yours) is laid
-   over it as the city draws (WINDOWS), so a light coming on never rebuilds a tower. Each tower has its own
-   hand: Tria Tower pearl and teal with glass railings and a halo round its spire; Sunstack cream and gold with
-   solar fins between its homes and a solar canopy on its roof; Bloom House pearl and blush, every balcony a
-   garden, vines falling, a glass dome on top —— */
+/* —— THE TOWER (Zoe, 2026-12-03: "from now on everyone lives in one single Tria tower, no others. Simplify and
+   modernize the solarpunk design and put wind turbines on the roof"). Tria Tower stands alone at the head of
+   the spine: a lobby, then a storey for every `per` people who move in, so it is as tall as Tria is big. Its
+   hand is one idea, repeated: round every storey a white slab with a planter along its edge and greenery
+   spilling over, and between the slabs floor to ceiling glass, a home a bay, slim white piers between. What a
+   home's glass shows (nobody yet, lights on, lights off, yours) is laid over it as the city draws (WINDOWS), so
+   a light coming on never rebuilds the tower. On the roof, a green roof and three wind turbines: their masts
+   and nacelles are in the sprite, their blades turned over it each beat (drawAnim, rotorSpr) —— */
 const towerW = (T) => T.per * BAY + 28;
+// a storey, up from its floor: the slab (SLAB0 to SLAB1, out SLAB_OUT in front), its planter to BOX1, then the
+// glass, PANE_H tall from PANE_Z. Kept clear of each other on the screen, so a pane laid over never covers a
+// slab or a planter
+const SLAB0 = 6, SLAB1 = 10, SLAB_OUT = 7, BOX1 = 13, PANE_W = 28, PANE_H = 30, PANE_Z = 12;
+// the turbines: where each stands on the roof (x across, y back from the front), its mast, its blades' reach,
+// and how fast it turns, each its own so they never turn in step
+const TURBINES = [{ x: -80, y: -56, h: 50, R: 34, w: 2.1 }, { x: 0, y: -62, h: 66, R: 38, w: 1.8 }, { x: 80, y: -56, h: 50, R: 34, w: 2.4 }];
+const HUB_Y = 8, HUB_Z = 2.4, CROWN_Z = 80;
+// how far up the screen the tower reaches over its roof's front edge: the highest blade tip
+const TOWER_REACH = Math.max(...TURBINES.map(U => U.h + HUB_Z + U.R - U.y - HUB_Y));
 function towerModel(T, floors) {
   const W = towerW(T), hw = W / 2, D = T.D, H = LOBBY + floors * STOREY, rc = T.rc;
-  const name = lettering(T.sign, LOBBY - 2), X0 = -hw + 14;
+  const name = lettering(T.sign, LOBBY - 3), X0 = -hw + 14;
   const crown = crownOf(T, W, D);
+  const body = (x, y) => rrIn(x, y + D / 2, 0, 0, hw, D / 2, rc) > 0;
   const m = (x, y, z) => {
-    if (x < -hw - 4 || x > hw + 4 || y < -D - 1) return null;
+    if (x < -hw - 1 || x > hw + 1 || y < -D - 1 || y > 17.5) return null;
     if (z >= H) return crown(x, y, z - H);
     const ax = Math.abs(x);
-    // OUT FRONT: the lobby's canopy and its posts, planters by the door, a balcony's slab and railing
-    if (y > 0) {
-      if (y > 17.5 || (y > 7.5 && z >= LOBBY)) return null;
-      if (z < LOBBY) {
-        if (z < 2 && y < 1.5 && ax < hw) return 'chrome';
-        if (y < 1.5 && z >= LOBBY - 11 && z < LOBBY - 1 && name.on(x, z)) return T.ink;
-        if (ax < 30 && y < 17 && z >= 46 && z < 49) return y > 15.6 ? T.trim : T.canopy;
-        if (Math.abs(ax - 27) < 1.2 && y > 14.6 && y < 16.4 && z < 46) return 'chrome+';
-        if (ax > 34 && ax < 52 && y < 9) return bedAt(x, y, z, 10, 400 + (x > 0 ? 1 : 0), T.box);
-        return null;
-      }
-      const f = Math.floor((z - LOBBY) / STOREY), zz = z - LOBBY - f * STOREY;
-      const b = Math.floor((x - X0) / BAY), xc = X0 + BAY * (b + 0.5);
-      if (b < 0 || b >= T.per) return null;
-      const dx = Math.abs(x - xc);
-      if (zz < 1 && y < 1) return 'pearl@4';
-      if (T.fins && Math.abs(x - X0 - BAY * Math.round((x - X0) / BAY)) < 1.6 && y < 6) return y > 5 || zz < 1 ? 'chrome+' : mod(zz, 6) < 0.8 ? 'chrome@2' : 'solar@2';
-      if (dx < 16 && y < 7 && zz >= 4 && zz < 7) return y > 6 ? T.trim : 'pearl+';                     // the balcony's slab
-      if (dx < 16 && y > 5.6 && y < 7 && zz >= 7 && zz < 15) {                                          // its railing
-        if (T.rail === 'glass') {
-          // white rails on one storey, a planter of flowers along the next
-          if (f % 2) { if (zz < 10) return 'pearl@4'; const top = 12 + vnoise(x / 3, f * 5, 414) * 4; if (zz < top) { const h = hash(Math.floor(x), Math.floor(zz) + f * 7, 415); return h > 0.86 ? 'blush@4' : h > 0.8 ? 'gold@4' : 'sprout~'; } return null; }
-          return zz > 13 ? 'pearl@4' : dx > 15 ? 'pearl@4' : mod(x * 0.7 + zz, 23) < 1.4 ? 'pearl@4' : 'aero@4';
-        }
-        if (T.rail === 'timber') return zz > 13.6 || mod(x, 4) < 1.2 ? 'timber@3' : null;
-        return null;
-      }
-      // Bloom House's balconies are gardens, their leaves falling over the edge
-      if (T.garden && dx < 15.5 && y > 0.6 && y < 6.6) {
-        if (zz >= 7 && zz < 11) return 'timber@2';
-        const top = 15 + vnoise(x / 3, f * 5, 410) * 5;
-        if (zz >= 11 && zz < top) { const h = hash(Math.floor(x), Math.floor(zz) + f * 9, 411); return h > 0.9 ? 'blush@4' : h > 0.84 ? 'gold@4' : h > 0.8 ? 'lupin@4' : 'sprout~'; }
-        if (zz < 4 && y > 4.6 && hash(Math.floor(x / 2), f, 412) > 0.45 && zz > 4 - hash(Math.floor(x / 2), f, 413) * 14) return 'sprout~+';
-      }
-      if (zz < 4 && dx < 16 && y < 6.6 && T.garden && hash(Math.floor(x / 2), f, 412) > 0.45 && zz > 4 - hash(Math.floor(x / 2), f, 413) * 14 && y > 4.6) return 'sprout~+';
-      return null;
-    }
-    const body = rrIn(x, y + D / 2, 0, 0, hw, D / 2, rc);
-    if (body <= 0) {
-      // under a balcony's slab, the vines that hang from the storey above (Bloom House)
-      return null;
-    }
-    if (y < -3.5) return T.wall;                                    // the inside, never seen
-    // THE LOBBY: glass from corner pier to corner pier, the doors under the canopy, the name over it all
+    // THE LOBBY: glass from pier to pier, the doors under a teal canopy, the name raised off the band over it
     if (z < LOBBY) {
+      if (y > 0) {
+        if (z < 2 && y < 1.5 && ax < hw - 2) return 'chrome';
+        if (y < 1.5 && name.on(x, z)) return 'tria@2';
+        if (ax < 30 && y < 17 && z >= 46 && z < 49) return y > 15.6 ? 'pearl@4' : 'tria';
+        if (Math.abs(ax - 27) < 1.2 && y > 14.6 && y < 16.4 && z < 46) return 'chrome+';
+        if (ax > 36 && ax < 54 && y < 9) return bedAt(x, y, z, 10, 400 + (x > 0 ? 1 : 0), 'pearl@3');
+        return null;
+      }
+      if (!body(x, y)) return null;
+      if (y < -3.5) return 'pearl';
       if (z < 2) return 'chrome';
-      if (ax > hw - 10) return T.wall;
-      if (z >= LOBBY - 12) return y > -1 ? T.band : T.wall;
+      if (ax > hw - 12) return 'pearl+';
+      if (z >= LOBBY - 13) return 'pearl@4';
       if (ax < 14 && z < 45) {
         if (y > -3) return null;
         if (ax > 13 || z > 44) return 'chrome@3';
@@ -857,90 +836,98 @@ function towerModel(T, floors) {
         return mod(z, 16) < 1 ? 'chrome@3' : 'aero@1!';
       }
       if (ax < 15.5 && z < 46) return 'chrome+';
-      if (y > -2) return mod(x, 20) < 1.6 || z > LOBBY - 14 || mod(z, 26) < 1.2 ? 'chrome@3' : null;
-      // what's in the lobby through the glass: a warm room, a plant, a bench
-      if (Math.abs(ax - 44) < 6 && z < 22) return z < 6 ? 'pearl@3' : vnoise(x / 2, z / 2, 420) > 0.35 ? 'sprout~' : null;
-      return z > 38 && mod(x, 30) < 5 ? 'gold@4!' : mod(x * 0.7 + z, 31) < 2.4 ? 'aero@4' : 'aero@2!';
+      if (y > -2) return mod(x, 24) < 1.4 || z > LOBBY - 15 ? 'chrome@3' : null;
+      return z > 38 && mod(x + 6, 24) < 5 ? 'gold@4!' : mod(x * 0.7 + z, 31) < 2.4 ? 'aero@4' : 'aero@2!';
     }
-    // A STOREY: a bay a home, its window recessed under a lintel, pearl piers between
     const f = Math.floor((z - LOBBY) / STOREY), zz = z - LOBBY - f * STOREY;
-    if (zz < 1.4) return y > -1 ? 'pearl@4' : T.wall;
-    const b = Math.floor((x - X0) / BAY), xc = X0 + BAY * (b + 0.5), dx = Math.abs(x - xc);
-    if (b >= 0 && b < T.per && dx < 12 && zz >= 10 && zz < 40) {
-      const edge = dx > 11 || zz < 11 || zz > 39;
-      if (y > -1) return edge ? T.frame : null;
-      if (y > -3) return null;
-      return 'aero@1';                                                  // the pane, which WINDOWS covers
+    // OUT FRONT of a storey: the slab all the way across, round at its ends, its planter, what grows in it (a
+    // shrub in front of every pier, between two homes, the rest low, so nothing grows over a window), and a
+    // strand here and there falling over the white
+    if (y > 0) {
+      if (y > SLAB_OUT + 1 || rrIn(x, Math.min(y, SLAB_OUT), 0, 0, hw - 1, SLAB_OUT, 6) <= 0) return null;
+      if (y > SLAB_OUT) {
+        const k = hash(Math.floor(x / 2), f, 412);
+        return k > 0.62 && zz >= SLAB0 + (1 - hash(Math.floor(x / 2), f, 413)) * 6 && zz < BOX1 + 1 ? 'sprout~+' : null;
+      }
+      if (zz >= SLAB0 && zz < SLAB1) return 'pearl@4';
+      if (y < 3.6) return null;
+      if (zz >= SLAB1 && zz < BOX1) return 'pearl+';
+      if (zz < BOX1 || y < 3.9 || y > 6.8) return null;
+      const pier = X0 + BAY * Math.round((x - X0) / BAY), shrub = Math.hypot(x - pier, (zz - BOX1 - 6) * 0.8) < 4;
+      if (shrub || zz < BOX1 + 2 + vnoise(x / 3, f * 5, 410) * 2.5) {
+        const h = hash(Math.floor(x), Math.floor(zz) + f * 9, 411);
+        return h > 0.94 ? 'blush@4' : h > 0.9 ? 'gold@4' : h > 0.87 ? 'lupin@4' : shrub ? 'sprout~' : h > 0.55 ? 'sprout~+' : 'sprout~';
+      }
+      return null;
     }
-    if (b >= 0 && b < T.per && dx < 13 && zz >= 40 && zz < 42 && y > -1) return T.trim;            // the lintel
-    // a vine up Tria Tower's west corner, leaves on Sunstack's piers here and there
-    if (T.vine && x < -hw + 9 && y > -1.5 && vnoise(z / 5, x / 3, 430) > 0.38) return hash(Math.floor(x), Math.floor(z), 431) > 0.92 ? 'blush@4' : 'sprout~';
-    return y > -1 && mod(zz, 16) < 0.7 ? T.trim : T.wall;
+    // A STOREY'S FACE: a home's glass in each bay, set back, white between
+    if (!body(x, y)) return null;
+    if (y < -3.5) return 'pearl';
+    const b = Math.floor((x - X0) / BAY), dx = Math.abs(x - X0 - BAY * (b + 0.5));
+    if (b >= 0 && b < T.per && dx < PANE_W / 2 && zz >= PANE_Z && zz < PANE_Z + PANE_H) return y > -3 ? null : 'aero@1';
+    return 'pearl+';
   };
-  m.boxes = [[-hw - 4, hw + 4, -D - 1, 7.5, LOBBY, H], [-hw - 1, hw + 1, -D - 1, 17.5, 0, LOBBY], ...crown.boxes.map(([a, b, c, d, e, f]) => [a, b, c, d, e + H, f + H])];
+  m.boxes = [[-hw - 1, hw + 1, -D - 1, SLAB_OUT + 1, LOBBY, H], [-hw - 1, hw + 1, -D - 1, 17.5, 0, LOBBY], ...crown.boxes.map(([a, b, c, d, e, f]) => [a, b, c, d, e + H, f + H])];
   return m;
 }
 // where a home's pane is, in the tower's frame: its left, its top, and its size (the WINDOWS art's)
-const PANE_W = 22, PANE_H = 28;
-const paneAt = (T, f, slot) => ({ x: -towerW(T) / 2 + 14 + BAY * slot + BAY / 2 - PANE_W / 2, z: LOBBY + f * STOREY + 11 + PANE_H, y: -3 });
-// what tops each tower
+const paneAt = (T, f, slot) => ({ x: -towerW(T) / 2 + 14 + BAY * slot + BAY / 2 - PANE_W / 2, z: LOBBY + f * STOREY + PANE_Z + PANE_H, y: -3 });
+// the roof: a white parapet, a pale deck walking round inside it, a green roof, and the three turbines on
+// their white feet
 function crownOf(T, W, D) {
   const hw = W / 2, cy = -D / 2, rc = T.rc;
-  const parapet = (x, y, z) => { const s = rrIn(x, y - cy, 0, 0, hw, D / 2, rc); return s > 0 && s < 2.2 && z < 4; };
-  const roofDeck = (x, y, z) => rrIn(x, y - cy, 0, 0, hw, D / 2, rc) > 0 && z < 1;
-  const trees = (list) => list.map(([tx, ty, h, r]) => [tx - r - 2, tx + r + 2, ty - r - 2, ty + r + 2, 0, h + 2]);
-  const boxed = (f, b) => { f.boxes = b; return f; };
-  if (T.crown === 'halo') {
-    const spire = 118, ringZ = 72, ringR = Math.min(hw - 10, 46);
-    const TR = [[-hw + 18, cy - 10, 26, 11, 3], [hw - 18, cy + 8, 22, 10, 5], [-hw + 30, cy + 22, 16, 7, 6], [hw - 30, cy - 22, 18, 8, 7]];
-    return boxed((x, y, z) => {
-      if (parapet(x, y, z)) return 'pearl@4';
-      if (roofDeck(x, y, z)) return lawn(x / 2, y / 2, 4);
-      const d = Math.hypot(x, y - cy);
-      if (d < 3.4 && z < spire) return z > spire - 2 ? 'pearl@4' : 'pearl~';
-      if (d < 1.6 && z >= spire && z < spire + 4) return 'tria@3!';
-      if (Math.hypot(d - ringR, z - ringZ) < 3) return 'tria~';                                  // the halo
-      if (Math.abs(z - ringZ) < 1 && d < ringR && (Math.abs(x) < 0.9 || Math.abs(y - cy) < 0.9)) return 'chrome+';
-      if (Math.hypot(d - ringR * 0.55, z - ringZ * 0.5) < 1.6 && (Math.abs(x) < 1 || Math.abs(y - cy) < 1)) return null;
-      const B = bubble(x, y - cy, z, 0, 0, 1, 15, 10); if (B) return B;                         // a glass deck at its foot
-      for (const [tx, ty, h, r, s] of TR) {
-        const P = puffTree(x, y, z, tx, ty, h, r, s); if (P) return P;
-      }
-      return null;
-    }, [[-hw, hw, -D, 0, 0, 4], [-5, 5, cy - 5, cy + 5, 0, spire + 5], [-ringR - 4, ringR + 4, cy - ringR - 4, cy + ringR + 4, ringZ - 4, ringZ + 4], [-17, 17, cy - 17, cy + 17, 0, 18], ...trees(TR)]);
-  }
-  if (T.crown === 'solar') {
-    return boxed((x, y, z) => {
-      if (parapet(x, y, z)) return 'cream@4';
-      if (roofDeck(x, y, z)) return mod(x, 8) < 0.6 || mod(y, 8) < 0.6 ? 'timber@2' : 'timber@3';
-      const ax = Math.abs(x), yy = y - cy;
-      // the canopy: solar glass tilted to the sun, over a terrace, on slim posts
-      const top = 30 + (-yy - 6) * 0.42;
-      if (ax < hw - 6 && Math.abs(yy) < D / 2 - 6 && z >= top && z < top + 1.6) {
-        if (ax > hw - 7.5 || Math.abs(yy) > D / 2 - 7.5) return 'chrome+';
-        if (mod(x + hw, 14) < 1 || mod(yy, 10) < 1) return 'chrome@3';
-        return 'solar@2';
-      }
-      if ((Math.abs(ax - (hw - 10)) < 1.3) && (Math.abs(Math.abs(yy) - (D / 2 - 10)) < 1.3) && z < top) return 'chrome+';
-      // under it: a long table, planters, parasols' worth of shade
-      if (Math.abs(yy - 4) < 4 && ax < 30 && z < 6) return z > 5 ? 'timber@4' : ax > 28 || Math.abs(yy - 4) > 3 ? 'chrome' : null;
-      if (Math.abs(yy + 14) < 4 && ax < hw - 16) return bedAt(x, yy, z, 7, 440, 'timber@2');
-      return null;
-    }, [[-hw, hw, -D, 0, 0, 46]]);
-  }
-  // dome: a glass greenhouse dome, trees round it
-  const TD = [[-hw + 14, cy - 12, 18, 9, 8], [hw - 14, cy + 10, 20, 10, 9], [hw - 16, cy - 16, 14, 7, 10], [-hw + 16, cy + 14, 14, 7, 11]];
-  return boxed((x, y, z) => {
-    if (parapet(x, y, z)) return 'pearl@4';
-    if (roofDeck(x, y, z)) return lawn(x / 2, y / 2, 6);
-    const R = Math.min(hw, D / 2) - 7;
-    const B = bubble(x, y - cy, z, 0, 0, 1, R, 12); if (B) return B;
-    if (Math.hypot(x, y - cy) < 2 && z >= R + 1 && z < R + 6) return z > R + 4 ? 'blush@4!' : 'pearl+';
-    for (const [tx, ty, h, r, s] of TD) {
-      const P = puffTree(x, y, z, tx, ty, h, r, s); if (P) return P;
+  const f = (x, y, z) => {
+    const s = rrIn(x, y - cy, 0, 0, hw, D / 2, rc);
+    if (s <= 0) return null;
+    if (z < 4 && s < 2.2) return 'pearl@4';
+    if (z < 1) {
+      if (s < 8) return mod(x, 6) < 0.7 || mod(y, 6) < 0.7 ? 'pearl@2' : 'pearl@3';
+      const h = hash(Math.floor(x), Math.floor(y), 44);
+      return h > 0.99 ? (h > 0.995 ? 'blush@4' : 'gold@4') : h > 0.8 ? 'sprout+' : 'sprout';
     }
+    for (const U of TURBINES) { const k = turbineAt(x - U.x, y - U.y, z, U); if (k) return k; }
     return null;
-  }, [[-hw, hw, -D, 0, 0, Math.min(hw, D / 2) - 7 + 8], ...trees(TD)]);
+  };
+  f.boxes = [[-hw, hw, -D, 0, 0, 4], ...TURBINES.map(U => [U.x - 7, U.x + 7, U.y - 16, U.y + 9, 0, U.h + 8])];
+  return f;
+}
+// a turbine, round its foot: the foot, the mast tapering up, the nacelle facing south with a teal band round it
+const turbineAt = (x, y, z, U) => {
+  const d = Math.hypot(x, y);
+  if (z < 2.5 && d < 6) return z > 1.5 ? 'pearl@4' : 'pearl@3';
+  if (z < U.h && d < 2.6 - 1.2 * z / U.h) return 'pearl~';
+  if (Math.hypot(x, y - Math.max(-12, Math.min(5, y)), z - U.h - HUB_Z) < 3.7) return Math.abs(y + 5) < 0.9 ? 'tria~' : 'pearl~';
+  return null;
+};
+/* THE BLADES: three white blades round a teal hub, each blade straight along its leading edge and swept along
+   its trailing one, turning clockwise as you face it. A third of a turn in ROTOR_STEPS, each step drawn once */
+const ROTOR_STEPS = 24, ROTOR_THIRD = Math.PI * 2 / 3, ROTORS = new Map();
+function rotorSpr(R, step) {
+  const key = R * 100 + step; let c = ROTORS.get(key); if (c) return c;
+  const o = R + 3, S = 2 * o + 1, ink = new Uint8Array(S * S), a0 = step / ROTOR_STEPS * ROTOR_THIRD;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const px = x - o, py = y - o, r = Math.hypot(px, py);
+    if (r < 3.7) { ink[y * S + x] = px === -1 && py === -1 ? 5 : px + py < -1 ? 4 : 3; continue; }
+    if (r > R + 0.5) continue;
+    for (let b = 0; b < 3; b++) {
+      const a = a0 + b * ROTOR_THIRD, al = px * Math.cos(a) + py * Math.sin(a), pe = -px * Math.sin(a) + py * Math.cos(a), q = al / R;
+      if (al < 2) continue;
+      const lead = 0.75 + 0.45 * (1 - q), trail = 0.45 + 2.4 * (q < 0.22 ? q / 0.22 : (1 - q) / 0.78);
+      if (pe < lead && pe > -trail) { ink[y * S + x] = pe > -0.5 ? 1 : 2; break; }
+    }
+  }
+  const INK = [null, '#ffffff', '#c0d0d4', '#00a3a6', '#00c9ce', '#8ff4ee'];
+  c = document.createElement('canvas'); c.width = S; c.height = S; c.o = o;
+  const g = c.getContext('2d');
+  for (let i = 0; i < S * S; i++) {
+    const x = i % S, y = Math.floor(i / S);
+    if (ink[i]) g.fillStyle = INK[ink[i]];
+    else if ((x > 0 && ink[i - 1]) || (x < S - 1 && ink[i + 1]) || (y > 0 && ink[i - S]) || (y < S - 1 && ink[i + S])) g.fillStyle = K;
+    else continue;
+    g.fillRect(x, y, 1, 1);
+  }
+  ROTORS.set(key, c);
+  return c;
 }
 
 /* THE WINDOWS: what a home's pane shows, painted at the pane's size and laid over it. Nobody yet: dark glass
@@ -954,20 +941,25 @@ function windowArt(k) {
   const g = c.getContext('2d'), gc = document.createElement('canvas'); gc.width = w; gc.height = h;
   const gg = gc.getContext('2d');
   const px = (x, y, hex, lit) => { g.fillStyle = hex; g.fillRect(x, y, 1, 1); if (lit) { gg.fillStyle = lit; gg.fillRect(x, y, 1, 1); } };
-  const plant = () => { for (const [x, y, c2] of [[16, 22, '#3a7522'], [17, 21, '#5fa532'], [18, 22, '#5fa532'], [15, 21, '#5fa532'], [17, 20, '#a2d458'], [16, 19, '#5fa532'], [18, 20, '#3a7522'], [19, 21, '#5fa532']]) px(x, y, c2); for (let x = 15; x <= 19; x++) { px(x, 23, '#a37a4e'); px(x, 24, '#7a5534'); } };
+  const bulb = Math.round(w * 0.55), blind = Math.round(h * 0.46), floor = Math.round(h * 0.72), cur = Math.round(w * 0.22);
+  const plant = () => {
+    const X = w - 7, Y = h - 9;
+    for (const [x, y, c2] of [[1, 3, '#3a7522'], [2, 2, '#5fa532'], [3, 3, '#5fa532'], [0, 2, '#5fa532'], [2, 1, '#a2d458'], [1, 0, '#5fa532'], [3, 1, '#3a7522'], [4, 2, '#5fa532']]) px(X + x, Y + y, c2);
+    for (let x = 0; x <= 4; x++) { px(X + x, Y + 4, '#a37a4e'); px(X + x, Y + 5, '#7a5534'); }
+  };
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const reveal = y < 2 || x < 1;                                     // the lintel's and the reveal's shade
     if (k === 0) px(x, y, reveal ? '#0b3442' : (x + y * 0.7) % 17 < 1.4 ? '#2696ae' : y > h - 4 ? '#0e2a36' : '#15627a');
-    else if (k === 2) px(x, y, reveal ? '#006f72' : (x + y * 0.7) % 15 < 1.6 ? '#8ff4ee' : y < 8 ? '#00c9ce' : '#00a3a6', reveal ? null : '#a6fff6');
+    else if (k === 2) px(x, y, reveal ? '#006f72' : (x + y * 0.7) % 15 < 1.6 ? '#8ff4ee' : y < Math.round(h * 0.29) ? '#00c9ce' : '#00a3a6', reveal ? null : '#a6fff6');
     else if (k === 1) {
-      const curtain = x < 5 || (x === 5 && y % 3);
-      px(x, y, reveal ? '#796b57' : curtain ? (x % 2 ? '#e46a7e' : '#ff9fb2') : y > 20 ? '#e0b23a' : '#ffe08a', reveal ? null : curtain ? '#ffc0cc' : '#ffd98a');
+      const curtain = x < cur || (x === cur && y % 3);
+      px(x, y, reveal ? '#796b57' : curtain ? (x % 2 ? '#e46a7e' : '#ff9fb2') : y > floor ? '#e0b23a' : '#ffe08a', reveal ? null : curtain ? '#ffc0cc' : '#ffd98a');
     } else {
       // lights off: the blind down to halfway, dark glass under it
-      px(x, y, reveal ? '#4a4033' : y < 13 ? (y % 3 === 2 ? '#a7977d' : '#cdbea2') : y === 13 ? '#796b57' : (x + y) % 13 < 1 ? '#2696ae' : '#0e2a36');
+      px(x, y, reveal ? '#4a4033' : y < blind ? (y % 3 === 2 ? '#a7977d' : '#cdbea2') : y === blind ? '#796b57' : (x + y) % 13 < 1 ? '#2696ae' : '#0e2a36');
     }
   }
-  if (k === 1) { for (let y = 2; y < 9; y++) px(12, y, '#4e5a60'); for (const [x, y] of [[11, 9], [12, 9], [13, 9], [11, 10], [12, 10], [13, 10], [12, 11]]) px(x, y, '#fff6d2', '#fff1b8'); }
+  if (k === 1) { for (let y = 2; y < 9; y++) px(bulb, y, '#4e5a60'); for (const [x, y] of [[-1, 9], [0, 9], [1, 9], [-1, 10], [0, 10], [1, 10], [0, 11]]) px(bulb + x, y, '#fff6d2', '#fff1b8'); }
   if (k === 1 || k === 3) plant();
   // the sill's lip
   for (let x = 0; x < w; x++) px(x, h - 1, k === 2 ? '#006f72' : '#46565c');
@@ -1371,25 +1363,161 @@ const ctrlTowerModel = Object.assign((x, y, z) => {
   if (z < 191) return d < 1.6 ? 'blush@3!' : null;
   return null;
 }, { boxes: [[-15, 15, -33, -3, 0, 150], [-20, 20, -38, 2, 146, 175], [-2, 2, -20, -16, 174, 192]] });
-// the solar plane: a slender pearl fuselage nose to the east, long wings of solar cells, a teal tail
-const planeModel = (x, y, z) => {
-  // x along the fuselage (nose at +x), y across (+ toward you), z up; it sits 8 above its wheels
-  x *= 1.4; y *= 1.4; z *= 1.4;
-  const fx = x / 46;
-  if (x > -46 && x < 46) {
-    const r = 7.5 * Math.sqrt(Math.max(0, 1 - fx * fx * fx * fx)) * (x < -30 ? 1 - (-30 - x) / 26 : 1);
-    if (Math.hypot(y, z - 16) < r) {
-      if (x > 34 && z > 17 && y > -2) return 'aero@1';                                       // the cockpit's glass
-      if (Math.abs(z - 15) < 1 && y > 0) return 'tria@3';
+/* —— THE SUNBIRD (Zoe, 2026-12-03: "redesign the airport planes to be more modern"): a solar electric jet in
+   Tria's livery, half again the old prop's length. A long white fuselage, its nose rounded with a dark
+   wraparound windscreen, a line of cabin windows that light after dark and a door at each end; a teal belly
+   that sweeps up the tail, a line of mint over it. Low wings swept back and tapering, solar cells behind a white
+   leading edge and grey flaps, blended winglets in teal, a red light at the port tip and a green at the
+   starboard. An electric ducted fan under each wing, its lip teal, its face (seen head on) dark round a white
+   spinner. A swept fin dithered from the brand's mint up to its cyan with the triad on it, lit after dark; a
+   swept tailplane; gear that folds away in the air.
+   It is drawn in every way it turns (JET_POSES): east as it stands, rolls and lands, nose up as it rotates
+   and lands (rot) and as it climbs with its gear away (up), north east and north as it taxis out, south east
+   and south as it taxis in, nose toward you. Nothing faces west, so it is never flipped (FLIGHTS) —— */
+// the body: x along it (the nose +), y across (+ to starboard), z up from its wheels' foot
+const JET = { L: 52, R: 6, Z0: 13, NOSE: 32, TAIL: -24 };
+// the fuselage at x: its centre's height, its radius, and how far along the nose (0 to 1; -1 off the nose)
+function jetFuse(x) {
+  const { L, R, Z0, NOSE, TAIL } = JET;
+  if (x > L || x < -L) return null;
+  if (x > NOSE) { const s = (x - NOSE) / (L - NOSE); return { zc: Z0 - 1.6 * s * s, r: R * Math.sqrt(Math.max(0, 1 - s * s)), s }; }
+  if (x < TAIL) { const q = (TAIL - x) / (TAIL + L); return { zc: Z0 + R * 0.7 * q, r: R * (1 - 0.82 * q), s: -1 }; }   // the tail, swept up
+  return { zc: Z0, r: R, s: -1 };
+}
+// the wing at a from the middle: its leading and trailing edges, and its height (a little dihedral)
+const WING_SPAN = 44, wingLE = (a) => 12 - a * 0.62, wingTE = (a) => -10 - a * 0.22, wingZ = (a) => 8 + a * 0.085;
+const TAIL_SPAN = 17, tailLE = (a) => -36 - a * 0.75, tailTE = (a) => -50 - a * 0.25;
+const FIN_TOP = 40, finLE = (z) => -26 - (z - 18) * 0.95, finTE = (z) => -50 - (z - 18) * 0.28;
+const FANS = 15, FAN_Z = 4.8, FAN_R = 3.4, FAN_X0 = -2, FAN_X1 = 13;
+const TRIAD = [[-44.5, 33.2], [-47.1, 28.7], [-41.9, 28.7]];
+function jetBody(x, y, z, gear) {
+  const a = Math.abs(y);
+  // THE FUSELAGE: the windscreen, the doors, the windows, the belly's sweep, white
+  const F = jetFuse(x);
+  if (F) {
+    const dz = z - F.zc;
+    if (Math.hypot(y, dz) < F.r) {
+      if (x < -51) return 'chrome@2';
+      const phi = Math.atan2(dz, a);                                // round from the side (0) to the crown
+      // the windscreen, one dark band round the nose, its foot sloping down toward the tip, a glint across it
+      if (F.s > 0.2 && F.s < 0.6 && dz > 3 - (F.s - 0.2) * 6 && dz < 4.4) return F.s > 0.3 && F.s < 0.35 ? 'aero@3' : 'solar@0';
+      for (const d0 of [27.5, -29.5]) {
+        if (x > d0 && x < d0 + 3 && phi > -0.5 && phi < 0.65 && (x < d0 + 0.8 || x > d0 + 2.2 || phi > 0.5 || phi < -0.38)) return 'pearl@2';
+      }
+      if (x > -25 && x < 26 && phi > 0.16 && phi < 0.5 && mod(x, 3) < 1.1) return 'solar@1!';
+      const k = Math.max(0, Math.min(1, (20 - x) / 70));
+      if (k > 0) { const line = -1 + 2.25 * Math.pow(k, 1.35); if (phi < line) return 'tria~'; if (phi < line + 0.24) return 'mint~'; }
       return 'pearl~';
     }
   }
-  if (Math.abs(x - 2) < 9 && Math.abs(y) < 58 && z >= 18 && z < 20) return Math.abs(y) > 56 ? 'tria@3' : mod(y, 8) < 1 || Math.abs(x - 2) > 8 ? 'chrome@3' : 'solar@2';
-  if (x < -36 && x > -46 && Math.abs(y) < 1.4 && z >= 18 && z < 18 + (x + 46) * 2.2) return 'tria@3';
-  if (x < -38 && x > -46 && Math.abs(y) < 16 && z >= 20 && z < 22) return 'pearl@4';
-  for (const [wx, wy] of [[30, 0], [-4, -10], [-4, 10]]) if (Math.hypot(x - wx, y - wy) < 2.4 && z < 9) return z < 4 ? 'solar@1' : 'chrome';
+  // THE WINGS, and the lights at their tips
+  if (a <= WING_SPAN) {
+    const zw = wingZ(a), le = wingLE(a), te = wingTE(a);
+    if (z >= zw && z < zw + 1.6 && x <= le && x >= te) {
+      if (a > WING_SPAN - 1.6 && x > le - 2) return y < 0 ? 'blush@4!' : 'mint@4!';
+      if (x > le - 1.6) return 'pearl@4';
+      if (x < te + 1.8) return 'pearl@2';
+      return mod(a, 4.5) < 0.8 || mod(x - te, 5) < 0.8 ? 'chrome@3' : 'solar@2';
+    }
+  }
+  // the winglets, blended up out of the tips and raked back
+  if (a > WING_SPAN - 1 && a < WING_SPAN + 3.6) {
+    const h = z - wingZ(WING_SPAN) - 1;
+    if (h >= -1 && h < 9) {
+      const hh = Math.max(0, h), yw = WING_SPAN + 2.6 * Math.sqrt(hh / 9);
+      if (Math.abs(a - yw) < 0.9 && x <= wingLE(WING_SPAN) - hh * 0.5 && x >= wingTE(WING_SPAN) - hh * 0.15) return 'tria@3';
+    }
+  }
+  // THE FANS, and their pylons up into the wing
+  if (a > FANS - FAN_R - 1 && a < FANS + FAN_R + 1 && x > FAN_X0 - 1 && x < FAN_X1) {
+    const ry = a - FANS, rz = z - FAN_Z, d = Math.hypot(ry, rz), rr = x < 1 ? FAN_R - (1 - x) * 0.35 : FAN_R;
+    if (d < rr) {
+      if (x > FAN_X1 - 1) return d < 0.9 ? 'pearl@4' : d < rr - 0.9 ? (mod(Math.atan2(rz, ry) * 7 / Math.PI, 2) < 1 ? 'solar@1' : 'chrome@1') : 'tria@3';
+      if (x > FAN_X1 - 2.4) return 'tria~';
+      return x < 1 ? 'chrome~' : 'pearl~';
+    }
+    if (Math.abs(ry) < 0.7 && z >= FAN_Z && z < wingZ(a) + 0.5 && x > 0 && x < 9) return 'pearl@3';
+  }
+  // THE TAIL: the tailplane, and the fin in the brand's ramp with the triad on it
+  if (a <= TAIL_SPAN && z >= 16.6 && z < 18 && x <= tailLE(a) && x >= tailTE(a)) return x > tailLE(a) - 1.4 ? 'pearl@4' : 'pearl';
+  if (a < 0.8 && z >= 17 && z < FIN_TOP && x <= finLE(z) && x >= finTE(z)) {
+    for (const [cx, cz] of TRIAD) if (Math.abs(Math.hypot(x - cx, z - cz) - 3) < 0.7) return 'tria@4!';
+    return bayer(Math.floor(x + 64), Math.floor(z)) < (z - 20) / 18 ? 'tria@3' : 'mint@3';
+  }
+  // THE GEAR: a pair of wheels each side under the wing roots, one under the nose
+  if (gear) {
+    if (Math.abs(a - 5) < 1.6) {
+      const d = Math.hypot(x + 6, z - 2.3);
+      if (d < 2.3) return d < 0.9 ? 'chrome@3' : 'solar@0';
+      if (Math.abs(x + 6) < 0.7 && Math.abs(a - 5) < 0.7 && z >= 2.3 && z < 8.6) return 'chrome@2';
+    }
+    if (a < 1.1) {
+      const d = Math.hypot(x - 40, z - 1.8);
+      if (d < 1.8) return d < 0.7 ? 'chrome@3' : 'solar@0';
+      if (Math.abs(x - 40) < 0.7 && a < 0.6 && z >= 1.8 && z < 8) return 'chrome@2';
+    }
+  }
   return null;
+}
+// the ways it is drawn: a heading (where the nose points, u and v), and nose up in degrees about its middle
+const JET_PZ = 13, D45 = Math.SQRT1_2;
+const JET_POSES = {
+  E: { h: [1, 0] }, NE: { h: [D45, -D45] }, N: { h: [0, -1] }, SE: { h: [D45, D45] }, S: { h: [0, 1] },
+  rot: { h: [1, 0], pitch: 3 }, up: { h: [1, 0], pitch: 13, gearUp: true },
 };
+const toBody = (P, u, v, z) => {
+  const [nu, nv] = P.h, x = u * nu + v * nv, y = -u * nv + v * nu;
+  if (!P.pitch) return [x, y, z];
+  const p = P.pitch * Math.PI / 180, c = Math.cos(p), s = Math.sin(p);
+  return [x * c + (z - JET_PZ) * s, y, JET_PZ - x * s + (z - JET_PZ) * c];
+};
+const toWorld = (P, x, y, z) => {
+  if (P.pitch) { const p = P.pitch * Math.PI / 180, c = Math.cos(p), s = Math.sin(p), x0 = x; x = x0 * c - (z - JET_PZ) * s; z = JET_PZ + x0 * s + (z - JET_PZ) * c; }
+  const [nu, nv] = P.h;
+  return [x * nu - y * nv, x * nv + y * nu, z];
+};
+// where it can be, by its parts: the fuselage and fin, the wings with the fans and gear, the tailplane
+const JET_PARTS = [[-57, 53, -7, 7, 0, 41], [-24, 14, -48, 48, 0, 23], [-56, -35, -18, 18, 16, 19]];
+function jetModel(P) {
+  const gear = !P.gearUp, m = (u, v, z) => { const [x, y, zb] = toBody(P, u, v, z); return jetBody(x, y, zb, gear); };
+  m.boxes = JET_PARTS.map(([x0, x1, y0, y1, z0, z1]) => {
+    const pts = [];
+    for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) pts.push(toWorld(P, x, y, z));
+    const lo = (i) => Math.min(...pts.map(p => p[i])), hi = (i) => Math.max(...pts.map(p => p[i]));
+    return [lo(0) - 1, hi(0) + 1, lo(1) - 1, hi(1) + 1, Math.max(0, lo(2) - 1), hi(2) + 1];
+  });
+  const b = m.boxes, lo = (i) => Math.floor(Math.min(...b.map(q => q[i]))) - 2, hi = (i) => Math.ceil(Math.max(...b.map(q => q[i]))) + 2;
+  m.box = { u0: lo(0), u1: hi(1), v0: lo(2), v1: hi(3), z1: hi(5) };
+  return m;
+}
+// its shadow, the shape it covers seen from above, for the ground under it
+const jetFoot = (x, y) => {
+  const a = Math.abs(y), F = jetFuse(x);
+  return (F && a < F.r) || (a <= WING_SPAN && x <= wingLE(a) && x >= wingTE(a)) || (a <= TAIL_SPAN && x <= tailLE(a) && x >= tailTE(a))
+    || (Math.abs(a - FANS) < FAN_R && x > FAN_X0 && x < FAN_X1);
+};
+function jetShadow(P, B) {
+  const W = B.u1 - B.u0, H = B.v1 - B.v0, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.fillStyle = '#0a2a30';
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, y] = toBody({ h: P.h }, B.u0 + i + 0.5, B.v0 + j + 0.5, 0); if (jetFoot(x, y)) g.fillRect(i, j, 1, 1); }
+  c.ax = -B.u0; c.ay = -B.v0;
+  return c;
+}
+// its lights over the sprite: the red beacon on its back whenever it's moving, and the white strobes at its
+// wingtips and its tail on the runway and in the air, a double flash; bright after dark
+const JET_BEACON = [-4, 0, 19.4], JET_STROBES = [[wingTE(WING_SPAN) + 1, -WING_SPAN - 1, 13.3], [wingTE(WING_SPAN) + 1, WING_SPAN + 1, 13.3], [-52.5, 0, 17.2]];
+const lightDot = (hex, r) => { const c = document.createElement('canvas'), n = 2 * r + 1; c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = hex; g.fillRect(r, 0, 1, n); g.fillRect(0, r, n, 1); c.r = r; return c; };
+let jetStrobeDot = null, jetBeaconDot = null;
+function jetLights(F, glows) {
+  const P = JET_POSES[F.pose]; if (F.parked || reduce || !P) return;
+  jetStrobeDot = jetStrobeDot || lightDot('#ffffff', 2); jetBeaconDot = jetBeaconDot || lightDot('#ff4f6a', 1);
+  const at = ([x, y, z]) => { const [du, dv, dz] = toWorld(P, x, y, z); return scr(F.u + du, F.v + dv, F.z + dz); };
+  const lit = [];
+  if (mod(t, 1.1) < 0.14) lit.push([at(JET_BEACON), jetBeaconDot, '#ff4f6a']);
+  const m = mod(t + 0.4, 1.3);
+  if (F.v === PLANE_LANE && (m < 0.06 || (m > 0.16 && m < 0.22))) for (const p of JET_STROBES) lit.push([at(p), jetStrobeDot, '#ffffff']);
+  for (const [c, s, hex] of lit) { px1(c.x, c.y, hex); glows.push([s, c.x - s.r, c.y - s.r, 1]); }
+}
 
 
 /* —— WHAT STANDS ABOUT, at the Mini's scale. THE UINTAS' FLORA again (Zoe, 2026-11-29: "less trees more variety
@@ -2941,8 +3069,9 @@ function roomModel(u, v, z) {
    height at the back, transport at the edge, green woven through):
      THE SPINE runs down the middle of the screen, north to south: Tria Tower, the Plaza with its great sundial,
      the High Street across its foot, the Town Hall on the axis facing the park, the Commons.
-     HOMES at the back, on the north edge: Sunstack, Tria Tower, Bloom House, tall against the sky, so their
-     height never hides a street; community gardens in front of them.
+     HOME at the back, on the north edge: Tria Tower, the one tower everyone lives in (Zoe, 2026-12-03: "from
+     now on everyone lives in one single Tria tower, no others"), tall against the sky so its height never
+     hides a street, aspen groves either side where Sunstack and Bloom House stood, community gardens in front.
      SHOPS on the High Street, the town's one main street, their fronts to the sun: the two that are yours
      (Thrift, Furniture) to the west, the two for going out (Cinema, Records) to the east, a café and a
      newsstand on the plaza's corners where people cross.
@@ -2961,19 +3090,11 @@ const APRON = { u0: 1164, u1: 1290, v0: 124, v1: 300 };
 const AIRRD = { u0: 1330, u1: 1386, v0: 330, v1: HIGH.v1 };
 const PC = { cu: AXIS, cv: 1150 }, COMMONS = { u0: 250, u1: 1270, v0: PARKRD.v1, v1: 1304 };
 const FOUNTAIN = { cu: AXIS, cv: 1004 }, CLEARING = 52;
-// the residences: Tria Tower first, then Sunstack, then Bloom House, each rising as people move in
+// the residence: Tria Tower, everyone's, six homes a storey, at least three storeys, risen one a time as people
+// move in, with no top (a list of one, so a home's place still names its tower)
 const LOTS = [
-  { id: 'tower', name: 'Tria Tower', sign: 'TRIA TOWER', cu: AXIS, fv: 330, per: 6, D: 84, rc: 8, min: 3, max: 8, crown: 'halo',
-    wall: 'pearl+', band: 'pearl@4', trim: 'pearl@4', frame: 'pearl@4', ink: 'tria@2', canopy: 'tria', box: 'pearl@3', rail: 'glass', vine: true,
-    about: 'The first tower, where the city began.' },
-  { id: 'sun', name: 'Sunstack', sign: 'SUNSTACK', cu: 470, fv: 330, per: 5, D: 76, rc: 5, min: 0, max: 8, crown: 'solar',
-    wall: 'cream+', band: 'cream@4', trim: 'gold@3', frame: 'cream@4', ink: 'gold@1', canopy: 'gold@3', box: 'timber@2', rail: 'timber', fins: true,
-    about: 'Runs on its own roof of solar glass.' },
-  { id: 'bloom', name: 'Bloom House', sign: 'BLOOM HOUSE', cu: 1050, fv: 330, per: 5, D: 76, rc: 12, min: 0, max: 8, crown: 'dome',
-    wall: 'pearl+', band: 'pearl@4', trim: 'blush@3', frame: 'pearl@4', ink: 'blush@1', canopy: 'blush@3', box: 'timber@2', rail: 'none', garden: true,
-    about: 'A garden on every balcony.' },
+  { id: 'tower', name: 'Tria Tower', sign: 'TRIA TOWER', cu: AXIS, fv: 330, per: 6, D: 84, rc: 10, min: 3 },
 ];
-const UNITS = (L) => L.max * L.per;
 /* THE PLACES (Zoe, 2026-11-29: "lets make locations on Tria city for features of Tria ... a movie theater for
    movie takes, record store for music takes, a thrift store for editing my mini, a furniture store for
    furnishing the room"). Each is a kind of post or a part of you: walk up to its door and press A (or tap
@@ -3007,7 +3128,7 @@ const COMMONS_AT = { name: 'The Commons', small: 'Activities', sub: 'A wild park
   go: [['activities', 'See plans']], ink: '#3f8a2e', icon: 'tree', u: AXIS - 70, v: PARKRD.v1 + 8 };
 const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'It tells the real sun over Provo, and holds today’s question.',
   go: [['daily', 'Today’s daily']], ink: '#c99a2e', icon: 'sun', u: PLAZA.cu, v: PLAZA.cv };
-const FLIGHT_AT = { name: 'The Sunbird', small: 'Runs on sunshine', sub: 'A solar plane, in and out all day. Where people went is in the terminal.', go: [['places', 'See places']] };
+const FLIGHT_AT = { name: 'The Sunbird', small: 'Runs on sunshine', sub: 'A solar electric jet, in and out all day. Where people went is in the terminal.', go: [['places', 'See places']] };
 
 // THE COMMONS' SHAPES, in the park's own units round PC (x east, y south): the pond, the trail, the woods
 const POND = [[140, 0, 50], [92, 24, 30], [184, 28, 26]].map(([x, y, r]) => [PC.cu + x, PC.cv + y, r]);
@@ -3037,7 +3158,7 @@ const GC = {
 };
 const WILDFLOWERS = ['#e0452c', '#7b6fd6', '#f2c230', '#a9c4f5', '#f08a3a', '#d6559a', '#f5ecd8'];
 const inBox = (b, u, v, p = 0) => u >= b.u0 - p && u < b.u1 + p && v >= b.v0 - p && v < b.v1 + p;
-// every building's footprint, [u0, v0, u1, v1], the lots staked or standing
+// every building's footprint, [u0, v0, u1, v1]
 const footprints = () => [
   ...lotsNow.map(l => { const w = towerW(l.L) / 2; return [l.L.cu - w, l.L.fv - l.L.D, l.L.cu + w, l.L.fv]; }),
   ...PLACES.map(P => [P.cu - P.W / 2, P.fv - P.D, P.cu + P.W / 2, P.fv]),
@@ -3182,28 +3303,21 @@ function keepHome() {
   try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ }
   say({ cd: 'home', home: { mini: home.mini, room: home.room } });
 }
-// everyone's place: lot, storey (1 up), slot across the front. Assigned in order, Tria Tower first. A home's
-// number is its resident's number on Tria (Zoe, 2026-11-29: "the user's number in the order of people who
-// signed up"): the first account is #1, the newest the highest, so the numbers run on from tower to tower
+// everyone's place in Tria Tower: storey (1 up) and slot across the front, in the order people moved in. A
+// home's number is its resident's number on Tria (Zoe, 2026-11-29: "the user's number in the order of people
+// who signed up"): the first account is #1, the newest the highest
 let places = new Map();                    // id → { lot, f, slot, apt }
-let lotsNow = [];                          // per lot: { L, people: [], floors, staked }
-let waiting = 0;
+let lotsNow = [];                          // the tower: [{ L, people: [], floors }]
 const aptName = (p) => `Room ${p.apt}`;   // Zoe: "room number not home #"
 function settle() {
-  places = new Map(); lotsNow = LOTS.map(L => ({ L, people: [], floors: 0, staked: false }));
-  waiting = 0;
-  let li = 0;
+  places = new Map(); lotsNow = LOTS.map(L => ({ L, people: [], floors: 0 }));
+  const lot = lotsNow[0], per = lot.L.per;
   residents.forEach((r, n) => {
-    while (li < LOTS.length && lotsNow[li].people.length >= UNITS(LOTS[li])) li++;
-    if (li >= LOTS.length) { waiting++; return; }
-    const lot = lotsNow[li], k = lot.people.length;
+    const k = lot.people.length;
     lot.people.push(r);
-    places.set(r.id, { lot: li, f: 1 + Math.floor(k / lot.L.per), slot: k % lot.L.per, apt: String(r.n || n + 1) });
+    places.set(r.id, { lot: 0, f: 1 + Math.floor(k / per), slot: k % per, apt: String(r.n || n + 1) });
   });
-  for (const lot of lotsNow) {
-    lot.floors = Math.max(lot.L.min, Math.ceil(lot.people.length / lot.L.per));
-    lot.staked = lot.floors === 0;
-  }
+  lot.floors = Math.max(lot.L.min, Math.ceil(lot.people.length / per));
 }
 const lotOfId = (id) => places.get(id);
 // a home's light: 0 nobody yet, 1 lights on, 3 lights off, 2 yours
@@ -3211,20 +3325,18 @@ const lightOf = (li, f, slot) => { const p = lotsNow[li].people[(f - 1) * lotsNo
 
 /* ════ THE SPRITES ═════════════════════════════════════════════════════════════════════════════════════
    Made once a city (a tower again when its storeys change), a few at a time behind the splash */
-const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, ctrl: null, plane: null, room: null };
-const towerTop = (T) => T.crown === 'halo' ? 132 : T.crown === 'solar' ? 56 : 64;
+const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, ctrl: null, planes: {}, room: null };
 /* THE JOBS: every sprite to make, each with where it stands; the ones near you are made behind the splash, the
    rest a slice a frame once you're in the city (renderOSteps), nearest first */
 let jobs = [];
 function towerJob(li) {
   const lot = lotsNow[li], T = lot.L, floors = lot.floors, hw = Math.ceil(towerW(T) / 2), H = LOBBY + floors * STOREY;
-  return { at: [T.cu, T.fv], key: 't' + li, floors, make: () => renderOSteps(towerModel(T, floors), { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: H + towerTop(T) }),
+  return { at: [T.cu, T.fv], key: 't' + li, floors, make: () => renderOSteps(towerModel(T, floors), { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: H + CROWN_Z }),
     done: (s) => { if (lotsNow[li] && lotsNow[li].floors === floors) { SPR.towers[li] = { floors, s }; bakeShadows(); } } };
 }
-// a tower whose storeys changed goes to the front of the queue; a staked lot has none
+// a tower whose storeys changed goes to the front of the queue
 function buildTowers() {
   lotsNow.forEach((lot, li) => {
-    if (lot.staked) { SPR.towers[li] = null; jobs = jobs.filter(j => j.key !== 't' + li); return; }
     const S = SPR.towers[li];
     if (S && S.floors === lot.floors) return;
     if (jobs.some(j => j.key === 't' + li && j.floors === lot.floors)) return;
@@ -3241,12 +3353,17 @@ const placeBox = (P) => {
 function queueJobs() {
   jobs = [];
   for (let ty = 0; ty < GTY; ty++) for (let tx = 0; tx < GTX; tx++) jobs.push({ at: [tx * GT + GT / 2, ty * GT + GT / 2], make: function* () { bakeTile(tx, ty); }, done: () => {} });
-  lotsNow.forEach((lot, li) => { if (!lot.staked) jobs.push(towerJob(li)); });
+  lotsNow.forEach((lot, li) => jobs.push(towerJob(li)));
   for (const P of PLACES) jobs.push({ at: [P.cu, P.fv], key: P.id, make: () => { if (P.make === 'shop') P.look = LOOKS[P.id]; return renderOSteps(MODELS[P.make](P), placeBox(P)); }, done: (s) => { SPR.places[P.id] = s; } });
   jobs.push({ at: [PLAZA.cu, PLAZA.cv], make: () => renderOSteps(sundialO, { u0: -66, u1: 66, v0: -66, v1: 66, z1: 50 }), done: (s) => { SPR.sundial = s; } });
   for (let ph = 0; ph < PH_N; ph++) jobs.push({ at: [FOUNTAIN.cu, FOUNTAIN.cv], make: () => renderOSteps(fountainO(ph), { u0: -40, u1: 40, v0: -40, v1: 40, z1: 54 }), done: (s) => { SPR.fountain[ph] = s; } });
   jobs.push({ at: [1548, 300], make: () => renderOSteps(ctrlTowerModel, { u0: -24, u1: 24, v0: -42, v1: 6, z1: 194 }), done: (s) => { SPR.ctrl = s; } });
-  jobs.push({ at: [PLANE_AT.u, PLANE_AT.v], make: () => renderOSteps(planeModel, { u0: -35, u1: 35, v0: -43, v1: 43, z1: 18 }), done: (s) => { SPR.plane = s; } });
+  // the jet in each way it turns, its shadow with each that stands on the ground
+  for (const [k, P] of Object.entries(JET_POSES)) jobs.push({ at: [PLANE_AT.u, PLANE_AT.v], make: function* () {
+    const m = jetModel(P), s = yield* renderOSteps(m, m.box);
+    if (!P.pitch) s.shadow = jetShadow(P, m.box);
+    return s;
+  }, done: (s) => { SPR.planes[k] = s; } });
   // the plants stand everywhere: each kind where its nearest stands
   for (const [k, P] of Object.entries(PLANTS_O)) {
     const mine = DECOR.filter(d => d[2] === k); if (!mine.length) continue;
@@ -3277,8 +3394,10 @@ function workJobs(ms) {
 const DECOR = [];
 {
   const put = (u, v, k) => DECOR.push([Math.round(u), Math.round(v), k]);
-  // between the towers, an aspen grove; the tower walk's lamps and benches; the community gardens' beds
+  // aspens either side of Tria Tower, and a grove with spruces where Sunstack and Bloom House stood; the tower
+  // walk's lamps and benches; the community gardens' beds
   for (const [u, v] of [[606, 300], [618, 318], [914, 302], [902, 320], [340, 312]]) put(u, v, u % 2 ? 'aspen2' : 'aspen');
+  for (const [u, v, k] of [[420, 286, 'aspen'], [447, 307, 'aspen2'], [472, 280, 'aspen'], [392, 258, 'spruce'], [508, 256, 'spruce'], [1100, 286, 'aspen'], [1073, 307, 'aspen2'], [1048, 280, 'aspen'], [1128, 258, 'spruce'], [1012, 256, 'spruce']]) put(u, v, k);
   for (const u of [400, 548, 640, 880, 970, 1130, 1260]) put(u, 398, 'lamp');
   for (const [u, v] of [[372, 452], [418, 452], [464, 452], [1036, 452], [1082, 452], [1128, 452], [1174, 452], [1220, 452]]) put(u + 10, v - 18, 'bed'), put(u + 10, v + 20, 'bed');
   for (const u of [520, 1004]) put(u, 476, 'fruit');
@@ -3342,7 +3461,8 @@ function bakeSolids() {
   }
   solids.push({ c: [PLAZA.cu, PLAZA.cv, SUN_R + 2] }, { c: [FOUNTAIN.cu, FOUNTAIN.cv, 40] }, { c: [1548, 300, 22] });
   // the parked plane
-  solids.push({ box: [PLANE_AT.u - 34, PLANE_AT.v - 6, PLANE_AT.u + 34, PLANE_AT.v + 6] });
+  solids.push({ box: [PLANE_AT.u - 52, PLANE_AT.v - 7, PLANE_AT.u + 52, PLANE_AT.v + 7] });
+  for (const s of [-1, 1]) solids.push({ box: [PLANE_AT.u + FAN_X0, PLANE_AT.v + s * FANS - 4, PLANE_AT.u + FAN_X1, PLANE_AT.v + s * FANS + 4] });
 }
 const blocked = (u, v) => {
   if (u < 10 || u > WORLD_W - 10 || v < SHORE + 6 || v > WORLD_H - 14) return true;
@@ -3471,7 +3591,7 @@ function placePlayer() {
   let at = null;
   try { const p = JSON.parse(sessionStorage.getItem(POS_KEY) || 'null'); if (p && isFinite(p.u) && isFinite(p.v) && !blocked(p.u, p.v)) at = p; } catch { /* fresh */ }
   if (!at) {
-    const mine = lotOfId(me.id), L = mine && lotsNow[mine.lot] && !lotsNow[mine.lot].staked ? lotsNow[mine.lot].L : null;
+    const mine = lotOfId(me.id), L = mine && lotsNow[mine.lot] ? lotsNow[mine.lot].L : null;
     at = L ? { u: L.cu, v: L.fv + 26, face: 'down' } : { u: AXIS, v: 548, face: 'up' };
   }
   player = { u: at.u, v: at.v, face: at.face || 'down', moving: false, run: false, step: 0, goal: null, stuck: 0, act: newAct(99) };
@@ -3571,8 +3691,9 @@ const SEA_GAP = 30;
 const skyLine = () => Math.round(BH * 0.3);
 function clampCam() {
   const vis = BH - barArt - padArt;
-  // at the north end the sky: the horizon a third of the way down, or higher still to see the towers' tops
-  const tallest = Math.max(0, ...lotsNow.map((l, li) => SPR.towers[li] ? LOBBY + l.floors * STOREY + towerTop(l.L) - l.L.fv + 20 : 0));
+  // at the north end the sky: the horizon a third of the way down, or higher still to see the turbines turning
+  // on Tria Tower's roof
+  const tallest = Math.max(0, ...lotsNow.map((l, li) => SPR.towers[li] ? LOBBY + l.floors * STOREY + TOWER_REACH - l.L.fv + 20 : 0));
   const minY = Math.min(-SEA_GAP - barArt - vis * 0.34, -tallest - barArt), maxY = WORLD_H - BH + padArt;
   cam.x = BW >= WORLD_W ? (WORLD_W - BW) / 2 : Math.max(0, Math.min(WORLD_W - BW, cam.x));
   cam.y = Math.max(minY, Math.min(maxY, cam.y));
@@ -3580,18 +3701,32 @@ function clampCam() {
 // a point in the world to the screen
 const scr = (u, v, z = 0) => ({ x: Math.round(u - cam.x), y: Math.round(v - z - cam.y) });
 
-/* THE PLANE: in and out on the wall clock, a two and a half minute round: parked on the apron, it taxis out to
-   the runway's west end, rolls, lifts and climbs away east into the sky; then the next comes in over the
-   towers from the west, touches down, rolls out and taxis in */
-const PLANE_AT = { u: 1227, v: 232 }, PLANE_T0 = (Date.now() / 1000) % 1e5;
+/* THE FLIGHTS: in and out on the wall clock, a two and a half minute round. Parked nose in at its stand, the
+   Sunbird turns and taxis out north up its yellow line, nose first, turns onto the runway, rolls east, lifts
+   its nose, leaves the ground, folds its gear and climbs away east into the sky. Then the next comes in from
+   the west over the town, behind the tower, gear down and nose up, flares onto the runway, rolls out, turns
+   off and taxis south down its line nose toward you, and turns in to the stand. Each step names its pose
+   (JET_POSES). `?dev&plane=<second>` holds the round at that second, for a look */
+const PLANE_AT = { u: 1227, v: 232 }, PLANE_LANE = 90, PLANE_T0 = (Date.now() / 1000) % 1e5;
+const PLANE_FIX = DEV && Q.has('plane') ? +Q.get('plane') : null;
 function planeAt(tt) {
-  const c = mod(tt, 150), lerp = (a, b, q) => a + (b - a) * q, ez = (q) => q * q * (3 - 2 * q);
-  if (c < 100 || reduce) return { u: PLANE_AT.u, v: PLANE_AT.v, z: 0, flip: false, parked: true };
-  if (c < 108) { const q = ez((c - 100) / 8); return { u: PLANE_AT.u, v: lerp(PLANE_AT.v, 90, q), z: 0, flip: false }; }
-  if (c < 120) { const q = (c - 108) / 12, s = q * q; const u = lerp(PLANE_AT.u, 1760, s); return { u, v: 90, z: Math.max(0, (u - 1400) * 0.45), flip: false }; }
-  if (c < 132) return null;
-  if (c < 142) { const q = (c - 132) / 10, u = lerp(1760, 1227, 1 - (1 - q) * (1 - q)); return { u, v: 90, z: Math.max(0, (u - 1330) * 0.45), flip: true }; }
-  { const q = ez((c - 142) / 8); return { u: PLANE_AT.u, v: lerp(90, PLANE_AT.v, q), z: 0, flip: false }; }
+  const c = PLANE_FIX ?? mod(tt, 150), lerp = (a, b, q) => a + (b - a) * q, ez = (q) => q * q * (3 - 2 * q);
+  const { u: U, v: V } = PLANE_AT, L = PLANE_LANE, at = (u, v, pose, z = 0) => ({ u, v, z, pose });
+  if (c < 88 || reduce) return { ...at(U, V, 'E'), parked: true };
+  if (c < 89.2) return at(U, V, 'NE');
+  if (c < 90.4) return at(U, V, 'N');
+  if (c < 100) return at(U, lerp(V, L, ez((c - 90.4) / 9.6)), 'N');
+  if (c < 101) return at(U, L, 'NE');
+  if (c < 102) return at(U, L, 'E');
+  if (c < 112) { const q = (c - 102) / 10, u = U + 700 * q * q, z = Math.max(0, (u - 1400) * 0.32); return at(u, L, u < 1350 ? 'E' : z < 16 ? 'rot' : 'up', z); }
+  if (c < 120) return null;
+  if (c < 131) { const q = (c - 120) / 11, u = lerp(-160, 1120, q), d = 1120 - u; return at(u, L, 'rot', 0.22 * d * d / (d + 50)); }
+  if (c < 134) { const q = (c - 131) / 3; return at(1120 + (U - 1120) * (1 - (1 - q) * (1 - q)), L, 'E'); }
+  if (c < 135) return at(U, L, 'SE');
+  if (c < 136) return at(U, L, 'S');
+  if (c < 146) return at(U, lerp(L, V, ez((c - 136) / 10)), 'S');
+  if (c < 147) return at(U, V, 'SE');
+  return { ...at(U, V, 'E'), parked: true };
 }
 
 /* THE SIGNS: a plate by each place's door in its colour, an icon in white on it, so a place reads as what it
@@ -3635,10 +3770,11 @@ function drawPlate(P, at, a = 1) {
 }
 
 /* WHAT MOVES ON THE BUILDINGS, laid over their sprites each beat (so none is rebuilt to move): the cinema's
-   marquee and blade sign chasing their bulbs, the record on the record store's roof turning its label, Tria
-   Tower's halo running a light round it and its beacon blinking, the Town Hall's clock telling Utah's time and
-   its flag, the control tower's beacon, a glint across Sunstack's solar glass */
+   marquee and blade sign chasing their bulbs, the record on the record store's roof turning its label, the
+   wind turbines on Tria Tower's roof, the Town Hall's clock telling Utah's time and its flag, the control
+   tower's beacon */
 function px1(x, y, hex) { ctx.fillStyle = hex; ctx.fillRect(x, y, 1, 1); }
+let BEACONS = [];                          // where the turbines' night lights are, this frame
 function drawAnim(it, L, beat) {
   const P = it.P;
   if (it.kind === 'place' && P.id === 'cinema') {
@@ -3654,14 +3790,18 @@ function drawAnim(it, L, beat) {
       const r = Math.hypot(x, y); if (r >= 9.5 || r < 2) continue;
       px1(c.x + x, c.y + y - 1, mod(Math.atan2(-y, x) + rot, Math.PI * 2) < Math.PI ? '#ff9fb2' : '#ffe08a');
     }
-  } else if (it.kind === 'tower' && lotsNow[it.li].L.crown === 'halo') {
-    const T = lotsNow[it.li].L, H = LOBBY + lotsNow[it.li].floors * STOREY, ring = Math.min(towerW(T) / 2 - 10, 46);
-    const a = reduce ? 0 : t * 1.3, c = scr(T.cu + Math.cos(a) * ring, T.fv - T.D / 2 + Math.sin(a) * ring, H + 72);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(c.x - 1, c.y - 1, 2, 2);
-    if (beat % 4 < 2 || reduce) { const s = scr(T.cu, T.fv - T.D / 2, H + 121); ctx.fillStyle = '#a6fff6'; ctx.fillRect(s.x - 1, s.y - 1, 3, 3); }
-  } else if (it.kind === 'tower' && lotsNow[it.li].L.crown === 'solar' && !reduce) {
-    const T = lotsNow[it.li].L, H = LOBBY + lotsNow[it.li].floors * STOREY, g = mod(t * 40, 400) - 100, hw = towerW(T) / 2 - 6;
-    if (g > -hw && g < hw) for (let yy = -6; yy > -T.D + 6; yy -= 2) { const c = scr(T.cu + g + (yy * 0.3), T.fv - T.D / 2 + yy + T.D / 2, H + 30 + (-yy - 6) * 0.42 + 1); px1(c.x, c.y, '#78a6dc'); }
+  } else if (it.kind === 'tower') {
+    // the turbines' blades, each at its own speed, faded with the tower when it stands in front of you; the
+    // red light on each nacelle is for after dark (BEACONS, drawn over the wash)
+    const lot = lotsNow[it.li], T = lot.L, H = LOBBY + lot.floors * STOREY;
+    ctx.globalAlpha = it.a ?? 1;
+    TURBINES.forEach((U, k) => {
+      const c = scr(T.cu + U.x, T.fv + U.y + HUB_Y, H + U.h + HUB_Z), turn = (reduce ? 0 : t * U.w) + k * 0.7;
+      const s = rotorSpr(U.R, Math.floor(mod(turn, ROTOR_THIRD) / ROTOR_THIRD * ROTOR_STEPS) % ROTOR_STEPS);
+      ctx.drawImage(s, c.x - s.o, c.y - s.o);
+      BEACONS.push(scr(T.cu + U.x, T.fv + U.y - 3, H + U.h + HUB_Z + 3.5));
+    });
+    ctx.globalAlpha = 1;
   } else if (it.kind === 'place' && P.id === 'hall') {
     const c = scr(P.cu, P.fv - P.D / 2 + 10, P.H + 66), { h, m } = L.clock;
     ctx.fillStyle = '#2a2b30';
@@ -3744,8 +3884,9 @@ let target = null;                         // what A would do, where you stand
 function drawCity() {
   if (!player) return;
   const L = lightNow(), night = L.night, beat = reduce ? 0 : Math.floor(t * 3), ph = reduce ? 0 : Math.floor(t * 3) % PH_N;
+  const FL = planeAt(t + PLANE_T0);                // where the jet is this frame, for its shadow and itself
   const cx = Math.round(cam.x), cy = Math.round(cam.y);
-  skyPan = -cx;
+  skyPan = -cx; BEACONS = [];
   ctx = main; main.clearRect(0, 0, BW, BH);
   drawBackdrop(L);
   // THE GROUND LAYER, washed by the hour, then lit by what falls on it after dark
@@ -3758,6 +3899,9 @@ function drawCity() {
       else { ctx.fillStyle = GC.grass; ctx.fillRect(tx * GT - cx, ty * GT - cy, GT, GT); }
     }
     if (shadows) { ctx.globalAlpha = 0.2 + 0.1 * (1 - night); ctx.drawImage(shadows, sx, sy, w, h, sx - cx, sy - cy, w, h); ctx.globalAlpha = 1; }
+    // the jet's shadow, under it on the ground, sliding off north east and fading as it climbs
+    const jet = FL && (SPR.planes[FL.pose] || SPR.planes.E), sh = jet && (jet.shadow || (SPR.planes.E && SPR.planes.E.shadow)), fade = FL ? 1 - FL.z / 220 : 0;
+    if (sh && fade > 0) { const g = scr(FL.u + 3 + FL.z * 0.3, FL.v - 2 - FL.z * 0.18); ctx.globalAlpha = (0.2 + 0.1 * (1 - night)) * fade; ctx.drawImage(sh, g.x - sh.ax, g.y - sh.ay); ctx.globalAlpha = 1; }
   }
   if (!reduce) {
     // the water's sparkle, the foam's and the pond's, a few pixels at a time
@@ -3785,7 +3929,6 @@ function drawCity() {
   const vis = (u, v, s) => !s || (u - s.ax + s.width > cx && u - s.ax < cx + BW && v - s.ay + s.height > cy && v - s.ay < cy + BH);
   lotsNow.forEach((lot, li) => {
     const S = SPR.towers[li], Lt = lot.L;
-    if (lot.staked) { items.push({ d: Lt.fv - 30, kind: 'stake', li, u: Lt.cu, v: Lt.fv - 30 }); return; }
     if (!S) return;
     if (vis(Lt.cu, Lt.fv, S.s)) items.push({ d: Lt.fv, kind: 'tower', li, s: S.s, u: Lt.cu, v: Lt.fv, big: true, id: 't' + li });
   });
@@ -3793,8 +3936,9 @@ function drawCity() {
   if (SPR.ctrl) items.push({ d: 300, kind: 'ctrl', P: PLACE.airport, s: SPR.ctrl, u: 1548, v: 300, big: true, id: 'ctrl' });
   if (SPR.sundial) items.push({ d: PLAZA.cv + SUN_R, kind: 'sundial', P: SUNDIAL, s: SPR.sundial, u: PLAZA.cu, v: PLAZA.cv });
   { const s = SPR.fountain[ph] || SPR.fountain.find(Boolean); if (s) items.push({ d: FOUNTAIN.cv + 38, kind: 'fountain', P: COMMONS_AT, s, u: FOUNTAIN.cu, v: FOUNTAIN.cv }); }
-  const F = planeAt(t + PLANE_T0);
-  if (F && SPR.plane) items.push({ d: F.z > 0 ? 9999 : F.v + 40, kind: 'plane', P: FLIGHT_AT, s: SPR.plane, u: F.u, v: F.v, z: F.z, flip: F.flip, id: 'plane' });
+  // the jet, in the air too, sorted by where it is over the ground, so it passes behind the tower coming in
+  const FS = FL && (SPR.planes[FL.pose] || SPR.planes.E);
+  if (FS) items.push({ d: FL.v + 30, kind: 'plane', P: FLIGHT_AT, s: FS, u: FL.u, v: FL.v, z: FL.z, F: FL, id: 'plane' });
   for (const [u, v, k] of DECOR) {
     const s = SPR.plants[k]; if (!s || !vis(u, v, s)) continue;
     items.push({ d: v, kind: TREES.has(k) ? 'tree' : 'decor', s, u, v, k, big: TREES.has(k) && s.height > 70, id: 'd' + u + ',' + v, park: inBox(COMMONS, u, v) });
@@ -3813,22 +3957,6 @@ function drawCity() {
   drawList = [];
   const glows = [], plates = [], minis = [];
   for (const it of items) {
-    if (it.kind === 'stake') {
-      // a lot staked out: a sign on a post, SOON in teal
-      const Lt = lotsNow[it.li].L, w2 = Math.round(towerW(Lt) / 2), o = scr(Lt.cu - w2, Lt.fv - Lt.D);
-      for (let y = 0; y < Lt.D; y++) for (let x = 0; x < w2 * 2; x += 1) { const h = hash(x, y, 30); if ((x + y) % 2 && h > 0.3) continue; ctx.fillStyle = h > 0.85 ? GC.soilL : GC.soil; ctx.fillRect(o.x + x, o.y + y, 1, 1); }
-      ctx.fillStyle = '#eef4f4'; ctx.fillRect(o.x, o.y, w2 * 2, 1); ctx.fillRect(o.x, o.y + Lt.D - 1, w2 * 2, 1); ctx.fillRect(o.x, o.y, 1, Lt.D); ctx.fillRect(o.x + w2 * 2 - 1, o.y, 1, Lt.D);
-      ctx.fillStyle = '#7a5534'; for (const [px2, py2] of [[0, 0], [w2 * 2 - 2, 0], [0, Lt.D - 4], [w2 * 2 - 2, Lt.D - 4]]) ctx.fillRect(o.x + px2, o.y + py2 - 3, 2, 6);
-      const c = scr(it.u, it.v);
-      ctx.fillStyle = K; ctx.fillRect(c.x - 1, c.y - 26, 3, 26); ctx.fillRect(c.x - 15, c.y - 40, 31, 15);
-      ctx.fillStyle = '#c0d0d4'; ctx.fillRect(c.x, c.y - 25, 1, 25);
-      ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 14, c.y - 39, 29, 13);
-      ctx.fillStyle = '#8ff4ee'; ctx.fillRect(c.x - 14, c.y - 39, 29, 1);
-      const word = lettering('SOON', 0); ctx.fillStyle = '#003c40';
-      for (let y = 0; y < 7; y++) for (let x = -12; x <= 12; x++) if (word.on(x, -y - 0.5)) ctx.fillRect(c.x + x, c.y - 36 + y, 1, 1);
-      drawList.push({ ...it, box: [c.x - 16, c.y - 41, 33, 41] });
-      continue;
-    }
     const c = scr(it.u, it.v, it.z || 0);
     if (it.bob) c.y -= 1;
     // what stands in front of you, and over you, goes see-through, so you never lose your Mini
@@ -3843,7 +3971,6 @@ function drawCity() {
       ctx.fillStyle = 'rgba(16,36,30,0.28)'; ctx.fillRect(c.x - 9, c.y - 1, 18, 3); ctx.fillRect(c.x - 6, c.y - 2, 12, 5);
       if (it.kind === 'me') { ctx.fillStyle = 'rgba(0,201,206,0.55)'; ctx.fillRect(c.x - 11, c.y, 22, 1); ctx.fillRect(c.x - 8, c.y + 1, 16, 1); ctx.fillRect(c.x - 8, c.y - 2, 16, 1); }
     }
-    if (it.kind === 'plane' && it.z > 0) { ctx.fillStyle = 'rgba(10,30,40,0.22)'; const g = scr(it.u, it.v); ctx.fillRect(g.x - 30, g.y - 3, 60, 6); }
     ctx.globalAlpha = a;
     if (it.flip) { ctx.save(); ctx.translate(c.x, 0); ctx.scale(-1, 1); ctx.drawImage(it.s, -it.s.ax, c.y - it.s.ay); ctx.restore(); }
     else if (it.kind === 'tree' && !reduce) {
@@ -3856,6 +3983,7 @@ function drawCity() {
     const box = { ...it, x: c.x - it.s.ax, y: c.y - it.s.ay };
     drawList.push(box);
     if (it.s.glow) glows.push([it.s.glow, box.x, box.y, a, it.flip ? c.x : null]);
+    if (it.kind === 'plane') jetLights(it.F, glows);
     if (it.kind === 'tower') {
       // each home's window: who lives there, and whether their lights are on
       const lot = lotsNow[it.li], T = lot.L;
@@ -3868,7 +3996,7 @@ function drawCity() {
       }
       ctx.globalAlpha = 1;
     }
-    if (it.kind === 'tower' || it.kind === 'place') drawAnim(it, L, beat);
+    if (it.kind === 'tower' || it.kind === 'place') { it.a = a; drawAnim(it, L, beat); }
     if (it.kind === 'place') plates.push(it.P);
     if (it.kind === 'mini' || it.kind === 'me') minis.push([it, c]);
   }
@@ -3905,6 +4033,11 @@ function drawCity() {
       ctx.globalAlpha = Math.min(1, night * 1.1) * g[3];
       if (g[4] != null) { ctx.save(); ctx.translate(g[4], 0); ctx.scale(-1, 1); ctx.drawImage(g[0], -(g[4] - g[1]), g[2]); ctx.restore(); }
       else ctx.drawImage(g[0], g[1], g[2]);
+    }
+    // the turbines' red lights, blinking together as a wind farm's do
+    if (reduce || mod(t, 2.4) < 0.5) for (const b of BEACONS) {
+      ctx.globalAlpha = Math.min(1, night * 1.2); ctx.fillStyle = '#ff5a6e'; ctx.fillRect(b.x - 1, b.y - 1, 2, 2);
+      ctx.globalAlpha = Math.min(1, night * 1.2) * 0.35; ctx.fillRect(b.x - 2, b.y - 1, 4, 2); ctx.fillRect(b.x - 1, b.y - 2, 2, 4);
     }
     if (night > 0.5) {
       const a0 = smooth(0.5, 0.9, night);
@@ -4501,15 +4634,15 @@ function findTarget() {
   const T = [];
   const mine = lotOfId(me.id);
   lotsNow.forEach((lot, li) => {
-    const L = lot.L, yours = home && mine && mine.lot === li && !lot.staked;
-    T.push({ u: L.cu, v: L.fv + (lot.staked ? -20 : 14), r: lot.staked ? 50 : 40, z: lot.staked ? 46 : LOBBY - 8, name: L.name, verb: yours ? 'Go home' : 'Look', go: () => yours ? goHome() : showLot(li) });
+    const L = lot.L, yours = home && mine && mine.lot === li;
+    T.push({ u: L.cu, v: L.fv + 14, r: 40, z: LOBBY - 8, name: L.name, verb: yours ? 'Go home' : 'Look', go: () => yours ? goHome() : showLot(li) });
   });
   for (const P of PLACES) T.push({ u: P.cu + P.door, v: P.fv + 12, r: 38, z: (P.G || 64) - (P.make === 'shop' ? 2 : -20), name: P.name, verb: 'Go in', go: () => showPlace(P) });
   T.push({ u: PLAZA.cu, v: PLAZA.cv, r: SUN_R + 30, z: 74, name: SUNDIAL.name, verb: 'Look', go: () => showPlace(SUNDIAL) });
   T.push({ u: FOUNTAIN.cu, v: FOUNTAIN.cv, r: 66, z: 58, name: 'The Fountain', verb: 'Look', go: () => showPlace(COMMONS_AT) });
   T.push({ u: COMMONS_AT.u, v: COMMONS_AT.v, r: 30, z: 52, name: COMMONS_AT.name, verb: 'Look', go: () => showPlace(COMMONS_AT) });
   const F = planeAt(t + PLANE_T0);
-  if (F && F.parked) T.push({ u: F.u, v: F.v + 30, r: 50, z: 30, name: FLIGHT_AT.name, verb: 'Look', go: () => showPlace(FLIGHT_AT) });
+  if (F && F.parked) T.push({ u: F.u, v: F.v + 30, r: 60, z: 44, name: FLIGHT_AT.name, verb: 'Look', go: () => showPlace(FLIGHT_AT) });
   for (const w of walkers) T.push({ u: w.u, v: w.v, r: 30, z: 58, name: nameOf(w.r), verb: 'Say hi', w, go: () => sayHi(w) });
   let best = null, score = 1e9;
   const fx = { left: -1, right: 1 }[player.face] || 0, fy = { up: -1, down: 1 }[player.face] || 0;
@@ -4679,16 +4812,15 @@ stage.addEventListener('click', (e) => {
 const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
 function showLot(li) {
   const lot = lotsNow[li], L = lot.L;
-  if (lot.staked) return showCard(L.name, 'Staked out', `Rises when its first resident moves in. ${esc(L.about)}`);
   const ppl = lot.people, mine = ppl.some(r => r.id === me.id);
   const names = ppl.slice(0, 3).map(r => r.id === me.id ? `<b class="you">You</b>` : `<b>${esc(nameOf(r))}</b>`);
   const more = ppl.length > 3 ? ` and ${ppl.length - 3} more` : '';
   const on = ppl.filter(r => r.on !== false).length;
-  const sub = `${ppl.length} of ${UNITS(L)} homes lived in, ${on} with the lights on. ` + (names.length ? `${names.join(', ')}${more} live here.` : esc(L.about));
+  const sub = `Everyone’s home, run on the wind. ${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '');
   showCard(L.name, `${lot.floors} floors`, sub, mine && home ? [['room', 'My Space']] : null);
 }
 function showResident(r) {
-  const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : 'Waiting for a new tower';
+  const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : LOTS[0].name;
   if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`);
   const lights = r.on === false ? ' Lights off.' : ' Lights on.';
   showCard(nameOf(r), r.username ? '@' + r.username : '', (r.mini ? `Lives in <b>${esc(where)}</b>.` : 'Hasn’t moved in yet.') + (p ? lights : ''));
@@ -4995,6 +5127,7 @@ if (DEV) window.TC = {
   go: (u, v, face) => { player.u = u; player.v = v; if (face) player.face = face; cam.free = false; const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
+  jobsLeft: () => jobs.length,
 };
 
 </script>
