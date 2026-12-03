@@ -265,6 +265,59 @@ game its handle (`window.__cd`).
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**Redesigned 2026-12-02: a town seen head on, walked with a pad** (Zoe: "Redesign Mini City
+for cleaner, simpler hierarchy. It should essentially be like poptropica for mobile in our
+style built to interact with Tria", two top-down town boards for the view and four solarpunk
+boards for the hand; "Make ALL buildings larger and more detailed, make minis same as
+apartment size", "add a d pad and buttons", "Push the buildings back, made the sundial
+larger", "group them architecturally more sensicle. perform an audit", "remove blue dotted
+lines", "make the surrounding sea (minus background) land instead and swap the peir for an
+airport. Remove all the air turbine things"; then a Mini sprite board, "we need
+microanimations"). **The view** is head on (`renderO`, `renderOSteps`): u across, v down the
+screen, z up it, only tops and fronts show, and every door faces south. It is a lazy voxel
+tracer: a model is asked only along rays, may declare `boxes` (outside them is air), and
+yields, so sprites are made a slice a frame (`jobs`, `workJobs`, nearest you first; the
+first screen behind the splash took about 1s in desktop Chromium and WebKit). The ground is
+200px tiles (`groundAt`, `bakeTile`). The 2:1 renderer (`render`) is My Space's alone now.
+**The scale**: the city's Mini IS My Space's (49 units, `miniSpr(…, false)`; the chibi isn't
+drawn in the city): a door 52, a storey 48 (a home's window a Mini tall), a lobby or shop
+floor 64 (`STOREY`, `LOBBY`). **The plan** (its audit is written at THE TOWN PLAN in the
+code): one spine down the middle, Tria Tower, the Plaza and its great sundial (`SUN_R` 64),
+the High Street, the Town Hall, the Commons. Homes at the back against the sky (`LOTS`:
+Tria Tower 6 homes a storey, Sunstack and Bloom House 5, up to 8 storeys, risen a storey at
+a time, staked until a first resident). Shops on the High Street, fronts to the sun: Thrift
+and Furniture west, Cinema and Records east, the Café and the Newsstand on the plaza's
+corners. The civic row faces the Commons: Library, Town Hall, Gallery. The airport is north
+east (`terminalModel`, a control tower, the Sunbird solar plane on the wall clock,
+`planeAt`). Farms west on what was sea (crops, solar glass over them, greenhouses, an
+orchard), meadows, and a beach on the north shore under the far sea, the backdrop's, the
+one water left. The world is 1600 by 1400 (`WORLD_W`, `WORLD_H`). `PLACES` holds every place.
+**Gone**: the island and its sea, the ferry and the pier, every turbine and rotor (the halo
+keeps its ring and beacon), the teal path dashes, the plaza's string lights and masts.
+Names are raised 5 by 7 pixel letters (`FONT`, `lettering`). A home's window is laid over
+its tower's pane (`windowArt`, `paneAt`), so a light changing never rebuilds a tower. What
+moves is drawn over the sprites (`drawAnim`: the marquee's and blade sign's bulbs, the
+record's label, the halo's running light and beacon, Sunstack's glint, the Town Hall's clock
+on Utah's time and its flag), plus the fountain's phases and each tree's one pixel lean. A
+building or big tree in front of your Mini goes see-through (`FADE`). **The pad** (`.pad`,
+`input`, `pressA`): the D-pad left (eight ways, its knob following, a tick per new
+direction), A and B right, My Mini and My Space in the middle where a console keeps Select
+and Start. A says what it does under it (Go in, Go home at your own tower, Say hi, Look;
+with nothing near you wave, a heart over your head), B held runs. Arrow keys or WASD,
+Shift, Space or Enter, Escape. A tap on a thing is its card, a tap on the ground walks you
+there, a drag looks about, a pinch or the wheel zooms in whole device pixels (`zoomN`,
+`triacity.zoom`; at rest two thirds of My Space's size, pinch in for its own). The prompt
+(`#prompt`) floats over your head naming what A reaches. The pad walks you round My Space
+too. **The Minis' microanimations** (`poseOf`, `stepAct`): from behind walking north
+(`+back`), turned three quarters walking east or west (`+turn`, flipped for west), glances
+(`+look`, `+lookL`), blinks, breaths, a bob each step; residents stop, turn and wave as you
+come by, step round you, and now and then show a bubble (`EMOTES`, `drawBubble`). The poses
+are a post-process at the foot of `miniPixels` (TURNED AND FROM BEHIND). Where you stand is
+kept for the session (`triacity.pos`), so coming back from a place in Tria lands you at its
+door. Tria's `CITY_LISTS.places` is titled Airport. **Everything below about the island, the
+2:1 city, the ferry, the pier, turbines, the shore high streets, string lights, teal inlays,
+the horizon's reach, `SH`/`ROADS`/tiles and the chibi in the city is history.**
+
 **Renamed Mini City on 2026-11-29** (Zoe: "rename Tria City to Mini City"). Every word on
 screen says Mini City; code keeps `triacity` (the slug, `#/games/triacity`, `TC`, the
 `triacity.*` keys, `city_homes`, `tria-city.sql`) so saved homes and links carry over. Its

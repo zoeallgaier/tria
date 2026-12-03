@@ -18457,7 +18457,7 @@
     frames:     { title: 'Gallery', type: 'photo', label: 'Frames', empty: 'No frames to see yet.' },
     finds:      { title: 'Newsstand', type: 'find', label: 'Finds', empty: 'No finds to see yet.' },
     polls:      { title: 'Town Hall', type: 'poll', label: 'Polls', empty: 'No polls to see yet.' },
-    places:     { title: 'Ferry Pier', type: 'take', kinds: ['place'], label: 'Place takes', empty: 'No place takes to see yet.' },
+    places:     { title: 'Airport', type: 'take', kinds: ['place'], label: 'Place takes', empty: 'No place takes to see yet.' },
   };
   const cityRoute = (key) => key === 'daily' ? `#/daily/${encodeURIComponent(todaysDaily().slug)}`
     : key === 'circles' ? '#/circles'
