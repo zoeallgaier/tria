@@ -2694,7 +2694,13 @@ const PRIDE = {
 };
 function miniPixels(m, pose = 'stand') {
   const W = MW, H = MH, OY = MOY, L = look(m);
-  const P = String(pose).split('+'), base = P[0], blinking = P.includes('blink'), breathe = P.includes('breathe');
+  const P = String(pose).split('+'), base = P[0], breathe = P.includes('breathe');
+  // THE LITTLE LIFE'S FACES (2026-12-03): '+talk' the mouth open (a chat, every other beat), '+yawn' the eyes
+  // shut over a big open mouth, '+up' and '+down' the eyes and brows a pixel up or the eyes a pixel down (a look
+  // at the sky, at new shoes), '+happy' the eyes as smiling arcs, '+squash' the upper body down two (a landing)
+  const yawn = P.includes('yawn'), talk = P.includes('talk') && !yawn, happy = P.includes('happy');
+  const blinking = P.includes('blink') || yawn, squash = P.includes('squash');
+  const eyeDy = P.includes('up') ? -1 : P.includes('down') ? 1 : 0, browDy = eyeDy < 0 ? -1 : 0;
   const px = new Array(W * H).fill(null), reg = new Int16Array(W * H).fill(-1), R = [];
   let cur = -1, dy = 0;
   const region = (kind) => { R.push(kind); cur = R.length - 1; };
@@ -2703,8 +2709,12 @@ function miniPixels(m, pose = 'stand') {
   const box = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, typeof c === 'function' ? c(x, y) : c); };
   const mir = (x) => W - 1 - x;
   const { skin, hc, tc, B, Hp } = L, K2 = '#1a1216';
-  const chair = L.chair, SEAT = chair ? 8 : 0, UP = SEAT + (breathe && !reduce ? 1 : 0);
-  const wave = base === 'wave', step = base === 'walk0' ? 0 : base === 'walk1' ? 1 : -1;
+  const chair = L.chair, SEAT = chair ? 8 : 0, UP = SEAT + (squash ? 2 : breathe && !reduce ? 1 : 0);
+  // 'stretch' is both arms up (a fidget); 'dangle0' and 'dangle1' are both arms up with the feet kicking in
+  // turn (held up in My Space). A left arm that holds a cane, or a limb difference or prosthetic, stays down
+  const reach = base === 'stretch' || base === 'dangle0' || base === 'dangle1';
+  const wave = base === 'wave' || reach, step = base === 'walk0' || base === 'dangle0' ? 0 : base === 'walk1' || base === 'dangle1' ? 1 : -1;
+  const reachL = reach && !['Limb difference', 'Prosthetic arm'].includes(L.limb) && !['Cane', 'White cane', 'Crutches'].includes(L.mobility);
   const liftL = !chair && step === 0 ? 1 : 0, liftR = !chair && step === 1 ? 1 : 0;
   const LE = 40 + L.hd, F = chair ? 42 : LE + 1;                 // the trousers' last row, and the shoe's first
   const K = 27 + Math.round(0.48 * (LE - 27));                   // the knee
@@ -3005,17 +3015,20 @@ function miniPixels(m, pose = 'stand') {
     const X = (x) => side ? mir(x) : x;
     const ax = (L.big ? (ot === 'Puffer' ? [3, 5] : [4, 5]) : [5, 6]).map(v => v - B);
     const lacks = side === 0 && L.limb === 'Limb difference', pros = side === 0 && L.limb === 'Prosthetic arm';
-    if (side === 1 && wave) {
-      // the right arm up and out, angled away from the head, its hand open
-      const armAt = (y) => (y >= 13 ? 18 : y >= 9 ? 19 : 20) + B;
-      const sl = L.long ? 8 : (L.top === 'Tank' || L.top === 'Cami') ? 99 : 14;
+    if ((side === 1 && wave) || (side === 0 && reachL)) {
+      // the arm up and out, angled away from the head, its hand open (drawn as the right, mirrored for the left)
+      // a reach (both up) swings wider and higher, a V clear of the hair, so the hands never read as ears
+      const Q = (x) => side ? x : mir(x), R2 = reach ? 1 : 0, top = reach ? 4 : 8;
+      const armAt = (y) => Math.min(W - 3, (reach ? (y >= 14 ? 18 : y >= 10 ? 19 : y >= 7 ? 20 : 21) : (y >= 13 ? 18 : y >= 9 ? 19 : 20)) + B);
+      const sl = L.long ? top : (L.top === 'Tank' || L.top === 'Cami') ? 99 : 14;
       region('cloth');
-      for (let y = 8; y <= 17; y++) if (y >= sl) for (let x = armAt(y); x <= armAt(y) + 1; x++) set(x, y, sleeveCol(x, y));
+      for (let y = top; y <= 17; y++) if (y >= sl) for (let x = armAt(y); x <= armAt(y) + 1; x++) set(Q(x), y, sleeveCol(x, y));
       region('skin');
-      for (let y = 8; y <= 17; y++) if (y < sl) for (let x = armAt(y); x <= armAt(y) + 1; x++) set(x, y, skin);
-      box(20 + B, 5, 22 + B, 7, (x, y) => (y === 5 && x === 22 + B) ? null : y === 5 ? tone(skin, 0.06) : skin);
-      set(19 + B, 7, skin);
-      hands[1] = null;
+      for (let y = top; y <= 17; y++) if (y < sl) for (let x = armAt(y); x <= armAt(y) + 1; x++) set(Q(x), y, skin);
+      const hx = Math.min(W - 3, 20 + B + R2), hy = 5 - 4 * R2;
+      for (let y = hy; y <= hy + 2; y++) for (let x = hx; x <= hx + 2; x++) if (!(y === hy && x === hx + 2)) set(Q(x), y, y === hy ? tone(skin, 0.06) : skin);
+      set(Q(hx - 1), hy + 2, skin);
+      hands[side] = null;
       continue;
     }
     region('cloth');
@@ -3118,7 +3131,7 @@ function miniPixels(m, pose = 'stand') {
     if (flag) for (let j = 0; j < 3; j++) { const c = flag[Math.min(flag.length - 1, Math.round(j * (flag.length - 1) / 2))]; set(px0, py0 + j, c); set(px0 + 1, py0 + j, c); }
     else { set(px0, py0, '#e5484d'); set(px0 + 1, py0, '#e5484d'); set(px0, py0 + 1, '#c8283c'); set(px0 + 1, py0 + 1, '#e5484d'); }
   }
-  if (L.health === 'CGM' && hands[0] !== undefined) {
+  if (L.health === 'CGM' && hands[0] !== undefined && !reachL) {
     const ax0 = ((L.big ? (ot === 'Puffer' ? 3 : 4) : 5) - B), sl = L.long ? 99 : (L.top === 'Tank' || L.top === 'Cami') ? 16 : 19;
     if (sl < 20) { set(ax0, 20, '#f2f2ee'); set(ax0, 21, '#b8c0c4'); }
   }
@@ -3137,10 +3150,10 @@ function miniPixels(m, pose = 'stand') {
   const br = L.eyes === 'Happy' ? 5 : 6;
   const BROW = { Natural: [[8, br], [9, br]], Thick: [[7, br], [8, br], [9, br], [8, br - 1]], Thin: [[8, br], [9, br]], Arched: [[7, br], [8, br - 1], [9, br - 1]], Straight: [[8, br], [9, br], [10, br]], Slit: [[7, br], [9, br]] }[L.brows];
   const bcol = L.brows === 'Thin' ? mix(brow, skin, 0.35) : brow;
-  for (const [x, y] of BROW) both(x, y, bcol);
+  for (const [x, y] of BROW) both(x, y + browDy, bcol);
   if (L.marks === 'Scar') { set(15, br - 1, tone(skin, 0.18)); set(16, 11, mix(skin, '#f0b0b0', 0.35)); set(15, 12, mix(skin, '#f0b0b0', 0.35)); }
   const ec = L.ec, ed = tone(ec, -0.45), white = '#ffffff', sclera = '#f2ece8', lid = tone(skin, -0.14);
-  const EYE = blinking ? { 9: '.kk.' }
+  const EYE = blinking ? { 9: '.kk.' } : happy ? { 8: '.kk.', 9: 'k..k' }
     : { Round:    { 7: '.kk.', 8: '.wd.', 9: '.id.', 10: '.ii.' },
         Soft:     { 8: '.dd.', 9: '.wd.', 10: '.ii.' },
         Monolid:  { 8: '.kkk', 9: '.wd.' },
@@ -3153,10 +3166,10 @@ function miniPixels(m, pose = 'stand') {
   const EC = { k: K2, w: white, d: ed, i: ec, s: sclera, h: lid };
   // the left eye as written; the right is its mirror, its catch light kept on the left, toward the light
   for (const [ry, row] of Object.entries(EYE)) {
-    [...row].forEach((ch, i) => { if (EC[ch]) set(7 + i, +ry, EC[ch]); });
-    [...row].reverse().join('').replace('dw', 'wd').split('').forEach((ch, i) => { if (EC[ch]) set(13 + i, +ry, EC[ch]); });
+    [...row].forEach((ch, i) => { if (EC[ch]) set(7 + i, +ry + eyeDy, EC[ch]); });
+    [...row].reverse().join('').replace('dw', 'wd').split('').forEach((ch, i) => { if (EC[ch]) set(13 + i, +ry + eyeDy, EC[ch]); });
   }
-  const lashRow = Math.min(...Object.keys(EYE).map(Number).filter(r => EYE[r].includes('k')));
+  const lashRow = Math.min(...Object.keys(EYE).map(Number).filter(r => EYE[r].includes('k'))) + eyeDy;
   if (!blinking && ['Liner', 'Wing', 'Glam'].includes(L.makeup)) { both(6, lashRow, K2); if (L.makeup !== 'Liner') both(5, lashRow - 1, K2); }
   if (!blinking && L.makeup === 'Glam') for (const x of [7, 8, 9]) both(x, lashRow - 1, mix(skin, '#8a4a7a', 0.35));
   const NOSE_PX = { Small: [[12, 11, -0.16]], Button: [[11, 11, -0.12], [12, 11, -0.18]], Wide: [[10, 11, -0.18], [13, 11, -0.18], [12, 10, -0.08]], Long: [[12, 9, -0.08], [12, 10, -0.1], [12, 11, -0.18], [11, 11, -0.1]] }[L.nose];
@@ -3169,7 +3182,9 @@ function miniPixels(m, pose = 'stand') {
     Braces: [[10, 12, dark], [11, 12, '#dfe6e9'], [12, 12, '#9aa4aa'], [13, 12, dark], [11, 13, dark], [12, 13, dark]],
     Smirk: [[11, 13, lip], [12, 13, lip], [13, 12, lip]], Open: [[11, 12, dark], [12, 12, dark], [11, 13, tongue], [12, 13, tongue]],
     Pout: [[11, 12, lip], [12, 12, lip], [11, 13, tone(lip, 0.2)], [12, 13, tone(lip, 0.2)]],
-    Full: [[10, 12, lip], [11, 12, tone(lip, -0.15)], [12, 12, tone(lip, -0.15)], [13, 12, lip], [11, 13, tone(lip, 0.18)], [12, 13, tone(lip, 0.18)]] }[L.mouth];
+    Full: [[10, 12, lip], [11, 12, tone(lip, -0.15)], [12, 12, tone(lip, -0.15)], [13, 12, lip], [11, 13, tone(lip, 0.18)], [12, 13, tone(lip, 0.18)]] }[yawn ? 'Yawn' : talk ? 'Talk' : L.mouth]
+    || (yawn ? [[11, 12, dark], [12, 12, dark], [10, 13, dark], [11, 13, dark], [12, 13, dark], [13, 13, dark], [11, 14, tongue], [12, 14, tongue]]
+             : [[11, 12, dark], [12, 12, dark], [11, 13, tongue], [12, 13, dark]]);
   for (const [x, y, c] of MO) set(x, Math.min(14, y + my), c);
   const blush = mix(skin, '#ff6f86', L.blush === 'Rosy' ? 0.5 : 0.34);
   if (L.blush !== 'None') { for (const x of [7, 8]) both(x, 11, blush); if (L.blush === 'Rosy') { both(6, 11, mix(skin, '#ff6f86', 0.3)); set(12, 11, mix(tone(skin, -0.16), '#ff6f86', 0.25)); } }
@@ -4700,31 +4715,125 @@ for (const r of ROUTES) {
   }
 }
 let walkers = [];
+/* MOVING IN (2026-12-03, Zoe's pick off the Mii Channel's list): someone this phone hasn't seen in the city
+   before walks out of Mini Heights' portal the first time it does, a sparkle at the door, a wave and a little
+   bubble, and joins the walks from there. Newcomers walk ahead of the 24, so they're out to be met. The first
+   visit ever on a phone counts everyone as home already. Kept per phone, ids only (`triacity.seen`) */
+const SEEN_KEY = 'triacity.seen';
 function seedWalkers() {
-  const list = residents.filter(r => r.id !== me.id).slice(0, 24);
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch { /* private */ }
+  const others = residents.filter(r => r.id !== me.id), had = Array.isArray(seen) ? new Set(seen) : null;
+  const fresh = had ? others.filter(r => !had.has(r.id)).slice(-3) : [];
+  const list = [...fresh, ...others.filter(r => !fresh.includes(r))].slice(0, 24);
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...(seen || []), ...others.map(r => r.id)])].slice(-600))); } catch { /* full */ }
+  const portal = LOTS[0], out = nearestNode(portal.cu, portal.fv + 26);
   walkers = list.map((r, k) => {
-    const at = Math.floor(hash(k, strHash(r.id) % 997, 1) * NODES.length);
-    return { r, mini: cleanMini(r.mini, r.id), from: at, to: at, f: 1, u: NODES[at].u, v: NODES[at].v, wait: hash(k, 3) * 3, face: 'down', act: newAct(k) };
+    const at = Math.floor(hash(k, strHash(r.id) % 997, 1) * NODES.length), mini = cleanMini(r.mini, r.id);
+    const w = { r, mini, from: at, to: at, f: 1, u: NODES[at].u, v: NODES[at].v, wait: hash(k, 3) * 3, face: 'down', act: newAct(k) };
+    w.act.chair = optName('mobility', mini.mobility) === 'Wheelchair';
+    // a newcomer starts inside the portal, a beat apart from the next, and walks out to the walk before it
+    if (fresh.includes(r)) Object.assign(w, { from: out, to: out, u: portal.cu, v: portal.fv + 2, wait: 0, face: 'down', intro: { delay: 0.8 + fresh.indexOf(r) * 2.2, age: -1 } });
+    return w;
   });
 }
-// a Mini's little life: when it next blinks, glances, breathes, or shows a bubble
-const newAct = (k) => ({ blink: 2 + hash(k, 7) * 3, look: 3 + hash(k, 8) * 6, lookDir: 0, wave: 0, bubble: null, bubbleT: 6 + hash(k, 9) * 20, greeted: false, k });
+const nearestNode = (u, v) => { let best = 0, d0 = Infinity; NODES.forEach((n, i) => { const d = hyp(n.u - u, n.v - v); if (d < d0) { d0 = d; best = i; } }); return best; };
+// a Mini's little life: when it next blinks, glances, breathes, fidgets, chats, or shows a bubble
+const newAct = (k) => ({ blink: 2 + hash(k, 7) * 3, look: 3 + hash(k, 8) * 6, lookDir: 0, wave: 0, bubble: null, bubbleT: 6 + hash(k, 9) * 20, greeted: false, k,
+  still: 0, fid: null, fidCd: 10 + hash(k, 10) * 25, chat: null, chatCd: 4 + hash(k, 11) * 16, talking: false, squash: 0, shake: 0, chair: false });
 const EMOTES = ['heart', 'note', 'sparkle', 'dots', 'sun'];
+/* IDLE FIDGETS (after the Mii Plaza): a Mini that has stood a while now and then yawns, stretches both arms up,
+   taps a foot, or looks up at the sky, each a second or two and at least 18 seconds apart. Never under Reduce
+   Motion, never while walking, waving or chatting; a foot tap isn't offered in a wheelchair (it wouldn't show) */
+const FIDGETS = { yawn: 1.7, stretch: 1.5, tap: 1.9, sky: 2.2 };
+function fidgetPose(f) {
+  const a = f.age;
+  if (f.kind === 'yawn') return a > 0.25 && a < 1.35 ? ['stand', 'yawn'] : ['stand'];
+  if (f.kind === 'stretch') return a > 0.15 && a < 1.25 ? ['stretch', 'up'] : ['stand', a >= 1.25 && a < 1.4 ? 'blink' : ''];
+  if (f.kind === 'tap') return [Math.floor(a * 5) % 2 ? 'walk1' : 'stand'];
+  return ['stand', a > 1 && a < 1.14 ? 'blink' : 'up'];
+}
+// returns how long a fidget it just started lasts, so a walker can hold still for it
 function stepAct(a, dt, moving) {
   if ((a.blink -= dt) < -0.14) a.blink = 2 + Math.random() * 3.5;
   if (!moving && (a.look -= dt) < 0) { a.lookDir = a.lookDir ? 0 : Math.random() < 0.5 ? 1 : -1; a.look = a.lookDir ? 0.9 + Math.random() : 3 + Math.random() * 6; }
   if (moving) a.lookDir = 0;
   if (a.wave > 0) a.wave -= dt;
+  if (a.squash > 0) a.squash -= dt;
+  if (a.shake > 0) a.shake -= dt;
   if (a.bubble) { if ((a.bubble.t -= dt) < 0) a.bubble = null; }
-  else if ((a.bubbleT -= dt) < 0) { a.bubbleT = 14 + Math.random() * 30; if (!reduce) a.bubble = { kind: EMOTES[Math.floor(Math.random() * EMOTES.length)], t: 2.4 }; }
+  else if (!a.chat && (a.bubbleT -= dt) < 0) { a.bubbleT = 14 + Math.random() * 30; if (!reduce) a.bubble = { kind: EMOTES[Math.floor(Math.random() * EMOTES.length)], t: 2.4 }; }
+  a.still = moving ? 0 : a.still + dt;
+  if (a.fid) { if (moving || a.wave > 0 || a.chat || (a.fid.age += dt) >= FIDGETS[a.fid.kind]) a.fid = null; }
+  else if (!reduce && !moving && !a.chat && a.wave <= 0 && a.still > 2.5 && (a.fidCd -= dt) < 0) {
+    a.fidCd = 18 + Math.random() * 24;
+    const kinds = Object.keys(FIDGETS).filter(k => !(a.chair && k === 'tap')), kind = kinds[Math.floor(Math.random() * kinds.length)];
+    a.fid = { kind, age: 0 };
+    return FIDGETS[kind];
+  }
+  return 0;
+}
+/* TWO RESIDENTS STOP TO CHAT (after the Mii Plaza's gatherings): two walkers who meet on a walk sometimes stop,
+   turn to each other and talk a few seconds, taking turns (the talker's mouth going, now and then a bubble),
+   then wave and go on their way. At most four chats at once, and a resident waits half a minute or so before
+   another. You coming by ends it: they turn and wave to you instead */
+const CHAT_KINDS = ['heart', 'note', 'sun', 'sparkle'];
+function endChat(c) {
+  for (const w of [c.wa, c.wb]) { w.act.chat = null; w.act.talking = false; w.act.chatCd = 25 + Math.random() * 35; w.act.wave = 0.9; w.wait = 0.9; }
+}
+function stepChats(dt) {
+  let live = 0;
+  for (const w of walkers) if (w.act.chat && w.act.chat.wa === w) {
+    const c = w.act.chat; live++;
+    if ((c.t -= dt) <= 0) { endChat(c); continue; }
+    if ((c.swap -= dt) < 0) {
+      c.swap = 0.9 + Math.random() * 1.2; c.lead = 1 - c.lead;
+      const talker = c.lead ? c.wb : c.wa;
+      if (!reduce && Math.random() < 0.3 && !talker.act.bubble) talker.act.bubble = { kind: CHAT_KINDS[Math.floor(Math.random() * CHAT_KINDS.length)], t: 1.8 };
+    }
+    c.wa.act.talking = c.lead === 0; c.wb.act.talking = c.lead === 1;
+    c.wa.wait = c.wb.wait = Math.max(c.wa.wait, c.t + 0.2);
+  }
+  if (reduce || live >= 4) return;
+  const free = (w) => !w.act.chat && !w.intro && w.act.chatCd <= 0 && w.act.wave <= 0 && !w.act.fid;
+  for (let i = 0; i < walkers.length; i++) {
+    const a = walkers[i]; if (!free(a)) continue;
+    for (let j = i + 1; j < walkers.length; j++) {
+      const b = walkers[j]; if (!free(b)) continue;
+      const d = hyp(a.u - b.u, a.v - b.v);
+      if (d > 16 || d < 9 || Math.random() > dt * 1.2) continue;      // near, but never on top of each other
+      const c = { wa: a, wb: b, t: 4 + Math.random() * 3.5, swap: 0.8 + Math.random(), lead: 0 };
+      a.act.chat = b.act.chat = c;
+      a.face = faceFor(b.u - a.u, b.v - a.v); b.face = faceFor(a.u - b.u, a.v - b.v);
+      a.wait = b.wait = c.t + 0.2;
+      if (!a.act.bubble) a.act.bubble = { kind: 'dots', t: 1.3 };
+      return;
+    }
+  }
 }
 function stepWalkers(dt) {
+  for (const w of walkers) if (w.act.chatCd > 0) w.act.chatCd -= dt;
+  stepChats(dt);
   for (const w of walkers) {
+    // a newcomer: in the portal until its turn, then out to the walk, waving, a sparkle at the door
+    if (w.intro) {
+      const I = w.intro, n = NODES[w.from];
+      if ((I.delay -= dt) > 0) continue;
+      if (I.age < 0) { I.age = 0; w.act.bubble = { kind: 'sparkle', t: 2.4 }; }
+      I.age += dt;
+      stepAct(w.act, dt, true);
+      const du = n.u - w.u, dv = n.v - w.v, d = hyp(du, dv);
+      w.face = faceFor(du, dv);
+      if (d < 1 || reduce) { w.u = n.u; w.v = n.v; w.intro = null; w.f = 1; w.act.wave = 1.2; w.wait = 1.4; continue; }
+      const sp = Math.min(d, dt * 30); w.u += du / d * sp; w.v += dv / d * sp; w.introStep = (w.introStep || 0) + sp;
+      continue;
+    }
     const moving = w.wait <= 0 && w.f < 1 && !reduce;
-    stepAct(w.act, dt, moving);
+    const fid = stepAct(w.act, dt, moving);
+    if (fid) w.wait = Math.max(w.wait, fid + 0.3);
     // you came by: they stop, turn to you and wave, once a while
     const near = player && hyp(player.u - w.u, player.v - w.v) < 44;
-    if (near && !w.act.greeted && scene === 'city') { w.act.greeted = true; w.act.wave = 1.2; w.wait = Math.max(w.wait, 2.2); w.face = faceFor(player.u - w.u, player.v - w.v); }
+    if (near && !w.act.greeted && scene === 'city') { if (w.act.chat) endChat(w.act.chat); w.act.greeted = true; w.act.wave = 1.2; w.wait = Math.max(w.wait, 2.2); w.face = faceFor(player.u - w.u, player.v - w.v); }
     if (!near && player && hyp(player.u - w.u, player.v - w.v) > 120) w.act.greeted = false;
     if (w.wait > 0) { w.wait -= dt; continue; }
     if (w.f >= 1) {
@@ -4774,6 +4883,7 @@ function stepPlayer(dt) {
   }
   const moving = !!(dx || dy) && !cardOpen;
   player.moving = moving;
+  player.act.chair = !!home && optName('mobility', home.mini.mobility) === 'Wheelchair';
   stepAct(player.act, dt, moving);
   if (!moving) { player.stuck = 0; return; }
   player.face = faceFor(dx, dy);
@@ -4793,18 +4903,32 @@ function stepPlayer(dt) {
 // standing, a glance now and then, a wave
 function poseOf(face, moving, step, a, t0) {
   let base = 'stand';
+  const fp = !moving && a.fid ? fidgetPose(a.fid) : null;
   if (a.wave > 0) base = 'wave';
   else if (moving) base = Math.floor(step / 9) % 2 ? 'walk0' : 'walk1';
+  else if (fp) base = fp[0];
   const mods = [];
   if (face === 'up') mods.push('back');
   else if (face === 'left' || face === 'right') mods.push('turn');
-  if (face !== 'up') { if (a.blink < 0) mods.push('blink'); else if (!moving && a.lookDir) mods.push(a.lookDir > 0 ? 'look' : 'lookL'); }
-  if (!moving && !reduce && mod(t0 + a.k * 0.37, 2.8) > 1.9) mods.push('breathe');
+  if (face !== 'up') {
+    if (a.blink < 0) mods.push('blink');
+    else if (fp && fp[1]) mods.push(fp[1]);
+    else if (!moving && a.shake > 0) mods.push(Math.floor(a.shake * 10) % 2 ? 'look' : 'lookL');
+    else if (!moving && a.talking && !reduce && Math.floor(t0 * 7 + a.k) % 2) mods.push('talk');
+    else if (!moving && a.lookDir) mods.push(a.lookDir > 0 ? 'look' : 'lookL');
+  }
+  if (a.squash > 0) mods.push('squash');
+  else if (!moving && !reduce && mod(t0 + a.k * 0.37, 2.8) > 1.9) mods.push('breathe');
   return { pose: [base, ...mods].join('+'), flip: face === 'left' };
 }
 
 /* THE ROOM'S MINI: stands about, wanders now and then, walks where you tap, waves when you tap it */
-const roomMini = { u: 4, v: 6, tu: 4, tv: 6, flip: false, wave: 0, idle: 2, blink: 0 };
+/* PICK UP AND DROP (2026-12-03, after the Mii Plaza): hold your Mini (or drag it) and it's lifted off the floor,
+   arms up and feet kicking, its shadow left on the boards; let go and it falls, lands with a squash and a puff of
+   dust, and shakes itself off. MOVING IN: the first time you move in, it comes in through the teal door in a
+   burst of sparkles and waves */
+const LIFT = 14;
+const roomMini = { u: 4, v: 6, tu: 4, tv: 6, flip: false, wave: 0, idle: 2, act: newAct(77), lift: 0, vz: 0, held: false, puff: 0, arrive: -1 };
 
 const poolCache = new Map();
 function poolSpr(r, hex) {
@@ -5083,6 +5207,27 @@ const BUBBLE_ART = {
   hi: ['#.#.#', '#.#..', '###.#', '#.#.#', '#.#.#'],
 };
 const BUBBLE_INK = { heart: '#e64a6e', note: '#5e4fb0', sparkle: '#e0b23a', dots: '#4e5a60', sun: '#e8a33a', hi: '#00a3a6' };
+// a burst of little stars out from (x, y) over `dur` seconds in a person's own colour (Zoe, 2026-12-03: "make
+// sparkles match user color pref"), the heart Tria hands the city as `ink`, its lighter and deeper steps between
+// white ones, fading as it goes; still under Reduce Motion. Tria's teal until their colour is known
+const inkOfId = (id) => { const r = residents.find(q => q.id === id); return (r && r.ink) || '#00c9ce'; };
+const SPARK_CACHE = new Map();
+function sparkInks(ink) {
+  let k = SPARK_CACHE.get(ink);
+  if (!k) { k = ['#ffffff', ink, tone(ink, 0.35), ink, '#ffffff', tone(ink, -0.2)]; SPARK_CACHE.set(ink, k); }
+  return k;
+}
+function drawSparkles(g, x, y, age, dur, ink = '#00c9ce') {
+  const SPARK_INK = sparkInks(ink);
+  const q = Math.max(0, Math.min(1, age / dur)), r = reduce ? 12 : 6 + 12 * (1 - (1 - q) * (1 - q));
+  g.globalAlpha = reduce ? 0.8 : 1 - q * q;
+  SPARK_INK.forEach((c, k) => {
+    const an = k * Math.PI / 3 + 0.4, px = Math.round(x + Math.cos(an) * r), py = Math.round(y + Math.sin(an) * r * 0.8), big = (k + Math.floor(age * 8)) % 2 === 0;
+    g.fillStyle = c; g.fillRect(px, py, 1, 1);
+    if (big) { g.fillRect(px - 1, py, 3, 1); g.fillRect(px, py - 1, 1, 3); }
+  });
+  g.globalAlpha = 1;
+}
 function drawBubble(x, y, kind, age) {
   const art = BUBBLE_ART[kind], w = 13, h = 11, pop = age < 0.12 ? 1 : 0, x0 = x - (w >> 1), y0 = y - h - pop;
   ctx.fillStyle = K; ctx.fillRect(x0 + 1, y0, w - 2, h); ctx.fillRect(x0, y0 + 1, w, h - 2); ctx.fillRect(x0 + 5, y0 + h, 3, 2);
@@ -5229,8 +5374,10 @@ function drawCity() {
   { const a = reduce ? 0.6 : t * 0.045, u = Math.round(BOAT.cu + Math.cos(a) * BOAT.r), v = Math.round(BOAT.cv + Math.sin(a) * BOAT.r * 0.45), s = SPR.boat[reduce ? 0 : Math.floor(t * 1.4) % 2];
     if (s && vis(u, v, s)) add({ kind: 'boat', s, u, v, bob: !reduce && Math.floor(t * 1.1) % 2, P: COMMONS_AT }, fpAt(u, v)); }
   for (const w of walkers) {
-    const moving = w.wait <= 0 && w.f < 1 && !reduce, { pose, flip } = poseOf(w.face, moving, w.f * w.len, w.act, t), s = miniSpr(w.mini, pose, flip, false);
-    if (vis(w.u, w.v, s)) add({ kind: 'mini', w, s, u: w.u, v: w.v, bob: moving && Math.floor(w.f * w.len / 9) % 2 }, fpAt(w.u, w.v));
+    if (w.intro && w.intro.age < 0) continue;                 // a newcomer still inside the portal
+    const moving = w.intro ? !reduce : w.wait <= 0 && w.f < 1 && !reduce, stepN = w.intro ? w.introStep || 0 : w.f * w.len;
+    const { pose, flip } = poseOf(w.face, moving, stepN, w.act, t), s = miniSpr(w.mini, pose, flip, false);
+    if (vis(w.u, w.v, s)) add({ kind: 'mini', w, s, u: w.u, v: w.v, bob: moving && Math.floor(stepN / 9) % 2 }, fpAt(w.u, w.v));
   }
   const meIt = (() => {
     const m = home ? home.mini : seededMini(me.id), { pose, flip } = poseOf(player.face, player.moving, player.step, player.act, t);
@@ -5359,6 +5506,8 @@ function drawItem(it, L, beat, glows, glowing) {
   drawList.push(it);
   // a Mini's bubble rides with it, at its depth, so whatever stands in front of the Mini stands in front of it too
   if (it.kind === 'mini' || it.kind === 'me') { const act = it.kind === 'me' ? player.act : it.w.act; if (act.bubble) drawBubble(c.x, y - 1, act.bubble.kind, 2.4 - act.bubble.t); }
+  // a newcomer stepping out of the portal comes out in a burst of sparkles
+  if (it.kind === 'mini' && it.w.intro && it.w.intro.age < 1.1) drawSparkles(ctx, c.x, c.y - 22, it.w.intro.age, 1.1, it.w.r.ink || '#00c9ce');
   if (glowing) {
     // what's in front hides what shines behind it, then its own light
     cutGlow(it);
@@ -6075,16 +6224,28 @@ function drawRoom() {
   const ox = Math.round(BW / 2), oy = Math.round(BH * 0.5 + 44);
   const front = drawRoomView(ox, oy);
   blit(SPR.room, ox, oy);
-  const m = roomMini, sx = ox + (m.u - m.v), sy = oy + (m.u + m.v) / 2 - ROOM_FLOOR;
-  const moving = (hyp(m.tu - m.u, m.tv - m.v) > 0.6 || m.padMoving) && !reduce;
-  const pose = m.wave > 0 ? 'wave' : moving ? (Math.floor(m.padMoving ? (m.step || 0) / 5 : t * 6) % 2 ? 'walk0' : 'walk1') + (m.back ? '+back' : '') : 'stand' + (m.blink > 0 ? '+blink' : '') + (!reduce && t % 2.6 >= 1.7 ? '+breathe' : '');
+  const m = roomMini, sx = ox + (m.u - m.v), sy = oy + (m.u + m.v) / 2 - ROOM_FLOOR, up = Math.round(m.lift);
+  const aloft = m.held || up > 0;
+  const moving = !aloft && (hyp(m.tu - m.u, m.tv - m.v) > 0.6 || m.padMoving) && !reduce;
+  const pose = aloft ? (reduce ? 'dangle0' : Math.floor(t * 7) % 2 ? 'dangle0' : 'dangle1') + '+happy+talk'
+    : m.wave > 0 ? 'wave' : moving ? (Math.floor(m.padMoving ? (m.step || 0) / 5 : t * 6) % 2 ? 'walk0' : 'walk1') + (m.back ? '+back' : '')
+    : poseOf('down', false, 0, m.act, t).pose;
   const s = miniSpr(home ? home.mini : seededMini(me.id), pose, m.flip, false);
-  // a shadow under the feet
-  ctx.fillStyle = 'rgba(42,26,14,0.35)'; ctx.fillRect(Math.round(sx - 8), Math.round(sy - 1), 16, 2); ctx.fillRect(Math.round(sx - 5), Math.round(sy), 10, 1);
-  blit(s, sx, sy);
+  // the door's sparkles as you move in
+  if (m.arrive >= 0 && m.arrive < 1.1) drawSparkles(ctx, ox - 23, oy - 55, m.arrive, 1.1, inkOfId(me.id));
+  // a shadow under the feet, smaller the higher you're held
+  const sw = Math.max(8, 16 - up * 0.6), sh = Math.round(sw * 0.62);
+  ctx.fillStyle = 'rgba(42,26,14,0.35)'; ctx.fillRect(Math.round(sx - sw / 2), Math.round(sy - 1), Math.round(sw), 2); ctx.fillRect(Math.round(sx - sh / 2), Math.round(sy), sh, 1);
+  // the dust of a landing, puffing out either side of the feet
+  if (m.puff > 0) {
+    const q = 1 - m.puff / 0.45; ctx.globalAlpha = 0.7 * (1 - q); ctx.fillStyle = '#efe4cf';
+    for (const d of [-1, 1]) { const x = Math.round(sx + d * (8 + q * 7)), y = Math.round(sy - 1 - q * 3); ctx.fillRect(x - 1, y, 3, 2); ctx.fillRect(x + d * 3, y + 1, 2, 1); }
+    ctx.globalAlpha = 1;
+  }
+  blit(s, sx, sy - up);
   front();                                  // what stands in front of the room, over it
   drawWeather(0, true, lightNow(), skyLine());
-  drawList = [{ kind: 'me', s, x: Math.round(sx - s.ax), y: Math.round(sy - s.ay) }];
+  drawList = [{ kind: 'me', s, x: Math.round(sx - s.ax), y: Math.round(sy - up - s.ay) }];
   roomOrigin = { ox, oy };
 }
 let roomOrigin = { ox: 0, oy: 0 };
@@ -6108,20 +6269,38 @@ function followCam(dt) {
 }
 // the room's Mini walks with the pad too: up the screen is away from you, so from behind
 function stepRoom(dt) {
-  const m = roomMini, { x: dx, y: dy } = input.dir();
+  const m = roomMini;
+  if (m.puff > 0) m.puff -= dt;
+  if (m.arrive >= 0) m.arrive += dt;
+  // held up: no walking, the shadow following under you; let go: a fall, then the landing
+  if (m.held) { m.lift = reduce ? LIFT : m.lift + (LIFT - m.lift) * (1 - Math.exp(-dt * 14)); stepAct(m.act, dt, true); return; }
+  if (m.lift > 0) {
+    if (reduce) m.lift = 0; else { m.vz += 620 * dt; m.lift -= m.vz * dt; }
+    if (m.lift <= 0) {
+      m.lift = 0; m.vz = 0; m.idle = 2.5;
+      m.act.squash = 0.16; m.act.shake = reduce ? 0 : 0.6; m.puff = reduce ? 0 : 0.45; m.act.still = 0;
+      buzz('place');
+    }
+    return;
+  }
+  const { x: dx, y: dy } = input.dir();
   if (dx || dy) {
     let du = dx / 2 + dy, dv = -dx / 2 + dy; const n = hyp(du, dv) || 1; du /= n; dv /= n;
     const sp = (input.run() ? 52 : 28) * dt;
     m.u = Math.max(-ROOM_WALK, Math.min(ROOM_WALK, m.u + du * sp)); m.v = Math.max(-ROOM_WALK, Math.min(ROOM_WALK, m.v + dv * sp));
     m.tu = m.u; m.tv = m.v; m.flip = dx < 0; m.back = dy < 0; m.padMoving = true; m.idle = 6; m.step = (m.step || 0) + sp;
+    stepAct(m.act, dt, true);
     return;
   }
   m.padMoving = false;
   const du = m.tu - m.u, dv = m.tv - m.v, d = hyp(du, dv);
   if (d > 0.6) { const s = Math.min(d, dt * 14); m.u += du / d * s; m.v += dv / d * s; m.flip = (du - dv) < 0; m.back = (du + dv) < -0.2; }
+  else if (m.arrive >= 0) { m.arrive = -1; m.wave = 1.2; m.idle = 3; }
   else if ((m.idle -= dt) < 0 && !reduce) { m.idle = 3 + Math.random() * 5; m.tu = (Math.random() * 2 - 1) * (ROOM_WALK - 4); m.tv = (Math.random() * 2 - 1) * (ROOM_WALK - 4); }
   if (m.wave > 0) m.wave -= dt;
-  if (m.blink > 0) m.blink -= dt; else if (Math.random() < dt / 3) m.blink = 0.14;
+  m.act.chair = !!home && optName('mobility', home.mini.mobility) === 'Wheelchair';
+  const fid = stepAct(m.act, dt, d > 0.6 || m.wave > 0);
+  if (fid) m.idle = Math.max(m.idle, fid + 0.6);
 }
 let last = performance.now();
 function frame(now) {
@@ -6236,7 +6415,29 @@ cv.addEventListener('pointerdown', (e) => {
     const [a, b] = [...pts.values()]; pinch = { d: hyp(a.x - b.x, a.y - b.y), n: Math.round(PX * (devicePixelRatio || 1)) }; down = null; dragging = false; return;
   }
   down = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, id: e.pointerId };
+  // in My Space, a finger on your Mini may pick it up: held a moment, or dragged
+  const me0 = drawList[0];
+  if (scene === 'room' && me0 && inkAt(me0.s, e.clientX / PX - me0.x, e.clientY / PX - me0.y)) {
+    const m = roomMini, fx = e.clientX / PX, fy = e.clientY / PX;
+    grab = { id: e.pointerId, ox: roomOrigin.ox + (m.u - m.v) - fx, oy: roomOrigin.oy + (m.u + m.v) / 2 - ROOM_FLOOR - m.lift - fy, up: false };
+    grab.timer = setTimeout(() => liftMini(e.pointerId), 260);
+  }
 });
+let grab = null;
+function liftMini(id) {
+  if (!grab || grab.id !== id || grab.up) return;
+  const m = roomMini;
+  grab.up = true; m.held = true; m.vz = 0; m.tu = m.u; m.tv = m.v; m.wave = 0; m.arrive = -1; m.act.fid = null; m.padMoving = false;
+  cv.setPointerCapture?.(id);
+  buzz('pick');
+}
+// the finger holds the Mini where it took it; the floor under it (the shadow) is that point less the lift
+function carryMini(e) {
+  const m = roomMini, x = e.clientX / PX + grab.ox, y = e.clientY / PX + grab.oy + m.lift;
+  const a = x - roomOrigin.ox, b = 2 * (y - roomOrigin.oy + ROOM_FLOOR), u = (a + b) / 2, v = (b - a) / 2;
+  m.u = m.tu = Math.max(-ROOM_WALK, Math.min(ROOM_WALK, u)); m.v = m.tv = Math.max(-ROOM_WALK, Math.min(ROOM_WALK, v));
+  m.flip = false; m.back = false;
+}
 cv.addEventListener('pointermove', (e) => {
   if (!pts.has(e.pointerId)) return;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -6244,6 +6445,11 @@ cv.addEventListener('pointermove', (e) => {
     const [a, b] = [...pts.values()], q = hyp(a.x - b.x, a.y - b.y) / pinch.d;
     const n = Math.max(NMIN, Math.min(NMAX, Math.round(pinch.n * q)));
     if (n !== Math.round(PX * (devicePixelRatio || 1))) setZoom(n);
+    return;
+  }
+  if (grab && e.pointerId === grab.id) {
+    if (!grab.up && hyp(e.clientX - down.x, e.clientY - down.y) > 8) liftMini(e.pointerId);
+    if (grab.up) carryMini(e);
     return;
   }
   if (!down || e.pointerId !== down.id || scene !== 'city') return;
@@ -6254,6 +6460,11 @@ cv.addEventListener('pointermove', (e) => {
 const endDrag = (e) => {
   pts.delete(e.pointerId);
   if (pinch) { if (pts.size < 2) pinch = null; return; }
+  if (grab && e.pointerId === grab.id) {
+    clearTimeout(grab.timer);
+    const held = grab.up; grab = null;
+    if (held) { roomMini.held = false; roomMini.vz = 0; down = null; dragging = false; return; }
+  }
   if (!down || e.pointerId !== down.id) return;
   const was = dragging; dragging = false; down = null;
   if (!was && e.type === 'pointerup') tap(e.clientX / PX, e.clientY / PX);
@@ -6383,7 +6594,7 @@ function goHome() {
   if (!home) return openMaker(true);
   closeCard(); scene = 'room'; keepPos();
   if (!SPR.room) SPR.room = render(roomModel, ROOM_R, ROOM_Z);
-  roomMini.u = roomMini.tu = -10; roomMini.v = roomMini.tv = 20; roomMini.idle = 1.5;
+  Object.assign(roomMini, { u: -10, tu: -10, v: 20, tv: 20, idle: 1.5, held: false, lift: 0, vz: 0, puff: 0, arrive: -1 }); grab = null;
   prompt.hidden = true; promptKey = ''; target = null;
   setTitle(); setDock(); layout();
 }
@@ -6513,25 +6724,63 @@ function paintThumbs() {
 }
 /* YOU, ALIVE: eight beats a second like the city, a breath every couple of seconds, a blink now and then,
    a wave when tapped; the bar's copy follows once the stage is scrolled away */
-let mkTimer = 0, mkT = 0, mkBlinkAt = 2.2, mkWave = 0, mkPose = '';
-function mkLoop(on) {
-  clearInterval(mkTimer); mkPose = '';
-  if (!on) return;
-  mkTimer = setInterval(() => {
-    if ($('#maker').hidden) { clearInterval(mkTimer); return; }
-    mkT += 0.125;
+let mkTimer = 0, mkT = 0, mkBlinkAt = 2.2, mkWave = 0, mkPose = '', mkFlip = false;
+/* THE MAKER'S REACTIONS (2026-12-03, after Mii creation): your Mini answers what you changed. New hair, it shakes
+   its head side to side; shoes, socks or bottoms, it looks down at them; a top, a layer or a fit, a little turn to
+   show it off; eyes, a slow double blink; headwear, a look up at it; the body, a stretch; anything else, a happy
+   squint. Done and Move in end on a spin. Each is a few beats of poses, `[pose, flipped, seconds]` */
+const MK_REACT = {
+  hair:  [['stand+turn', 0, 0.125], ['stand+turn', 1, 0.125], ['stand+turn', 0, 0.125], ['stand+turn', 1, 0.125], ['stand+happy', 0, 0.5]],
+  feet:  [['stand+down', 0, 1]],
+  twirl: [['stand+turn', 0, 0.125], ['stand+back', 0, 0.125], ['stand+turn', 1, 0.125], ['stand+happy', 0, 0.5]],
+  eyes:  [['stand+blink', 0, 0.125], ['stand', 0, 0.25], ['stand+blink', 0, 0.125], ['stand+happy', 0, 0.375]],
+  hat:   [['stand+up', 0, 1]],
+  body:  [['stretch+up', 0, 0.625], ['stand+happy', 0, 0.375]],
+  happy: [['stand+happy', 0, 0.625]],
+  spin:  [['stand+turn', 0, 0.125], ['stand+back', 0, 0.125], ['stand+turn', 1, 0.125], ['stand', 0, 0.125], ['wave+happy', 0, 0.25]],
+};
+const MK_KIND = {
+  hair: 'hair', hairC: 'hair', dye: 'hair', hairC2: 'hair',
+  shoes: 'feet', shoeC: 'feet', socks: 'feet', bottom: 'feet', botC: 'feet', wear: 'feet',
+  top: 'twirl', topC: 'twirl', topC2: 'twirl', print: 'twirl', outer: 'twirl', outerC: 'twirl',
+  eyes: 'eyes', eyeC: 'eyes', hat: 'hat', hatC: 'hat',
+  skin: 'body', build: 'body', height: 'body', mobility: 'body', limb: 'body',
+};
+let mkReact = null;
+function react(kind) {
+  if (reduce) return;
+  mkReact = { seq: MK_REACT[kind] || MK_REACT.happy, i: 0, left: (MK_REACT[kind] || MK_REACT.happy)[0][2] };
+  mkWave = 0; mkTick(true);
+}
+function mkTick(now) {
+  if (!now) mkT += 0.125;
+  let pose, flip = false;
+  if (mkReact) {
+    if (!now && (mkReact.left -= 0.125) <= 0.001) { mkReact.i++; if (mkReact.i < mkReact.seq.length) mkReact.left = mkReact.seq[mkReact.i][2]; }
+    if (mkReact.i >= mkReact.seq.length) mkReact = null;
+    else { pose = mkReact.seq[mkReact.i][0]; flip = !!mkReact.seq[mkReact.i][1]; }
+  }
+  if (!pose) {
     let blink = false;
     if (!reduce && mkT >= mkBlinkAt) { blink = true; if (mkT >= mkBlinkAt + 0.13) mkBlinkAt = mkT + 2.4 + Math.random() * 2.6; }
     const breathe = !reduce && (mkT % 2.6) >= 1.7;
     if (mkWave > 0) mkWave -= 0.125;
-    const pose = (mkWave > 0 ? 'wave' : 'stand') + (blink ? '+blink' : '') + (breathe ? '+breathe' : '');
-    if (pose !== mkPose) { mkPose = pose; paintMaker(); }
+    pose = (mkWave > 0 ? 'wave' : 'stand') + (blink ? '+blink' : '') + (breathe ? '+breathe' : '');
+  }
+  if (pose !== mkPose || flip !== mkFlip) { mkPose = pose; mkFlip = flip; paintMaker(); }
+}
+function mkLoop(on) {
+  clearInterval(mkTimer); mkPose = ''; mkFlip = false; mkReact = null;
+  if (!on) return;
+  mkTimer = setInterval(() => {
+    if ($('#maker').hidden) { clearInterval(mkTimer); return; }
+    mkTick(false);
   }, 125);
   paintMaker();
 }
 function paintMaker() {
   if (!draft) return;
-  const pose = mkPose || 'stand', s = miniSpr(draft, pose, false, false);
+  const pose = mkPose || 'stand', s = miniSpr(draft, pose, mkFlip, false);
   const c = $('#mkCv'), g = c.getContext('2d');
   c.width = s.width; c.height = s.height; c.style.width = s.width * 4 + 'px'; c.style.height = s.height * 4 + 'px';
   g.clearRect(0, 0, c.width, c.height); g.drawImage(s, 0, 0);
@@ -6546,12 +6795,12 @@ $('#mkTabs').addEventListener('click', (e) => {
 });
 $('#mkOpts').addEventListener('click', (e) => {
   const f = e.target.closest('[data-fit]');
-  if (f) { applyFit(draft, FITS[+f.dataset.fit]); buzz('place'); changed(); hop(); paintMaker(); paintThumbs(); return; }
+  if (f) { applyFit(draft, FITS[+f.dataset.fit]); buzz('place'); changed(); hop(); paintMaker(); paintThumbs(); react('twirl'); return; }
   const b = e.target.closest('[data-k]'); if (!b) return;
   const k = b.dataset.k, shown = () => GROUPS[makerTab].filter(g => !g[3] || g[3](draft)).map(g => g[0]).join();
   const before = shown();
   if (draft[k] === +b.dataset.i) return;
-  draft[k] = +b.dataset.i; buzz('select'); changed(); hop(); paintMaker();
+  draft[k] = +b.dataset.i; buzz('select'); changed(); hop(); paintMaker(); react(MK_KIND[k] || 'happy');
   // a pick that shows or hides a group (a graphic tee's print, a layer's colour) redraws the tab in place
   if (shown() !== before || k === 'hat') { const y = $('.mk-body').scrollTop; paintOpts(); $('.mk-body').scrollTop = y; } else paintThumbs();
 });
@@ -6577,8 +6826,15 @@ $('#mkFoot').addEventListener('click', (e) => {
   if (k === 'keep') { asking = false; buzz('select'); paintFoot(); }
   else if (k === 'discard') closeMaker();
   else if (k === 'shuffle') { if (undoDraft) { draft = undoDraft; undoDraft = null; clearTimeout(undoTimer); buzz('select'); hop(); paintFoot(); paintMaker(); paintOpts(); } else shuffleTab(); }
-  else if (k === 'done') saveMaker();
+  else if (k === 'done') {
+    // a spin, then in you go
+    if (mkSaving) return;
+    if (reduce || (home && !isDirty())) { saveMaker(); return; }
+    mkSaving = true; react('spin'); buzz('pick');
+    setTimeout(() => { mkSaving = false; if (!$('#maker').hidden) saveMaker(); }, 640);
+  }
 });
+let mkSaving = false;
 // the bar's copy of you, once the stage has scrolled out of sight
 new IntersectionObserver(([en]) => { const p = $('#mkPeek'); p.hidden = en.isIntersecting; if (!p.hidden) paintMaker(); }, { root: $('.mk-body'), threshold: 0.15 }).observe($('#mkStage'));
 function saveMaker() {
@@ -6595,6 +6851,8 @@ function saveMaker() {
     const p = lotOfId(me.id);
     toast(p ? `Welcome home. You live in ${LOTS[p.lot].name}, ${aptName(p)}.` : 'Welcome to Mini City.');
     goHome();
+    // moving in: you come in through the teal door, in your own sparkles, and wave
+    Object.assign(roomMini, { u: reduce ? -10 : -ROOM_WALK - 2, v: reduce ? 20 : -17, arrive: 0 });
   } else { roomMini.wave = 1.1; setDock(); draw(); }
 }
 
@@ -6703,6 +6961,7 @@ if (DEV) window.TC = {
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
   jobsLeft: () => jobs.length, PLANTS_O, WILD, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
+  roomMini, goHome: () => goHome(), goCity: () => goCity(), openMaker, react, saveMaker, seedWalkers, NODES, home: () => home,
 };
 
 </script>

@@ -265,6 +265,22 @@ game its handle (`window.__cd`).
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**The Minis' little life, after the Mii Channel (2026-12-03)** (Zoe picked five from a study of the Wii's Mii
+Channel: "two residents stop to chat, pick up and drop, maker reactions, idle fidgets, Moving in", then "make
+sparkles match user color pref"). New poses in `miniPixels`: bases `stretch`, `dangle0`/`dangle1` (both arms up
+in a V clear of the hair, `reach`; a left arm with a cane, crutch, limb difference or prosthetic stays down) and
+mods `+talk`, `+yawn`, `+up`, `+down`, `+happy`, `+squash`. **IDLE FIDGETS** (`FIDGETS`, `fidgetPose`, in
+`stepAct`, which returns a fidget's length so a walker holds still for it): yawn, stretch, foot tap (never in a
+wheelchair, `act.chair`), a look at the sky, 18s or more apart. **CHATS** (`stepChats`, `endChat`): two walkers
+9 to 16 apart may stop, face, talk in turns, wave and part; four at once at most; you coming by ends it.
+**MOVING IN** (`SEEN_KEY` `triacity.seen`, ids only): a resident this phone hasn't seen walks out of Mini
+Heights' portal (`w.intro`) ahead of the 24; the first visit ever counts everyone seen. Your own first Move in
+walks in through My Space's teal door (`roomMini.arrive`). **Sparkles wear the person's colour**
+(`drawSparkles(…, ink)`, the resident's `ink`, `inkOfId`). **PICK UP AND DROP** in My Space (`liftMini`,
+`carryMini`, `grab`, `LIFT`): hold 260ms or drag 8px on your Mini; let go and it falls, squashes, puffs dust and
+shakes off. **The maker reacts** (`MK_REACT`, `MK_KIND`, `react`, `mkTick`): hair a head shake, feet a look
+down, a top or fit a turn, eyes a double blink, headwear a look up, the body a stretch, else a happy squint;
+Done and Move in spin first (`mkSaving`, 640ms). Under Reduce Motion nothing fidgets, chats or spins; a pick up still lifts and drops, without the kick or the dust.
 **THE BASE, CyberDefense's, in the south east (2026-12-03)** (Zoe: "add the base from cyberdefense to the tria map,
 bottom right, replace some of the fields. this will be where users can play the game", "redesign the base as needed
 to fit the mini city vibe", "put the walkway all the way around and make the building on it 1 story"). A place
