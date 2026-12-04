@@ -331,7 +331,13 @@ terminal** carry their facades round; the terminal's doors were drawn behind its
 model now runs to the rotunda's back. Each band has a ribbon of glass set into its face (lit after dark),
 the rim is a slim parapet with a teal line and a ring of planting, and a ribbed glass dome stands on a
 little drum with an oculus lantern (it was a squashed lens); the green strands are gone. Its sign floats
-at 144. Everything below about the head-on view, the sky band over
+at 144. **THE LAYER AUDIT (2026-12-03)** (Zoe: "lights that are on are on top of minis ... same for
+some buildings"): things are drawn ONCE each in `depthOrder`, a topological sort over every pair whose pictures
+meet (one footprint wholly past the other along u or v is in front, else u + v through their middles; a Mini on
+the sundial or fountain is over it; a jet in the air over all). The old sort plus "draw it again over the
+building" repainted whole sprites over whatever stood in front of them. A see-through building cuts its light
+off the Minis it shows (`cutGlow`), a bubble is drawn at its Mini's depth, and the jet's lights and the
+turbines' beacons are on the glow layer, so what stands in front hides them. Everything below about the head-on view, the sky band over
 the city and the backdrop sea behind it is history.
 
 **The town rebuilt 2026-12-03: eco futurism, a park in the middle, a smart city** (Zoe:

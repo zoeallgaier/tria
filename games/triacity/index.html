@@ -1794,7 +1794,7 @@ function jetLights(F, glows) {
   if (mod(t, 1.1) < 0.14) lit.push([at(JET_BEACON), jetBeaconDot, '#ff4f6a']);
   const m = mod(t + 0.4, 1.3);
   if (F.v === PLANE_LANE && (m < 0.06 || (m > 0.16 && m < 0.22))) for (const p of JET_STROBES) lit.push([at(p), jetStrobeDot, '#ffffff']);
-  for (const [c, s, hex] of lit) { px1(c.x, c.y, hex); glows.push([s, c.x - s.r, c.y - s.r, 1]); }
+  for (const [c, s, hex] of lit) { px1(c.x, c.y, hex); if (glows) gctx.drawImage(s, c.x - s.r, c.y - s.r); }
 }
 
 
@@ -4415,7 +4415,6 @@ function drawBadges() {
    label, steam off the café's cup, the newsstand's ticker running, the Town Hall's clock telling Utah's time and
    its flag; the Wind Meadow's blades are turned where the turbines are drawn —— */
 function px1(x, y, hex) { ctx.fillStyle = hex; ctx.fillRect(x, y, 1, 1); }
-let BEACONS = [];                          // where the turbines' night lights are, this frame
 // THE FILM on the cinema's screen: three little scenes in turn, a sunset over the Wasatch with the sun going
 // down, waves rolling in, a night of stars with a shooting one; drawn on a canvas of its own, which glows
 const FILM = document.createElement('canvas'); FILM.width = SCREEN.x1 - SCREEN.x0; FILM.height = SCREEN.z1 - SCREEN.z0;
@@ -4538,7 +4537,7 @@ function drawCity() {
   const L = lightNow(), night = L.night, beat = reduce ? 0 : Math.floor(t * 3), ph = reduce ? 0 : Math.floor(t * 3) % PH_N;
   const FL = planeAt(t + PLANE_T0);                // where the jet is this frame, for its shadow and itself
   const cx = Math.round(cam.x), cy = Math.round(cam.y);
-  skyPan = -cx; BEACONS = [];
+  skyPan = -cx;
   ctx = main; main.clearRect(0, 0, BW, BH);
   // THE GROUND LAYER, washed by the hour, then lit by what falls on it after dark
   ctx = octx; octx.clearRect(0, 0, BW, BH);
@@ -4650,7 +4649,6 @@ function drawCity() {
     const it = { kind: 'me', s: miniSpr(m, pose, flip, false), u: player.u, v: player.v, bob: player.moving && Math.floor(player.step / 9) % 2 };
     add(it, fpAt(player.u, player.v)); return it;
   })();
-  items.sort((a, b) => a.k - b.k || a.u - b.u);
   // where each will land on the screen, and whether it hides you (a building between you and the camera goes
   // see-through, so you never lose your Mini)
   const meC = scr(player.u, player.v), meRows = [meC.y - 8, meC.y - 26, meC.y - 42];
@@ -4665,23 +4663,15 @@ function drawCity() {
     }
   }
   drawList = [];
-  const glows = [], minis = new Set();
-  const overlap = (a, b) => a.x < b.x + b.s.width && b.x < a.x + a.s.width && a.y < b.y + b.s.height && b.y < a.y + a.s.height;
-  const done = [];
-  for (const it of items) {
-    drawItem(it, L, beat, glows, glowing);
-    if (it.big) {
-      // what stands in front of this building but was drawn before it, drawn again over it
-      for (const o of done) if (o !== it && before(o.fp, it.fp) && overlap(o, it)) drawItem(o, L, beat, glows, glowing);
-    }
-    done.push(it);
-    if (it.kind === 'mini' || it.kind === 'me') minis.add(it);
+  const order = depthOrder(items), drawn = [];
+  for (const it of order) {
+    drawItem(it, L, beat, null, glowing);
+    // a building gone see-through so you can see a Mini behind it lets that Mini through its light too: its
+    // windows and lobby glow are laid on the glow layer over everything, and lit glass read as on top of them
+    if (glowing && it.big && it.a < 1) for (const o of drawn) if ((o.kind === 'mini' || o.kind === 'me') && boxesMeet(o, it)) cutGlow(o);
+    drawn.push(it);
   }
-  // the bubbles over the Minis' heads, and the goal of a tap
-  for (const it of minis) {
-    const a = it.kind === 'me' ? player.act : it.w.act;
-    if (a.bubble) drawBubble(it.c.x, it.y - 1, a.bubble.kind, 2.4 - a.bubble.t);
-  }
+  // the goal of a tap
   if (player.goal) { const c = scr(player.goal.u, player.goal.v), k = Math.floor(t * 6) % 2; ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 4 - 2 * k, c.y, 2, 1); ctx.fillRect(c.x + 3 + 2 * k, c.y, 2, 1); ctx.fillRect(c.x, c.y - 2 - k, 1, 1); ctx.fillRect(c.x, c.y + 2 + k, 1, 1); }
   washLayer(L);
   ctx = main; ctx.drawImage(off, 0, 0);
@@ -4689,12 +4679,6 @@ function drawCity() {
   // the lobbies, the lamps, the signs
   if (glowing) {
     ctx.globalAlpha = Math.min(1, night * 1.1); ctx.drawImage(glowCv, 0, 0);
-    for (const g of glows) { ctx.globalAlpha = Math.min(1, night * 1.1) * g[3]; ctx.drawImage(g[0], g[1], g[2]); }
-    // the turbines' red lights, blinking together as a wind farm's do
-    if (reduce || mod(t, 2.4) < 0.5) for (const b of BEACONS) {
-      ctx.globalAlpha = Math.min(1, night * 1.2); ctx.fillStyle = '#ff5a6e'; ctx.fillRect(b.x - 1, b.y - 1, 2, 2);
-      ctx.globalAlpha = Math.min(1, night * 1.2) * 0.35; ctx.fillRect(b.x - 2, b.y - 1, 4, 2); ctx.fillRect(b.x - 1, b.y - 2, 2, 4);
-    }
     ctx.globalAlpha = 1;
   }
   // your window, marked: the heart bubble floating over it
@@ -4706,6 +4690,56 @@ function drawCity() {
   drawWeather(0, false, L);
   drawBadges();
   paintPrompt();
+}
+/* THE LAYER AUDIT (Zoe, 2026-12-03: "lights that are on are on top of minis ... same for some buildings"). Things
+   used to be sorted by one number each and a building's neighbours in front drawn AGAIN over it; the second
+   drawing repainted the whole sprite, so a thing behind could come back over whatever stood in front of it and
+   was drawn in between (the Terminal's lit glass over Tria Tower, a tree over the park's gate), and its light
+   with it. Now every pair whose pictures meet on the screen is put in order once, by their footprints: one wholly
+   past the other along u or v is in front; else, two points or two footprints that overlap, the one further down
+   the screen (u + v through their middles) is. Then a topological sort draws each thing once, after everything
+   behind it. A jet in the air is over everything; a Mini's box reaches up over its head for its bubble */
+const midK = (it) => (it.fp[0] + it.fp[2] + it.fp[1] + it.fp[3]) / 2;
+const boxOf = (it) => { const up = it.kind === 'mini' || it.kind === 'me' ? 16 : 0; return [it.x, it.y - up, it.x + it.s.width, it.y + it.s.height]; };
+const boxesMeet = (a, b) => { const A = boxOf(a), B = boxOf(b); return A[0] < B[2] && B[0] < A[2] && A[1] < B[3] && B[1] < A[3]; };
+const FLAT = new Set(['sundial', 'fountain']);
+const on = (a, b) => a.u >= b.fp[0] && a.u <= b.fp[2] && a.v >= b.fp[1] && a.v <= b.fp[3];
+function depthOrder(items) {
+  const n = items.length, key = items.map(it => it.kind === 'plane' && !it.big ? 1e9 : midK(it));
+  const boxes = items.map(boxOf), after = items.map(() => []), need = new Int32Array(n);
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const A = boxes[i], B = boxes[j];
+    if (!(A[0] < B[2] && B[0] < A[2] && A[1] < B[3] && B[1] < A[3])) continue;
+    let iFront;
+    if (key[i] >= 1e9 || key[j] >= 1e9) iFront = key[i] > key[j];
+    else {
+      const fi = before(items[i].fp, items[j].fp), fj = before(items[j].fp, items[i].fp);
+      // what stands on something flat (the sundial's dial, the fountain's terrace) is over it wherever it stands
+      const oi = FLAT.has(items[j].kind) && !FLAT.has(items[i].kind) && on(items[i], items[j]), oj = FLAT.has(items[i].kind) && !FLAT.has(items[j].kind) && on(items[j], items[i]);
+      iFront = oi || oj ? oi : fi !== fj ? fi : key[i] > key[j] || (key[i] === key[j] && items[i].u > items[j].u);
+    }
+    if (iFront) { after[j].push(i); need[i]++; } else { after[i].push(j); need[j]++; }
+  }
+  // Kahn's, taking the furthest back of whatever is free; a cycle (rare, three things leaning on each other) is
+  // broken at the furthest back of what is left
+  const out = [], left = new Set(items.keys());
+  let ready = [...left].filter(i => !need[i]);
+  while (left.size) {
+    let pick = -1;
+    for (const i of ready) if (pick < 0 || key[i] < key[pick]) pick = i;
+    if (pick >= 0) ready.splice(ready.indexOf(pick), 1);
+    else { for (const i of left) if (pick < 0 || key[i] < key[pick]) pick = i; }
+    left.delete(pick); out.push(items[pick]);
+    for (const j of after[pick]) if (--need[j] === 0 && left.has(j)) ready.push(j);
+  }
+  return out;
+}
+// what stands here hides whatever shines behind it on the glow layer
+function cutGlow(it) {
+  const s = it.s;
+  gctx.globalCompositeOperation = 'destination-out';
+  if (it.flip) { gctx.save(); gctx.translate(it.c.x, 0); gctx.scale(-1, 1); gctx.drawImage(s, -s.ax, it.y); gctx.restore(); } else gctx.drawImage(s, it.x, it.y);
+  gctx.globalCompositeOperation = 'source-over';
 }
 // one thing on the board: its sprite (its shadow first if a Mini's, its crown leaning in the breeze if a tree's),
 // what is laid over it (a tower's windows, a shop's moving parts, a turbine's blades), and what it hides of the
@@ -4735,14 +4769,14 @@ function drawItem(it, L, beat, glows, glowing) {
   } else ctx.drawImage(s, x, y);
   ctx.globalAlpha = 1;
   drawList.push(it);
+  // a Mini's bubble rides with it, at its depth, so whatever stands in front of the Mini stands in front of it too
+  if (it.kind === 'mini' || it.kind === 'me') { const act = it.kind === 'me' ? player.act : it.w.act; if (act.bubble) drawBubble(c.x, y - 1, act.bubble.kind, 2.4 - act.bubble.t); }
   if (glowing) {
     // what's in front hides what shines behind it, then its own light
-    gctx.globalCompositeOperation = 'destination-out';
-    if (it.flip) { gctx.save(); gctx.translate(c.x, 0); gctx.scale(-1, 1); gctx.drawImage(s, -s.ax, y); gctx.restore(); } else gctx.drawImage(s, x, y);
-    gctx.globalCompositeOperation = 'source-over';
+    cutGlow(it);
     if (s.glow) { gctx.globalAlpha = a; if (it.flip) { gctx.save(); gctx.translate(c.x, 0); gctx.scale(-1, 1); gctx.drawImage(s.glow, -s.ax, y); gctx.restore(); } else gctx.drawImage(s.glow, x, y); gctx.globalAlpha = 1; }
   }
-  if (it.kind === 'plane') jetLights(it.F, glows);
+  if (it.kind === 'plane') jetLights(it.F, glowing);
   if (it.kind === 'tower') {
     // each home's window: who lives there, and whether their lights are on, laid on the tower's south face
     const lot = lotsNow[it.li], T = lot.L;
@@ -4762,7 +4796,9 @@ function drawItem(it, L, beat, glows, glowing) {
     const r = rotorSpr(WIND_R, Math.floor(mod(turn, ROTOR_THIRD) / ROTOR_THIRD * ROTOR_STEPS) % ROTOR_STEPS);
     ctx.globalAlpha = a; drawFace(ctx, r, hub.x, hub.y, r.o, r.o); ctx.globalAlpha = 1;
     if (glowing) { gctx.globalCompositeOperation = 'destination-out'; drawFace(gctx, r, hub.x, hub.y, r.o, r.o); gctx.globalCompositeOperation = 'source-over'; }
-    BEACONS.push(scr(T.u, T.v - 3, WIND_H + 7));
+    // its red light, blinking with the others as a wind farm's do, on the glow layer so a tree in front hides it
+    const b = scr(T.u, T.v - 3, WIND_H + 7);
+    if (glowing && (reduce || mod(t, 2.4) < 0.5)) { gctx.fillStyle = '#ff5a6e'; gctx.fillRect(b.x - 1, b.y - 1, 2, 2); gctx.globalAlpha = 0.35; gctx.fillRect(b.x - 2, b.y - 1, 4, 2); gctx.fillRect(b.x - 1, b.y - 2, 2, 4); gctx.globalAlpha = 1; }
     drawList.push({ kind: 'blades', P: MEADOW_AT, box: [hub.x - WIND_R, hub.y - WIND_R, 2 * WIND_R, 2 * WIND_R + WIND_R] });
   }
 }
