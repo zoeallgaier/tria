@@ -280,6 +280,26 @@ NEAR you. `hyp` replaces `Math.hypot` (several times slower, millions of calls),
 (route()'s first line, `gameAt`): the world landing behind the page re-routed it and remounted the
 game every open, throwing the load away (and in two, it would have said you left).
 
+**The foliage, grown again, and THE WILDS (2026-12-03)** (Zoe: "redesign all foliage in mini city to be prettier
+and more organic looking. Add forestry and natural anvironments outside mini city", then "redesign the park willows").
+THE FOLIAGE in the game: every tree is `broadleaf` (a leaning, tapering trunk out of a root flare, forking into limbs
+and twigs, leaves as lumpy clumps on the crown's shell via `vnoise3`, holes in the outer leaves, flecks of new growth,
+a second colour turning in patches) or `conifer` (drooping star shaped whorls, ragged tips, a leader), the willows
+`weeping` (a low dome, curtains of strands round its rim, outer ones longest, flaring, ragged hems, gaps to the
+trunk). New ramps `leaf`, `lime`, `fir`, `olive`, `juni`. `TREE_KINDS` holds each kind's seeds: a kind has VARIANTS
+`kind_1`, `kind_2` (`vary` picks one per spot), each its own kept sprite; **only a kind's first variant is traced
+behind the splash**, the rest stand in with it until made (`kindOf`), which is what kept the first screen level with
+before (1.8s against 1.74s headless). Each builder declares its own box (`.r`, `.z`); never scan a model for one at
+load. Rooftop trees (`puffTree`) are clumps too, and My Space's lot grows the city's trees at half size (`PLANTS`'
+`lot`, read by vPlant). **THE WILDS** (`WILD`, its own list beside DECOR, never solids, so never in `blocked`'s
+loop): past the hedge out to `WILD_OUT` (640, what the camera's clamp can show), laid from a jittered grid once:
+west montane conifers and aspen groves with THE CREEK (`creekAt`) into the sea, east aspen and maple round THE TARN
+(`tarnAt`), south foothills (oak, juniper, boulders, conifers higher), clearings (`woodsWild`), understory (ferns,
+berries, logs, stumps, boulders, wildflowers `bloomO`), willows and reeds at the water, and THE TRAILS
+(`trailWild`) out of Main Street's ends and the meadow's foot. Its ground is `wildGround` (needles, litter or dry
+grass by `regionOf`, the shore running on past the town), darker under each crown from `wildShade`, an alpha mask
+baked once at half resolution. The town keeps NO FLOURISH; the wilds' flowers and shrubs are nature, outside it.
+
 **The weather is Provo's, live (2026-12-03)** (Zoe: "integrate live weather cycles (rain, overcast,
 storm, snow, etc) and other environmentals into the day/night cycle flow", "it should be accurate to utah
 county weather"): THE WEATHER in the game, after `lightNow`. Open-Meteo's `current` for 40.23, -111.66

@@ -297,6 +297,12 @@ const RAMP = {
   ember: ['#3a0f0a', '#6e1e12', '#a8321c', '#d9542a', '#f48a3a'],
   sage:  ['#33422c', '#5c7450', '#8aa676', '#b4cc9a', '#dde9c8'],
   lupin: ['#2a2050', '#43357e', '#5e4fb0', '#7b6fd6', '#b4a8f0'],
+  // THE FOLIAGE's (2026-12-03): a broadleaf's summer green, an aspen's lime, a conifer's blue green, an oak's olive
+  leaf:  ['#12280e', '#22461a', '#386d24', '#5c9c34', '#a2d25e'],
+  lime:  ['#17300e', '#2c5618', '#4a8626', '#7cbc3c', '#c6ea7c'],
+  fir:   ['#081a16', '#11302a', '#1c4a3c', '#2c6a52', '#68a08a'],
+  olive: ['#1d260f', '#35441b', '#4f6428', '#7a923c', '#b4c67a'],
+  juni:  ['#13241e', '#22402f', '#365c44', '#56805c', '#8eae86'],
   // the High Street's and the Library's: warm brick, sandstone
   brick: ['#3a1814', '#6e2a20', '#9e3e2c', '#c45a42', '#e88466'],
   stone: ['#4a3f34', '#7d6d5a', '#b3a184', '#dccbab', '#f6ecd6'],
@@ -611,13 +617,24 @@ function solar(u, v, z, S, ph = -1) {
   if (z < top && (Math.abs(u - u0 - 1.5) < 0.6 || Math.abs(u1 - u - 1.5) < 0.6) && (Math.abs(v - v0 - 1.5) < 0.6 || Math.abs(v1 - v - 1.5) < 0.6)) return 'chrome';
   return null;
 }
+// a little tree on a roof, a terrace or a planter: a trunk and a crown of a few lumpy clumps, broken at its edge
+// (THE FOLIAGE's hand at its size), a blossom here and there
+const PUFFS = new Map();
 function puffTree(u, v, z, cu, cv, hgt, r, s = 0) {
-  const d = hyp(u - cu, v - cv), cz = hgt - r;
-  if (d < 0.9 && z < cz + 1) return 'bark';
-  if (hyp(u - cu, v - cv, (z - cz) * 1.1) < r && vnoise((u + v) / 2, z / 2, 60 + s) > 0.22) {
+  const x = u - cu, y = v - cv;
+  if (z > hgt + r * 0.4 + 1 || x * x + y * y > (r * 1.5 + 1) ** 2) return null;
+  const key = hgt + ':' + r + ':' + s;
+  let C = PUFFS.get(key);
+  if (!C) { C = crownOf(600 + s, { h: hgt, r: r * 0.9, n: 6 }); PUFFS.set(key, C); }
+  const ns = Math.max(0.8, r * 0.12);
+  for (let j = 0; j < C.length; j++) {
+    const c = C[j], q = hyp(x - c[0], y - c[1], (z - c[2]) * 1.12) / c[3];
+    if (q >= 0.78 + vnoise3(x / ns, y / ns, z / ns, 60 + s + j) * 0.4) continue;
+    if (q < 0.5) return 'leaf~-';
     const h = hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 7, s);
-    return h > 0.94 ? 'blush@4' : h > 0.8 ? 'sprout~+' : 'sprout~';
+    return h > 0.95 ? 'blush@4' : h > 0.8 ? 'leaf~+' : 'leaf~';
   }
+  if (hyp(x, y) < Math.max(0.9, r * 0.12) && z < hgt - r * 0.5) return 'bark';
   return null;
 }
 
@@ -635,18 +652,6 @@ const lampModel = (u, v, z) => {
    beat, so the town rustles) —— */
 const lean = (z, top, sw) => sw * Math.min(1, Math.max(0, z / top)) ** 2;
 const bent = (m, top) => (sw) => (u, v, z) => { const o = lean(z, top, sw); return m(u - o, v + o, z); };
-// a willow by the water: a crown, and strands hanging from it that sway at their tips
-const willowTree = (hgt, r) => (sw) => (u, v, z) => {
-  const cz = hgt - r * 0.7, d = hyp(u, v);
-  if (d < 1 && z < cz + 1) return 'bark';
-  if (z >= cz - 1 && hyp(u, v, (z - cz) * 1.4) < r && vnoise((u + v) / 2, z / 2, 97) > 0.2) return hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 5, 96) > 0.85 ? 'mint~' : 'sprout~+';
-  const o = sw * 1.6 * Math.max(0, (cz - z) / cz) ** 1.3, uu = u - o, vv = v + o, dd = hyp(uu, vv);
-  if (z < cz && dd > r * 0.45 && dd < r + 0.4) {
-    const at = (Math.atan2(vv, uu) + Math.PI) * r * 0.9, bin = Math.floor(at);
-    if (mod(at, 1) < 0.62 && hash(bin, 2, 98) > 0.2 && z > cz - 2 - hash(bin, 1, 98) * (cz - 2)) return hash(bin, Math.floor(z), 99) > 0.8 ? 'sprout~' : 'sprout~+';
-  }
-  return null;
-};
 // a bench, its back to the north
 const benchAt = (u, v, z, w) => {
   const au = Math.abs(u);
@@ -700,59 +705,8 @@ const reedsModel = (sw) => (u, v, z) => {
   }
   return null;
 };
-/* THE UINTAS' FLORA (Zoe, 2026-11-29: "less trees more variety of uintah flora"): what grows in the mountains
-   east of Utah County, a few of each. Quaking aspen in little clonal groves (white bark with black eyes, its
-   leaves shimmering frame to frame, a few gone gold), Engelmann spruce (tiered, blue green), Utah juniper
-   (shaggy, low, with blue berries), Gambel oak (a scrubby clump, rust at its edges), bigtooth maple (red and
-   orange), and under them sagebrush, rabbitbrush in yellow flower, lupine and Indian paintbrush */
-const aspenTree = (hgt, s) => (sw) => (u, v, z) => {
-  const o = lean(z, hgt, sw), uu = u - o, vv = v + o, cz = hgt - 3.2;
-  if (hyp(u, v) < 0.65 && z < cz) return hash(0, Math.floor(z * 1.4), s) > 0.72 ? 'chrome@1' : 'pearl';
-  if (hyp(uu, vv, (z - cz) * 0.62) < 2.7 && vnoise((uu + vv) / 1.4, z / 1.4, 160 + s) > 0.24) {
-    const h = hash(Math.floor(uu * 1.5), Math.floor(vv * 1.5) + Math.floor(z * 1.5) * 7, s + Math.round(sw * 20));
-    return h > 0.93 ? 'gold@4' : h > 0.62 ? 'sprout@4' : 'sprout~+';
-  }
-  return null;
-};
-const spruceTree = (hgt) => (u, v, z) => {
-  const d = hyp(u, v);
-  if (d < 0.6 && z < 2) return 'bark';
-  const q = (z - 1.2) / (hgt - 1.2); if (q < 0 || q > 1) return null;
-  const rr = (1 - q) * 3.4 * (0.62 + 0.38 * (1 - mod(z, 2.4) / 2.4)) + 0.3;
-  if (d < rr) return hash(Math.floor(u * 2), Math.floor(v * 2) + Math.floor(z) * 5, 161) > 0.8 ? 'aero@1' : 'sprout~-';
-  return null;
-};
-const juniperTree = (u, v, z) => {
-  if (hyp(u, v) < 0.7 && z < 2.5) return 'bark+';
-  const r = 2.8 - Math.abs(z - 4) * 0.35 + (vnoise(Math.atan2(v, u) * 2, z / 1.5, 162) - 0.5) * 1.6;
-  if (z > 1.5 && z < 7 && hyp(u, v) < r) return hash(Math.floor(u * 2), Math.floor(v * 2) + Math.floor(z * 2) * 3, 163) > 0.94 ? 'aero@3' : 'sage~-';
-  return null;
-};
-const oakClump = (u, v, z) => {
-  for (const [cu, cv, h, r] of [[0, 0, 7, 2.6], [1.8, -1.2, 5.5, 2], [-1.5, 1.4, 5, 1.9]]) {
-    if (hyp(u - cu, v - cv) < 0.45 && z < h - r) return 'bark';
-    if (hyp(u - cu, v - cv, (z - (h - r)) * 1.2) < r && vnoise((u + v) / 1.3, z / 1.3, 164) > 0.25) {
-      const k = hash(Math.floor(u * 1.5), Math.floor(v * 1.5) + Math.floor(z) * 3, 165);
-      return k > 0.9 ? 'ember@2' : k > 0.82 ? 'gold@3' : 'sprout~';
-    }
-  }
-  return null;
-};
-const mapleTree = (u, v, z) => {
-  const d = hyp(u, v), cz = 5.6;
-  if (d < 0.7 && z < cz) return 'bark';
-  if (hyp(u, v, (z - cz) * 1.2) < 3.6 && vnoise((u + v) / 1.6, z / 1.6, 166) > 0.24) {
-    const k = hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 3, 167);
-    return k > 0.8 ? 'ember@4' : k > 0.35 ? 'ember~+' : 'ember~';
-  }
-  return null;
-};
-// low flora: a mound of sagebrush, rabbitbrush in yellow flower, and clumps of flowering spikes
-const sageMound = (top) => (u, v, z) => {
-  const r = hyp(u, v, z * 1.3) + (vnoise(u * 1.3 + 2, v * 1.3 + z, 168) - 0.5) * 0.9;
-  if (r >= 2.2 || z < 0) return null;
-  return top && z > 1.1 && hash(Math.floor(u * 2), Math.floor(v * 2), 169) > 0.3 ? 'gold@4' : 'sage~+';
-};
+// My Space's lot grows the city's own trees and shrubs (THE FOLIAGE), a tree at half its size: `lot` is
+// [kind, variant, scale], read by vPlant
 const spikes = (ramp) => (sw) => (u, v, z) => {
   const o = lean(z, 3.5, sw);
   for (let k = 0; k < 6; k++) {
@@ -784,7 +738,7 @@ const flagModel = (ph) => (u, v, z) => {
 const SWAYS = [0, 0.3, 0.55, 0.3];
 const PLANTS = {
   puff0: { m: bent((u, v, z) => puffTree(u, v, z, 0, 0, 14, 5, 1), 14), R: 6, Z: 15, sway: true },
-  willow: { m: willowTree(12, 5), R: 7, Z: 13, sway: true },
+  willow: { lot: ['willow', 0, 0.5] },
   pergola: { m: () => pergolaModel, R: 7, Z: 11 },
   bench: { m: () => benchModel, R: 3, Z: 4 },
   planter: { m: () => planterModel, R: 5, Z: 5 },
@@ -793,14 +747,14 @@ const PLANTS = {
   flag: { m: flagModel, R: 8, Z: 18, ph: true },
   bollard: { m: () => bollardModel, R: 1, Z: 5 },
   rock: { m: () => rockModel, R: 3, Z: 3 },
-  aspen: { m: aspenTree(13, 3), R: 4, Z: 14, sway: true },
-  aspen2: { m: aspenTree(10, 5), R: 4, Z: 11, sway: true },
-  spruce: { m: bent(spruceTree(15), 15), R: 4, Z: 16, sway: true },
-  juniper: { m: () => juniperTree, R: 4, Z: 7 },
-  oak: { m: bent(oakClump, 7), R: 5, Z: 8, sway: true },
-  maple: { m: bent(mapleTree, 9), R: 5, Z: 10, sway: true },
-  sage: { m: () => sageMound(false), R: 3, Z: 3 },
-  rabbit: { m: () => sageMound(true), R: 3, Z: 3 },
+  aspen: { lot: ['aspen', 0, 0.5] },
+  aspen2: { lot: ['aspen2', 0, 0.5] },
+  spruce: { lot: ['spruce', 1, 0.5] },
+  juniper: { lot: ['juniper', 0, 0.5] },
+  oak: { lot: ['oak', 0, 0.5] },
+  maple: { lot: ['maple', 0, 0.5] },
+  sage: { lot: [() => shrub({ r: 9, h: 9, seed: 551, leaf: 'sage' }), 0, 1, 14, 13] },
+  rabbit: { lot: [() => shrub({ r: 9, h: 10, seed: 552, leaf: 'sage', flower: 'gold@4', fp: 0.55 }), 0, 1, 14, 14] },
   lupine: { m: spikes('lupin'), R: 2, Z: 4, sway: true },
   paint: { m: spikes('ember'), R: 2, Z: 4, sway: true },
   reeds: { m: reedsModel, R: 3, Z: 7, sway: true },
@@ -1807,60 +1761,213 @@ function jetLights(F, glows) {
 }
 
 
-/* —— WHAT STANDS ABOUT, at the Mini's scale. THE UINTAS' FLORA again (Zoe, 2026-11-29: "less trees more variety
-   of uintah flora"), each tree a trunk and a crown of leaf clumps shaded round by their normal: a cottonwood's
-   big round crown, a bigtooth maple's reds, a scrubby Gambel oak, quaking aspen white barked and tall with a
-   few gold leaves, Engelmann spruce in tiers, a shaggy Utah juniper, a willow by the water, fruit trees for the
-   orchard; and low, sagebrush, rabbitbrush in yellow flower, lupine, Indian paintbrush, reeds, a boulder.
-   A tree's crown leans a pixel in the breeze as the city draws it (SWAY), so it isn't rebuilt to move —— */
-function crownClumps(seed, n, r, h, wide = 1) {
-  const out = [[0, 0, h - r, r * 0.78]];
-  for (let k = 0; k < n; k++) {
-    const a = hash(k, 1, seed) * Math.PI * 2, rr = r * (0.36 + hash(k, 2, seed) * 0.28);
-    out.push([Math.cos(a) * rr * wide, Math.sin(a) * rr * 0.8, h - r + (hash(k, 3, seed) - 0.4) * r * 0.7, r * (0.42 + hash(k, 4, seed) * 0.22)]);
-  }
-  return out;
+/* —— THE FOLIAGE, grown again (Zoe, 2026-12-03: "redesign all foliage in mini city to be prettier and more
+   organic looking"). THE UINTAS' FLORA still (2026-11-29: "less trees more variety of uintah flora"), but every
+   tree is GROWN rather than stamped: a trunk that leans and tapers out of a root flare, forks into limbs, and
+   carries its leaves as a cloud of clumps set on the crown's shell, each clump lumpy at its edge (a small 3D
+   noise), the outer leaves broken by holes so the dark inside and the limbs show through, light flecks where
+   new growth catches the sun, and a tree's own colour turning in patches (an aspen's gold, a maple's reds), not
+   in specks. Conifers are whorls of drooping arms, star shaped in plan, ragged at the tips, a leader at the
+   top. Each kind comes in a few VARIANTS (`kind_1`, `kind_2`, other seeds), so a grove never repeats. Every
+   model takes `sw`, the breeze's lean at its crown, so My Space's lot can sway them frame by frame; the city
+   draws them still and leans the crown a pixel itself (SWAY) —— */
+// a 3D value noise from the 2D one, in slices
+const vnoise3 = (x, y, z, seed) => {
+  const iz = Math.floor(z), f = z - iz, s = f * f * (3 - 2 * f);
+  const a = vnoise(x + iz * 17.31, y - iz * 11.17, seed), b = vnoise(x + (iz + 1) * 17.31, y - (iz + 1) * 11.17, seed);
+  return a + (b - a) * s;
+};
+// distance from a point to a segment A to B, and how far along it (0 to 1)
+function segAt(x, y, z, A, B) {
+  const bx = B[0] - A[0], by = B[1] - A[1], bz = B[2] - A[2], l2 = bx * bx + by * by + bz * bz || 1;
+  const t = Math.max(0, Math.min(1, ((x - A[0]) * bx + (y - A[1]) * by + (z - A[2]) * bz) / l2));
+  segAt.t = t;
+  return hyp(x - A[0] - bx * t, y - A[1] - by * t, z - A[2] - bz * t);
 }
-const leafTree = ({ h, r, trunk, bark = 'bark', leaf = 'sprout', tint, seed, n = 7, wide = 1, stretch = 1, eyes }) => {
-  const C = crownClumps(seed, n, r, h, wide);
-  return (x, y, z) => {
-    const d = hyp(x, y);
-    if (d > r * 1.6 + 2 || z > h + 4) return null;
+// a crown's clumps: one at its heart, the rest on its shell, the top ones bigger, the low ones tucked under
+function crownOf(seed, { h, r, wide = 1, tall = 1, n = 12, flat = 0 }) {
+  const cz = h - r * tall, C = [[0, 0, cz + r * 0.1 * tall, r * 0.6]];
+  for (let k = 0; k < n; k++) {
+    const a = (k / n + hash(k, 1, seed) * 0.6) * Math.PI * 2, el = -0.5 + hash(k, 2, seed) * 1.6 - flat * 0.4;
+    const sp = 0.5 + hash(k, 3, seed) * 0.32;
+    C.push([Math.cos(a) * Math.cos(el) * r * sp * wide, Math.sin(a) * Math.cos(el) * r * sp * wide * 0.92, cz + Math.sin(el) * r * sp * tall,
+      r * (0.3 + hash(k, 4, seed) * 0.17) * (el > 0.6 ? 1.12 : el < -0.2 ? 0.85 : 1)]);
+  }
+  return C;
+}
+/* a broadleaved tree. h its height, r its crown's radius, trunk the trunk's radius at breast height; wide and
+   tall stretch the crown; fork how high the trunk splits (else under the crown); forks how many limbs; holes how
+   broken the outer leaves are; accent a second colour turning in patches over `accentAt`; eyes an aspen's dark
+   marks; berries the odd fleck of fruit */
+const broadleaf = (o) => {
+  const { h, r, trunk = 3, bark = 'bark', leaf = 'leaf', accent = null, accentAt = 0.8, seed, lean = 3, forks = 3, eyes = false, holes = 0.34, berries = null, berryP = 0.965 } = o;
+  const wide = o.wide || 1, tall = o.tall || 1;
+  const C = crownOf(seed, o), fz = o.fork ?? h - r * tall * 1.35;
+  const F = [(hash(1, 1, seed) - 0.5) * lean, (hash(1, 2, seed) - 0.5) * lean, fz];
+  const LIMBS = C.slice(1).filter(c => c[2] > fz).slice(0, forks).map(c => [F, [F[0] + (c[0] - F[0]) * 0.8, F[1] + (c[1] - F[1]) * 0.8, F[2] + (c[2] - F[2]) * 0.8]]);
+  // twigs: from each limb's end out toward the clumps beside it, seen through the holes
+  const TWIGS = C.slice(1 + forks).filter(c => c[2] > fz - 4).slice(0, 5).map(c => [[F[0] + (c[0] - F[0]) * 0.35, F[1] + (c[1] - F[1]) * 0.35, F[2] + (c[2] - F[2]) * 0.4], c]);
+  const reach = r * wide * 1.5 + 3, top = h + r * 0.45 + 4, T0 = [0, 0, 0];
+  // what can be asked about quickly: below the lowest clump there are no leaves, and away from the trunk's line
+  // and the limbs' there's no wood
+  const leafLo = Math.min(...C.map(c => c[2] - c[3] * 1.15)), woodR = Math.max(trunk * 2.2, hyp(F[0], F[1]) + trunk * 1.6) + 1;
+  const limbR = Math.max(...LIMBS.concat(TWIGS).map(([A, B]) => hyp(B[0], B[1]))) + trunk + 1;
+  return Object.assign((sw = 0) => (x, y, z) => {
+    if (z > top || z < 0) return null;
+    const bnd = sw * 3 * Math.min(1, z / h) ** 2, X = x - bnd, Y = y + bnd;
+    if (X * X + Y * Y > reach * reach) return null;
+    const rr2 = X * X + Y * Y;
+    // the leaves
+    if (z > leafLo) for (let j = 0; j < C.length; j++) {
+      const c = C[j], dx = X - c[0], dy = Y - c[1], dz = (z - c[2]) * 1.12, cr = c[3];
+      const d2 = dx * dx + dy * dy + dz * dz; if (d2 > cr * cr * 1.5) continue;
+      const q = Math.sqrt(d2) / cr, n = vnoise3(X / 2.4, Y / 2.4, z / 2.4, seed + j);
+      if (q >= 0.76 + n * 0.42) continue;
+      // holes in the outer leaves, so the inside and the limbs show
+      if (q > 0.6 && j > 0 && vnoise3(X / 1.6 + 30, Y / 1.6, z / 1.6, seed + 77) < holes) continue;
+      if (q < 0.52) return leaf + '~-';                                       // the shade inside the crown
+      const fl = hash(Math.floor(X / 1.4), Math.floor(Y / 1.4) + Math.floor(z / 1.4) * 9, seed + 3);
+      if (berries && fl > berryP) return berries;
+      if (accent && vnoise3(X / 9 + 5, Y / 9, z / 9, seed + 11) > accentAt) return fl > 0.8 ? accent + '~+' : accent + '~';
+      if (dz > cr * 0.15 && fl > 0.82) return leaf + '~+';                    // new growth catching the sun
+      return fl < 0.08 ? leaf + '~-' : leaf + '~';
+    }
+    if (z > F[2] + 2 ? rr2 > limbR * limbR : rr2 > woodR * woodR) return null;
+    // the trunk, leaning a little, tapering, flaring into its roots
+    const dt = segAt(X, Y, z, T0, F), tt = segAt.t;
+    const rT = trunk * (1.08 - 0.42 * tt) + Math.max(0, 3.2 - z) * trunk * 0.32;
+    const a = Math.atan2(Y - F[1] * tt, X - F[0] * tt);
+    if (dt < rT + (z < 3 ? (Math.abs(Math.cos(a * 2.5 + seed)) - 0.4) * trunk * 0.7 : 0)) {
+      if (eyes && hash(Math.floor(a * 3), Math.floor(z / 2.6), seed + 2) > 0.82) return 'chrome@1';
+      const fur = hash(Math.floor(a * 5 + 9), Math.floor(z / 4), seed + 4);
+      return z < 2 ? bark + '-' : fur > 0.72 ? bark + '-' : fur < 0.12 ? bark + '+' : bark;
+    }
+    // the limbs, then the twigs
+    for (const [A, B] of LIMBS) if (segAt(X, Y, z, A, B) < trunk * (0.62 - 0.34 * segAt.t)) return eyes && hash(Math.floor(z / 2.6), 3, seed) > 0.85 ? 'chrome@1' : bark;
+    for (const [A, B] of TWIGS) if (segAt(X, Y, z, A, B) < 0.75) return bark + '-';
+    return null;
+  }, { r: reach + 2, z: top + 1 });
+};
+/* a conifer: whorls of arms drooping from a straight trunk, star shaped in plan and ragged at their tips, fullest
+   at each whorl's foot, a leader at the top. base its widest radius, bare how high the trunk goes before the
+   first whorl, tiers how many whorls */
+const conifer = ({ h, base, seed, ramp = 'fir', tiers = 9, bare = 8, trunk = 2.6, shape = 0.95, tips = null }) => {
+  const span = h - bare, th = span / tiers;
+  return Object.assign((sw = 0) => (x, y, z) => {
+    if (z > h + 1 || z < 0) return null;
+    const bnd = sw * 3 * Math.min(1, z / h) ** 2, X = x - bnd, Y = y + bnd, d = hyp(X, Y);
+    if (d > base + 4) return null;
+    if (d < trunk * (1 - (z / h) * 0.7) + Math.max(0, 2.4 - z) * 0.8 && z < h - 4) return z < 2 ? 'bark-' : hash(Math.floor(Math.atan2(Y, X) * 4), Math.floor(z / 3), seed) > 0.7 ? 'bark-' : 'bark';
+    if (z < bare) return null;
+    const q = (z - bare) / span;
+    if (q > 0.94) return d < 1.1 ? ramp + '~+' : null;                     // the leader
+    const k = Math.floor((z - bare) / th), f = (z - bare - k * th) / th;
+    const env = base * (1 - q) ** shape + 1.6;
+    const a = Math.atan2(Y, X), arms = 7 + (k % 3);
+    const jag = 0.66 + 0.34 * Math.abs(Math.cos(a * arms / 2 + hash(k, 5, seed) * 6.3));
+    const rr = env * (0.48 + 0.52 * (1 - f) ** 1.4) * jag + (vnoise(a * 4 + k * 7, z / 2.2, seed) - 0.5) * 2.6;
+    if (d >= rr) return null;
+    // a gap now and then between arms, so the whorl reads as arms
+    if (d > rr - 3 && f > 0.35 && vnoise3(X / 1.7, Y / 1.7, z / 1.7, seed + 9) < 0.28) return null;
+    if (d < rr - 3.2) return ramp + '~-';
+    const fl = hash(Math.floor(X / 1.4), Math.floor(Y / 1.4) + Math.floor(z / 1.4) * 9, seed + 1);
+    if (tips && f < 0.3 && fl > 0.9) return tips;                           // cones, or the odd tip gone pale
+    return f < 0.28 && fl > 0.55 ? ramp + '~+' : fl < 0.1 ? ramp + '~-' : ramp + '~';
+  }, { r: base + 7, z: h + 3 });
+};
+// THE WILLOWS by the park's lake (Zoe, 2026-12-03: "redesign the park willows"): a weeping willow, a stout
+// trunk forking low into arching limbs under a soft low dome, and from all round the dome's rim curtains of fine
+// strands falling in layers, the outer ones longest, flaring a little as they fall, so the tree is a rounded
+// bell, not a box; the strands' tips are new growth, lighter, and stop short of the ground at ragged heights;
+// gaps between them let the trunk and the dark inside show
+const weeping = ({ h = 76, r = 32, seed }) => {
+  const cz = h * 0.62, crown = broadleaf({ h, r: r * 0.55, wide: 1.25, tall: 0.55, trunk: 4.4, leaf: 'lime', seed, n: 14, holes: 0.32, fork: h * 0.32, forks: 4, lean: 8 });
+  return Object.assign((sw = 0) => {
+    const top = crown(sw), foot = cz + 8;
+    return (x, y, z) => {
+      const k = top(x, y, z); if (k) return k;
+      if (z >= foot || z < 4) return null;
+      const fall = foot - z, o = sw * 4 * (fall / foot) ** 1.3, X = x - o, Y = y + o;
+      const d0 = hyp(X, Y) - fall * 0.12;
+      if (d0 < r * 0.5 || d0 > r) return null;
+      const ring = Math.floor(d0 / 3.2), at = (Math.atan2(Y, X) + Math.PI) * (ring * 3.2 + 2) * 0.5, bin = Math.floor(at);
+      if (mod(at, 1) > 0.5 || hash(bin, ring, seed) < 0.3) return null;
+      const len = Math.min(foot - 5, foot * (0.35 + 0.62 * d0 / r) * (0.7 + 0.38 * hash(bin, ring + 50, seed)));
+      if (fall > len) return null;
+      // each strand one streak, lit or shaded, its tip new growth
+      if (len - fall < 2.5) return 'lime@4';
+      const st = hash(bin, ring + 90, seed);
+      return st > 0.7 ? 'lime~+' : st > 0.25 ? 'lime~' : 'lime~-';
+    };
+  }, { r: Math.max(crown.r, r + 10), z: crown.z });
+};
+// a clump of wildflowers: leafy stems and flowering spikes over them, a few heights
+const bloomO = ({ seed, ink, r = 7, n = 7 }) => (x, y, z) => {
+  if (z < 0 || z > 16) return null;
+  for (let k = 0; k < n; k++) {
+    const a = hash(k, 1, seed) * 6.283, s = hash(k, 2, seed) * r, cx = Math.cos(a) * s, cy = Math.sin(a) * s, top = 9 + hash(k, 3, seed) * 6;
+    const d = hyp(x - cx, y - cy);
+    if (z > top - 5 && z < top && d < 1.5 - (z - top + 5) * 0.18) return mod(z, 2) < 1 ? ink + '@4' : ink + '@3';
+    if (z <= top - 5 && d < 0.7) return 'leaf@2';
+  }
+  if (z < 3 && hyp(x, y, z * 1.6) < r * 0.6 + vnoise(x / 2, y / 2, seed) * 2) return 'leaf~';
+  return null;
+};
+// a shrub: a few lumpy clumps on the ground, flowering over its top if it does
+const shrub = ({ r, h, seed, leaf = 'leaf', flower = null, fp = 0.72, n = 5 }) => {
+  const C = [[0, 0, h * 0.45, r * 0.7]];
+  for (let k = 0; k < n; k++) { const a = hash(k, 1, seed) * 6.283, s = r * (0.35 + hash(k, 2, seed) * 0.3); C.push([Math.cos(a) * s, Math.sin(a) * s, h * (0.3 + hash(k, 3, seed) * 0.3), r * (0.38 + hash(k, 4, seed) * 0.2)]); }
+  return (sw = 0) => (x, y, z) => {
+    if (z < 0 || z > h + 3) return null;
+    const X = x - sw * z / h, Y = y + sw * z / h;
     for (let j = 0; j < C.length; j++) {
-      const cl = C[j], cx = cl[0], cy = cl[1], cz = cl[2], cr = cl[3];
-      const q = hyp(x - cx, y - cy, (z - cz) * stretch) / cr;
-      if (q < 1.05 && q < 0.84 + vnoise((x + y) / 3.2, z / 3.2, seed) * 0.32) {
-        const k = hash(Math.floor(x / 1.5), Math.floor(y / 1.5) + Math.floor(z / 1.5) * 9, seed + 1);
-        if (tint && k > tint[1]) return tint[0];
-        return k > 0.74 ? leaf + '~+' : k < 0.1 ? leaf + '~-' : leaf + '~';
-      }
+      const c = C[j], q = hyp(X - c[0], Y - c[1], (z - c[2]) * 1.3) / c[3];
+      if (q >= 0.8 + vnoise3(X / 1.8, Y / 1.8, z / 1.8, seed + j) * 0.4) continue;
+      if (q < 0.5) return leaf + '~-';
+      const fl = hash(Math.floor(X), Math.floor(Y) + Math.floor(z) * 7, seed + 5);
+      if (flower && z > c[2] && fl > fp) return flower;
+      return fl > 0.85 ? leaf + '~+' : leaf + '~';
     }
-    if (d < trunk && z < h - r * 0.6) {
-      if (eyes && hash(Math.floor(x + 9), Math.floor(z / 2.2), seed + 2) > 0.8) return 'chrome@1';
-      return z < 3 ? bark + '-' : bark;
-    }
-    // a root flare and a branch or two into the crown
-    if (z < 3 && d < trunk + 1.6 && hash(Math.floor(Math.atan2(y, x) * 3), 0, seed) > 0.5) return bark;
     return null;
   };
 };
-const spruceO = (h, base, seed) => (x, y, z) => {
-  const d = hyp(x, y);
-  if (d < 2.6 && z < 10) return 'bark';
-  const q = (z - 6) / (h - 6); if (q < 0 || q > 1) return null;
-  const tier = mod(z, 13) / 13, rr = (1 - q) * base * (0.66 + 0.34 * (1 - tier)) + 1.2 + (vnoise(Math.atan2(y, x) * 3, z / 3, seed) - 0.5) * 3;
-  if (d < rr) { const k = hash(Math.floor(x / 1.5), Math.floor(y / 1.5) + Math.floor(z / 1.5) * 9, seed); return k > 0.86 ? 'aero@1' : k > 0.6 ? 'sprout~' : 'sprout~-'; }
-  return null;
-};
-const willowO = (seed) => (x, y, z) => {
-  const h = 70, r = 26, cz = h - r * 0.7, d = hyp(x, y);
-  if (d < 4 && z < cz + 4) return 'bark';
-  if (z >= cz - 6 && hyp(x, y, (z - cz) * 1.3) < r && vnoise((x + y) / 4, z / 4, seed) > 0.22) return hash(Math.floor(x / 1.5), Math.floor(y / 1.5) + Math.floor(z) * 5, seed) > 0.85 ? 'mint~' : 'sprout~+';
-  if (z < cz && d > r * 0.45 && d < r + 1.5) {
-    const at = (Math.atan2(y, x) + Math.PI) * r * 0.5, bin = Math.floor(at);
-    if (mod(at, 1) < 0.6 && hash(bin, 2, seed) > 0.2 && z > cz - 6 - hash(bin, 1, seed) * (cz - 10)) return hash(bin, Math.floor(z / 2), seed) > 0.8 ? 'sprout~' : 'sprout~+';
+// a fern: fronds arching out of its crown, leaflets along them
+const fernO = ({ r = 13, h = 9, seed }) => (sw = 0) => (x, y, z) => {
+  if (z < 0 || z > h + 1) return null;
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2 + hash(k, 1, seed) * 0.5, L = r * (0.7 + hash(k, 2, seed) * 0.3), ca = Math.cos(a), sa = Math.sin(a);
+    const s = x * ca + y * sa, w = -x * sa + y * ca; if (s < 0 || s > L) continue;
+    const zc = h * Math.sin(Math.PI * Math.min(1, s / L) * 0.85) * (1 - s / L * 0.4) + sw * s / L;
+    if (Math.abs(z - zc) > 1.2) continue;
+    const half = (1 - s / L) * 3 + 0.6;
+    if (Math.abs(w) < 0.6 || (Math.abs(w) < half && mod(s, 2) < 1.1)) return Math.abs(w) < 0.6 ? 'leaf@2' : s > L * 0.7 ? 'lime~+' : 'lime~';
   }
   return null;
+};
+// a fallen log, along u, moss along its back and a shelf fungus or two
+const logO = ({ L = 26, r = 4.6, seed }) => (x, y, z) => {
+  const ax = Math.abs(x); if (ax > L || z < 0) return null;
+  const dd = hyp(y, z - r);
+  if (dd >= r) return null;
+  if (ax > L - 1) return dd < r - 1.2 ? (mod(dd, 1.6) < 0.6 ? 'timber@2' : 'timber@4') : 'bark';
+  if (z > r * 1.45 && vnoise(x / 4, y / 2, seed) > 0.42) return 'leaf~+';
+  if (Math.abs(y) > r * 0.8 && Math.abs(z - r) < 1.2 && hash(Math.floor(x / 3), y > 0 ? 1 : 2, seed) > 0.86) return 'cream@4';
+  return hash(Math.floor(x / 2), Math.floor(Math.atan2(y, z - r) * 3), seed) > 0.7 ? 'bark-' : 'bark';
+};
+// a stump, its rings on top, moss down one side
+const stumpO = (x, y, z) => {
+  const d = hyp(x, y), r = 6 + Math.max(0, 2 - z) * 0.8;
+  if (z < 0 || z > 7 || d >= r) return null;
+  if (z > 6) return mod(d, 1.8) < 0.6 ? 'timber@2' : 'timber@4';
+  return x < -2 && vnoise(y / 2, z / 2, 515) > 0.45 ? 'leaf~' : hash(Math.floor(Math.atan2(y, x) * 4), Math.floor(z / 2), 516) > 0.6 ? 'bark-' : 'bark';
+};
+// a boulder, grey granite with lichen and moss on its back
+const boulderO = ({ r = 12, seed }) => (x, y, z) => {
+  const q = hyp(x * 0.85, y, z * 1.3) + (vnoise3(x / 3, y / 3, z / 3, seed) - 0.5) * 4;
+  if (q >= r || z < 0) return null;
+  if (z > r * 0.45 && vnoise(x / 4, y / 4, seed + 1) > 0.48) return 'leaf~';
+  if (hash(Math.floor(x / 2), Math.floor(y / 2) + Math.floor(z / 2) * 5, seed + 2) > 0.93) return 'gold@3';
+  return 'chrome~';
 };
 const mound = (r, mat, top) => (x, y, z) => {
   const q = hyp(x, y, z * 1.3) + (vnoise(x / 2 + 4, y / 2 + z, 168) - 0.5) * 2.4;
@@ -1992,21 +2099,39 @@ const greenhouseO = (x, y, z) => {
   if (dd < r - 1.6 && z < 8 && vnoise(x / 3, yy / 3, 490) > 0.4) return hash(Math.floor(x), Math.floor(yy), 491) > 0.85 ? 'blush@4' : 'sprout~';
   return null;
 };
-// THE PLANTING, by name: each kind, its model and its box (r across and back, z up)
-const PLANTS_O = {
-  cottonwood: { m: leafTree({ h: 96, r: 32, trunk: 4.5, seed: 501, n: 8, wide: 1.1 }), r: 46, z: 104 },
-  maple: { m: leafTree({ h: 76, r: 27, trunk: 3.6, leaf: 'ember', tint: ['gold@4', 0.95], seed: 502, n: 7 }), r: 38, z: 84 },
-  oak: { m: leafTree({ h: 56, r: 24, trunk: 3.2, tint: ['ember@3', 0.93], seed: 503, n: 9, wide: 1.25 }), r: 36, z: 62 },
-  aspen: { m: leafTree({ h: 92, r: 15, trunk: 2.6, bark: 'pearl', leaf: 'sprout', tint: ['gold@4', 0.9], seed: 504, n: 6, stretch: 0.55, eyes: true }), r: 22, z: 98 },
-  aspen2: { m: leafTree({ h: 74, r: 13, trunk: 2.2, bark: 'pearl', leaf: 'sprout', tint: ['gold@4', 0.86], seed: 505, n: 5, stretch: 0.6, eyes: true }), r: 20, z: 80 },
-  spruce: { m: spruceO(100, 24, 506), r: 28, z: 102 },
-  juniper: { m: leafTree({ h: 44, r: 17, trunk: 2.6, leaf: 'sage', tint: ['aero@3', 0.95], seed: 507, n: 8, wide: 1.1 }), r: 26, z: 48 },
-  fruit: { m: leafTree({ h: 50, r: 19, trunk: 3, tint: ['blush@3', 0.9], seed: 508, n: 6, wide: 1.2 }), r: 28, z: 54 },
-  willow: { m: willowO(509), r: 30, z: 74 },
-  sage: { m: mound(10, 'sage~-'), r: 12, z: 10 },
-  rabbit: { m: mound(10, 'sage~-', 'gold@4'), r: 12, z: 10 },
-  lupine: { m: spikesO('lupin'), r: 9, z: 20 },
-  paint: { m: spikesO('ember'), r: 9, z: 20 },
+// THE PLANTING, by name: each kind, its model (still, `m`; swaying, `mk(sw)`) and its box (r across and back, z up).
+// A kind with seeds has VARIANTS, `kind_1` and on, the same tree grown from another seed
+const PLANTS_O = {};
+const TREE_KINDS = {
+  cottonwood: { seeds: [501, 521, 531], make: (s, i) => broadleaf({ h: 96 - i * 6, r: 30 - i * 2, wide: 1.15, tall: 0.95, trunk: 5, n: 14, forks: 4, leaf: 'leaf', accent: 'gold', accentAt: 0.84, seed: s }) },
+  maple: { seeds: [502, 522, 532], make: (s, i) => broadleaf({ h: 74 - i * 4, r: 25, trunk: 3.4, n: 12, leaf: i === 1 ? 'leaf' : 'ember', accent: i === 1 ? 'ember' : 'gold', accentAt: i === 1 ? 0.6 : i === 2 ? 0.55 : 0.74, seed: s }) },
+  oak: { seeds: [503, 523, 533], make: (s, i) => broadleaf({ h: 54 + i * 4, r: 22, wide: 1.3, tall: 0.8, trunk: 3, n: 13, forks: 4, lean: 7, leaf: 'olive', accent: 'ember', accentAt: 0.84, seed: s }) },
+  aspen: { seeds: [504, 524, 534], make: (s, i) => broadleaf({ h: 94 - i * 8, r: 16, tall: 2, trunk: 2.1, bark: 'pearl', eyes: true, n: 16, forks: 3, fork: 30 - i * 3, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.76, holes: 0.38, seed: s }) },
+  aspen2: { seeds: [505], make: (s) => broadleaf({ h: 74, r: 14, tall: 1.9, trunk: 1.9, bark: 'pearl', eyes: true, n: 14, forks: 3, fork: 22, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.7, holes: 0.38, seed: s }) },
+  spruce: { seeds: [506, 526, 536], make: (s, i) => conifer({ h: 104 + (i - 1) * 8, base: 26 - i, tiers: 10 + i, bare: 7, seed: s, tips: i === 2 ? 'bark+' : null }) },
+  fir: { seeds: [541, 542], make: (s, i) => conifer({ h: 96 + i * 10, base: 15, shape: 0.8, tiers: 13, bare: 5, trunk: 2.2, seed: s }) },
+  pine: { seeds: [543, 544], make: (s, i) => broadleaf({ h: 104 + i * 8, r: 16, tall: 1.9, wide: 0.95, trunk: 2.6, bark: 'timber', n: 18, forks: 3, fork: 46, lean: 5, leaf: 'fir', holes: 0.42, seed: s }) },
+  juniper: { seeds: [507, 527], make: (s) => broadleaf({ h: 44, r: 16, wide: 1.2, tall: 0.75, trunk: 2.8, n: 12, forks: 4, fork: 9, lean: 8, leaf: 'juni', berries: 'lupin@4', berryP: 0.95, holes: 0.42, seed: s }) },
+  fruit: { seeds: [508, 528], make: (s, i) => broadleaf({ h: 50, r: 18, wide: 1.2, tall: 0.85, trunk: 3, n: 11, forks: 3, lean: 4, leaf: 'leaf', berries: i ? 'gold@4' : 'blush@3', berryP: 0.9, seed: s }) },
+  willow: { seeds: [509], make: (s) => weeping({ seed: s }) },
+};
+for (const [k, T] of Object.entries(TREE_KINDS)) T.seeds.forEach((s, i) => {
+  const mk = T.make(s, i);
+  PLANTS_O[i ? k + '_' + i : k] = { m: mk(0), mk, tree: true, r: Math.ceil(mk.r), z: Math.ceil(mk.z) };
+});
+Object.assign(PLANTS_O, {
+  sage: { m: shrub({ r: 9, h: 9, seed: 551, leaf: 'sage' })(), r: 14, z: 13 },
+  rabbit: { m: shrub({ r: 9, h: 10, seed: 552, leaf: 'sage', flower: 'gold@4', fp: 0.55 })(), r: 14, z: 14 },
+  berry: { m: shrub({ r: 12, h: 14, seed: 553, leaf: 'leaf', flower: 'pearl@4', fp: 0.84, n: 6 })(), r: 18, z: 18 },
+  berry_1: { m: shrub({ r: 10, h: 11, seed: 554, leaf: 'olive', flower: 'blush@3', fp: 0.9, n: 6 })(), r: 16, z: 15 },
+  fern: { m: fernO({ seed: 555 })(), r: 15, z: 11 },
+  fern_1: { m: fernO({ r: 11, h: 7, seed: 556 })(), r: 13, z: 9 },
+  log: { m: logO({ seed: 557 }), r: 28, z: 11 },
+  stump: { m: stumpO, r: 8, z: 8 },
+  boulder: { m: boulderO({ seed: 558 }), r: 16, z: 14 },
+  boulder_1: { m: boulderO({ r: 17, seed: 559 }), r: 21, z: 18 },
+  lupine: { m: bloomO({ seed: 561, ink: 'lupin' }), r: 11, z: 17 },
+  paint: { m: bloomO({ seed: 562, ink: 'ember', n: 6 }), r: 11, z: 17 },
   reeds: { m: reedsO, r: 10, z: 28 },
   rock: { m: rockO, r: 14, z: 12 },
   lamp: { m: lampO, r: 5, z: 50 },
@@ -2016,8 +2141,12 @@ const PLANTS_O = {
   pergola: { m: pergolaO, r: 42, z: 63 },
   agri: { m: agriO, r: 50, z: 62 },
   greenhouse: { m: greenhouseO, r: 50, z: 26 },
-};
-const TREES = new Set(['cottonwood', 'maple', 'oak', 'aspen', 'aspen2', 'spruce', 'juniper', 'fruit', 'willow']);
+});
+const TREES = new Set(Object.keys(PLANTS_O).filter(k => PLANTS_O[k].tree));
+// a kind's own name, without its variant
+const kindOf = (k) => k.split('_')[0];
+// a tree of this kind at this spot: one of its variants, the same one every visit
+const vary = (k, u, v) => { const T = TREE_KINDS[k]; if (!T || T.seeds.length < 2) return k; const i = Math.floor(hash(Math.round(u), Math.round(v), 157) * T.seeds.length); return i ? k + '_' + i : k; };
 
 /* ════ YOUR MINI ═══════════════════════════════════════════════════════════════════════════════════════
    v3 (2026-11-28/29). Zoe: "audit and redesign Tria Minis ... MODERN designs despite the 8bit design. create
@@ -3500,14 +3629,8 @@ function groundAt(u, v) {
     const n = p / 60 + (bayer(hu, hv) - 0.5) * 0.35;
     return n < 0.25 ? '#5ccad8' : n < 0.7 ? GC.near : n < 1.6 ? GC.mid : GC.deep;
   }
-  if (u < 0 || u >= WORLD_W || v >= WORLD_H) {
-    // a hedge where the town's land ends, then meadow and the odd copse's shade
-    const e = Math.max(-u, u - WORLD_W, v - WORLD_H);
-    if (e < 5) return h > 0.5 ? GC.grassD : '#447f26';
-    // the meadow settles to one green further out, so the view's edge never shows a seam
-    const n = (vnoise(u / 22, v / 12, 33) - 0.5) * (1 - smooth(20, 90, e)) + 0.5 + (bayer(hu, hv) - 0.5) * 0.14;
-    return n > 0.62 ? '#7cba3e' : n > 0.4 ? '#6aae38' : '#5c9e30';
-  }
+  // past the town: THE WILDS
+  if (u < 0 || u >= WORLD_W || v >= WORLD_H) return wildGround(u, v, h);
   // THE DOORSTEPS: a mat at every door, the town's teal round it, where A goes in
   for (const D of DOORS) if (Math.abs(u - D.u) < D.w && v > D.v && v < D.v + 14) {
     const e = Math.min(D.w - Math.abs(u - D.u), v - D.v, D.v + 14 - v);
@@ -3805,7 +3928,7 @@ function queueJobs() {
   }, done: (s) => { SPR.planes[k] = s; } });
   // the plants stand everywhere: each kind where its nearest stands
   for (const [k, P] of Object.entries(PLANTS_O)) {
-    const mine = DECOR.filter(d => d[2] === k); if (!mine.length) continue;
+    if (!DECOR.some(d => d[2] === k) && !WILD.some(d => d[2] === k)) continue;
     jobs.push({ kind: k, at: null, ck: 'plant:' + k, make: () => renderISteps(P.m, { u0: -P.r, u1: P.r, v0: -P.r, v1: P.r, z1: P.z }), done: (s) => { SPR.plants[k] = s; } });
   }
   // what's kept is back at once, the whole town before the splash goes, and never queued
@@ -3815,7 +3938,7 @@ function queueJobs() {
 const jobDist = (j) => {
   if (!player) return 0;
   if (j.at) return hyp(j.at[0] - player.u, (j.at[1] - player.v) * 0.8);
-  let m = 1e9; for (const d of DECOR) if (d[2] === j.kind) m = Math.min(m, hyp(d[0] - player.u, (d[1] - player.v) * 0.8));
+  let m = 1e9; for (const L of [DECOR, WILD]) for (const d of L) if (d[2] === j.kind) m = Math.min(m, hyp(d[0] - player.u, (d[1] - player.v) * 0.8));
   return m;
 };
 const sortJobs = () => { for (const j of jobs) j.dist = jobDist(j); jobs.sort((a, b) => a.dist - b.dist); };
@@ -3823,10 +3946,10 @@ const sortJobs = () => { for (const j of jobs) j.dist = jobDist(j); jobs.sort((a
 function workJobs(ms) {
   const t0 = performance.now();
   while (jobs.length && performance.now() - t0 < ms) {
-    const j = jobs[0], it = j.it || (j.it = j.make());
+    const j = jobs[0], it = j.it || (j.t0 = performance.now(), j.it = j.make());
     let r = it.next();
     while (!r.done && performance.now() - t0 < ms) r = it.next();
-    if (r.done) { jobs.shift(); KEEP.put(j.ck, r.value); j.done(r.value); }
+    if (r.done) { jobs.shift(); KEEP.put(j.ck, r.value); j.done(r.value); if (DEV) (window.JOBT = window.JOBT || []).push([j.ck, Math.round(performance.now() - (j.t0 || t0)), j.first]); }
   }
   return !jobs.length;
 }
@@ -4034,7 +4157,7 @@ const hangarO = Object.assign((x, y, z) => {
 /* ════ WHAT STANDS ABOUT, by place: [u, v, kind] ═════════════════════════════════════════════════════ */
 const DECOR = [];
 {
-  const put = (u, v, k) => DECOR.push([Math.round(u), Math.round(v), k]);
+  const put = (u, v, k) => DECOR.push([Math.round(u), Math.round(v), vary(k, u, v)]);
   const clear = (u, v, gap) => DECOR.every(([a, b]) => hyp(a - u, b - v) >= gap);
   // THE SQUARE: benches facing the sundial, the café's parasols, a tree in a bed at each side, its lamps
   for (const u of [848, 992]) put(u, 362, 'bench');
@@ -4108,8 +4231,149 @@ const DECOR = [];
   const KEEP = new Set([...TREES, 'agri']);
   for (let i = DECOR.length - 1; i >= 0; i--) if (!KEEP.has(DECOR[i][2])) DECOR.splice(i, 1);
 }
+/* ════ THE WILDS (Zoe, 2026-12-03: "Add forestry and natural environments outside mini city") ════════════════
+   Past the hedge at the town's edge, the country it stands in, Utah County's mountains in miniature. A strip of
+   meadow first, so the town breathes, then the woods: to the WEST a montane forest of Engelmann spruce,
+   subalpine fir and lodgepole pine with aspen in clonal groves, a CREEK winding down through it out of the hills
+   to the sea; to the EAST an aspen and bigtooth maple slope round a mountain TARN, cottonwoods at its shore; to
+   the SOUTH the foothills, Gambel oak and juniper scrub over grass gone gold, granite boulders, then conifers
+   further up. Clearings open here and there in wildflowers, ferns, berry bushes, fallen logs and stumps under the
+   trees, willows and reeds at the water, and a dirt TRAIL out of each end of Main Street and the Wind Meadow's
+   foot into it. Scenery only: a Mini still walks the town (blocked keeps it in), so nothing here is a solid,
+   and it is laid out once, from a jittered grid, the same every visit. The ground under it (wildGround) is
+   needles, leaf litter or dry grass by where you are, darker under each crown */
+const WILD = [], WILD_CELL = 30, WILD_OUT = 640;
+// how far a point is out of the town (0 in it)
+const outOf = (u, v) => Math.max(0, -u, u - WORLD_W, v - WORLD_H);
+const regionOf = (u, v) => u < 0 && -u > v - WORLD_H ? 'w' : u > WORLD_W && u - WORLD_W > v - WORLD_H ? 'e' : 's';
+// THE CREEK, down the western woods into the sea; THE TARN in the eastern ones
+const creekU = (v) => -300 + Math.sin(v / 210 + 0.6) * 80 + Math.sin(v / 71) * 22;
+const CREEK_V1 = WORLD_H + 470;
+const creekAt = (u, v) => v > CREEK_V1 ? 99 : Math.abs(u - creekU(v)) - (8 + vnoise(v / 40, 0, 601) * 5) * Math.min(1, (CREEK_V1 - v) / 120 + 0.35);
+const TARN = { u: WORLD_W + 330, v: 780 };
+const tarnAt = (u, v) => { const a = Math.atan2(v - TARN.v, u - TARN.u); return 112 + Math.sin(a * 3 + 1) * 18 + vnoise(a * 2 + 9, 0, 602) * 22 - hyp(u - TARN.u, (v - TARN.v) * 1.15); };  // > 0 in it
+const wildWater = (u, v) => Math.max(-creekAt(u, v), tarnAt(u, v));   // > 0 in water
+// THE TRAILS out of town: Main Street's west end to the creek, its east end to the tarn, the meadow's foot south
+const trailWild = (u, v) => {
+  let d = 99;
+  if (u < 0 && u > creekU(HIGH.mid) + 12) { const e = -u; d = Math.min(d, Math.abs(v - (HIGH.mid + Math.sin(e / 70) * 26 * smooth(0, 60, e) + e * 0.12))); }
+  if (u > WORLD_W && u < TARN.u - 90) { const e = u - WORLD_W; d = Math.min(d, Math.abs(v - (HIGH.mid + (TARN.v - HIGH.mid) * smooth(10, 230, e) + Math.sin(e / 55) * 12 * smooth(0, 50, e)))); }
+  if (v > WORLD_H && v < WORLD_H + 430) { const e = v - WORLD_H; d = Math.min(d, Math.abs(u - (AXIS + Math.sin(e / 80) * 46 * smooth(0, 90, e)))); }
+  return d;
+};
+// how wooded a point is, 0 open to 1 deep in the trees
+const woodsWild = (u, v) => {
+  const e = outOf(u, v);
+  let w = smooth(50, 170, e) * (0.4 + 0.75 * vnoise(u / 170, v / 170, 610));
+  if (vnoise(u / 110 + 3, v / 110, 611) < 0.3) w *= 0.15;                    // a clearing
+  if (regionOf(u, v) === 's') w *= 0.55 + 0.45 * smooth(120, 360, e);         // the foothills open, wooded higher up
+  return Math.min(1, w);
+};
+function wildKind(u, v, e, reg, r) {
+  const grove = vnoise(u / 90, v / 90, 612) > 0.6, hi = smooth(150, 450, e);
+  if (reg === 'w') return grove ? (r < 0.8 ? 'aspen' : 'spruce') : r < 0.4 ? 'spruce' : r < 0.68 ? 'fir' : r < 0.88 ? 'pine' : 'aspen';
+  if (reg === 'e') {
+    if (tarnAt(u, v) > -70) return r < 0.45 ? 'cottonwood' : r < 0.7 ? 'willow' : 'spruce';
+    return grove || r < 0.42 ? 'aspen' : r < 0.66 ? 'maple' : r < 0.84 ? 'spruce' : 'fir';
+  }
+  if (r < 0.32 * (1 - hi)) return 'oak';
+  if (r < 0.55 * (1 - hi) + 0.1) return r < 0.4 ? 'juniper' : 'oak';
+  return r < 0.55 ? 'pine' : r < 0.75 ? 'spruce' : r < 0.88 ? 'maple' : 'juniper';
+}
+{
+  const clearOf = (u, v, gap) => wildWater(u, v) < -gap && trailWild(u, v) > gap;
+  for (let v = 8; v < WORLD_H + WILD_OUT; v += WILD_CELL) for (let u = -WILD_OUT; u < WORLD_W + WILD_OUT; u += WILD_CELL) {
+    if (outOf(u + WILD_CELL, v + WILD_CELL) === 0 && outOf(u, v) === 0 && u > 0 && v < WORLD_H - WILD_CELL) continue;
+    const x = u + hash(u, v, 613) * WILD_CELL, y = v + hash(u, v, 614) * WILD_CELL, e = outOf(x, y), reg = regionOf(x, y);
+    if (e < 14 || y < 30) continue;
+    const w = woodsWild(x, y), r = hash(u, v, 615), water = wildWater(x, y);
+    // at the water: willows, reeds and cottonwoods on the banks
+    if (water > -30 && water < -6) { if (r < 0.5) WILD.push([Math.round(x), Math.round(y), r < 0.18 ? vary('willow', x, y) : 'reeds']); continue; }
+    if (e > 46 && hash(u, v, 616) < w && clearOf(x, y, 12)) { WILD.push([Math.round(x), Math.round(y), vary(wildKind(x, y, e, reg, r), x, y)]); continue; }
+    // under and between the trees, or out in the open
+    const x2 = u + hash(u, v, 617) * WILD_CELL, y2 = v + hash(u, v, 618) * WILD_CELL, q = hash(u, v, 619);
+    if (outOf(x2, y2) < 18 || !clearOf(x2, y2, 8)) continue;
+    let k = null;
+    if (w > 0.45) k = q < 0.16 ? 'fern' : q < 0.24 ? 'fern_1' : q < 0.3 ? 'berry' : q < 0.33 ? 'log' : q < 0.355 ? 'stump' : q < 0.38 ? 'boulder' : null;
+    else if (reg === 's') k = q < 0.16 ? 'sage' : q < 0.24 ? 'rabbit' : q < 0.3 ? 'boulder' : q < 0.33 ? 'boulder_1' : q < 0.36 ? 'berry_1' : null;
+    else k = q < 0.1 ? 'lupine' : q < 0.17 ? 'paint' : q < 0.23 ? 'berry' : q < 0.27 ? 'sage' : q < 0.29 ? 'boulder' : null;
+    if (k) WILD.push([Math.round(x2), Math.round(y2), k]);
+  }
+  // granite outcrops in the foothills, a cluster of boulders each
+  for (const [cu, cv] of [[260, WORLD_H + 200], [1500, WORLD_H + 260], [880, WORLD_H + 520], [-200, WORLD_H + 380], [WORLD_W + 240, WORLD_H + 300]])
+    for (let k = 0; k < 6; k++) { const a = hash(k, cu, 620) * 6.283, d = 12 + hash(k, cv, 621) * 34; WILD.push([Math.round(cu + Math.cos(a) * d), Math.round(cv + Math.sin(a) * d), k % 2 ? 'boulder_1' : 'boulder']); }
+}
+// the shade the wilds' crowns throw on their own ground, baked once at half a unit's resolution as the ground
+// needs it: an alpha mask over the wilds' extent, read by wildGround
+let wildShadeA = null;
+const WS_U0 = -WILD_OUT - 60, WS_V0 = -20, WS_W = (WORLD_W + 2 * WILD_OUT + 120) >> 1, WS_H = (WORLD_H + WILD_OUT + 80) >> 1;
+function wildShade(u, v) {
+  if (!wildShadeA) {
+    const c = document.createElement('canvas'); c.width = WS_W; c.height = WS_H;
+    const g = c.getContext('2d'); g.scale(0.5, 0.5); g.translate(-WS_U0, -WS_V0); g.fillStyle = '#000';
+    for (const [tu, tv, k] of WILD) {
+      if (!TREES.has(k)) continue;
+      const r = PLANTS_O[k].r * 0.66, o = r * 0.5;
+      g.beginPath(); g.ellipse(tu + o, tv - o, r, r * 0.92, 0, 0, Math.PI * 2); g.fill();
+    }
+    const d = g.getImageData(0, 0, WS_W, WS_H).data; wildShadeA = new Uint8Array(WS_W * WS_H);
+    for (let i = 0; i < wildShadeA.length; i++) wildShadeA[i] = d[i * 4 + 3];
+  }
+  const x = Math.floor((u - WS_U0) / 2), y = Math.floor((v - WS_V0) / 2);
+  return x < 0 || y < 0 || x >= WS_W || y >= WS_H ? 0 : wildShadeA[y * WS_W + x] / 255;
+}
+// the wilds' ground: the shore, the hedge, the water, the trails, then the floor by region and how wooded it is
+const WG = {
+  w: [['#2f5a24', '#3a6a2a', '#466f30'], ['#4e4a2c', '#5e5634', '#6b6240']],         // moss and needles, and duff
+  e: [['#3f7a28', '#4c8a30', '#5a9838'], ['#6e6a32', '#80763a', '#8e8444']],         // leafy floor, and litter
+  s: [['#7c9a44', '#8ca850', '#9cb45e'], ['#a89c6c', '#b8ac7c', '#9c9478']],         // dry grass, and scree
+};
+function wildGround(u, v, h) {
+  const hu = Math.floor(u), hv = Math.floor(v), e = outOf(u, v);
+  // the shore runs on past the town, beach and foam, the creek's mouth cutting it
+  const sh = 22 + vnoise(u / 30, 0, 620) * 10;
+  if (v < sh && creekAt(u, v) > 2) {
+    if (v < 3 + vnoise(u / 9, 0, 3) * 4) return h > 0.5 ? '#f4fbfa' : '#c4f4f2';
+    if (v < 10) return h > 0.8 ? GC.sandD : '#cbbb92';
+    if (v > sh - 6 && vnoise(u / 5, v / 4, 4) > 0.5) return h > 0.5 ? '#8aa676' : '#b4cc9a';
+    return h > 0.92 ? GC.sandD : h < 0.03 ? '#f6ecd6' : GC.sand;
+  }
+  // a hedge where the town's land ends
+  if (e < 5) return h > 0.5 ? GC.grassD : '#447f26';
+  // the creek and the tarn: deep in the middle, a pebbled edge, a sandy shore, rushes
+  const wd = wildWater(u, v);
+  if (wd > -4) {
+    if (wd <= 0) return h > 0.6 ? '#b4a88c' : h > 0.25 ? '#d8cfb8' : '#9c9478';
+    const deep = wd + (bayer(hu, hv) - 0.5) * 3;
+    return deep > 22 ? GC.deep : deep > 9 ? GC.mid : deep > 3 ? GC.near : '#5ccad8';
+  }
+  if (wd > -9) return h > 0.7 ? '#8aa676' : '#6e8e4e';
+  // the trails: packed earth, roots and stones in it, grass fraying its edges
+  const tr = trailWild(u, v) + (vnoise(u / 4, v / 4, 622) - 0.5) * 2.4;
+  if (tr < 5) return h > 0.9 ? '#8a7a5a' : h < 0.05 ? '#5a4a34' : tr > 3.6 && h > 0.5 ? '#6e8e4e' : '#a89470';
+  // the floor: meadow out in the open, the region's own under the trees, patched, and darker under each crown
+  const reg = regionOf(u, v), w = woodsWild(u, v) + (bayer(hu, hv) - 0.5) * 0.18, P = WG[reg];
+  const sd = wildShade(u, v) + (bayer(hu, hv) - 0.5) * 0.4;
+  if (w < 0.32 && reg !== 's') {
+    // the open meadow: long grass in drifts, wildflowers where a drift says so
+    if (vnoise(u / 16, v / 16, 623) > 0.68 && h > 0.86) return WILDFLOWERS[Math.floor(hash(hu, hv, 624) * WILDFLOWERS.length)];
+    const n = vnoise(u / 22, v / 12, 33) + (bayer(hu, hv) - 0.5) * 0.14;
+    const c = n > 0.62 ? '#7cba3e' : n > 0.4 ? '#6aae38' : '#5c9e30';
+    return sd > 0.5 ? '#4e8f2a' : c;
+  }
+  const patch = vnoise(u / 26, v / 26, 625) + (bayer(hu, hv) - 0.5) * 0.16 > (reg === 's' ? 0.66 : 0.6) ? 1 : 0;
+  const ramp = P[patch];
+  let i = vnoise(u / 7, v / 7, 626) > 0.5 ? 1 : h > 0.9 ? 2 : 0;
+  if (h > 0.985) return reg === 's' ? '#d8cfb8' : reg === 'e' ? '#c9a24a' : '#7a6a3a';   // a pebble, a fallen leaf, a cone
+  if (sd > 0.5) return shadeHex(ramp[Math.max(0, i - 1)]);
+  return ramp[i];
+}
+// a ground colour a step into the shade
+const shadeHex = (hex) => shadeHex.m[hex] || (shadeHex.m[hex] = mix(hex, '#0a2a30', 0.28));
+shadeHex.m = {};
+
 // what a Mini can't walk through: [u, v, r] circles (trunks, posts, the dial, the fountain) and footprints
-const SOLID_R = { cottonwood: 7, maple: 6, oak: 6, aspen: 4, aspen2: 4, spruce: 7, juniper: 6, fruit: 5, willow: 7, lamp: 3, mast: 3, rock: 10, parasol: 4, reeds: 0, sage: 0, rabbit: 0, lupine: 0, paint: 0, bollard: 3, agri: 0 };
+const SOLID_R = { cottonwood: 7, maple: 6, oak: 6, aspen: 4, aspen2: 4, spruce: 7, fir: 5, pine: 5, juniper: 6, fruit: 5, willow: 7, lamp: 3, mast: 3, rock: 10, parasol: 4, reeds: 0, sage: 0, rabbit: 0, lupine: 0, paint: 0, bollard: 3, agri: 0 };
 const SOLID_BOX = { bench: [17, 6, 3], bed: [22, 9, 9], pergola: [40, 18, 18], greenhouse: [46, 48, 0] };
 let solids = [];
 function bakeSolids() {
@@ -4117,7 +4381,7 @@ function bakeSolids() {
   for (const [u0, v0, u1, v1] of footprints()) solids.push({ box: [u0, v0 - 4, u1, v1 + 2] });
   for (const [u, v, k] of DECOR) {
     if (SOLID_BOX[k]) { const [w, b, f] = SOLID_BOX[k]; solids.push({ box: [u - w, v - b, u + w, v + f] }); }
-    else if (SOLID_R[k]) solids.push({ c: [u, v, SOLID_R[k]] });
+    else if (SOLID_R[kindOf(k)]) solids.push({ c: [u, v, SOLID_R[kindOf(k)]] });
   }
   solids.push({ c: [PLAZA.cu, PLAZA.cv, SUN_R + 2] }, { c: [FOUNTAIN.cu, FOUNTAIN.cv, 40] }, { c: [CTRL.u, CTRL.v, 22] });
   for (const T of WIND) solids.push({ c: [T.u, T.v, 6] });
@@ -4161,7 +4425,7 @@ function bakeTile(tx, ty) {
     const X = X0 + x + 0.5, Y = Y0 + y + 0.5, u = Y + X / 2, v = Y - X / 2;
     const hex = groundAt(u, v), rgb = col[hex] || (col[hex] = hexRgb(hex)), k = (y * w + x) * 4;
     d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = 255;
-    if ((v < 6 || wet(u, v)) && hash(Math.floor(u), Math.floor(v), 1) > 0.985 && x % 2 === 0) groundWet.push(u, v);
+    if ((v < 6 || wet(u, v) || ((u < 0 || u > WORLD_W || v > WORLD_H) && wildWater(u, v) > 2)) && hash(Math.floor(u), Math.floor(v), 1) > 0.985 && x % 2 === 0) groundWet.push(u, v);
   }
   g.putImageData(im, 0, 0);
   groundTiles.set(tileKey(tx, ty), c);
@@ -4695,8 +4959,9 @@ function drawCity() {
     const up = FL.z > 30;
     add({ kind: 'plane', P: FLIGHT_AT, s: FS, u: FL.u, v: FL.v, z: FL.z, F: FL, id: 'plane', big: !up }, up ? fpAt(FL.u, FL.v) : [FL.u - 52, FL.v - 44, FL.u + 52, FL.v + 44]);
   }
+  for (const [u, v, k] of WILD) { const s = SPR.plants[k] || SPR.plants[kindOf(k)]; if (s && vis(u, v, s)) add({ kind: TREES.has(k) ? 'tree' : 'decor', s, u, v, k, id: 'x' + u + ',' + v }, fpAt(u, v)); }
   for (const [u, v, k] of DECOR) {
-    const s = SPR.plants[k]; if (!s || !vis(u, v, s)) continue;
+    const s = SPR.plants[k] || SPR.plants[kindOf(k)]; if (!s || !vis(u, v, s)) continue;
     const box = SOLID_BOX[k];
     add({ kind: TREES.has(k) ? 'tree' : 'decor', s, u, v, k, id: 'd' + u + ',' + v, park: inBox(COMMONS, u, v), big: !!box && box[0] > 15 }, box ? [u - box[0], v - box[1], u + box[0], v + box[2]] : fpAt(u, v));
   }
@@ -4886,7 +5151,7 @@ function drawItem(it, L, beat, glows, glowing) {
    starts, ends and keeps Mountain time (and daylight saving) as Utah does. `?at=HH:MM` on the page sets
    Utah's clock to that time today, for a look */
 const D2R = Math.PI / 180;
-const smooth = (a, b, x) => { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
+function smooth(a, b, x) { const q = Math.max(0, Math.min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q); }
 function utahNow() {
   const at = /^(\d{1,2}):(\d{2})$/.exec(Q.get('at') || ''), day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(Q.get('day') || ''), now = new Date();
   if (!at && !day) return now;
@@ -5446,7 +5711,13 @@ const VSPR = {};
 function vBig(key, make, R, Z) { return VSPR[key] || (VSPR[key] = make().map(m => render(m, R, Z))); }
 function vPlant(k) {
   if (k === 'lamp') return vBig('lamp', () => [big(lampModel, VS)], 4, 28);
-  const P = PLANTS[k], R = Math.ceil(P.R * VS) + 1, Z = Math.ceil(P.Z * VS) + 1;
+  const P = PLANTS[k];
+  if (P.lot) {
+    // the city's own, at its scale on the lot: a tree's breeze is its own, a frame each
+    const [kind, i, sc, r, z] = P.lot, mk = typeof kind === 'function' ? kind() : TREE_KINDS[kind].make(TREE_KINDS[kind].seeds[i], i);
+    return vBig(k, () => SWAYS.map(sw => { const f = mk(sw * 3); return sc === 1 ? f : (u, v, w) => f(u / sc, v / sc, w / sc); }), Math.ceil((r || mk.r) * sc) + 1, Math.ceil((z || mk.z) * sc) + 1);
+  }
+  const R = Math.ceil(P.R * VS) + 1, Z = Math.ceil(P.Z * VS) + 1;
   return vBig(k, () => P.sway ? SWAYS.map(sw => big(P.m(sw), VS)) : P.ph ? Array.from({ length: PH_N }, (_, ph) => big(P.m(ph), VS)) : [big(P.m(), VS)], R, Z);
 }
 const lotGrass = (u, v) => {
@@ -5687,10 +5958,10 @@ function findTarget() {
     const L = lot.L, yours = home && mine && mine.lot === li;
     T.push({ key: 'lot:' + li, u: L.cu, v: L.fv + 14, r: 40, z: LOBBY - 8, name: L.name, verb: yours ? 'Go home' : 'Look', go: () => yours ? goHome() : showLot(li) });
   });
-  for (const P of PLACES) T.push({ key: 'place:' + P.id, u: P.cu + P.door, v: P.fv + 12, r: 38, name: P.name, verb: 'Go in', go: () => showPlace(P) });
-  T.push({ key: 'sundial', u: PLAZA.cu, v: PLAZA.cv, r: SUN_R + 30, name: SUNDIAL.name, verb: 'Look', go: () => showPlace(SUNDIAL) });
-  T.push({ key: 'commons', u: FOUNTAIN.cu, v: FOUNTAIN.cv, r: 66, name: COMMONS_AT.name, verb: 'Look', go: () => showPlace(COMMONS_AT) });
-  T.push({ key: 'commons', u: GATE.u, v: GATE.v + 10, r: 30, name: COMMONS_AT.name, verb: 'Look', go: () => showPlace(COMMONS_AT) });
+  for (const P of PLACES) T.push({ key: 'place:' + P.id, u: P.cu + P.door, v: P.fv + 12, r: 38, name: P.name, verb: 'Go in', go: enter(P) });
+  T.push({ key: 'sundial', u: PLAZA.cu, v: PLAZA.cv, r: SUN_R + 30, name: SUNDIAL.name, verb: 'Go', go: enter(SUNDIAL) });
+  T.push({ key: 'commons', u: FOUNTAIN.cu, v: FOUNTAIN.cv, r: 66, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
+  T.push({ key: 'commons', u: GATE.u, v: GATE.v + 10, r: 30, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   for (const W of WIND) T.push({ u: W.u, v: W.v + 8, r: 30, name: MEADOW_AT.name, verb: 'Look', go: () => showPlace(MEADOW_AT) });
   for (const b of BOTS) T.push({ u: b.u, v: b.v + 6, r: 26, name: BOT_AT[b.kind].name, verb: 'Look', go: () => showPlace(BOT_AT[b.kind]) });
   if (SHUTTLE.wait > 0) T.push({ u: SHUTTLE.u, v: SHUTTLE_V + 12, r: 40, name: SHUTTLE_AT.name, verb: 'Look', go: () => showPlace(SHUTTLE_AT) });
@@ -5852,8 +6123,11 @@ const showPlace = (P) => showCard(P.name, P.small, esc(P.sub), P.go);
 function closeCard() { if (cardOpen) { stage.innerHTML = ''; cardOpen = false; } }
 stage.addEventListener('click', (e) => {
   const b = e.target.closest('[data-card]'); if (!b) return;
-  const k = b.dataset.card;
   closeCard();
+  follow(b.dataset.card);
+});
+// a card's button, or A at a place's door: where its key goes
+function follow(k) {
   if (k === 'home' || k === 'go:room') { buzz('select'); goHome(); }
   else if (k === 'go:mini') { buzz('select'); openMaker(!home); }
   else if (k.startsWith('go:')) {
@@ -5862,7 +6136,9 @@ stage.addEventListener('click', (e) => {
     if (inTria) { keepPos(); say({ cd: 'go', to: k.slice(3) }); }
     else toast('Open Mini City in Tria to see these.');
   }
-});
+}
+// A at a place goes straight in, to its first door (a tap on it still shows the card)
+const enter = (P) => P.go && P.go.length ? () => follow('go:' + P.go[0][0]) : () => showPlace(P);
 const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
 function showLot(li) {
   const lot = lotsNow[li], L = lot.L;
@@ -6132,7 +6408,8 @@ async function buildCity() {
   const t0 = performance.now();
   await KEEP.ready;
   queueJobs(); sortJobs();
-  for (const j of jobs) j.first = j.tile ? onFirstScreen(j.tile) : j.dist < NEAR;
+  // a tree's other variants wait till you're walking: until they're made, its first one stands in for them
+  for (const j of jobs) j.first = j.tile ? onFirstScreen(j.tile) : j.dist < NEAR && !(j.kind && j.kind.includes('_'));
   jobs = jobs.filter(j => j.first).concat(jobs.filter(j => !j.first));
   while (jobs.length && jobs[0].first) { workJobs(40); await idle(); }
   bakeShadows();
@@ -6206,7 +6483,7 @@ if (DEV) window.TC = {
   go: (u, v, face) => { player.u = u; player.v = v; if (face) player.face = face; cam.free = false; const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
-  jobsLeft: () => jobs.length, shuttleO, shelterO, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
+  jobsLeft: () => jobs.length, PLANTS_O, WILD, TREE_KINDS, DECOR, shuttleO, shelterO, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
 };
 
 </script>
