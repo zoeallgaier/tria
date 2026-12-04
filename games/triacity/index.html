@@ -4071,7 +4071,10 @@ const tileNeeded = (tx, ty) => {
   const lo = (i) => Math.min(...cs.map(p => p[i])), hi = (i) => Math.max(...cs.map(p => p[i]));
   return hi(0) > -MARGIN && lo(0) < WORLD_W + MARGIN && hi(1) > -MARGIN && lo(1) < WORLD_H + MARGIN;
 };
-let groundTiles = [], shadows = null, groundWet = [];
+// (keyed "tx,ty", so a tile can lie past the grid: the view may look further out than the town's margin,
+// and those are baked as they come into view, one a frame, by drawCity)
+const groundTiles = new Map(), tileKey = (tx, ty) => tx + ',' + ty;
+let shadows = null, groundWet = [];
 function bakeTile(tx, ty) {
   const X0 = GX0 + tx * GT, Y0 = GY0 + ty * GT, w = GT, h = GT;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -4083,7 +4086,7 @@ function bakeTile(tx, ty) {
     if ((v < 6 || wet(u, v)) && hash(Math.floor(u), Math.floor(v), 1) > 0.985 && x % 2 === 0) groundWet.push(u, v);
   }
   g.putImageData(im, 0, 0);
-  groundTiles[ty * GTX + tx] = c;
+  groundTiles.set(tileKey(tx, ty), c);
 }
 function bakeShadows() {
   const c = document.createElement('canvas'); c.width = WORLD_W; c.height = WORLD_H;
@@ -4539,17 +4542,21 @@ function drawCity() {
   ctx = main; main.clearRect(0, 0, BW, BH);
   // THE GROUND LAYER, washed by the hour, then lit by what falls on it after dark
   ctx = octx; octx.clearRect(0, 0, BW, BH);
-  // PAST THE TILES (Zoe, 2026-12-03: "fix the black bar issue above Tria city"): a view up over the sea
-  // reached past the top row of baked tiles, and nothing was drawn there, so the paper showed as a dark band.
-  // Out there the ground is only the far sea (north of v 0) and the meadow's one green, so both are laid
-  // first, the sea as its half plane through the iso transform, and the tiles land on top
+  // PAST THE TILES (Zoe, 2026-12-03: "fix the black bar issue above Tria city", then "extend the textures
+  // properly"): a view up over the sea reached past the grid's top row, where nothing was drawn and the paper
+  // showed as a dark band. The ground goes on as far as the view does now: a tile past the grid (or one the
+  // grid left unbaked as too far out) is baked as it comes into view, one a frame, with groundAt's own sea and
+  // meadow; until it lands, the far sea's half plane and the meadow's green stand in under it, so no frame
+  // ever shows the paper. The grid's own tiles still come from the jobs, nearest you first
   ctx.fillStyle = '#6aae38'; ctx.fillRect(0, 0, BW, BH);
   ctx.save(); ctx.transform(1, 0.5, -1, 0.5, -cx, -cy); ctx.fillStyle = GC.deep; ctx.fillRect(-1e5, -1e5, 2e5, 1e5); ctx.restore();
-  for (let ty = Math.max(0, Math.floor((cy - GY0) / GT)); ty < GTY && GY0 + ty * GT < cy + BH; ty++)
-    for (let tx = Math.max(0, Math.floor((cx - GX0) / GT)); tx < GTX && GX0 + tx * GT < cx + BW; tx++) {
-      const tile = groundTiles[ty * GTX + tx];
+  let bakeBudget = 1;
+  for (let ty = Math.floor((cy - GY0) / GT); GY0 + ty * GT < cy + BH; ty++)
+    for (let tx = Math.floor((cx - GX0) / GT); GX0 + tx * GT < cx + BW; tx++) {
+      let tile = groundTiles.get(tileKey(tx, ty));
+      const queued = tx >= 0 && ty >= 0 && tx < GTX && ty < GTY && tileNeeded(tx, ty);
+      if (!tile && !queued && bakeBudget > 0) { bakeBudget--; bakeTile(tx, ty); tile = groundTiles.get(tileKey(tx, ty)); }
       if (tile) ctx.drawImage(tile, GX0 + tx * GT - cx, GY0 + ty * GT - cy);
-      else { const X = GX0 + tx * GT + GT / 2, Y = GY0 + ty * GT + GT / 2; ctx.fillStyle = Y - X / 2 < 0 ? GC.deep : '#6aae38'; ctx.fillRect(GX0 + tx * GT - cx, GY0 + ty * GT - cy, GT, GT); }
     }
   // the shadows, baked on the town's ground plan, laid down in the view
   if (shadows) {
