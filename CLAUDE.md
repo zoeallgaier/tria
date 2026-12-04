@@ -342,12 +342,17 @@ view that the jobs won't (past the grid, or one `tileNeeded` skipped), one a fra
 sea and meadow; the far sea's half plane (v < 0, `GC.deep`) and the meadow's green stand in under it until it lands. **The pad is the screen's**: up is up the screen and its diagonals run
 along the streets (`D45` turn, `faceFor`: from behind going up, turned going across, front coming
 down), the speed evened across the screen. **A teal mat lies before every door** (`DOORS`, THE
-DOORSTEPS in `groundAt`). **The airport is NORTH WEST** (Zoe: "put the airport with the hangar on
-the top left"; "top left farms can be smaller for more airport space"): the runway along the shore
-(`RUNWAY` u 40 to 1100), a taxiway (`TAXI`), the stand west of the tower (`PLANE_AT`, `AIR_DX`
--847, the jet climbing out east past the map), the terminal at (400, 360), the control tower
-(`CTRL`), and **THE HANGAR** (`hangarO`, a barrel vault on its apron, `HANGAR_APRON`); the farms
-went north east past the Town Hall. **No flourish** (Zoe: "remove all benches and flowers and lights
+DOORSTEPS in `groundAt`). **The airport is across the SOUTH and the Wind Meadow NORTH WEST**
+(Zoe, 2026-12-03: "swap locations of the airport and the wind turbines"; that morning the airport
+had been north west, "put the airport with the hangar on the top left"). The world is 1848 deep
+(`WORLD_H`) to fit it: the terminal (400, 1612) and THE HANGAR (`hangarO`, `HANGAR`) face south onto
+the apron (`APRON`, `HANGAR_APRON`, the stand `PLANE_AT`), then the taxiway (`TAXI`) and the
+runway along the town's foot (`RUNWAY` u 40 to 1100, `PLANE_LANE`), the control tower (`CTRL`) west
+of the hangar; Airport Road (`AIRRD`) comes down from Park South to the forecourt. The jet taxis
+south to the runway and north back to its stand, climbing out east over the farms (`AIR_DX` -847).
+The turbines (`WIND`) stand in the meadow west of the square and north of the tower (`WINDF`,
+`inWindF`, its mown way `mownAt`). Farms: north east past the Town Hall, down both sides, and
+east of the runway. **No flourish** (Zoe: "remove all benches and flowers and lights
 and other uneeded flourish"): DECOR keeps only trees, the orchard and the farms' solar glass
 (the filter at its foot; the farms' glass domes went the same day, Zoe: "remove all the domes from the farms"); no wildflowers in the ground, no butterflies, leaves or fireflies, no lamp
 pools. My Space's own lot is untouched.
