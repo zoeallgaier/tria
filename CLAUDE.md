@@ -563,7 +563,7 @@ people's apartment lights on or off as indicators of actually being active or no
 blind half down, nothing shining, 3) if not. `supabase/city-lights.sql`'s `city_lights()` reads the
 open ping's `user_days` and hands out only WHO, never when (**NOT run** as of 2026-11-29); until it
 answers, `Store.cityLightsSeen` lights anyone with a post, comment or like the reader can see from the
-last 36 hours. `r.on` rides `init`, `{tria: lights}` if it lands later; the cards say Lights on or off.
+last 36 hours. `r.on` rides `init`, `{tria: lights}` if it lands later; the cards say Lights on or off. **A lit window wears its resident's colour** (Zoe, 2026-12-03: "every window light signaling a users activity on mini heights to be the users' color preference"): `cityInk` in app.js hands each resident's heart as a hex (`ink`: a pick's hex, a photo's `heartsFrom(...).dk`, `#00c9ce` for Tria's own, a white light for None; a photo not yet sampled follows as `{tria: inks}`), and `windowArt(k, ink)` paints the lit room's wall, curtain, bulb and glow in it, and your own glass too (the heart bubble still says which is yours).
 **Your window wears a heart bubble** (`drawHomeMark`, `HOME_MARK`; Zoe: "redesign the indicator above
 my space to be cuter"; it was a teal pin): a white speech bubble with a teal heart, floating on a soft
 bob, the heart beating every 3.2s and a sparkle winking at its shoulder, still under Reduce Motion. Up to 24 residents walk the

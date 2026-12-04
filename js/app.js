@@ -32072,14 +32072,37 @@
     /* TRIA CITY'S INIT: who you are, and everyone with a home, in the order their accounts were
        made (Store.users' own order), blocks either way left out. The account's homes come with it
        if they answer within a second, else behind it (`homes`), so the city never waits on them */
+    // a person's heart as a hex for the city's canvas: a pick's own (bright) hex, a photo's sample if this phone
+    // has kept it (null to wait for it), Tria's cyan for the house ramp, a plain white light for None
+    function cityHex(css) {
+      const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(css || '');
+      return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : null;
+    }
+    function cityInk(u) {
+      if (u.accent === 'none') return '#f4f1ea';
+      const picked = u.accent !== 'default' && accentOf(u.accent);
+      if (picked) return picked.hex;
+      if (u.accent === 'default' || !u.avatar) return '#00c9ce';
+      const rgb = keptTone(u);
+      return rgb ? cityHex(heartsFrom(rgb).dk) : null;
+    }
     function cityInit() {
       const meU = Store.currentUser();
       // oldest account first: a home's number in the city is its resident's place in signing up
       // (numbered before blocks are left out, so a number is the same to everyone)
       const residents = Store.users().filter(u => u && u.id && u.username)
         .map((u, k) => ({ u, k })).sort((x, y) => (x.u.joined || '￿').localeCompare(y.u.joined || '￿') || x.k - y.k)
-        .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, blocked: Store.isBlocked(u.username) }))
+        .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, ink: cityInk(u), blocked: Store.isBlocked(u.username) }))
         .filter(r => !r.blocked).map(({ blocked, ...r }) => r);
+      // a lit window wears its resident's heart (Zoe, 2026-12-03: "every window light ... the users' color
+      // preference"); a photo not yet sampled on this phone follows behind the city as {tria: inks}
+      const inksOwed = Store.users().filter(u => u && u.id && u.avatar && !residents.find(r => r.id === u.id && r.ink));
+      if (inksOwed.length) Promise.all(inksOwed.map(u => photoTone(u).then(rgb => [u.id, rgb && cityHex(heartsFrom(rgb).dk)], () => [u.id, null])))
+        .then((pairs) => {
+          const inks = {};
+          for (const [id, hex] of pairs) { const r = residents.find(x => x.id === id); if (r && hex) { r.ink = hex; inks[id] = hex; } }
+          if (sent && Object.keys(inks).length) post({ tria: 'inks', inks });
+        });
       const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents };
       // whose lights are on (city-lights.sql: opened Tria today or yesterday; until it runs, a sign of
       // life this reader can see), handed over with the homes, or behind them if it comes later

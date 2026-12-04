@@ -1064,10 +1064,15 @@ function rotorSpr(R, step) {
 /* THE WINDOWS: what a home's pane shows, painted at the pane's size and laid over it. Nobody yet: dark glass
    with a glint. Lights on (its resident opened Tria today or yesterday): a warm room, a curtain drawn to the
    side, a plant on the sill and a bulb hung in it. Lights off: the blind half down, nothing shining, the plant
-   still on the sill. Yours: Tria teal. Each comes with what shines after dark */
+   still on the sill. Yours: your own glass. Each comes with what shines after dark. A lit window, yours or
+   anyone's, is in its resident's colour (`ink`, their heart, Zoe, 2026-12-03: "every window light signaling a
+   users activity ... the users' color preference"): the room's wall and curtain, its bulb and its glow */
 const WINDOWS = {};
-function windowArt(k) {
-  if (WINDOWS[k]) return WINDOWS[k];
+const TRIA_INK = '#00c9ce';
+function windowArt(k, ink) {
+  ink = (k === 1 || k === 2) && /^#[0-9a-f]{6}$/i.test(ink || '') ? ink.toLowerCase() : TRIA_INK;
+  const key = k + ink;
+  if (WINDOWS[key]) return WINDOWS[key];
   const w = PANE_W, h = PANE_H, c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'), gc = document.createElement('canvas'); gc.width = w; gc.height = h;
   const gg = gc.getContext('2d');
@@ -1081,21 +1086,21 @@ function windowArt(k) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const reveal = y < 2 || x < 1;                                     // the lintel's and the reveal's shade
     if (k === 0) px(x, y, reveal ? '#0b3442' : (x + y * 0.7) % 17 < 1.4 ? '#2696ae' : y > h - 4 ? '#0e2a36' : '#15627a');
-    else if (k === 2) px(x, y, reveal ? '#006f72' : (x + y * 0.7) % 15 < 1.6 ? '#8ff4ee' : y < Math.round(h * 0.29) ? '#00c9ce' : '#00a3a6', reveal ? null : '#a6fff6');
+    else if (k === 2) px(x, y, reveal ? tone(ink, -0.45) : (x + y * 0.7) % 15 < 1.6 ? tone(ink, 0.55) : y < Math.round(h * 0.29) ? ink : tone(ink, -0.19), reveal ? null : tone(ink, 0.65));
     else if (k === 1) {
       const curtain = x < cur || (x === cur && y % 3);
-      px(x, y, reveal ? '#796b57' : curtain ? (x % 2 ? '#e46a7e' : '#ff9fb2') : y > floor ? '#e0b23a' : '#ffe08a', reveal ? null : curtain ? '#ffc0cc' : '#ffd98a');
+      px(x, y, reveal ? '#796b57' : curtain ? (x % 2 ? tone(ink, -0.12) : tone(ink, 0.3)) : y > floor ? tone(ink, 0.2) : tone(ink, 0.55), reveal ? null : curtain ? tone(ink, 0.5) : tone(ink, 0.62));
     } else {
       // lights off: the blind down to halfway, dark glass under it
       px(x, y, reveal ? '#4a4033' : y < blind ? (y % 3 === 2 ? '#a7977d' : '#cdbea2') : y === blind ? '#796b57' : (x + y) % 13 < 1 ? '#2696ae' : '#0e2a36');
     }
   }
-  if (k === 1) { for (let y = 2; y < 9; y++) px(bulb, y, '#4e5a60'); for (const [x, y] of [[-1, 9], [0, 9], [1, 9], [-1, 10], [0, 10], [1, 10], [0, 11]]) px(bulb + x, y, '#fff6d2', '#fff1b8'); }
+  if (k === 1) { for (let y = 2; y < 9; y++) px(bulb, y, '#4e5a60'); for (const [x, y] of [[-1, 9], [0, 9], [1, 9], [-1, 10], [0, 10], [1, 10], [0, 11]]) px(bulb + x, y, tone(ink, 0.85), tone(ink, 0.8)); }
   if (k === 1 || k === 3) plant();
   // the sill's lip
-  for (let x = 0; x < w; x++) px(x, h - 1, k === 2 ? '#006f72' : '#46565c');
+  for (let x = 0; x < w; x++) px(x, h - 1, k === 2 ? tone(ink, -0.45) : '#46565c');
   c.glow = k === 1 || k === 2 ? gc : null;
-  return (WINDOWS[k] = c);
+  return (WINDOWS[key] = c);
 }
 
 
@@ -3686,7 +3691,8 @@ function settle() {
 const lotOfId = (id) => places.get(id);
 // a home's light: 0 nobody yet, 1 lights on, 3 lights off, 2 yours (storey f counts up from the lobby, the
 // people top down)
-const lightOf = (li, f, slot) => { const lot = lotsNow[li], p = lot.people[(lot.floors - f) * lot.L.per + slot]; return !p ? 0 : p.id === me.id ? 2 : p.on === false ? 3 : 1; };
+const homeAt = (li, f, slot) => { const lot = lotsNow[li]; return lot.people[(lot.floors - f) * lot.L.per + slot]; };
+const lightOf = (li, f, slot) => { const p = homeAt(li, f, slot); return !p ? 0 : p.id === me.id ? 2 : p.on === false ? 3 : 1; };
 
 /* ════ THE SPRITES ═════════════════════════════════════════════════════════════════════════════════════
    Made once a city (a tower again when its storeys change), a few at a time behind the splash */
@@ -3790,7 +3796,7 @@ function queueJobs() {
   for (let ty = 0; ty < GTY; ty++) for (let tx = 0; tx < GTX; tx++) {
     if (!tileNeeded(tx, ty)) continue;
     const X = GX0 + tx * GT + GT / 2, Y = GY0 + ty * GT + GT / 2;
-    jobs.push({ at: [Y + X / 2, Y - X / 2], make: function* () { bakeTile(tx, ty); }, done: () => {} });
+    jobs.push({ at: [Y + X / 2, Y - X / 2], tile: [tx, ty], make: function* () { bakeTile(tx, ty); }, done: () => {} });
   }
   jobs.push({ at: [HANGAR.u, HANGAR.v], ck: 'hangar', make: () => renderISteps(hangarO, { u0: -HANGAR_W - 2, u1: HANGAR_W + 2, v0: -HANGAR_D - 2, v1: 6, z1: HANGAR_H + 12 }), done: (s) => { SPR.hangar = s; } });
   lotsNow.forEach((lot, li) => jobs.push(towerJob(li)));
@@ -4869,7 +4875,7 @@ function drawItem(it, L, beat, glows, glowing) {
     const lot = lotsNow[it.li], T = lot.L;
     ctx.globalAlpha = a;
     for (let f = 0; f < SPR.towers[it.li].floors; f++) for (let slot = 0; slot < T.per; slot++) {
-      const k = lightOf(it.li, f + 1, slot), art = windowArt(k), p = paneAt(T, f, slot), w = scr(T.cu + p.x, T.fv + p.y, p.z);
+      const k = lightOf(it.li, f + 1, slot), who = homeAt(it.li, f + 1, slot), art = windowArt(k, who && who.ink), p = paneAt(T, f, slot), w = scr(T.cu + p.x, T.fv + p.y, p.z);
       if (w.y > BH || w.y + PANE_H + PANE_W < 0 || w.x > BW || w.x + PANE_W < 0) continue;
       drawFace(ctx, art, w.x, w.y);
       if (art.glow && glowing) { gctx.globalAlpha = a; drawFace(gctx, art.glow, w.x, w.y); gctx.globalAlpha = 1; }
@@ -6128,28 +6134,38 @@ $('#back').addEventListener('click', () => { buzz('select'); if (scene === 'room
 
 let started = false, building = null;
 const idle = () => new Promise(r => setTimeout(r, 0));
-// behind the splash: the ground, then everything within a screen or so of where you'll stand; the rest is
-// made a slice a frame once you're walking (frame, workJobs), nearest first
+// behind the splash: the ground the first screen shows, and every sprite within a screen or so of where you'll
+// stand (all of them, kept, after a first visit); the rest is made a slice a frame once you're walking (frame,
+// workJobs), nearest first. A tile is only waited for if it's on that first screen: the ring of them NEAR you
+// was two thirds of a boot once the sprites were kept
 const NEAR = 420;
+const onFirstScreen = ([tx, ty]) => {
+  const at = cam.set ? cam : camTarget(), x = GX0 + tx * GT - at.x, y = GY0 + ty * GT - at.y;
+  return x < BW && x + GT > 0 && y < BH && y + GT > 0;
+};
 async function buildCity() {
   const t0 = performance.now();
   await KEEP.ready;
   queueJobs(); sortJobs();
-  while (jobs.length && jobs[0].dist < NEAR) { workJobs(40); await idle(); }
+  for (const j of jobs) j.first = j.tile ? onFirstScreen(j.tile) : j.dist < NEAR;
+  jobs = jobs.filter(j => j.first).concat(jobs.filter(j => !j.first));
+  while (jobs.length && jobs[0].first) { workJobs(40); await idle(); }
   bakeShadows();
   if (DEV) console.log('Mini City first screen in', Math.round(performance.now() - t0), 'ms,', jobs.length, 'jobs to go');
 }
+// the palette's nine, Tria's and None's, for ?demo's sample residents
+const DEMO_INKS = ['#df2a48', '#ef6bbf', '#fb7c46', '#fdb435', '#abe64c', '#54e89c', '#52def4', '#367df8', '#8564e8', '#00c9ce', '#f4f1ea'];
 async function start(city) {
   if (city && city.me && city.me.id) me = { id: String(city.me.id), name: String(city.me.name || ''), username: String(city.me.username || '') };
-  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), mini: r.mini || null, n: +r.n > 0 ? Math.floor(+r.n) : 0, on: r.on !== false })) : [];
-  if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null, on: true });
-  if (DEMO) for (let k = 0; k < 61; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null, on: hash(k, 5, 190) > 0.45 });
+  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), mini: r.mini || null, n: +r.n > 0 ? Math.floor(+r.n) : 0, on: r.on !== false, ink: typeof r.ink === 'string' ? r.ink : null })) : [];
+  if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null, on: true, ink: null });
+  if (DEMO) for (let k = 0; k < 61; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null, on: hash(k, 5, 190) > 0.45, ink: DEMO_INKS[k % DEMO_INKS.length] });
   home = readHome();
   const theirs = city && city.home;
   if (theirs && theirs.mini && (!home || (+theirs.at || 0) > home.at)) { home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), at: +theirs.at || 0 }; try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } }
   settle(); bakeSolids();
   if (!player) placePlayer();
-  if (!started) { started = true; building = buildCity(); }
+  if (!started) { started = true; layout(); building = buildCity(); }   // laid out first, so it knows the first screen
   await building;
   buildTowers(); bakeSolids();
   seedWalkers();
@@ -6168,6 +6184,11 @@ window.addEventListener('message', (e) => {
     const by = new Map(m.homes.map(h => [String(h.id), h]));
     for (const r of residents) { const h = by.get(r.id); if (h && h.mini) r.mini = h.mini; }
     for (const w of walkers) w.mini = cleanMini(w.r.mini, w.r.id);
+    draw();
+  }
+  else if (m.tria === 'inks' && m.inks && typeof m.inks === 'object') {
+    // a photo's colour sampled after the city came: that resident's window takes it (laid over, nothing rebuilt)
+    for (const r of residents) if (typeof m.inks[r.id] === 'string') r.ink = m.inks[r.id];
     draw();
   }
   else if (m.tria === 'lights' && Array.isArray(m.on) && started) {
