@@ -4539,6 +4539,12 @@ function drawCity() {
   ctx = main; main.clearRect(0, 0, BW, BH);
   // THE GROUND LAYER, washed by the hour, then lit by what falls on it after dark
   ctx = octx; octx.clearRect(0, 0, BW, BH);
+  // PAST THE TILES (Zoe, 2026-12-03: "fix the black bar issue above Tria city"): a view up over the sea
+  // reached past the top row of baked tiles, and nothing was drawn there, so the paper showed as a dark band.
+  // Out there the ground is only the far sea (north of v 0) and the meadow's one green, so both are laid
+  // first, the sea as its half plane through the iso transform, and the tiles land on top
+  ctx.fillStyle = '#6aae38'; ctx.fillRect(0, 0, BW, BH);
+  ctx.save(); ctx.transform(1, 0.5, -1, 0.5, -cx, -cy); ctx.fillStyle = GC.deep; ctx.fillRect(-1e5, -1e5, 2e5, 1e5); ctx.restore();
   for (let ty = Math.max(0, Math.floor((cy - GY0) / GT)); ty < GTY && GY0 + ty * GT < cy + BH; ty++)
     for (let tx = Math.max(0, Math.floor((cx - GX0) / GT)); tx < GTX && GX0 + tx * GT < cx + BW; tx++) {
       const tile = groundTiles[ty * GTX + tx];
