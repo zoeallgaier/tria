@@ -285,8 +285,9 @@ and more organic looking. Add forestry and natural anvironments outside mini cit
 THE FOLIAGE in the game: every tree is `broadleaf` (a leaning, tapering trunk out of a root flare, forking into limbs
 and twigs, leaves as lumpy clumps on the crown's shell via `vnoise3`, holes in the outer leaves, flecks of new growth,
 a second colour turning in patches) or `conifer` (drooping star shaped whorls, ragged tips, a leader), the willows
-`weeping` (a low dome, curtains of strands round its rim, outer ones longest, flaring, ragged hems, gaps to the
-trunk). New ramps `leaf`, `lime`, `fir`, `olive`, `juni`. `TREE_KINDS` holds each kind's seeds: a kind has VARIANTS
+`weeping`, redrawn the same day (Zoe: "an odd flatness below an odd bulb"): LOBES, a crown and a ring of lower
+cascades, each a dome whose sides run straight on down as its curtain, so the outline never steps; leaves are
+streaked by column (x, y), a ragged hem well off the ground, a trunk and limbs in the cave under them. New ramps `leaf`, `lime`, `fir`, `olive`, `juni`. `TREE_KINDS` holds each kind's seeds: a kind has VARIANTS
 `kind_1`, `kind_2` (`vary` picks one per spot), each its own kept sprite; **only a kind's first variant is traced
 behind the splash**, the rest stand in with it until made (`kindOf`), which is what kept the first screen level with
 before (1.8s against 1.74s headless). Each builder declares its own box (`.r`, `.z`); never scan a model for one at

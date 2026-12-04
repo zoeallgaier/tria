@@ -306,10 +306,13 @@ const RAMP = {
   // the High Street's and the Library's: warm brick, sandstone
   brick: ['#3a1814', '#6e2a20', '#9e3e2c', '#c45a42', '#e88466'],
   stone: ['#4a3f34', '#7d6d5a', '#b3a184', '#dccbab', '#f6ecd6'],
+  // the CyberDefense station's, borrowed from the game: its purple light and its warm graphite
+  cyber: ['#1c1033', '#45277a', '#9b6ef0', '#c4a6ff', '#ece2ff'],
+  graph: ['#151011', '#231b1a', '#362b27', '#53433b', '#85705f'],
 };
 const K = '#050c0d';
 // what each ramp shines as after dark: teal light, pink and gold bulbs, a warm window or lantern otherwise
-const EMIT = { tria: '#a6fff6', mint: '#a6fff6', blush: '#ffc0cc', gold: '#ffe9a0' };
+const EMIT = { tria: '#a6fff6', mint: '#a6fff6', blush: '#ffc0cc', gold: '#ffe9a0', cyber: '#c4a6ff' };
 const MATS = [null], MAT_ID = new Map();
 function matId(key) {
   let id = MAT_ID.get(key);
@@ -1875,31 +1878,80 @@ const conifer = ({ h, base, seed, ramp = 'fir', tiers = 9, bare = 8, trunk = 2.6
     return f < 0.28 && fl > 0.55 ? ramp + '~+' : fl < 0.1 ? ramp + '~-' : ramp + '~';
   }, { r: base + 7, z: h + 3 });
 };
-// THE WILLOWS by the park's lake (Zoe, 2026-12-03: "redesign the park willows"): a weeping willow, a stout
-// trunk forking low into arching limbs under a soft low dome, and from all round the dome's rim curtains of fine
-// strands falling in layers, the outer ones longest, flaring a little as they fall, so the tree is a rounded
-// bell, not a box; the strands' tips are new growth, lighter, and stop short of the ground at ragged heights;
-// gaps between them let the trunk and the dark inside show
-const weeping = ({ h = 76, r = 32, seed }) => {
-  const cz = h * 0.62, crown = broadleaf({ h, r: r * 0.55, wide: 1.25, tall: 0.55, trunk: 4.4, leaf: 'lime', seed, n: 14, holes: 0.32, fork: h * 0.32, forks: 4, lean: 8 });
-  return Object.assign((sw = 0) => {
-    const top = crown(sw), foot = cz + 8;
-    return (x, y, z) => {
-      const k = top(x, y, z); if (k) return k;
-      if (z >= foot || z < 4) return null;
-      const fall = foot - z, o = sw * 4 * (fall / foot) ** 1.3, X = x - o, Y = y + o;
-      const d0 = hyp(X, Y) - fall * 0.12;
-      if (d0 < r * 0.5 || d0 > r) return null;
-      const ring = Math.floor(d0 / 3.2), at = (Math.atan2(Y, X) + Math.PI) * (ring * 3.2 + 2) * 0.5, bin = Math.floor(at);
-      if (mod(at, 1) > 0.5 || hash(bin, ring, seed) < 0.3) return null;
-      const len = Math.min(foot - 5, foot * (0.35 + 0.62 * d0 / r) * (0.7 + 0.38 * hash(bin, ring + 50, seed)));
-      if (fall > len) return null;
-      // each strand one streak, lit or shaded, its tip new growth
-      if (len - fall < 2.5) return 'lime@4';
-      const st = hash(bin, ring + 90, seed);
-      return st > 0.7 ? 'lime~+' : st > 0.25 ? 'lime~' : 'lime~-';
-    };
-  }, { r: Math.max(crown.r, r + 10), z: crown.z });
+/* THE WILLOWS by the park's lake and the wilds' water, grown again (Zoe, 2026-12-03: "redesign willow trees on
+   mini city, they have an odd flatness below an odd bulb"). The last one was a squashed broadleaf crown with a
+   ring of strands hung off a wider circle under it, so it read as a bulb on a flat shelf. Now the outline is ONE
+   fall of leaves made of LOBES: a crown at the top and a ring of lower cascades round it, each a little dome
+   whose sides carry straight on down as its curtain, flaring as they fall, so the tree is tiers of fountains and
+   never steps. Leaves are textured by COLUMN (x, y), so every strand is a vertical streak with its own tone,
+   depth and length, thinning to a ragged, scalloped hem well off the ground; a lobe's top is clumps catching
+   the sun. Inside is a cave: the roof arches up over a stout trunk that forks low into limbs, one climbing into
+   each lobe, seen through the gaps */
+const weeping = ({ h = 80, r = 34, seed }) => {
+  const trunk = 4.2, F = [(hash(1, 1, seed) - 0.5) * 6, (hash(1, 2, seed) - 0.5) * 6, h * 0.3], T0 = [0, 0, 0];
+  // the lobes: a crown at the top, a ring of lower cascades round it, each a little dome with its curtain
+  const LOBES = [[0, 0, h, r * 0.5]];
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6 + hash(k, 6, seed) * 0.1) * Math.PI * 2, s = r * (0.5 + hash(k, 7, seed) * 0.12);
+    LOBES.push([Math.cos(a) * s, Math.sin(a) * s, h - 10 - hash(k, 8, seed) * 16, r * (0.44 + hash(k, 9, seed) * 0.1)]);
+  }
+  // limbs: out of the low fork, arching up into each lobe's heart
+  const LIMBS = [];
+  for (const [cx, cy, zt, rr] of LOBES.slice(1)) {
+    const P1 = [F[0] + cx * 0.45, F[1] + cy * 0.45, zt - rr * 1.15], P2 = [cx * 0.85, cy * 0.85, zt - rr * 0.55];
+    LIMBS.push([F, P1, 0.6, 0.4], [P1, P2, 0.4, 0.2]);
+  }
+  const reach = r * 1.25 + 4, under0 = h * 0.5, woodR = hyp(F[0], F[1]) + trunk * 2.6 + 1;
+  const limbTop = Math.max(...LIMBS.map(([, B]) => B[2])) + trunk, limbR = Math.max(...LIMBS.map(([, B]) => hyp(B[0], B[1]))) + trunk;
+  return Object.assign((sw = 0) => (x, y, z) => {
+    if (z < 0 || z > h + 3) return null;
+    const fall = Math.max(0, h - z), o = sw * 4 * (fall / h) ** 1.5, X = x - o, Y = y + o;
+    const rr2 = X * X + Y * Y; if (rr2 > reach * reach) return null;
+    const d = Math.sqrt(rr2);
+    // how far inside the nearest outline: each lobe a dome over its shoulder and a curtain flaring under it
+    let m = -1e9, top = 0;
+    for (const [cx, cy, zt, rr] of LOBES) {
+      if (z >= zt) continue;
+      const zs = zt - rr * 0.8, q = z > zs ? (z - zs) / (rr * 0.8) : 0;
+      const out = q ? rr * Math.sqrt(1 - q * q) : rr * (1 + 0.18 * (zs - z) / zs), ex = X - cx, ey = Y - cy;
+      if (out - m <= 0 || ex * ex + ey * ey >= (out - m) ** 2) continue;   // no nearer than the best so far
+      m = out - Math.sqrt(ex * ex + ey * ey); top = q;
+    }
+    if (m > -1.7) m += (vnoise3(X / 3, Y / 3, z / 5, seed + 1) - 0.5) * 3.4;
+    if (m > 0) {
+      // the strand this column of leaves belongs to: its tone, its depth, how far down it reaches
+      const cu = Math.floor(X / 1.7), cv = Math.floor(Y / 1.7), tone = hash(cu, cv, seed + 5);
+      const dj = hash(cu, cv, seed + 2) * 3.2, hem = 8 + vnoise(X / 6, Y / 6, seed + 5) * 26 + hash(cu, cv, seed + 1) * 8;
+      const streak = () => z - hem < 2.4 ? 'lime@4' : tone > 0.74 ? 'lime~+' : tone < 0.22 ? 'lime~-' : 'lime~';
+      const under = under0 + (1 - d / r) * 12;
+      if (z > under) {
+        if (m > 5) return 'lime~-';                                          // the dark inside
+        if (top > 0.5) {                                                      // a lobe's crown: clumps catching the sun
+          const fl = hash(Math.floor(X / 1.5), Math.floor(Y / 1.5) + Math.floor(z / 1.5) * 9, seed + 3);
+          if (m > 1.6 && vnoise3(X / 1.8 + 30, Y / 1.8, z / 1.8, seed + 77) < 0.24) return 'lime~-';
+          return fl > 0.8 ? 'lime~+' : fl < 0.08 ? 'lime~-' : 'lime~';
+        }
+        if (m > 2 + dj && tone < 0.3) return 'lime~-';                        // gaps between the strands
+        return streak();
+      }
+      // the curtain: a shell of strands, thinning toward its ragged hem
+      if (z > hem && m < 2.8 + dj && m > dj * 0.6 && hash(cu, cv, seed + 3) > 0.12 + Math.max(0, 1 - (z - hem) / 10) * 0.35) return streak();
+    }
+    // the wood: a stout trunk leaning to its low fork, flaring into roots, the limbs climbing out of it
+    if (z <= F[2] + 2 && d < woodR) {
+      const dt = segAt(X, Y, z, T0, F), tt = segAt.t;
+      const rT = trunk * (1.1 - 0.35 * tt) + Math.max(0, 3.5 - z) * trunk * 0.35;
+      const ta = Math.atan2(Y - F[1] * tt, X - F[0] * tt);
+      if (dt < rT + (z < 3 ? (Math.abs(Math.cos(ta * 2.5 + seed)) - 0.4) * trunk * 0.7 : 0)) {
+        const fur = hash(Math.floor(ta * 5 + 9), Math.floor(z / 3), seed + 4);
+        return z < 2 ? 'bark-' : fur > 0.7 ? 'bark-' : fur < 0.12 ? 'bark+' : 'bark';
+      }
+    }
+    if (z > F[2] - 2 && z < limbTop && d < limbR) {
+      for (const [A, B, r0, r1] of LIMBS) if (segAt(X, Y, z, A, B) < trunk * (r0 + (r1 - r0) * segAt.t)) return 'bark';
+    }
+    return null;
+  }, { r: reach + 2, z: h + 4 });
 };
 // a clump of wildflowers: leafy stems and flowering spikes over them, a few heights
 const bloomO = ({ seed, ink, r = 7, n = 7 }) => (x, y, z) => {
@@ -3499,6 +3551,8 @@ function roomModel(u, v, z) {
    Everything faces south, toward you. In the world's units: u east, v south, 0,0 the north west corner —— */
 const WORLD_W = 1840, WORLD_H = 1848, LAND_V = 0, SHORE = 40;
 const AXIS = 920;
+// the tram's last stop, out past the town's east edge: the CyberDefense station (STA_U its middle)
+const STA_U = WORLD_W + 470, LINE_U1 = STA_U + 118;
 const PLAZA = { u0: 540, u1: 1300, v0: 336, v1: 506, cu: AXIS, cv: 424 };       // the square
 const HIGH = { u0: 40, u1: 1800, v0: 506, v1: 566, mid: 536 };                   // Main Street
 const COMMONS = { u0: 520, u1: 1320, v0: HIGH.v1, v1: 1440 };
@@ -3560,6 +3614,8 @@ const PLACES = [
     sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
   { id: 'airport', make: 'terminal', cu: 400, fv: 1612, W: 232, D: 92, H: 64, name: 'Airport', small: 'Place takes', badge: [0, -46, 104],
     sub: 'Where people have been, and what they thought of it.', go: [['places', 'See places']], ink: '#3b6fd8', icon: 'plane' },
+  { id: 'cyber', make: 'station', cu: STA_U, fv: HIGH.mid - 13, W: 176, D: 60, H: 62, name: 'CyberDefense', small: 'The tram’s last stop', badge: [0, -30, 104],
+    sub: 'Out past the farms, where the bots come in waves. Hold the base, alone or with a friend.', go: [['cyberdefense', 'Play']], ink: '#6a3fc8', icon: 'shield' },
 ];
 for (const P of PLACES) P.door = P.door || 0;
 const PLACE = Object.fromEntries(PLACES.map(P => [P.id, P]));
@@ -3571,7 +3627,7 @@ const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'It tells 
   go: [['daily', 'Today’s daily']], ink: '#c99a2e', icon: 'sun', u: PLAZA.cu, v: PLAZA.cv, badge: [0, 0, 64] };
 const FLIGHT_AT = { name: 'The Sunbird', small: 'Runs on sunshine', sub: 'A solar electric jet, in and out all day. Where people went is in the terminal.', go: [['places', 'See places']] };
 const MEADOW_AT = { name: 'The Wind Meadow', small: 'Powers the town', sub: 'Every light in Mini City runs on what these turn up, and on the sun.' };
-const SHUTTLE_AT = { name: 'The Tram', small: 'Drives itself', sub: 'Main Street end to end and back, all day, on sunshine. No cars in Mini City, only this.' };
+const SHUTTLE_AT = { name: 'The Tram', small: 'Drives itself', sub: 'Main Street end to end, then out past the farms to CyberDefense and back, all day, on sunshine. No cars in Mini City, only this.', go: [['cyberdefense', 'Ride to CyberDefense']] };
 const BOT_AT = {
   rover: { name: 'Sprout', small: 'A farm rover', sub: 'Waters the rows, picks what’s ripe, and beeps hello.' },
   drone: { name: 'Mist', small: 'A crop drone', sub: 'Keeps the crops misted from above, a little at a time.' },
@@ -3637,6 +3693,15 @@ function groundAt(u, v) {
     return n < 0.25 ? '#5ccad8' : n < 0.7 ? GC.near : n < 1.6 ? GC.mid : GC.deep;
   }
   // past the town: THE WILDS
+  // THE LINE OUT: past Main Street's end the rails run on through the countryside to the CyberDefense station
+  if (u >= HIGH.u1 && u < LINE_U1 && Math.abs(v - SHUTTLE_V) < 15) {
+    for (const r of RAILS) if (Math.abs(v - r) < 1) return v < r ? '#c4ccce' : '#86949a';
+    if (u > STA_U - 104 && u < STA_U + 104 && v < RAILS[0] - 2) return mod(u, 10) < 1 ? GC.promJ : GC.prom;   // the platform
+    if (u > LINE_U1 - 4 && v > RAILS[0] - 3 && v < RAILS[1] + 3) return '#e0b23a';                        // the buffer's stripe
+    if (Math.abs(v - SHUTTLE_V) > 12) return h > 0.5 ? GC.grassD : '#447f26';
+    if (mod(u, 7) < 2.4 && v > RAILS[0] - 4 && v < RAILS[1] + 4) return h > 0.5 ? '#7a6248' : '#5e4a36';  // the sleepers
+    return h > 0.8 ? '#a9a39a' : h < 0.15 ? '#6f6a63' : '#8c867d';                                          // the ballast
+  }
   if (u < 0 || u >= WORLD_W || v >= WORLD_H) return wildGround(u, v, h);
   // THE DOORSTEPS: a mat at every door, the town's teal round it, where A goes in
   for (const D of DOORS) if (Math.abs(u - D.u) < D.w && v > D.v && v < D.v + 14) {
@@ -3898,12 +3963,52 @@ function buildTowers() {
   });
   bakeShadows();
 }
-const MODELS = { shop: podModel, hall: hallModel, library: libraryModel, gallery: galleryModel, terminal: terminalModel };
+/* THE CYBERDEFENSE STATION at the tram's far end, out past the map (Zoe, 2026-12-03: "make the tram track extend
+   past the bounds of the map, have it go to CyberDefense"): the game's own hand, warm graphite and purple light,
+   a glass front lit within, CYBERDEFENSE raised over it, a radome on the roof with a beacon, a platform awning */
+function stationModel(S) {
+  const { W, D, H } = S, hw = W / 2, word = lettering('CYBERDEFENSE', H - 3);
+  const RD = { x: hw - 34, y: -D / 2, r: 17 };
+  const m = (x, y, z) => {
+    if (x < -hw - 2 || x > hw + 2 || y < -D - 1 || y > 8) return null;
+    const ax = Math.abs(x);
+    if (y > 0) {
+      // the awning over the platform, its lip lit, on slim posts
+      if (ax < hw - 6 && y < 7 && z >= 44 && z < 46.5) return y > 5.6 ? 'cyber@3!' : 'graph@3';
+      if (ax < hw - 6 && Math.abs(mod(x + 20, 40) - 20) < 1 && y > 4.6 && y < 6.4 && z < 44) return 'chrome+';
+      return null;
+    }
+    // the radome on the roof, a beacon at its crown
+    const rd = hyp(x - RD.x, y - RD.y, z - H);
+    if (z >= H && rd < RD.r) return rd < RD.r - 1.5 ? null : 'pearl~';
+    if (Math.abs(x - RD.x) < 1 && Math.abs(y - RD.y) < 1 && z >= H + RD.r - 1 && z < H + RD.r + 3) return 'cyber@4!';
+    const s = rrIn(x, y + D / 2, 0, 0, hw, D / 2, 8);
+    if (s <= 0 || z >= H + 2) return null;
+    if (z >= H) return s < 1.6 ? 'graph@3' : (mod(x, 12) < 1 ? 'graph@2' : 'solar@1');   // a parapet round solar glass
+    if (z < 2) return 'graph@1';
+    if (z >= H - 1.4) return y > -1.6 || s < 1.6 ? 'cyber@3!' : 'graph+';                   // the purple line under the lip
+    if (y < -4) {
+      // its east end: a slit of purple glass up each bay
+      if (x < 0 || s >= 3.6) return 'graph+';
+      const a = -y;
+      return z > 8 && z < H - 14 && mod(a, 16) > 6 && mod(a, 16) < 10 ? (s < 1.3 ? null : 'cyber@2!') : 'graph~';
+    }
+    if (z >= H - 12) return y > -1.6 && word.on(x, z) ? 'cyber@4!' : 'graph@1';             // the name band
+    if (ax > hw - 6) return 'graph@2';
+    // the glass front, the hall inside lit purple, its doors in the middle
+    if (ax < 14 && z < 36) { if (y > -3) return null; return ax > 13 || z > 35 || ax < 0.8 ? 'graph@3' : 'cyber@1!'; }
+    if (y > -2) return mod(x, 20) < 1.6 || z < 4 || Math.abs(z - 38) < 1 ? 'graph@3' : null;
+    return mod(x * 0.7 + z, 29) < 2 ? 'cyber@4' : z > 38 ? 'cyber@1' : 'cyber@2!';
+  };
+  m.boxes = [[-hw - 1, hw + 1, -D - 1, 8.5, 0, H + RD.r + 4]];
+  return m;
+}
+const MODELS = { shop: podModel, hall: hallModel, library: libraryModel, gallery: galleryModel, terminal: terminalModel, station: stationModel };
 // each place's sprite: its box, wide enough for what stands out of it and tall enough for what's on its roof
 const placeBox = (P) => {
   if (P.make === 'gallery') return { u0: -108, u1: 100, v0: -108, v1: 20, z1: 132 };
   const hw = Math.ceil(P.W / 2) + 6;
-  const up = { shop: { records: 60, thrift: 42, furniture: 38, cafe: 26, news: 16, cinema: 22 }[P.id] || 26, hall: HALL_DRUM + HALL_DR + 30, library: 10, terminal: 22 }[P.make];
+  const up = { shop: { records: 60, thrift: 42, furniture: 38, cafe: 26, news: 16, cinema: 22 }[P.id] || 26, hall: HALL_DRUM + HALL_DR + 30, library: 10, terminal: 22, station: 24 }[P.make];
   return { u0: -hw, u1: hw, v0: -P.D - 2, v1: P.make === 'hall' ? 28 : 22, z1: P.H + up };
 };
 function queueJobs() {
@@ -4071,7 +4176,7 @@ const harvesterO = (fr) => (x, y, z) => {
 // cars joined in the middle (its length across the view), noses sloped at both ends, a band of glass down its
 // side lit within, Tria teal under it, solar glass on its roof, its lamps at each end; it drives itself from
 // stop to stop, a glass shelter at each with a solar roof and a bench, the park's gate the stop on the axis
-const SHUTTLE_V = HIGH.mid + 2, SHUTTLE_STOPS = [240, 610, AXIS, 1234, 1613], SHUTTLE_L = 46, RAILS = [HIGH.mid - 5, HIGH.mid + 9];
+const SHUTTLE_V = HIGH.mid + 2, SHUTTLE_STOPS = [240, 610, AXIS, 1234, 1613, STA_U], SHUTTLE_L = 46, RAILS = [HIGH.mid - 5, HIGH.mid + 9];
 const shuttleO = (x, y, z) => {
   const ax = Math.abs(x), ay = Math.abs(y), cx = Math.abs(ax - 23.5);
   const wd = Math.min(hyp(ax - 8, z - 3.4), hyp(ax - 37, z - 3.4));
@@ -4088,7 +4193,7 @@ const shuttleO = (x, y, z) => {
   return z < 7 ? 'pearl+' : 'pearl~';
 };
 // a stop's shelter on Main Street's south pavement: glass sides and back, a solar roof, a bench, a teal post
-const SHELTERS = SHUTTLE_STOPS.filter(u => Math.abs(u - AXIS) > 40).map(u => ({ u: u + 40, v: HIGH.v1 - 2 }));
+const SHELTERS = SHUTTLE_STOPS.filter(u => Math.abs(u - AXIS) > 40 && u < WORLD_W).map(u => ({ u: u + 40, v: HIGH.v1 - 2 }));
 const shelterO = (x, y, z) => {
   const ax = Math.abs(x);
   if (ax > 22 || y < -9 || y > 2) return null;
@@ -4288,7 +4393,9 @@ function wildKind(u, v, e, reg, r) {
   return r < 0.55 ? 'pine' : r < 0.75 ? 'spruce' : r < 0.88 ? 'maple' : 'juniper';
 }
 {
-  const clearOf = (u, v, gap) => wildWater(u, v) < -gap && trailWild(u, v) > gap;
+  // nothing grows on the line out or round its station
+  const onLine = (u, v, gap) => u > HIGH.u1 - gap && u < LINE_U1 + gap && v > HIGH.mid - 110 - gap && v < SHUTTLE_V + 18 + gap && (v > SHUTTLE_V - 26 - gap || Math.abs(u - STA_U) < 100 + gap);
+  const clearOf = (u, v, gap) => wildWater(u, v) < -gap && trailWild(u, v) > gap && !onLine(u, v, gap);
   for (let v = 8; v < WORLD_H + WILD_OUT; v += WILD_CELL) for (let u = -WILD_OUT; u < WORLD_W + WILD_OUT; u += WILD_CELL) {
     if (outOf(u + WILD_CELL, v + WILD_CELL) === 0 && outOf(u, v) === 0 && u > 0 && v < WORLD_H - WILD_CELL) continue;
     const x = u + hash(u, v, 613) * WILD_CELL, y = v + hash(u, v, 614) * WILD_CELL, e = outOf(x, y), reg = regionOf(x, y);
@@ -4655,7 +4762,9 @@ const skyLine = () => Math.round(BH * 0.3);
 // leave stays within the town (a little way out to sea at the north, to see the shore and the planes)
 function clampCam() {
   const mx = BW / 2, my = barArt + (BH - barArt - padArt) * 0.5, g = unscr(mx, my);
-  const u = Math.max(-40, Math.min(WORLD_W + 40, g.u)), v = Math.max(-140, Math.min(WORLD_H + 40, g.v));
+  // and out along the line to the CyberDefense station, in a corridor round the rails
+  const v = Math.max(-140, Math.min(WORLD_H + 40, g.v)), reach = Math.max(0, LINE_U1 - WORLD_W - 60 - Math.max(0, Math.abs(v - HIGH.mid) - 200));
+  const u = Math.max(-40, Math.min(WORLD_W + 40 + reach, g.u));
   if (u !== g.u || v !== g.v) { cam.x = isoX(u, v) - mx; cam.y = isoY(u, v) - my; }
 }
 // a point in the world to the screen
@@ -4712,6 +4821,7 @@ const BADGE_ICONS = {
   chair: ['..#######..', '.#########.', '.#########.', '###.....###', '###########', '###########', '.#.......#.', '.#.......#.'],
   book: ['.##.....##.', '####...####', '#####.#####', '#####.#####', '#####.#####', '#####.#####', '###.#.#.###', '..##...##..'],
   cup: ['..#..#..#..', '...#..#..#.', '...........', '########...', '##########.', '########.##', '########.##', '##########.', '.######....', '##########.'],
+  shield: ['.....#.....', '..#######..', '.#########.', '.####.####.', '.###...###.', '.####.####.', '..#######..', '..#######..', '...#####...', '....###....', '.....#.....'],
   plane: ['.....#.....', '....###....', '....###....', '...#####...', '.#########.', '###########', '....###....', '....###....', '...#####...', '..##...##..'],
 };
 const BADGE = { W: 23, H: 27, cx: 11, cy: 11 };
