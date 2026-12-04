@@ -164,10 +164,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .mk-k{font-size:.8rem;font-weight:700;color:var(--muted);padding:0 14px}
 .mk-k b{font-weight:300;color:var(--text);margin-left:4px}
 .mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px;padding:0 10px}
-.mk-sws{display:grid;grid-template-columns:repeat(auto-fill,40px);justify-content:space-between;gap:2px 0;padding:0 12px}
-.mk-sws .sw{width:40px;height:40px;margin:0}
-.mk-sws .sw i{width:32px;height:32px}
-.mk-sws .sw[aria-checked="true"] i{width:28px;height:28px}
+.mk-sws{display:grid;grid-template-columns:repeat(auto-fill,56px);justify-content:space-between;gap:.6rem 0;padding:2px 14px}
 /* an option is you wearing it, bare on the paper; the chosen one sits on a soft wash of your band, its name in ink */
 .opt,.fit{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;padding:6px 2px 8px;border:0;border-radius:18px;
   background:transparent;cursor:pointer;color:var(--muted);transition:transform var(--dur-quick) var(--ease),color var(--dur-quick) var(--ease)}
@@ -181,10 +178,14 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .opt-nm,.fit span{max-width:100%;font-size:.78rem;font-weight:700;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fit span{font-size:.85rem}
 .mk-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 4px;padding:0 10px}
-.sw{flex:none;width:44px;height:44px;margin:0 2px;border-radius:50%;padding:0;cursor:pointer;background:transparent;border:0;display:grid;place-items:center}
-.sw i{display:block;width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent)}
-.sw[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--text)}
-.sw[aria-checked="true"] i{width:30px;height:30px}
+/* a colour is Tria's own swatch, as the profile's colour sheet draws it (Zoe, 2026-12-03: "make color swatches the same
+   size as profile color option menu"): a 56px disc, and the pick ringed twice, ink outside and pale inside, so the ring
+   lands on something on any colour. The sheet's fade on the rest is left out: here a colour has to read true */
+.sw{flex:none;width:56px;height:56px;margin:0;border-radius:50%;padding:0;cursor:pointer;background:transparent;border:0;display:grid;place-items:center;
+  transition:transform .12s var(--ease),opacity var(--dur-quick) var(--ease)}
+.sw:active{transform:scale(.94)}
+.sw i{display:block;width:56px;height:56px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 15%,transparent)}
+.sw[aria-checked="true"] i{box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff 72%,transparent),0 0 0 2px var(--text)}
 .pill.danger{color:var(--danger)}
 .mk-foot{flex:none;display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:0.5px solid var(--rule);background:var(--bg)}
 .mk-foot > *{max-width:560px}

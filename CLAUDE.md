@@ -272,7 +272,9 @@ swipe that began on one (most of the page) was thrown away. Now the page never s
 (drawn 3x on a phone, 2x under 720px tall, 4x wide; `#mkPeek` is gone), then the six tabs, then THE PARTS (`PARTS`,
 `paintParts`, `.mk-parts`, a chip a part, the one sideways strip, over no scroll; each tab remembers its part,
 `partOf`), then THE PANE (`#mkOpts`, `.mk-pane`, `pan-y`), the only scroll: the part's sections (its colour first as
-wrapped swatches, then its shapes as a wrapping grid, the pick on a soft wash of your band). Sections keep GROUPS'
+wrapped swatches at the profile colour sheet's size, 56px with its two ring pick and none of its fade, Zoe: "make
+color swatches the same size as profile color option menu"; then its shapes as a wrapping grid, the pick on a soft wash
+of your band). Sections keep GROUPS'
 labels and rules (`GROUP_OF`, `sectionsOf`). From 760px wide you stand on the left and the controls are on the right,
 chips wrapped. Don't bring back sideways option rows.
 **The Minis' little life, after the Mii Channel (2026-12-03)** (Zoe picked five from a study of the Wii's Mii
