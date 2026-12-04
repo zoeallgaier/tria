@@ -270,8 +270,8 @@ bottom right, replace some of the fields. this will be where users can play the 
 to fit the mini city vibe", "put the walkway all the way around and make the building on it 1 story"). A place
 (`PLACE.base`, `baseModel`) where the south east farm's east half was (the farm keeps u 640 to `BASEW.u0 - 14`): the
 game's Base laid out as `baseModel` in CyberDefense lays it, `BASE_S` (4.25) city units to one of the game's, but
-built in the town's hand (pearl, aero glass, living roofs, teal; the purple `lupin` only on the server garden's
-door and the mast's beacon) and at the CITY'S heights, not the game's scaled up: the ops block one storey
+built in the town's hand (pearl, aero glass, living roofs, teal; the purple `lupin` only on the mast's
+beacon; where the game's bunker sits stands its REFINERY, Zoe: "replace the purple green building thing with a cyberdefense refinery") and at the CITY'S heights, not the game's scaled up: the ops block one storey
 (`LOBBY`), a door 52, a gate a Mini walks under; the game's gatehouse is left out. A walk all the way round,
 `BASE_M` in: Park South, `BASEW`, `BASERD`, `BASEWALK`, the gate's pavers `BASEGATE`. Its card's Play is `{cd: go,
 to: 'cyberdefense'}`, which Tria answers with `openGameSheet` over the city (sheets are z 300 over the frame's

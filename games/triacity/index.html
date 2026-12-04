@@ -1591,23 +1591,31 @@ const ctrlTowerModel = Object.assign((x, y, z) => {
    change"): the ops block is one storey, a door is a door's 52, the gate an arch a Mini walks under. The radome
    is a pearl geodesic ball with glass panels and an oculus, on a drum ringed in glass under a teal line. The ops
    block is a soft pearl shell with a ribbon of glass, vines off its lip, a living roof with a strip of solar
-   glass, and the radar's white sail on it. Two white dishes tip at the sky, rimmed teal. The bunker is an earth
-   bermed server garden, its door glowing the game's purple (`lupin`, the one place the city wears it), a row of
-   teal LEDs beside it. A slim mast at the back corner carries the purple beacon. The helipad is teal on pearl,
+   glass, and the radar's white sail on it. Two white dishes tip at the sky, rimmed teal. Where the game's bunker
+   was stands a REFINERY (it was an earth bermed server garden with a purple door until Zoe swapped it the same
+   day): the game's rig, pearl posts and a teal lit ring round a mint Lithium tank on its pool. A slim mast at the back corner carries the purple beacon. The helipad is teal on pearl,
    the court behind is pavers, the rest lawn, the fence a hedge between pearl posts, and the gate an arch saying
    BASE. The game's gatehouse is left out (at this scale it was smaller than a Mini). Origin at the gate side's
    middle, as every place's is —— */
+// where the base's parts stand, in the model's frame (u = P.cu + x, v = P.fv + y): shared by the model and by what
+// moves on it (drawAnim), since a kept sprite never runs the model
+function baseGeo(P) {
+  const S = BASE_S, C = -P.D / 2, at = (q, r) => [q * S, r * S + C];
+  const [mx, my] = at(-20, -20), [hx, hy] = at(13, 13), [rx, ry] = at(11.5, -14);
+  const RF = (([x, y]) => ({ x, y, F: 19, H: 46 }))(at(-15.75, 16));
+  const DISHES = [[-19, 3.5, 0.55, -0.35], [17, 2, 0.15, 0.7]].map(([q, r, a, b]) => { const [x, y] = at(q, r), n = hyp(a, b, 0.75); return { x, y, z: 6 * S, N: [a / n, b / n, 0.75 / n] }; });
+  return { S, C, at, mx, my, hx, hy, rx, ry, RF, DISHES, OPS_H: LOBBY, MAST_Z: 22 * S + 3, HELI_R: 5.6 * S };
+}
 function baseModel(P) {
   const S = BASE_S, D = P.D, hw = P.W / 2, C = -D / 2;
-  const at = (q, r) => [q * S, r * S + C];
+  const at = (q, r) => [q * S, r * S + C], GEO = baseGeo(P);
   const G0 = -4 * S, G1 = 3 * S, GX = (G0 + G1) / 2, GH = 66, word = lettering('BASE', GH - 3);
   const [dcx, dcy] = at(-9, -9), DR = 10.5 * S, DRUM = 7 * S;
-  const [mx, my] = at(-20, -20), [hx, hy] = at(13, 13), [rx, ry] = at(11.5, -14);
+  const { mx, my, hx, hy, rx, ry, RF, DISHES } = GEO;
   const box = (q0, q1, r0, r1, H) => ({ x0: q0 * S, x1: q1 * S, y0: r0 * S + C, y1: r1 * S + C, H });
   // one storey each, in the city's own units: a door 52 (STOREY, LOBBY are the city's 48 and 64)
-  const OPS = box(3, 20, -21, -7, LOBBY), BUNK = box(-21.5, -10, 11.5, 20.5, 58);
+  const OPS = box(3, 20, -21, -7, LOBBY);
   const pod = (B, x, y, rc) => rrIn(x, y, (B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2, (B.x1 - B.x0) / 2, (B.y1 - B.y0) / 2, rc);
-  const DISHES = [[-19, 3.5, 0.55, -0.35], [17, 2, 0.15, 0.7]].map(([q, r, a, b]) => { const [x, y] = at(q, r), n = hyp(a, b, 0.75); return { x, y, z: 6 * S, N: [a / n, b / n, 0.75 / n] }; });
   const TREES = [[20.5, 20.5, 4, 14, 13], [-1, -21.5, 3.2, 12, 16], [21, -3.5, 3, 12, 14]]
     .map(([q, r, rad, h, s]) => { const [x, y] = at(q, r); return [x, y, h * S, rad * S, s]; });
   const pave = (x, y) => mod(x, 8) < 1 || mod(y, 8) < 1 ? 'pearl@2' : 'pearl@3';
@@ -1627,6 +1635,8 @@ function baseModel(P) {
       }
       if (x > G0 && x < G1 && r > -4) return Math.min(x - G0, G1 - x) < 2 ? 'chrome@3' : pave(x, y);
       if (r < -2 && r > -22.5 && q > -22.5 && q < 21) return pave(x, y);
+      // the refinery's pool of Lithium, as the game sets every rig on one, rimmed in pearl
+      { const pr = hyp(x - RF.x, y - RF.y); if (pr < 24) return pr > 22 ? 'pearl@4' : hash(Math.floor(x / 3), Math.floor(y / 3), 712) > 0.9 ? 'mint@4' : 'mint@2'; }
       return lawn(x / 2, y / 2, 21);
     }
     // THE FENCE, a hedge between pearl posts, and THE GATE, an arch saying BASE with a teal light under it
@@ -1661,19 +1671,25 @@ function baseModel(P) {
     // the radar's white sail on the roof, on a chrome mast
     if (z >= OPS.H + 2 && z < OPS.H + 14 && hyp(x - rx, y - ry) < 2.4) return 'chrome';
     if (z >= OPS.H + 14 && z < OPS.H + 22 && Math.abs(x - rx) < 21 && Math.abs(y - ry) < 2) return Math.abs(x - rx) > 19 ? 'tria@3!' : mod(x, 7) < 1 ? 'chrome@3' : 'pearl@4';
-    // THE SERVER GARDEN: an earth bermed bunker, its pearl front holding the door in the game's purple
-    { const s = pod(BUNK, x, y, 10); if (s > 0) {
-      const top = BUNK.H + Math.min(1, s / 14) * 8;
-      if (z < top) {
-        if (y > BUNK.y1 - 3.6 && z < BUNK.H) {
-          const dx = Math.abs(x - (BUNK.x0 + BUNK.x1) / 2);
-          if (dx < 14 && z < 54) return dx > 12.4 || z > 52.4 ? 'pearl@4' : y > BUNK.y1 - 1.3 ? null : mod(z, 13) < 1 || dx < 0.8 ? 'chrome@3' : 'lupin@3!';
-          if (dx > 17 && z > 30 && z < 33 && mod(x, 6) < 2) return 'tria@4!';
-          return z >= BUNK.H - 1.5 ? 'pearl@4' : 'pearl+';
+    // THE REFINERY (Zoe, 2026-12-03: "replace the purple green building thing with a cyberdefense refinery"):
+    // the game's own rig, its four posts and top ring round a Lithium tank with a bright level line, a mast up
+    // the middle and the gold tip, in the town's pearl and chrome, the Lithium the brand's mint
+    { const du = x - RF.x, dv = y - RF.y, au = Math.abs(du), av = Math.abs(dv), rr = hyp(du, dv), F = RF.F;
+      if (au < F && av < F) {
+        if (au > F - 4 && av > F - 4 && z < RF.H) return z >= RF.H - 2 ? 'pearl@4' : au > F - 1.2 || av > F - 1.2 ? 'pearl+' : 'pearl';
+        if (z >= RF.H - 4 && z < RF.H && (au > F - 3 || av > F - 3)) return z >= RF.H - 1 ? 'pearl@4' : 'tria@3!';
+        if (rr < 12.5 && z < 5) return z >= 4 ? 'pearl@4' : 'chrome';
+        if (rr < 11 && z >= 5 && z < 38) {
+          if (rr < 8.5) return 'mint';
+          if (z < 8 || z >= 35) return z >= 36.5 ? 'pearl@4' : 'chrome@3';
+          if (mod(Math.atan2(dv, du) * 11, 10) < 1.3) return 'chrome@3';
+          return `mint@${Math.max(2, Math.min(3, Math.round(2.2 + facing(du / rr, dv / rr, 0) * 1.4)))}`;
         }
-        return z >= top - 2.5 ? lawn(x / 2, y / 2, 23) : 'sprout@2';
+        if (rr < 9 && z >= 38 && z < 39.5) return 'mint@4';
+        if (rr < 2.6 && z >= 38 && z < RF.H + 10) return mod(z, 8) < 1 ? 'chrome@3' : 'chrome+';
+        if (rr < 3.6 && z >= RF.H + 10 && z < RF.H + 15) return 'gold@4!';
       }
-    } }
+    }
     // THE RADOME: a geodesic ball, pearl and glass, an oculus at its crown, on a drum ringed in glass
     { const du = x - dcx, dv = y - dcy, rh = hyp(du, dv);
       if (z < DRUM && rh < DR + 2) {
@@ -5019,7 +5035,42 @@ function drawAnim(it, L, beat, glowing) {
     // the flag off the lantern's pole
     const [fx, fy, fz] = hallFlag(P), f = scr(P.cu + fx, P.fv + fy, fz);
     for (let x = 1; x < 15; x++) { const o = reduce ? 0 : Math.round(Math.sin(x * 0.5 - t * 4) * 1.2); for (let y = 0; y < 8; y++) onFace(f, x, y + o, y < 4 ? '#00c9ce' : '#00a884'); }
+  } else if (P.id === 'base') baseAnim(it, P, glowing);
+}
+/* —— WHAT MOVES ON THE BASE (Zoe, 2026-12-03: "add microanimations to the base as well"): the refinery's Lithium
+   line rising and settling as the game's rig fills, a glint off its gold tip, the mast's purple beacon breathing,
+   a light running along the radar's sail and back, the dishes' tips blinking in turn, and the helipad's ring of
+   lights chasing round. Under Reduce Motion each holds still where it rests —— */
+function baseAnim(it, P, glowing) {
+  const B = baseGeo(P), T = reduce ? 0 : t, A = it.a ?? 1;
+  const dot = (x, y, z, hex, glow, w = 1) => {
+    const c = scr(P.cu + x, P.fv + y, z);
+    ctx.fillStyle = hex; ctx.fillRect(c.x, c.y, w, 1);
+    if (glowing && glow) { gctx.globalAlpha = A * glow; gctx.fillStyle = hex; gctx.fillRect(c.x - 1, c.y - 1, w + 2, 3); gctx.globalAlpha = 1; }
+  };
+  ctx.globalAlpha = A;
+  // the refinery's Lithium line round the tank's near side, between its bands (z 9 to 34), the front post's
+  // column left alone so the line passes behind it
+  const R = B.RF, lvl = reduce ? 25 : 21 + Math.sin(T * 0.9) * 9;
+  for (let a = -Math.PI / 4 - 1.4; a <= -Math.PI / 4 + 1.4 + Math.PI; a += 0.05) {
+    const du = Math.cos(a) * 11.2, dv = Math.sin(a) * 11.2;
+    if (du + dv < -2 || Math.abs(du - dv) < 5.5) continue;
+    dot(R.x + du, R.y + dv, lvl, '#9af2d2', 0.7);
   }
+  // a glint off the gold tip every few seconds
+  if (!reduce && mod(T, 4.2) < 0.5) { const q = mod(T, 4.2) / 0.5, z = R.H + 16 + q * 3; ctx.globalAlpha = A * (1 - q); dot(R.x, R.y, z, '#fff6d2', 0.8); dot(R.x - 2, R.y + 2, z - 1, '#fff6d2', 0); ctx.globalAlpha = A; }
+  // the mast's beacon breathing, brightest once in a slow beat
+  { const k = reduce ? 1 : 0.5 + 0.5 * Math.sin(T * 2.2); if (k > 0.35) { ctx.globalAlpha = A * k; dot(B.mx - 1, B.my, B.MAST_Z, '#ece6ff', k, 3); ctx.globalAlpha = A; } }
+  // a light running along the radar's sail and back
+  { const s = reduce ? 0 : Math.sin(T * 1.3) * 18; dot(B.rx + s, B.ry + 2, B.OPS_H + 21, '#a6fff6', 0.8, 2); }
+  // the dishes' tips, blinking in turn
+  B.DISHES.forEach((Q, i) => { if (reduce || mod(T + i * 0.8, 1.6) < 0.5) dot(Q.x + Q.N[0] * 10, Q.y + Q.N[1] * 10, Q.z + Q.N[2] * 10, '#a6fff6', 0.9, 2); });
+  // the helipad's ring: twelve lights, one chasing round
+  for (let k = 0; k < 12; k++) {
+    const an = k / 12 * Math.PI * 2, on = reduce ? false : mod(k - T * 6, 12) < 1.5;
+    dot(B.hx + Math.cos(an) * B.HELI_R, B.hy + Math.sin(an) * B.HELI_R, 0.5, on ? '#ffffff' : '#00c9ce', on ? 1 : 0.35, 2);
+  }
+  ctx.globalAlpha = 1;
 }
 
 /* —— THE BUBBLES: what a Mini says without words, over its head for a couple of seconds —— */
