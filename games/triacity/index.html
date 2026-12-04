@@ -240,7 +240,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
    character and apartment skeleton"):
      THE CITY   since 2026-12-02 a little town seen head on, as a top-down game sees it (Zoe: "like
                 poptropica for mobile in our style built to interact with Tria"), that you walk your Mini
-                round with a pad: Tria Tower, two bridged wings where every resident of Tria has a home (a
+                round with a pad: Mini Heights, two bridged wings where every resident of Tria has a home (a
                 window that is theirs, its lights on while they are around on Tria, yours in Tria teal, rising
                 a storey for every ten), the Town Hall beside it on the square with its great sundial, Main
                 Street and its tram, the Commons as the town's Central Park with the shops framing it, the
@@ -264,6 +264,9 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 const hash = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const strHash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const mod = (a, n) => ((a % n) + n) % n;
+// a length, two or three across: Math.hypot guards overflow nothing here ever reaches and is several times
+// slower in both engines, and the models ask it millions of times as the city is made
+const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
 function vnoise(x, y, seed = 0) {
   const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
   const a = hash(ix, iy, seed), b = hash(ix + 1, iy, seed), c = hash(ix, iy + 1, seed), d = hash(ix + 1, iy + 1, seed);
@@ -310,9 +313,9 @@ function matId(key) {
   }
   return id;
 }
-const LIGHT = (() => { const l = [-0.35, 0.55, 0.76], n = Math.hypot(...l); return l.map(x => x / n); })();
-const facing = (nu, nv, nz) => (nu * LIGHT[0] + nv * LIGHT[1] + nz * LIGHT[2]) / (Math.hypot(nu, nv, nz) || 1);
-const rrIn = (u, v, cu, cv, hu, hv, rc) => rc - Math.hypot(Math.max(0, Math.abs(u - cu) - (hu - rc)), Math.max(0, Math.abs(v - cv) - (hv - rc)));
+const LIGHT = (() => { const l = [-0.35, 0.55, 0.76], n = hyp(...l); return l.map(x => x / n); })();
+const facing = (nu, nv, nz) => (nu * LIGHT[0] + nv * LIGHT[1] + nz * LIGHT[2]) / (hyp(nu, nv, nz) || 1);
+const rrIn = (u, v, cu, cv, hu, hv, rc) => rc - hyp(Math.max(0, Math.abs(u - cu) - (hu - rc)), Math.max(0, Math.abs(v - cv) - (hv - rc)));
 
 /* —— THE RENDERER, the suite's own (CyberDefense's, as Triassic Park carries it): voxelize samples a model on a
    unit grid, trace casts each screen pixel's ray through it down the 2:1 view, paint shades each face from
@@ -365,7 +368,7 @@ function paint(tr, { outline = true } = {}) {
     const iu = k % N, iv = Math.floor(k / N) % N, iz = Math.floor(k / NN), r = 2;
     let nu = 0, nv = 0, nz = 0;
     for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) for (let q = -r; q <= r; q++) if (!solid(iu + a, iv + b, iz + q)) { nu += a; nv += b; nz += q; }
-    const n = Math.hypot(nu, nv, nz) || 1;
+    const n = hyp(nu, nv, nz) || 1;
     return (nu * LIGHT[0] + nv * LIGHT[1] + nz * LIGHT[2]) / n;
   };
   let glow = null;
@@ -498,11 +501,11 @@ function* renderISteps(model, { u0, u1, v0, v1, z1 }, { outline = true } = {}) {
   const roundLight = (iu, iv, iz) => {
     let nu = 0, nv = 0, nz = 0;
     for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (let q = -2; q <= 2; q++) if (!at(iu + a, iv + b, iz + q)) { nu += a; nv += b; nz += q; }
-    const n = Math.hypot(nu, nv, nz) || 1;
+    const n = hyp(nu, nv, nz) || 1;
     return (nu * L0 + nv * L1 + nz * L2) / n;
   };
   let glow = null;
-  const set = (i, hex) => { const n = parseInt(hex.slice(1), 16); d[i * 4] = n >> 16; d[i * 4 + 1] = (n >> 8) & 255; d[i * 4 + 2] = n & 255; d[i * 4 + 3] = 255; };
+  const set = (i, hex) => { const n = hexInt(hex); d[i * 4] = n >> 16; d[i * 4 + 1] = (n >> 8) & 255; d[i * 4 + 2] = n & 255; d[i * 4 + 3] = 255; };
   for (let i = 0; i < W * H; i++) {
     if (i % 4096 === 4095) yield;
     const f = HF[i]; if (f < 0) continue;
@@ -538,15 +541,28 @@ function* renderISteps(model, { u0, u1, v0, v1, z1 }, { outline = true } = {}) {
     }
     for (const i of o) set(i, K);
   }
+  return spriteOf(W, H, v1 - u0, z1 - (u0 + v0) / 2, d, glow, c, im);
+}
+// a sprite from its pixels: the canvas, its anchor, what's ink (for a tap to ask) and what shines after dark
+// (a list of pixel, colour) on a glow canvas of its own. Made here as it is traced, and again from THE KEPT
+// SPRITES, which hold exactly these, so a kept one is the same sprite
+const hexInt = (hex) => { let n = hexInt.m.get(hex); if (n === undefined) hexInt.m.set(hex, n = parseInt(hex.slice(1), 16)); return n; };
+hexInt.m = new Map();
+function spriteOf(W, H, ax, ay, d, glow, c, im) {
+  if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; }
+  const x = c.getContext('2d');
+  im = im || new ImageData(d, W, H);
   x.putImageData(im, 0, 0);
-  c.ax = v1 - u0; c.ay = z1 - (u0 + v0) / 2;
+  c.ax = ax; c.ay = ay;
   c.alpha = new Uint8Array(W * H); for (let i = 0; i < W * H; i++) c.alpha[i] = d[i * 4 + 3] ? 1 : 0;
   if (glow) {
     const gc = document.createElement('canvas'); gc.width = W; gc.height = H;
-    const gx = gc.getContext('2d');
-    for (let k = 0; k < glow.length; k += 2) { gx.fillStyle = glow[k + 1]; gx.fillRect(glow[k] % W, Math.floor(glow[k] / W), 1, 1); }
+    const gx = gc.getContext('2d'), gi = gx.createImageData(W, H), gd = gi.data;
+    for (let k = 0; k < glow.length; k += 2) { const n = hexInt(glow[k + 1]), j = glow[k] * 4; gd[j] = n >> 16; gd[j + 1] = (n >> 8) & 255; gd[j + 2] = n & 255; gd[j + 3] = 255; }
+    gx.putImageData(gi, 0, 0);
     c.glow = gc;
   }
+  c.kept = { W, H, ax, ay, px: d, glow };       // for THE KEPT SPRITES to write down, then let go
   return c;
 }
 const renderI = (m, b, o) => { const g = renderISteps(m, b, o); let r; while (!(r = g.next()).done); return r.value; };
@@ -583,10 +599,10 @@ const lawn = (u, v, s = 0) => hash(Math.floor(u), Math.floor(v), 40 + s) > 0.68 
 function bubble(u, v, z, cu, cv, cz, r, ribs = 8) {
   const du = u - cu, dv = v - cv, dz = z - cz;
   if (dz < 0) return null;
-  const d = Math.hypot(du, dv, dz);
+  const d = hyp(du, dv, dz);
   if (d >= r) return null;
   if (d < r - 1.5) return 'aero';
-  const rh = Math.hypot(du, dv), step = Math.PI * 2 / ribs;
+  const rh = hyp(du, dv), step = Math.PI * 2 / ribs;
   if (rh > 1 && Math.abs(mod(Math.atan2(dv, du) + step / 2, step) - step / 2) * rh < 0.55) return 'pearl~';
   if (Math.abs(dz - r * 0.38) < 0.5 || Math.abs(dz - r * 0.72) < 0.5) return 'pearl~';
   const f = facing(du, dv, dz);
@@ -606,9 +622,9 @@ function solar(u, v, z, S, ph = -1) {
   return null;
 }
 function puffTree(u, v, z, cu, cv, hgt, r, s = 0) {
-  const d = Math.hypot(u - cu, v - cv), cz = hgt - r;
+  const d = hyp(u - cu, v - cv), cz = hgt - r;
   if (d < 0.9 && z < cz + 1) return 'bark';
-  if (Math.hypot(u - cu, v - cv, (z - cz) * 1.1) < r && vnoise((u + v) / 2, z / 2, 60 + s) > 0.22) {
+  if (hyp(u - cu, v - cv, (z - cz) * 1.1) < r && vnoise((u + v) / 2, z / 2, 60 + s) > 0.22) {
     const h = hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 7, s);
     return h > 0.94 ? 'blush@4' : h > 0.8 ? 'sprout~+' : 'sprout~';
   }
@@ -631,10 +647,10 @@ const lean = (z, top, sw) => sw * Math.min(1, Math.max(0, z / top)) ** 2;
 const bent = (m, top) => (sw) => (u, v, z) => { const o = lean(z, top, sw); return m(u - o, v + o, z); };
 // a willow by the water: a crown, and strands hanging from it that sway at their tips
 const willowTree = (hgt, r) => (sw) => (u, v, z) => {
-  const cz = hgt - r * 0.7, d = Math.hypot(u, v);
+  const cz = hgt - r * 0.7, d = hyp(u, v);
   if (d < 1 && z < cz + 1) return 'bark';
-  if (z >= cz - 1 && Math.hypot(u, v, (z - cz) * 1.4) < r && vnoise((u + v) / 2, z / 2, 97) > 0.2) return hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 5, 96) > 0.85 ? 'mint~' : 'sprout~+';
-  const o = sw * 1.6 * Math.max(0, (cz - z) / cz) ** 1.3, uu = u - o, vv = v + o, dd = Math.hypot(uu, vv);
+  if (z >= cz - 1 && hyp(u, v, (z - cz) * 1.4) < r && vnoise((u + v) / 2, z / 2, 97) > 0.2) return hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 5, 96) > 0.85 ? 'mint~' : 'sprout~+';
+  const o = sw * 1.6 * Math.max(0, (cz - z) / cz) ** 1.3, uu = u - o, vv = v + o, dd = hyp(uu, vv);
   if (z < cz && dd > r * 0.45 && dd < r + 0.4) {
     const at = (Math.atan2(vv, uu) + Math.PI) * r * 0.9, bin = Math.floor(at);
     if (mod(at, 1) < 0.62 && hash(bin, 2, 98) > 0.2 && z > cz - 2 - hash(bin, 1, 98) * (cz - 2)) return hash(bin, Math.floor(z), 99) > 0.8 ? 'sprout~' : 'sprout~+';
@@ -678,10 +694,10 @@ const planterModel = (u, v, z) => {
   return null;
 };
 // a warm bollard light, the promenade's and the park's
-const bollardModel = (u, v, z) => Math.hypot(u, v) > 0.8 ? null : z < 3 ? 'pearl' : z < 4 ? 'cream@4!' : z < 4.6 ? 'pearl+' : null;
+const bollardModel = (u, v, z) => hyp(u, v) > 0.8 ? null : z < 3 ? 'pearl' : z < 4 ? 'cream@4!' : z < 4.6 ? 'pearl+' : null;
 // a boulder, lumpy and grey with moss on its back
 const rockModel = (u, v, z) => {
-  const r = Math.hypot(u * 0.8, v, z * 1.5) + (vnoise(u + 4, v + z, 145) - 0.5) * 1.4;
+  const r = hyp(u * 0.8, v, z * 1.5) + (vnoise(u + 4, v + z, 145) - 0.5) * 1.4;
   if (r >= 2.6 || z < 0) return null;
   return z > 1.6 && vnoise(u / 1.3, v / 1.3, 146) > 0.5 ? 'sprout~' : 'chrome~';
 };
@@ -690,7 +706,7 @@ const reedsModel = (sw) => (u, v, z) => {
   const o = lean(z, 6, sw) * 1.4;
   for (let k = 0; k < 7; k++) {
     const cu = (hash(k, 1, 147) - 0.5) * 3.4 + o, cv = (hash(k, 2, 147) - 0.5) * 3.4 - o, top = 3.5 + hash(k, 3, 147) * 3;
-    if (z < top && Math.hypot(u - cu, v - cv) < 0.5) return k % 3 === 0 && z > top - 1.3 ? 'bark+' : 'sprout+';
+    if (z < top && hyp(u - cu, v - cv) < 0.5) return k % 3 === 0 && z > top - 1.3 ? 'bark+' : 'sprout+';
   }
   return null;
 };
@@ -701,15 +717,15 @@ const reedsModel = (sw) => (u, v, z) => {
    orange), and under them sagebrush, rabbitbrush in yellow flower, lupine and Indian paintbrush */
 const aspenTree = (hgt, s) => (sw) => (u, v, z) => {
   const o = lean(z, hgt, sw), uu = u - o, vv = v + o, cz = hgt - 3.2;
-  if (Math.hypot(u, v) < 0.65 && z < cz) return hash(0, Math.floor(z * 1.4), s) > 0.72 ? 'chrome@1' : 'pearl';
-  if (Math.hypot(uu, vv, (z - cz) * 0.62) < 2.7 && vnoise((uu + vv) / 1.4, z / 1.4, 160 + s) > 0.24) {
+  if (hyp(u, v) < 0.65 && z < cz) return hash(0, Math.floor(z * 1.4), s) > 0.72 ? 'chrome@1' : 'pearl';
+  if (hyp(uu, vv, (z - cz) * 0.62) < 2.7 && vnoise((uu + vv) / 1.4, z / 1.4, 160 + s) > 0.24) {
     const h = hash(Math.floor(uu * 1.5), Math.floor(vv * 1.5) + Math.floor(z * 1.5) * 7, s + Math.round(sw * 20));
     return h > 0.93 ? 'gold@4' : h > 0.62 ? 'sprout@4' : 'sprout~+';
   }
   return null;
 };
 const spruceTree = (hgt) => (u, v, z) => {
-  const d = Math.hypot(u, v);
+  const d = hyp(u, v);
   if (d < 0.6 && z < 2) return 'bark';
   const q = (z - 1.2) / (hgt - 1.2); if (q < 0 || q > 1) return null;
   const rr = (1 - q) * 3.4 * (0.62 + 0.38 * (1 - mod(z, 2.4) / 2.4)) + 0.3;
@@ -717,15 +733,15 @@ const spruceTree = (hgt) => (u, v, z) => {
   return null;
 };
 const juniperTree = (u, v, z) => {
-  if (Math.hypot(u, v) < 0.7 && z < 2.5) return 'bark+';
+  if (hyp(u, v) < 0.7 && z < 2.5) return 'bark+';
   const r = 2.8 - Math.abs(z - 4) * 0.35 + (vnoise(Math.atan2(v, u) * 2, z / 1.5, 162) - 0.5) * 1.6;
-  if (z > 1.5 && z < 7 && Math.hypot(u, v) < r) return hash(Math.floor(u * 2), Math.floor(v * 2) + Math.floor(z * 2) * 3, 163) > 0.94 ? 'aero@3' : 'sage~-';
+  if (z > 1.5 && z < 7 && hyp(u, v) < r) return hash(Math.floor(u * 2), Math.floor(v * 2) + Math.floor(z * 2) * 3, 163) > 0.94 ? 'aero@3' : 'sage~-';
   return null;
 };
 const oakClump = (u, v, z) => {
   for (const [cu, cv, h, r] of [[0, 0, 7, 2.6], [1.8, -1.2, 5.5, 2], [-1.5, 1.4, 5, 1.9]]) {
-    if (Math.hypot(u - cu, v - cv) < 0.45 && z < h - r) return 'bark';
-    if (Math.hypot(u - cu, v - cv, (z - (h - r)) * 1.2) < r && vnoise((u + v) / 1.3, z / 1.3, 164) > 0.25) {
+    if (hyp(u - cu, v - cv) < 0.45 && z < h - r) return 'bark';
+    if (hyp(u - cu, v - cv, (z - (h - r)) * 1.2) < r && vnoise((u + v) / 1.3, z / 1.3, 164) > 0.25) {
       const k = hash(Math.floor(u * 1.5), Math.floor(v * 1.5) + Math.floor(z) * 3, 165);
       return k > 0.9 ? 'ember@2' : k > 0.82 ? 'gold@3' : 'sprout~';
     }
@@ -733,9 +749,9 @@ const oakClump = (u, v, z) => {
   return null;
 };
 const mapleTree = (u, v, z) => {
-  const d = Math.hypot(u, v), cz = 5.6;
+  const d = hyp(u, v), cz = 5.6;
   if (d < 0.7 && z < cz) return 'bark';
-  if (Math.hypot(u, v, (z - cz) * 1.2) < 3.6 && vnoise((u + v) / 1.6, z / 1.6, 166) > 0.24) {
+  if (hyp(u, v, (z - cz) * 1.2) < 3.6 && vnoise((u + v) / 1.6, z / 1.6, 166) > 0.24) {
     const k = hash(Math.floor(u), Math.floor(v) + Math.floor(z) * 3, 167);
     return k > 0.8 ? 'ember@4' : k > 0.35 ? 'ember~+' : 'ember~';
   }
@@ -743,7 +759,7 @@ const mapleTree = (u, v, z) => {
 };
 // low flora: a mound of sagebrush, rabbitbrush in yellow flower, and clumps of flowering spikes
 const sageMound = (top) => (u, v, z) => {
-  const r = Math.hypot(u, v, z * 1.3) + (vnoise(u * 1.3 + 2, v * 1.3 + z, 168) - 0.5) * 0.9;
+  const r = hyp(u, v, z * 1.3) + (vnoise(u * 1.3 + 2, v * 1.3 + z, 168) - 0.5) * 0.9;
   if (r >= 2.2 || z < 0) return null;
   return top && z > 1.1 && hash(Math.floor(u * 2), Math.floor(v * 2), 169) > 0.3 ? 'gold@4' : 'sage~+';
 };
@@ -751,25 +767,25 @@ const spikes = (ramp) => (sw) => (u, v, z) => {
   const o = lean(z, 3.5, sw);
   for (let k = 0; k < 6; k++) {
     const cu = (hash(k, 1, 171) - 0.5) * 2.8 + o, cv = (hash(k, 2, 171) - 0.5) * 2.8 - o, top = 2 + hash(k, 3, 171) * 1.6;
-    if (z < top && Math.hypot(u - cu, v - cv) < 0.55) return z > top - 1.4 ? (z > top - 0.5 ? ramp + '@4' : ramp + '@3') : 'sprout';
+    if (z < top && hyp(u - cu, v - cv) < 0.55) return z > top - 1.4 ? (z > top - 0.5 ? ramp + '@4' : ramp + '@3') : 'sprout';
   }
   return null;
 };
 // a mast for the plaza's string lights
-const mastModel = (u, v, z) => Math.hypot(u, v) > 0.8 || z >= 13 ? null : z > 12 ? 'chrome+' : 'pearl';
+const mastModel = (u, v, z) => hyp(u, v) > 0.8 || z >= 13 ? null : z > 12 ? 'chrome+' : 'pearl';
 // a café table under a parasol, two stools by it
 const tableModel = (u, v, z) => {
-  const d = Math.hypot(u, v);
+  const d = hyp(u, v);
   if (z >= 7 && z < 8.2 && d < 4 - (z - 7) * 1.6) return mod(Math.atan2(v, u) * 6 / Math.PI, 2) < 1 ? 'mint@4' : 'pearl@4';
   if (d < 0.35 && z < 7) return 'chrome+';
   if (d < 1.5 && z >= 2.6 && z < 3.2) return 'pearl+';
   if (d < 0.5 && z < 2.6) return 'chrome';
-  for (const s of [-1, 1]) if (Math.hypot(u - s * 2.4, v + s * 0.6) < 0.8 && z < 1.8) return z > 1.2 ? 'timber+' : 'chrome';
+  for (const s of [-1, 1]) if (hyp(u - s * 2.4, v + s * 0.6) < 0.8 && z < 1.8) return z > 1.2 ? 'timber+' : 'chrome';
   return null;
 };
 // a flag on a pole, Tria teal, waving through the phases
 const flagModel = (ph) => (u, v, z) => {
-  if (Math.hypot(u, v) < 0.45 && z < 17) return z > 16 ? 'chrome+' : 'pearl+';
+  if (hyp(u, v) < 0.45 && z < 17) return z > 16 ? 'chrome+' : 'pearl+';
   const w = u - v;                                     // the flag runs out across the view
   if (w > 0.4 && w < 7 && Math.abs(u + v) < 0.9) { const off = Math.sin(w * 0.9 - ph * Math.PI / 2) * 0.7; if (z > 12 + off && z < 16 + off) return z > 14 + off ? 'tria@4' : 'mint@3'; }
   return null;
@@ -853,7 +869,7 @@ const archZ = (x) => CYL_UP + ARCH_A * (1 - (x / CYL_X) ** 2);
 const TRIAD_AT = [[0, 21, 'tria@4!'], [-7, 9, 'mint@4!'], [7, 9, 'tria@3!']];
 function towerModel(T, floors) {
   const D = T.D, H = LOBBY + floors * STOREY, hw = TOWER_HW, name = lettering(T.sign, LOBBY - 4), cylY = -CYL_R;
-  const cylD = (x, y) => Math.hypot(Math.abs(x) - CYL_X, y - cylY);
+  const cylD = (x, y) => hyp(Math.abs(x) - CYL_X, y - cylY);
   const inBlock = (x, y) => { const ax = Math.abs(x); return ax >= GAP_H && ax <= CYL_X - 4 && y <= 0 && y >= -D; };
   const leaf = (x, z, s) => { const h = hash(Math.floor(x), Math.floor(z), s); return h > 0.95 ? 'blush@4' : h > 0.91 ? 'gold@4' : h > 0.88 ? 'lupin@4' : h > 0.55 ? 'sprout~+' : 'sprout~'; };
   // a vine hanging off the slab over z, at a pier: how far it falls is its own
@@ -921,7 +937,7 @@ function towerModel(T, floors) {
           if (ax > 4 && ax < 5.2 && z > 13 && z < 21) return 'gold@4';
           return mod(x * 0.7 + z, 23) < 2 ? 'aero@4' : 'aero@1!';
         }
-        if (Math.hypot(x, z - 30) < ar + 3.6) return 'pearl@4';
+        if (hyp(x, z - 30) < ar + 3.6) return 'pearl@4';
         return z >= LOBBY - 13 ? 'pearl@4' : 'pearl+';
       }
       if (z >= LOBBY - 13) return 'pearl@4';
@@ -939,7 +955,7 @@ function towerModel(T, floors) {
       if (y < sy - 3.4 || zz < SLAB1) return null;
       if (zz < BOX1) return y > sy - 0.8 ? 'pearl@4' : 'pearl+';
       if (y > sy - 0.3) return null;
-      const B = bayAt(x), shrub = B && Math.hypot(B.pier, (zz - BOX1 - 6) * 0.8) < 4;
+      const B = bayAt(x), shrub = B && hyp(B.pier, (zz - BOX1 - 6) * 0.8) < 4;
       if (shrub || zz < BOX1 + 2 + vnoise(x / 3, f * 5, 410) * 2.5) return shrub ? 'sprout~' : leaf(x, zz + f * 9, 411);
       return null;
     }
@@ -985,7 +1001,7 @@ function towerModel(T, floors) {
     }
     if (ax < 18 && y >= -22 && y <= -19) {
       const A = CYL_UP + ARCH_A + 7;
-      for (const [cx, cz, k] of TRIAD_AT) if (Math.abs(Math.hypot(x - cx, zc - A - cz) - 8) < 1.1) return k;
+      for (const [cx, cz, k] of TRIAD_AT) if (Math.abs(hyp(x - cx, zc - A - cz) - 8) < 1.1) return k;
     }
     // the turrets go on up, and end in a garden
     if (dc < CYL_R + 2 && ax > CYL_X - CYL_R - 2) {
@@ -995,7 +1011,7 @@ function towerModel(T, floors) {
         return mod(ang * 7, 1) < 0.12 || mod(zc, 14) < 1.4 ? 'pearl~' : 'aero~';
       }
       if (zc < CYL_UP) return dc < CYL_R + 1.5 ? 'pearl@4' : null;
-      const r = Math.hypot(dc * 0.95, (zc - CYL_UP) * 1.25);
+      const r = hyp(dc * 0.95, (zc - CYL_UP) * 1.25);
       if (r < CYL_R - 1 && vnoise(Math.atan2(y - cylY, x) * 4, zc / 3, 447) > 0.2) return leaf(x + y, zc, 448);
       return null;
     }
@@ -1021,7 +1037,7 @@ function rotorSpr(R, step) {
   const key = R * 100 + step; let c = ROTORS.get(key); if (c) return c;
   const o = R + 3, S = 2 * o + 1, ink = new Uint8Array(S * S), a0 = step / ROTOR_STEPS * ROTOR_THIRD;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const px = x - o, py = y - o, r = Math.hypot(px, py);
+    const px = x - o, py = y - o, r = hyp(px, py);
     if (r < 3.7) { ink[y * S + x] = px === -1 && py === -1 ? 5 : px + py < -1 ? 4 : 3; continue; }
     if (r > R + 0.5) continue;
     for (let b = 0; b < 3; b++) {
@@ -1189,7 +1205,7 @@ const bulbOn = (k, ph) => mod(k - ph, 4) < 1.2;
 /* THE SHOPS' LOOKS (Zoe, 2026-11-29: the places for Tria's features; 2026-12-03, from scratch) */
 const CLOTHES = ['blush@3', 'tria@3', 'gold@4', 'lupin@3', 'cream@4', 'solar@3', 'ember@3', 'mint@3', 'pearl@4'];
 const SLEEVES = ['blush@4', 'gold@4', 'tria@4', 'lupin@4', 'mint@4', 'cream@4', 'ember@4', 'aero@4'];
-const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, q = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - ax - q * dx, py - ay - q * dy); };
+const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, q = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))); return hyp(px - ax - q * dx, py - ay - q * dy); };
 // THE CINEMA'S SCREEN, across its upper face, where a film plays after its marquee (drawAnim): its box
 const SCREEN = { x0: -40, x1: 40, z0: 66, z1: 94 };
 const LOOKS = {
@@ -1201,7 +1217,7 @@ const LOOKS = {
       if (a < 3 || a > 17 || z < 14 || z > 42) return 'blush@1';
       if (a < 4 || a > 16 || z < 15 || z > 41) return 'gold@3';
       const r = ['lupin', 'tria', 'ember', 'mint', 'blush', 'gold'][mod(k, 6)];
-      return z > 34 ? r + '@4' : Math.hypot(a - 10, z - 26) < 4 ? 'pearl@4' : r + '@2';
+      return z > 34 ? r + '@4' : hyp(a - 10, z - 26) < 4 ? 'pearl@4' : r + '@2';
     },
     own: (x, y, z, S, G) => {
       const hw = S.W / 2;
@@ -1226,7 +1242,7 @@ const LOOKS = {
       return glassAt(x, z, 2);
     },
     own: (x, y, z, S) => {
-      const zc = S.H + 30, r = Math.hypot(x - 8, z - zc), yb = -S.D * 0.6;
+      const zc = S.H + 30, r = hyp(x - 8, z - zc), yb = -S.D * 0.6;
       if (y > yb - 2 && y < yb + 1 && r < 27) {
         if (r < 2) return 'pearl@4';
         if (r < 9) return 'gold@3';
@@ -1252,7 +1268,7 @@ const LOOKS = {
       if (z >= S.H && z < zb && Math.abs(x) < 1.6) return 'chrome+';
       if (z < zb) return undefined;
       if (segD(x, z, -28, zb + 1, 28, zb + 1) < 1.6 || segD(x, z, -28, zb + 1, 0, za) < 1.6 || segD(x, z, 28, zb + 1, 0, za) < 1.6) return 'chrome@3';
-      const r = Math.hypot(x, z - za - 5);
+      const r = hyp(x, z - za - 5);
       if (r > 2.4 && r < 4.6 && !(x < 0 && z < za + 5)) return 'chrome@3';
       return undefined;
     },
@@ -1270,7 +1286,7 @@ const LOOKS = {
       if (Math.abs(x - 14) < 1 && z < 36) return 'chrome@2';
       if (Math.abs(x - 14) < 5 - (z - 36) * 0.5 && z >= 36 && z < 44) return 'gold@4!';
       if (Math.abs(x - 34) < 4 && z < 22) return 'timber@1';
-      if (Math.hypot(x - 34, z - 28) < 7) return 'sprout@3';
+      if (hyp(x - 34, z - 28) < 7) return 'sprout@3';
       return z < 16 ? 'timber@3' : 'cream@3!';
     },
     own: (x, y, z, S) => {
@@ -1293,12 +1309,12 @@ const LOOKS = {
       return 'cream@2!';
     },
     own: (x, y, z, S) => {
-      const cy = -S.D / 2, d = Math.hypot(x, y - cy), zb = S.H;
+      const cy = -S.D / 2, d = hyp(x, y - cy), zb = S.H;
       if (z < zb) return undefined;
       // the cup: a white cylinder banded mint, coffee inside, its handle to the east, on a saucer
       if (z < zb + 3 && d < 17) return d > 15.5 ? 'pearl@4' : 'pearl+';
       if (z < zb + 22 && d < 12) { if (z > zb + 20 && d < 10.5) return 'timber@1'; if (d < 10.5 && z > zb + 19) return 'timber@1'; return z > zb + 9 && z < zb + 13 ? 'mint~' : 'pearl~'; }
-      if (Math.abs(y - cy) < 2 && Math.abs(Math.hypot(x - 13, z - zb - 12) - 4.5) < 1.4 && x > 11) return 'pearl~';
+      if (Math.abs(y - cy) < 2 && Math.abs(hyp(x - 13, z - zb - 12) - 4.5) < 1.4 && x > 11) return 'pearl~';
       return undefined;
     },
     boxes: (S) => [[-18, 19, -S.D / 2 - 17, -S.D / 2 + 17, S.H, S.H + 24]] },
@@ -1332,7 +1348,7 @@ function hallModel(S) {
   const m = (x, y, z) => {
     const ax = Math.abs(x);
     if (ax > hw + 2 || y < -D - 1 || y > 24) return null;
-    const dr = Math.hypot(x, y - cy);
+    const dr = hyp(x, y - cy);
     if (z >= H) {
       // the drum, its clock, the dome, the lantern and the flagpole
       if (z < DZ) {
@@ -1340,7 +1356,7 @@ function hallModel(S) {
         if (dr < HALL_DR) {
           if (dr < HALL_DR - 3) return 'pearl';
           const cz = H + 12;
-          if (y > cy + HALL_DR - 4 && Math.hypot(x, z - cz) < 8.5) return Math.hypot(x, z - cz) > 7.2 ? 'gold@3' : 'cream@4!';
+          if (y > cy + HALL_DR - 4 && hyp(x, z - cz) < 8.5) return hyp(x, z - cz) > 7.2 ? 'gold@3' : 'cream@4!';
           if (z > DZ - 3) return 'pearl@4';
           return mod(Math.atan2(y - cy, x) * 8 / Math.PI, 1) < 0.28 ? 'pearl~' : 'aero@2!';
         }
@@ -1373,7 +1389,7 @@ function hallModel(S) {
       if (y < yf - 1.5 && y > 2 && z >= 56 && z < 58 + vnoise(x / 3, 4, 482) * 4) return leafAt(x, z, 483);
       if (y > yf - 1.5 && y < yf && strand(x, z, 46, 484) && Math.abs(x) > 18) return 'sprout~+';
       const cx = mod(x + 12, 24) - 12;
-      if (Math.hypot(cx, y - 7) < 2.2 && z < 46) return z > 43 ? 'pearl@4' : 'pearl~';
+      if (hyp(cx, y - 7) < 2.2 && z < 46) return z > 43 ? 'pearl@4' : 'pearl~';
       return null;
     }
     const s = rrIn(x, y + D / 2, 0, 0, hw, D / 2, 22);
@@ -1478,7 +1494,7 @@ function libraryModel(S) {
         return SLEEVES[mod(Math.floor((x + 300) / 2) * 7 + Math.floor(z / 12), SLEEVES.length)].replace('@4', '@3') + '!';
       }
       if (k === 1) {
-        const r = Math.hypot(x, z - 64);
+        const r = hyp(x, z - 64);
         if (r < 12) { if (yy > -1) return r > 10.6 ? 'timber@1' : null; if (yy > -3) return null; return r < 1 || Math.abs(x) < 0.6 || Math.abs(z - 64) < 0.6 ? 'timber@2' : 'cream@3!'; }
         if (yy > -1.5) return mod(x, 6) < 2 ? 'timber@2' : null;
         if (yy > -3) return null;
@@ -1514,7 +1530,7 @@ function galleryModel(S) {
   const m = (x, y, z) => {
     // (the rotunda runs on past the wing's depth, so its back is whole: until 2026-12-03 it was cut at −D)
     if (x < AX0 - 2 || x > GAL_RX + galR(3) + 4 || y < GAL_RY - galR(3) - 3 || y > 18) return null;
-    const dr = Math.hypot(x - GAL_RX, y - GAL_RY), ang = Math.atan2(y - GAL_RY, x - GAL_RX);
+    const dr = hyp(x - GAL_RX, y - GAL_RY), ang = Math.atan2(y - GAL_RY, x - GAL_RX);
     // THE ROTUNDA (2026-12-03, Zoe: "the gallery's dome is wack and it looks like the back is missing"): a glass
     // drum at its foot, four white bands each wider than the one under it, a deep ribbon of glass under each lip
     // (the galleries inside, lit after dark), a slim parapet and a ring of planting round the rim, and on a
@@ -1535,7 +1551,7 @@ function galleryModel(S) {
           return 'pearl~';
         }
       } else {
-        const r = galR(3), q = Math.hypot(dr, (z - RZ - 5) * 1.35);
+        const r = galR(3), q = hyp(dr, (z - RZ - 5) * 1.35);
         if (z < RZ + 1) return dr < r ? (dr > r - 2.2 ? 'pearl@4' : 'pearl@3') : null;
         // the parapet, a teal line of light along its top, and the planting inside it
         if (dr < r && dr > r - 2.2) return z < RZ + 3 ? 'pearl@4' : z < RZ + 3.8 ? 'tria@3!' : null;
@@ -1630,7 +1646,7 @@ function terminalModel(S) {
   return m;
 }
 const ctrlTowerModel = Object.assign((x, y, z) => {
-  const d = Math.hypot(x, y + 18);
+  const d = hyp(x, y + 18);
   if (z < 14) return d < 14 - z * 0.3 ? (z > 12 ? 'pearl@4' : 'pearl~') : null;
   if (z < 146) { if (d >= 8.5) return null; return mod(z, 30) < 2 ? 'pearl@4' : Math.abs(x) < 2 && y > -12 && mod(z, 30) > 10 && mod(z, 30) < 22 ? 'aero@1!' : 'pearl~'; }
   if (z < 150) return d < 17 - (150 - z) * 2 ? 'pearl@4' : null;
@@ -1674,7 +1690,7 @@ function jetBody(x, y, z, gear) {
   const F = jetFuse(x);
   if (F) {
     const dz = z - F.zc;
-    if (Math.hypot(y, dz) < F.r) {
+    if (hyp(y, dz) < F.r) {
       if (x < -51) return 'chrome@2';
       const phi = Math.atan2(dz, a);                                // round from the side (0) to the crown
       // the windscreen, one dark band round the nose, its foot sloping down toward the tip, a glint across it
@@ -1708,7 +1724,7 @@ function jetBody(x, y, z, gear) {
   }
   // THE FANS, and their pylons up into the wing
   if (a > FANS - FAN_R - 1 && a < FANS + FAN_R + 1 && x > FAN_X0 - 1 && x < FAN_X1) {
-    const ry = a - FANS, rz = z - FAN_Z, d = Math.hypot(ry, rz), rr = x < 1 ? FAN_R - (1 - x) * 0.35 : FAN_R;
+    const ry = a - FANS, rz = z - FAN_Z, d = hyp(ry, rz), rr = x < 1 ? FAN_R - (1 - x) * 0.35 : FAN_R;
     if (d < rr) {
       if (x > FAN_X1 - 1) return d < 0.9 ? 'pearl@4' : d < rr - 0.9 ? (mod(Math.atan2(rz, ry) * 7 / Math.PI, 2) < 1 ? 'solar@1' : 'chrome@1') : 'tria@3';
       if (x > FAN_X1 - 2.4) return 'tria~';
@@ -1719,18 +1735,18 @@ function jetBody(x, y, z, gear) {
   // THE TAIL: the tailplane, and the fin in the brand's ramp with the triad on it
   if (a <= TAIL_SPAN && z >= 16.6 && z < 18 && x <= tailLE(a) && x >= tailTE(a)) return x > tailLE(a) - 1.4 ? 'pearl@4' : 'pearl';
   if (a < 0.8 && z >= 17 && z < FIN_TOP && x <= finLE(z) && x >= finTE(z)) {
-    for (const [cx, cz] of TRIAD) if (Math.abs(Math.hypot(x - cx, z - cz) - 3) < 0.7) return 'tria@4!';
+    for (const [cx, cz] of TRIAD) if (Math.abs(hyp(x - cx, z - cz) - 3) < 0.7) return 'tria@4!';
     return bayer(Math.floor(x + 64), Math.floor(z)) < (z - 20) / 18 ? 'tria@3' : 'mint@3';
   }
   // THE GEAR: a pair of wheels each side under the wing roots, one under the nose
   if (gear) {
     if (Math.abs(a - 5) < 1.6) {
-      const d = Math.hypot(x + 6, z - 2.3);
+      const d = hyp(x + 6, z - 2.3);
       if (d < 2.3) return d < 0.9 ? 'chrome@3' : 'solar@0';
       if (Math.abs(x + 6) < 0.7 && Math.abs(a - 5) < 0.7 && z >= 2.3 && z < 8.6) return 'chrome@2';
     }
     if (a < 1.1) {
-      const d = Math.hypot(x - 40, z - 1.8);
+      const d = hyp(x - 40, z - 1.8);
       if (d < 1.8) return d < 0.7 ? 'chrome@3' : 'solar@0';
       if (Math.abs(x - 40) < 0.7 && a < 0.6 && z >= 1.8 && z < 8) return 'chrome@2';
     }
@@ -1815,10 +1831,11 @@ function crownClumps(seed, n, r, h, wide = 1) {
 const leafTree = ({ h, r, trunk, bark = 'bark', leaf = 'sprout', tint, seed, n = 7, wide = 1, stretch = 1, eyes }) => {
   const C = crownClumps(seed, n, r, h, wide);
   return (x, y, z) => {
-    const d = Math.hypot(x, y);
+    const d = hyp(x, y);
     if (d > r * 1.6 + 2 || z > h + 4) return null;
-    for (const [cx, cy, cz, cr] of C) {
-      const q = Math.hypot(x - cx, y - cy, (z - cz) * stretch) / cr;
+    for (let j = 0; j < C.length; j++) {
+      const cl = C[j], cx = cl[0], cy = cl[1], cz = cl[2], cr = cl[3];
+      const q = hyp(x - cx, y - cy, (z - cz) * stretch) / cr;
       if (q < 1.05 && q < 0.84 + vnoise((x + y) / 3.2, z / 3.2, seed) * 0.32) {
         const k = hash(Math.floor(x / 1.5), Math.floor(y / 1.5) + Math.floor(z / 1.5) * 9, seed + 1);
         if (tint && k > tint[1]) return tint[0];
@@ -1835,7 +1852,7 @@ const leafTree = ({ h, r, trunk, bark = 'bark', leaf = 'sprout', tint, seed, n =
   };
 };
 const spruceO = (h, base, seed) => (x, y, z) => {
-  const d = Math.hypot(x, y);
+  const d = hyp(x, y);
   if (d < 2.6 && z < 10) return 'bark';
   const q = (z - 6) / (h - 6); if (q < 0 || q > 1) return null;
   const tier = mod(z, 13) / 13, rr = (1 - q) * base * (0.66 + 0.34 * (1 - tier)) + 1.2 + (vnoise(Math.atan2(y, x) * 3, z / 3, seed) - 0.5) * 3;
@@ -1843,9 +1860,9 @@ const spruceO = (h, base, seed) => (x, y, z) => {
   return null;
 };
 const willowO = (seed) => (x, y, z) => {
-  const h = 70, r = 26, cz = h - r * 0.7, d = Math.hypot(x, y);
+  const h = 70, r = 26, cz = h - r * 0.7, d = hyp(x, y);
   if (d < 4 && z < cz + 4) return 'bark';
-  if (z >= cz - 6 && Math.hypot(x, y, (z - cz) * 1.3) < r && vnoise((x + y) / 4, z / 4, seed) > 0.22) return hash(Math.floor(x / 1.5), Math.floor(y / 1.5) + Math.floor(z) * 5, seed) > 0.85 ? 'mint~' : 'sprout~+';
+  if (z >= cz - 6 && hyp(x, y, (z - cz) * 1.3) < r && vnoise((x + y) / 4, z / 4, seed) > 0.22) return hash(Math.floor(x / 1.5), Math.floor(y / 1.5) + Math.floor(z) * 5, seed) > 0.85 ? 'mint~' : 'sprout~+';
   if (z < cz && d > r * 0.45 && d < r + 1.5) {
     const at = (Math.atan2(y, x) + Math.PI) * r * 0.5, bin = Math.floor(at);
     if (mod(at, 1) < 0.6 && hash(bin, 2, seed) > 0.2 && z > cz - 6 - hash(bin, 1, seed) * (cz - 10)) return hash(bin, Math.floor(z / 2), seed) > 0.8 ? 'sprout~' : 'sprout~+';
@@ -1853,14 +1870,14 @@ const willowO = (seed) => (x, y, z) => {
   return null;
 };
 const mound = (r, mat, top) => (x, y, z) => {
-  const q = Math.hypot(x, y, z * 1.3) + (vnoise(x / 2 + 4, y / 2 + z, 168) - 0.5) * 2.4;
+  const q = hyp(x, y, z * 1.3) + (vnoise(x / 2 + 4, y / 2 + z, 168) - 0.5) * 2.4;
   if (q >= r || z < 0) return null;
   return top && z > r * 0.45 && hash(Math.floor(x), Math.floor(y), 169) > 0.35 ? top : mat;
 };
 const spikesO = (ramp) => (x, y, z) => {
   for (let k = 0; k < 9; k++) {
     const cx = (hash(k, 1, 171) - 0.5) * 12, cy = (hash(k, 2, 171) - 0.5) * 9, top = 9 + hash(k, 3, 171) * 8;
-    const dd = Math.hypot(x - cx, y - cy);
+    const dd = hyp(x - cx, y - cy);
     if (z < top && dd < (z > top - 6 ? 1.6 : 0.9)) return z > top - 6 ? (mod(z, 2) < 1 ? ramp + '@4' : ramp + '@3') : 'sprout';
   }
   return null;
@@ -1868,12 +1885,12 @@ const spikesO = (ramp) => (x, y, z) => {
 const reedsO = (x, y, z) => {
   for (let k = 0; k < 12; k++) {
     const cx = (hash(k, 1, 147) - 0.5) * 14, cy = (hash(k, 2, 147) - 0.5) * 10, top = 14 + hash(k, 3, 147) * 12, o = (z / top) * (hash(k, 4, 147) - 0.5) * 4;
-    if (z < top && Math.hypot(x - cx - o, y - cy) < 0.9) return k % 3 === 0 && z > top - 5 ? 'bark+' : 'sprout+';
+    if (z < top && hyp(x - cx - o, y - cy) < 0.9) return k % 3 === 0 && z > top - 5 ? 'bark+' : 'sprout+';
   }
   return null;
 };
 const rockO = (x, y, z) => {
-  const q = Math.hypot(x * 0.8, y, z * 1.4) + (vnoise(x / 2 + 4, y / 2 + z / 2, 145) - 0.5) * 3;
+  const q = hyp(x * 0.8, y, z * 1.4) + (vnoise(x / 2 + 4, y / 2 + z / 2, 145) - 0.5) * 3;
   if (q >= 11 || z < 0) return null;
   return z > 6 && vnoise(x / 3, y / 3, 146) > 0.5 ? 'sprout~' : 'chrome~';
 };
@@ -1907,22 +1924,22 @@ const bedO = (w, d, seed) => (x, y, z) => {
 };
 // a café table under a parasol, two stools
 const parasolO = (x, y, z) => {
-  const d = Math.hypot(x, y);
+  const d = hyp(x, y);
   if (z >= 38 && z < 42 && d < 20 - (z - 38) * 3) return mod(Math.atan2(y, x) * 8 / Math.PI, 2) < 1 ? 'mint@4' : 'pearl@4';
   if (d < 1 && z < 42) return 'chrome+';
   if (d < 8 && z >= 15 && z < 17) return 'pearl@4';
   if (d < 1.6 && z < 15) return 'chrome';
-  for (const s of [-1, 1]) if (Math.hypot(x - s * 12, y + s * 2) < 3.2 && z < 10) return z > 8 ? 'timber@4' : Math.hypot(x - s * 12, y + s * 2) < 1 ? 'chrome' : null;
+  for (const s of [-1, 1]) if (hyp(x - s * 12, y + s * 2) < 3.2 && z < 10) return z > 8 ? 'timber@4' : hyp(x - s * 12, y + s * 2) < 1 ? 'chrome' : null;
   return null;
 };
-const mastO = (x, y, z) => Math.hypot(x, y) > 1.6 || z >= 66 ? null : z > 64 ? 'chrome+' : z < 3 ? 'chrome' : 'pearl';
-const bollardO = (x, y, z) => Math.hypot(x, y) > 2.2 ? null : z < 12 ? 'pearl' : z < 15 ? 'cream@4!' : z < 16 ? 'pearl@4' : null;
+const mastO = (x, y, z) => hyp(x, y) > 1.6 || z >= 66 ? null : z > 64 ? 'chrome+' : z < 3 ? 'chrome' : 'pearl';
+const bollardO = (x, y, z) => hyp(x, y) > 2.2 ? null : z < 12 ? 'pearl' : z < 15 ? 'cream@4!' : z < 16 ? 'pearl@4' : null;
 // THE SUNDIAL, larger (Zoe: "made the sundial larger"): a round dais of three steps, the hours in gold round
 // its top, gold hour stones at its rim, and a great gold gnomon along the north and south line, rising to the
 // north at Provo's 40 degrees. Its shadow is the real sun's (GNOMON, as the city draws)
 const SUN_R = 64;
 const sundialO = (x, y, z) => {
-  const d = Math.hypot(x, y), a = Math.atan2(y, x);
+  const d = hyp(x, y), a = Math.atan2(y, x);
   if (d < SUN_R && z < 3) return d > SUN_R - 2 ? 'pearl@3' : 'pearl@4';
   if (d < SUN_R - 6 && z < 6) return d > SUN_R - 8 ? 'pearl@3' : 'pearl@4';
   if (d < SUN_R - 12 && z < 9) {
@@ -1933,7 +1950,7 @@ const sundialO = (x, y, z) => {
     return d < 12 ? 'pearl@3' : 'pearl@4';
   }
   const hr = Math.round(a * 12 / Math.PI);
-  if (d > 44 && d < 49 && z < 15 && Math.hypot(x - Math.cos(hr * Math.PI / 12) * 46.5, y - Math.sin(hr * Math.PI / 12) * 46.5) < 2.4) return z > 13.6 ? 'gold@4' : 'gold@3';
+  if (d > 44 && d < 49 && z < 15 && hyp(x - Math.cos(hr * Math.PI / 12) * 46.5, y - Math.sin(hr * Math.PI / 12) * 46.5) < 2.4) return z > 13.6 ? 'gold@4' : 'gold@3';
   if (Math.abs(x) < 2.6 && y > -22 && y < 24 && z >= 9 && z < 9 + (24 - y) * 0.6) return z > 9 + (24 - y) * 0.6 - 1.2 ? (x < 0 ? 'gold@4' : 'gold@3') : 'gold@2';
   if (d < 5 && z >= 9 && z < 11) return 'gold@2';
   return null;
@@ -1941,7 +1958,7 @@ const sundialO = (x, y, z) => {
 // THE FOUNTAIN, in its clearing in the Commons: a round basin, a pedestal and two bowls; its water turns
 // through four phases (rings spreading, the jet rising and falling)
 const fountainO = (ph) => (x, y, z) => {
-  const d = Math.hypot(x, y);
+  const d = hyp(x, y);
   if (d < 38 && d >= 33 && z < 8) return z > 7 ? 'pearl@4' : 'pearl+';
   if (d < 33 && z < 4) return Math.abs(d - (8 + ph * 6)) < 1.2 ? 'aero@4' : Math.abs(d - (32 - ph * 1.5)) < 0.8 ? 'aero@3' : 'aero';
   if (d < 6 && z < 20) return 'pearl~';
@@ -1978,7 +1995,7 @@ const agriO = (x, y, z) => {
 const greenhouseO = (x, y, z) => {
   const ax = Math.abs(x), r = 24;
   if (ax > 46 || y < -2 * r || y > 0) return null;
-  const yy = y + r, dd = Math.hypot(yy, z);
+  const yy = y + r, dd = hyp(yy, z);
   if (dd < r && dd > r - 1.6) return mod(x, 12) < 1.4 || ax > 45 ? 'pearl@4' : 'aero@3';
   if (ax > 45 && dd < r) return dd < r - 4 && Math.abs(yy) < 6 && z < 22 && y > -4 ? null : 'aero@3';
   if (dd < r - 1.6 && z < 8 && vnoise(x / 3, yy / 3, 490) > 0.4) return hash(Math.floor(x), Math.floor(yy), 491) > 0.85 ? 'blush@4' : 'sprout~';
@@ -3329,7 +3346,7 @@ function roomModel(u, v, z) {
     return 'pearl';
   }
   // the round window: a pearl frame and its cross, open onto the city
-  const wu = u - 6, wz = z - 36, d = Math.hypot(wu, wz);
+  const wu = u - 6, wz = z - 36, d = hyp(wu, wz);
   if (d < 17) {
     if (d >= 15.4) return 'pearl+';
     if (Math.abs(wu) < 0.5 || Math.abs(wz) < 0.5) return 'pearl+';
@@ -3388,7 +3405,7 @@ const isoX = (u, v) => u - v, isoY = (u, v, z = 0) => (u + v) / 2 - z;
 // the residence: Tria Tower, everyone's, ten homes a storey, at least three storeys, risen one a time as people
 // move in, with no top (a list of one, so a home's place still names its tower)
 const LOTS = [
-  { id: 'tower', name: 'Tria Tower', sign: 'TRIA TOWER', cu: 792, fv: 330, per: 2 * WING, D: 72, min: 3 },
+  { id: 'tower', name: 'Mini Heights', sign: 'MINI HEIGHTS', cu: 792, fv: 330, per: 2 * WING, D: 72, min: 3 },
 ];
 /* THE PLACES (Zoe, 2026-11-29: "lets make locations on Tria city for features of Tria ... a movie theater for
    movie takes, record store for music takes, a thrift store for editing my mini, a furniture store for
@@ -3437,13 +3454,13 @@ const BOT_AT = {
 
 // THE COMMONS' SHAPES: the lake, the trail, the woods, the great lawn
 const POND = [[1006, 902, 64], [926, 934, 44], [1088, 952, 40]];
-const pondAt = (u, v) => Math.max(...POND.map(([cu, cv, r]) => r - Math.hypot(u - cu, v - cv)));   // > 0 in the water
+const pondAt = (u, v) => Math.max(...POND.map(([cu, cv, r]) => r - hyp(u - cu, v - cv)));   // > 0 in the water
 const loopR = (a) => 1 + 0.05 * Math.sin(2 * a + 0.7) + 0.04 * Math.sin(3 * a - 1);
 const LAWN = { cu: AXIS, cv: 1214, rx: 200, ry: 96 };
-const lawnAt = (u, v) => Math.hypot((u - LAWN.cu) / LAWN.rx, (v - LAWN.cv) / LAWN.ry);          // < 1 on the great lawn
+const lawnAt = (u, v) => hyp((u - LAWN.cu) / LAWN.rx, (v - LAWN.cv) / LAWN.ry);          // < 1 on the great lawn
 const trailAt = (u, v) => {
   const x = u - PC.cu, y = v - PC.cv, a = Math.atan2(y / LOOP_RY, x / LOOP_RX);
-  let d = Math.abs(Math.hypot(x / LOOP_RX, y / LOOP_RY) - loopR(a)) * LOOP_RY;
+  let d = Math.abs(hyp(x / LOOP_RX, y / LOOP_RY) - loopR(a)) * LOOP_RY;
   // the ways in: from the north gate down to the fountain's terrace, on down to the loop; from the avenues and
   // Park South to the loop's sides and foot
   if (Math.abs(u - AXIS) < 9 && (v < FOUNTAIN.cv || (v > FOUNTAIN.cv && v < PC.cv - LOOP_RY + 8))) d = 0;
@@ -3454,7 +3471,7 @@ const trailAt = (u, v) => {
 };
 const woodsAt = (u, v) => lawnAt(u, v) < 1.25 || Math.abs(u - AXIS) < 70 ? 0 : vnoise(u / 60 + 5, v / 60 + 5, 141);
 const jettyAt = (u, v) => Math.abs(u - 1006) < 5 && v > 826 && v < 874;
-const clearingAt = (u, v) => Math.hypot(u - FOUNTAIN.cu, v - FOUNTAIN.cv);
+const clearingAt = (u, v) => hyp(u - FOUNTAIN.cu, v - FOUNTAIN.cv);
 
 /* THE GROUND, baked once a city at a unit a pixel. Pearl pavers on the walks with a kerb where they meet the
    grass, warm stone setts down Main Street between its pavements, the square paved in rings round the sundial,
@@ -3533,7 +3550,7 @@ function groundAt(u, v) {
   }
   if (inBox(APRON, u, v) || (Math.abs(u - PLANE_AT.u) < 27 && v > RUNWAY.v1 - 2 && v < APRON.v0)) {
     if (Math.abs(u - PLANE_AT.u) < 1 && v < PLANE_AT.v + 18) return '#e0b23a';                                // the taxi line, out to the runway
-    if (Math.abs(Math.hypot(u - PLANE_AT.u, v - PLANE_AT.v - 4) - 30) < 1 && v > PLANE_AT.v + 4) return '#e0b23a';       // and the stand
+    if (Math.abs(hyp(u - PLANE_AT.u, v - PLANE_AT.v - 4) - 30) < 1 && v > PLANE_AT.v + 4) return '#e0b23a';       // and the stand
     return mod(u, 32) < 1 || mod(v, 32) < 1 ? GC.conJ : h > 0.9 ? '#cfd6d8' : GC.con;
   }
   // MAIN STREET: pavements either side, warm stone setts between, a crossing at the park's gate
@@ -3553,7 +3570,7 @@ function groundAt(u, v) {
   }
   // THE SQUARE, paved in rings round the sundial, the hours' lines running out to its edge
   if (inBox(PLAZA, u, v)) {
-    const d = Math.hypot(u - PLAZA.cu, v - PLAZA.cv), a = Math.atan2(v - PLAZA.cv, u - PLAZA.cu);
+    const d = hyp(u - PLAZA.cu, v - PLAZA.cv), a = Math.atan2(v - PLAZA.cv, u - PLAZA.cu);
     if (u < PLAZA.u0 + 4 || u > PLAZA.u1 - 5) return GC.kerbLit;
     if (d < SUN_R + 14) return mod(d, 6) < 0.8 ? GC.stoneJ : GC.stoneL;
     if (mod(d - SUN_R, 28) < 1.2) return GC.promJ;
@@ -3570,7 +3587,7 @@ function groundAt(u, v) {
   // THE WIND MEADOW: long grass, flowers thick in drifts, a mown way along it and a pad under each turbine
   if (v >= MEADOW_V) {
     if (Math.abs(v - 1576 - Math.sin(u / 90) * 10) < 6) return h > 0.6 ? '#a9cf6a' : '#98c25c';
-    for (const T of WIND) if (Math.hypot(u - T.u, (v - T.v) * 1.3) < 12) return mod(u, 6) < 1 ? GC.conJ : GC.con;
+    for (const T of WIND) if (hyp(u - T.u, (v - T.v) * 1.3) < 12) return mod(u, 6) < 1 ? GC.conJ : GC.con;
     const n = vnoise(u / 18, v / 9, 32) + (bayer(hu, hv) - 0.5) * 0.14;
     return n > 0.62 ? '#7cba3e' : n > 0.4 ? '#6aae38' : '#5c9e30';
   }
@@ -3608,7 +3625,7 @@ function parkGround(u, v, h) {
   if (p > -5) {
     if (p <= 0) return h > 0.7 ? '#b4a88c' : '#d8cfb8';
     const lp = hash(Math.floor(u / 6), Math.floor(v / 6), 131);
-    if (p > 6 && lp > 0.86 && Math.hypot(mod(u, 6) - 3, mod(v, 6) - 3) < 2.6) return GC.grass;
+    if (p > 6 && lp > 0.86 && hyp(mod(u, 6) - 3, mod(v, 6) - 3) < 2.6) return GC.grass;
     return p > 18 ? GC.mid : p > 5 ? GC.near : '#5ccad8';
   }
   const tr = trailAt(u, v) + (vnoise(u / 4, v / 4, 136) - 0.5) * 2.4;
@@ -3674,12 +3691,78 @@ const lightOf = (li, f, slot) => { const lot = lotsNow[li], p = lot.people[(lot.
 /* ════ THE SPRITES ═════════════════════════════════════════════════════════════════════════════════════
    Made once a city (a tower again when its storeys change), a few at a time behind the splash */
 const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, shuttle: null, shelter: null, boat: [] };
+/* THE KEPT SPRITES (2026-12-03, Zoe: "audit mini city for load times ... uberquick"). Tracing the town was
+   nearly all of a boot (1.45 of 1.7s behind the splash in desktop Chromium, more on a phone), and none of it
+   changes between visits: a sprite is fixed art, and the lights, the hour and the weather are laid over it. So
+   each one is kept on the phone in IndexedDB as it's made (its pixels, anchor, glow list and the jet's shadow),
+   under a mark of this page's own code, and every visit after the first takes them back instead of tracing.
+   Any change to the code is a new mark and clears the old. A store that is slow or missing never holds the
+   city: past KEEP_WAIT it simply traces. The ground's tiles aren't kept (cheap to bake, and big) —— */
+const KEEP_WAIT = 600;
+const KEEP = (() => {
+  const mark = strHash(document.currentScript ? document.currentScript.text : '') + '|', got = new Map(), due = [];
+  const mine = (lo, hi = lo + '￿') => IDBKeyRange.bound(mark + lo, mark + hi);
+  let db = null, timer = 0;
+  const ask = (q) => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  const ready = new Promise((done) => {
+    const quit = setTimeout(done, KEEP_WAIT);
+    const end = () => { clearTimeout(quit); done(); };
+    try {
+      const o = indexedDB.open('triacity', 1);
+      o.onupgradeneeded = () => o.result.createObjectStore('sprites');
+      o.onerror = end;
+      o.onsuccess = async () => {
+        db = o.result;
+        try {
+          const st = db.transaction('sprites', 'readwrite').objectStore('sprites');
+          const [keys, vals] = await Promise.all([ask(st.getAllKeys(mine(''))), ask(st.getAll(mine('')))]);
+          keys.forEach((k, i) => got.set(k.slice(mark.length), vals[i]));
+          // another version's sprites go
+          st.delete(IDBKeyRange.upperBound(mark, true)); st.delete(IDBKeyRange.lowerBound(mark + '￿', true));
+        } catch { /* none kept */ }
+        end();
+      };
+    } catch { end(); }
+  });
+  const pixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  function flush() {
+    timer = 0;
+    if (!db || !due.length) return;
+    try {
+      const st = db.transaction('sprites', 'readwrite').objectStore('sprites');
+      for (const [ck, s] of due.splice(0)) {
+        const k = s.kept; if (!k) continue;
+        const sh = s.shadow;
+        // a tower keeps only its newest height
+        if (ck.startsWith('tower')) st.delete(mine(ck.slice(0, ck.indexOf(':') + 1)));
+        st.put({ ...k, shadow: sh ? { W: sh.width, H: sh.height, ax: sh.ax, ay: sh.ay, px: pixels(sh) } : null }, mark + ck);
+        delete s.kept;
+      }
+    } catch { /* full or gone: traced again next time */ }
+  }
+  return {
+    ready,
+    // a kept sprite, made again from its pixels, or null
+    take(ck) {
+      const r = got.get(ck); if (!r) return null;
+      got.delete(ck);
+      try {
+        const s = spriteOf(r.W, r.H, r.ax, r.ay, r.px, r.glow); delete s.kept;
+        if (r.shadow) { const h = r.shadow; s.shadow = spriteOf(h.W, h.H, h.ax, h.ay, h.px, null); delete s.shadow.kept; delete s.shadow.alpha; }
+        return s;
+      } catch { return null; }
+    },
+    // a sprite just traced, written down a beat later in one go with any others
+    put(ck, s) { if (!ck || !s || !s.kept) return; due.push([ck, s]); if (!timer) timer = setTimeout(flush, 1500); },
+  };
+})();
 /* THE JOBS: every sprite to make, each with where it stands; the ones near you are made behind the splash, the
-   rest a slice a frame once you're in the city (renderISteps), nearest first */
+   rest a slice a frame once you're in the city (renderISteps), nearest first. Each has a `ck`, its name among
+   THE KEPT SPRITES; a kept one is taken back at once and never queued */
 let jobs = [];
 function towerJob(li) {
   const lot = lotsNow[li], T = lot.L, floors = lot.floors, hw = Math.ceil(towerW(T) / 2), H = LOBBY + floors * STOREY;
-  return { at: [T.cu, T.fv], key: 't' + li, floors, make: () => renderISteps(towerModel(T, floors), { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: H + CROWN_Z }),
+  return { at: [T.cu, T.fv], key: 't' + li, ck: `tower${li}:${floors}`, floors, make:() => renderISteps(towerModel(T, floors), { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: H + CROWN_Z }),
     done: (s) => { if (lotsNow[li] && lotsNow[li].floors === floors) { SPR.towers[li] = { floors, s }; bakeShadows(); } } };
 }
 // a tower whose storeys changed goes to the front of the queue
@@ -3688,7 +3771,9 @@ function buildTowers() {
     const S = SPR.towers[li];
     if (S && S.floors === lot.floors) return;
     if (jobs.some(j => j.key === 't' + li && j.floors === lot.floors)) return;
-    jobs = jobs.filter(j => j.key !== 't' + li); jobs.unshift(towerJob(li));
+    jobs = jobs.filter(j => j.key !== 't' + li);
+    const J = towerJob(li), kept = KEEP.take(J.ck);
+    if (kept) J.done(kept); else jobs.unshift(J);
   });
   bakeShadows();
 }
@@ -3707,22 +3792,22 @@ function queueJobs() {
     const X = GX0 + tx * GT + GT / 2, Y = GY0 + ty * GT + GT / 2;
     jobs.push({ at: [Y + X / 2, Y - X / 2], make: function* () { bakeTile(tx, ty); }, done: () => {} });
   }
-  jobs.push({ at: [HANGAR.u, HANGAR.v], make: () => renderISteps(hangarO, { u0: -HANGAR_W - 2, u1: HANGAR_W + 2, v0: -HANGAR_D - 2, v1: 6, z1: HANGAR_H + 12 }), done: (s) => { SPR.hangar = s; } });
+  jobs.push({ at: [HANGAR.u, HANGAR.v], ck: 'hangar', make: () => renderISteps(hangarO, { u0: -HANGAR_W - 2, u1: HANGAR_W + 2, v0: -HANGAR_D - 2, v1: 6, z1: HANGAR_H + 12 }), done: (s) => { SPR.hangar = s; } });
   lotsNow.forEach((lot, li) => jobs.push(towerJob(li)));
-  for (const P of PLACES) jobs.push({ at: [P.cu, P.fv], key: P.id, make: () => { if (P.make === 'shop') P.look = LOOKS[P.id]; return renderISteps(MODELS[P.make](P), placeBox(P)); }, done: (s) => { SPR.places[P.id] = s; } });
-  jobs.push({ at: [PLAZA.cu, PLAZA.cv], make: () => renderISteps(sundialO, { u0: -66, u1: 66, v0: -66, v1: 66, z1: 50 }), done: (s) => { SPR.sundial = s; } });
-  for (let ph = 0; ph < PH_N; ph++) jobs.push({ at: [FOUNTAIN.cu, FOUNTAIN.cv], make: () => renderISteps(fountainO(ph), { u0: -40, u1: 40, v0: -40, v1: 40, z1: 54 }), done: (s) => { SPR.fountain[ph] = s; } });
-  jobs.push({ at: [CTRL.u, CTRL.v], make: () => renderISteps(ctrlTowerModel, { u0: -24, u1: 24, v0: -42, v1: 6, z1: 194 }), done: (s) => { SPR.ctrl = s; } });
+  for (const P of PLACES) jobs.push({ at: [P.cu, P.fv], key: P.id, ck: 'place:' + P.id, make: () => { if (P.make === 'shop') P.look = LOOKS[P.id]; return renderISteps(MODELS[P.make](P), placeBox(P)); }, done: (s) => { SPR.places[P.id] = s; } });
+  jobs.push({ at: [PLAZA.cu, PLAZA.cv], ck: 'sundial', make: () => renderISteps(sundialO, { u0: -66, u1: 66, v0: -66, v1: 66, z1: 50 }), done: (s) => { SPR.sundial = s; } });
+  for (let ph = 0; ph < PH_N; ph++) jobs.push({ at: [FOUNTAIN.cu, FOUNTAIN.cv], ck: 'fountain' + ph, make: () => renderISteps(fountainO(ph), { u0: -40, u1: 40, v0: -40, v1: 40, z1: 54 }), done: (s) => { SPR.fountain[ph] = s; } });
+  jobs.push({ at: [CTRL.u, CTRL.v], ck: 'ctrl', make: () => renderISteps(ctrlTowerModel, { u0: -24, u1: 24, v0: -42, v1: 6, z1: 194 }), done: (s) => { SPR.ctrl = s; } });
   // the smart city's: a turbine's mast, the park's gate, the farmbots in their frames, the shuttle, the rowboat
-  jobs.push({ at: [AXIS, WIND[0].v], make: () => renderISteps(turbineO, { u0: -12, u1: 12, v0: -18, v1: 12, z1: WIND_H + 10 }), done: (s) => { SPR.turbine = s; } });
-  jobs.push({ at: [GATE.u, GATE.v], make: () => renderISteps(gateO, { u0: -28, u1: 28, v0: -6, v1: 6, z1: 52 }), done: (s) => { SPR.gate = s; } });
+  jobs.push({ at: [AXIS, WIND[0].v], ck: 'turbine', make: () => renderISteps(turbineO, { u0: -12, u1: 12, v0: -18, v1: 12, z1: WIND_H + 10 }), done: (s) => { SPR.turbine = s; } });
+  jobs.push({ at: [GATE.u, GATE.v], ck: 'gate', make: () => renderISteps(gateO, { u0: -28, u1: 28, v0: -6, v1: 6, z1: 52 }), done: (s) => { SPR.gate = s; } });
   for (const [k, B] of [['rover0', roverO(0, false)], ['rover1', roverO(1, false)], ['roverB', roverO(0, true)], ['drone0', droneO(0)], ['drone1', droneO(1)], ['harvester0', harvesterO(0)], ['harvester1', harvesterO(1)]])
-    jobs.push({ at: [120, 300], make: () => renderISteps(B, { u0: -17, u1: 17, v0: -9, v1: 13, z1: 34 }), done: (s) => { SPR.bots[k] = s; } });
-  jobs.push({ at: [SHUTTLE.u, SHUTTLE_V], make: () => renderISteps(shuttleO, { u0: -SHUTTLE_L - 2, u1: SHUTTLE_L + 2, v0: -13, v1: 13, z1: 32 }), done: (s) => { SPR.shuttle = s; } });
-  jobs.push({ at: [AXIS, HIGH.v1], make: () => renderISteps(shelterO, { u0: -24, u1: 24, v0: -10, v1: 4, z1: 34 }), done: (s) => { SPR.shelter = s; } });
-  for (let fr = 0; fr < 2; fr++) jobs.push({ at: [BOAT.cu, BOAT.cv], make: () => renderISteps(boatO(fr), { u0: -15, u1: 15, v0: -11, v1: 11, z1: 7 }), done: (s) => { SPR.boat[fr] = s; } });
+    jobs.push({ at: [120, 300], ck: 'bot:' + k, make: () => renderISteps(B, { u0: -17, u1: 17, v0: -9, v1: 13, z1: 34 }), done: (s) => { SPR.bots[k] = s; } });
+  jobs.push({ at: [SHUTTLE.u, SHUTTLE_V], ck: 'shuttle', make: () => renderISteps(shuttleO, { u0: -SHUTTLE_L - 2, u1: SHUTTLE_L + 2, v0: -13, v1: 13, z1: 32 }), done: (s) => { SPR.shuttle = s; } });
+  jobs.push({ at: [AXIS, HIGH.v1], ck: 'shelter', make: () => renderISteps(shelterO, { u0: -24, u1: 24, v0: -10, v1: 4, z1: 34 }), done: (s) => { SPR.shelter = s; } });
+  for (let fr = 0; fr < 2; fr++) jobs.push({ at: [BOAT.cu, BOAT.cv], ck: 'boat' + fr, make: () => renderISteps(boatO(fr), { u0: -15, u1: 15, v0: -11, v1: 11, z1: 7 }), done: (s) => { SPR.boat[fr] = s; } });
   // the jet in each way it turns, its shadow with each that stands on the ground
-  for (const [k, P] of Object.entries(JET_POSES)) jobs.push({ at: [PLANE_AT.u, PLANE_AT.v], make: function* () {
+  for (const [k, P] of Object.entries(JET_POSES)) jobs.push({ at: [PLANE_AT.u, PLANE_AT.v], ck: 'jet:' + k, make: function* () {
     const m = jetModel(P), s = yield* renderISteps(m, m.box);
     if (!P.pitch) s.shadow = jetShadow(P, m.box);
     return s;
@@ -3730,14 +3815,16 @@ function queueJobs() {
   // the plants stand everywhere: each kind where its nearest stands
   for (const [k, P] of Object.entries(PLANTS_O)) {
     const mine = DECOR.filter(d => d[2] === k); if (!mine.length) continue;
-    jobs.push({ kind: k, at: null, make: () => renderISteps(P.m, { u0: -P.r, u1: P.r, v0: -P.r, v1: P.r, z1: P.z }), done: (s) => { SPR.plants[k] = s; } });
+    jobs.push({ kind: k, at: null, ck: 'plant:' + k, make: () => renderISteps(P.m, { u0: -P.r, u1: P.r, v0: -P.r, v1: P.r, z1: P.z }), done: (s) => { SPR.plants[k] = s; } });
   }
+  // what's kept is back at once, the whole town before the splash goes, and never queued
+  jobs = jobs.filter(j => { const s = j.ck && KEEP.take(j.ck); if (s) j.done(s); return !s; });
 }
 // how far a job is from you: a plant by its nearest one
 const jobDist = (j) => {
   if (!player) return 0;
-  if (j.at) return Math.hypot(j.at[0] - player.u, (j.at[1] - player.v) * 0.8);
-  let m = 1e9; for (const d of DECOR) if (d[2] === j.kind) m = Math.min(m, Math.hypot(d[0] - player.u, (d[1] - player.v) * 0.8));
+  if (j.at) return hyp(j.at[0] - player.u, (j.at[1] - player.v) * 0.8);
+  let m = 1e9; for (const d of DECOR) if (d[2] === j.kind) m = Math.min(m, hyp(d[0] - player.u, (d[1] - player.v) * 0.8));
   return m;
 };
 const sortJobs = () => { for (const j of jobs) j.dist = jobDist(j); jobs.sort((a, b) => a.dist - b.dist); };
@@ -3748,7 +3835,7 @@ function workJobs(ms) {
     const j = jobs[0], it = j.it || (j.it = j.make());
     let r = it.next();
     while (!r.done && performance.now() - t0 < ms) r = it.next();
-    if (r.done) { jobs.shift(); j.done(r.value); }
+    if (r.done) { jobs.shift(); KEEP.put(j.ck, r.value); j.done(r.value); }
   }
   return !jobs.length;
 }
@@ -3765,10 +3852,10 @@ function workJobs(ms) {
 const WIND_H = 150, WIND_R = 56, WIND_HUB = 8;
 const WIND = [120, 350, 580, 810, 1040, 1270, 1500, 1730].map((u, k) => ({ u, v: k % 2 ? 1640 : 1604, w: 1.3 + hash(k, 1, 160) * 0.9, ph: hash(k, 2, 160) * 3 }));
 const turbineO = Object.assign((x, y, z) => {
-  const d = Math.hypot(x, y);
+  const d = hyp(x, y);
   if (z < 3) return d < 9 ? (z > 2 ? 'pearl@4' : 'pearl@3') : null;
   if (z < WIND_H) return d < 3.8 - 1.9 * z / WIND_H ? (mod(z, 37) < 1 ? 'pearl@4' : 'pearl~') : null;
-  if (Math.hypot(x, y - Math.max(-12, Math.min(5, y)), z - WIND_H - 3) < 4) return Math.abs(y + 5) < 0.9 ? 'tria~' : 'pearl~';
+  if (hyp(x, y - Math.max(-12, Math.min(5, y)), z - WIND_H - 3) < 4) return Math.abs(y + 5) < 0.9 ? 'tria~' : 'pearl~';
   return null;
 }, { boxes: [[-10, 10, -10, 10, 0, WIND_H], [-5, 5, -17, 10, WIND_H - 2, WIND_H + 8]] });
 // THE NORTH GATE of the Commons, off Main Street: two white piers with lanterns, an arch of green over the way
@@ -3776,7 +3863,7 @@ const GATE = { u: AXIS, v: COMMONS.v0 + 6 };
 const gateO = (x, y, z) => {
   const ax = Math.abs(x);
   if (Math.abs(y) < 4 && Math.abs(ax - 20) < 4) { if (z < 30) return z > 28 ? 'pearl@4' : mod(z, 10) < 0.8 ? 'pearl@3' : 'pearl+'; if (z < 36) return Math.abs(ax - 20) < 2.4 ? (z > 34 ? 'tria@3' : 'cream@4!') : null; }
-  const r = Math.hypot(x, z - 26);
+  const r = hyp(x, z - 26);
   if (Math.abs(y) < 3 && z > 26 && r > 18 && r < 25 && vnoise(x / 2.4, z / 2.4, 161) > 0.25) return leafAt(x, z, 162);
   return null;
 };
@@ -3811,26 +3898,26 @@ const roverO = (fr, blink) => (x, y, z) => {
   if (z < 6 && ax < 10 && Math.abs(y) < 5.5) { if (ax > 8.8 || z < 0.8 || z > 5.2) return 'chrome@1'; return mod(x + fr * 2, 4) < 1.4 ? 'chrome@3' : 'solar@1'; }
   if (z >= 6 && z < 15 && rrIn(x, y, 0, 0, 9, 5, 3) > 0) return z > 9 && z < 11 ? 'tria~' : 'pearl~';
   if (z >= 15 && z < 19 && x > -8 && x < 0 && y < -0.5 && y > -4.5) return z < 17.5 ? 'timber@3' : ['blush@4', 'gold@4', 'sprout@4', 'ember@4'][mod(Math.floor(x / 2) + Math.floor(y), 4)];
-  const hx = x - 3.5, hd = Math.hypot(hx, y, (z - 19) * 1.05);
+  const hx = x - 3.5, hd = hyp(hx, y, (z - 19) * 1.05);
   if (z >= 15 && hd < 6) {
     if (y > 2.2 && z > 16.5 && z < 22.5 && Math.abs(hx) < 4.6) {
-      const on = blink ? Math.abs(z - 19.5) < 0.6 && Math.abs(hx) < 2 : Math.hypot(hx, z - 19.5) < 1.9;
+      const on = blink ? Math.abs(z - 19.5) < 0.6 && Math.abs(hx) < 2 : hyp(hx, z - 19.5) < 1.9;
       return on ? 'tria@4!' : 'solar@0';
     }
     return 'pearl~';
   }
   if (Math.abs(hx) < 0.6 && Math.abs(y) < 0.6 && z >= 24 && z < 29) return 'chrome+';
-  if (z >= 28 && z < 31 && Math.hypot(x - 5.2, y) < 1.4 + (z - 28) * 0.25) return 'sprout~+';
+  if (z >= 28 && z < 31 && hyp(x - 5.2, y) < 1.4 + (z - 28) * 0.25) return 'sprout~+';
   return null;
 };
 // a drone: a white body banded teal, a little tank of water under it, four arms, four rotors (in two frames)
 const droneO = (fr) => (x, y, z) => {
   const ax = Math.abs(x), ay = Math.abs(y);
-  if (Math.hypot(x, y * 1.2, (z - 5) * 1.5) < 5.2) return z > 6 ? 'pearl~' : z > 4.6 ? 'tria~' : 'pearl~';
-  if (Math.hypot(x, y, (z - 1.8) * 1.3) < 2.6) return 'aero~';
+  if (hyp(x, y * 1.2, (z - 5) * 1.5) < 5.2) return z > 6 ? 'pearl~' : z > 4.6 ? 'tria~' : 'pearl~';
+  if (hyp(x, y, (z - 1.8) * 1.3) < 2.6) return 'aero~';
   if (z > 5 && z < 6.4 && ax < 9 && Math.abs(ay - ax * 0.66) < 0.9) return 'chrome@3';
   for (const [rx, ry] of [[-9, -6], [9, -6], [-9, 6], [9, 6]]) {
-    const d = Math.hypot(x - rx, y - ry);
+    const d = hyp(x - rx, y - ry);
     if (z >= 6.2 && z < 7.4 && d < 5.2) {
       if (d < 1) return 'chrome@2';
       const a = Math.atan2(y - ry, x - rx) + fr * Math.PI / 4;
@@ -3843,15 +3930,15 @@ const droneO = (fr) => (x, y, z) => {
 // front
 const harvesterO = (fr) => (x, y, z) => {
   const ax = Math.abs(x);
-  const wd = Math.hypot(ax - 11, z - 4.5);
+  const wd = hyp(ax - 11, z - 4.5);
   if (wd < 4.6 && Math.abs(y) < 7 && Math.abs(y) > 2) return wd < 1.2 ? 'chrome@3' : wd > 3.6 ? 'chrome@1' : mod(Math.atan2(z - 4.5, ax - 11) * 3 + fr, 2) < 1 ? 'solar@1' : 'solar@0';
   if (z >= 4 && z < 17 && rrIn(x, y + 1, 0, 0, 15, 6, 4) > 0) {
     if (z >= 15.6) return rrIn(x, y + 1, 0, 0, 15, 6, 4) < 1.4 ? 'chrome@3' : 'solar@2';
-    if (y > 4.2 && z > 10 && z < 15) { const e = Math.hypot(ax - 5, z - 12.5); if (e < 2) return e < 1 ? 'solar@0' : 'pearl@4'; }
+    if (y > 4.2 && z > 10 && z < 15) { const e = hyp(ax - 5, z - 12.5); if (e < 2) return e < 1 ? 'solar@0' : 'pearl@4'; }
     return z < 7 ? 'pearl~' : 'mint~';
   }
   if (ax < 15 && y > 5 && y < 12) {
-    const d = Math.hypot(y - 8.5, z - 6.5);
+    const d = hyp(y - 8.5, z - 6.5);
     if (d < 0.9) return 'chrome@2';
     if (d < 4.4 && d > 3.2 && mod(Math.atan2(z - 6.5, y - 8.5) * 4 / Math.PI + fr * 0.5, 1) < 0.34) return 'gold@3';
     if (ax > 14 && d < 4.4) return 'chrome@3';
@@ -3866,7 +3953,7 @@ const harvesterO = (fr) => (x, y, z) => {
 const SHUTTLE_V = HIGH.mid + 2, SHUTTLE_STOPS = [240, 610, AXIS, 1234, 1613], SHUTTLE_L = 46, RAILS = [HIGH.mid - 5, HIGH.mid + 9];
 const shuttleO = (x, y, z) => {
   const ax = Math.abs(x), ay = Math.abs(y), cx = Math.abs(ax - 23.5);
-  const wd = Math.min(Math.hypot(ax - 8, z - 3.4), Math.hypot(ax - 37, z - 3.4));
+  const wd = Math.min(hyp(ax - 8, z - 3.4), hyp(ax - 37, z - 3.4));
   if (wd < 3.4 && ay > 6 && ay < 10.5) return wd < 1.1 ? 'chrome@3' : 'solar@0';
   const nose = Math.max(0, ax - (SHUTTLE_L - 12)), top = 29 - nose * nose * 0.12;
   if (rrIn(x, y, 0, 0, SHUTTLE_L, 10.5, 7) <= 0 || z < 3 || z >= top) return null;
@@ -3906,7 +3993,7 @@ function stepShuttle(dt) {
 // THE ROWBOAT on the lake, drifting a slow loop round its middle, its oars dipping
 const BOAT = { cu: 1006, cv: 918, r: 28 };
 const boatO = (fr) => (x, y, z) => {
-  const q = Math.hypot(x / 13, y / 5.6);
+  const q = hyp(x / 13, y / 5.6);
   if (q < 1 && z < 5) { if (z < 1.4) return null; if (q > 0.82 || z < 2.4) return z > 4 ? 'pearl@4' : 'timber@2'; return z > 3.4 ? 'timber@4' : null; }
   if (Math.abs(y) > 5 && Math.abs(y) < 10 && Math.abs(x + 1 - (fr ? 2 : -2) * (Math.abs(y) - 5) / 5) < 0.8 && z > 3 - (Math.abs(y) - 5) * 0.5 && z < 4.5) return 'timber@3';
   if (Math.abs(x) < 2.4 && Math.abs(y) < 4 && z >= 2.4 && z < 3.6) return 'tria@3';
@@ -3931,7 +4018,7 @@ const hangarO = Object.assign((x, y, z) => {
   if (door && fy < 8) {
     // the bay inside, lit: the far wall's ribs, lamps along its top, a little runabout's nose waiting
     if (z < 1.5) return 'pearl@3';
-    if (Math.hypot(x - 10, z - 9) < 7 && z > 3) return z > 9 ? 'aero@3' : 'pearl@4';
+    if (hyp(x - 10, z - 9) < 7 && z > 3) return z > 9 ? 'aero@3' : 'pearl@4';
     if (z > top - 12 && mod(x, 16) < 2) return 'cream@4!';
     return mod(x, 16) < 1.2 ? 'chrome@2' : 'chrome@1';
   }
@@ -3957,7 +4044,7 @@ const hangarO = Object.assign((x, y, z) => {
 const DECOR = [];
 {
   const put = (u, v, k) => DECOR.push([Math.round(u), Math.round(v), k]);
-  const clear = (u, v, gap) => DECOR.every(([a, b]) => Math.hypot(a - u, b - v) >= gap);
+  const clear = (u, v, gap) => DECOR.every(([a, b]) => hyp(a - u, b - v) >= gap);
   // THE SQUARE: benches facing the sundial, the café's parasols, a tree in a bed at each side, its lamps
   for (const u of [848, 992]) put(u, 362, 'bench');
   for (const [u, v] of [[676, 462], [710, 490]]) put(u, v, 'parasol');
@@ -4022,7 +4109,7 @@ const DECOR = [];
   for (const [u, v] of [[40, 1540], [70, 1600], [1790, 1550], [1810, 1620], [36, 1690], [1780, 1700]]) put(u, v, hash(u, v, 3) > 0.5 ? 'aspen' : 'aspen2');
   for (let v = MEADOW_V + 20; v < WORLD_H - 20; v += 26) for (let u = 30; u < WORLD_W - 30; u += 26) {
     const x = u + (hash(u, v, 153) - 0.5) * 16, y = v + (hash(u, v, 154) - 0.5) * 16;
-    if (hash(u, v, 155) < 0.72 || WIND.some(T => Math.hypot(T.u - x, T.v - y) < 24) || Math.abs(y - 1576 - Math.sin(x / 90) * 10) < 14) continue;
+    if (hash(u, v, 155) < 0.72 || WIND.some(T => hyp(T.u - x, T.v - y) < 24) || Math.abs(y - 1576 - Math.sin(x / 90) * 10) < 14) continue;
     put(x, y, ['lupine', 'paint', 'rabbit', 'lupine', 'sage'][Math.floor(hash(u, v, 156) * 5)]);
   }
   // NO FLOURISH (Zoe, 2026-12-03: "remove all benches and flowers and lights and other uneeded flourish"): what
@@ -4054,7 +4141,7 @@ const blocked = (u, v) => {
   if (wet(u, v)) return true;
   for (const s of solids) {
     if (s.box) { if (u > s.box[0] - 5 && u < s.box[2] + 5 && v > s.box[1] - 2 && v < s.box[3] + 2) return true; }
-    else if (Math.hypot(u - s.c[0], (v - s.c[1]) * 1.4) < s.c[2] + 5) return true;
+    else if (hyp(u - s.c[0], (v - s.c[1]) * 1.4) < s.c[2] + 5) return true;
   }
   return false;
 };
@@ -4169,20 +4256,20 @@ function stepWalkers(dt) {
     const moving = w.wait <= 0 && w.f < 1 && !reduce;
     stepAct(w.act, dt, moving);
     // you came by: they stop, turn to you and wave, once a while
-    const near = player && Math.hypot(player.u - w.u, player.v - w.v) < 44;
+    const near = player && hyp(player.u - w.u, player.v - w.v) < 44;
     if (near && !w.act.greeted && scene === 'city') { w.act.greeted = true; w.act.wave = 1.2; w.wait = Math.max(w.wait, 2.2); w.face = faceFor(player.u - w.u, player.v - w.v); }
-    if (!near && player && Math.hypot(player.u - w.u, player.v - w.v) > 120) w.act.greeted = false;
+    if (!near && player && hyp(player.u - w.u, player.v - w.v) > 120) w.act.greeted = false;
     if (w.wait > 0) { w.wait -= dt; continue; }
     if (w.f >= 1) {
       const next = EDGES[w.to].filter(n => n !== w.from);
       w.from = w.to; w.to = next.length ? next[Math.floor(Math.random() * next.length)] : w.from; w.f = 0;
       if (Math.random() < 0.2) w.wait = 1.5 + Math.random() * 4;
       const a = NODES[w.from], b = NODES[w.to], du = b.u - a.u, dv = b.v - a.v;
-      w.len = Math.max(1, Math.hypot(du, dv));
+      w.len = Math.max(1, hyp(du, dv));
       w.face = faceFor(du, dv);
     }
     { const a = NODES[w.from], b = NODES[w.to], q = Math.min(1, w.f + dt * 30 / w.len), nu = a.u + (b.u - a.u) * q, nv = a.v + (b.v - a.v) * q;
-      if (player && scene === 'city' && Math.hypot(nu - player.u, (nv - player.v) * 1.6) < 20 && Math.hypot(nu - player.u, nv - player.v) < Math.hypot(w.u - player.u, w.v - player.v)) { w.wait = 0.6; continue; } }
+      if (player && scene === 'city' && hyp(nu - player.u, (nv - player.v) * 1.6) < 20 && hyp(nu - player.u, nv - player.v) < hyp(w.u - player.u, w.v - player.v)) { w.wait = 0.6; continue; } }
     w.f = Math.min(1, w.f + dt * 30 / w.len);
     const a = NODES[w.from], b = NODES[w.to];
     w.u = a.u + (b.u - a.u) * w.f; w.v = a.v + (b.v - a.v) * w.f;
@@ -4206,7 +4293,7 @@ const keepPos = () => { if (player) try { sessionStorage.setItem(POS_KEY, JSON.s
 const WALK = 64, RUN = 128;
 // which way a Mini looks going (du, dv) on the ground: from behind going up the screen, turned three quarters
 // going across it, from the front coming down it
-const faceFor = (du, dv) => { const sx = du - dv, sy = (du + dv) / 2, n = Math.hypot(sx, sy) || 1; return sy / n < -0.3 ? 'up' : Math.abs(sx / n) > 0.3 ? (sx > 0 ? 'right' : 'left') : 'down'; };
+const faceFor = (du, dv) => { const sx = du - dv, sy = (du + dv) / 2, n = hyp(sx, sy) || 1; return sy / n < -0.3 ? 'up' : Math.abs(sx / n) > 0.3 ? (sx > 0 ? 'right' : 'left') : 'down'; };
 const FACE_DIR = { up: [-D45, -D45], down: [D45, D45], right: [D45, -D45], left: [-D45, D45] };
 function stepPlayer(dt) {
   if (!player) return;
@@ -4215,7 +4302,7 @@ function stepPlayer(dt) {
   let dx = D45 * (pd.x + pd.y), dy = D45 * (pd.y - pd.x);
   if (pd.x || pd.y) player.goal = null;
   else if (player.goal) {
-    const gu = player.goal.u - player.u, gv = player.goal.v - player.v, d = Math.hypot(gu, gv);
+    const gu = player.goal.u - player.u, gv = player.goal.v - player.v, d = hyp(gu, gv);
     if (d < 3) player.goal = null; else { dx = gu / d; dy = gv / d; }
   }
   const moving = !!(dx || dy) && !cardOpen;
@@ -4224,7 +4311,7 @@ function stepPlayer(dt) {
   if (!moving) { player.stuck = 0; return; }
   player.face = faceFor(dx, dy);
   // about as quick across the screen as up it
-  const sx = dx - dy, sy = (dx + dy) / 2, k = Math.sqrt(1.118 / (Math.hypot(sx, sy) || 1));
+  const sx = dx - dy, sy = (dx + dy) / 2, k = Math.sqrt(1.118 / (hyp(sx, sy) || 1));
   const sp = (input.run() ? RUN : WALK) * dt * k, nu = player.u + dx * sp, nv = player.v + dy * sp;
   let moved = false;
   if (!blocked(nu, nv)) { player.u = nu; player.v = nv; moved = true; }
@@ -4260,7 +4347,7 @@ function poolSpr(r, hex) {
   c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const q = Math.hypot((x - 2 * r) / 2, y - r) / r + (bayer(x, y) - 0.5) * 0.16;
+    const q = hyp((x - 2 * r) / 2, y - r) / r + (bayer(x, y) - 0.5) * 0.16;
     const a = q < 0.38 ? 0.5 : q < 0.68 ? 0.3 : q < 1 ? 0.13 : 0, k = (y * W + x) * 4;
     d[k] = R; d[k + 1] = G; d[k + 2] = B; d[k + 3] = a * 255;
   }
@@ -4373,7 +4460,7 @@ function badgeArt(icon, ink) {
   const g = c.getContext('2d'), lit = mix(ink, '#ffffff', 0.28), deep = mix(ink, '#000000', 0.28);
   const at = (x, y, hex) => { g.fillStyle = hex; g.fillRect(x, y, 1, 1); };
   for (let y = 0; y < BADGE.H; y++) for (let x = 0; x < BADGE.W; x++) {
-    const dx = x - BADGE.cx, dy = y - BADGE.cy, d = Math.hypot(dx, dy), tw = (24 - y) * 0.9;
+    const dx = x - BADGE.cx, dy = y - BADGE.cy, d = hyp(dx, dy), tw = (24 - y) * 0.9;
     if (d <= 7.9) at(x, y, dy < -5 && d < 7.2 ? lit : dy > 5.6 ? deep : ink);
     else if (d <= 9.5) at(x, y, '#ffffff');
     else if (d <= 10.6) at(x, y, K);
@@ -4453,7 +4540,7 @@ function drawAnim(it, L, beat, glowing) {
   } else if (P.id === 'records') {
     const c = scr(P.cu + 8, P.fv - P.D * 0.6 + 1, P.H + 30), rot = reduce ? 0 : beat * Math.PI / 4;
     for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++) {
-      const r = Math.hypot(x, y); if (r >= 8.5 || r < 2) continue;
+      const r = hyp(x, y); if (r >= 8.5 || r < 2) continue;
       onFace(c, x, y - 1, mod(Math.atan2(-y, x) + rot, Math.PI * 2) < Math.PI ? '#ff9fb2' : '#ffe08a');
     }
   } else if (P.id === 'cafe') {
@@ -5111,7 +5198,7 @@ function sunSpr(low, beat) {
     const halo = hexRgb(mix('#fff4cc', '#ffb684', q)), sq = 1 + q * 0.18;
     const put = (x, y, rgb, a) => { const k = (y * W + x) * 4; d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = a * 255; };
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-      const dx = x - S, dy = (y - S) * sq, r = Math.hypot(dx, dy);
+      const dx = x - S, dy = (y - S) * sq, r = hyp(dx, dy);
       if (r <= 5.6) put(x, y, r < 3.4 && dx + dy < 0 ? (r < 2 ? ink[0] : ink[1]) : r < 4.4 ? ink[1] : r < 5.1 ? ink[2] : ink[3], 1);
       else {
         const rr = r + (bayer(x, y) - 0.5) * 0.9;
@@ -5133,7 +5220,7 @@ function moonSpr(e, dir, night) {
     const lit = Math.max(0.05, (1 - ce) / 2);
     const put = (x, y, hex, a) => { const k = (y * W + x) * 4, n = hexRgb(hex); d[k] = n[0]; d[k + 1] = n[1]; d[k + 2] = n[2]; d[k + 3] = a * 255; };
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-      const dx = x - S, dy = y - S, r = Math.hypot(dx, dy);
+      const dx = x - S, dy = y - S, r = hyp(dx, dy);
       if (r <= R + 0.35) {
         // toward the sun is +x'; lit where x' passes the terminator, an ellipse that sweeps across with the phase
         const xs = (dx * cs + dy * sn) / R, ys = (-dx * sn + dy * cs) / R, w = Math.sqrt(Math.max(0, 1 - ys * ys)), edge = xs - w * ce;
@@ -5482,7 +5569,7 @@ function drawRoom() {
   const front = drawRoomView(ox, oy);
   blit(SPR.room, ox, oy);
   const m = roomMini, sx = ox + (m.u - m.v), sy = oy + (m.u + m.v) / 2 - ROOM_FLOOR;
-  const moving = (Math.hypot(m.tu - m.u, m.tv - m.v) > 0.6 || m.padMoving) && !reduce;
+  const moving = (hyp(m.tu - m.u, m.tv - m.v) > 0.6 || m.padMoving) && !reduce;
   const pose = m.wave > 0 ? 'wave' : moving ? (Math.floor(m.padMoving ? (m.step || 0) / 5 : t * 6) % 2 ? 'walk0' : 'walk1') + (m.back ? '+back' : '') : 'stand' + (m.blink > 0 ? '+blink' : '') + (!reduce && t % 2.6 >= 1.7 ? '+breathe' : '');
   const s = miniSpr(home ? home.mini : seededMini(me.id), pose, m.flip, false);
   // a shadow under the feet
@@ -5516,14 +5603,14 @@ function followCam(dt) {
 function stepRoom(dt) {
   const m = roomMini, { x: dx, y: dy } = input.dir();
   if (dx || dy) {
-    let du = dx / 2 + dy, dv = -dx / 2 + dy; const n = Math.hypot(du, dv) || 1; du /= n; dv /= n;
+    let du = dx / 2 + dy, dv = -dx / 2 + dy; const n = hyp(du, dv) || 1; du /= n; dv /= n;
     const sp = (input.run() ? 52 : 28) * dt;
     m.u = Math.max(-ROOM_WALK, Math.min(ROOM_WALK, m.u + du * sp)); m.v = Math.max(-ROOM_WALK, Math.min(ROOM_WALK, m.v + dv * sp));
     m.tu = m.u; m.tv = m.v; m.flip = dx < 0; m.back = dy < 0; m.padMoving = true; m.idle = 6; m.step = (m.step || 0) + sp;
     return;
   }
   m.padMoving = false;
-  const du = m.tu - m.u, dv = m.tv - m.v, d = Math.hypot(du, dv);
+  const du = m.tu - m.u, dv = m.tv - m.v, d = hyp(du, dv);
   if (d > 0.6) { const s = Math.min(d, dt * 14); m.u += du / d * s; m.v += dv / d * s; m.flip = (du - dv) < 0; m.back = (du + dv) < -0.2; }
   else if ((m.idle -= dt) < 0 && !reduce) { m.idle = 3 + Math.random() * 5; m.tu = (Math.random() * 2 - 1) * (ROOM_WALK - 4); m.tv = (Math.random() * 2 - 1) * (ROOM_WALK - 4); }
   if (m.wave > 0) m.wave -= dt;
@@ -5572,7 +5659,7 @@ const input = {
 const dpad = $('#dpad'), knob = $('#knob');
 let padId = null;
 const padAt = (e) => {
-  const r = dpad.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2), d = Math.hypot(x, y);
+  const r = dpad.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2), d = hyp(x, y);
   const was = input.pad.x || input.pad.y ? Math.round(Math.atan2(input.pad.y, input.pad.x) * 4 / Math.PI) : null;
   if (d < 0.22) { input.pad.x = input.pad.y = 0; }
   else { input.pad.x = x / d; input.pad.y = y / d; }
@@ -5622,7 +5709,7 @@ function findTarget() {
   let best = null, score = 1e9;
   const [fx, fy] = FACE_DIR[player.face] || [0, 0];
   for (const g of T) {
-    const du = g.u - player.u, dv = g.v - player.v, d = Math.hypot(du, dv);
+    const du = g.u - player.u, dv = g.v - player.v, d = hyp(du, dv);
     if (d > g.r) continue;
     const s = d / g.r - (d > 1 ? (du * fx + dv * fy) / d * 0.25 : 0) - (g.w ? 0.1 : 0);
     if (s < score) { score = s; best = g; }
@@ -5664,7 +5751,7 @@ const pts = new Map();
 cv.addEventListener('pointerdown', (e) => {
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); feelWake();
   if (pts.size === 2 && scene === 'city') {
-    const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), n: Math.round(PX * (devicePixelRatio || 1)) }; down = null; dragging = false; return;
+    const [a, b] = [...pts.values()]; pinch = { d: hyp(a.x - b.x, a.y - b.y), n: Math.round(PX * (devicePixelRatio || 1)) }; down = null; dragging = false; return;
   }
   down = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, id: e.pointerId };
 });
@@ -5672,14 +5759,14 @@ cv.addEventListener('pointermove', (e) => {
   if (!pts.has(e.pointerId)) return;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pinch && pts.size === 2) {
-    const [a, b] = [...pts.values()], q = Math.hypot(a.x - b.x, a.y - b.y) / pinch.d;
+    const [a, b] = [...pts.values()], q = hyp(a.x - b.x, a.y - b.y) / pinch.d;
     const n = Math.max(NMIN, Math.min(NMAX, Math.round(pinch.n * q)));
     if (n !== Math.round(PX * (devicePixelRatio || 1))) setZoom(n);
     return;
   }
   if (!down || e.pointerId !== down.id || scene !== 'city') return;
   const dx = e.clientX - down.x, dy = e.clientY - down.y;
-  if (!dragging && Math.hypot(dx, dy) > 8) { dragging = true; cv.setPointerCapture?.(e.pointerId); closeCard(); }
+  if (!dragging && hyp(dx, dy) > 8) { dragging = true; cv.setPointerCapture?.(e.pointerId); closeCard(); }
   if (dragging) { cam.free = true; cam.x = down.cx - dx / PX; cam.y = down.cy - dy / PX; clampCam(); }
 });
 const endDrag = (e) => {
@@ -6046,6 +6133,7 @@ const idle = () => new Promise(r => setTimeout(r, 0));
 const NEAR = 420;
 async function buildCity() {
   const t0 = performance.now();
+  await KEEP.ready;
   queueJobs(); sortJobs();
   while (jobs.length && jobs[0].dist < NEAR) { workJobs(40); await idle(); }
   bakeShadows();

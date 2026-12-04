@@ -446,7 +446,9 @@ the horizon's reach, `SH`/`ROADS`/tiles and the chibi in the city is history.**
 **Renamed Mini City on 2026-11-29** (Zoe: "rename Tria City to Mini City"). Every word on
 screen says Mini City; code keeps `triacity` (the slug, `#/games/triacity`, `TC`, the
 `triacity.*` keys, `city_homes`, `tria-city.sql`) so saved homes and links carry over. Its
-buildings keep their names (Tria Tower stays). Older notes below say Tria City.
+buildings keep their names, but **Tria Tower is Mini Heights since 2026-12-03** (Zoe: "Tria Tower desperately
+needs a rename", picked from ten plays on mini; `LOTS`' name and its raised sign `MINI HEIGHTS`, code keeps `tower`,
+`towerModel`, so homes and rooms carry over; older notes say Tria Tower). Older notes below say Tria City.
 
 **Zoe: "create a new 'mini game' that is actually a city. Tria City is a
 solarpunk futuristic mini city housing all the residents of Tria. Users can
