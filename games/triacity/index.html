@@ -116,49 +116,71 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* THE MAKER: a page of its own, as Edit profile is. Your Mini on a soft card at the top with your name
-   in the serif, then each part as a labelled row: quiet pills for the shapes (the chosen one washed),
-   round swatches for the colours (the chosen one ringed in ink), and the doors at the foot */
+/* THE MAKER, after the Wii's Mii creator (2026-12-03, Zoe: "friendlier, smoother, and easier to navigate. study
+   wii mii creation. Scrolling is busted on mobile with all the horizontal scrolling"). Mii's grammar: you are
+   ALWAYS in view, a row of categories, a part at a time inside one, and its choices as a GRID of pictures with its
+   colours beside them. So: the page itself never scrolls; your Mini stands pinned at the top, then the six tabs,
+   then THE PARTS (a chip a part, Hair's Style and Dye), then THE PANE, the one thing that scrolls, and only up and
+   down. No row scrolls sideways under the thumb any more: every group used to be one, `touch-action: pan-x`,
+   which on iOS threw away any vertical swipe that started on it, so the page could barely be scrolled. A wide
+   screen sets you on the left and the controls on the right */
 .maker{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg);animation:fade var(--dur-quick) var(--ease) both}
 @keyframes fade{from{opacity:0}}
 .maker .bar{flex:none}
-.mk-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.mk-body > *{max-width:560px;margin-inline:auto}
+.mk-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:560px;margin-inline:auto}
 /* no card behind you: your Mini stands on the paper over a soft floor in your band, alive (THE MAKER's loop) */
-.mk-show{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 14px 0;padding:4px 0 14px}
-.mk-stage{position:relative;width:180px;height:218px;display:grid;place-items:end center;padding:0 0 10px;border:0;background:transparent;cursor:pointer}
-.mk-stage::before{content:"";position:absolute;left:50%;bottom:8px;width:118px;height:22px;transform:translateX(-50%);border-radius:50%;background:var(--pill-band);opacity:.28}
+.mk-show{flex:none;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 14px 10px}
+.mk-stage{position:relative;width:180px;display:grid;place-items:end center;padding:0 0 8px;border:0;background:transparent;cursor:pointer}
+.mk-stage::before{content:"";position:absolute;left:50%;bottom:6px;width:96px;height:18px;transform:translateX(-50%);border-radius:50%;background:var(--pill-band);opacity:.28}
 .mk-stage canvas{position:relative;image-rendering:pixelated;image-rendering:crisp-edges}
 .mk-stage canvas.hop{animation:hop .26s steps(3,end)}
 @keyframes hop{40%{transform:translateY(-8px)}}
-.mk-peek{justify-self:end;width:44px;height:40px;image-rendering:pixelated;image-rendering:crisp-edges;animation:fade var(--dur-quick) var(--ease) both}
-/* the maker's tabs, as a profile's are: even columns, the one you're on in ink with a short line under it,
-   held at the top of the scroll so another tab is always a tap away */
-.mk-tabs{position:sticky;top:0;z-index:2;display:flex;padding:4px 6px 0;background:var(--bg);border-bottom:0.5px solid var(--rule)}
+.mk-ctl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+/* the maker's tabs, as a profile's are: even columns, the one you're on in ink with a short line under it */
+.mk-tabs{flex:none;display:flex;padding:0 6px;border-bottom:0.5px solid var(--rule)}
 .tab{flex:1 1 0;min-width:0;min-height:44px;border:0;padding:0 2px;background:transparent;cursor:pointer;position:relative;font-weight:700;font-size:.86rem;color:var(--muted);transition:color var(--dur-quick) var(--ease)}
 .tab[aria-selected="true"]{color:var(--text)}
-.tab[aria-selected="true"]::after,.opt[aria-checked="true"] .opt-nm::after,.fit[aria-checked="true"] span::after{content:"";position:absolute;left:50%;bottom:-0.5px;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--text)}
-.mk-name{margin:2px 0 0;font:italic 400 1.6rem/1.1 'Instrument Serif',Georgia,serif}
+.tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-0.5px;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--text)}
+.mk-name{margin:0;font:italic 400 1.4rem/1.1 'Instrument Serif',Georgia,serif}
 .mk-hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
+/* THE PARTS: one quiet chip a part, the one you're on washed in your band. The one sideways strip left, and it
+   sits on no scroll, so a vertical swipe on it has nothing to lose; its far edge fades to say there's more */
+.mk-parts{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;overscroll-behavior-x:contain;
+  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.mk-parts::-webkit-scrollbar{display:none}
+.mk-parts:empty{display:none}
+.part{flex:none;position:relative;isolation:isolate;min-height:38px;padding:0 15px;border-radius:999px;cursor:pointer;font-weight:700;font-size:.88rem;color:var(--muted);
+  background:transparent;border:var(--pill-edge);transition:color var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
+.part:last-child{margin-right:22px}
+.part:active{transform:scale(.95)}
+.part[aria-selected="true"]{color:var(--text)}
+.part[aria-selected="true"]::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
+/* THE PANE: the part's choices, sections stacked (its colours first, then its shapes), every one a wrapping grid */
+.mk-pane{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  padding:6px 0 20px;display:flex;flex-direction:column;gap:16px}
+.mk-pane.swap > *{animation:fade var(--dur-quick) var(--ease) both}
 .mk-note{margin:0;padding:0 14px;font-size:.86rem;line-height:1.45;color:var(--muted)}
-.mk-opts{padding:14px 0 18px;display:flex;flex-direction:column;gap:18px}
-.mk-group{display:flex;flex-direction:column;gap:4px}
+.mk-group{display:flex;flex-direction:column;gap:6px}
 .mk-k{font-size:.8rem;font-weight:700;color:var(--muted);padding:0 14px}
 .mk-k b{font-weight:300;color:var(--text);margin-left:4px}
-.mk-row{display:flex;gap:2px;overflow-x:auto;padding:2px 10px 4px;scrollbar-width:none;touch-action:pan-x;align-items:flex-end}
-.mk-row::-webkit-scrollbar{display:none}
-/* an option is you wearing it, bare on the paper: the chosen one's name in ink with the tabs' short line */
-.opt{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:76px;padding:4px 2px 8px;border:0;background:transparent;cursor:pointer;color:var(--muted);transition:transform var(--dur-quick) var(--ease)}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px;padding:0 10px}
+.mk-sws{display:grid;grid-template-columns:repeat(auto-fill,40px);justify-content:space-between;gap:2px 0;padding:0 12px}
+.mk-sws .sw{width:40px;height:40px;margin:0}
+.mk-sws .sw i{width:32px;height:32px}
+.mk-sws .sw[aria-checked="true"] i{width:28px;height:28px}
+/* an option is you wearing it, bare on the paper; the chosen one sits on a soft wash of your band, its name in ink */
+.opt,.fit{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0;padding:6px 2px 8px;border:0;border-radius:18px;
+  background:transparent;cursor:pointer;color:var(--muted);transition:transform var(--dur-quick) var(--ease),color var(--dur-quick) var(--ease)}
+.opt::before,.fit::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:0;transition:opacity var(--dur-quick) var(--ease)}
+.opt[aria-checked="true"]::before,.fit[aria-checked="true"]::before{opacity:.2}
+.opt[aria-checked="true"],.fit[aria-checked="true"]{color:var(--text)}
 .opt:active,.fit:active{transform:scale(.95)}
 .opt-pic{display:grid;place-items:end center;width:72px;height:72px}
 .opt--full .opt-pic{height:104px}
 .opt canvas,.fit canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
-.opt-nm{position:relative;max-width:74px;padding-bottom:6px;font-size:.78rem;font-weight:700;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.opt[aria-checked="true"]{color:var(--text)}
+.opt-nm,.fit span{max-width:100%;font-size:.78rem;font-weight:700;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fit span{font-size:.85rem}
 .mk-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 4px;padding:0 10px}
-.fit{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding:6px 2px 8px;border:0;background:transparent;cursor:pointer;font-weight:700;font-size:.85rem;color:var(--muted);transition:transform var(--dur-quick) var(--ease)}
-.fit span{position:relative;padding-bottom:6px}
-.fit[aria-checked="true"]{color:var(--text)}
 .sw{flex:none;width:44px;height:44px;margin:0 2px;border-radius:50%;padding:0;cursor:pointer;background:transparent;border:0;display:grid;place-items:center}
 .sw i{display:block;width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent)}
 .sw[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--text)}
@@ -166,6 +188,19 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .pill.danger{color:var(--danger)}
 .mk-foot{flex:none;display:flex;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:0.5px solid var(--rule);background:var(--bg)}
 .mk-foot > *{max-width:560px}
+.mk-foot{justify-content:center}
+/* a short phone keeps the most room for the grid: you a size down, no line under your name */
+@media (max-height:760px){.mk-show{padding-bottom:4px}.mk-name{font-size:1.2rem}.mk-hint{display:none}}
+@media (min-width:760px){.mk-name{font-size:1.6rem}}
+@media (max-width:360px){.tab{font-size:.78rem}.mk-tabs{padding:0 2px}}
+/* a wide screen, Mii's own: you on the left, the controls on the right */
+@media (min-width:760px){
+  .mk-body{flex-direction:row;max-width:1000px}
+  .mk-show{flex:0 0 340px;justify-content:center;padding-bottom:40px}
+  .mk-ctl{border-left:0.5px solid var(--rule)}
+  .mk-parts{flex-wrap:wrap;overflow:visible;-webkit-mask:none;mask:none}
+  .part:last-child{margin-right:0}
+}
 
 /* THE SPLASH while the city builds: Tria's own boot splash (.splash-t in Tria's app.css), the wordmark
    alone at its size, so the way in from Tria's splash is one unbroken picture. Keep equal. */
@@ -173,7 +208,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .loading.gone{opacity:0;pointer-events:none}
 .ld-word{width:clamp(7rem,28vw,11.5rem);aspect-ratio:1650/1028;-webkit-mask:url(../../icons/wordmark.svg) center/contain no-repeat;mask:url(../../icons/wordmark.svg) center/contain no-repeat;
   background:var(--splash-band,linear-gradient(115deg,#00c9ce,#00cc9e))}
-@media (prefers-reduced-motion: reduce){.card,.maker{animation:none}}
+@media (prefers-reduced-motion: reduce){.card,.maker,.mk-pane.swap > *{animation:none}}
 </style>
 </head>
 <body>
@@ -195,7 +230,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   <header class="bar">
     <button class="disc" id="mkX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2></div>
-    <canvas class="mk-peek" id="mkPeek" hidden aria-hidden="true"></canvas>
+    <span aria-hidden="true"></span>
   </header>
   <div class="mk-body">
     <div class="mk-show">
@@ -203,8 +238,11 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
       <p class="mk-name" id="mkName">You</p>
       <p class="mk-hint" id="mkHint">This is you in Mini City.</p>
     </div>
-    <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div>
-    <div class="mk-opts" id="mkOpts"></div>
+    <div class="mk-ctl">
+      <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div>
+      <div class="mk-parts" id="mkParts" role="tablist" aria-label="Parts"></div>
+      <div class="mk-pane" id="mkOpts"></div>
+    </div>
   </div>
   <div class="mk-foot" id="mkFoot"></div>
 </section>
@@ -6605,7 +6643,10 @@ function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); cam.free
    the users face or hair or whatever to options below so that its viewable after scrolling", "clean up the
    uxui and do a user experience and flow audit"). The flow, as audited:
      - YOU, ALIVE, ON THE PAPER: no card behind your Mini; it breathes, blinks, hops a step when something
-       changes and waves when tapped. Scroll it away and a small copy of you rides the bar (`#mkPeek`).
+       changes and waves when tapped. Since 2026-12-03 it never scrolls away (the bar's copy, `#mkPeek`, went).
+     - A PART AT A TIME (2026-12-03, after Mii): a tab's groups are PARTS (`PARTS`, a chip each), a part's
+       sections its colour and its shapes, every one a wrapping grid in THE PANE, which scrolls only up and down.
+       Each tab remembers its part (`partOf`).
      - EVERY OPTION IS YOU WEARING IT: a shape is a thumbnail of your own Mini cropped to the part (head,
        face, top, legs, feet, or all of you), redrawn with each pick, so a colour chosen below shows on the
        shapes beside it. Colours stay swatches. A group's label names the pick ("Hair Wolf").
@@ -6635,6 +6676,20 @@ const GROUPS = {
     ['neck', 'Neck', 'torso'], ['wrist', 'Wrist', 'torso'], ['pin', 'Pin', 'torso'], ['metal', 'Metal', 'sw', (m) => m.ears || m.piercing || m.neck || m.wrist || m.belt === 3 || m.belt === 4],
     ['belt', 'Belt', 'torso'], ['carry', 'Carry', 'full']],
 };
+// THE PARTS: each tab's groups gathered as Mii gathers them, a shape with its colour (the colour first, a short
+// band over a long grid, unless it only shows once a shape is picked). Each key's label, kind and rule are GROUPS'
+const PARTS = {
+  body: [['Skin', ['skin']], ['Build', ['build']], ['Height', ['height']], ['Mobility', ['mobility']], ['Limbs', ['limb']], ['Hearing', ['hearing', 'aidC']], ['Health', ['health']]],
+  face: [['Eyes', ['eyeC', 'eyes']], ['Brows', ['brows']], ['Nose', ['nose']], ['Mouth', ['mouth']], ['Blush', ['blush']], ['Marks', ['marks']], ['Makeup', ['makeup']], ['Facial hair', ['beard']]],
+  hair: [['Style', ['hairC', 'hair']], ['Dye', ['dye', 'hairC2']]],
+  clothes: [['Top', ['topC', 'top', 'topC2', 'print']], ['Layer', ['outer', 'outerC']], ['Bottoms', ['botC', 'bottom', 'wear']], ['Shoes', ['shoeC', 'shoes']], ['Socks', ['socks']]],
+  extras: [['Headwear', ['hat', 'hatC']], ['Glasses', ['glasses']], ['Ears', ['ears']], ['Face jewelry', ['piercing']], ['Neck', ['neck']], ['Wrist', ['wrist']], ['Pin', ['pin']], ['Belt', ['belt']], ['Carry', ['carry']], ['Metal', ['metal']]],
+};
+const GROUP_OF = Object.fromEntries(Object.values(GROUPS).flat().map(g => [g[0], g]));
+const sectionsOf = (part) => part[1].map(k => GROUP_OF[k]).filter(g => !g[3] || g[3](draft));
+const partsNow = () => (PARTS[makerTab] || []).filter(p => sectionsOf(p).length);
+const partOf = {};
+const partNow = () => { const ps = partsNow(); return ps.find(p => p[0] === partOf[makerTab]) || ps[0]; };
 const SHUFFLE = {
   body: ['skin', 'build', 'height'], face: ['eyes', 'eyeC', 'brows', 'nose', 'mouth', 'blush', 'marks', 'makeup', 'beard'],
   hair: ['hair', 'hairC', 'dye', 'hairC2'], extras: ['hat', 'hatC', 'glasses', 'ears', 'piercing', 'neck', 'wrist', 'pin', 'metal', 'belt', 'carry'],
@@ -6676,7 +6731,6 @@ function openMaker(first) {
   $('#mkHint').textContent = first ? 'Make a little you, then move into your home in Mini City.' : 'Tap yourself to wave.';
   $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}">${label}</button>`).join('');
   $('#maker').hidden = false;
-  $('.mk-body').scrollTop = 0;
   paintFoot(); paintOpts(); mkLoop(true);
 }
 function paintFoot() {
@@ -6690,21 +6744,33 @@ function groupHtml([k, label, kind]) {
   const head = `<span class="mk-k" id="mk-${k}">${label} <b>${esc(optName(k, cur))}</b></span>`;
   const items = list.map((o, i) => kind === 'sw'
     ? `<button class="sw" type="button" role="radio" data-k="${k}" data-i="${i}" aria-checked="${cur === i}" aria-label="${esc(o[1])}" style="--c:${o[0]}"><i></i></button>`
-    : `<button class="opt${kind === 'full' ? ' opt--full' : ''}" type="button" role="radio" data-k="${k}" data-i="${i}" data-crop="${kind}" aria-checked="${cur === i}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm">${esc(o)}</span></button>`).join('');
-  return `<div class="mk-group">${head}<div class="mk-row" role="radiogroup" aria-labelledby="mk-${k}">${items}</div></div>`;
+    : `<button class="opt${kind === 'full' ? ' opt--full' : ''}" type="button" role="radio" data-k="${k}" data-i="${i}" data-crop="${kind}" aria-checked="${cur === i}" aria-label="${esc(o)}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(o)}</span></button>`).join('');
+  return `<div class="mk-group">${head}<div class="${kind === 'sw' ? 'mk-sws' : 'mk-grid'}" role="radiogroup" aria-labelledby="mk-${k}">${items}</div></div>`;
 }
-function paintOpts() {
+// the chips over the pane, one a part (none on Fits, which is one grid)
+function paintParts() {
+  const ps = makerTab === 'fits' ? [] : partsNow(), cur = partNow();
+  const box = $('#mkParts');
+  box.innerHTML = ps.map(p => `<button class="part" type="button" role="tab" data-part="${esc(p[0])}" aria-selected="${p === cur}">${esc(p[0])}</button>`).join('');
+  const on = box.querySelector('[aria-selected="true"]');
+  if (on) { const l = on.offsetLeft - 14, r = on.offsetLeft + on.offsetWidth + 36 - box.clientWidth; if (box.scrollLeft > l) box.scrollLeft = l; else if (box.scrollLeft < r) box.scrollLeft = r; }
+}
+// `fresh`: a new tab or part, so the pane starts at its top and fades in; otherwise it is redrawn where it stands
+function paintOpts(fresh = true) {
   for (const b of document.querySelectorAll('#mkTabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === makerTab));
-  const box = $('#mkOpts');
+  paintParts();
+  const box = $('#mkOpts'), y = box.scrollTop;
   if (makerTab === 'fits') {
-    box.innerHTML = `<p class="mk-note">A fit changes your clothes and what goes with them. Your face, hair, headwear and anything you use stay yours.</p><div class="mk-fits">` + FITS.map((f, i) =>
+    box.innerHTML = `<p class="mk-note">A fit changes your clothes and what goes with them. Your face, hair, headwear and anything you use stay yours.</p><div class="mk-fits" role="radiogroup" aria-label="Fits">` + FITS.map((f, i) =>
       `<button class="fit" type="button" role="radio" data-fit="${i}" aria-checked="${wearing(draft, f)}"><canvas aria-hidden="true"></canvas><span>${esc(f.name)}</span></button>`).join('') + `</div>`;
   } else {
-    const note = makerTab === 'hair' && !hairShows(draft) ? `<p class="mk-note">Shown without your ${esc(optName('hat', draft.hat).toLowerCase())}, which covers your hair.</p>` : '';
-    box.innerHTML = note + GROUPS[makerTab].filter(g => !g[3] || g[3](draft)).map(groupHtml).join('');
+    const p = partNow();
+    const note = p && p[1].includes('hair') && !hairShows(draft) ? `<p class="mk-note">Shown without your ${esc(optName('hat', draft.hat).toLowerCase())}, which covers your hair.</p>` : '';
+    box.innerHTML = note + (p ? sectionsOf(p).map(groupHtml).join('') : '');
   }
   paintThumbs();
-  const body = $('.mk-body'), tabs = $('#mkTabs'); if (body.scrollTop > tabs.offsetTop) body.scrollTop = tabs.offsetTop;
+  if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
+  else box.scrollTop = y;
 }
 // every thumbnail redrawn on the Mini as it stands now, and every pick marked
 function paintThumbs() {
@@ -6782,10 +6848,10 @@ function paintMaker() {
   if (!draft) return;
   const pose = mkPose || 'stand', s = miniSpr(draft, pose, mkFlip, false);
   const c = $('#mkCv'), g = c.getContext('2d');
-  c.width = s.width; c.height = s.height; c.style.width = s.width * 4 + 'px'; c.style.height = s.height * 4 + 'px';
+  // whole pixels always: a phone draws you a size down to leave the grid room, a short one two
+  const k = innerWidth >= 760 ? 4 : innerHeight < 720 ? 2 : 3;
+  c.width = s.width; c.height = s.height; c.style.width = s.width * k + 'px'; c.style.height = s.height * k + 'px';
   g.clearRect(0, 0, c.width, c.height); g.drawImage(s, 0, 0);
-  const p = $('#mkPeek');
-  if (p && !p.hidden) { const [sx, sy, w, h] = cropOf('head', draft); p.width = w; p.height = h; const q = p.getContext('2d'); q.clearRect(0, 0, w, h); q.drawImage(s, sx, sy, w, h, 0, 0, w, h); }
 }
 const hop = () => { if (reduce) return; const c = $('#mkCv'); c.classList.remove('hop'); void c.offsetWidth; c.classList.add('hop'); };
 function changed() { if (undoDraft) { undoDraft = null; clearTimeout(undoTimer); paintFoot(); } }
@@ -6793,16 +6859,21 @@ $('#mkTabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === makerTab) return;
   makerTab = lastTab = b.dataset.tab; buzz('select'); paintOpts();
 });
+$('#mkParts').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-part]'); if (!b || b.getAttribute('aria-selected') === 'true') return;
+  partOf[makerTab] = b.dataset.part; buzz('select'); paintOpts();
+});
 $('#mkOpts').addEventListener('click', (e) => {
   const f = e.target.closest('[data-fit]');
   if (f) { applyFit(draft, FITS[+f.dataset.fit]); buzz('place'); changed(); hop(); paintMaker(); paintThumbs(); react('twirl'); return; }
   const b = e.target.closest('[data-k]'); if (!b) return;
-  const k = b.dataset.k, shown = () => GROUPS[makerTab].filter(g => !g[3] || g[3](draft)).map(g => g[0]).join();
+  const k = b.dataset.k, shown = () => partsNow().map(p => p[0] + ':' + sectionsOf(p).map(g => g[0])).join();
   const before = shown();
   if (draft[k] === +b.dataset.i) return;
   draft[k] = +b.dataset.i; buzz('select'); changed(); hop(); paintMaker(); react(MK_KIND[k] || 'happy');
-  // a pick that shows or hides a group (a graphic tee's print, a layer's colour) redraws the tab in place
-  if (shown() !== before || k === 'hat') { const y = $('.mk-body').scrollTop; paintOpts(); $('.mk-body').scrollTop = y; } else paintThumbs();
+  // a pick that shows or hides a section or a part (a graphic tee's print, a layer's colour, jewelry's metal)
+  // redraws the pane where it stands
+  if (shown() !== before || k === 'hat') paintOpts(false); else paintThumbs();
 });
 $('#mkStage').addEventListener('click', () => { mkWave = 1.2; buzz('pick'); });
 function shuffleTab() {
@@ -6813,7 +6884,7 @@ function shuffleTab() {
     if (makerTab === 'clothes') for (const k of ['topC', 'topC2', 'outerC', 'botC', 'shoeC']) draft[k] = r[k];
   } else for (const k of SHUFFLE[makerTab]) if (!keeps(draft, k)) draft[k] = r[k];
   clearTimeout(undoTimer); undoTimer = setTimeout(() => { undoDraft = null; if (!$('#maker').hidden) paintFoot(); }, 5000);
-  buzz('place'); hop(); paintFoot(); paintMaker(); paintOpts();
+  buzz('place'); hop(); paintFoot(); paintMaker(); paintOpts(false);
 }
 const closeMaker = () => { $('#maker').hidden = true; mkLoop(false); asking = false; buzz('select'); };
 $('#mkX').addEventListener('click', () => {
@@ -6825,7 +6896,7 @@ $('#mkFoot').addEventListener('click', (e) => {
   const k = b.dataset.foot;
   if (k === 'keep') { asking = false; buzz('select'); paintFoot(); }
   else if (k === 'discard') closeMaker();
-  else if (k === 'shuffle') { if (undoDraft) { draft = undoDraft; undoDraft = null; clearTimeout(undoTimer); buzz('select'); hop(); paintFoot(); paintMaker(); paintOpts(); } else shuffleTab(); }
+  else if (k === 'shuffle') { if (undoDraft) { draft = undoDraft; undoDraft = null; clearTimeout(undoTimer); buzz('select'); hop(); paintFoot(); paintMaker(); paintOpts(false); } else shuffleTab(); }
   else if (k === 'done') {
     // a spin, then in you go
     if (mkSaving) return;
@@ -6835,8 +6906,7 @@ $('#mkFoot').addEventListener('click', (e) => {
   }
 });
 let mkSaving = false;
-// the bar's copy of you, once the stage has scrolled out of sight
-new IntersectionObserver(([en]) => { const p = $('#mkPeek'); p.hidden = en.isIntersecting; if (!p.hidden) paintMaker(); }, { root: $('.mk-body'), threshold: 0.15 }).observe($('#mkStage'));
+addEventListener('resize', () => { if (!$('#maker').hidden) paintMaker(); });
 function saveMaker() {
   const first = !home;
   if (!first && !isDirty()) { closeMaker(); return; }

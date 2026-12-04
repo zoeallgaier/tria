@@ -265,6 +265,16 @@ game its handle (`window.__cd`).
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**The maker, laid out after the Wii's Mii creator (2026-12-03)** (Zoe: "UX and design audit the mini creator page.
+It needs to be friendlier, smoother, and easier to navigate. study wii mii creation. Scrolling is busted on mobile with
+all the horizontal scrolling"). The bug: every group was a sideways row with `touch-action: pan-x`, so on iOS a vertical
+swipe that began on one (most of the page) was thrown away. Now the page never scrolls: your Mini is pinned at the top
+(drawn 3x on a phone, 2x under 720px tall, 4x wide; `#mkPeek` is gone), then the six tabs, then THE PARTS (`PARTS`,
+`paintParts`, `.mk-parts`, a chip a part, the one sideways strip, over no scroll; each tab remembers its part,
+`partOf`), then THE PANE (`#mkOpts`, `.mk-pane`, `pan-y`), the only scroll: the part's sections (its colour first as
+wrapped swatches, then its shapes as a wrapping grid, the pick on a soft wash of your band). Sections keep GROUPS'
+labels and rules (`GROUP_OF`, `sectionsOf`). From 760px wide you stand on the left and the controls are on the right,
+chips wrapped. Don't bring back sideways option rows.
 **The Minis' little life, after the Mii Channel (2026-12-03)** (Zoe picked five from a study of the Wii's Mii
 Channel: "two residents stop to chat, pick up and drop, maker reactions, idle fidgets, Moving in", then "make
 sparkles match user color pref"). New poses in `miniPixels`: bases `stretch`, `dangle0`/`dangle1` (both arms up
