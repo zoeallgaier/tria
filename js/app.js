@@ -32048,6 +32048,13 @@
         // a place in the city: its posts, the daily or the circles, the city one step back
         const to = typeof m.to === 'string' && cityRoute(m.to);
         if (to) go(to);
+      } else if (m.cd === 'person' && g.city) {
+        // a Mini's card (Zoe, 2026-12-03: "options to message or view profiles when I tap on another mini"):
+        // their profile or your DM with them, the city one step back. canMessage is asked again here
+        const who = typeof m.username === 'string' && Store.user(m.username) ? m.username : null;
+        if (!who || who === Store.session() || Store.isBlocked(who)) return;
+        if (m.act === 'message' && canMessage(who)) messageUser(who);
+        else go('#/u/' + encodeURIComponent(who));
       } else if (m.cd === 'ready') {
         const best = Math.max(localBest(g.slug, live ? 'duo' : 'solo'), 0);
         post({ tria: 'init', seed: run ? runSeed : undefined, intro: run ? runIntro : undefined, mate: { name: mate ? displayNameOf(mate) : '' }, best });
@@ -32094,7 +32101,7 @@
       // (numbered before blocks are left out, so a number is the same to everyone)
       const residents = Store.users().filter(u => u && u.id && u.username)
         .map((u, k) => ({ u, k })).sort((x, y) => (x.u.joined || '￿').localeCompare(y.u.joined || '￿') || x.k - y.k)
-        .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, ink: cityInk(u), blocked: Store.isBlocked(u.username) }))
+        .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, ink: cityInk(u), dm: canMessage(u.username), blocked: Store.isBlocked(u.username) }))
         .filter(r => !r.blocked).map(({ blocked, ...r }) => r);
       // a lit window wears its resident's heart (Zoe, 2026-12-03: "every window light ... the users' color
       // preference"); a photo not yet sampled on this phone follows behind the city as {tria: inks}
