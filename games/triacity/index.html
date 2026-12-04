@@ -3483,7 +3483,8 @@ function roomModel(u, v, z) {
    do the farming off to the sides"). From the north, as you look up the screen:
      THE TOP, against the sky: Tria Tower and the Town Hall side by side, home and the town's say together,
      both opening onto THE SQUARE, where the great sundial stands on the axis; the Café and the Newsstand on
-     the square's front corners. The Airport at the north east, robot farms at the north west.
+     the square's front corners. The Wind Meadow at the north west, its turbines in wildflowers behind the
+     tower; robot farms at the north east.
      MAIN STREET across the whole town under the square, the shuttle running its length.
      THE COMMONS in the middle, the town's Central Park: in through its north gate off Main Street to the
      fountain's terrace, the lake under it with a jetty and a rowboat, woods either side, the great lawn to the
@@ -3492,10 +3493,11 @@ function roomModel(u, v, z) {
      the Library, the Thrift Store and the Furniture Store; up its east side the Gallery (a museum on the
      park, as a famous one is), the Cinema and the Record Store; Park South along its foot.
      THE EDGES, never empty: the robot farms down both sides (rovers in the rows, drones over the crops, a
-     harvester in the wheat, crops under solar glass, an orchard), and across the bottom the Wind
-     Meadow, the turbines in wildflowers.
+     harvester in the wheat, crops under solar glass, an orchard), and across the bottom the Airport, the
+     runway along the town's foot (swapped with the Wind Meadow, Zoe, 2026-12-03: "swap locations of the airport
+     and the wind turbines").
    Everything faces south, toward you. In the world's units: u east, v south, 0,0 the north west corner —— */
-const WORLD_W = 1840, WORLD_H = 1720, LAND_V = 0, SHORE = 40;
+const WORLD_W = 1840, WORLD_H = 1848, LAND_V = 0, SHORE = 40;
 const AXIS = 920;
 const PLAZA = { u0: 540, u1: 1300, v0: 336, v1: 506, cu: AXIS, cv: 424 };       // the square
 const HIGH = { u0: 40, u1: 1800, v0: 506, v1: 566, mid: 536 };                   // Main Street
@@ -3504,20 +3506,25 @@ const PARKW = { u0: 470, u1: COMMONS.u0, v0: HIGH.v1, v1: 1480 }, PARKE = { u0: 
 const PARKS = { u0: 236, u1: 1604, v0: COMMONS.v1, v1: 1480 };
 const PC = { cu: AXIS, cv: 1050 }, LOOP_RX = 330, LOOP_RY = 296;
 const FOUNTAIN = { cu: AXIS, cv: 676 }, CLEARING = 54;
-const MEADOW_V = 1500;                                                            // the Wind Meadow, south of Park South
-// the airport, north west since 2026-12-03 (Zoe: "put the airport with the hangar on the top left"); AIR_DX is how
-// far east of where it was in 2026-12-02's plan, which the flights keep (west of it now)
+const MEADOW_V = 1500;                                                            // the Airport, south of Park South
+// THE WIND MEADOW, north west behind the tower since 2026-12-03 (Zoe: "swap locations of the airport and the wind
+// turbines"): west of the square down to Main Street, and the strip north of the tower
+const WINDF = [{ u0: 0, u1: 540, v0: SHORE, v1: HIGH.v0 }, { u0: 540, u1: 1100, v0: SHORE, v1: 256 }];
+const inWindF = (u, v) => WINDF.some(b => inBox(b, u, v));
+const mownAt = (u) => 240 + Math.sin(u / 90) * 8;                                // its mown way, west to east
+// THE AIRPORT across the town's foot (it was on the north shore that morning): the terminal and the hangar face
+// south onto the apron, the taxiway and the runway along the foot of the map. AIR_DX is how far east of where it
+// was in 2026-12-02's plan, which the flights keep
 const AIR_DX = -847;
-// the runway runs most of the north shore since 2026-12-03 (Zoe: "top left farms can be smaller for more airport
-// space too"), a taxiway beside it and the hangar on its own apron west of the tower
-const RUNWAY = { u0: 40, u1: 1100, v0: 64, v1: 116 };
-const TAXI = { u0: 60, u1: 500, v0: 136, v1: 152 };
-const APRON = { u0: 300, u1: 480, v0: 152, v1: 268 };
-const HANGAR_APRON = { u0: 70, u1: 250, v0: 152, v1: 300 };
-const HANGAR = { u: 160, v: 262 };
-const AIRRD = { u0: 360, u1: 414, v0: 404, v1: HIGH.v0 };
-// the farms: north east past the Town Hall, and down both sides of the town to the meadow
-const FARMS = [{ u0: 1320, u1: WORLD_W, v0: SHORE + 20, v1: HIGH.v0 }, { u0: 1100, u1: 1320, v0: SHORE + 20, v1: 236 }, { u0: 0, u1: 236, v0: HIGH.v1, v1: MEADOW_V }, { u0: 1604, u1: WORLD_W, v0: HIGH.v1, v1: MEADOW_V }];
+const RUNWAY = { u0: 40, u1: 1100, v0: 1772, v1: 1824 };
+const TAXI = { u0: 60, u1: 500, v0: 1736, v1: 1752 };
+const APRON = { u0: 290, u1: 600, v0: 1648, v1: 1736 };
+const HANGAR_APRON = { u0: 70, u1: 250, v0: 1600, v1: 1736 };
+const HANGAR = { u: 160, v: 1612 };
+const AIRRD = { u0: 536, u1: 590, v0: 1480, v1: 1650 };
+// the farms: north east past the Town Hall, down both sides of the town, and east of the runway
+const FARMS = [{ u0: 1320, u1: WORLD_W, v0: SHORE + 20, v1: HIGH.v0 }, { u0: 1100, u1: 1320, v0: SHORE + 20, v1: 236 }, { u0: 0, u1: 236, v0: HIGH.v1, v1: MEADOW_V }, { u0: 1604, u1: WORLD_W, v0: HIGH.v1, v1: MEADOW_V },
+  { u0: 1140, u1: WORLD_W, v0: MEADOW_V, v1: WORLD_H }];
 // past the town, the countryside it stands in: meadow to the east, west and south, the sea to the north
 const MARGIN = 220;
 const isoX = (u, v) => u - v, isoY = (u, v, z = 0) => (u + v) / 2 - z;
@@ -3551,7 +3558,7 @@ const PLACES = [
     sub: 'What’s on repeat around town, and the podcasts people rate.', go: [['music', 'Music'], ['podcasts', 'Podcasts']], ink: '#5e4fb0', icon: 'vinyl' },
   { id: 'hall', make: 'hall', cu: 1192, fv: 330, W: 216, D: 84, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-66, -44, 124],
     sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
-  { id: 'airport', make: 'terminal', cu: 400, fv: 360, W: 232, D: 92, H: 64, name: 'Airport', small: 'Place takes', badge: [0, -46, 104],
+  { id: 'airport', make: 'terminal', cu: 400, fv: 1612, W: 232, D: 92, H: 64, name: 'Airport', small: 'Place takes', badge: [0, -46, 104],
     sub: 'Where people have been, and what they thought of it.', go: [['places', 'See places']], ink: '#3b6fd8', icon: 'plane' },
 ];
 for (const P of PLACES) P.door = P.door || 0;
@@ -3615,7 +3622,7 @@ const footprints = () => [
 const FRAME = PLACES.filter(P => P.fv > HIGH.v1);
 const WALKS = [
   PARKW, PARKE, PARKS, AIRRD,
-  { u0: 270, u1: 530, v0: 360, v1: 404 },
+  { u0: 270, u1: 590, v0: 1612, v1: 1650 },
   ...FRAME.map(P => P.cu < AXIS ? { u0: 236, u1: PARKW.u0, v0: P.fv, v1: P.fv + 38 } : { u0: PARKE.u1, u1: 1604, v0: P.fv, v1: P.fv + 38 }),
 ];
 const inFarm = (u, v) => FARMS.some(b => inBox(b, u, v));
@@ -3652,18 +3659,18 @@ function groundAt(u, v) {
     return h > 0.9 ? GC.tarL : h < 0.06 ? '#3e464e' : GC.tar;
   }
   // the taxiway beside the runway: its yellow line, blue lights at its edges
-  if (inBox(TAXI, u, v) || (u > HANGAR_APRON.u0 + 20 && u < HANGAR_APRON.u0 + 36 && v > RUNWAY.v1 - 2 && v < TAXI.v0)) {
+  if (inBox(TAXI, u, v) || (u > HANGAR_APRON.u0 + 20 && u < HANGAR_APRON.u0 + 36 && v >= TAXI.v1 && v < RUNWAY.v0 + 2)) {
     if (inBox(TAXI, u, v) && Math.abs(v - (TAXI.v0 + TAXI.v1) / 2) < 0.8) return '#e0b23a';
     if (inBox(TAXI, u, v) && (v < TAXI.v0 + 1.2 || v > TAXI.v1 - 1.2) && mod(u, 40) < 2) return '#3b6fd8';
     return h > 0.9 ? GC.tarL : GC.tar;
   }
   if (inBox(HANGAR_APRON, u, v)) {
-    if (Math.abs(u - HANGAR.u) < 1 && v > TAXI.v1 && v < HANGAR.v + 40) return '#e0b23a';
+    if (Math.abs(u - HANGAR.u) < 1 && v > HANGAR.v && v < TAXI.v0) return '#e0b23a';
     return mod(u, 32) < 1 || mod(v, 32) < 1 ? GC.conJ : h > 0.9 ? '#cfd6d8' : GC.con;
   }
-  if (inBox(APRON, u, v) || (Math.abs(u - PLANE_AT.u) < 27 && v > RUNWAY.v1 - 2 && v < APRON.v0)) {
-    if (Math.abs(u - PLANE_AT.u) < 1 && v < PLANE_AT.v + 18) return '#e0b23a';                                // the taxi line, out to the runway
-    if (Math.abs(hyp(u - PLANE_AT.u, v - PLANE_AT.v - 4) - 30) < 1 && v > PLANE_AT.v + 4) return '#e0b23a';       // and the stand
+  if (inBox(APRON, u, v) || (Math.abs(u - PLANE_AT.u) < 27 && v >= APRON.v1 && v < RUNWAY.v0 + 2)) {
+    if (Math.abs(u - PLANE_AT.u) < 1 && v > PLANE_AT.v - 18) return '#e0b23a';                                // the taxi line, out to the runway
+    if (Math.abs(hyp(u - PLANE_AT.u, v - PLANE_AT.v + 4) - 30) < 1 && v < PLANE_AT.v - 4) return '#e0b23a';       // and the stand
     return mod(u, 32) < 1 || mod(v, 32) < 1 ? GC.conJ : h > 0.9 ? '#cfd6d8' : GC.con;
   }
   // MAIN STREET: pavements either side, warm stone setts between, a crossing at the park's gate
@@ -3698,8 +3705,8 @@ function groundAt(u, v) {
   // THE COMMONS
   if (inBox(COMMONS, u, v)) return parkGround(u, v, h);
   // THE WIND MEADOW: long grass, flowers thick in drifts, a mown way along it and a pad under each turbine
-  if (v >= MEADOW_V) {
-    if (Math.abs(v - 1576 - Math.sin(u / 90) * 10) < 6) return h > 0.6 ? '#a9cf6a' : '#98c25c';
+  if (inWindF(u, v)) {
+    if (Math.abs(v - mownAt(u)) < 6) return h > 0.6 ? '#a9cf6a' : '#98c25c';
     for (const T of WIND) if (hyp(u - T.u, (v - T.v) * 1.3) < 12) return mod(u, 6) < 1 ? GC.conJ : GC.con;
     const n = vnoise(u / 18, v / 9, 32) + (bayer(hu, hv) - 0.5) * 0.14;
     return n > 0.62 ? '#7cba3e' : n > 0.4 ? '#6aae38' : '#5c9e30';
@@ -3956,15 +3963,15 @@ function workJobs(ms) {
 
 /* ════ THE SMART CITY (Zoe, 2026-12-03: "Mini City is a Smart city. Rather than empty space on the edges put the
    wind turbines in a field or meadow elsewhere not on tria tower; and have friendly nonhumanoid robots do the
-   farming off to the sides"). What runs the town, at the Mini's scale: THE WIND MEADOW's turbines across the
-   south, their blades turned over their masts each beat (rotorSpr); THE FARMBOTS down the edges, round friendly
+   farming off to the sides"). What runs the town, at the Mini's scale: THE WIND MEADOW's turbines north west
+   behind the tower, their blades turned over their masts each beat (rotorSpr); THE FARMBOTS down the edges, round friendly
    machines with no faces but an eye, each at its own work up and down its row (a rover watering and picking,
    a drone misting from above, a harvester in the wheat); THE SHUTTLE, a pod that drives itself up and down Main
    Street, stopping at the square and the park; and on the lake a rowboat drifting. None of them is a person,
    so none has a name card of anyone, only what it is —— */
 // THE TURBINES: where each stands, how fast it turns (each its own, so they never turn in step)
 const WIND_H = 150, WIND_R = 56, WIND_HUB = 8;
-const WIND = [120, 350, 580, 810, 1040, 1270, 1500, 1730].map((u, k) => ({ u, v: k % 2 ? 1640 : 1604, w: 1.3 + hash(k, 1, 160) * 0.9, ph: hash(k, 2, 160) * 3 }));
+const WIND = [[110, 120], [330, 142], [550, 120], [770, 142], [990, 120], [120, 372], [300, 394], [470, 372]].map(([u, v], k) => ({ u, v, w: 1.3 + hash(k, 1, 160) * 0.9, ph: hash(k, 2, 160) * 3 }));
 const turbineO = Object.assign((x, y, z) => {
   const d = hyp(x, y);
   if (z < 3) return d < 9 ? (z > 2 ? 'pearl@4' : 'pearl@3') : null;
@@ -4114,8 +4121,8 @@ const boatO = (fr) => (x, y, z) => {
   return null;
 };
 // the airport's control tower stands at
-const CTRL = { u: 46, v: 262 };
-// THE HANGAR on its apron west of the tower: a white barrel vault, solar glass down its back and a green ridge,
+const CTRL = { u: 46, v: HANGAR.v };
+// THE HANGAR on its apron west of the terminal: a white barrel vault, solar glass down its back and a green ridge,
 // the front an arch framed in teal with its great door open on a lit bay, a ribbon of glass down its east side
 const HANGAR_W = 70, HANGAR_D = 76, HANGAR_H = 58;
 const hangarTop = (x) => 20 + (HANGAR_H - 20) * Math.sqrt(Math.max(0, 1 - (x / HANGAR_W) ** 2));
@@ -4220,10 +4227,10 @@ const DECOR = [];
     else if (kind === 0 && k > 0.35) { for (let y = v0 + 26; y < v0 + 90; y += 34) put(cu, y, 'agri'); }
   }
   // THE WIND MEADOW: aspens in its corners, flowers through its long grass
-  for (const [u, v] of [[40, 1540], [70, 1600], [1790, 1550], [1810, 1620], [36, 1690], [1780, 1700]]) put(u, v, hash(u, v, 3) > 0.5 ? 'aspen' : 'aspen2');
-  for (let v = MEADOW_V + 20; v < WORLD_H - 20; v += 26) for (let u = 30; u < WORLD_W - 30; u += 26) {
+  for (const [u, v] of [[36, 470], [30, 280], [520, 64], [1076, 70], [1080, 220], [210, 480]]) put(u, v, hash(u, v, 3) > 0.5 ? 'aspen' : 'aspen2');
+  for (let v = SHORE + 20; v < HIGH.v0 - 16; v += 26) for (let u = 30; u < 1090; u += 26) {
     const x = u + (hash(u, v, 153) - 0.5) * 16, y = v + (hash(u, v, 154) - 0.5) * 16;
-    if (hash(u, v, 155) < 0.72 || WIND.some(T => hyp(T.u - x, T.v - y) < 24) || Math.abs(y - 1576 - Math.sin(x / 90) * 10) < 14) continue;
+    if (!inWindF(x, y) || hash(u, v, 155) < 0.72 || WIND.some(T => hyp(T.u - x, T.v - y) < 24) || Math.abs(y - mownAt(x)) < 14) continue;
     put(x, y, ['lupine', 'paint', 'rabbit', 'lupine', 'sage'][Math.floor(hash(u, v, 156) * 5)]);
   }
   // NO FLOURISH (Zoe, 2026-12-03: "remove all benches and flowers and lights and other uneeded flourish"): what
@@ -4459,12 +4466,12 @@ const ROUTES = [
   [[586, 354], [792, 354], [848, 354], [992, 354], [1192, 354], [1286, 354]],
   [[848, 354], [832, 424], [868, 488], [AXIS, 500], [972, 488], [1008, 424], [992, 354]],
   [[586, 354], [586, 440], [610, 524]], [[1286, 354], [1286, 440], [1234, 524]], [[AXIS, 500], [AXIS, 524]],
-  // the airport: Airport Road and the terminal's forecourt
-  [[387, 524], [387, 450], [387, 382]], [[290, 382], [387, 382], [510, 382]],
+  // the airport: Airport Road down from Park South and the terminal's forecourt
+  [[563, 1460], [563, 1631]], [[290, 1631], [400, 1631], [563, 1631]],
   // the avenues round the park, and Park South
   [[495, 524], ...FRAME.filter(P => P.cu < AXIS).map(P => [495, P.fv + 19]), [495, PC.cv], [495, 1460]].sort((a, b) => a[1] - b[1]),
   [[1345, 524], ...FRAME.filter(P => P.cu > AXIS).map(P => [1345, P.fv + 19]), [1345, PC.cv], [1345, 1460]].sort((a, b) => a[1] - b[1]),
-  [[495, 1460], [700, 1460], [AXIS, 1460], [1140, 1460], [1345, 1460]],
+  [[495, 1460], [563, 1460], [700, 1460], [AXIS, 1460], [1140, 1460], [1345, 1460]],
   // each framing building's walk, from its door to its avenue
   ...FRAME.map(P => [[P.cu + P.door, P.fv + 19], [P.cu < AXIS ? 495 : 1345, P.fv + 19]]),
   // into the Commons: the north gate down to the fountain's terrace, round it, and on to the loop; in from
@@ -4657,30 +4664,30 @@ const scr = (u, v, z = 0) => ({ x: Math.round(u - v - cam.x), y: Math.round((u +
 const unscr = (x, y) => { const X = x + cam.x, Y = y + cam.y; return { u: Y + X / 2, v: Y - X / 2 }; };
 
 /* THE FLIGHTS: in and out on the wall clock, a two and a half minute round. Parked nose in at its stand, the
-   Sunbird turns and taxis out north up its yellow line, nose first, turns onto the runway, rolls east, lifts
+   Sunbird turns and taxis out south down its yellow line, nose toward you, turns onto the runway, rolls east, lifts
    its nose, leaves the ground, folds its gear and climbs away east into the sky. Then the next comes in from
-   the west over the town, behind the tower, gear down and nose up, flares onto the runway, rolls out, turns
-   off and taxis south down its line nose toward you, and turns in to the stand. Each step names its pose
+   the west over the farms, gear down and nose up, flares onto the runway at the town's foot, rolls out, turns
+   off and taxis north up its line nose first, and turns in to the stand. Each step names its pose
    (JET_POSES). `?dev&plane=<second>` holds the round at that second, for a look */
-const PLANE_AT = { u: 1227 + AIR_DX, v: 190 }, PLANE_LANE = 90, PLANE_T0 = (Date.now() / 1000) % 1e5;
+const PLANE_AT = { u: 1227 + AIR_DX, v: 1698 }, PLANE_LANE = 1798, PLANE_T0 = (Date.now() / 1000) % 1e5;
 const PLANE_FIX = DEV && Q.has('plane') ? +Q.get('plane') : null;
 function planeAt(tt) {
   const c = PLANE_FIX ?? mod(tt, 150), lerp = (a, b, q) => a + (b - a) * q, ez = (q) => q * q * (3 - 2 * q);
   const { u: U, v: V } = PLANE_AT, L = PLANE_LANE, at = (u, v, pose, z = 0) => ({ u, v, z, pose });
   if (c < 88 || reduce) return { ...at(U, V, 'E'), parked: true };
-  if (c < 89.2) return at(U, V, 'NE');
-  if (c < 90.4) return at(U, V, 'N');
-  if (c < 100) return at(U, lerp(V, L, ez((c - 90.4) / 9.6)), 'N');
-  if (c < 101) return at(U, L, 'NE');
+  if (c < 89.2) return at(U, V, 'SE');
+  if (c < 90.4) return at(U, V, 'S');
+  if (c < 100) return at(U, lerp(V, L, ez((c - 90.4) / 9.6)), 'S');
+  if (c < 101) return at(U, L, 'SE');
   if (c < 102) return at(U, L, 'E');
   if (c < 112) { const q = (c - 102) / 10, u = U + 1600 * q * q, z = Math.max(0, (u - 1400 - AIR_DX) * 0.32); return at(u, L, u < 1350 + AIR_DX ? 'E' : z < 16 ? 'rot' : 'up', z); }
   if (c < 120) return null;
   if (c < 131) { const q = (c - 120) / 11, u = lerp(-160 + AIR_DX, 1120 + AIR_DX, q), d = 1120 + AIR_DX - u; return at(u, L, 'rot', 0.22 * d * d / (d + 50)); }
   if (c < 134) { const q = (c - 131) / 3; return at(1120 + AIR_DX + (U - 1120 - AIR_DX) * (1 - (1 - q) * (1 - q)), L, 'E'); }
-  if (c < 135) return at(U, L, 'SE');
-  if (c < 136) return at(U, L, 'S');
-  if (c < 146) return at(U, lerp(L, V, ez((c - 136) / 10)), 'S');
-  if (c < 147) return at(U, V, 'SE');
+  if (c < 135) return at(U, L, 'NE');
+  if (c < 136) return at(U, L, 'N');
+  if (c < 146) return at(U, lerp(L, V, ez((c - 136) / 10)), 'N');
+  if (c < 147) return at(U, V, 'NE');
   return { ...at(U, V, 'E'), parked: true };
 }
 
