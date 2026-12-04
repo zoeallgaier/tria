@@ -283,7 +283,9 @@ the flag) is sheared a pixel down per two across (`drawFace`, `onFace`), art on 
 footprint; small things draw by `u + v`, a building (`big`) after its far corner, and whatever is in
 front of it (`before`) but drew first is drawn again over it. Glow after dark is its own layer
 (`glowCv`), each sprite erasing what shines behind it. A building between you and the camera still
-goes see-through (`FADE`). **The pad is the screen's**: up is up the screen and its diagonals run
+goes see-through (`FADE`). **The city's bar has no band** (Zoe, 2026-12-03: "fix the black bar issue
+above Tria city"; 60% of a dark paper over an edge to edge city read as a black bar): the back disc floats
+and the title and its line ride a glass capsule (`.app > .bar`); the maker's bar keeps its band. **The pad is the screen's**: up is up the screen and its diagonals run
 along the streets (`D45` turn, `faceFor`: from behind going up, turned going across, front coming
 down), the speed evened across the screen. **A teal mat lies before every door** (`DOORS`, THE
 DOORSTEPS in `groundAt`). **The airport is NORTH WEST** (Zoe: "put the airport with the hangar on

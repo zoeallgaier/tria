@@ -56,6 +56,14 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .bar-stats{margin:0;display:flex;gap:12px;justify-content:center;font-size:.8rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar-stats b{font-weight:700;color:var(--text)}
 .bar-stats b.you{color:var(--heart)}
+/* OVER THE CITY THE BAR HAS NO BAND (Zoe, 2026-12-03: "fix the black bar issue above Tria city"): the city
+   fills the screen edge to edge since it went isometric, so the band was always over it, and 60% of a dark
+   paper read as a black bar across the top. Here the back disc floats alone and the title and its line ride a
+   glass capsule of the card's material, as a map's controls do. The maker, on paper, keeps its band */
+.app > .bar::before{content:none}
+.app > .bar .bar-mid{justify-self:center;max-width:100%;padding:5px 16px 6px;border-radius:999px;
+  background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
+.app > .bar .bar-stats:empty{display:none}
 
 .stage{flex:1 1 auto;min-height:0;position:relative}
 
@@ -4561,6 +4569,7 @@ function drawCity() {
     for (let s = 4; s <= len; s += 0.6) { const wdt = Math.max(1, Math.round(4 * (1 - s / (len + 8)))), c = scr(PLAZA.cu + su * s, PLAZA.cv + sv * s, 9); ctx.fillRect(c.x - (wdt >> 1), c.y, wdt, Math.max(1, wdt >> 1)); }
     ctx.globalAlpha = 1;
   }
+  drawCloudShade(cx, cy, L);
   washLayer(L);
   ctx = main; ctx.drawImage(off, 0, 0);
   if (night > 0.04) {
@@ -4677,6 +4686,7 @@ function drawCity() {
     const T = lotsNow[mine.lot].L, p = paneAt(T, mine.f - 1, mine.slot), c = scr(T.cu + p.x + PANE_W / 2, T.fv + p.y, p.z);
     drawHomeMark(c.x, c.y - 3, reduce ? 0 : t);
   }
+  drawWeather(0, false, L);
   drawBadges();
   paintPrompt();
 }
@@ -4702,7 +4712,7 @@ function drawItem(it, L, beat, glows, glowing) {
   if (it.flip) { ctx.save(); ctx.translate(c.x, 0); ctx.scale(-1, 1); ctx.drawImage(s, -s.ax, y); ctx.restore(); }
   else if (it.kind === 'tree' && !reduce) {
     // the breeze: the crown leans a pixel now and then, each tree on its own beat
-    const cut = Math.round(s.height * 0.62), lean = [0, 0, 1, 0][Math.floor(t * 1.6 + hash(it.u, it.v, 5) * 4) % 4];
+    const cut = Math.round(s.height * 0.62), lean = (wxShown.wind > 9 ? [1, 1, 2, 1] : wxShown.wind > 5 ? [0, 1, 1, 0] : [0, 0, 1, 0])[Math.floor(t * 1.6 * Math.min(1.8, windK()) + hash(it.u, it.v, 5) * 4) % 4];
     ctx.drawImage(s, 0, 0, s.width, cut, x + lean, y, s.width, cut);
     ctx.drawImage(s, 0, cut, s.width, s.height - cut, x, y + cut, s.width, s.height - cut);
   } else ctx.drawImage(s, x, y);
@@ -4731,7 +4741,7 @@ function drawItem(it, L, beat, glows, glowing) {
   if (it.kind === 'place') drawAnim(it, L, beat, glowing);
   if (it.kind === 'turbine') {
     // the blades, each turbine at its own speed, facing south as the turbine does, and its red light after dark
-    const T = it.T, hub = scr(T.u, T.v + WIND_HUB, WIND_H + 2.4), turn = (reduce ? 0 : t * T.w) + T.ph;
+    const T = it.T, hub = scr(T.u, T.v + WIND_HUB, WIND_H + 2.4), turn = (reduce ? 0 : windT * T.w) + T.ph;
     const r = rotorSpr(WIND_R, Math.floor(mod(turn, ROTOR_THIRD) / ROTOR_THIRD * ROTOR_STEPS) % ROTOR_STEPS);
     ctx.globalAlpha = a; drawFace(ctx, r, hub.x, hub.y, r.o, r.o); ctx.globalAlpha = 1;
     if (glowing) { gctx.globalCompositeOperation = 'destination-out'; drawFace(gctx, r, hub.x, hub.y, r.o, r.o); gctx.globalCompositeOperation = 'source-over'; }
@@ -4806,8 +4816,225 @@ function lightNow() {
   // Utah's wall clock, for the town hall's face
   let clock = { h: now.getUTCHours() - 7, m: now.getUTCMinutes() };
   try { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(now); clock = { h: +p.find(x => x.type === 'hour').value, m: +p.find(x => x.type === 'minute').value }; } catch { /* an older engine: MST */ }
-  light = { sun, moon, clock, sky: A.sky.map((h, k) => mix(h, B.sky[k], f)), wash: A.wash.map((x, k) => x + (B.wash[k] - x) * f), night: 1 - smooth(-9, 1, sun.alt) };
+  const W = wxNow(), night0 = 1 - smooth(-9, 1, sun.alt);
+  let sky = A.sky.map((h, k) => mix(h, B.sky[k], f)), wash = A.wash.map((x, k) => x + (B.wash[k] - x) * f);
+  // THE WEATHER over the hour's light: cloud greys the sky toward its own brightness and darkens it with the
+  // gloom, fog pales it, and the wash over the land grows a cool grey; a dark enough sky lights the town early
+  const g = W.gloom, grey = Math.min(1, W.cloud * 0.9 + W.fog * 0.6);
+  if (grey > 0.01) sky = sky.map((h, k) => {
+    const [r, gg, b] = hexRgb(h), l = (0.3 * r + 0.59 * gg + 0.11 * b) * (1 - g * 0.42) * (1 - W.storm * 0.2);
+    const tone = rgbHex([l * 0.97, l, l * 1.05].map(x => Math.max(0, Math.min(255, x))));
+    return mix(h, W.fog > 0.3 ? mix(tone, '#d8dee2', W.fog * 0.45 * (1 - night0)) : tone, grey * (0.55 + 0.1 * k));
+  });
+  if (g > 0.01 || W.snow > 0.01) {
+    const tint = W.snow > 0.3 ? [196, 210, 236] : [60, 74, 92];
+    wash = [0, 1, 2].map(k => wash[k] + (tint[k] - wash[k]) * Math.min(1, g * 1.4 + W.snow * 0.5)).concat(Math.min(0.7, wash[3] + g * 0.3 * (1 - night0 * 0.6) + W.snow * 0.06));
+  }
+  light = { sun, moon, clock, sky, wash, wx: W, night: Math.max(night0, g * 0.55), dark: night0,
+    starsA: 1 - smooth(0.25, 0.85, W.cloud + W.fog), bodyA: 1 - smooth(0.55, 0.92, W.cloud + W.fog * 0.6) };
   return light;
+}
+
+/* —— THE WEATHER, live over Provo (Zoe, 2026-12-03: "integrate live weather cycles (rain, overcast, storm,
+   snow, etc) and other environmentals into the day/night cycle flow"). Open-Meteo's current conditions for
+   Provo (free, keyless, answers CORS; asked for nothing but the town's own point, so it learns nothing about
+   who is looking), every 15 minutes while the city is open, kept on the phone (`triacity.wx`) so a reopen
+   paints the same sky at once. WMO's weather code says what is falling, the cloud cover how grey, the wind how
+   things move. It eases from one state to the next over about ten seconds, so a change never jumps. What it
+   does: the sky greys and darkens (lightNow), the sun and moon hide behind cloud, the stars too; clouds fill
+   the sky and drift with the wind, their shadows drift over the town on a broken day; rain falls slanted by the
+   wind and splashes, drizzle finer, snow drifts down and brightens the light, fog lies over everything in
+   slow banks, a storm flashes now and then (never under Reduce Motion), a rainbow stands opposite a low sun
+   after a shower; the wind leans the trees and spins the turbines; the gulls stay in when it's wet; a dark
+   enough day lights the town's windows and lamps early. The readout under the title says it ("Light rain
+   41°"). `?wx=clear|partly|overcast|fog|drizzle|rain|showers|storm|snow` sets it for a look, no fetch. ——— */
+const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.23&longitude=-111.66&current=weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,temperature_2m&wind_speed_unit=ms&temperature_unit=fahrenheit&timezone=America%2FDenver';
+// a WMO code: what it's called, what falls and how hard, the least cloud it means
+function wxOfCode(c) {
+  const T = (label, o = {}) => ({ label, rain: 0, snow: 0, fog: 0, storm: 0, minCloud: 0, shower: false, ...o });
+  if (c === 0) return T('Clear');
+  if (c === 1) return T('Mostly clear');
+  if (c === 2) return T('Partly cloudy', { minCloud: 0.35 });
+  if (c === 3) return T('Overcast', { minCloud: 0.96 });
+  if (c === 45 || c === 48) return T('Fog', { fog: 1, minCloud: 0.7 });
+  if (c >= 51 && c <= 57) return T(c >= 56 ? 'Freezing drizzle' : 'Drizzle', { rain: [0.18, 0.26, 0.34][Math.min(2, Math.floor((c - 51) / 2))] || 0.26, drizzle: true, minCloud: 0.85, fog: 0.2 });
+  if (c >= 61 && c <= 67) return T(c >= 66 ? 'Freezing rain' : c === 61 ? 'Light rain' : c === 63 ? 'Rain' : 'Heavy rain', { rain: c === 61 || c === 66 ? 0.42 : c === 63 ? 0.68 : 1, minCloud: 0.9 });
+  if (c >= 71 && c <= 77) return T(c === 71 ? 'Light snow' : c === 73 ? 'Snow' : c === 75 ? 'Heavy snow' : 'Snow grains', { snow: c === 71 ? 0.38 : c === 73 ? 0.66 : c === 75 ? 1 : 0.25, minCloud: 0.9 });
+  if (c >= 80 && c <= 82) return T(c === 82 ? 'Downpour' : 'Showers', { rain: [0.45, 0.72, 1][c - 80], minCloud: 0.55, shower: true });
+  if (c === 85 || c === 86) return T('Snow showers', { snow: c === 85 ? 0.5 : 0.9, minCloud: 0.7, shower: true });
+  if (c >= 95) return T(c === 95 ? 'Thunderstorm' : 'Storm with hail', { rain: 0.85, storm: 1, minCloud: 1 });
+  return T('Clear');
+}
+const WX_LOOK = { clear: 0, partly: 2, overcast: 3, fog: 45, drizzle: 53, rain: 63, showers: 81, storm: 95, snow: 73 };
+const WX_ZERO = { cloud: 0, rain: 0, snow: 0, fog: 0, storm: 0, wind: 3 };
+let wxGoal = { ...WX_ZERO, label: '', temp: null, dir: 270, drizzle: false, shower: false, wetAt: 0, live: false };
+const wxShown = { ...WX_ZERO };
+function wxSet(cur) {
+  const c = cur.weather_code | 0, k = wxOfCode(c), wet = k.rain > 0 || k.snow > 0;
+  let wetAt = 0; try { wetAt = +localStorage.getItem('triacity.wxWet') || 0; } catch { /* private */ }
+  if (wet) { wetAt = Date.now(); try { localStorage.setItem('triacity.wxWet', String(wetAt)); } catch { /* private */ } }
+  wxGoal = { cloud: Math.max(k.minCloud, Math.min(1, (+cur.cloud_cover || 0) / 100)), rain: k.rain, snow: k.snow, fog: k.fog, storm: k.storm,
+    wind: Math.max(0, +cur.wind_speed_10m || 0), dir: +cur.wind_direction_10m || 270, temp: cur.temperature_2m == null ? null : Math.round(cur.temperature_2m),
+    label: k.label, drizzle: !!k.drizzle, shower: k.shower, wetAt, live: true };
+  try { setTitle(); } catch { /* not up yet */ }
+}
+async function wxFetch() {
+  try {
+    const r = await fetch(WX_URL, { cache: 'no-store' });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (!j || !j.current) return;
+    try { localStorage.setItem('triacity.wx', JSON.stringify({ at: Date.now(), cur: j.current })); } catch { /* private */ }
+    wxSet(j.current);
+  } catch { /* offline: the sky stays as it was */ }
+}
+function wxStart() {
+  const look = Q.get('wx');
+  if (look && look in WX_LOOK) {
+    const c = WX_LOOK[look];
+    wxSet({ weather_code: c, cloud_cover: c === 0 ? 0 : c === 2 ? 50 : 100, wind_speed_10m: c >= 95 ? 12 : c >= 80 ? 7 : 3, wind_direction_10m: 260, temperature_2m: c === 73 ? 28 : 52 });
+    if (look === 'showers') wxGoal.cloud = 0.6;
+    Object.assign(wxShown, wxGoal);
+    return;
+  }
+  let kept = null; try { kept = JSON.parse(localStorage.getItem('triacity.wx') || 'null'); } catch { /* none */ }
+  if (kept && kept.cur && Date.now() - kept.at < 3 * 3600e3) { wxSet(kept.cur); Object.assign(wxShown, wxGoal); }
+  if (!kept || Date.now() - kept.at > 15 * 60e3) wxFetch();
+  setInterval(() => { if (!document.hidden) wxFetch(); }, 15 * 60e3);
+  document.addEventListener('visibilitychange', () => {
+    let k = null; try { k = JSON.parse(localStorage.getItem('triacity.wx') || 'null'); } catch { /* none */ }
+    if (!document.hidden && (!k || Date.now() - k.at > 15 * 60e3)) wxFetch();
+  });
+}
+// the shown weather eases after the live one; while it moves, the light is asked again twice a second
+let wxEasedAt = 0, windT = 0;
+function wxStep(dt) {
+  let moving = false;
+  for (const k of Object.keys(WX_ZERO)) {
+    const d = wxGoal[k] - wxShown[k];
+    if (Math.abs(d) > 0.002) { wxShown[k] += d * Math.min(1, dt * 0.35); moving = true; } else wxShown[k] = wxGoal[k];
+  }
+  windT += dt * windK();
+  if (moving && performance.now() - wxEasedAt > 500) { wxEasedAt = performance.now(); lightAt = -1e9; }
+}
+const windK = () => 0.55 + Math.min(2.2, wxShown.wind / 5.5);
+function wxNow() {
+  const W = wxShown;
+  return { ...W, dir: wxGoal.dir, drizzle: wxGoal.drizzle, label: wxGoal.label, temp: wxGoal.temp,
+    gloom: Math.min(1, W.cloud ** 1.7 * 0.6 + W.rain * 0.22 + W.storm * 0.3 + W.fog * 0.15 + W.snow * 0.08),
+    // a rainbow: a shower with the sun out, or within 40 minutes of the wet stopping, under a broken sky
+    bow: (wxGoal.shower && W.rain > 0.05 || wxGoal.wetAt && Date.now() - wxGoal.wetAt < 40 * 60e3 && W.rain < 0.05) ? 1 - smooth(0.6, 0.88, W.cloud) : 0 };
+}
+// which way the wind carries things across the screen, -1 to 1 a pixel down: the wind's bearing is where it
+// comes FROM; in the city east is to the right, in My Space's sky (looking south) to the left
+const wxSlant = (room) => { const toward = Math.sin((wxGoal.dir + 180) * D2R); return Math.max(-0.9, Math.min(0.9, toward * wxShown.wind / 11)) * (room ? -1 : 1); };
+
+/* What falls, laid over the finished scene in screen space: rain in slanted streaks with splashes where it
+   lands, drizzle finer, snow drifting, fog in banks, a storm's flash. `top` is where the ground starts (My
+   Space's horizon; the city is all ground) */
+let flash = { at: -99, next: 8, x: 0 };
+let fogTile = null, shadeTile = null;
+function noiseTile(seed, rgb, lo, hi, maxA, sx, sy) {
+  const W = 256, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    // tiles seamlessly: four corners of the noise blended
+    const fx = x / W, fy = y / H, n = (vnoise(x / sx, y / sy, seed) * (1 - fx) + vnoise((x - W) / sx, y / sy, seed) * fx) * (1 - fy)
+      + (vnoise(x / sx, (y - H) / sy, seed) * (1 - fx) + vnoise((x - W) / sx, (y - H) / sy, seed) * fx) * fy;
+    const a = smooth(lo, hi, n + (bayer(x, y) - 0.5) * 0.06), k = (y * W + x) * 4;
+    d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = Math.round(a * maxA * 255);
+  }
+  g.putImageData(im, 0, 0);
+  return c;
+}
+function tiled(img, ox, oy, a) {
+  if (a < 0.01) return;
+  ctx.globalAlpha = a;
+  const x0 = -mod(Math.round(ox), img.width), y0 = -mod(Math.round(oy), img.height);
+  for (let y = y0; y < BH; y += img.height) for (let x = x0; x < BW; x += img.width) ctx.drawImage(img, x, y);
+  ctx.globalAlpha = 1;
+}
+// the shadows of a broken sky drifting over the town, on the ground layer before the hour's wash
+function drawCloudShade(cx, cy, L) {
+  const W = L.wx, a = Math.min(W.cloud, 1 - W.cloud) * 2 * (1 - L.dark) * (1 - W.fog);
+  if (a < 0.05) return;
+  shadeTile = shadeTile || noiseTile(611, [18, 34, 40], 0.5, 0.68, 0.22, 70, 46);
+  tiled(shadeTile, cx - (reduce ? 0 : windT * 6) , cy - (reduce ? 0 : windT * 2), Math.min(1, a * 1.3));
+}
+function drawWeather(top, room, L, ground = top) {
+  const W = L.wx, beat = reduce ? 0 : t, day = 1 - L.dark, area = BW * (BH - top) / (390 * 560);
+  const slant = wxSlant(room);
+  // fog: a pale veil, then slow banks drifting through it
+  if (W.fog > 0.02) {
+    const fogC = mix(L.sky[4], '#e8eef0', 0.5 * day);
+    ctx.globalAlpha = W.fog * 0.34; ctx.fillStyle = fogC; ctx.fillRect(0, top, BW, BH - top); ctx.globalAlpha = 1;
+    if (!fogTile || fogTile.c !== fogC) { fogTile = noiseTile(613, hexRgb(fogC), 0.42, 0.7, 0.55, 90, 30); fogTile.c = fogC; }
+    tiled(fogTile, (reduce ? 0 : windT * 4) + (room ? 0 : cam.x * 0.5), room ? -top : cam.y * 0.5, W.fog);
+  }
+  // rain: streaks a few pixels long falling fast on a slant, finer and slower for drizzle, splashes below
+  if (W.rain > 0.01) {
+    const n = Math.round(W.rain * (W.drizzle ? 300 : 230) * area), len = W.drizzle ? 2 : 4 + Math.round(W.rain * 3);
+    const span = BH - top + 30, sp = W.drizzle ? 90 : 230;
+    ctx.fillStyle = L.dark > 0.5 ? 'rgba(160,180,210,0.42)' : 'rgba(214,230,244,0.6)';
+    for (let k = 0; k < n; k++) {
+      const h = hash(k, 3, 701), y = top - 20 + mod(hash(k, 1, 701) * span + beat * sp * (0.8 + h * 0.4), span);
+      const x = Math.round(mod(hash(k, 2, 701) * (BW + 60) + (y - top) * slant, BW + 60) - 30);
+      for (let s = 0; s < len; s++) ctx.fillRect(Math.round(x - s * slant), Math.round(y - s), 1, 1);
+    }
+    // splashes: a little crown, each for a beat, wherever it lands
+    if (!W.drizzle) {
+      ctx.fillStyle = L.dark > 0.5 ? 'rgba(170,190,220,0.4)' : 'rgba(225,238,248,0.55)';
+      const m = Math.round(W.rain * 60 * area * (BH - ground) / Math.max(1, BH - top)), b = Math.floor(beat * 8);
+      for (let k = 0; k < m; k++) {
+        const x = Math.floor(hash(k, b, 702) * BW), y = Math.floor(ground + 6 + hash(k, b, 703) * (BH - ground - 6));
+        ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y - 1, 1, 1);
+      }
+    }
+  }
+  // snow: flakes drifting down, swaying, carried by the wind; some two pixels, nearer
+  if (W.snow > 0.01) {
+    const n = Math.round(W.snow * 210 * area), span = BH - top + 20;
+    ctx.fillStyle = '#ffffff';
+    for (let k = 0; k < n; k++) {
+      const h = hash(k, 3, 711), near = h > 0.82, y = top - 10 + mod(hash(k, 1, 711) * span + beat * (near ? 26 : 12 + h * 8), span);
+      const x = Math.round(mod(hash(k, 2, 711) * (BW + 40) + (y - top) * slant * 0.6 + (reduce ? 0 : Math.sin(t * 0.9 + k) * 3), BW + 40) - 20);
+      ctx.globalAlpha = near ? 0.95 : 0.7;
+      ctx.fillRect(x, Math.round(y), near ? 2 : 1, near ? 2 : 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // a storm's flash: now and then the whole scene lights a beat, twice; never under Reduce Motion
+  if (W.storm > 0.3 && !reduce) {
+    if (t > flash.next) { flash = { at: t, next: t + 6 + Math.random() * 16, x: Math.round(BW * (0.15 + Math.random() * 0.7)) }; }
+    const e = t - flash.at, f = e < 0.08 ? 1 : e < 0.16 ? 0.25 : e < 0.24 ? 0.8 : Math.max(0, 1 - (e - 0.24) / 0.4) * 0.6;
+    if (f > 0.01) { ctx.globalAlpha = f * 0.26 * W.storm; ctx.fillStyle = '#eef2ff'; ctx.fillRect(0, 0, BW, BH); ctx.globalAlpha = 1; }
+  }
+}
+// in My Space's sky: the bolt itself, jagged from the cloud to the horizon, for the flash's first beats
+function drawBolt(h) {
+  const e = t - flash.at; if (reduce || e > 0.26 || (e > 0.1 && e < 0.16)) return;
+  ctx.fillStyle = '#ffffff';
+  let x = flash.x;
+  for (let y = 6; y < h - 2; y++) { if (hash(y, 1, Math.floor(flash.at * 10)) > 0.7) x += hash(y, 2, Math.floor(flash.at * 10)) > 0.5 ? 1 : -1; ctx.fillRect(x, y, 1, 1); }
+  ctx.globalAlpha = 0.4; ctx.fillRect(flash.x - 3, 0, 7, 6); ctx.globalAlpha = 1;
+}
+// a rainbow opposite the sun, lower as the sun climbs, gone once it's past 42 degrees
+const BOW = ['#ff6a6a', '#ffa45a', '#ffe070', '#7ee08a', '#6ab8ff', '#9a84ff'];
+function drawRainbow(h, L) {
+  const W = L.wx, s = L.sun;
+  if (W.bow < 0.05 || s.alt < 2 || s.alt > 42 || L.dark > 0.2) return;
+  const a = W.bow * 0.34 * (1 - smooth(30, 42, s.alt)) * (1 - L.dark * 4);
+  const cx = Math.round(BW / 2 + Math.sin(s.az * D2R) * BW * 0.44), R = Math.round(h * 0.95), cy = h + Math.round(R * Math.sin(s.alt * D2R) * 1.4);
+  for (let b = 0; b < BOW.length; b++) {
+    ctx.fillStyle = BOW[b]; ctx.globalAlpha = a * (b === 0 || b === BOW.length - 1 ? 0.6 : 1);
+    const r = R - b * 2;
+    for (let x = cx - r; x <= cx + r; x++) {
+      if (x < 0 || x >= BW) continue;
+      const y = Math.round(cy - Math.sqrt(Math.max(0, r * r - (x - cx) ** 2)));
+      if (y < h - 1) ctx.fillRect(x, y, 1, 2);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 // where a body sits in the sky band: across by its bearing, as you'd see it looking south from Provo (east on
 // the left, so the sun rises left and sets right, and a moon is lit on the side it really is), up by its
@@ -4873,7 +5100,8 @@ function moonSpr(e, dir, night) {
 }
 // a few gulls by day, flapping across the sky
 function drawBirds(h, L) {
-  if (L.night > 0.45 || h < 70) return;
+  // gulls stay in when it's wet, foggy or stormy
+  if (L.night > 0.45 || h < 70 || L.wx.rain + L.wx.snow + L.wx.storm > 0.12 || L.wx.fog > 0.5) return;
   ctx.fillStyle = '#3d4c5c'; ctx.globalAlpha = 0.7 * (1 - L.night);
   for (let k = 0; k < 3; k++) {
     const x = Math.round(mod(k * 137 + (reduce ? 0 : t * (5 + k * 1.6)), BW + 40) - 20), y = Math.round(52 + k * 11 + Math.sin(t * 0.7 + k) * 3);
@@ -4975,11 +5203,11 @@ function paintSky(h) {
     g.putImageData(im, 0, 0); skyImg = c; skyFor = key;
   }
   ctx.drawImage(skyImg, 0, 0);
-  if (L.night > 0.05) {
+  if (L.dark > 0.05 && L.starsA > 0.02) {
     for (let k = 0; k < 90; k++) {
       const x = Math.floor(hash(k, 1, 91) * BW), y = Math.floor(hash(k, 2, 91) * h * 0.92);
       const tw = reduce ? 1 : hash(k, Math.floor(t * 1.5), 92) > 0.15 ? 1 : 0.3;
-      ctx.globalAlpha = L.night * tw; ctx.fillStyle = hash(k, 3, 91) > 0.8 ? '#ffe9c4' : '#e6eeff';
+      ctx.globalAlpha = L.dark * tw * L.starsA; ctx.fillStyle = hash(k, 3, 91) > 0.8 ? '#ffe9c4' : '#e6eeff';
       ctx.fillRect(x, y, 1, 1);
       if (hash(k, 4, 91) > 0.93) { ctx.fillRect(x - 1, y, 3, 1); ctx.fillRect(x, y - 1, 1, 3); }
     }
@@ -4990,20 +5218,28 @@ function paintSky(h) {
     const mp = skyXY(moon, h);
     // the lit limb faces the sun, read off where the sun is in this same sky
     const dir = mod(Math.round(Math.atan2(-(sun.alt - moon.alt), (Math.sin(moon.az * D2R) - Math.sin(sun.az * D2R)) * 60) / (Math.PI / 8)), 16);
-    const s = moonSpr(Math.round(moon.e * 24 / Math.PI), dir, L.night > 0.35);
-    ctx.drawImage(s, mp.x - (s.width >> 1), mp.y - (s.width >> 1));
-    L.moonXY = mp;
+    const s = moonSpr(Math.round(moon.e * 24 / Math.PI), dir, L.dark > 0.35);
+    // behind cloud it fades, and leaves no path on the water
+    ctx.globalAlpha = L.bodyA; ctx.drawImage(s, mp.x - (s.width >> 1), mp.y - (s.width >> 1)); ctx.globalAlpha = 1;
+    L.moonXY = L.bodyA > 0.3 ? mp : null;
   } else L.moonXY = null;
   if (sun.alt > -4) {
     const s = sunSpr(Math.round((1 - smooth(-2, 14, sun.alt)) * 10), reduce ? 0 : Math.floor(t * 1.5) % 2);
-    ctx.drawImage(s, sp.x - 15, sp.y - 15);
+    ctx.globalAlpha = L.bodyA; ctx.drawImage(s, sp.x - 15, sp.y - 15); ctx.globalAlpha = 1;
   }
-  L.sunXY = sp;
+  L.sunXY = L.bodyA > 0.3 ? sp : null;
+  drawRainbow(h, L);
   drawRanges(h, L);
   drawBirds(h, L);
-  const cloud = L.night > 0.5 ? mix('#ffffff', '#2c3666', L.night) : mix('#ffffff', '#ffd8b8', Math.min(0.8, L.wash[3] * 4));
-  for (const [fx, fy, s] of CLOUDS) {
-    const w = Math.round(30 * s), x0 = Math.round(mod(fx * (BW + 60) + (reduce ? 0 : t * 1.2 * s), BW + 60) - 30), y0 = Math.round(fy * Math.max(60, h));
+  // the clouds: a few on a fair day, the sky filling and greying as the cover grows, darker in a storm, and
+  // drifting with the wind
+  const W = L.wx, gloom = W.gloom;
+  let cloud = L.dark > 0.5 ? mix('#ffffff', '#2c3666', L.dark) : mix('#ffffff', '#ffd8b8', Math.min(0.8, L.wash[3] * 4));
+  if (gloom > 0.02) cloud = mix(cloud, L.dark > 0.5 ? '#1c2236' : '#7c868e', Math.min(0.85, gloom * 1.1));
+  const many = CLOUDS.length + Math.round(W.cloud * 12), drift = reduce ? 0 : windT;
+  for (let q = 0; q < many; q++) {
+    const [fx, fy, s] = q < CLOUDS.length ? CLOUDS[q] : [hash(q, 1, 95), hash(q, 2, 95) * 0.5, 0.8 + hash(q, 3, 95) * (0.6 + W.cloud)];
+    const w = Math.round(30 * s), x0 = Math.round(mod(fx * (BW + 60) + drift * 1.2 * s * (wxSlant(true) < 0 ? -1 : 1), BW + 60) - 30), y0 = Math.round(fy * Math.max(60, h));
     ctx.fillStyle = cloud;
     ctx.fillRect(x0, y0 + 3, w, 3); ctx.fillRect(x0 + 4, y0, Math.round(w * 0.45), 3); ctx.fillRect(x0 + Math.round(w * 0.45), y0 + 1, Math.round(w * 0.3), 2);
     ctx.fillStyle = mix(cloud, L.sky[2], 0.35); ctx.fillRect(x0 + 2, y0 + 6, w - 4, 1);
@@ -5149,6 +5385,7 @@ function drawRoomView(ox, oy) {
   const B = bakeLot(ox, oy), scr = (u, v) => ({ x: ox + (u - v), y: oy + (u + v) / 2 });
   ctx = main;
   drawSky(hz);
+  if (L.wx.storm > 0.3) drawBolt(hz);
   // the sea and the lot, washed by the hour
   ctx = octx; octx.clearRect(0, 0, BW, BH);
   drawSea(hz, L);
@@ -5199,6 +5436,7 @@ function drawRoom() {
   ctx.fillStyle = 'rgba(42,26,14,0.35)'; ctx.fillRect(Math.round(sx - 8), Math.round(sy - 1), 16, 2); ctx.fillRect(Math.round(sx - 5), Math.round(sy), 10, 1);
   blit(s, sx, sy);
   front();                                  // what stands in front of the room, over it
+  drawWeather(0, true, lightNow(), skyLine());
   drawList = [{ kind: 'me', s, x: Math.round(sx - s.ax), y: Math.round(sy - s.ay) }];
   roomOrigin = { ox, oy };
 }
@@ -5243,7 +5481,7 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
   if (!document.hidden) {
     t += dt;
-    stepWalkers(dt); stepBots(dt); stepShuttle(dt);
+    stepWalkers(dt); stepBots(dt); stepShuttle(dt); wxStep(dt);
     if (scene === 'city') { stepPlayer(dt); followCam(dt); } else stepRoom(dt);
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
@@ -5438,14 +5676,15 @@ function tap(x, y) {
 
 /* —— THE CHROME: the title, the readouts, a card, the pad's middle —— */
 const stage = $('#stage');
+const wxRead = () => wxGoal.label ? `<span>${esc(wxGoal.label)}${wxGoal.temp == null ? '' : ` <b>${wxGoal.temp}°</b>`}</span>` : '';
 function setTitle() {
   const p = lotOfId(me.id);
   $('#title').textContent = scene === 'room' ? 'My Space' : 'Mini City';
   const lived = residents.length;
   $('#reads').innerHTML = scene === 'room'
-    ? (p ? `<span>${esc(LOTS[p.lot].name)}</span><span>Floor <b>${p.f}</b></span><span>Room <b class="you">${esc(p.apt)}</b></span>` : '')
+    ? (p ? `<span>${esc(LOTS[p.lot].name)}</span><span>Floor <b>${p.f}</b></span><span>Room <b class="you">${esc(p.apt)}</b></span>` : '') + wxRead()
     : `<span><b>${lived}</b> ${lived === 1 ? 'resident' : 'residents'}</span>` +
-      (p && home ? `<span>Room <b class="you">${esc(p.apt)}</b></span>` : '');
+      (p && home ? `<span>Room <b class="you">${esc(p.apt)}</b></span>` : '') + wxRead();
 }
 function setDock() {
   const mid = $('#mid');
@@ -5805,6 +6044,7 @@ requestAnimationFrame(() => {
   say({ cd: 'ready' });
   setTimeout(() => { if (!started) start({ me: { id: Q.get('me') || 'local', name: '' } }); }, inTria ? 1500 : 0);
 });
+wxStart();
 requestAnimationFrame(frame);
 if (DEV) window.TC = {
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
