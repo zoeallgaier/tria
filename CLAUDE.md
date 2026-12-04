@@ -265,6 +265,21 @@ game its handle (`window.__cd`).
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**Load time, audited 2026-12-03** (Zoe: "audit mini city for load times ... uberquick"). Measured
+headless at iPhone size, splash to city: 2.2s every open in desktop WebKit before, **1.6s the first
+time and 0.3s after** now. Tracing the sprites was 85% of a boot, so **THE KEPT SPRITES** (`KEEP`)
+keep each one in IndexedDB (`triacity`, store `sprites`) as it's made: pixels, anchor, glow list, the
+jet's shadow, keyed by the job's `ck` under a hash of the page's own script, so **any code change
+re-traces everything by itself**; nothing to bump. A sprite must stay a pure function of the code
+(and a tower's storeys, in its `ck`): never bake the hour, the weather, a person or a colour into a
+model, lay it over as the windows are, or a kept sprite will show yesterday's. Both paths build
+through `spriteOf`, so a kept sprite is pixel for pixel a traced one (checked noon and night).
+Behind the splash only the tiles the FIRST SCREEN shows are baked (`onFirstScreen`), not the ring
+NEAR you. `hyp` replaces `Math.hypot` (several times slower, millions of calls), colours parse once
+(`hexInt`), glow is one putImageData. **A live game re-routed onto its own address keeps its frame**
+(route()'s first line, `gameAt`): the world landing behind the page re-routed it and remounted the
+game every open, throwing the load away (and in two, it would have said you left).
+
 **The weather is Provo's, live (2026-12-03)** (Zoe: "integrate live weather cycles (rain, overcast,
 storm, snow, etc) and other environmentals into the day/night cycle flow", "it should be accurate to utah
 county weather"): THE WEATHER in the game, after `lightNow`. Open-Meteo's `current` for 40.23, -111.66
@@ -627,8 +642,9 @@ room grew in units instead. **Kept** per account on the phone
 (`supabase/tria-city.sql`, folded into schema.sql, **NOT run** as of
 2026-11-28; until it runs `Store.cityReady` is false and others' Minis are
 guessed). **The bridge**: on `ready` Tria posts `{tria: init, city: {me,
-residents, home}}` (`cityInit`, waiting up to 1s for `cityHomes`, else
-`{tria: homes}` behind it); the game posts `{cd: home}` on every save
+residents, home}}` (`cityInit`: at once when the phone keeps a home, `{tria: homes}`
+behind it carrying yours if the account's is newer; with none it waits up to 1s for
+`cityHomes`, so a home made elsewhere isn't met by the maker); the game posts `{cd: home}` on every save
 (`Store.saveHome`), `haptic` and `exit`. It is the sidebar's Mini City row
 since 2026-12-02 (its menu plot went with the Mini Games page; `TC.plotFrames`
 under `?dev` is left over from it). `?demo` on the game adds 41 sample residents.

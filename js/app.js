@@ -31880,6 +31880,8 @@
   ];
   const gameOf = (slug) => GAMES.find(g => g.slug === slug);
   let gamesOff = null;
+  // the address the live game was mounted at (see route's first line)
+  let gameAt = '';
   // the best this phone has seen, alone and in two (the game keeps them under these keys)
   const localBest = (slug, mode) => {
     try { return +localStorage.getItem(`${slug}.best${mode === 'duo' ? '.duo' : ''}`) || 0; } catch { return 0; }
@@ -32306,7 +32308,9 @@
     } else {
       mount(false);
     }
+    gameAt = location.hash;
     gamesOff = () => {
+      gameAt = '';
       unmount();
       room?.leave(); room = null;
       clearInterval(goTimer);
@@ -32451,6 +32455,10 @@
   }, true);
 
   function route() {
+    // A LIVE GAME RE-ROUTED ONTO ITS OWN ADDRESS keeps its frame (2026-12-03): the world landing behind
+    // the page (boot's route, a fresh world after a kept one) re-routed it, and the remount threw away the
+    // load in progress, every time, and in two would have told the partner you'd left
+    if (gamesOff && gameAt && gameAt === location.hash && view.querySelector('.gm iframe')) return;
     // File the outgoing page's scroll BEFORE anything renders — at this moment
     // window.scrollY is still where the reader left it, and renderPage is about
     // to reset it.
