@@ -96,40 +96,21 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .pill.tight{flex:0 0 auto}
 .pill.soon{color:var(--muted)}
 
-/* THE PAD (2026-12-02, Zoe: "add a d pad and buttons to control your mini and explore the city"): the pad on
-   the left, A and B on the right, and between them your two doors, My Mini and My Space, where a console keeps
-   Select and Start. All of it Tria's glass, over the city. On a phone the pad and A and B ride a row of their
-   own and the two doors sit under it (Zoe, 2026-12-03: "push the d pad and the buttons AB up, put my space and
-   my mini below") */
+/* THE DOORS: My Mini and My Space, a row of two over the city's foot. The D-pad and A and B that sat round them
+   went on 2026-12-03 (Zoe: "remove the d pad and a b buttons from mini city"): a tap on the ground walks you, a tap
+   on a thing is its card. The arrow keys, WASD, Shift and Space or Enter still work on a keyboard */
 .app > .pad{pointer-events:none}
-.pad{flex:none;position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"dpad . btns" "mid mid mid";align-items:end;row-gap:14px;column-gap:10px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.pad{flex:none;position:relative;z-index:2;display:flex;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .pad > *{pointer-events:auto}
-.dpad{grid-area:dpad;flex:none;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
-  background:var(--glass-bg);border:var(--glass-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
-.dpad svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--dur-quick) var(--ease)}
-.dpad[data-dir*="u"] .u,.dpad[data-dir*="d"] .d,.dpad[data-dir*="l"] .l,.dpad[data-dir*="r"] .r{stroke:var(--text)}
-.knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;pointer-events:none;
-  background:var(--glass-bg-panel);border:var(--glass-edge);box-shadow:0 2px 12px rgba(0,0,0,.14);transition:transform 90ms var(--ease)}
-.mid{grid-area:mid;min-width:0;display:flex;gap:8px}
+.mid{flex:1 1 auto;min-width:0;display:flex;gap:8px}
 .mid .pill{flex:1 1 0;min-height:44px;padding:0 10px;font-size:.92rem}
-@media (min-width:600px){.mid{justify-self:center;width:340px}}
-.btns{grid-area:btns;flex:none;position:relative;width:156px;height:140px}
-.btn{position:absolute;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;border-radius:50%;cursor:pointer;touch-action:none;color:var(--text);
-  background:var(--glass-bg);border:var(--pill-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));transition:transform var(--dur-quick) var(--ease)}
-.btn b{font-weight:700;font-size:1.55rem;line-height:1}
-.btn small{font-weight:700;font-size:.72rem;line-height:1.1;color:var(--muted);max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn.a{right:0;top:0;width:88px;height:88px}
-.btn.b{left:0;bottom:0;width:70px;height:70px}
-.btn.down{transform:scale(.92)}
-.btn.a.ready::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
-.btn.a.ready small{color:var(--text)}
-/* what A would do, over it in the city: a glass chip with its name */
+@media (min-width:600px){.mid{flex:0 0 340px;margin:0 auto}}
+/* what's near you, over your head in the city: a glass chip with its name (Space or Enter goes there) */
 .prompt{position:fixed;left:0;top:0;z-index:3;margin:-6px 0 0;pointer-events:none;padding:5px 12px 6px;border-radius:999px;font-weight:700;font-size:.84rem;line-height:1.2;white-space:nowrap;color:var(--text);
   background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
-@media (max-width:360px){.dpad{width:116px;height:116px}.btns{width:136px;height:124px}.btn.a{width:78px;height:78px}.btn.b{width:62px;height:62px}}
 
 /* TRIA'S TOAST: the ink pill over the foot */
-.toast{position:fixed;left:50%;bottom:calc(236px + env(safe-area-inset-bottom,0px));transform:translate(-50%,.8rem);z-index:50;width:max-content;
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,.8rem);z-index:50;width:max-content;
   max-width:min(88vw,340px);padding:.95rem 1.3rem;background:var(--text);color:var(--bg);border-radius:var(--radius-soft);font-size:.9rem;
   text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.24);opacity:0;pointer-events:none;
   transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
@@ -205,9 +186,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   </header>
   <div class="stage" id="stage"></div>
   <div class="pad" id="pad">
-    <div class="dpad" id="dpad" role="group" aria-label="Walk"><svg viewBox="0 0 128 128" aria-hidden="true"><path class="u" d="M54 26l10-10 10 10"/><path class="d" d="M54 102l10 10 10-10"/><path class="l" d="M26 54l-10 10 10 10"/><path class="r" d="M102 54l10 10-10 10"/></svg><span class="knob" id="knob"></span></div>
     <div class="mid" id="mid"></div>
-    <div class="btns"><button class="btn b" id="btnB" type="button" aria-label="B, hold to run"><b>B</b><small>Run</small></button><button class="btn a" id="btnA" type="button" aria-label="A"><b>A</b><small id="aSay">Wave</small></button></div>
   </div>
 </div>
 <p class="prompt" id="prompt" hidden aria-live="polite"></p>
@@ -5884,16 +5863,14 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
-/* ════ THE PAD ════════════════════════════════════════════════════════════════════════════════════════
-   Zoe: "add a d pad and buttons to control your mini and explore the city". On the left the pad (a thumb on
-   it walks you that way, eight ways, its knob following), on the right A (go in, say hi, look: what it does
-   is written under it, and lit when there's something there; with nothing, you wave) and B (hold to run).
-   Between them, where a console keeps Select and Start, your two doors: My Mini and My Space. The arrow keys
-   or WASD walk, Shift runs, Space or Enter is A, Escape closes a card */
+/* ════ GETTING ABOUT ════════════════════════════════════════════════════════════════════════════════════
+   A tap on the ground walks you there, a tap on a thing is its card. The D-pad and A and B went on 2026-12-03
+   (Zoe: "remove the d pad and a b buttons from mini city"). On a keyboard the arrow keys or WASD walk, Shift
+   runs, Space or Enter goes into what's near (the chip over your head names it), Escape closes a card */
 const input = {
-  keys: new Set(), pad: { x: 0, y: 0 }, runHeld: false,
+  keys: new Set(),
   dir() {
-    let x = this.pad.x, y = this.pad.y;
+    let x = 0, y = 0;
     const k = this.keys;
     if (k.has('ArrowLeft') || k.has('a')) x -= 1; if (k.has('ArrowRight') || k.has('d')) x += 1;
     if (k.has('ArrowUp') || k.has('w')) y -= 1; if (k.has('ArrowDown') || k.has('s')) y += 1;
@@ -5902,29 +5879,8 @@ const input = {
     const a = Math.round(Math.atan2(y, x) / (Math.PI / 4)) * (Math.PI / 4);
     return { x: Math.round(Math.cos(a) * 1e3) / 1e3, y: Math.round(Math.sin(a) * 1e3) / 1e3 };
   },
-  run() { return this.runHeld || this.keys.has('Shift'); },
+  run() { return this.keys.has('Shift'); },
 };
-const dpad = $('#dpad'), knob = $('#knob');
-let padId = null;
-const padAt = (e) => {
-  const r = dpad.getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2), d = hyp(x, y);
-  const was = input.pad.x || input.pad.y ? Math.round(Math.atan2(input.pad.y, input.pad.x) * 4 / Math.PI) : null;
-  if (d < 0.22) { input.pad.x = input.pad.y = 0; }
-  else { input.pad.x = x / d; input.pad.y = y / d; }
-  const now = input.pad.x || input.pad.y ? Math.round(Math.atan2(input.pad.y, input.pad.x) * 4 / Math.PI) : null;
-  if (now !== was && now !== null) buzz('select');
-  const k = Math.min(1, d) * 0.42 * r.width / 2;
-  knob.style.transform = d < 0.22 ? '' : `translate(${(x / d) * k}px, ${(y / d) * k}px)`;
-  dpad.dataset.dir = now === null ? '' : ['r', 'dr', 'd', 'dl', 'l', 'ul', 'u', 'ur'][mod(now, 8)];
-};
-dpad.addEventListener('pointerdown', (e) => { padId = e.pointerId; dpad.setPointerCapture?.(e.pointerId); feelWake(); closeCard(); if (player) player.goal = null; padAt(e); e.preventDefault(); });
-dpad.addEventListener('pointermove', (e) => { if (e.pointerId === padId) padAt(e); });
-const padUp = (e) => { if (e.pointerId !== padId) return; padId = null; input.pad.x = input.pad.y = 0; knob.style.transform = ''; dpad.dataset.dir = ''; };
-dpad.addEventListener('pointerup', padUp); dpad.addEventListener('pointercancel', padUp);
-const btnA = $('#btnA'), btnB = $('#btnB');
-btnA.addEventListener('pointerdown', (e) => { e.preventDefault(); feelWake(); btnA.classList.add('down'); pressA(); });
-btnB.addEventListener('pointerdown', (e) => { e.preventDefault(); feelWake(); btnB.classList.add('down'); input.runHeld = true; if (cardOpen) closeCard(); });
-for (const [b, up] of [[btnA, () => {}], [btnB, () => { input.runHeld = false; }]]) for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => { b.classList.remove('down'); up(); });
 addEventListener('keydown', (e) => {
   if (!$('#maker').hidden) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -5933,7 +5889,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'Escape') { if (cardOpen) closeCard(); else if (scene === 'room') goCity(); }
 });
 addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; input.keys.delete(k); if (k === 'Shift') input.keys.delete('Shift'); });
-addEventListener('blur', () => { input.keys.clear(); input.runHeld = false; });
+addEventListener('blur', () => { input.keys.clear(); });
 
 // what's near enough for A, where you stand: a door, a neighbour, the sundial, the fountain, the plane
 function findTarget() {
@@ -5977,15 +5933,14 @@ function pressA() {
   // nothing there: you wave, a heart over your head
   if (player) { player.act.wave = 1.1; player.act.bubble = { kind: 'heart', t: 2.2 }; }
 }
-const prompt = $('#prompt'), aSay = $('#aSay');
+const prompt = $('#prompt');
 let promptKey = '';
 function paintPrompt() {
   target = cardOpen ? null : findTarget();
   const key = target ? target.name + target.verb : '';
   if (key !== promptKey) {
     promptKey = key;
-    prompt.hidden = !target; btnA.classList.toggle('ready', !!target);
-    aSay.textContent = target ? target.verb : 'Wave';
+    prompt.hidden = !target;
     if (target) prompt.textContent = target.name;
   }
   if (target) { const c = scr(player.u, player.v, 60); prompt.style.transform = `translate(${c.x * PX}px, ${c.y * PX}px) translate(-50%, -100%)`; }
@@ -6078,7 +6033,6 @@ function setDock() {
   if (!home) mid.innerHTML = `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
   else mid.innerHTML = `<button class="pill" type="button" data-do="mini">My Mini</button>` +
     (scene === 'room' ? `<button class="pill go" type="button" data-do="city">City</button>` : `<button class="pill go" type="button" data-do="home">My Space</button>`);
-  $('#pad').classList.toggle('one', !home);
 }
 $('#mid').addEventListener('click', (e) => {
   const b = e.target.closest('[data-do]'); if (!b) return;
@@ -6150,7 +6104,7 @@ function goHome() {
   closeCard(); scene = 'room'; keepPos();
   if (!SPR.room) SPR.room = render(roomModel, ROOM_R, ROOM_Z);
   roomMini.u = roomMini.tu = -10; roomMini.v = roomMini.tv = 20; roomMini.idle = 1.5;
-  prompt.hidden = true; promptKey = ''; target = null; btnA.classList.remove('ready'); aSay.textContent = 'Wave';
+  prompt.hidden = true; promptKey = ''; target = null;
   setTitle(); setDock(); layout();
 }
 function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); cam.free = false; layout(); }
@@ -6420,7 +6374,7 @@ async function start(city) {
   $('#loading').classList.add('gone');
   if (!home) setTimeout(() => openMaker(true), 350);
   // told once on this phone: how to get about
-  else try { if (!localStorage.getItem('triacity.hint.pad')) { localStorage.setItem('triacity.hint.pad', '1'); setTimeout(() => { if (!cardOpen) toast('Walk with the pad. Press A at a door to go in.'); }, 900); } } catch { /* private */ }
+  else try { if (!localStorage.getItem('triacity.hint.tap')) { localStorage.setItem('triacity.hint.tap', '1'); setTimeout(() => { if (!cardOpen) toast('Tap the ground to walk. Tap a place to see it.'); }, 900); } } catch { /* private */ }
 }
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
