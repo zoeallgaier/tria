@@ -14235,6 +14235,8 @@
       return { href: postOrigin, label: displayNameOf(who) };
     }
     if (postOrigin.startsWith('#/daily/')) return { href: postOrigin, label: 'Daily' };
+    const city = cityBack(postOrigin);
+    if (city) return city;
     if (postOrigin.startsWith('#/c/')) {
       const c = Store.community(decodeURIComponent(postOrigin.slice(4).split('/')[0]));
       return { href: postOrigin, label: c ? c.name : 'Circle' };
@@ -14262,6 +14264,8 @@
     // A daily's answers are a browsing surface too, so a profile opened from one
     // goes back to the question rather than dumping you on Discover.
     if (profileOrigin.startsWith('#/daily/')) return { href: profileOrigin, label: 'Daily' };
+    const city = cityBack(profileOrigin);
+    if (city) return city;
     // A circle's people are a browsing surface too (its feed, its members).
     if (profileOrigin.startsWith('#/c/')) {
       const c = Store.community(decodeURIComponent(profileOrigin.slice(4).split('/')[0]));
@@ -18459,6 +18463,12 @@
     polls:      { title: 'Town Hall', type: 'poll', label: 'Polls', empty: 'No polls to see yet.' },
     places:     { title: 'Airport', type: 'take', kinds: ['place'], label: 'Place takes', empty: 'No place takes to see yet.' },
   };
+  // Mini City or one of its places as a back chevron's target, else null: a page reached from the
+  // city goes back to it (Zoe, 2026-12-03: "make sure back button after going somewhere from mini
+  // city actually goes back to the city"), stepping back onto its entry (STEP_BACK)
+  const cityBack = (path = '') => path === CITY_HOME ? { href: CITY_HOME, label: 'Mini City' }
+    : path.startsWith('#/city/') && Object.hasOwn(CITY_LISTS, path.slice(7)) ? { href: path, label: CITY_LISTS[path.slice(7)].title }
+    : null;
   const cityRoute = (key) => key === 'daily' ? `#/daily/${encodeURIComponent(todaysDaily().slug)}`
     : key === 'circles' ? '#/circles'
     : Object.hasOwn(CITY_LISTS, key) ? `#/city/${key}` : null;
@@ -18511,6 +18521,8 @@
       '#/circles': 'Circles' };
     if (communityOrigin.startsWith('#/chat/')) return { href: communityOrigin, label: 'Chat' };
     if (communityOrigin.startsWith('#/in/')) return { href: communityOrigin, label: 'Circles' };
+    const city = cityBack(communityOrigin);
+    if (city) return city;
     const href = labels[communityOrigin] ? communityOrigin : '#/discover';
     return { href, label: labels[href] };
   }
@@ -24341,11 +24353,15 @@
     // Reached from a song's reply, the chevron pops back to My Circle, the
     // way the editors' does (a pushed entry is there to pop).
     const pops = chatPopsTo === id;
+    const fromCity = cityBack(navTrail[1]);
     chatPopsTo = pops ? id : null;
     const answering = songReply && songReply.chatId === id ? songReply : null;
     songReply = null;
     mountToolbar({
-      leading: pops ? toolbarBackEl('', 'My Circle', 'chat-back') : toolbarBackEl('#/chats', 'Chats'),
+      // from Mini City (a neighbour's Message), back is the city
+      leading: pops ? toolbarBackEl('', 'My Circle', 'chat-back')
+        : fromCity ? toolbarBackEl(fromCity.href, fromCity.label)
+        : toolbarBackEl('#/chats', 'Chats'),
       // Not esc()'d: setToolbarTitle assigns textContent (see renderPost).
       title: c ? chatTitle(c) : 'Chat',
       actions: c
@@ -31553,7 +31569,7 @@
     // Circle or Discover), never further.
     const here = (location.hash || '').split('?')[0];
     const field = here === '#/circles' && navTrail[1] === to;
-    if (!STEP_BACK.has(to) && !field) return;
+    if (!STEP_BACK.has(to) && !to.startsWith('#/city/') && !field) return;
     const n = field ? 1 : backStepsTo(to);
     if (!n) return;
     e.preventDefault();
