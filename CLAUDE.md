@@ -272,6 +272,18 @@ stay in the north east corner and south east past the apron, `FARMS`); the frame
 Commons is 600 by 620 (was 800 by 874) with the pond, loop and great lawn tied to `PC` so the lawn sits right under
 the lake; the airport's v's are written as before plus `AY`; the walkers' `ROUTES` are built from the plan's
 constants (`AVE_W`, `AVE_E`), no bare numbers. Older notes' coordinates are history.
+**The walks, redrawn with no dead ends (2026-12-03)** (Zoe: "cleanup and redesign the walkways on mini city to be
+consistent and pretty. there are a lot of dead ends that need to be solved"): ONE width, `WALK_W` (40), for the avenues,
+Park South, the OUTER WALKS (`OUTW`, `OUTE`) down both edges, each frame building's walk (outer walk to avenue, so the
+frame is blocks and the buildings stand in the middle of theirs, `BLOCK_W`, `BLOCK_E`), Airport Road and the
+`FORECOURT` (hangar apron to Airport Road). The terminal is not in `FRAME` any more (it gave it a walk to nowhere and
+sent walkers over the grass). THE LANE between Mini Heights and the Town Hall joins the square to THE MOWN WAY (`MOWN`,
+a `wayOf` curve), which now runs up from Main Street round the turbines and down the lane. Pearl `CROSSINGS` over
+Main Street's setts at the gate and the avenues; a kerb is never drawn against a walk, the street or the square
+(`joinsWalk`). The wild trails start AT their walks (across the grass margin, the hedge open for them), the south one
+out of Park South's west end (`TRAIL_S`); the Commons' spurs stop at the loop and its hedge opens at the gates. The
+walkers' graph follows: every walk meets another at both ends, the doors the only stops. `wayOf` files its segments
+in 24 unit cells, so a curve costs a few segments a pixel.
 **Load time, audited 2026-12-03** (Zoe: "audit mini city for load times ... uberquick"). Measured
 headless at iPhone size, splash to city: 2.2s every open in desktop WebKit before, **1.6s the first
 time and 0.3s after** now. Tracing the sprites was 85% of a boot, so **THE KEPT SPRITES** (`KEEP`)
@@ -304,7 +316,7 @@ loop): past the hedge out to `WILD_OUT` (640, what the camera's clamp can show),
 west montane conifers and aspen groves with THE CREEK (`creekAt`) into the sea, east aspen and maple round THE TARN
 (`tarnAt`), south foothills (oak, juniper, boulders, conifers higher), clearings (`woodsWild`), understory (ferns,
 berries, logs, stumps, boulders, wildflowers `bloomO`), willows and reeds at the water, and THE TRAILS
-(`trailWild`) out of Main Street's ends and the meadow's foot. Its ground is `wildGround` (needles, litter or dry
+(`trailWild`) out of Main Street's ends and Park South's west end. Its ground is `wildGround` (needles, litter or dry
 grass by `regionOf`, the shore running on past the town), darker under each crown from `wildShade`, an alpha mask
 baked once at half resolution. The town keeps NO FLOURISH; the wilds' flowers and shrubs are nature, outside it.
 
@@ -359,7 +371,7 @@ runway along the town's foot (`RUNWAY` u 40 to 1100, `PLANE_LANE`), the control 
 of the hangar; Airport Road (`AIRRD`) comes down from Park South to the forecourt. The jet taxis
 south to the runway and north back to its stand, climbing out east over the farms (`AIR_DX` -847).
 The turbines (`WIND`) stand in the meadow west of the square and north of the tower (`WINDF`,
-`inWindF`, its mown way `mownAt`). Farms: north east past the Town Hall, down both sides, and
+`inWindF`, its mown way `MOWN`). Farms: north east past the Town Hall, down both sides, and
 east of the runway. **No flourish** (Zoe: "remove all benches and flowers and lights
 and other uneeded flourish"): DECOR keeps only trees, the orchard and the farms' solar glass
 (the filter at its foot; the farms' glass domes went the same day, Zoe: "remove all the domes from the farms"); no wildflowers in the ground, no butterflies, leaves or fireflies, no lamp

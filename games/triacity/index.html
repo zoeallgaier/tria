@@ -3535,9 +3535,18 @@ const AXIS = 630, EDGE = 40;                                                    
 const PLAZA = { u0: 250, u1: 1010, v0: 276, v1: 446, cu: AXIS, cv: 364 };       // the square
 const HIGH = { u0: EDGE, u1: WORLD_W - EDGE, v0: 446, v1: 506, mid: 476 };       // Main Street
 const COMMONS = { u0: 330, u1: 930, v0: HIGH.v1, v1: HIGH.v1 + 620 };
-const PARKS = { u0: EDGE, u1: WORLD_W - EDGE, v0: COMMONS.v1, v1: COMMONS.v1 + 40 };
-const PARKW = { u0: COMMONS.u0 - 50, u1: COMMONS.u0, v0: HIGH.v1, v1: PARKS.v1 }, PARKE = { u0: COMMONS.u1, u1: COMMONS.u1 + 50, v0: HIGH.v1, v1: PARKS.v1 };
+/* THE WALKS, one width everywhere (Zoe, 2026-12-03: "cleanup and redesign the walkways on mini city to be consistent
+   and pretty. there are a lot of dead ends that need to be solved"): the avenues round the park, Park South, the
+   OUTER WALKS down the town's two edges, and each framing building's walk between its outer walk and its avenue,
+   so the frame is blocks and every walk meets another at both ends */
+const WALK_W = 40;
+const PARKS = { u0: EDGE, u1: WORLD_W - EDGE, v0: COMMONS.v1, v1: COMMONS.v1 + WALK_W };
+const PARKW = { u0: COMMONS.u0 - WALK_W, u1: COMMONS.u0, v0: HIGH.v1, v1: PARKS.v1 }, PARKE = { u0: COMMONS.u1, u1: COMMONS.u1 + WALK_W, v0: HIGH.v1, v1: PARKS.v1 };
+const OUTW = { u0: EDGE, u1: EDGE + WALK_W, v0: HIGH.v1, v1: PARKS.v0 }, OUTE = { u0: WORLD_W - EDGE - WALK_W, u1: WORLD_W - EDGE, v0: HIGH.v1, v1: PARKS.v0 };
 const AVE_W = (PARKW.u0 + PARKW.u1) / 2, AVE_E = (PARKE.u0 + PARKE.u1) / 2;      // the avenues' middles, walked
+const OUT_W = (OUTW.u0 + OUTW.u1) / 2, OUT_E = (OUTE.u0 + OUTE.u1) / 2;          // and the outer walks'
+// a frame building stands in the middle of its block, between its outer walk and its avenue
+const BLOCK_W = (OUTW.u1 + PARKW.u0) / 2, BLOCK_E = (PARKE.u1 + OUTE.u0) / 2;
 const PC = { cu: AXIS, cv: COMMONS.v0 + 385 }, LOOP_RX = 240, LOOP_RY = 190;
 const FOUNTAIN = { cu: AXIS, cv: COMMONS.v0 + 110 }, CLEARING = 54;
 const MEADOW_V = PARKS.v1 + 20;                                                   // the Airport, south of Park South
@@ -3545,7 +3554,47 @@ const MEADOW_V = PARKS.v1 + 20;                                                 
 // turbines"): west of the square down to Main Street, and the strip north of the tower
 const WINDF = [{ u0: 0, u1: PLAZA.u0, v0: SHORE, v1: HIGH.v0 }, { u0: PLAZA.u0, u1: 810, v0: SHORE, v1: 196 }];
 const inWindF = (u, v) => WINDF.some(b => inBox(b, u, v));
-const mownAt = (u) => 170 + Math.sin(u / 90) * 8;                                // its mown way, west to east
+/* THE LANE between Mini Heights and the Town Hall, out of the square's north side to the meadow, and THE MOWN WAY:
+   up from Main Street through the west meadow, round between the turbines behind the tower and down the lane, so it
+   has a walk at both ends (it ran off into the woods one way and into a farm the other) */
+const LANE = { u0: 758, u1: 788, v0: 176, v1: PLAZA.v0 }, LANE_U = (LANE.u0 + LANE.u1) / 2, MOWN_U = 120;
+// a smooth way through points: Catmull-Rom sampled into segments, with how far a point is from it
+function wayOf(pts, step = 6) {
+  const seg = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const n = Math.max(1, Math.ceil(hyp(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let k = 0; k < n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t;
+      const f = (a, b, c, d) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3);
+      seg.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  seg.push(pts[pts.length - 1]);
+  // each segment filed under the 24 unit cells it passes within 16 of, so a point asks only its own cell's few
+  // (a point further off than 16 reads 99, which is all any caller needs)
+  const C = 24, cells = new Map();
+  for (let i = 0; i < seg.length - 1; i++) {
+    const [a, b] = seg[i], [c, e] = seg[i + 1];
+    for (let x = Math.floor((Math.min(a, c) - 16) / C); x <= Math.floor((Math.max(a, c) + 16) / C); x++)
+      for (let y = Math.floor((Math.min(b, e) - 16) / C); y <= Math.floor((Math.max(b, e) + 16) / C); y++) {
+        const k = x * 4096 + y; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(i);
+      }
+  }
+  const dist = (u, v) => {
+    const list = cells.get(Math.floor(u / C) * 4096 + Math.floor(v / C));
+    if (!list) return 99;
+    let d = 99;
+    for (const i of list) {
+      const [a, b] = seg[i], [c, e] = seg[i + 1], du = c - a, dv = e - b, l = du * du + dv * dv;
+      const t = l ? Math.max(0, Math.min(1, ((u - a) * du + (v - b) * dv) / l)) : 0;
+      d = Math.min(d, hyp(u - a - du * t, v - b - dv * t));
+    }
+    return d;
+  };
+  return { pts, seg, dist };
+}
+const MOWN = wayOf([[MOWN_U, HIGH.v0], [MOWN_U - 4, 340], [MOWN_U + 6, 240], [180, 182], [300, 176], [450, 168], [600, 176], [710, 172], [LANE_U, LANE.v0 + 8]]);
 // THE AIRPORT across the town's foot (it was on the north shore that morning): the terminal and the hangar face
 // south onto the apron, the taxiway and the runway along the foot of the map. AIR_DX is how far east of where it
 // was in 2026-12-02's plan, which the flights keep; AY how far north of where it was before the town was made
@@ -3557,7 +3606,7 @@ const TAXI = { u0: 60, u1: 500, v0: 1736 + AY, v1: 1752 + AY };
 const APRON = { u0: 290, u1: 600, v0: 1648 + AY, v1: 1736 + AY };
 const HANGAR_APRON = { u0: 70, u1: 250, v0: 1600 + AY, v1: 1736 + AY };
 const HANGAR = { u: 160, v: 1612 + AY };
-const AIRRD = { u0: 536, u1: 590, v0: PARKS.v1, v1: 1650 + AY };
+const AIRRD = { u0: 543, u1: 543 + WALK_W, v0: PARKS.v1, v1: 1650 + AY };
 // the farms: north east past the Town Hall, and south east past the apron down to the runway's end (none down
 // the sides since 2026-12-03, Zoe: "remove the farms on the sides of the map")
 const FARMS = [{ u0: PLAZA.u1 + 20, u1: WORLD_W, v0: SHORE + 20, v1: HIGH.v0 }, { u0: 810, u1: PLAZA.u1 + 20, v0: SHORE + 20, v1: 176 },
@@ -3577,21 +3626,21 @@ const LOTS = [
    Discover narrowed at #/city/<to>) or the maker or your room here. `go` is [key, label] each: a CITY_LISTS key
    in Tria, or 'mini' and 'room'. `badge` is where its sign floats, in its own frame [x, y, z] */
 const PLACES = [
-  { id: 'library', make: 'library', cu: 170, fv: 676, W: 196, D: 84, H: 108, name: 'Library', small: 'Book takes', badge: [0, -60, 128],
+  { id: 'library', make: 'library', cu: BLOCK_W, fv: 676, W: 196, D: 84, H: 108, name: 'Library', small: 'Book takes', badge: [0, -60, 128],
     sub: 'What people are reading, and what they thought.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book' },
-  { id: 'thrift', make: 'shop', cu: 170, fv: 856, W: 124, D: 60, H: 96, sign: 'THRIFT', name: 'Thrift Store', small: 'Your Mini', badge: [0, -33, 140],
+  { id: 'thrift', make: 'shop', cu: BLOCK_W, fv: 856, W: 124, D: 60, H: 96, sign: 'THRIFT', name: 'Thrift Store', small: 'Your Mini', badge: [0, -33, 140],
     sub: 'Swap your fit or try a whole new look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger' },
-  { id: 'furniture', make: 'shop', cu: 170, fv: 1036, W: 132, D: 60, H: 96, sign: 'FURNITURE', name: 'Furniture Store', small: 'Your room', badge: [0, -30, 142],
+  { id: 'furniture', make: 'shop', cu: BLOCK_W, fv: 1036, W: 132, D: 60, H: 96, sign: 'FURNITURE', name: 'Furniture Store', small: 'Your room', badge: [0, -30, 142],
     sub: 'Furniture for your room. Opening soon.', go: [['room', 'My Space']], ink: '#a37a4e', icon: 'chair', soon: true },
   { id: 'cafe', make: 'shop', kiosk: true, cu: 320, fv: 438, W: 88, D: 50, H: 64, sign: 'CAFÉ', name: 'Café', small: 'Notes', badge: [0, -25, 98],
     sub: 'Pull up a chair and read what people wrote.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup' },
   { id: 'news', make: 'shop', kiosk: true, cu: 944, fv: 438, W: 70, D: 44, H: 58, sign: 'NEWS', name: 'Newsstand', small: 'Finds', badge: [0, -22, 84],
     sub: 'Links people found and passed along.', go: [['finds', 'See finds']], ink: '#00a884', icon: 'paper' },
-  { id: 'gallery', make: 'gallery', cu: 1090, fv: 686, W: 204, D: 72, H: 106, door: -52, name: 'Gallery', small: 'Frames', badge: [GAL_RX, GAL_RY, 144],
+  { id: 'gallery', make: 'gallery', cu: BLOCK_E + 5, fv: 686, W: 204, D: 72, H: 106, door: -52, name: 'Gallery', small: 'Frames', badge: [GAL_RX, GAL_RY, 144],
     sub: 'Photos the town has hung up.', go: [['frames', 'See frames']], ink: '#2a2b30', icon: 'frame' },
-  { id: 'cinema', make: 'shop', cu: 1090, fv: 866, W: 150, D: 64, H: 100, sign: '', name: 'Cinema', small: 'Film and TV takes', badge: [0, -32, 128],
+  { id: 'cinema', make: 'shop', cu: BLOCK_E, fv: 866, W: 150, D: 64, H: 100, sign: '', name: 'Cinema', small: 'Film and TV takes', badge: [0, -32, 128],
     sub: 'What everyone has been watching, and what they made of it.', go: [['films', 'See takes']], ink: '#c8283c', icon: 'film' },
-  { id: 'records', make: 'shop', cu: 1090, fv: 1046, W: 124, D: 60, H: 98, sign: 'RECORDS', name: 'Record Store', small: 'Music and podcasts', badge: [-36, -30, 128],
+  { id: 'records', make: 'shop', cu: BLOCK_E, fv: 1046, W: 124, D: 60, H: 98, sign: 'RECORDS', name: 'Record Store', small: 'Music and podcasts', badge: [-36, -30, 128],
     sub: 'What’s on repeat around town, and the podcasts people rate.', go: [['music', 'Music'], ['podcasts', 'Podcasts']], ink: '#5e4fb0', icon: 'vinyl' },
   { id: 'hall', make: 'hall', cu: 902, fv: 270, W: 216, D: 84, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-66, -44, 124],
     sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
@@ -3626,9 +3675,10 @@ const trailAt = (u, v) => {
   let d = Math.abs(hyp(x / LOOP_RX, y / LOOP_RY) - loopR(a)) * LOOP_RY;
   // the ways in: from the north gate down to the fountain's terrace, on down to the loop; from the avenues and
   // Park South to the loop's sides and foot
-  if (Math.abs(u - AXIS) < 9 && (v < FOUNTAIN.cv || (v > FOUNTAIN.cv && v < PC.cv - LOOP_RY + 8))) d = 0;
-  if (Math.abs(v - PC.cv) < 9 && (u < PC.cu - LOOP_RX + 8 || u > PC.cu + LOOP_RX - 8)) d = 0;
-  if (Math.abs(u - AXIS) < 9 && v > PC.cv + LOOP_RY - 8) d = 0;
+  // (each stops where it meets the loop, at the loop's own reach that way, so none pokes in past it)
+  if (Math.abs(u - AXIS) < 9 && v < PC.cv - LOOP_RY * loopR(-Math.PI / 2)) d = 0;
+  if (Math.abs(v - PC.cv) < 9 && (u < PC.cu - LOOP_RX * loopR(Math.PI) || u > PC.cu + LOOP_RX * loopR(0))) d = 0;
+  if (Math.abs(u - AXIS) < 9 && v > PC.cv + LOOP_RY * loopR(Math.PI / 2)) d = 0;
   d = Math.min(d, Math.abs(clearingAt(u, v) - CLEARING - 5));
   return d;
 };
@@ -3654,14 +3704,21 @@ const footprints = () => [
   ...PLACES.map(P => P.make === 'gallery' ? [P.cu - 106, P.fv - 104, P.cu + 94, P.fv] : [P.cu - P.W / 2, P.fv - P.D, P.cu + P.W / 2, P.fv]),
   [HANGAR.u - HANGAR_W, HANGAR.v - HANGAR_D, HANGAR.u + HANGAR_W, HANGAR.v],
 ];
-// the walks that aren't streets: the avenues round the park, each framing building's walk to its avenue, the
-// terminal's forecourt and Airport Road
-const FRAME = PLACES.filter(P => P.fv > HIGH.v1);
+// the walks that aren't streets: the avenues round the park, Park South, the outer walks, each framing building's
+// walk from its outer walk to its avenue, the lane, Airport Road and the terminal's forecourt (from the hangar's
+// apron to Airport Road). The frame is the park's buildings only: the terminal was counted in it, which gave it a
+// walk to nowhere and sent walkers over the grass to it
+const FRAME = PLACES.filter(P => P.fv > HIGH.v1 && P.fv < PARKS.v0);
+const FORECOURT = { u0: HANGAR_APRON.u1, u1: AIRRD.u1, v0: PLACE.airport.fv, v1: APRON.v0 };
 const WALKS = [
-  PARKW, PARKE, PARKS, AIRRD,
-  { u0: 270, u1: 590, v0: 1612 + AY, v1: 1650 + AY },
-  ...FRAME.map(P => P.cu < AXIS ? { u0: EDGE, u1: PARKW.u0, v0: P.fv, v1: P.fv + 38 } : { u0: PARKE.u1, u1: WORLD_W - EDGE, v0: P.fv, v1: P.fv + 38 }),
+  PARKW, PARKE, PARKS, OUTW, OUTE, LANE, AIRRD, FORECOURT,
+  ...FRAME.map(P => P.cu < AXIS ? { u0: OUTW.u1, u1: PARKW.u0, v0: P.fv, v1: P.fv + WALK_W } : { u0: PARKE.u1, u1: OUTE.u0, v0: P.fv, v1: P.fv + WALK_W }),
 ];
+// where walks meet across Main Street, a crossing of pearl pavers over its setts: the square to the park's gate,
+// and the square to each avenue
+const CROSSINGS = [[AXIS, 18], [AVE_W, WALK_W / 2], [AVE_E, WALK_W / 2]];
+// what a walk's kerb is never drawn against: Main Street, the square, and the other walks
+const joinsWalk = (b, u, v) => inBox(HIGH, u, v, 1) || inBox(PLAZA, u, v, 1) || WALKS.some(c => c !== b && inBox(c, u, v, 1));
 const inFarm = (u, v) => FARMS.some(b => inBox(b, u, v));
 function groundAt(u, v) {
   const hu = Math.floor(u), hv = Math.floor(v), h = hash(hu, hv, 22);
@@ -3713,6 +3770,11 @@ function groundAt(u, v) {
   // MAIN STREET: pavements either side, warm stone setts between, a crossing at the park's gate
   if (inBox(HIGH, u, v)) {
     const y = v - HIGH.v0;
+    // a crossing: pearl pavers flush from pavement to pavement, a light edge either side
+    if (y >= 10 && y < 50) for (const [cu, w] of CROSSINGS) if (Math.abs(u - cu) < w) {
+      if (w - Math.abs(u - cu) < 2 && y >= 12 && y < 48) return GC.kerbLit;
+      return mod(u, 8) < 1 || mod(y, 8) < 1 ? GC.promJ : (Math.floor(u / 8) + Math.floor(y / 8)) % 5 ? GC.pave : GC.paveLit;
+    }
     if (y < 12 || y >= 48) {
       if ((y > 10 && y < 13) || (y >= 47 && y < 50)) return GC.kerb;
       return mod(u, 10) < 1 || mod(y, 10) < 1 ? GC.promJ : GC.prom;
@@ -3734,20 +3796,22 @@ function groundAt(u, v) {
   }
   for (const b of WALKS) if (inBox(b, u, v)) {
     const edge = u < b.u0 + 2 || u >= b.u1 - 2 || v >= b.v1 - 2 || v < b.v0 + 2;
-    if (edge && !inBox(HIGH, u, v, 1) && !WALKS.some(c => c !== b && inBox(c, u, v, 1))) return GC.kerbLit;
+    if (edge && !joinsWalk(b, u, v)) return GC.kerbLit;
     return mod(u, 8) < 1 || mod(v, 8) < 1 ? GC.promJ : (Math.floor(u / 8) + Math.floor(v / 8)) % 5 ? GC.pave : GC.paveLit;
   }
   // THE COMMONS
   if (inBox(COMMONS, u, v)) return parkGround(u, v, h);
   // THE WIND MEADOW: long grass, flowers thick in drifts, a mown way along it and a pad under each turbine
   if (inWindF(u, v)) {
-    if (Math.abs(v - mownAt(u)) < 6) return h > 0.6 ? '#a9cf6a' : '#98c25c';
+    if (MOWN.dist(u, v) + (vnoise(u / 5, v / 5, 33) - 0.5) * 2 < 6) return h > 0.6 ? '#a9cf6a' : '#98c25c';
     for (const T of WIND) if (hyp(u - T.u, (v - T.v) * 1.3) < 12) return mod(u, 6) < 1 ? GC.conJ : GC.con;
     const n = vnoise(u / 18, v / 9, 32) + (bayer(hu, hv) - 0.5) * 0.14;
     return n > 0.62 ? '#7cba3e' : n > 0.4 ? '#6aae38' : '#5c9e30';
   }
   // THE FARMS: a field of each crop, the tracks between, an orchard's grass
   if (inFarm(u, v)) return farmAt(u, v, h);
+  // the wild trails, on in over the town's margin to Main Street's ends and Park South's
+  if (u < EDGE || u > WORLD_W - EDGE) { const tr = trailWild(u, v) + (vnoise(u / 4, v / 4, 622) - 0.5) * 2.4; if (tr < 5) return trailInk(tr, h); }
   // and the lawns everywhere else, wildflowers in drifts
   return grassAt(u, v, h);
 }
@@ -3770,7 +3834,7 @@ function farmAt(u, v, h) {
 // flagstone terrace, the gravel trail with grass fraying its edges, the woods' floor, the great lawn, the meadow
 function parkGround(u, v, h) {
   const hu = Math.floor(u), hv = Math.floor(v);
-  if (u < COMMONS.u0 + 3 || u > COMMONS.u1 - 4 || v > COMMONS.v1 - 4) return GC.grassD;
+  if ((u < COMMONS.u0 + 3 || u > COMMONS.u1 - 4 || v > COMMONS.v1 - 4) && trailAt(u, v) > 10) return GC.grassD;   // its hedge, open at the gates
   const p = pondAt(u, v);
   if (jettyAt(u, v) && p > -6) return mod(v, 5) < 1 ? '#7a5534' : Math.abs(u - POND[0][0]) > 4 ? '#a37a4e' : '#c9a06a';
   const cl = clearingAt(u, v) + (vnoise(u / 4, v / 4, 179) - 0.5) * 5;
@@ -4203,8 +4267,8 @@ const DECOR = [];
    to the sea; to the EAST an aspen and bigtooth maple slope round a mountain TARN, cottonwoods at its shore; to
    the SOUTH the foothills, Gambel oak and juniper scrub over grass gone gold, granite boulders, then conifers
    further up. Clearings open here and there in wildflowers, ferns, berry bushes, fallen logs and stumps under the
-   trees, willows and reeds at the water, and a dirt TRAIL out of each end of Main Street and the Wind Meadow's
-   foot into it. Scenery only: a Mini still walks the town (blocked keeps it in), so nothing here is a solid,
+   trees, willows and reeds at the water, and a dirt TRAIL out of each end of Main Street and Park South's west
+   end into it. Scenery only: a Mini still walks the town (blocked keeps it in), so nothing here is a solid,
    and it is laid out once, from a jittered grid, the same every visit. The ground under it (wildGround) is
    needles, leaf litter or dry grass by where you are, darker under each crown */
 const WILD = [], WILD_CELL = 30, WILD_OUT = 640;
@@ -4218,14 +4282,23 @@ const creekAt = (u, v) => v > CREEK_V1 ? 99 : Math.abs(u - creekU(v)) - (8 + vno
 const TARN = { u: WORLD_W + 330, v: 600 };
 const tarnAt = (u, v) => { const a = Math.atan2(v - TARN.v, u - TARN.u); return 112 + Math.sin(a * 3 + 1) * 18 + vnoise(a * 2 + 9, 0, 602) * 22 - hyp(u - TARN.u, (v - TARN.v) * 1.15); };  // > 0 in it
 const wildWater = (u, v) => Math.max(-creekAt(u, v), tarnAt(u, v));   // > 0 in water
-// THE TRAILS out of town: Main Street's west end to the creek, its east end to the tarn, the meadow's foot south
+// THE TRAILS out of town: Main Street's west end to the creek, its east end to the tarn, Park South's to the foothills
+// (since 2026-12-03 each begins AT its walk: Main Street's two over the town's grass margin to its ends, and the
+// south one out of Park South's west end, round past the hangar and into the foothills; it started below the
+// runway, joined to nothing, and a hedge ran across every one)
+const PS_MID = (PARKS.v0 + PARKS.v1) / 2;
+const TRAIL_S = wayOf([[EDGE, PS_MID], [0, PS_MID], [-46, PS_MID + 28], [-74, PS_MID + 130], [-66, PS_MID + 260], [-30, WORLD_H + 20],
+  [50, WORLD_H + 100], [190, WORLD_H + 180], [340, WORLD_H + 290], [AXIS - 60, WORLD_H + 420]], 8);
 const trailWild = (u, v) => {
-  let d = 99;
+  let d = TRAIL_S.dist(u, v);
+  if (u < EDGE && u >= 0) d = Math.min(d, Math.abs(v - HIGH.mid));
+  if (u > WORLD_W - EDGE && u <= WORLD_W) d = Math.min(d, Math.abs(v - HIGH.mid));
   if (u < 0 && u > creekU(HIGH.mid) + 12) { const e = -u; d = Math.min(d, Math.abs(v - (HIGH.mid + Math.sin(e / 70) * 26 * smooth(0, 60, e) + e * 0.12))); }
   if (u > WORLD_W && u < TARN.u - 90) { const e = u - WORLD_W; d = Math.min(d, Math.abs(v - (HIGH.mid + (TARN.v - HIGH.mid) * smooth(10, 230, e) + Math.sin(e / 55) * 12 * smooth(0, 50, e)))); }
-  if (v > WORLD_H && v < WORLD_H + 430) { const e = v - WORLD_H; d = Math.min(d, Math.abs(u - (AXIS + Math.sin(e / 80) * 46 * smooth(0, 90, e)))); }
   return d;
 };
+// the trails' packed earth, roots and stones in it, grass fraying its edges
+const trailInk = (tr, h) => h > 0.9 ? '#8a7a5a' : h < 0.05 ? '#5a4a34' : tr > 3.6 && h > 0.5 ? '#6e8e4e' : '#a89470';
 // how wooded a point is, 0 open to 1 deep in the trees
 const woodsWild = (u, v) => {
   const e = outOf(u, v);
@@ -4304,7 +4377,7 @@ function wildGround(u, v, h) {
     return h > 0.92 ? GC.sandD : h < 0.03 ? '#f6ecd6' : GC.sand;
   }
   // a hedge where the town's land ends
-  if (e < 5) return h > 0.5 ? GC.grassD : '#447f26';
+  if (e < 5 && trailWild(u, v) > 7) return h > 0.5 ? GC.grassD : '#447f26';
   // the creek and the tarn: deep in the middle, a pebbled edge, a sandy shore, rushes
   const wd = wildWater(u, v);
   if (wd > -4) {
@@ -4315,7 +4388,7 @@ function wildGround(u, v, h) {
   if (wd > -9) return h > 0.7 ? '#8aa676' : '#6e8e4e';
   // the trails: packed earth, roots and stones in it, grass fraying its edges
   const tr = trailWild(u, v) + (vnoise(u / 4, v / 4, 622) - 0.5) * 2.4;
-  if (tr < 5) return h > 0.9 ? '#8a7a5a' : h < 0.05 ? '#5a4a34' : tr > 3.6 && h > 0.5 ? '#6e8e4e' : '#a89470';
+  if (tr < 5) return trailInk(tr, h);
   // the floor: meadow out in the open, the region's own under the trees, patched, and darker under each crown
   const reg = regionOf(u, v), w = woodsWild(u, v) + (bayer(hu, hv) - 0.5) * 0.18, P = WG[reg];
   const sd = wildShade(u, v) + (bayer(hu, hv) - 0.5) * 0.4;
@@ -4418,24 +4491,28 @@ function bakeShadows() {
    "we need microanimations"). Up to 24 of them. The walks are a graph of points, joined where they meet */
 const ROUTES = [];
 {
-  const MS = HIGH.v0 + 18, SQ = PLAZA.v0 + 18, PS = PARKS.v0 + 20, FC = 1631 + AY, F = FOUNTAIN.cv, T = LOTS[0], H = PLACE.hall;
+  const MS = HIGH.v0 + 18, SQ = PLAZA.v0 + 18, PS = PS_MID, FC = (FORECOURT.v0 + FORECOURT.v1) / 2, F = FOUNTAIN.cv, T = LOTS[0], H = PLACE.hall;
   const cafe = PLACE.cafe.cu, news = PLACE.news.cu, sw = PLAZA.u0 + 46, se = PLAZA.u1 - 14, AR = (AIRRD.u0 + AIRRD.u1) / 2;
   const across = (v, us) => [...new Set(us)].sort((a, b) => a - b).map(u => [u, v]);
+  const side = (u, west) => [[u, MS], ...FRAME.filter(P => (P.cu < AXIS) === west).map(P => [u, P.fv + WALK_W / 2]), [u, PS]];
   ROUTES.push(
-    // Main Street, end to end
-    across(MS, [EDGE + 40, 110, PLACE.cafe.cu, AXIS, PLACE.news.cu, 1150, AVE_W, AVE_E, T.cu, H.cu, WORLD_W - EDGE - 30]),
+    // Main Street, from one outer walk to the other
+    across(MS, [OUT_W, MOWN_U, PLACE.cafe.cu, AXIS, PLACE.news.cu, AVE_W, AVE_E, T.cu, LANE_U, H.cu, OUT_E]),
     // the square: along the tower's and the hall's fronts, round the sundial, down to Main Street
-    across(SQ, [sw, T.cu, AXIS - 72, AXIS + 72, H.cu, se]),
+    across(SQ, [sw, T.cu, AXIS - 72, AXIS + 72, LANE_U, H.cu, se]),
+    // the lane up between the tower and the hall, and the mown way through the meadow down to Main Street
+    [[LANE_U, SQ], ...MOWN.pts.slice().reverse(), [MOWN_U, MS]],
     [[AXIS - 72, SQ], [AXIS - 88, PLAZA.cv], [AXIS - 52, PLAZA.cv + 64], [AXIS, PLAZA.cv + 76], [AXIS + 52, PLAZA.cv + 64], [AXIS + 88, PLAZA.cv], [AXIS + 72, SQ]],
     [[sw, SQ], [sw, PLAZA.cv + 16], [cafe, MS]], [[se, SQ], [se, PLAZA.cv + 16], [news, MS]], [[AXIS, PLAZA.cv + 76], [AXIS, MS]],
     // the airport: Airport Road down from Park South and the terminal's forecourt
-    [[AR, PS], [AR, FC]], [[290, FC], [400, FC], [AR, FC]],
-    // the avenues round the park, and Park South
-    [[AVE_W, MS], ...FRAME.filter(P => P.cu < AXIS).map(P => [AVE_W, P.fv + 19]), [AVE_W, PC.cv], [AVE_W, PS]].sort((a, b) => a[1] - b[1]),
-    [[AVE_E, MS], ...FRAME.filter(P => P.cu > AXIS).map(P => [AVE_E, P.fv + 19]), [AVE_E, PC.cv], [AVE_E, PS]].sort((a, b) => a[1] - b[1]),
-    across(PS, [AVE_W, AR, AXIS, AVE_E]),
-    // each framing building's walk, from its door to its avenue
-    ...FRAME.map(P => [[P.cu + P.door, P.fv + 19], [P.cu < AXIS ? AVE_W : AVE_E, P.fv + 19]]),
+    [[AR, PS], [AR, FC]], [[PLACE.airport.cu, FC], [AR, FC]],
+    // the avenues round the park, the outer walks, and Park South from corner to corner
+    [...side(AVE_W, true), [AVE_W, PC.cv]].sort((a, b) => a[1] - b[1]),
+    [...side(AVE_E, false), [AVE_E, PC.cv]].sort((a, b) => a[1] - b[1]),
+    side(OUT_W, true), side(OUT_E, false),
+    across(PS, [OUT_W, AVE_W, AR, AXIS, AVE_E, OUT_E]),
+    // each framing building's walk, outer walk to avenue past its door, and in to the door
+    ...FRAME.map(P => { const v = P.fv + WALK_W / 2, w = P.cu < AXIS; return across(v, [w ? OUT_W : OUT_E, P.cu + P.door, w ? AVE_W : AVE_E]); }),
     // into the Commons: the north gate down to the fountain's terrace, round it, and on to the loop; in from
     // each avenue to the loop's sides, and from Park South to its foot
     [[AXIS, MS], [AXIS, COMMONS.v0 + 20], [AXIS, F - 62]],
