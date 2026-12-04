@@ -265,6 +265,13 @@ game its handle (`window.__cd`).
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**Compact since 2026-12-03** (Zoe: "make the overall map size of mini city smaller while keeping building
+and mini and object size the same ... remove the farms on the sides of the map. the park has a lot of dead space below
+the pond"): the world is 1260 by 1534 (was 1840 by 1848), nothing resized. The farms down both sides are gone (farms
+stay in the north east corner and south east past the apron, `FARMS`); the frame's walks stop `EDGE` (40) in; the
+Commons is 600 by 620 (was 800 by 874) with the pond, loop and great lawn tied to `PC` so the lawn sits right under
+the lake; the airport's v's are written as before plus `AY`; the walkers' `ROUTES` are built from the plan's
+constants (`AVE_W`, `AVE_E`), no bare numbers. Older notes' coordinates are history.
 **Load time, audited 2026-12-03** (Zoe: "audit mini city for load times ... uberquick"). Measured
 headless at iPhone size, splash to city: 2.2s every open in desktop WebKit before, **1.6s the first
 time and 0.3s after** now. Tracing the sprites was 85% of a boot, so **THE KEPT SPRITES** (`KEEP`)
