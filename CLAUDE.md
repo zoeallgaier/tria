@@ -422,17 +422,16 @@ framing it on avenues (`PARKW`, `PARKE`, `PARKS`, `FRAME`) the Library, Thrift a
 up the west, the Gallery, Cinema and Records up the east; the airport north east (moved
 `AIR_DX` east); robot farms (`FARMS`, `farmAt`) at the north west and down both sides; the
 Wind Meadow across the south (`WIND`, `turbineO`, blades by `rotorSpr`). **No cars and no
-roads**: the one vehicle is THE TRAM (`shuttleO`, `SHUTTLE`, `stepShuttle`), two cars on
-steel rails down Main Street (`RAILS`), stopping at glass shelters (`SHELTERS`, `shelterO`)
-and the gate. **The farmbots** (`BOTS`, `stepBots`) are friendly machines with an eye and no
+roads, and no tram since 2026-12-03** (Zoe: "remove the tram from mini city"; it ran on rails down Main Street
+with glass shelters, `shuttleO`, `SHUTTLE`, in git before this date). **The farmbots** (`BOTS`, `stepBots`) are friendly machines with an eye and no
 face: rovers watering and picking, drones misting from above, harvesters in the wheat, half as many as were laid out (every other of each kind, Zoe, 2026-12-03: "halve the
 amount of farm robots"). **The
 signs** (`badgesNow`, `badgeArt`, `BADGE_ICONS`, `drawBadges`) float over every place, the
 tower's in the gap over its portal: a disc in the place's `ink` ringed white with a white
 pixel icon and a point, bobbing, drawn after the wash so they read by night; the one A
 reaches lifts with a breathing teal ring (findTarget's `key`); a tap is the card. They
-replaced the plates by the doors. Turbines, bots, the tram and its shelters have small cards
-(`MEADOW_AT`, `BOT_AT`, `SHUTTLE_AT`) with no buttons. **Everything below about the High
+replaced the plates by the doors. Turbines and bots have small cards
+(`MEADOW_AT`, `BOT_AT`) with no buttons. **Everything below about the High
 Street, the civic row, the plates, the tower's six a storey and its roof turbines, Sunstack
 and Bloom House is history.**
 

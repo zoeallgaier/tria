@@ -241,7 +241,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
                 round with a pad: Mini Heights, two bridged wings where every resident of Tria has a home (a
                 window that is theirs, its lights on while they are around on Tria, yours in Tria teal, rising
                 a storey for every ten), the Town Hall beside it on the square with its great sundial, Main
-                Street and its tram, the Commons as the town's Central Park with the shops framing it, the
+                Street, the Commons as the town's Central Park with the shops framing it, the
                 airport, robot farms down the edges and the Wind Meadow across the south; each place's door
                 (or the sign floating over it) opens a part of Tria. Residents' Minis walk the walks, glance
                 about, wave and say things in bubbles.
@@ -3534,7 +3534,7 @@ function roomModel(u, v, z) {
      both opening onto THE SQUARE, where the great sundial stands on the axis; the Café and the Newsstand on
      the square's front corners. The Wind Meadow at the north west, its turbines in wildflowers behind the
      tower; robot farms at the north east.
-     MAIN STREET across the whole town under the square, the shuttle running its length.
+     MAIN STREET across the whole town under the square.
      THE COMMONS in the middle, the town's Central Park: in through its north gate off Main Street to the
      fountain's terrace, the lake under it with a jetty and a rowboat, woods either side, the great lawn to the
      south, a trail looping round it all.
@@ -3629,7 +3629,6 @@ const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'It tells 
   go: [['daily', 'Today’s daily']], ink: '#c99a2e', icon: 'sun', u: PLAZA.cu, v: PLAZA.cv, badge: [0, 0, 64] };
 const FLIGHT_AT = { name: 'The Sunbird', small: 'Runs on sunshine', sub: 'A solar electric jet, in and out all day. Where people went is in the terminal.', go: [['places', 'See places']] };
 const MEADOW_AT = { name: 'The Wind Meadow', small: 'Powers the town', sub: 'Every light in Mini City runs on what these turn up, and on the sun.' };
-const SHUTTLE_AT = { name: 'The Tram', small: 'Drives itself', sub: 'Main Street end to end and back, all day, on sunshine. No cars in Mini City, only this.' };
 const BOT_AT = {
   rover: { name: 'Sprout', small: 'A farm rover', sub: 'Waters the rows, picks what’s ripe, and beeps hello.' },
   drone: { name: 'Mist', small: 'A crop drone', sub: 'Keeps the crops misted from above, a little at a time.' },
@@ -3740,8 +3739,6 @@ function groundAt(u, v) {
       return mod(u, 10) < 1 || mod(y, 10) < 1 ? GC.promJ : GC.prom;
     }
     if (y < 14 || y >= 46) return GC.kerbLit;
-    // the tram's two steel rails down the middle, set in the setts
-    for (const r of RAILS) if (Math.abs(v - r) < 1) return v < r ? '#c4ccce' : '#86949a';
     const row = Math.floor((y - 14) / 4), off = row % 2 ? 3 : 0;
     if (mod(y - 14, 4) < 0.7 || mod(u + off, 6) < 0.7) return GC.stoneJ;
     const k = hash(Math.floor((u + off) / 6), row, 23);
@@ -3871,7 +3868,7 @@ const lightOf = (li, f, slot) => { const p = homeAt(li, f, slot); return !p ? 0 
 
 /* ════ THE SPRITES ═════════════════════════════════════════════════════════════════════════════════════
    Made once a city (a tower again when its storeys change), a few at a time behind the splash */
-const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, shuttle: null, shelter: null, boat: [] };
+const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, boat: [] };
 /* THE KEPT SPRITES (2026-12-03, Zoe: "audit mini city for load times ... uberquick"). Tracing the town was
    nearly all of a boot (1.45 of 1.7s behind the splash in desktop Chromium, more on a phone), and none of it
    changes between visits: a sprite is fixed art, and the lights, the hour and the weather are laid over it. So
@@ -3979,13 +3976,11 @@ function queueJobs() {
   jobs.push({ at: [PLAZA.cu, PLAZA.cv], ck: 'sundial', make: () => renderISteps(sundialO, { u0: -66, u1: 66, v0: -66, v1: 66, z1: 50 }), done: (s) => { SPR.sundial = s; } });
   for (let ph = 0; ph < PH_N; ph++) jobs.push({ at: [FOUNTAIN.cu, FOUNTAIN.cv], ck: 'fountain' + ph, make: () => renderISteps(fountainO(ph), { u0: -40, u1: 40, v0: -40, v1: 40, z1: 54 }), done: (s) => { SPR.fountain[ph] = s; } });
   jobs.push({ at: [CTRL.u, CTRL.v], ck: 'ctrl', make: () => renderISteps(ctrlTowerModel, { u0: -24, u1: 24, v0: -42, v1: 6, z1: 194 }), done: (s) => { SPR.ctrl = s; } });
-  // the smart city's: a turbine's mast, the park's gate, the farmbots in their frames, the shuttle, the rowboat
+  // the smart city's: a turbine's mast, the park's gate, the farmbots in their frames, the rowboat
   jobs.push({ at: [AXIS, WIND[0].v], ck: 'turbine', make: () => renderISteps(turbineO, { u0: -12, u1: 12, v0: -18, v1: 12, z1: WIND_H + 10 }), done: (s) => { SPR.turbine = s; } });
   jobs.push({ at: [GATE.u, GATE.v], ck: 'gate', make: () => renderISteps(gateO, { u0: -28, u1: 28, v0: -6, v1: 6, z1: 52 }), done: (s) => { SPR.gate = s; } });
   for (const [k, B] of [['rover0', roverO(0, false)], ['rover1', roverO(1, false)], ['roverB', roverO(0, true)], ['drone0', droneO(0)], ['drone1', droneO(1)], ['harvester0', harvesterO(0)], ['harvester1', harvesterO(1)]])
     jobs.push({ at: [120, 300], ck: 'bot:' + k, make: () => renderISteps(B, { u0: -17, u1: 17, v0: -9, v1: 13, z1: 34 }), done: (s) => { SPR.bots[k] = s; } });
-  jobs.push({ at: [SHUTTLE.u, SHUTTLE_V], ck: 'shuttle', make: () => renderISteps(shuttleO, { u0: -SHUTTLE_L - 2, u1: SHUTTLE_L + 2, v0: -13, v1: 13, z1: 32 }), done: (s) => { SPR.shuttle = s; } });
-  jobs.push({ at: [AXIS, HIGH.v1], ck: 'shelter', make: () => renderISteps(shelterO, { u0: -24, u1: 24, v0: -10, v1: 4, z1: 34 }), done: (s) => { SPR.shelter = s; } });
   for (let fr = 0; fr < 2; fr++) jobs.push({ at: [BOAT.cu, BOAT.cv], ck: 'boat' + fr, make: () => renderISteps(boatO(fr), { u0: -15, u1: 15, v0: -11, v1: 11, z1: 7 }), done: (s) => { SPR.boat[fr] = s; } });
   // the jet in each way it turns, its shadow with each that stands on the ground
   for (const [k, P] of Object.entries(JET_POSES)) jobs.push({ at: [PLANE_AT.u, PLANE_AT.v], ck: 'jet:' + k, make: function* () {
@@ -4026,8 +4021,7 @@ function workJobs(ms) {
    farming off to the sides"). What runs the town, at the Mini's scale: THE WIND MEADOW's turbines north west
    behind the tower, their blades turned over their masts each beat (rotorSpr); THE FARMBOTS down the edges, round friendly
    machines with no faces but an eye, each at its own work up and down its row (a rover watering and picking,
-   a drone misting from above, a harvester in the wheat); THE SHUTTLE, a pod that drives itself up and down Main
-   Street, stopping at the square and the park; and on the lake a rowboat drifting. None of them is a person,
+   a drone misting from above, a harvester in the wheat); and on the lake a rowboat drifting. None of them is a person,
    so none has a name card of anyone, only what it is —— */
 // THE TURBINES: where each stands, how fast it turns (each its own, so they never turn in step)
 const WIND_H = 150, WIND_R = 56, WIND_HUB = 8;
@@ -4126,51 +4120,6 @@ const harvesterO = (fr) => (x, y, z) => {
   }
   return null;
 };
-// THE TRAM along Main Street (Zoe, 2026-12-03: "no cars only futuristic public transit"): the town has no cars
-// and no roads, only Main Street's setts and, down its middle, the tram's two steel rails. The tram is two white
-// cars joined in the middle (its length across the view), noses sloped at both ends, a band of glass down its
-// side lit within, Tria teal under it, solar glass on its roof, its lamps at each end; it drives itself from
-// stop to stop, a glass shelter at each with a solar roof and a bench, the park's gate the stop on the axis
-const SHUTTLE_V = HIGH.mid + 2, SHUTTLE_STOPS = [110, PLACE.cafe.cu, AXIS, PLACE.news.cu, 1150], SHUTTLE_L = 46, RAILS = [HIGH.mid - 5, HIGH.mid + 9];
-const shuttleO = (x, y, z) => {
-  const ax = Math.abs(x), ay = Math.abs(y), cx = Math.abs(ax - 23.5);
-  const wd = Math.min(hyp(ax - 8, z - 3.4), hyp(ax - 37, z - 3.4));
-  if (wd < 3.4 && ay > 6 && ay < 10.5) return wd < 1.1 ? 'chrome@3' : 'solar@0';
-  const nose = Math.max(0, ax - (SHUTTLE_L - 12)), top = 29 - nose * nose * 0.12;
-  if (rrIn(x, y, 0, 0, SHUTTLE_L, 10.5, 7) <= 0 || z < 3 || z >= top) return null;
-  if (ax < 1.2 && y > 8) return z > 6 ? 'chrome@2' : null;                                     // where the cars join
-  if (z > top - 1.4) return ax < SHUTTLE_L - 14 && ay < 8 && ax > 2 ? (mod(x, 5) < 0.8 ? 'chrome@3' : 'solar@2') : 'pearl@4';
-  if (y > 9) {
-    if (z > 12 && z < top - 4 && ax < SHUTTLE_L - 5 && ax > 2.5) return cx < 5 && z < 25 ? (Math.abs(ax - 23.5) < 0.6 ? 'pearl@3' : 'aero@1!') : mod(ax, 11) < 1.2 ? 'pearl@4' : mod(x * 0.7 + z, 17) < 1.6 ? 'aero@4' : 'aero@2!';
-    if (z > 7 && z < 10) return 'tria@3';
-  }
-  if (ax > SHUTTLE_L - 3 && z > 8 && z < 12 && ay < 6) return 'cream@4!';
-  return z < 7 ? 'pearl+' : 'pearl~';
-};
-// a stop's shelter on Main Street's south pavement: glass sides and back, a solar roof, a bench, a teal post
-const SHELTERS = SHUTTLE_STOPS.filter(u => Math.abs(u - AXIS) > 40).map(u => ({ u: u + 40, v: HIGH.v1 - 2 }));
-const shelterO = (x, y, z) => {
-  const ax = Math.abs(x);
-  if (ax > 22 || y < -9 || y > 2) return null;
-  if (z >= 30 && z < 32.5) return y > 0.5 || ax > 21 ? 'pearl@4' : mod(x, 6) < 0.8 ? 'chrome@3' : 'solar@2';
-  if (z >= 30) return null;
-  if (ax > 20.5 || y < -8) return mod(z, 10) < 1 || ax > 21.4 && y > -1 ? 'pearl@4' : 'aero@3';
-  if (y < -3 && y > -8 && z >= 9 && z < 11) return 'timber@3';
-  if (y < -5 && y > -8 && z < 9 && ax > 15 && ax < 17) return 'chrome';
-  if (Math.abs(x + 17) < 1.2 && Math.abs(y + 1) < 1.2 && z < 30) return z > 22 ? 'tria@3!' : 'pearl+';
-  return null;
-};
-const SHUTTLE = { u: 410, dir: 1, wait: 0, stop: -1 };
-function stepShuttle(dt) {
-  if (reduce) return;
-  const S = SHUTTLE;
-  if (S.wait > 0) { S.wait -= dt; return; }
-  const next = S.dir > 0 ? SHUTTLE_STOPS.find(u => u > S.u + 1) : [...SHUTTLE_STOPS].reverse().find(u => u < S.u - 1);
-  if (next === undefined) { S.dir = -S.dir; return; }
-  const d = Math.abs(next - S.u), sp = Math.min(46, 8 + d * 0.6);
-  S.u += S.dir * Math.min(d, sp * dt);
-  if (Math.abs(next - S.u) < 0.5) { S.u = next; S.wait = 4; }
-}
 // THE ROWBOAT on the lake, drifting a slow loop round its middle, its oars dipping
 const BOAT = { cu: POND[0][0], cv: POND[0][1] + 16, r: 28 };
 const boatO = (fr) => (x, y, z) => {
@@ -4423,7 +4372,6 @@ function bakeSolids() {
   solids.push({ c: [PLAZA.cu, PLAZA.cv, SUN_R + 2] }, { c: [FOUNTAIN.cu, FOUNTAIN.cv, 40] }, { c: [CTRL.u, CTRL.v, 22] });
   for (const T of WIND) solids.push({ c: [T.u, T.v, 6] });
   for (const s of [-1, 1]) solids.push({ c: [GATE.u + s * 20, GATE.v, 4] });
-  for (const H of SHELTERS) solids.push({ box: [H.u - 22, H.v - 9, H.u + 22, H.v - 6] });
   // the parked plane
   solids.push({ box: [PLANE_AT.u - 52, PLANE_AT.v - 7, PLANE_AT.u + 52, PLANE_AT.v + 7] });
   for (const s of [-1, 1]) solids.push({ box: [PLANE_AT.u + FAN_X0, PLANE_AT.v + s * FANS - 4, PLANE_AT.u + FAN_X1, PLANE_AT.v + s * FANS + 4] });
@@ -4496,7 +4444,7 @@ const ROUTES = [];
   const across = (v, us) => [...new Set(us)].sort((a, b) => a - b).map(u => [u, v]);
   ROUTES.push(
     // Main Street, end to end
-    across(MS, [EDGE + 40, ...SHUTTLE_STOPS, AVE_W, AVE_E, T.cu, H.cu, WORLD_W - EDGE - 30]),
+    across(MS, [EDGE + 40, 110, PLACE.cafe.cu, AXIS, PLACE.news.cu, 1150, AVE_W, AVE_E, T.cu, H.cu, WORLD_W - EDGE - 30]),
     // the square: along the tower's and the hall's fronts, round the sundial, down to Main Street
     across(SQ, [sw, T.cu, AXIS - 72, AXIS + 72, H.cu, se]),
     [[AXIS - 72, SQ], [AXIS - 88, PLAZA.cv], [AXIS - 52, PLAZA.cv + 64], [AXIS, PLAZA.cv + 76], [AXIS + 52, PLAZA.cv + 64], [AXIS + 88, PLAZA.cv], [AXIS + 72, SQ]],
@@ -4891,7 +4839,6 @@ function poolsNow() {
   for (const [u, v, k] of DECOR) { if (k === 'lamp') P.push([u, v, 30, '#ffcf7a']); else if (k === 'bollard') P.push([u, v, 14, '#ffcf7a']); }
   for (const Q of PLACES) P.push([Q.cu + Q.door, Q.fv + 12, Q.kiosk ? 26 : 34, '#ffd98a']);
   lotsNow.forEach((lot, li) => { if (SPR.towers[li]) P.push([lot.L.cu, lot.L.fv + 14, 44, '#ffd98a']); });
-  for (const P2 of [SHUTTLE]) P.push([P2.u, SHUTTLE_V + 12, 30, '#fff1c8']);
   return P;
 }
 
@@ -5006,7 +4953,7 @@ function drawCity() {
     const box = SOLID_BOX[k];
     add({ kind: TREES.has(k) ? 'tree' : 'decor', s, u, v, k, id: 'd' + u + ',' + v, park: inBox(COMMONS, u, v), big: !!box && box[0] > 15 }, box ? [u - box[0], v - box[1], u + box[0], v + box[2]] : fpAt(u, v));
   }
-  // THE SMART CITY: the Wind Meadow's turbines, the park's gate, the farmbots at their work, the tram, the
+  // THE SMART CITY: the Wind Meadow's turbines, the park's gate, the farmbots at their work, the
   // rowboat on the lake
   if (SPR.turbine) for (const T of WIND) if (vis(T.u, T.v, { ax: WIND_R + 4, ay: WIND_H + WIND_R + 4, width: 2 * WIND_R + 8, height: WIND_H + WIND_R + 40 }))
     add({ kind: 'turbine', T, P: MEADOW_AT, s: SPR.turbine, u: T.u, v: T.v, id: 'w' + T.u }, fpAt(T.u, T.v));
@@ -5020,8 +4967,6 @@ function drawCity() {
     const s = SPR.bots[key]; if (!s || !vis(b.u, b.v, s, z)) continue;
     add({ kind: 'bot', b, P: BOT_AT[b.kind], s, u: b.u, v: b.v, z, flip: b.dir < 0 && b.kind === 'rover', id: 'b' + b.k }, fpAt(b.u, b.v));
   }
-  if (SPR.shelter) for (const H of SHELTERS) if (vis(H.u, H.v, SPR.shelter)) add({ kind: 'decor', P: SHUTTLE_AT, s: SPR.shelter, u: H.u, v: H.v, big: true }, [H.u - 22, H.v - 9, H.u + 22, H.v + 2]);
-  if (SPR.shuttle && vis(SHUTTLE.u, SHUTTLE_V, SPR.shuttle)) { const u = Math.round(SHUTTLE.u); add({ kind: 'shuttle', P: SHUTTLE_AT, s: SPR.shuttle, u, v: SHUTTLE_V, big: true, id: 'shuttle' }, [u - SHUTTLE_L, SHUTTLE_V - 10, u + SHUTTLE_L, SHUTTLE_V + 10]); }
   { const a = reduce ? 0.6 : t * 0.045, u = Math.round(BOAT.cu + Math.cos(a) * BOAT.r), v = Math.round(BOAT.cv + Math.sin(a) * BOAT.r * 0.45), s = SPR.boat[reduce ? 0 : Math.floor(t * 1.4) % 2];
     if (s && vis(u, v, s)) add({ kind: 'boat', s, u, v, bob: !reduce && Math.floor(t * 1.1) % 2, P: COMMONS_AT }, fpAt(u, v)); }
   for (const w of walkers) {
@@ -5924,7 +5869,7 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
   if (!document.hidden) {
     t += dt;
-    stepWalkers(dt); stepBots(dt); stepShuttle(dt); wxStep(dt);
+    stepWalkers(dt); stepBots(dt); wxStep(dt);
     if (scene === 'city') { stepPlayer(dt); followCam(dt); } else stepRoom(dt);
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
@@ -6005,7 +5950,6 @@ function findTarget() {
   T.push({ key: 'commons', u: GATE.u, v: GATE.v + 10, r: 30, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   for (const W of WIND) T.push({ u: W.u, v: W.v + 8, r: 30, name: MEADOW_AT.name, verb: 'Look', go: () => showPlace(MEADOW_AT) });
   for (const b of BOTS) T.push({ u: b.u, v: b.v + 6, r: 26, name: BOT_AT[b.kind].name, verb: 'Look', go: () => showPlace(BOT_AT[b.kind]) });
-  if (SHUTTLE.wait > 0) T.push({ u: SHUTTLE.u, v: SHUTTLE_V + 12, r: 40, name: SHUTTLE_AT.name, verb: 'Look', go: () => showPlace(SHUTTLE_AT) });
   const F = planeAt(t + PLANE_T0);
   if (F && F.parked) T.push({ u: F.u, v: F.v + 30, r: 60, z: 44, name: FLIGHT_AT.name, verb: 'Look', go: () => showPlace(FLIGHT_AT) });
   for (const w of walkers) T.push({ u: w.u, v: w.v, r: 30, z: 58, name: nameOf(w.r), verb: 'Say hi', w, go: () => sayHi(w) });
@@ -6524,7 +6468,7 @@ if (DEV) window.TC = {
   go: (u, v, face) => { player.u = u; player.v = v; if (face) player.face = face; cam.free = false; const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
-  jobsLeft: () => jobs.length, PLANTS_O, WILD, TREE_KINDS, DECOR, shuttleO, shelterO, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
+  jobsLeft: () => jobs.length, PLANTS_O, WILD, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
 };
 
 </script>
