@@ -32126,11 +32126,19 @@
         }
         post({ tria: 'init', city });
       };
-      const later = setTimeout(() => send(null), 1000);
+      // a phone that already keeps your home goes in at once (Zoe, 2026-12-03: "uberquick"), the account's
+      // homes following, yours with them in case it's newer; only a phone with none waits up to a second,
+      // so a home made on another phone isn't met by the maker
+      let kept = false;
+      try { kept = !!localStorage.getItem(`triacity.home.${meU ? meU.id : 'local'}`); } catch { /* private */ }
+      const later = setTimeout(() => send(null), kept ? 0 : 1000);
       Store.cityHomes().then((homes) => {
         clearTimeout(later);
         if (!sent) send(homes);
-        else if (homes) post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini })) });
+        else if (homes) {
+          const mine = meU && homes.find(h => h.id === meU.id);
+          post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini })), home: mine ? { mini: mine.mini, room: mine.room, at: mine.at } : undefined });
+        }
       }, () => { clearTimeout(later); send(null); });
     }
     let runSeed = 0, runIntro = false;

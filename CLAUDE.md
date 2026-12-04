@@ -561,7 +561,7 @@ Tria teal yours. **Its lights say whether its resident is really around** (Zoe, 
 people's apartment lights on or off as indicators of actually being active or not on the app"): on
 (warm, a curtain and a hung bulb, `lit()` 1) if they opened Tria today or yesterday, off (a beige
 blind half down, nothing shining, 3) if not. `supabase/city-lights.sql`'s `city_lights()` reads the
-open ping's `user_days` and hands out only WHO, never when (**NOT run** as of 2026-11-29); until it
+open ping's `user_days` and hands out only WHO, never when (**confirmed run** 2026-12-03: anon `rpc/city_lights` answers 42501 "permission denied", not PGRST202); until it
 answers, `Store.cityLightsSeen` lights anyone with a post, comment or like the reader can see from the
 last 36 hours. `r.on` rides `init`, `{tria: lights}` if it lands later; the cards say Lights on or off. **A lit window wears its resident's colour** (Zoe, 2026-12-03: "every window light signaling a users activity on mini heights to be the users' color preference"): `cityInk` in app.js hands each resident's heart as a hex (`ink`: a pick's hex, a photo's `heartsFrom(...).dk`, `#00c9ce` for Tria's own, a white light for None; a photo not yet sampled follows as `{tria: inks}`), and `windowArt(k, ink)` paints the lit room's wall, curtain, bulb and glow in it, and your own glass too (the heart bubble still says which is yours).
 **Your window wears a heart bubble** (`drawHomeMark`, `HOME_MARK`; Zoe: "redesign the indicator above

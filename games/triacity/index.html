@@ -103,10 +103,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
    my mini below") */
 .app > .pad{pointer-events:none}
 .pad{flex:none;position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"dpad . btns" "mid mid mid";align-items:end;row-gap:14px;column-gap:10px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
-.dpad{grid-area:dpad}
-.btns{grid-area:btns}
 .pad > *{pointer-events:auto}
-.dpad{flex:none;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
+.dpad{grid-area:dpad;flex:none;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
   background:var(--glass-bg);border:var(--glass-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
 .dpad svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--dur-quick) var(--ease)}
 .dpad[data-dir*="u"] .u,.dpad[data-dir*="d"] .d,.dpad[data-dir*="l"] .l,.dpad[data-dir*="r"] .r{stroke:var(--text)}
@@ -115,7 +113,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .mid{grid-area:mid;min-width:0;display:flex;gap:8px}
 .mid .pill{flex:1 1 0;min-height:44px;padding:0 10px;font-size:.92rem}
 @media (min-width:600px){.mid{justify-self:center;width:340px}}
-.btns{flex:none;position:relative;width:156px;height:140px}
+.btns{grid-area:btns;flex:none;position:relative;width:156px;height:140px}
 .btn{position:absolute;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;border-radius:50%;cursor:pointer;touch-action:none;color:var(--text);
   background:var(--glass-bg);border:var(--pill-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));transition:transform var(--dur-quick) var(--ease)}
 .btn b{font-weight:700;font-size:1.55rem;line-height:1}
@@ -267,6 +265,9 @@ const mod = (a, n) => ((a % n) + n) % n;
 // a length, two or three across: Math.hypot guards overflow nothing here ever reaches and is several times
 // slower in both engines, and the models ask it millions of times as the city is made
 const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c);
+// a #rrggbb as one number, each colour parsed once (a sprite asks it for every pixel)
+const hexInt = (hex) => { let n = hexInt.m.get(hex); if (n === undefined) hexInt.m.set(hex, n = parseInt(hex.slice(1), 16)); return n; };
+hexInt.m = new Map();
 function vnoise(x, y, seed = 0) {
   const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
   const a = hash(ix, iy, seed), b = hash(ix + 1, iy, seed), c = hash(ix, iy + 1, seed), d = hash(ix + 1, iy + 1, seed);
@@ -372,7 +373,7 @@ function paint(tr, { outline = true } = {}) {
     return (nu * LIGHT[0] + nv * LIGHT[1] + nz * LIGHT[2]) / n;
   };
   let glow = null;
-  const set = (i, hex) => { const n = parseInt(hex.slice(1), 16); d[i * 4] = n >> 16; d[i * 4 + 1] = (n >> 8) & 255; d[i * 4 + 2] = n & 255; d[i * 4 + 3] = 255; };
+  const set = (i, hex) => { const n = hexInt(hex); d[i * 4] = n >> 16; d[i * 4 + 1] = (n >> 8) & 255; d[i * 4 + 2] = n & 255; d[i * 4 + 3] = 255; };
   for (let i = 0; i < w * h; i++) {
     const k = hit[i]; if (k < 0) continue;
     const M = MATS[g[k]], f = face[i], z = zOf(k);
@@ -402,20 +403,11 @@ function paint(tr, { outline = true } = {}) {
     }
     for (const i of o) set(i, K);
   }
-  x.putImageData(im, 0, 0);
-  c.ax = tr.ax; c.ay = tr.ay;
-  // what's ink, for a tap to ask
-  c.alpha = new Uint8Array(w * h); for (let i = 0; i < w * h; i++) c.alpha[i] = d[i * 4 + 3] ? 1 : 0;
-  // what shines after dark, on a canvas of its own laid over the sprite at night
-  if (glow) {
-    const gc = document.createElement('canvas'); gc.width = w; gc.height = h;
-    const gx = gc.getContext('2d');
-    for (let k = 0; k < glow.length; k += 2) { gx.fillStyle = glow[k + 1]; gx.fillRect(glow[k] % w, Math.floor(glow[k] / w), 1, 1); }
-    c.glow = gc;
-  }
+  spriteOf(w, h, tr.ax, tr.ay, d, glow, c, im);
+  delete c.kept;                                    // My Space's, never kept
   return c;
 }
-const render = (model, R, Z) => paint(trace(voxelize(model, R, Z)));
+const render =(model, R, Z) => paint(trace(voxelize(model, R, Z)));
 const inkAt = (s, x, y) => { x = Math.floor(x); y = Math.floor(y); return x >= 0 && y >= 0 && x < s.width && y < s.height && s.alpha[y * s.width + x] === 1; };
 
 
@@ -546,8 +538,6 @@ function* renderISteps(model, { u0, u1, v0, v1, z1 }, { outline = true } = {}) {
 // a sprite from its pixels: the canvas, its anchor, what's ink (for a tap to ask) and what shines after dark
 // (a list of pixel, colour) on a glow canvas of its own. Made here as it is traced, and again from THE KEPT
 // SPRITES, which hold exactly these, so a kept one is the same sprite
-const hexInt = (hex) => { let n = hexInt.m.get(hex); if (n === undefined) hexInt.m.set(hex, n = parseInt(hex.slice(1), 16)); return n; };
-hexInt.m = new Map();
 function spriteOf(W, H, ax, ay, d, glow, c, im) {
   if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; }
   const x = c.getContext('2d');
@@ -863,8 +853,6 @@ const bayAt = (x) => {
   const b = Math.min(WING - 1, Math.floor(a / BAY));
   return { b, dx: Math.abs(a - BAY * (b + 0.5)), pier: Math.abs(a - BAY * Math.round(a / BAY)), k: Math.round(a / BAY) };
 };
-// how far up the screen the tower reaches over its roof's front edge: the triad's top
-const TOWER_REACH = CROWN_Z + 14;
 const archZ = (x) => CYL_UP + ARCH_A * (1 - (x / CYL_X) ** 2);
 const TRIAD_AT = [[0, 21, 'tria@4!'], [-7, 9, 'mint@4!'], [7, 9, 'tria@3!']];
 function towerModel(T, floors) {
@@ -1937,8 +1925,6 @@ const parasolO = (x, y, z) => {
   for (const s of [-1, 1]) if (hyp(x - s * 12, y + s * 2) < 3.2 && z < 10) return z > 8 ? 'timber@4' : hyp(x - s * 12, y + s * 2) < 1 ? 'chrome' : null;
   return null;
 };
-const mastO = (x, y, z) => hyp(x, y) > 1.6 || z >= 66 ? null : z > 64 ? 'chrome+' : z < 3 ? 'chrome' : 'pearl';
-const bollardO = (x, y, z) => hyp(x, y) > 2.2 ? null : z < 12 ? 'pearl' : z < 15 ? 'cream@4!' : z < 16 ? 'pearl@4' : null;
 // THE SUNDIAL, larger (Zoe: "made the sundial larger"): a round dais of three steps, the hours in gold round
 // its top, gold hour stones at its rim, and a great gold gnomon along the north and south line, rising to the
 // north at Provo's 40 degrees. Its shadow is the real sun's (GNOMON, as the city draws)
@@ -2643,7 +2629,6 @@ function miniPixels(m, pose = 'stand') {
     if (y === hem && (L.big || t === 'Turtleneck')) return x % 2 ? tone(tc, -0.2) : tone(tc, -0.1);
     return tc;
   };
-  const topCol0 = () => tc;
   for (let y = 15; y <= hem; y++) {
     const wide = L.build === 'Plus' && y >= 21 && y <= 25 ? 1 : 0;
     for (let x = tx0 - wide; x <= tx1 + wide; x++) {
@@ -6183,6 +6168,14 @@ window.addEventListener('message', (e) => {
     // everyone's Minis, from the account: a resident's own, in place of the city's guess
     const by = new Map(m.homes.map(h => [String(h.id), h]));
     for (const r of residents) { const h = by.get(r.id); if (h && h.mini) r.mini = h.mini; }
+    // and yours, when the account's is newer than this phone's (Tria sends the city at once when the phone
+    // keeps a home, so the account's comes after)
+    const theirs = m.home;
+    if (theirs && theirs.mini && home && (+theirs.at || 0) > home.at) {
+      home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), at: +theirs.at || 0 };
+      try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ }
+      setDock();
+    }
     for (const w of walkers) w.mini = cleanMini(w.r.mini, w.r.id);
     draw();
   }
@@ -6213,7 +6206,7 @@ if (DEV) window.TC = {
   go: (u, v, face) => { player.u = u; player.v = v; if (face) player.face = face; cam.free = false; const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
-  jobsLeft: () => jobs.length, shuttleO, shelterO, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOTS, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H, windowArt, paneAt, PANE_W, PANE_H,
+  jobsLeft: () => jobs.length, shuttleO, shelterO, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
 };
 
 </script>
