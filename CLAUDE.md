@@ -338,6 +338,17 @@ NEAR you. `hyp` replaces `Math.hypot` (several times slower, millions of calls),
 (route()'s first line, `gameAt`): the world landing behind the page re-routed it and remounted the
 game every open, throwing the load away (and in two, it would have said you left).
 
+**THE WILDS' ANIMALS (2026-12-04)** (Zoe: "add dolphins, deer, birds, etc to the wilderness around mini city.
+subltle"): hand drawn pixel sprites (`pixSpr`, `FAUNA_SPR`; the deer by `deerRows`, about a Mini's shoulder high),
+never voxel models, never in WILD (so never kept, never in the shade mask) and never solids. `FAUNA` (found once off
+`faunaOk`: open wild ground, off water and trails, clear of trunks) holds mule deer in herds of two or three
+(graze, look, walk; heads up at you within 130 of the hedge), cottontails in the foothills (sit, hop, run off) and
+mallards circling the tarn, each a `critter` item sorted with the trees (`faunaItems`); a tap on a deer or rabbit
+`startle`s it. On the ground layer (the sea is behind everything) `drawPodsGulls`: two `PODS` swimming up and down
+the coast, a fin a while and now and then a leap with its splash, and `GULLS` wheeling over the shore. Over the
+items `drawSkyBirds`: `FLOCKS` crossing the woods now and then and a hawk over the foothills. Birds only while
+`flying(L)` (day, no rain, storm or heavy snow); Reduce Motion stills the deer and rabbits and draws no birds or
+dolphins. **Name trap:** My Space already has a `drawSea`; a second one silently replaced it.
 **The foliage, grown again, and THE WILDS (2026-12-03)** (Zoe: "redesign all foliage in mini city to be prettier
 and more organic looking. Add forestry and natural anvironments outside mini city", then "redesign the park willows").
 THE FOLIAGE in the game: every tree is `broadleaf` (a leaning, tapering trunk out of a root flare, forking into limbs

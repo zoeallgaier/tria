@@ -4560,6 +4560,221 @@ function wildKind(u, v, e, reg, r) {
   for (const [cu, cv] of [[260, WORLD_H + 200], [1000, WORLD_H + 260], [880, WORLD_H + 520], [-200, WORLD_H + 380], [WORLD_W + 240, WORLD_H + 300]])
     for (let k = 0; k < 6; k++) { const a = hash(k, cu, 620) * 6.283, d = 12 + hash(k, cv, 621) * 34; WILD.push([Math.round(cu + Math.cos(a) * d), Math.round(cv + Math.sin(a) * d), k % 2 ? 'boulder_1' : 'boulder']); }
 }
+/* ════ THE WILDS' ANIMALS (Zoe, 2026-12-04: "add dolphins, deer, birds, etc to the wilderness around mini city.
+   subtle") ═══════════════════════════════════════════════════════════════════════════════════════════════
+   Few and small, hand drawn pixel sprites (no voxel models, nothing kept): mule deer in little herds in the
+   clearings, grazing, looking up, ambling on, and looking your way when you come to the hedge; cottontails in the
+   foothills, sitting and hopping; mallards drifting on the tarn; a pod of dolphins out at sea, a fin now and then
+   and once in a while a leap; gulls wheeling over the shore; a flock of songbirds crossing the woods now and
+   then and a hawk soaring over the foothills. A tap on a deer or a rabbit startles it off. Birds keep to their
+   roosts after dark and in rain or a storm; under Reduce Motion the deer and rabbits stand still and nothing
+   flies or leaps. Never solids, never in WILD (so never in the shade mask or the kept sprites) */
+const pixSpr = (rows, pal, ax) => {
+  const W = Math.max(...rows.map(r => r.length)), H = rows.length, c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = W; c.height = H; c.alpha = new Uint8Array(W * H);
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (pal[r[x]]) { g.fillStyle = pal[r[x]]; g.fillRect(x, y, 1, 1); c.alpha[y * W + x] = 1; } });
+  c.ax = ax ?? W >> 1; c.ay = H - 1; return c;
+};
+// a mule deer, facing right, drawn into a grid of palette letters: its pose 's' standing, 'w' mid stride, 'g' head
+// down grazing; a buck wears his antlers. About a Mini's shoulder high, big mule deer ears, a white rump
+function deerRows(pose, buck) {
+  const W = 30, H = 28, G = Array.from({ length: H }, () => Array(W).fill('.'));
+  const put = (x, y, c) => { x = Math.round(x); y = Math.round(y) + 2; if (x >= 0 && y >= 0 && x < W && y < H) G[y][x] = c; };
+  const ell = (cx, cy, rx, ry, c) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(x, y, c); };
+  const line = (x0, y0, x1, y1, w, c) => { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2) + 1; for (let i = 0; i <= n; i++) { const q = i / n; for (let k = 0; k < w; k++) put(x0 + (x1 - x0) * q + k, y0 + (y1 - y0) * q, c); } };
+  // the legs first, so the body sits over their tops: [x at the hip, x at the hoof] each
+  const legs = pose === 'w' ? [[7, 4], [9, 12], [19, 16], [21, 24]] : [[7, 6], [9, 9], [19, 19], [21, 21]];
+  legs.forEach(([x0, x1], i) => { line(x0, 17, x1, 22, 2, i % 2 ? 'b' : 'B'); line(x1, 22, x1, 24, 1, 'd'); put(x1 + 1, 23, 'd'); put(x1, 25, 'k'); put(x1 + 1, 25, 'k'); });
+  ell(8, 16, 3.4, 2.6, 'b');                                      // the haunch
+  ell(13.5, 14, 9, 3.8, 'b');                                     // the body
+  for (let x = 6; x < 22; x++) { for (let y = 0; y < H; y++) if (G[y][x] === 'b') { G[y][x] = 'B'; break; } }   // the darker back
+  for (let x = 9; x < 20; x++) put(x, 17, 'l');                   // the belly
+  ell(5.2, 13.6, 1.8, 2.4, 'w'); put(4, 11, 'w'); put(3, 12, 'w'); put(3, 13, 'k');   // the rump, the tail's black tip
+  if (pose === 'g') {
+    line(19, 12, 24, 19, 3, 'b'); line(23, 13, 26, 19, 1, 'l');   // the neck, down
+    ell(26, 20.6, 2.4, 1.8, 'b'); line(26, 21, 28, 23, 2, 'b'); put(29, 23, 'k'); put(26, 20, 'k');
+    ell(23.4, 17.6, 1.2, 2, 'e'); ell(25.2, 17.2, 1.2, 2, 'E');
+    if (buck) { line(25, 17, 28, 15, 1, 'a'); put(28, 14, 'a'); put(26, 15, 'a'); }
+  } else {
+    line(19, 13, 22, 6, 3, 'b'); line(23, 8, 23, 12, 1, 'l');     // the neck, up
+    ell(23.5, 5, 2.6, 2, 'b'); line(25, 5, 28, 6, 2, 'b'); put(28, 5, 'k'); put(23, 4, 'k');
+    ell(20.4, 2, 1.3, 2.2, 'e'); ell(25.4, 1.8, 1.3, 2.2, 'E');
+    if (buck) { line(22, 2, 21, -2, 1, 'a'); line(24, 2, 26, -2, 1, 'a'); }
+  }
+  return G.map(r => r.join(''));
+}
+const DEER_PAL = { b: '#94704c', B: '#7a5a3a', d: '#5e432b', l: '#d8c6a2', w: '#f2ebdc', k: '#2a2019', e: '#86664a', E: '#6e5038', a: '#d6c196' };
+const FAUNA_SPR = {};
+for (const buck of [0, 1]) for (const pose of ['s', 'w', 'g']) FAUNA_SPR['deer' + buck + pose] = pixSpr(deerRows(pose, buck), DEER_PAL, 14);
+{
+  const RP = { b: '#a48c6c', e: '#8a7255', w: '#f5f0e6', l: '#dccfb6', k: '#2a2019' };
+  FAUNA_SPR.rabS = pixSpr(['.....e..', '....ee..', '....bbb.', '.bbbbbbk', 'wbbbbbb.', '.bllbb..'], RP, 4);
+  FAUNA_SPR.rabH = pixSpr(['......e.', '.....ee.', '.bbbbbbb', 'wbbbbbbk', '..b...b.', '.b.....b'], RP, 4);
+  FAUNA_SPR.duck = pixSpr(['.....gg.', '.....ggy', '.kbbbbr.', '..bbbbb.'], { g: '#2f6b3a', y: '#e0b23a', b: '#9a948a', r: '#7a4a32', k: '#3a3a36' }, 4);
+  FAUNA_SPR.hen = pixSpr(['.....bb.', '.....bby', '.kbbbbb.', '..bbbbb.'], { b: '#8a6e4e', y: '#d09a3a', k: '#5a4632' }, 4);
+  // the dolphin, flat, then sheared nose up (out of the water) and nose down (back in)
+  const DOL = ['.......G.......', '......GG.......', 'G..GGGGGGGGGG..', '.ggggggggggggkg', 'G..llllllllgg..', '.......l.......'], DP = { G: '#4b5f72', g: '#60778b', l: '#c5d3dd', k: '#1c2630' };
+  const shear = (s) => { const H = DOL.length + 7, out = Array.from({ length: H }, () => Array(15).fill('.')); DOL.forEach((r, y) => [...r].forEach((ch, x) => { const yy = y + 3 + Math.round((x - 7) * s); if (ch !== '.' && yy >= 0 && yy < H) out[yy][x] = ch; })); return out.map(r => r.join('')); };
+  FAUNA_SPR.dolUp = pixSpr(shear(-0.42), DP, 7); FAUNA_SPR.dol = pixSpr(shear(0), DP, 7); FAUNA_SPR.dolDn = pixSpr(shear(0.42), DP, 7);
+  FAUNA_SPR.fin = pixSpr(['..G.', '.GG.', 'GGGG'], DP, 2);
+}
+// where they live, found once: open ground in the wilds a little way out, off the water and the trails, clear of trunks
+const FAUNA = { deer: [], rabbits: [], ducks: [] };
+const wildTreeNear = (u, v, r) => WILD.some(([a, b, k]) => TREES.has(k) && Math.abs(a - u) < r && Math.abs(b - v) < r);
+const faunaOk = (u, v, e0, e1) => { const e = outOf(u, v); return e > e0 && e < e1 && v > 50 && wildWater(u, v) < -16 && trailWild(u, v) > 14 && !wildTreeNear(u, v, 10); };
+{
+  const herds = [];
+  for (let k = 0; k < 900 && herds.length < 6; k++) {
+    const u = -260 + hash(k, 1, 700) * (WORLD_W + 520), v = 60 + hash(k, 2, 700) * (WORLD_H + 200);
+    if (!faunaOk(u, v, 58, 210) || woodsWild(u, v) > 0.5 || herds.some(h => hyp(h[0] - u, h[1] - v) < 360)) continue;
+    herds.push([u, v]);
+  }
+  herds.forEach(([hu, hv], h) => {
+    const n = 2 + (hash(h, 3, 701) > 0.5 ? 1 : 0);
+    for (let i = 0; i < n; i++) {
+      let u = hu + (hash(h, i, 702) - 0.5) * 34, v = hv + (hash(h, i, 703) - 0.5) * 34;
+      if (!faunaOk(u, v, 40, 260)) { u = hu + i * 9; v = hv; }
+      FAUNA.deer.push({ hu, hv, u, v, buck: i === 0 && hash(h, 4, 701) > 0.4 ? 1 : 0, st: 'graze', tm: 2 + hash(h, i, 704) * 8, face: hash(h, i, 705) > 0.5 ? 1 : -1, walked: 0, to: null, sp: 6 });
+    }
+  });
+  const burrows = [];
+  for (let k = 0; k < 900 && burrows.length < 7; k++) {
+    const u = -200 + hash(k, 1, 710) * (WORLD_W + 400), v = WORLD_H - 300 + hash(k, 2, 710) * 500;
+    if (!faunaOk(u, v, 30, 190) || burrows.some(h => hyp(h[0] - u, h[1] - v) < 170)) continue;
+    burrows.push([u, v]);
+    FAUNA.rabbits.push({ hu: u, hv: v, u, v, st: 'sit', tm: 1 + hash(k, 3, 710) * 5, face: hash(k, 4, 710) > 0.5 ? 1 : -1, hop: 0, run: 0, du: 0, dv: 0 });
+  }
+  for (let i = 0; i < 4; i++) FAUNA.ducks.push({ r: 26 + i * 9, a0: i * 1.9, sp: (i % 2 ? -1 : 1) * (0.05 + i * 0.008), hen: i % 2 });
+}
+const faceOf = (du, dv, was) => du - dv > 0.01 ? 1 : du - dv < -0.01 ? -1 : was;
+// a deer's next spot: near its herd's home, open ground
+function deerSpot(d, far) {
+  for (let k = 0; k < 12; k++) {
+    const a = Math.random() * 6.283, r = (far ? 40 : 10) + Math.random() * (far ? 30 : 26), u = (far ? d.u : d.hu) + Math.cos(a) * r, v = (far ? d.v : d.hv) + Math.sin(a) * r;
+    if (faunaOk(u, v, 36, 280) && (!far || !player || hyp(u - player.u, v - player.v) > hyp(d.u - player.u, d.v - player.v))) return { u, v };
+  }
+  return null;
+}
+function startle(c) {
+  if (c.st === undefined) return;
+  if ('buck' in c) { const s = deerSpot(c, true); if (s) { c.to = s; c.st = 'walk'; c.sp = 26; c.spooked = 6; } }
+  else { c.run = 4; c.tm = 0; c.spooked = 5; }
+}
+function stepFauna(dt) {
+  if (reduce) return;
+  for (const d of FAUNA.deer) {
+    d.tm -= dt; if (d.spooked) d.spooked = Math.max(0, d.spooked - dt);
+    const pd = player ? hyp(player.u - d.u, player.v - d.v) : 1e9;
+    if (d.st === 'walk') {
+      const du = d.to.u - d.u, dv = d.to.v - d.v, L = hyp(du, dv), s = Math.min(L, d.sp * dt);
+      if (L < 0.5) { d.st = d.sp > 10 ? 'look' : 'graze'; d.tm = d.sp > 10 ? 3 + Math.random() * 3 : 4 + Math.random() * 9; d.sp = 6; continue; }
+      d.u += du / L * s; d.v += dv / L * s; d.walked += s; d.face = faceOf(du, dv, d.face);
+      continue;
+    }
+    // someone at the hedge: heads up, looking your way, as long as you stay
+    if (pd < 130 && !d.spooked) { if (d.st !== 'look') { d.st = 'look'; d.tm = 2 + Math.random() * 2; } d.face = faceOf(player.u - d.u, player.v - d.v, d.face); if (pd < 60 && Math.random() < dt / 3) startle(d); continue; }
+    if (d.tm > 0) continue;
+    if (d.st === 'graze' && Math.random() < 0.55) { d.st = 'look'; d.tm = 1.5 + Math.random() * 3; }
+    else { const s = deerSpot(d, false); if (s) { d.to = s; d.st = 'walk'; } else { d.st = 'graze'; d.tm = 3; } }
+  }
+  for (const r of FAUNA.rabbits) {
+    r.tm -= dt; if (r.spooked) r.spooked = Math.max(0, r.spooked - dt);
+    const pd = player ? hyp(player.u - r.u, player.v - r.v) : 1e9;
+    if (pd < 70 && !r.run && !r.spooked) r.run = 3;
+    if (r.st === 'hop') {
+      r.hop += dt / 0.32;
+      const u = r.u + r.du * dt / 0.32, v = r.v + r.dv * dt / 0.32;
+      if (faunaOk(u, v, 20, 240)) { r.u = u; r.v = v; }
+      if (r.hop >= 1) { r.st = 'sit'; r.hop = 0; r.tm = r.run ? 0.12 : 0.6 + Math.random() * 4.5; if (r.run) r.run--; }
+      continue;
+    }
+    if (r.tm > 0) continue;
+    // a hop: away from you when running, else a nibble's step about its burrow
+    let a = Math.random() * 6.283;
+    if (r.run && player) a = Math.atan2(r.v - player.v, r.u - player.u) + (Math.random() - 0.5);
+    else if (hyp(r.u - r.hu, r.v - r.hv) > 30) a = Math.atan2(r.hv - r.v, r.hu - r.u);
+    const len = r.run ? 11 : 6;
+    r.du = Math.cos(a) * len; r.dv = Math.sin(a) * len; r.face = faceOf(r.du, r.dv, r.face); r.st = 'hop'; r.hop = 0;
+  }
+}
+// the deer, rabbits and ducks, standing things on the board, sorted with the trees
+function faunaItems(add, vis) {
+  FAUNA.deer.forEach((d, i) => {
+    const pose = d.st === 'walk' ? (Math.floor(d.walked / 3) % 2 ? 'w' : 's') : d.st === 'graze' ? 'g' : 's';
+    const s = FAUNA_SPR['deer' + d.buck + pose], u = Math.round(d.u), v = Math.round(d.v);
+    if (vis(u, v, s)) add({ kind: 'critter', c0: d, s, u, v, flip: d.face < 0, sh: 10, id: 'fd' + i }, fpAt(u, v, 4));
+  });
+  FAUNA.rabbits.forEach((r, i) => {
+    const s = r.st === 'hop' ? FAUNA_SPR.rabH : FAUNA_SPR.rabS, u = Math.round(r.u), v = Math.round(r.v), z = r.st === 'hop' ? Math.round(Math.sin(r.hop * Math.PI) * 3) : 0;
+    if (vis(u, v, s, z)) add({ kind: 'critter', c0: r, s, u, v, z, flip: r.face < 0, sh: 3, id: 'fr' + i }, fpAt(u, v));
+  });
+  FAUNA.ducks.forEach((k, i) => {
+    const a = k.a0 + (reduce ? 0 : t * k.sp), u = Math.round(TARN.u + Math.cos(a) * k.r), v = Math.round(TARN.v + Math.sin(a) * k.r * 0.8);
+    const s = k.hen ? FAUNA_SPR.hen : FAUNA_SPR.duck;
+    if (vis(u, v, s)) add({ kind: 'critter', s, u, v, flip: faceOf(-Math.sin(a) * k.sp, Math.cos(a) * k.sp * 0.8, 1) < 0, wake: 1, id: 'fk' + i }, fpAt(u, v));
+  });
+}
+// out at sea, on the ground layer (nothing stands behind the sea): THE POD, two of them, a fin now and then and
+// once in a while a leap; and GULLS wheeling over the shore. Both are drawn before the town, which stands in front
+const PODS = [{ cu: 420, R: 380, v: -84, w: 0.011, n: 3 }, { cu: 900, R: 340, v: -138, w: -0.009, n: 2 }];
+const GULLS = [[260, -36, 38], [860, -64, 46], [-160, -30, 30], [WORLD_W + 120, -44, 34]];
+const flying = (L) => !reduce && L.dark < 0.55 && wxShown.rain < 0.5 && wxShown.storm < 0.2 && wxShown.snow < 0.6;
+function drawPodsGulls(L) {
+  if (reduce) return;
+  for (const [pi, P] of PODS.entries()) for (let k = 0; k < P.n; k++) {
+    // each pod swims slowly up and down the coast, turning at either end
+    const ph = t * P.w + pi * 2, dirP = Math.cos(ph) * Math.sign(P.w) >= 0 ? 1 : -1;
+    const per = 11 + k * 3 + pi * 2, p = mod(t + k * 3.7 + pi * 5, per) / per;
+    const base = P.cu + Math.sin(ph) * P.R - dirP * k * 16, v = P.v + k * 9 + Math.sin(t * 0.2 + k) * 4;
+    const leaping = p < 0.11 && hash(k + pi * 7, Math.floor((t + k * 3.7 + pi * 5) / per), 720) < 0.45;
+    if (leaping) {
+      const q = p / 0.11, u = base + dirP * q * 26, z = Math.round(Math.sin(q * Math.PI) * 12), s = q < 0.36 ? FAUNA_SPR.dolUp : q < 0.64 ? FAUNA_SPR.dol : FAUNA_SPR.dolDn, c = scr(u, v, z);
+      if (c.x < -20 || c.x > BW + 20 || c.y < -30 || c.y > BH + 10) continue;
+      if (dirP < 0) { ctx.save(); ctx.translate(c.x, 0); ctx.scale(-1, 1); ctx.drawImage(s, -s.ax, c.y - s.ay + 3); ctx.restore(); } else ctx.drawImage(s, c.x - s.ax, c.y - s.ay + 3);
+      // the splash, going out and coming back in
+      for (const [e, at] of [[q, base], [1 - q, base + dirP * 26]]) if (e < 0.25) { const g = scr(at, v); ctx.fillStyle = 'rgba(244,251,250,' + (0.9 - e * 3) + ')'; ctx.fillRect(g.x - 3, g.y, 7, 1); ctx.fillRect(g.x - 1, g.y - 1 - Math.round((0.25 - e) * 8), 1, 1); ctx.fillRect(g.x + 2, g.y - 2 - Math.round((0.25 - e) * 6), 1, 1); }
+    } else if (p > 0.16 && p < 0.42) {
+      // the fin, gliding, a thin wake off it
+      const u = base + dirP * (p - 0.16) * 30, c = scr(u, v), s = FAUNA_SPR.fin;
+      if (c.x < -10 || c.x > BW + 10 || c.y < -10 || c.y > BH + 10) continue;
+      ctx.drawImage(s, c.x - s.ax, c.y - s.ay);
+      ctx.fillStyle = 'rgba(244,251,250,0.55)'; ctx.fillRect(c.x - (dirP > 0 ? 6 : -3), c.y + 1, 4, 1);
+    }
+  }
+  if (!flying(L)) return;
+  GULLS.forEach(([cu, cv, r], k) => {
+    const a = t * (0.3 + k * 0.04) * (k % 2 ? -1 : 1) + k * 2, u = cu + Math.cos(a) * r, v = cv + Math.sin(a) * r * 0.7, c = scr(u, v, 44 + Math.sin(t * 0.5 + k) * 6);
+    if (c.x < -6 || c.x > BW + 6 || c.y < -6 || c.y > BH + 6) return;
+    drawBird(c.x, c.y, Math.floor(t * 3 + k) % 5 === 0, '#f4f6f6', '#8a959c');
+  });
+}
+// a bird a few pixels across: wings level gliding, or up mid flap
+function drawBird(x, y, up, body, tip) {
+  ctx.fillStyle = body;
+  if (up) { ctx.fillRect(x - 2, y - 2, 1, 1); ctx.fillRect(x - 1, y - 1, 1, 1); ctx.fillRect(x + 1, y - 1, 1, 1); ctx.fillRect(x + 2, y - 2, 1, 1); }
+  else { ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y - 1, 2, 1); }
+  ctx.fillRect(x, y, 1, 1);
+  if (tip) { ctx.fillStyle = tip; ctx.fillRect(x - 3, up ? y - 3 : y, 1, 1); ctx.fillRect(x + 3, up ? y - 3 : y, 1, 1); }
+}
+// over everything, high up: A FLOCK crossing the woods now and then, and A HAWK soaring over the foothills
+const FLOCKS = [{ a: [-330, WORLD_H + 120], b: [-170, -40], per: 70, go: 34, n: 7 }, { a: [WORLD_W + 120, -30], b: [WORLD_W + 340, WORLD_H + 160], per: 85, go: 40, n: 5 },
+  { a: [-160, WORLD_H + 300], b: [WORLD_W + 160, WORLD_H + 220], per: 110, go: 48, n: 6 }];
+function drawSkyBirds(L) {
+  if (!flying(L)) return;
+  FLOCKS.forEach((F, f) => {
+    const q = mod(t + f * 23, F.per) / F.go; if (q > 1) return;
+    const u = F.a[0] + (F.b[0] - F.a[0]) * q, v = F.a[1] + (F.b[1] - F.a[1]) * q;
+    for (let k = 0; k < F.n; k++) {
+      const ou = (hash(k, f, 730) - 0.5) * 40 + Math.sin(t * 0.9 + k) * 3, ov = (hash(k, f, 731) - 0.5) * 40, c = scr(u + ou, v + ov, 120 + hash(k, f, 732) * 30);
+      if (c.x < -4 || c.x > BW + 4 || c.y < -4 || c.y > BH + 4) continue;
+      drawBird(c.x, c.y, Math.floor(t * 7 + k * 1.3) % 2 === 0, '#3c3a3e');
+    }
+  });
+  const a = t * 0.12, c = scr(520 + Math.cos(a) * 90, WORLD_H + 260 + Math.sin(a) * 60, 170);
+  if (c.x > -6 && c.x < BW + 6 && c.y > -6 && c.y < BH + 6) {
+    ctx.fillStyle = '#4a3a2c'; ctx.fillRect(c.x - 4, c.y, 9, 1); ctx.fillRect(c.x - 1, c.y - 1, 3, 1); ctx.fillStyle = '#6a5440'; ctx.fillRect(c.x - 5, c.y + 1, 1, 1); ctx.fillRect(c.x + 5, c.y + 1, 1, 1); ctx.fillRect(c.x, c.y + 1, 1, 1);
+  }
+}
 // the shade the wilds' crowns throw on their own ground, baked once at half a unit's resolution as the ground
 // needs it: an alpha mask over the wilds' extent, read by wildGround
 let wildShadeA = null;
@@ -5351,6 +5566,7 @@ function drawCity() {
     const n = groundWet.length / 2, step = Math.floor(t * 2);
     for (let k = 0; k < 90 && n; k++) { const q = Math.floor(hash(k, step, 8) * n) * 2, c = scr(groundWet[q], groundWet[q + 1]); if (c.x >= 0 && c.y >= 0 && c.x < BW && c.y < BH) ctx.fillRect(c.x, c.y, 2, 1); }
   }
+  drawPodsGulls(L);
   // the gnomon's shadow on the dial, thrown off the real sun, longer as it gets low
   if (L.sun.alt > 0.5) {
     const az = L.sun.az * D2R, su = -Math.sin(az), sv = Math.cos(az), len = Math.min(52, 30 / Math.tan(Math.max(4, L.sun.alt) * D2R));
@@ -5412,6 +5628,7 @@ function drawCity() {
   }
   { const a = reduce ? 0.6 : t * 0.045, u = Math.round(BOAT.cu + Math.cos(a) * BOAT.r), v = Math.round(BOAT.cv + Math.sin(a) * BOAT.r * 0.45), s = SPR.boat[reduce ? 0 : Math.floor(t * 1.4) % 2];
     if (s && vis(u, v, s)) add({ kind: 'boat', s, u, v, bob: !reduce && Math.floor(t * 1.1) % 2, P: COMMONS_AT }, fpAt(u, v)); }
+  faunaItems(add, vis);
   for (const w of walkers) {
     if (w.intro && w.intro.age < 0) continue;                 // a newcomer still inside the portal
     const moving = w.intro ? !reduce : w.wait <= 0 && w.f < 1 && !reduce, stepN = w.intro ? w.introStep || 0 : w.f * w.len;
@@ -5445,6 +5662,7 @@ function drawCity() {
     if (glowing && it.big && it.a < 1) for (const o of drawn) if ((o.kind === 'mini' || o.kind === 'me') && boxesMeet(o, it)) cutGlow(o);
     drawn.push(it);
   }
+  drawSkyBirds(L);
   // the goal of a tap
   if (player.goal) { const c = scr(player.goal.u, player.goal.v), k = Math.floor(t * 6) % 2; ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 4 - 2 * k, c.y, 2, 1); ctx.fillRect(c.x + 3 + 2 * k, c.y, 2, 1); ctx.fillRect(c.x, c.y - 2 - k, 1, 1); ctx.fillRect(c.x, c.y + 2 + k, 1, 1); }
   washLayer(L);
@@ -5525,6 +5743,12 @@ function drawItem(it, L, beat, glows, glowing) {
     const g = scr(it.u, it.v);
     ctx.fillStyle = 'rgba(16,36,30,0.22)'; ctx.fillRect(g.x - 8, g.y - 2, 16, 3); ctx.fillRect(g.x - 5, g.y - 3, 10, 5);
     if (!reduce && it.b.wait <= 0) { ctx.fillStyle = 'rgba(220,250,255,0.75)'; for (let k = 0; k < 5; k++) { const q = mod(t * 1.6 + k / 5, 1); ctx.fillRect(Math.round(c.x + (hash(k, Math.floor(t * 1.6 + k / 5), 7) - 0.5) * 10), Math.round(c.y + q * (it.z - 2)), 1, 1); } }
+  }
+  if (it.kind === 'critter') {
+    // a deer's or a rabbit's shadow under it, a duck's ripple round it
+    const g = it.z ? scr(it.u, it.v) : c;
+    if (it.sh) { ctx.fillStyle = 'rgba(16,36,30,0.22)'; ctx.fillRect(g.x - it.sh, g.y - 1, it.sh * 2, 2); }
+    if (it.wake) { ctx.fillStyle = 'rgba(244,251,250,0.45)'; ctx.fillRect(c.x - 5, c.y + 1, 11, 1); }
   }
   if (it.kind === 'mini' || it.kind === 'me') {
     // a soft shadow at the feet, an ellipse on the ground as everything's is; yours ringed in Tria teal. A short
@@ -6346,7 +6570,7 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
   if (!document.hidden) {
     t += dt;
-    stepWalkers(dt); stepBots(dt); wxStep(dt);
+    stepWalkers(dt); stepBots(dt); stepFauna(dt); wxStep(dt);
     if (scene === 'city') { stepPlayer(dt); followCam(dt); } else stepRoom(dt);
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
@@ -6538,6 +6762,7 @@ function tap(x, y) {
     if (it.kind === 'tower') return showLot(it.li);
     if (it.P) return showPlace(it.P);
     if (it.park) return showPlace(COMMONS_AT);
+    if (it.kind === 'critter') { if (it.c0) startle(it.c0); break; }
     if (it.kind === 'decor' || it.kind === 'tree') break;
   }
   closeCard();
@@ -7031,7 +7256,7 @@ if (DEV) window.TC = {
   go: (u, v, face) => { player.u = u; player.v = v; if (face) player.face = face; cam.free = false; const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
-  jobsLeft: () => jobs.length, PLANTS_O, WILD, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
+  jobsLeft: () => jobs.length, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
   roomMini, goHome: () => goHome(), goCity: () => goCity(), openMaker, react, saveMaker, seedWalkers, NODES, home: () => home,
 };
 
