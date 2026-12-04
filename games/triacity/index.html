@@ -288,7 +288,7 @@ const RAMP = {
 };
 const K = '#050c0d';
 // what each ramp shines as after dark: teal light, pink and gold bulbs, a warm window or lantern otherwise
-const EMIT = { tria: '#a6fff6', mint: '#a6fff6', blush: '#ffc0cc', gold: '#ffe9a0' };
+const EMIT = { tria: '#a6fff6', mint: '#a6fff6', blush: '#ffc0cc', gold: '#ffe9a0', lupin: '#d8ccff' };
 const MATS = [null], MAT_ID = new Map();
 function matId(key) {
   let id = MAT_ID.get(key);
@@ -1583,6 +1583,138 @@ const ctrlTowerModel = Object.assign((x, y, z) => {
   if (z < 191) return d < 1.6 ? 'blush@3!' : null;
   return null;
 }, { boxes: [[-15, 15, -33, -3, 0, 150], [-20, 20, -38, 2, 146, 175], [-2, 2, -20, -16, 174, 192]] });
+/* —— THE BASE (2026-12-03): CyberDefense's Base, where the game is played from the city. Zoe: "add the base from
+   cyberdefense to the tria map", then "redesign the base as needed to fit the mini city vibe". It is laid out as
+   the game lays its listening station (each piece where the game puts it, BASE_S of the city's units to one of
+   the game's: q, r below are the game's frame), and built again in the town's hand. Its HEIGHTS are the city's,
+   not the game's scaled up (Zoe: "make the building on it 1 story instead of two to compensate for the scale
+   change"): the ops block is one storey, a door is a door's 52, the gate an arch a Mini walks under. The radome
+   is a pearl geodesic ball with glass panels and an oculus, on a drum ringed in glass under a teal line. The ops
+   block is a soft pearl shell with a ribbon of glass, vines off its lip, a living roof with a strip of solar
+   glass, and the radar's white sail on it. Two white dishes tip at the sky, rimmed teal. The bunker is an earth
+   bermed server garden, its door glowing the game's purple (`lupin`, the one place the city wears it), a row of
+   teal LEDs beside it. A slim mast at the back corner carries the purple beacon. The helipad is teal on pearl,
+   the court behind is pavers, the rest lawn, the fence a hedge between pearl posts, and the gate an arch saying
+   BASE. The game's gatehouse is left out (at this scale it was smaller than a Mini). Origin at the gate side's
+   middle, as every place's is —— */
+function baseModel(P) {
+  const S = BASE_S, D = P.D, hw = P.W / 2, C = -D / 2;
+  const at = (q, r) => [q * S, r * S + C];
+  const G0 = -4 * S, G1 = 3 * S, GX = (G0 + G1) / 2, GH = 66, word = lettering('BASE', GH - 3);
+  const [dcx, dcy] = at(-9, -9), DR = 10.5 * S, DRUM = 7 * S;
+  const [mx, my] = at(-20, -20), [hx, hy] = at(13, 13), [rx, ry] = at(11.5, -14);
+  const box = (q0, q1, r0, r1, H) => ({ x0: q0 * S, x1: q1 * S, y0: r0 * S + C, y1: r1 * S + C, H });
+  // one storey each, in the city's own units: a door 52 (STOREY, LOBBY are the city's 48 and 64)
+  const OPS = box(3, 20, -21, -7, LOBBY), BUNK = box(-21.5, -10, 11.5, 20.5, 58);
+  const pod = (B, x, y, rc) => rrIn(x, y, (B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2, (B.x1 - B.x0) / 2, (B.y1 - B.y0) / 2, rc);
+  const DISHES = [[-19, 3.5, 0.55, -0.35], [17, 2, 0.15, 0.7]].map(([q, r, a, b]) => { const [x, y] = at(q, r), n = hyp(a, b, 0.75); return { x, y, z: 6 * S, N: [a / n, b / n, 0.75 / n] }; });
+  const TREES = [[20.5, 20.5, 4, 14, 13], [-1, -21.5, 3.2, 12, 16], [21, -3.5, 3, 12, 14]]
+    .map(([q, r, rad, h, s]) => { const [x, y] = at(q, r); return [x, y, h * S, rad * S, s]; });
+  const pave = (x, y) => mod(x, 8) < 1 || mod(y, 8) < 1 ? 'pearl@2' : 'pearl@3';
+  const m = (x, y, z) => {
+    const q = x / S, r = (y - C) / S, aq = Math.abs(q), ar = Math.abs(r);
+    if (aq >= 24 || ar >= 24) return null;
+    const rim = aq > 23 || ar > 23, gate = r > 22.5 && x > G0 && x < G1;
+    // THE GROUND: the helipad, the road in from the gate, the court behind, lawn
+    if (z < 1) {
+      if (rim) return gate ? pave(x, y) : 'sprout@1';
+      const hu = x - hx, hv = y - hy, hr = hyp(hu, hv);
+      if (hr < 7.5 * S) {
+        if (hr > 7.5 * S - 2) return 'chrome@3';
+        if (Math.abs(hr - 5.6 * S) < 1.6) return 'tria@3';
+        if ((Math.abs(Math.abs(hu) - 1.8 * S) < 2 && Math.abs(hv) < 2.6 * S) || (Math.abs(hv) < 2 && Math.abs(hu) < 1.8 * S)) return 'tria@3';
+        return 'pearl@4';
+      }
+      if (x > G0 && x < G1 && r > -4) return Math.min(x - G0, G1 - x) < 2 ? 'chrome@3' : pave(x, y);
+      if (r < -2 && r > -22.5 && q > -22.5 && q < 21) return pave(x, y);
+      return lawn(x / 2, y / 2, 21);
+    }
+    // THE FENCE, a hedge between pearl posts, and THE GATE, an arch saying BASE with a teal light under it
+    if (rim) {
+      if (gate) {
+        if (Math.min(x - G0, G1 - x) < 3 && z < GH) return z >= GH - 2 ? 'pearl@4' : 'pearl~';
+        if (z >= GH - 11 && z < GH) return r > 23.5 && word.on(x - GX, z) ? 'tria@3' : z < GH - 9.5 ? 'tria@3!' : 'pearl+';
+        return null;
+      }
+      const w = aq > 23 ? y : x;
+      if (mod(w, 6 * S) < 3 && z < 20) return z >= 18 ? 'pearl@4' : 'pearl~';
+      if (z < 13 + vnoise(w / 6, 3, 702) * 5) return hash(Math.floor(w / 2), Math.floor(z / 2), 704) > 0.95 ? 'blush@4' : vnoise(w / 3, z / 3, 703) > 0.55 ? 'leaf+' : 'leaf';
+      return null;
+    }
+    // THE OPS BLOCK: one storey, a soft pearl shell, a ribbon of glass, vines off its lip, a living roof with a
+    // strip of solar glass down its middle
+    if (z < OPS.H + 2) { const s = pod(OPS, x, y, 10); if (s > 0) {
+      if (z >= OPS.H) return s < 2.5 ? (z >= OPS.H + 1 ? 'pearl@4' : 'pearl+') : Math.abs(y - (OPS.y0 + OPS.y1) / 2) < 9 && s > 8 ? (mod(x, 6) < 1 ? 'chrome@3' : 'solar@2') : lawn(x / 2, y / 2, 22);
+      if (s < 3.6) {
+        const a = x + y;
+        if (z < 2) return 'chrome';
+        if (z >= OPS.H - 4) return z < OPS.H - 2.5 ? 'tria@3!' : 'pearl@4';
+        if (z >= 10 && z < OPS.H - 10) {
+          if (mod(a, 9) < 1.4 || z < 11.5 || z >= OPS.H - 11.5) return 'chrome@3';
+          return s < 1.3 ? null : hash(Math.floor(a / 9), Math.floor(z / 20), 705) > 0.55 ? 'aero@2!' : 'aero@2';
+        }
+        if (strand(a, z, OPS.H - 4, 706)) return 'leaf';
+        return 'pearl+';
+      }
+      return 'pearl';
+    } }
+    // the radar's white sail on the roof, on a chrome mast
+    if (z >= OPS.H + 2 && z < OPS.H + 14 && hyp(x - rx, y - ry) < 2.4) return 'chrome';
+    if (z >= OPS.H + 14 && z < OPS.H + 22 && Math.abs(x - rx) < 21 && Math.abs(y - ry) < 2) return Math.abs(x - rx) > 19 ? 'tria@3!' : mod(x, 7) < 1 ? 'chrome@3' : 'pearl@4';
+    // THE SERVER GARDEN: an earth bermed bunker, its pearl front holding the door in the game's purple
+    { const s = pod(BUNK, x, y, 10); if (s > 0) {
+      const top = BUNK.H + Math.min(1, s / 14) * 8;
+      if (z < top) {
+        if (y > BUNK.y1 - 3.6 && z < BUNK.H) {
+          const dx = Math.abs(x - (BUNK.x0 + BUNK.x1) / 2);
+          if (dx < 14 && z < 54) return dx > 12.4 || z > 52.4 ? 'pearl@4' : y > BUNK.y1 - 1.3 ? null : mod(z, 13) < 1 || dx < 0.8 ? 'chrome@3' : 'lupin@3!';
+          if (dx > 17 && z > 30 && z < 33 && mod(x, 6) < 2) return 'tria@4!';
+          return z >= BUNK.H - 1.5 ? 'pearl@4' : 'pearl+';
+        }
+        return z >= top - 2.5 ? lawn(x / 2, y / 2, 23) : 'sprout@2';
+      }
+    } }
+    // THE RADOME: a geodesic ball, pearl and glass, an oculus at its crown, on a drum ringed in glass
+    { const du = x - dcx, dv = y - dcy, rh = hyp(du, dv);
+      if (z < DRUM && rh < DR + 2) {
+        if (rh <= DR - 2.5) return 'pearl';
+        if (z < 2) return 'chrome';
+        if (z >= DRUM - 3) return z >= DRUM - 1.5 ? 'pearl@4' : 'tria@3!';
+        const a = Math.atan2(dv, du) * DR;
+        if (z > 8 && z < DRUM - 7) { if (mod(a, 11) < 1.6 || z < 9.5 || z >= DRUM - 8.5) return 'chrome@3'; return rh > DR + 0.6 ? null : hash(Math.floor(a / 11), 2, 709) > 0.5 ? 'aero@2!' : 'aero@2'; }
+        return 'pearl+';
+      }
+      const dz = z - DRUM, R3 = hyp(du, dv, dz);
+      if (dz >= 0 && R3 < DR) {
+        if (R3 < DR - 2) return 'pearl';
+        if (dz > DR * 0.94) return 'aero@4';
+        const fl = Math.atan2(dv, du) * 7 / Math.PI, fa = Math.asin(Math.min(1, dz / R3)) * 6 / Math.PI;
+        if (Math.abs(mod(fl, 1) - 0.5) > 0.44 || Math.abs(mod(fa, 1) - 0.5) > 0.42) return 'pearl@4';
+        return hash(Math.floor(fl), Math.floor(fa), 707) > 0.62 ? 'aero~' : 'pearl~';
+      }
+    }
+    // THE DISHES, white, rimmed teal, tipped at the sky on pearl plinths
+    for (const Q of DISHES) {
+      const d0 = x - Q.x, d1 = y - Q.y, d2 = z - Q.z, N = Q.N;
+      if (hyp(d0, d1) < 2.4 && z < Q.z) return 'chrome';
+      if (Math.abs(d0) < 8.5 && Math.abs(d1) < 8.5 && z < 4) return z >= 3 ? 'pearl@4' : 'pearl+';
+      const dn = d0 * N[0] + d1 * N[1] + d2 * N[2], pr = hyp(d0 - dn * N[0], d1 - dn * N[1], d2 - dn * N[2]);
+      if (pr < 3.6 * S && Math.abs(dn - pr * pr * 0.09 / S) < 1.3) return pr > 3.6 * S - 1.8 ? 'tria@3' : `pearl@${Math.max(1, Math.min(4, Math.round(2.4 + facing(-N[0], -N[1], 0.6 - N[2]) * 2)))}`;
+      if (pr < 1.4 && dn > 2 && dn < 11) return dn > 9.5 ? 'tria@3!' : 'chrome+';
+    }
+    // THE MAST at the back corner: a pearl spine in a chrome lattice, the purple beacon on top
+    { const tu = x - mx, tv = y - my, half = (2.2 - z / S * 0.06) * S, ring = Math.max(Math.abs(tu), Math.abs(tv));
+      if (z < 22 * S && Math.abs(tu) < 1.6 && Math.abs(tv) < 1.6) return mod(z, 12) < 6 ? 'pearl@4' : 'pearl+';
+      if (z < 18 * S && Math.abs(Math.abs(tu) - half) < 1.3 && Math.abs(Math.abs(tv) - half) < 1.3) return 'chrome+';
+      if (z < 18 * S && mod(z, 6 * S) < 1.5 && Math.abs(ring - half) < 1.3) return 'chrome@3';
+      if (z >= 22 * S && hyp(tu, tv, z - 22 * S - 3) < 4) return 'lupin@4!';
+    }
+    for (const [tx, ty, th, tr, ts] of TREES) { const t = puffTree(x, y, z, tx, ty, th, tr, ts); if (t) return t; }
+    return null;
+  };
+  m.boxes = [[-hw - 1, hw + 1, -D - 1, 1, 0, 112]];
+  return m;
+}
 /* —— THE SUNBIRD (Zoe, 2026-12-03: "redesign the airport planes to be more modern"): a solar electric jet in
    Tria's livery, half again the old prop's length. A long white fuselage, its nose rounded with a dark
    wraparound windscreen, a line of cabin windows that light after dark and a door at each end; a teal belly
@@ -3607,10 +3739,23 @@ const APRON = { u0: 290, u1: 600, v0: 1648 + AY, v1: 1736 + AY };
 const HANGAR_APRON = { u0: 70, u1: 250, v0: 1600 + AY, v1: 1736 + AY };
 const HANGAR = { u: 160, v: 1612 + AY };
 const AIRRD = { u0: 543, u1: 543 + WALK_W, v0: PARKS.v1, v1: 1650 + AY };
-// the farms: north east past the Town Hall, and south east past the apron down to the runway's end (none down
-// the sides since 2026-12-03, Zoe: "remove the farms on the sides of the map")
+/* THE BASE, CyberDefense's, in the south east where the fields were (Zoe, 2026-12-03: "add the base from
+   cyberdefense to the tria map, bottom right, replace some of the fields. this will be where users can play the
+   game"): a 204 square (the game's 48 at BASE_S to one), with a walk all the way round it (Zoe: "put the walkway
+   all the way around"), BASE_M of lawn in from each: Park South along its north, BASE WEST and BASE ROAD down its
+   sides from Park South, and THE BASE WALK across its front past the gate, so every one meets two others */
+const BASE_S = 4.25, BASE_W = 48 * BASE_S, BASE_M = 10;
+const BASE = { cu: WORLD_W - EDGE - WALK_W - BASE_M - BASE_W / 2, fv: PARKS.v1 + BASE_M + BASE_W, door: -2 };
+BASE.u0 = BASE.cu - BASE_W / 2;
+const BASEWALK = { u0: BASE.u0 - BASE_M - WALK_W, u1: WORLD_W - EDGE - WALK_W, v0: BASE.fv + BASE_M, v1: BASE.fv + BASE_M + WALK_W };
+const BASEW = { u0: BASEWALK.u0, u1: BASEWALK.u0 + WALK_W, v0: PARKS.v1, v1: BASEWALK.v0 };
+const BASERD = { u0: WORLD_W - EDGE - WALK_W, u1: WORLD_W - EDGE, v0: PARKS.v1, v1: BASEWALK.v1 };
+// the gate's own few pavers, over the lawn from the gate to the walk
+const BASEGATE = { u0: BASE.cu + BASE.door - 16, u1: BASE.cu + BASE.door + 16, v0: BASE.fv, v1: BASEWALK.v0 };
+// the farms: north east past the Town Hall, and south east past the apron as far as the Base, then past the
+// runway's end (none down the sides since 2026-12-03, Zoe: "remove the farms on the sides of the map")
 const FARMS = [{ u0: PLAZA.u1 + 20, u1: WORLD_W, v0: SHORE + 20, v1: HIGH.v0 }, { u0: 810, u1: PLAZA.u1 + 20, v0: SHORE + 20, v1: 176 },
-  { u0: 640, u1: WORLD_W, v0: MEADOW_V, v1: RUNWAY.v0 - 14 }, { u0: RUNWAY.u1 + 10, u1: WORLD_W, v0: RUNWAY.v0 - 14, v1: WORLD_H }];
+  { u0: 640, u1: BASEW.u0 - 14, v0: MEADOW_V, v1: RUNWAY.v0 - 14 }, { u0: RUNWAY.u1 + 10, u1: WORLD_W, v0: RUNWAY.v0 - 14, v1: WORLD_H }];
 // past the town, the countryside it stands in: meadow to the east, west and south, the sea to the north
 const MARGIN = 220;
 const isoX = (u, v) => u - v, isoY = (u, v, z = 0) => (u + v) / 2 - z;
@@ -3646,6 +3791,9 @@ const PLACES = [
     sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
   { id: 'airport', make: 'terminal', cu: 400, fv: 1612 + AY, W: 232, D: 92, H: 64, name: 'Airport', small: 'Place takes', badge: [0, -46, 104],
     sub: 'Where people have been, and what they thought of it.', go: [['places', 'See places']], ink: '#3b6fd8', icon: 'plane' },
+  // CyberDefense's Base: its card raises the game's own sheet in Tria (`cyberdefense`), Play, Play with a friend
+  { id: 'base', make: 'base', cu: BASE.cu, fv: BASE.fv, W: BASE_W, D: BASE_W, H: 64, shade: 20, door: BASE.door, name: 'The Base', small: 'CyberDefense',
+    badge: [-9 * BASE_S, -9 * BASE_S - BASE_W / 2, 108], sub: 'Hold it against waves of bots, alone or with a friend.', go: [['cyberdefense', 'Play']], ink: '#6e4fd0', icon: 'shield' },
 ];
 for (const P of PLACES) P.door = P.door || 0;
 const PLACE = Object.fromEntries(PLACES.map(P => [P.id, P]));
@@ -3711,7 +3859,7 @@ const footprints = () => [
 const FRAME = PLACES.filter(P => P.fv > HIGH.v1 && P.fv < PARKS.v0);
 const FORECOURT = { u0: HANGAR_APRON.u1, u1: AIRRD.u1, v0: PLACE.airport.fv, v1: APRON.v0 };
 const WALKS = [
-  PARKW, PARKE, PARKS, OUTW, OUTE, LANE, AIRRD, FORECOURT,
+  PARKW, PARKE, PARKS, OUTW, OUTE, LANE, AIRRD, FORECOURT, BASEW, BASERD, BASEWALK, BASEGATE,
   ...FRAME.map(P => P.cu < AXIS ? { u0: OUTW.u1, u1: PARKW.u0, v0: P.fv, v1: P.fv + WALK_W } : { u0: PARKE.u1, u1: OUTE.u0, v0: P.fv, v1: P.fv + WALK_W }),
 ];
 // where walks meet across Main Street, a crossing of pearl pavers over its setts: the square to the park's gate,
@@ -3998,10 +4146,11 @@ function buildTowers() {
   });
   bakeShadows();
 }
-const MODELS = { shop: podModel, hall: hallModel, library: libraryModel, gallery: galleryModel, terminal: terminalModel };
+const MODELS = { shop: podModel, hall: hallModel, library: libraryModel, gallery: galleryModel, terminal: terminalModel, base: baseModel };
 // each place's sprite: its box, wide enough for what stands out of it and tall enough for what's on its roof
 const placeBox = (P) => {
   if (P.make === 'gallery') return { u0: -108, u1: 100, v0: -108, v1: 20, z1: 132 };
+  if (P.make === 'base') return { u0: -P.W / 2 - 2, u1: P.W / 2 + 2, v0: -P.D - 2, v1: 2, z1: 112 };
   const hw = Math.ceil(P.W / 2) + 6;
   const up = { shop: { records: 60, thrift: 42, furniture: 38, cafe: 26, news: 16, cinema: 22 }[P.id] || 26, hall: HALL_DRUM + HALL_DR + 30, library: 10, terminal: 22 }[P.make];
   return { u0: -hw, u1: hw, v0: -P.D - 2, v1: P.make === 'hall' ? 28 : 22, z1: P.H + up };
@@ -4474,7 +4623,7 @@ function bakeShadows() {
   const hull = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
   const cast = (u0, v0, u1, v1, H) => { const o = Math.min(70, H * 0.3), p = o * 0.6; hull([[u0, v1], [u0, v0], [u0 + o, v0 - p], [u1 + o, v0 - p], [u1 + o, v1 - p], [u1, v1]]); };
   lotsNow.forEach((lot, li) => { if (!SPR.towers[li]) return; const w = towerW(lot.L) / 2; cast(lot.L.cu - w, lot.L.fv - lot.L.D, lot.L.cu + w, lot.L.fv, LOBBY + lot.floors * STOREY); });
-  for (const P of PLACES) cast(P.cu - P.W / 2, P.fv - P.D, P.cu + P.W / 2, P.fv, P.H);
+  for (const P of PLACES) cast(P.cu - P.W / 2, P.fv - P.D, P.cu + P.W / 2, P.fv, P.shade ?? P.H);
   for (const [u, v, k] of DECOR) {
     const P = PLANTS_O[k]; if (!P) continue;
     const r = TREES.has(k) ? P.r * 0.72 : k === 'lamp' || k === 'mast' ? 4 : P.r * 0.8;
@@ -4491,7 +4640,7 @@ function bakeShadows() {
    "we need microanimations"). Up to 24 of them. The walks are a graph of points, joined where they meet */
 const ROUTES = [];
 {
-  const MS = HIGH.v0 + 18, SQ = PLAZA.v0 + 18, PS = PS_MID, FC = (FORECOURT.v0 + FORECOURT.v1) / 2, F = FOUNTAIN.cv, T = LOTS[0], H = PLACE.hall;
+  const MS = HIGH.v0 + 18, SQ = PLAZA.v0 + 18, PS = PS_MID, FC = (FORECOURT.v0 + FORECOURT.v1) / 2, BFC = (BASEWALK.v0 + BASEWALK.v1) / 2, BW = (BASEW.u0 + BASEW.u1) / 2, F = FOUNTAIN.cv, T = LOTS[0], H = PLACE.hall;
   const cafe = PLACE.cafe.cu, news = PLACE.news.cu, sw = PLAZA.u0 + 46, se = PLAZA.u1 - 14, AR = (AIRRD.u0 + AIRRD.u1) / 2;
   const across = (v, us) => [...new Set(us)].sort((a, b) => a - b).map(u => [u, v]);
   const side = (u, west) => [[u, MS], ...FRAME.filter(P => (P.cu < AXIS) === west).map(P => [u, P.fv + WALK_W / 2]), [u, PS]];
@@ -4506,11 +4655,13 @@ const ROUTES = [];
     [[sw, SQ], [sw, PLAZA.cv + 16], [cafe, MS]], [[se, SQ], [se, PLAZA.cv + 16], [news, MS]], [[AXIS, PLAZA.cv + 76], [AXIS, MS]],
     // the airport: Airport Road down from Park South and the terminal's forecourt
     [[AR, PS], [AR, FC]], [[PLACE.airport.cu, FC], [AR, FC]],
+    // the Base: down both its sides from Park South, across its front past the gate, and in to the gate
+    [[BW, PS], [BW, BFC]], [[OUT_E, PS], [OUT_E, BFC]], across(BFC, [BW, BASE.cu + BASE.door, OUT_E]),
     // the avenues round the park, the outer walks, and Park South from corner to corner
     [...side(AVE_W, true), [AVE_W, PC.cv]].sort((a, b) => a[1] - b[1]),
     [...side(AVE_E, false), [AVE_E, PC.cv]].sort((a, b) => a[1] - b[1]),
     side(OUT_W, true), side(OUT_E, false),
-    across(PS, [OUT_W, AVE_W, AR, AXIS, AVE_E, OUT_E]),
+    across(PS, [OUT_W, AVE_W, AR, AXIS, AVE_E, BW, OUT_E]),
     // each framing building's walk, outer walk to avenue past its door, and in to the door
     ...FRAME.map(P => { const v = P.fv + WALK_W / 2, w = P.cu < AXIS; return across(v, [w ? OUT_W : OUT_E, P.cu + P.door, w ? AVE_W : AVE_E]); }),
     // into the Commons: the north gate down to the fountain's terrace, round it, and on to the loop; in from
@@ -4750,6 +4901,7 @@ const BADGE_ICONS = {
   chair: ['..#######..', '.#########.', '.#########.', '###.....###', '###########', '###########', '.#.......#.', '.#.......#.'],
   book: ['.##.....##.', '####...####', '#####.#####', '#####.#####', '#####.#####', '#####.#####', '###.#.#.###', '..##...##..'],
   cup: ['..#..#..#..', '...#..#..#.', '...........', '########...', '##########.', '########.##', '########.##', '##########.', '.######....', '##########.'],
+  shield: ['.#########.', '###########', '####...####', '###.....###', '###.....###', '####...####', '###########', '.#########.', '..#######..', '...#####...', '.....#.....'],
   plane: ['.....#.....', '....###....', '....###....', '...#####...', '.#########.', '###########', '....###....', '....###....', '...#####...', '..##...##..'],
 };
 const BADGE = { W: 23, H: 27, cx: 11, cy: 11 };

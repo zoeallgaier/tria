@@ -32061,6 +32061,9 @@
       } else if (m.cd === 'home' && g.city) {
         if (m.home && typeof m.home === 'object') Store.saveHome({ mini: m.home.mini, room: m.home.room });
       } else if (m.cd === 'go' && g.city) {
+        // the Base (Zoe, 2026-12-03: "this will be where users can play the game"): CyberDefense's own sheet
+        // over the city, Play, Play with a friend and a room code; its back steps back to the city
+        if (m.to === 'cyberdefense') { openGameSheet(gameOf('cyberdefense')); return; }
         // a place in the city: its posts, the daily or the circles, the city one step back
         const to = typeof m.to === 'string' && cityRoute(m.to);
         if (to) go(to);
