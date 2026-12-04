@@ -68,6 +68,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .stage{flex:1 1 auto;min-height:0;position:relative}
 
 /* A CARD: what you tapped, floating glass over the city, the serif's italic name, a line, its door */
+/* it sits over the pad, never on it (Zoe, 2026-12-03: "all info above buttons") */
 .card{position:absolute;left:14px;right:14px;bottom:10px;z-index:2;pointer-events:auto;display:flex;align-items:center;gap:12px;
   padding:14px 10px 14px 18px;border-radius:var(--radius-soft);
   background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel);
@@ -97,9 +98,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 /* THE PAD (2026-12-02, Zoe: "add a d pad and buttons to control your mini and explore the city"): the pad on
    the left, A and B on the right, and between them your two doors, My Mini and My Space, where a console keeps
-   Select and Start. All of it Tria's glass, over the city */
+   Select and Start. All of it Tria's glass, over the city. On a phone the pad and A and B ride a row of their
+   own and the two doors sit under it (Zoe, 2026-12-03: "push the d pad and the buttons AB up, put my space and
+   my mini below") */
 .app > .pad{pointer-events:none}
-.pad{flex:none;position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.pad{flex:none;position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"dpad . btns" "mid mid mid";align-items:end;row-gap:14px;column-gap:10px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.dpad{grid-area:dpad}
+.btns{grid-area:btns}
 .pad > *{pointer-events:auto}
 .dpad{flex:none;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
   background:var(--glass-bg);border:var(--glass-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
@@ -107,27 +112,26 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .dpad[data-dir*="u"] .u,.dpad[data-dir*="d"] .d,.dpad[data-dir*="l"] .l,.dpad[data-dir*="r"] .r{stroke:var(--text)}
 .knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;pointer-events:none;
   background:var(--glass-bg-panel);border:var(--glass-edge);box-shadow:0 2px 12px rgba(0,0,0,.14);transition:transform 90ms var(--ease)}
-.mid{flex:1 1 0;min-width:0;max-width:150px;display:flex;flex-direction:column;gap:8px;align-self:center;padding-bottom:6px}
-.mid .pill{flex:none;min-height:42px;padding:0 8px;font-size:.86rem}
-.pad.one .mid{max-width:190px}
-.pad.one .mid .pill{font-size:.8rem;line-height:1.15;padding:4px 10px}
-.btns{flex:none;position:relative;width:128px;height:118px}
+.mid{grid-area:mid;min-width:0;display:flex;gap:8px}
+.mid .pill{flex:1 1 0;min-height:44px;padding:0 10px;font-size:.92rem}
+@media (min-width:600px){.mid{justify-self:center;width:340px}}
+.btns{flex:none;position:relative;width:156px;height:140px}
 .btn{position:absolute;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;border-radius:50%;cursor:pointer;touch-action:none;color:var(--text);
   background:var(--glass-bg);border:var(--pill-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));transition:transform var(--dur-quick) var(--ease)}
-.btn b{font-weight:700;font-size:1.3rem;line-height:1}
-.btn small{font-weight:700;font-size:.66rem;line-height:1.1;color:var(--muted);max-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.btn.a{right:0;top:0;width:72px;height:72px}
-.btn.b{left:0;bottom:0;width:58px;height:58px}
+.btn b{font-weight:700;font-size:1.55rem;line-height:1}
+.btn small{font-weight:700;font-size:.72rem;line-height:1.1;color:var(--muted);max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.a{right:0;top:0;width:88px;height:88px}
+.btn.b{left:0;bottom:0;width:70px;height:70px}
 .btn.down{transform:scale(.92)}
 .btn.a.ready::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
 .btn.a.ready small{color:var(--text)}
 /* what A would do, over it in the city: a glass chip with its name */
 .prompt{position:fixed;left:0;top:0;z-index:3;margin:-6px 0 0;pointer-events:none;padding:5px 12px 6px;border-radius:999px;font-weight:700;font-size:.84rem;line-height:1.2;white-space:nowrap;color:var(--text);
   background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
-@media (max-width:360px){.dpad{width:116px;height:116px}.btns{width:116px}.btn.a{width:64px;height:64px}.btn.b{width:52px;height:52px}}
+@media (max-width:360px){.dpad{width:116px;height:116px}.btns{width:136px;height:124px}.btn.a{width:78px;height:78px}.btn.b{width:62px;height:62px}}
 
 /* TRIA'S TOAST: the ink pill over the foot */
-.toast{position:fixed;left:50%;bottom:calc(178px + env(safe-area-inset-bottom,0px));transform:translate(-50%,.8rem);z-index:50;width:max-content;
+.toast{position:fixed;left:50%;bottom:calc(236px + env(safe-area-inset-bottom,0px));transform:translate(-50%,.8rem);z-index:50;width:max-content;
   max-width:min(88vw,340px);padding:.95rem 1.3rem;background:var(--text);color:var(--bg);border-radius:var(--radius-soft);font-size:.9rem;
   text-align:center;box-shadow:0 10px 34px rgba(0,0,0,.24);opacity:0;pointer-events:none;
   transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
@@ -4828,7 +4832,7 @@ function lightNow() {
   });
   if (g > 0.01 || W.snow > 0.01) {
     const tint = W.snow > 0.3 ? [196, 210, 236] : [60, 74, 92];
-    wash = [0, 1, 2].map(k => wash[k] + (tint[k] - wash[k]) * Math.min(1, g * 1.4 + W.snow * 0.5)).concat(Math.min(0.7, wash[3] + g * 0.3 * (1 - night0 * 0.6) + W.snow * 0.06));
+    wash = [0, 1, 2].map(k => wash[k] + (tint[k] - wash[k]) * Math.min(1, g * 1.4 + W.snow * 0.5)).concat(Math.min(0.7, wash[3] + g * 0.42 * (1 - night0 * 0.6) + W.snow * 0.06));
   }
   light = { sun, moon, clock, sky, wash, wx: W, night: Math.max(night0, g * 0.55), dark: night0,
     starsA: 1 - smooth(0.25, 0.85, W.cloud + W.fog), bodyA: 1 - smooth(0.55, 0.92, W.cloud + W.fog * 0.6) };
@@ -4967,8 +4971,8 @@ function drawWeather(top, room, L, ground = top) {
   // fog: a pale veil, then slow banks drifting through it
   if (W.fog > 0.02) {
     const fogC = mix(L.sky[4], '#e8eef0', 0.5 * day);
-    ctx.globalAlpha = W.fog * 0.34; ctx.fillStyle = fogC; ctx.fillRect(0, top, BW, BH - top); ctx.globalAlpha = 1;
-    if (!fogTile || fogTile.c !== fogC) { fogTile = noiseTile(613, hexRgb(fogC), 0.42, 0.7, 0.55, 90, 30); fogTile.c = fogC; }
+    ctx.globalAlpha = W.fog * 0.22; ctx.fillStyle = fogC; ctx.fillRect(0, top, BW, BH - top); ctx.globalAlpha = 1;
+    if (!fogTile || fogTile.c !== fogC) { fogTile = noiseTile(613, hexRgb(fogC), 0.45, 0.72, 0.42, 90, 30); fogTile.c = fogC; }
     tiled(fogTile, (reduce ? 0 : windT * 4) + (room ? 0 : cam.x * 0.5), room ? -top : cam.y * 0.5, W.fog);
   }
   // rain: streaks a few pixels long falling fast on a slant, finer and slower for drizzle, splashes below
@@ -5024,7 +5028,7 @@ function drawRainbow(h, L) {
   const W = L.wx, s = L.sun;
   if (W.bow < 0.05 || s.alt < 2 || s.alt > 42 || L.dark > 0.2) return;
   const a = W.bow * 0.34 * (1 - smooth(30, 42, s.alt)) * (1 - L.dark * 4);
-  const cx = Math.round(BW / 2 + Math.sin(s.az * D2R) * BW * 0.44), R = Math.round(h * 0.95), cy = h + Math.round(R * Math.sin(s.alt * D2R) * 1.4);
+  const R = Math.round(Math.min(h * 0.62, BW * 0.36)), cx = Math.round(BW / 2 + Math.sign(Math.sin(s.az * D2R) || 1) * BW * 0.22), cy = h + Math.round(R * Math.sin(s.alt * D2R) * 1.4);
   for (let b = 0; b < BOW.length; b++) {
     ctx.fillStyle = BOW[b]; ctx.globalAlpha = a * (b === 0 || b === BOW.length - 1 ? 0.6 : 1);
     const r = R - b * 2;

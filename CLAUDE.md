@@ -265,6 +265,20 @@ game its handle (`window.__cd`).
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**The weather is Provo's, live (2026-12-03)** (Zoe: "integrate live weather cycles (rain, overcast,
+storm, snow, etc) and other environmentals into the day/night cycle flow", "it should be accurate to utah
+county weather"): THE WEATHER in the game, after `lightNow`. Open-Meteo's `current` for 40.23, -111.66
+(keyless, CORS `*`, only the town's point is sent), every 15 minutes and on a foreground when stale, kept in
+`triacity.wx` (3 hours) and `triacity.wxWet` (when it last fell, for the rainbow). `wxOfCode` reads WMO's
+code; `wxShown` eases after `wxGoal` (`wxStep`, invalidating the light twice a second while it moves).
+`lightNow` greys and darkens the bands, tints the wash, and raises `night` by the gloom (so a storm lights
+the windows early) while `dark` keeps the sun's own night for stars, the moon's earthshine and the
+rainbow; `starsA`, `bodyA` hide what cloud covers. Over the scene, `drawWeather` (rain, splashes, snow, fog
+banks off `noiseTile`, the storm's flash, none under Reduce Motion), `drawCloudShade` on the city's
+ground, `drawBolt` and `drawRainbow` in My Space's sky (opposite the sun, licence: looking south it would
+really be behind you). Wind is `windT` (turbines, clouds) and the trees' lean. `?wx=` sets one for a look.
+The readout under the title names it ("Rain 52°", `wxRead`).
+
 **Isometric since 2026-12-03** (Zoe: "use a smart, detailed isometric view of Tria city similar to
 the other games ... keep the ability to zoom in and out and the camera following the mini"). The
 suite's 2:1: `x = u - v`, `y = (u + v) / 2 - z` (`scr`, `unscr`, `isoX`, `isoY`), north at the
@@ -399,8 +413,10 @@ record's label, the halo's running light and beacon, Sunstack's glint, the Town 
 on Utah's time and its flag), plus the fountain's phases and each tree's one pixel lean. A
 building or big tree in front of your Mini goes see-through (`FADE`). **The pad** (`.pad`,
 `input`, `pressA`): the D-pad left (eight ways, its knob following, a tick per new
-direction), A and B right, My Mini and My Space in the middle where a console keeps Select
-and Start. A says what it does under it (Go in, Go home at your own tower, Say hi, Look;
+direction), A and B right, and My Mini and My Space a row of two under them (Zoe,
+2026-12-03: "push the d pad and the buttons AB up, put my space and my mini below", "make AB
+bigger": A 88px, B 70px; a grid, `.pad`'s areas). A card sits over the pad, never on it
+("all info above buttons"; laying it over the pad was tried and dropped the same minute). A says what it does under it (Go in, Go home at your own tower, Say hi, Look;
 with nothing near you wave, a heart over your head), B held runs. Arrow keys or WASD,
 Shift, Space or Enter, Escape. A tap on a thing is its card, a tap on the ground walks you
 there, a drag looks about, a pinch or the wheel zooms in whole device pixels (`zoomN`,
