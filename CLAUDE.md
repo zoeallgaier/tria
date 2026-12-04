@@ -338,6 +338,21 @@ NEAR you. `hyp` replaces `Math.hypot` (several times slower, millions of calls),
 (route()'s first line, `gameAt`): the world landing behind the page re-routed it and remounted the
 game every open, throwing the load away (and in two, it would have said you left).
 
+**THE SEASONS (2026-12-04)** (Zoe: "add seasons and transitional seasons to match weather and day night cycles on
+Mini City", then "dont. make winter depressing"): Utah's year off `utahNow` (so `?day=` looks at another), ten
+seasons named in the readout ("Early winter · Overcast 43°", `SEASON_NAMES`, `wxRead`), eased KEYFRAMES
+(`SEASON_KEYS`: leaf, turn, bloom, fresh, dormant, dry, flowers, litter, mtn, ice), each broadleaf on its own
+calendar (`DECID`). All laid OVER the art, never in a model: a tree is recoloured from its kept sprite
+(`seasonal`, `seasonSprite`, kept on the sprite per state), a winter tree is its own kept sprite traced bare
+(`bare:<key>` jobs, `bareModel`, broadleaf's `bare`, queued only while the year needs them, `queueBare`) with the
+leaves still on laid over it; `treeSpr` keeps a stand-in's leafy and bare forms matched. **Never a dreary
+winter**: a bare crown keeps its shape as a silver frost lace (`SRAMP.frost`; buds in spring), the town's lawns
+stay green (watered; `greenOf` turns the wilds a soft sage gold, the town barely), winter's light is crisp and
+clear (`SEASON_TINT`), never grey; only the weather brings grey. The weather call asks `snow_depth` too
+(`wxGoal.depth`, 5cm covers it): snow lies on grass, earth and sand, never the heated walks, the wilds hold the
+mountains' (`mtn`) further out, branches take snow only while it's cold, still water freezes from its shallows in
+(never the sea; the ducks leave). Ground tiles re-bake a tile a frame when `groundKey` moves (`tile.sk`).
+`?snow=0..1` lays snow for a look.
 **THE WILDS' ANIMALS (2026-12-04)** (Zoe: "add dolphins, deer, birds, etc to the wilderness around mini city.
 subltle"): hand drawn pixel sprites (`pixSpr`, `FAUNA_SPR`; the deer by `deerRows`, about a Mini's shoulder high),
 never voxel models, never in WILD (so never kept, never in the shade mask) and never solids. `FAUNA` (found once off
