@@ -546,17 +546,20 @@ its tower's pane (`windowArt`, `paneAt`), so a light changing never rebuilds a t
 moves is drawn over the sprites (`drawAnim`: the marquee's and blade sign's bulbs, the
 record's label, the halo's running light and beacon, Sunstack's glint, the Town Hall's clock
 on Utah's time and its flag), plus the fountain's phases and each tree's one pixel lean. A
-building or big tree in front of your Mini goes see-through (`FADE`). **No D-pad and no A or B since
-2026-12-03** (Zoe: "remove the d pad and a b buttons from mini city"; they came in on
-2026-12-02, `#dpad`, `#btnA`, `#btnB`, in git before this date). The foot is only My Mini and
-My Space, a row of two (`.pad`, `#mid`, the name kept), and a card sits over it, never on it
-("all info above buttons"). A tap on a thing is its card, a tap on the ground walks you
+building or big tree in front of your Mini goes see-through (`FADE`). **THE PAD is back since 2026-12-12 with ONE action button** (Zoe: "add a d pad an singl
+action button for mini city"; a D-pad with A and B lived 2026-12-02 to 2026-12-03, removed on "remove the d pad
+and a b buttons"): `#dpad` on the left walks eight ways, pushed past `RUN_AT` (0.86 of its radius) it runs (B's
+job, so no second button); `#act` on the right says what it will do (`setAct`: the target's verb, Open over a card
+with a go, else Wave) and wears the band's wash when something is near; My Mini and My Space are a row of two
+under them (`.pad`, `#mid`), all hidden but the dock before a Mini is made (`.pad.one`). The toast sits at 236px
+over the foot again, the first-run hint is `triacity.hint.pad2`. A card sits over the pad, never on it ("all info
+above buttons"). A tap on a thing is its card, a tap on the ground walks you
 there, a drag looks about, a pinch or the wheel zooms in whole device pixels (`zoomN`,
 `triacity.zoom`; at rest two thirds of My Space's size, pinch in for its own). On a
 keyboard arrow keys or WASD walk (`input`), Shift runs, Space or Enter is `pressA` (go into
 what's near, else wave), Escape closes a card; the prompt (`#prompt`) floats over your head
-naming what's near. The first-run toast is "Tap the ground to walk. Tap a place to see it."
-(`triacity.hint.tap`). **The Minis' microanimations** (`poseOf`, `stepAct`): from behind walking north
+naming what's near. The first-run toast is "Walk with the pad, push to its edge to run. The button does what it says."
+(`triacity.hint.pad2`). **The Minis' microanimations** (`poseOf`, `stepAct`): from behind walking north
 (`+back`), turned three quarters walking east or west (`+turn`, flipped for west), glances
 (`+look`, `+lookL`), blinks, breaths, a bob each step; residents stop, turn and wave as you
 come by, step round you, and now and then show a bubble (`EMOTES`, `drawBubble`). The poses
