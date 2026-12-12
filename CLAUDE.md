@@ -265,6 +265,19 @@ game its handle (`window.__cd`).
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**My Space is gone, and the bar is three matched pieces (2026-12-12)** (Zoe: "do a uxui audit and fix the header and
+any other oddidies in mini city", then mid-audit "remove my space"). **No way into My Space** remains: the dock is
+My Mini alone, Mini Heights' card and its action button say Look (no Go home), the Furniture Store has no door
+("Opening soon"), and a first Move in stays in the city. Your window and its heart bubble stay. The room's code
+(`roomModel`, `goHome`, `drawRoomView`, `roomMini`, the lot, pick up and drop) is still in the file, unreachable;
+delete it if My Space isn't coming back. **THE BAR over the city**: the line under the title ran wider than its
+capsule (residents, your room, season, weather) and spilled under the back disc, the capsule stood taller than
+the disc, and the right was empty. Now the back disc, the title capsule and **THE SKY** (`#sky`, `skyGlyph`,
+`SKY_GLYPH`: the weather's glyph and temperature, a tap its card) are one panel glass at one height, 44; the line
+is the residents alone. **The season is never written** (Zoe: "the season doesnt need to be stated visually");
+the trees, snow and light show it, and the readout's "Early winter · Overcast 43°" below is history. The city's first-run toast no longer sits
+over the maker (`openMaker` hides it). Everything below about My Space is history.
+
 **The maker, laid out after the Wii's Mii creator (2026-12-03)** (Zoe: "UX and design audit the mini creator page.
 It needs to be friendlier, smoother, and easier to navigate. study wii mii creation. Scrolling is busted on mobile with
 all the horizontal scrolling"). The bug: every group was a sideways row with `touch-action: pan-x`, so on iOS a vertical

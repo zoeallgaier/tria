@@ -61,9 +61,25 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
    paper read as a black bar across the top. Here the back disc floats alone and the title and its line ride a
    glass capsule of the card's material, as a map's controls do. The maker, on paper, keeps its band */
 .app > .bar::before{content:none}
-.app > .bar .bar-mid{justify-self:center;max-width:100%;padding:5px 16px 6px;border-radius:999px;
-  background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
+/* THE BAR, AUDITED (2026-12-12, Zoe: "do a uxui audit and fix the header"): the line under the title ran wider than
+   its capsule (residents, your room, the season and the weather), so it spilled under the back disc and off the
+   capsule's end, the capsule stood taller than the disc, and the bar's right side was empty. Now it is three pieces of
+   ONE material at ONE height (44): the back disc, the title over a short line (the residents), and THE SKY
+   on the right, the weather's glyph and temperature, a tap its card. The middle never runs past its room */
+.app > .bar{grid-template-columns:1fr auto 1fr;column-gap:6px;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+.app > .bar .disc,.app > .bar .bar-mid,.sky{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
+.app > .bar #back{justify-self:start}
+.app > .bar .bar-mid{justify-self:center;justify-content:center;gap:0;height:44px;max-width:calc(100vw - 2 * (14px + 70px + 6px));padding:0 14px;border-radius:999px}
+.app > .bar .bar-title{line-height:1.2}
+.app > .bar .bar-stats{gap:0;max-width:100%;line-height:1.3;font-size:.78rem}
+.app > .bar .bar-stats span{flex:none}
+.app > .bar .bar-stats span:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.app > .bar .bar-stats span + span::before{content:"·";margin:0 6px}
 .app > .bar .bar-stats:empty{display:none}
+.sky{justify-self:end;display:flex;align-items:center;gap:5px;height:44px;min-width:44px;padding:0 13px 0 11px;border-radius:999px;cursor:pointer;color:var(--text);
+  font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums;transition:transform var(--dur-quick) var(--ease)}
+.sky:active{transform:scale(.94)}
+.sky svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
 .stage{flex:1 1 auto;min-height:0;position:relative}
 
@@ -98,8 +114,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 /* THE PAD (2026-12-12, Zoe: "add a d pad an singl action button for mini city"; a D-pad with A and B lived from
    2026-12-02 to 2026-12-03): the pad on the left walks you eight ways, pushed to its rim you run; ONE action button
-   on the right does what is written on it (Go in, Say hi, Look, Go home; with nothing near, Wave). Under them your
-   two doors, My Mini and My Space. All of it Tria's glass, over the city. A tap on the ground still walks you */
+   on the right does what is written on it (Go in, Say hi, Look; with nothing near, Wave). Under them My Mini (My
+   Space went 2026-12-12, Zoe: "remove my space"). All of it Tria's glass, over the city. A tap on the ground still walks you */
 .app > .pad{pointer-events:none}
 .pad{flex:none;position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"dpad . act" "mid mid mid";align-items:center;row-gap:14px;column-gap:10px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .pad > *{pointer-events:auto}
@@ -235,7 +251,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
   <header class="bar">
     <button class="disc" id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="bar-mid"><h1 class="bar-title" id="title">Mini City</h1><p class="bar-stats" id="reads"></p></div>
-    <span aria-hidden="true"></span>
+    <button class="sky" id="sky" type="button" hidden></button>
   </header>
   <div class="stage" id="stage"></div>
   <div class="pad" id="pad">
@@ -3872,8 +3888,8 @@ const PLACES = [
     sub: 'What people are reading, and what they thought.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book' },
   { id: 'thrift', make: 'shop', cu: BLOCK_W, fv: 856, W: 124, D: 60, H: 96, sign: 'THRIFT', name: 'Thrift Store', small: 'Your Mini', badge: [0, -33, 140],
     sub: 'Swap your fit or try a whole new look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger' },
-  { id: 'furniture', make: 'shop', cu: BLOCK_W, fv: 1036, W: 132, D: 60, H: 96, sign: 'FURNITURE', name: 'Furniture Store', small: 'Your room', badge: [0, -30, 142],
-    sub: 'Furniture for your room. Opening soon.', go: [['room', 'My Space']], ink: '#a37a4e', icon: 'chair', soon: true },
+  { id: 'furniture', make: 'shop', cu: BLOCK_W, fv: 1036, W: 132, D: 60, H: 96, sign: 'FURNITURE', name: 'Furniture Store', small: 'Opening soon', badge: [0, -30, 142],
+    sub: 'Chairs, lamps and plants for the town. Opening soon.', go: null, ink: '#a37a4e', icon: 'chair', soon: true },
   { id: 'cafe', make: 'shop', kiosk: true, cu: 320, fv: 438, W: 88, D: 50, H: 64, sign: 'CAFÉ', name: 'Café', small: 'Notes', badge: [0, -25, 98],
     sub: 'Pull up a chair and read what people wrote.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup' },
   { id: 'news', make: 'shop', kiosk: true, cu: 944, fv: 438, W: 70, D: 44, H: 58, sign: 'NEWS', name: 'Newsstand', small: 'Finds', badge: [0, -22, 84],
@@ -6987,10 +7003,9 @@ addEventListener('blur', () => { input.keys.clear(); input.pad.x = input.pad.y =
 function findTarget() {
   if (!player || scene !== 'city') return null;
   const T = [];
-  const mine = lotOfId(me.id);
   lotsNow.forEach((lot, li) => {
-    const L = lot.L, yours = home && mine && mine.lot === li;
-    T.push({ key: 'lot:' + li, u: L.cu, v: L.fv + 14, r: 40, z: LOBBY - 8, name: L.name, verb: yours ? 'Go home' : 'Look', go: () => yours ? goHome() : showLot(li) });
+    const L = lot.L;
+    T.push({ key: 'lot:' + li, u: L.cu, v: L.fv + 14, r: 40, z: LOBBY - 8, name: L.name, verb: 'Look', go: () => showLot(li) });
   });
   for (const P of PLACES) T.push({ key: 'place:' + P.id, u: P.cu + P.door, v: P.fv + 12, r: 38, name: P.name, verb: 'Go in', go: enter(P) });
   T.push({ key: 'sundial', u: PLAZA.cu, v: PLAZA.cv, r: SUN_R + 30, name: SUNDIAL.name, verb: 'Go', go: enter(SUNDIAL) });
@@ -7145,35 +7160,66 @@ function tap(x, y) {
 
 /* —— THE CHROME: the title, the readouts, a card, the pad's middle —— */
 const stage = $('#stage');
-// the season, then the weather: "Early winter · Overcast 43°"
-const wxRead = () => `<span>${esc(seasonNow().name)}${wxGoal.label ? ` · ${esc(wxGoal.label)}` : ''}${wxGoal.label && wxGoal.temp != null ? ` <b>${wxGoal.temp}°</b>` : ''}</span>`;
-function setTitle() {
-  const p = lotOfId(me.id);
-  $('#title').textContent = scene === 'room' ? 'My Space' : 'Mini City';
-  const lived = residents.length;
-  $('#reads').innerHTML = scene === 'room'
-    ? (p ? `<span>${esc(LOTS[p.lot].name)}</span><span>Floor <b>${p.f}</b></span><span>Room <b class="you">${esc(p.apt)}</b></span>` : '') + wxRead()
-    : `<span><b>${lived}</b> ${lived === 1 ? 'resident' : 'residents'}</span>` +
-      (p && home ? `<span>Room <b class="you">${esc(p.apt)}</b></span>` : '') + wxRead();
+// THE SKY, the bar's right: the weather's glyph and temperature (`skyGlyph`), a tap its card. The line under the
+// title says the residents. The season is never written (Zoe, 2026-12-12: "the season doesnt need to be stated
+// visually"): the trees, the snow and the light show it
+const SKY_CLOUD = '<path d="M7.5 18.5h9.6a3.6 3.6 0 0 0 .3-7.2 5.2 5.2 0 0 0-10 1.1 3.1 3.1 0 0 0 .1 6.1z"/>';
+const SKY_HIGH = (art) => `<g transform="translate(0 -3)">${SKY_CLOUD}</g>${art}`;
+const SKY_GLYPH = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+  moon: '<path d="M19.5 14.6A7.6 7.6 0 1 1 9.4 4.5a6 6 0 0 0 10.1 10.1z"/>',
+  partSun: '<path d="M8 3.5v1.3M3.5 8h1.3M4.8 4.8l.9.9M11.2 4.8l-.9.9"/><path d="M5.6 10.4A3 3 0 0 1 10.6 6.9"/>' + SKY_CLOUD,
+  partMoon: '<path d="M10.6 6.3A4 4 0 1 1 5.2 10.9a3.2 3.2 0 0 0 5.4-4.6z"/>' + SKY_CLOUD,
+  cloud: SKY_CLOUD,
+  fog: '<path d="M4 9h16M6 13h12M4 17h16"/>',
+  rain: SKY_HIGH('<path d="M9 18.5l-1 2.5M13 18.5l-1 2.5M17 18.5l-1 2.5"/>'),
+  snow: SKY_HIGH('<path d="M8.5 19.5h.01M12 21h.01M15.5 19.5h.01"/>'),
+  storm: SKY_HIGH('<path d="M13 15.5l-2.5 3.5h3l-2 3"/>'),
+};
+function skyGlyph() {
+  const w = wxGoal; let dark = false;
+  try { dark = !!(light && light.dark > 0.5); } catch { /* not lit yet */ }
+  if (w.storm > 0) return 'storm';
+  if (w.snow > 0) return 'snow';
+  if (w.rain > 0) return 'rain';
+  if (w.fog > 0) return 'fog';
+  if (w.cloud >= 0.7) return 'cloud';
+  if (w.cloud >= 0.25) return dark ? 'partMoon' : 'partSun';
+  return dark ? 'moon' : 'sun';
 }
+function setTitle() {
+  $('#title').textContent = 'Mini City';
+  const lived = residents.length;
+  $('#reads').innerHTML = `<span><b>${lived}</b> ${lived === 1 ? 'resident' : 'residents'}</span>`;
+  const sky = $('#sky'), temp = wxGoal.temp != null ? `${wxGoal.temp}°` : '';
+  sky.hidden = !wxGoal.label;
+  if (wxGoal.label) {
+    sky.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SKY_GLYPH[skyGlyph()]}</svg>${temp ? `<span>${temp}</span>` : ''}`;
+    sky.setAttribute('aria-label', `${wxGoal.label}${temp ? ', ' + temp : ''}`);
+  }
+}
+$('#sky').addEventListener('click', () => {
+  if (cardOpen && $('.card-nm')?.dataset.sky) { closeCard(); return; }
+  const temp = wxGoal.temp != null ? `${wxGoal.temp}°` : '';
+  showCard(wxGoal.label || 'Weather', temp, 'The sky over Mini City is Provo’s, live.');
+  const nm = $('.card-nm'); if (nm) nm.dataset.sky = '1';
+});
 function setDock() {
   const mid = $('#mid');
   if (!home) mid.innerHTML = `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
-  else mid.innerHTML = `<button class="pill" type="button" data-do="mini">My Mini</button>` +
-    (scene === 'room' ? `<button class="pill go" type="button" data-do="city">City</button>` : `<button class="pill go" type="button" data-do="home">My Space</button>`);
+  else mid.innerHTML = `<button class="pill" type="button" data-do="mini">My Mini</button>`;
   $('#pad').classList.toggle('one', !home);
 }
 $('#mid').addEventListener('click', (e) => {
   const b = e.target.closest('[data-do]'); if (!b) return;
   const k = b.dataset.do;
   buzz('select');
-  if (k === 'home') goHome();
-  else if (k === 'city') goCity();
-  else if (k === 'mini' || k === 'make') openMaker(!home);
+  if (k === 'mini' || k === 'make') openMaker(!home);
 });
 let cardOpen = false;
 // a card: the name, a small line, a sentence, and its buttons, each [key, label] (a place's `go`)
-function showCard(name, small, sub, acts) {
+function showCard(name, small, sub, acts, keepWho) {
+  if (!keepWho) cardWho = null;
   buzz('pick');
   $('#toast').classList.remove('show');
   stage.innerHTML =
@@ -7196,8 +7242,14 @@ stage.addEventListener('click', (e) => {
 });
 // a card's button, or A at a place's door: where its key goes
 function follow(k) {
-  if (k === 'home' || k === 'go:room') { buzz('select'); goHome(); }
-  else if (k === 'go:mini') { buzz('select'); openMaker(!home); }
+  if (k === 'go:mini') { buzz('select'); openMaker(!home); }
+  else if (k.startsWith('go:who:')) {
+    // a neighbour's card: their profile or your chat with them, in Tria; the way back lands you here again
+    const r = cardWho; buzz('select');
+    if (!r || !r.username) return;
+    if (inTria) { keepPos(); say({ cd: 'person', username: r.username, act: k.slice(7) }); }
+    else toast('Open Mini City in Tria to see them.');
+  }
   else if (k.startsWith('go:')) {
     // a place in Tria: the posts it holds, Discover narrowed to them; the way back lands you here again
     buzz('select');
@@ -7210,19 +7262,24 @@ const enter = (P) => P.go && P.go.length ? () => follow('go:' + P.go[0][0]) : ()
 const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
 function showLot(li) {
   const lot = lotsNow[li], L = lot.L;
-  const ppl = lot.people, mine = ppl.some(r => r.id === me.id);
+  const ppl = lot.people;
   const names = ppl.slice(0, 3).map(r => r.id === me.id ? `<b class="you">You</b>` : `<b>${esc(nameOf(r))}</b>`);
   const more = ppl.length > 3 ? ` and ${ppl.length - 3} more` : '';
   const on = ppl.filter(r => r.on !== false).length;
   const sub = `Everyone’s home, run on the wind. ${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '');
-  showCard(L.name, `${lot.floors} floors`, sub, mine && home ? [['room', 'My Space']] : null);
+  showCard(L.name, `${lot.floors} floors`, sub, null);
 }
 function showResident(r) {
   const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : LOTS[0].name;
   if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`);
   const lights = r.on === false ? ' Lights off.' : ' Lights on.';
-  showCard(nameOf(r), r.username ? '@' + r.username : '', (r.mini ? `Lives in <b>${esc(where)}</b>.` : 'Hasn’t moved in yet.') + (p ? lights : ''));
+  // their doors in Tria (Zoe, 2026-12-03: "options to message or view profiles when I tap on another mini"):
+  // Message when Tria says you can (`dm`, canMessage's answer), and Profile always
+  cardWho = r;
+  const acts = r.username ? [...(r.dm ? [['who:message', 'Message']] : []), ['who:profile', 'Profile']] : null;
+  showCard(nameOf(r), r.username ? '@' + r.username : '', (r.mini ? `Lives in <b>${esc(where)}</b>.` : 'Hasn’t moved in yet.') + (p ? lights : ''), acts, true);
 }
+let cardWho = null;
 let toastTimer = 0;
 function toast(s) {
   const el = $('#toast'); el.textContent = s; el.classList.add('show');
@@ -7321,6 +7378,7 @@ function starterMini(id) {
 }
 function openMaker(first) {
   closeCard();
+  $('#toast').classList.remove('show');            // the city's hints never sit over the maker
   makerFirst = first;
   draft = { ...(home ? home.mini : starterMini(me.id)) };
   savedKey = home ? miniKey(home.mini) : '';
@@ -7520,10 +7578,8 @@ function saveMaker() {
     seedWalkers(); buildTowers();
     const p = lotOfId(me.id);
     toast(p ? `Welcome home. You live in ${LOTS[p.lot].name}, ${aptName(p)}.` : 'Welcome to Mini City.');
-    goHome();
-    // moving in: you come in through the teal door, in your own sparkles, and wave
-    Object.assign(roomMini, { u: reduce ? -10 : -ROOM_WALK - 2, v: reduce ? 20 : -17, arrive: 0 });
-  } else { roomMini.wave = 1.1; setDock(); draw(); }
+    setTitle(); setDock(); layout();
+  } else { setDock(); draw(); }
 }
 
 /* ════ THE BRIDGE ══════════════════════════════════════════════════════════════════════════════════════
@@ -7566,7 +7622,7 @@ async function buildCity() {
 const DEMO_INKS = ['#df2a48', '#ef6bbf', '#fb7c46', '#fdb435', '#abe64c', '#54e89c', '#52def4', '#367df8', '#8564e8', '#00c9ce', '#f4f1ea'];
 async function start(city) {
   if (city && city.me && city.me.id) me = { id: String(city.me.id), name: String(city.me.name || ''), username: String(city.me.username || '') };
-  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), mini: r.mini || null, n: +r.n > 0 ? Math.floor(+r.n) : 0, on: r.on !== false, ink: typeof r.ink === 'string' ? r.ink : null })) : [];
+  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), dm: r.dm === true, mini: r.mini || null, n: +r.n > 0 ? Math.floor(+r.n) : 0, on: r.on !== false, ink: typeof r.ink === 'string' ? r.ink : null })) : [];
   if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null, on: true, ink: null });
   if (DEMO) for (let k = 0; k < 61; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null, on: hash(k, 5, 190) > 0.45, ink: DEMO_INKS[k % DEMO_INKS.length] });
   home = readHome();
@@ -7627,6 +7683,7 @@ wxStart();
 requestAnimationFrame(frame);
 if (DEV) window.TC = {
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
+  residents: () => residents, me: () => me, showResident, closeCard,
   seasonNow, seasonKeys, SEASON_NAMES, utahDoy, treeSpr, bare: () => SPR.bare,
   go: (u, v, face) => { player.u = u; player.v = v; if (face) player.face = face; cam.free = false; const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
