@@ -6,6 +6,19 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**WATCH, the city in Discover's card (2026-12-12)** (Zoe: "have it follow a persons mini as it auto explores the
+city", "zoom out the view a bit"): `?watch` (`WATCH`, `html.watch`) is the city with nothing on it: no bar, pad,
+cards, toasts, prompt, maker or loading wordmark, and the canvas takes no touches (Tria's card link is the tap).
+**THE AUTOPILOT** (`stepAuto`, in `stepPlayer`): your own Mini (guessed if you have none) leaves your door and walks
+the walkers' graph (`NODES`, `EDGES`) at `WALK`, at each corner taking the way it has been down least (`been`), never
+straight back unless at a door, stopping a few seconds about one corner in six and fidgeting as anyone does; under
+Reduce Motion it stands at home. Residents still greet it. The camera rests it at 42% down (`camTarget`, 58% on a
+visit) so it walks above the card's pill, at 1.25 art px a point (`layout`). **It writes nothing a visit keeps**:
+not where you stood (`keepPos`, `placePlayer`), not who you've seen move in (`SEEN_KEY`), not your home on
+`pagehide`. It says only `ready` and `live` (after start, so Tria fades it up), never a haptic. `{tria: watch, on}`
+parks the loop (`watchOff`, `watchParked`) and starts it again. It builds three sprite jobs a frame, not seven, and
+the sprites it keeps are the same kept sprites a visit uses.
+
 **My Space is gone, and the bar is three matched pieces (2026-12-12)** (Zoe: "do a uxui audit and fix the header and
 any other oddidies in mini city", then mid-audit "remove my space"). **No way into My Space** remains: the dock is
 My Mini alone, Mini Heights' card and its action button say Look (no Go home), the Furniture Store has no door

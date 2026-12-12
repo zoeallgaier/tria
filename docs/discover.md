@@ -4,6 +4,34 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The pair: the daily and the Mini City card at half width (2026-12-12)
+
+Zoe: "add a new discover card for mini city, have it follow a persons mini as
+it auto explores the city same size and size as daily and circles cards", then
+"make the daily a half size card and mini size another half next to it so its
+a large circles card and the two half width cards under", "make the mini view
+the full card background", "remove eyebrow text", "and the mini city text and
+gradient, btn text visit mini city", "zoom out the view a bit".
+
+**Under the circles card (full width) sit two half cards** in
+`#discover-pair` (`paintPair`): today's daily on the left, the Mini City card
+(`cityCardEl`) on the right, one height (the grid stretches them), each pill at
+its card's floor. No daily today, the city card takes the row (`.is-single`).
+The daily at half width steps its question down to 1.4rem and its hint to
+three lines. **The city card is the city**: the live game in a frame
+(`games/triacity/index.html?watch`) fills it edge to edge, your own Mini
+walking about by itself, and the only words are the pill, Visit Mini City. The
+whole card is the link (the stretched `.daily-open`, empty, labelled Mini
+City). **The pair lives outside `#discover-body`** on purpose: the body is
+rebuilt with `innerHTML`, and a frame taken out of the page and put back loads
+again, so the city card is made once a page and never moved; only the daily
+inside the pair is redrawn. The frame is made 350ms after the card first comes
+on screen, gets the same `cityInit` as a visit (hoisted out of `renderGame` for
+it, it takes `post` now), and is told `{tria: watch, on}` by an
+IntersectionObserver, so off screen it stops (no step, no draw, no building).
+Each new Discover drops the last card's observer and listener
+(`cityCardDrop`). The game's side is in mini-city.md (WATCH).
+
 ## Discover's search is the header; chips under it (2026-11-06)
 
 **Discover's bar is the filter, the search field and Chats** (the filter

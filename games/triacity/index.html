@@ -38,6 +38,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
 #cv{position:fixed;left:0;top:0;display:block;touch-action:none;image-rendering:pixelated;image-rendering:crisp-edges;cursor:grab;z-index:0}
 .app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;pointer-events:none}
+/* WATCH (?watch, Discover's Mini City card): the city alone, nothing to press, nothing said */
+html.watch .app,html.watch .prompt,html.watch .toast,html.watch .maker,html.watch .loading{display:none!important}
+html.watch #cv{pointer-events:none;cursor:default}
 .app > :not(.stage){pointer-events:auto}
 
 /* THE BAR: Tria's top bar. A blur with a whisper of the paper and one hairline, the back a glass disc,
@@ -319,6 +322,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 const $ = (s) => document.querySelector(s);
 const Q = new URLSearchParams(location.search);
 const DEV = Q.has('dev'), DEMO = Q.has('demo');
+/* WATCH (2026-12-12, Zoe: "a new discover card for mini city, have it follow a persons mini as it auto explores
+   the city"): Discover's card holds the city in a little window, `?watch`. No bar, no pad, no cards, no toasts, no
+   maker; your Mini walks the paths on its own (`stepAuto`) and the camera follows it. It writes nothing this
+   phone keeps for the real visit (where you stood, who you've seen move in, your home), and Tria can pause it
+   (`{tria: watch, on}`) while the card is off screen */
+const WATCH = Q.has('watch');
+if (WATCH) document.documentElement.classList.add('watch');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hash = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -5036,7 +5046,7 @@ function seedWalkers() {
   const others = residents.filter(r => r.id !== me.id), had = Array.isArray(seen) ? new Set(seen) : null;
   const fresh = had ? others.filter(r => !had.has(r.id)).slice(-3) : [];
   const list = [...fresh, ...others.filter(r => !fresh.includes(r))].slice(0, 24);
-  try { localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...(seen || []), ...others.map(r => r.id)])].slice(-600))); } catch { /* full */ }
+  if (!WATCH) try { localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...(seen || []), ...others.map(r => r.id)])].slice(-600))); } catch { /* full */ }
   const portal = LOTS[0], out = nearestNode(portal.cu, portal.fv + 26);
   walkers = list.map((r, k) => {
     const at = Math.floor(hash(k, strHash(r.id) % 997, 1) * NODES.length), mini = cleanMini(r.mini, r.id);
@@ -5168,14 +5178,14 @@ let player = null;
 const POS_KEY = 'triacity.pos';
 function placePlayer() {
   let at = null;
-  try { const p = JSON.parse(sessionStorage.getItem(POS_KEY) || 'null'); if (p && isFinite(p.u) && isFinite(p.v) && !blocked(p.u, p.v)) at = p; } catch { /* fresh */ }
+  if (!WATCH) try { const p = JSON.parse(sessionStorage.getItem(POS_KEY) || 'null'); if (p && isFinite(p.u) && isFinite(p.v) && !blocked(p.u, p.v)) at = p; } catch { /* fresh */ }
   if (!at) {
     const mine = lotOfId(me.id), L = mine && lotsNow[mine.lot] ? lotsNow[mine.lot].L : null;
     at = L ? { u: L.cu, v: L.fv + 26, face: 'down' } : { u: AXIS, v: HIGH.mid + 12, face: 'up' };
   }
   player = { u: at.u, v: at.v, face: at.face || 'down', moving: false, run: false, step: 0, goal: null, stuck: 0, act: newAct(99) };
 }
-const keepPos = () => { if (player) try { sessionStorage.setItem(POS_KEY, JSON.stringify({ u: Math.round(player.u), v: Math.round(player.v), face: player.face })); } catch { /* private */ } };
+const keepPos = () => { if (player && !WATCH) try { sessionStorage.setItem(POS_KEY, JSON.stringify({ u: Math.round(player.u), v: Math.round(player.v), face: player.face })); } catch { /* private */ } };
 const WALK = 64, RUN = 128;
 // which way a Mini looks going (du, dv) on the ground: from behind going up the screen, turned three quarters
 // going across it, from the front coming down it
@@ -5183,6 +5193,7 @@ const faceFor = (du, dv) => { const sx = du - dv, sy = (du + dv) / 2, n = hyp(sx
 const FACE_DIR = { up: [-D45, -D45], down: [D45, D45], right: [D45, -D45], left: [-D45, D45] };
 function stepPlayer(dt) {
   if (!player) return;
+  if (WATCH) { stepAuto(dt); return; }
   // the pad is the screen's: up is up the screen, and its diagonals run along the streets
   const pd = input.dir();
   let dx = D45 * (pd.x + pd.y), dy = D45 * (pd.y - pd.x);
@@ -5207,6 +5218,32 @@ function stepPlayer(dt) {
   player.step += moved ? sp : 0;
   if (!moved && player.goal && (player.stuck += dt) > 0.4) player.goal = null;
   cam.free = false;
+}
+/* THE AUTOPILOT (WATCH): your Mini out exploring by itself, along the walkers' paths at a walk. At each corner it
+   takes the way it has been down least (never straight back unless it's a door), so over a while it sees the
+   whole town rather than pacing one block; now and then it stops a few seconds, and fidgets as anyone does */
+function stepAuto(dt) {
+  const A = player.auto || (player.auto = { from: -1, to: nearestNode(player.u, player.v), wait: 1.2, been: new Map() });
+  player.act.chair = optName('mobility', (home ? home.mini : seededMini(me.id)).mobility) === 'Wheelchair';
+  const n = NODES[A.to], du = n.u - player.u, dv = n.v - player.v, d = hyp(du, dv);
+  const moving = !reduce && A.wait <= 0 && d >= 0.5;
+  player.moving = moving;
+  const fid = stepAct(player.act, dt, moving);
+  if (fid) A.wait = Math.max(A.wait, fid + 0.3);
+  if (reduce) return;
+  if (A.wait > 0) { A.wait -= dt; return; }
+  if (d < 0.5) {
+    A.been.set(A.to, (A.been.get(A.to) || 0) + 1);
+    const ways = EDGES[A.to].filter(k => k !== A.from), pool = ways.length ? ways : EDGES[A.to];
+    if (!pool.length) return;
+    const least = Math.min(...pool.map(k => A.been.get(k) || 0)), fresh = pool.filter(k => (A.been.get(k) || 0) === least);
+    A.from = A.to; A.to = fresh[Math.floor(Math.random() * fresh.length)];
+    if (Math.random() < 0.18) A.wait = 1.5 + Math.random() * 3.5;
+    return;
+  }
+  player.face = faceFor(du, dv);
+  const sx = du - dv, sy = (du + dv) / 2, k = Math.sqrt(1.118 / ((hyp(sx, sy) / d) || 1)), sp = Math.min(d, WALK * dt * k);
+  player.u += du / d * sp; player.v += dv / d * sp; player.step += sp;
 }
 // the Mini's pose from its state: a step every 9 units walking (6 running), from behind going north, turned
 // three quarters going east or west (the art's turn is toward +x, flipped for west), a breath and a blink
@@ -5273,7 +5310,8 @@ function layout() {
   const base = Math.max(2, Math.min(4, Math.floor(Math.min(W / 190, H / 330))));
   NDEF = Math.round(base * dpr); NMIN = Math.max(1, Math.round(dpr)); NMAX = Math.round((base + 1) * dpr);
   const CITY = Math.max(NMIN, Math.round(base * dpr * 0.67));
-  const N = scene === 'room' ? NDEF : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
+  // watching, about a visit's own distance (Zoe: "zoom out the view a bit"; it was 1.6 art px a point)
+  const N = WATCH ? Math.max(1, Math.round(dpr * 1.25)) : scene === 'room' ? NDEF : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
   PX = N / dpr;
   BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
   cv.width = BW; cv.height = BH; off.width = BW; off.height = BH; glowCv.width = BW; glowCv.height = BH;
@@ -5287,7 +5325,8 @@ function layout() {
 // where the camera rests: your Mini a little below the middle of what the bar and the pad leave
 function camTarget() {
   const top = barArt, bot = BH - padArt;
-  return { x: isoX(player.u, player.v) - BW / 2, y: isoY(player.u, player.v) - 24 - (top + (bot - top) * 0.58) };
+  // (watching, Discover's card has its pill over the foot: the Mini walks above it)
+  return { x: isoX(player.u, player.v) - BW / 2, y: isoY(player.u, player.v) - 24 - (top + (bot - top) * (WATCH ? 0.42 : 0.58)) };
 }
 const skyLine = () => Math.round(BH * 0.3);
 // the view never wanders off into the countryside: the ground under the middle of what the bar and the pad
@@ -6929,8 +6968,9 @@ function stepRoom(dt) {
   const fid = stepAct(m.act, dt, d > 0.6 || m.wave > 0);
   if (fid) m.idle = Math.max(m.idle, fid + 0.6);
 }
-let last = performance.now();
+let last = performance.now(), watchOff = false, watchParked = false;
 function frame(now) {
+  if (watchOff) { watchParked = true; return; }
   const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
   if (!document.hidden) {
     t += dt;
@@ -6939,7 +6979,7 @@ function frame(now) {
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
       if (!(frame.n = (frame.n || 0) + 1) % 30) sortJobs();
-      if (workJobs(7) && DEV) console.log('Mini City all built at', Math.round(t * 1000), 'ms in');
+      if (workJobs(WATCH ? 3 : 7) && DEV) console.log('Mini City all built at', Math.round(t * 1000), 'ms in');
       frame.dirty = true;
     }
   }
@@ -7597,7 +7637,7 @@ function saveMaker() {
    phone's), and `{tria: homes}` with everyone's Minis once the account answers. Alone (opened straight,
    or ?demo), the city is you, and a demo crowd with ?demo */
 const inTria = window.parent !== window;
-const say = (m) => { if (inTria) try { window.parent.postMessage(m, location.origin); } catch { /* gone */ } };
+const say = (m) => { if (inTria && (!WATCH || m.cd === 'ready' || m.cd === 'live')) try { window.parent.postMessage(m, location.origin); } catch { /* gone */ } };
 const HAPTIC = { select: 'select', pick: 'pick', place: 'place', held: 'held' };
 const buzz = (k) => say({ cd: 'haptic', kind: HAPTIC[k] || 'pick' });
 let wokeAt = 0;
@@ -7645,6 +7685,7 @@ async function start(city) {
   seedWalkers();
   setTitle(); setDock(); layout();
   $('#loading').classList.add('gone');
+  if (WATCH) { draw(); say({ cd: 'live' }); return; }
   if (!home) setTimeout(() => openMaker(true), 350);
   // told once on this phone: how to get about
   else try { if (!localStorage.getItem('triacity.hint.pad2')) { localStorage.setItem('triacity.hint.pad2', '1'); setTimeout(() => { if (!cardOpen) toast('Walk with the pad, push to its edge to run. The button does what it says.'); }, 900); } } catch { /* private */ }
@@ -7673,6 +7714,11 @@ window.addEventListener('message', (e) => {
     for (const r of residents) if (typeof m.inks[r.id] === 'string') r.ink = m.inks[r.id];
     draw();
   }
+  else if (m.tria === 'watch' && WATCH) {
+    // Discover's card on or off the screen: off, the city stops still (no step, no draw, no slice of building)
+    watchOff = !m.on;
+    if (!watchOff && watchParked) { watchParked = false; last = performance.now(); requestAnimationFrame(frame); }
+  }
   else if (m.tria === 'lights' && Array.isArray(m.on) && started) {
     // whose lights are on, from the account (they came after the city); the windows are laid over the towers,
     // so nothing is rebuilt
@@ -7682,7 +7728,7 @@ window.addEventListener('message', (e) => {
   }
 });
 addEventListener('resize', () => layout());
-addEventListener('pagehide', () => { keepPos(); if (home) try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } });
+addEventListener('pagehide', () => { keepPos(); if (home && !WATCH) try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } });
 // wait for Tria to say who you are; alone, start as you
 requestAnimationFrame(() => {
   say({ cd: 'ready' });

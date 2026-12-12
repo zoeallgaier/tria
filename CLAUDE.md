@@ -124,7 +124,10 @@ The bullets below are what to know before you open it.
 
 ### [docs/discover.md](docs/discover.md) — Discover
 
-- Discover is Explore circles' card, the daily, then **the square**: two weeks
+- Discover is Explore circles' card, then **the pair** (2026-12-12): the daily
+  and the Mini City card at half width, the city card the live city (`?watch`,
+  your Mini walking by itself), made once a page outside the repainted body so
+  its frame never reloads. Then **the square**: two weeks
   of public posts, two a person, newest first, never ranked, with two rails of
   people on a fixed rhythm (never random). `Store.canReact` is THE rule for who
   may like, comment and vote.

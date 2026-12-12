@@ -9320,7 +9320,8 @@ button.card-song-play:active { transform: scale(0.9); }
 /* Discover's cards rise in on arrival the same way (renderDiscover's paint).
    `backwards`, not `both`: once a card has landed it keeps no transform, so a
    page of circles doesn't hold a layer per card or trap the glass inside. */
-.discover-body:not(.is-still) .daily-card {
+.discover-body:not(.is-still) .daily-card,
+.discover-pair:not(.is-still) .daily-card {
   animation: rise var(--dur-slow) var(--ease) backwards;
 }
 .chat-row:active { --row-fill: color-mix(in srgb, var(--text) 8%, var(--surface)); }
@@ -11694,7 +11695,7 @@ body[data-ambient="none"] .pf-row-swatch {
      opacity fade — a cross-fade isn't motion, and without it a photo would
      still pop in over its placeholder. */
   .card, .friend, .ptile, .notif, .request-row,
-  .discover-body .daily-card { animation: none; }
+  .discover-body .daily-card, .discover-pair .daily-card { animation: none; }
   .ptile, .ptile:hover { transform: none; transition: none; }
 }
 
@@ -12688,6 +12689,72 @@ a.guest-join { display: block; text-align: center; text-decoration: none; }
 .discover-body > .guest-card:not(:last-child) { margin-bottom: 0.95rem; }
 .guest-card .circles-card-acts .daily-answer { z-index: 1; width: auto; min-width: 0; flex: none; }
 .guest-card .daily-foot { margin-top: 1rem; }
+/* ── THE PAIR (Zoe, 2026-12-12: "make the daily a half size card and mini city
+   another half next to it so its a large circles card and the two half width
+   cards under") ───────────────────────────────────────────────────────────
+   Under the circles card, two of the daily's cards side by side, each half the
+   column: today's daily and Mini City (cityCardEl). The grid stretches them to
+   one height and each foot sits at its card's floor. With no daily today the
+   city card has the row. The circles card keeps its usual 0.95rem over them,
+   and the pair takes the 2rem the daily had over the first post. */
+.discover-body:has(+ .discover-pair:not([hidden])) > .daily-card:last-child { margin-bottom: 0.95rem; }
+.discover-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  max-width: var(--feed-width);
+  margin: 0 auto 2rem;
+}
+.discover-pair[hidden] { display: none; }
+.discover-pair.is-single { grid-template-columns: 1fr; }
+.view--discover .discover-pair > .daily-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 0.85rem 0.75rem 0.75rem;
+}
+/* Half the width, so the daily's question steps down a size, its hint to three
+   lines; the foot drops to the floor so both pills line up. */
+.discover-pair .daily-prompt { font-size: 1.4rem; line-height: 1.12; overflow-wrap: anywhere; }
+.discover-pair .daily-hint {
+  font-size: 0.8rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.discover-pair .daily-foot { margin-top: auto; padding-top: 0.8rem; gap: 0.6rem; }
+.discover-pair .daily-answered { flex-wrap: wrap; row-gap: 0.3rem; }
+/* THE CITY IS THE CARD (Zoe, 2026-12-12: "make the mini view the full card
+   background"): the live game (?watch) fills the card edge to edge, your Mini
+   out walking above the one pill, Visit Mini City, the only words on it (Zoe
+   took the eyebrow, the name and the wash over the top off the same day). The
+   card's own paper shows while the city builds, and the city fades up once it
+   has drawn (is-live). The window sits at z -1 inside the card's own isolation,
+   so it paints over the card's fill and under everything in it, the stretched
+   link included; taps go through it to that link. */
+.discover-pair > .city-card { isolation: isolate; overflow: hidden; min-height: 15rem; }
+.city-card-window {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.city-card-frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+.city-card-window.is-live .city-card-frame { opacity: 1; }
 .circles-card-art {
   position: relative;
   flex: none;

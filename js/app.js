@@ -19082,6 +19082,56 @@
       el.classList.add('is-inked');
     });
   }
+  /* THE MINI CITY CARD (2026-12-12, Zoe: "add a new discover card for mini city, have it follow a persons mini
+     as it auto explores the city", then "make the daily a half size card and mini city another half next to it
+     so its a large circles card and the two half width cards under"). The daily's card at half width beside
+     the daily's own, under the circles card: one door, Visit Mini City, and no other words (Zoe: no eyebrow, no name, no wash), over the city ITSELF as
+     the card's background (Zoe: "make the mini view the full card background"), your Mini out walking it by
+     itself, the camera on it (the game's `?watch`, which writes nothing a visit keeps). The window is the live game in a frame, made once the card is on screen and paused
+     whenever it is off it (`{tria: watch, on}`); it gets the same init as a visit (cityInit), so the Minis are
+     everyone's own. The node lives for the page, outside Discover's repainted body (#discover-pair), because
+     a frame taken out of the page and put back loads again. The whole card goes in, as the daily's does. */
+  let cityCardDrop = null;
+  function cityCardEl() {
+    cityCardDrop?.();
+    const el = document.createElement('section');
+    el.className = 'daily-card city-card';
+    el.innerHTML =
+      // no words over the city but the pill's (Zoe): the stretched link is still the whole card
+      `<a class="daily-open" href="${CITY_HOME}" aria-label="Mini City"></a>` +
+      `<div class="city-card-window" aria-hidden="true"></div>` +
+      `<div class="daily-foot"><a class="daily-answer publish-fill" href="${CITY_HOME}" tabindex="-1">Visit Mini City</a></div>`;
+    const win = el.querySelector('.city-card-window');
+    let frame = null, on = false, soon = 0;
+    const post = (m) => { try { frame?.contentWindow?.postMessage(m, location.origin); } catch { /* going */ } };
+    const onMsg = (e) => {
+      if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
+      const m = e.data;
+      if (!m || typeof m !== 'object') return;
+      if (m.cd === 'ready') cityInit(post);
+      else if (m.cd === 'live') { win.classList.add('is-live'); post({ tria: 'watch', on }); }
+    };
+    const mount = () => {
+      if (frame || !el.isConnected) return;
+      frame = document.createElement('iframe');
+      frame.className = 'city-card-frame';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.src = 'games/triacity/index.html?watch';
+      window.addEventListener('message', onMsg);
+      win.appendChild(frame);
+    };
+    // made once it's on screen, a beat after, so Discover's own first paint goes first
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(([en]) => {
+      if (!el.isConnected) return;
+      on = en.isIntersecting;
+      if (on && !frame) { clearTimeout(soon); soon = setTimeout(mount, 350); }
+      post({ tria: 'watch', on });
+    }) : null;
+    if (io) io.observe(el); else { on = true; setTimeout(mount, 350); }
+    cityCardDrop = () => { clearTimeout(soon); io?.disconnect(); window.removeEventListener('message', onMsg); cityCardDrop = null; };
+    return el;
+  }
   /* THE NAMES MOVE AS A MOMENT'S SONG TITLE DOES (runTune): still for a
      beat at the start of every pass, then on at an easy reading pace, a copy
      following after a gap so the line never runs dry. Only when they run past
@@ -22205,6 +22255,8 @@
         (place ? `<input type="search" id="discover-search" hidden tabindex="-1" aria-hidden="true">` : '') +
         `<nav class="discover-chips" id="discover-chips" aria-label="Trending tags"></nav>` +
         `<div class="discover-body" id="discover-body"></div>` +
+        // THE PAIR, under the circles card: the daily and Mini City at half width (cityCardEl)
+        `<div class="discover-pair" id="discover-pair" hidden></div>` +
         // THE SQUARE (Store.square): its own box under the body, never inside
         // its innerHTML, so a repaint up there (a join, a pull) diffs these
         // cards in place instead of rebuilding and re-rising every post.
@@ -22216,6 +22268,21 @@
 
     const bodyEl = view.querySelector('#discover-body');
     const squareEl = view.querySelector('#discover-square');
+    const pairEl = view.querySelector('#discover-pair');
+    /* THE PAIR (Zoe, 2026-12-12): today's daily and the Mini City card side by side. The daily is redrawn
+       with the page; the city card is made once and never touched, so its frame never loads twice. With no
+       daily today the city card has the row to itself */
+    let cityCard = null;
+    function paintPair(searching, occ, answers) {
+      const show = !searching && !place;
+      pairEl.hidden = !show;
+      if (!show) return;
+      pairEl.querySelector(':scope > .daily-card[data-slug]')?.remove();
+      if (occ) pairEl.insertAdjacentHTML('afterbegin', dailyCardEl(occ, answers));
+      pairEl.querySelector('.daily-card[data-slug] .daily-answer')?.addEventListener('click', () => answerDaily(occ));
+      if (!cityCard) { cityCard = cityCardEl(); pairEl.appendChild(cityCard); }
+      pairEl.classList.toggle('is-single', !occ);
+    }
     const squareFeed = view.querySelector('#square-feed');
     const squareFoot = view.querySelector('#square-foot');
     const chipsEl = view.querySelector('#discover-chips');
@@ -22600,15 +22667,16 @@
       // The first paint that draws anything rises in, a beat apart, the way
       // Chats does; every paint after it (a pull, a join, a keystroke) swaps in
       // place without the cards rising again.
-      if (bodyEl.dataset.risen) bodyEl.classList.add('is-still');
+      if (bodyEl.dataset.risen) { bodyEl.classList.add('is-still'); pairEl.classList.add('is-still'); }
       // Searching, the results run people, circles, posts (Zoe, 2026-11-07:
       // circles second); otherwise the body is the daily alone, and the square
       // under it is the rest of the page.
       bodyEl.innerHTML = searching
         ? peopleHtml + roomsHtml + postsHtml + none
-        : fieldCard + guestCard + (occ ? dailyCardEl(occ, answers) : '');
+        : fieldCard + guestCard;
+      paintPair(searching, occ, answers);
       if (!bodyEl.dataset.risen) {
-        const risers = bodyEl.querySelectorAll('.daily-card');
+        const risers = [...bodyEl.querySelectorAll('.daily-card'), ...pairEl.querySelectorAll('.daily-card')];
         risers.forEach((el, i) => { el.style.animationDelay = staggerDelay(i); });
         if (risers.length) bodyEl.dataset.risen = '1';
       }
@@ -22619,10 +22687,7 @@
       const foundEl = bodyEl.querySelector('#discover-found');
       if (foundEl) syncCards(foundEl, found, wireFoundCard, null, true);
 
-      // The daily's own invitation. Scoped to the daily's card: a circle's Join
-      // wears the same pill (it is the daily's card, after all).
-      bodyEl.querySelector('.daily-card[data-slug] .daily-answer')
-        ?.addEventListener('click', () => answerDaily(occ));
+      // The daily's own invitation is wired by paintPair, where the daily lives now.
       wireCommunityJoins(bodyEl);
       wireCirclesCard(bodyEl);
       // The Add on a person's row. It binds to the BODY, once (it refuses a
@@ -32450,6 +32515,78 @@
     return el;
   }
 
+  /* TRIA CITY'S INIT (the game's frame, and Discover's card since 2026-12-12, hence `post`): who you are, and everyone with a home, in the order their accounts were
+     made (Store.users' own order), blocks either way left out. The account's homes come with it
+     if they answer within a second, else behind it (`homes`), so the city never waits on them */
+  // a person's heart as a hex for the city's canvas: a pick's own (bright) hex, a photo's sample if this phone
+  // has kept it (null to wait for it), Tria's cyan for the house ramp, a plain white light for None
+  function cityHex(css) {
+    const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(css || '');
+    return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : null;
+  }
+  function cityInk(u) {
+    if (u.accent === 'none') return '#f4f1ea';
+    const picked = u.accent !== 'default' && accentOf(u.accent);
+    if (picked) return picked.hex;
+    if (u.accent === 'default' || !u.avatar) return '#00c9ce';
+    const rgb = keptTone(u);
+    return rgb ? cityHex(heartsFrom(rgb).dk) : null;
+  }
+  function cityInit(post) {
+    const meU = Store.currentUser();
+    // oldest account first: a home's number in the city is its resident's place in signing up
+    // (numbered before blocks are left out, so a number is the same to everyone)
+    const residents = Store.users().filter(u => u && u.id && u.username)
+      .map((u, k) => ({ u, k })).sort((x, y) => (x.u.joined || '￿').localeCompare(y.u.joined || '￿') || x.k - y.k)
+      .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, ink: cityInk(u), dm: canMessage(u.username), blocked: Store.isBlocked(u.username) }))
+      .filter(r => !r.blocked).map(({ blocked, ...r }) => r);
+    // a lit window wears its resident's heart (Zoe, 2026-12-03: "every window light ... the users' color
+    // preference"); a photo not yet sampled on this phone follows behind the city as {tria: inks}
+    const inksOwed = Store.users().filter(u => u && u.id && u.avatar && !residents.find(r => r.id === u.id && r.ink));
+    if (inksOwed.length) Promise.all(inksOwed.map(u => photoTone(u).then(rgb => [u.id, rgb && cityHex(heartsFrom(rgb).dk)], () => [u.id, null])))
+      .then((pairs) => {
+        const inks = {};
+        for (const [id, hex] of pairs) { const r = residents.find(x => x.id === id); if (r && hex) { r.ink = hex; inks[id] = hex; } }
+        if (sent && Object.keys(inks).length) post({ tria: 'inks', inks });
+      });
+    const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents };
+    // whose lights are on (city-lights.sql: opened Tria today or yesterday; until it runs, a sign of
+    // life this reader can see), handed over with the homes, or behind them if it comes later
+    const lightsOn = (set) => { for (const r of residents) r.on = set.has(String(r.id)); };
+    lightsOn(Store.cityLightsSeen());
+    let sent = false;
+    Store.cityLights().then((set) => {
+      if (!set) return;
+      if (meU) set.add(String(meU.id));
+      lightsOn(set);
+      if (sent) post({ tria: 'lights', on: residents.filter(r => r.on).map(r => r.id) });
+    }, () => {});
+    const send = (homes) => {
+      if (sent) return;
+      sent = true;
+      if (homes) {
+        const by = new Map(homes.map(h => [h.id, h]));
+        for (const r of residents) { const h = by.get(r.id); if (h) r.mini = h.mini; }
+        const mine = meU && by.get(meU.id);
+        if (mine) city.home = { mini: mine.mini, room: mine.room, at: mine.at };
+      }
+      post({ tria: 'init', city });
+    };
+    // a phone that already keeps your home goes in at once (Zoe, 2026-12-03: "uberquick"), the account's
+    // homes following, yours with them in case it's newer; only a phone with none waits up to a second,
+    // so a home made on another phone isn't met by the maker
+    let kept = false;
+    try { kept = !!localStorage.getItem(`triacity.home.${meU ? meU.id : 'local'}`); } catch { /* private */ }
+    const later = setTimeout(() => send(null), kept ? 0 : 1000);
+    Store.cityHomes().then((homes) => {
+      clearTimeout(later);
+      if (!sent) send(homes);
+      else if (homes) {
+        const mine = meU && homes.find(h => h.id === meU.id);
+        post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini })), home: mine ? { mini: mine.mini, room: mine.room, at: mine.at } : undefined });
+      }
+    }, () => { clearTimeout(later); send(null); });
+  }
   function renderGame(slug, hash) {
     const g = gameOf(slug);
     if (!g || !g.live) { replaceHash('#/'); return; }
@@ -32472,7 +32609,7 @@
       const m = e.data;
       if (!m || typeof m !== 'object') return;
       if (m.cd === 'ready' && g.city) {
-        cityInit();
+        cityInit(post);
       } else if (m.cd === 'home' && g.city) {
         if (m.home && typeof m.home === 'object') Store.saveHome({ mini: m.home.mini, room: m.home.room });
       } else if (m.cd === 'go' && g.city) {
@@ -32512,78 +32649,6 @@
       }
     }
     window.addEventListener('message', onFrame);
-    /* TRIA CITY'S INIT: who you are, and everyone with a home, in the order their accounts were
-       made (Store.users' own order), blocks either way left out. The account's homes come with it
-       if they answer within a second, else behind it (`homes`), so the city never waits on them */
-    // a person's heart as a hex for the city's canvas: a pick's own (bright) hex, a photo's sample if this phone
-    // has kept it (null to wait for it), Tria's cyan for the house ramp, a plain white light for None
-    function cityHex(css) {
-      const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(css || '');
-      return m ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : null;
-    }
-    function cityInk(u) {
-      if (u.accent === 'none') return '#f4f1ea';
-      const picked = u.accent !== 'default' && accentOf(u.accent);
-      if (picked) return picked.hex;
-      if (u.accent === 'default' || !u.avatar) return '#00c9ce';
-      const rgb = keptTone(u);
-      return rgb ? cityHex(heartsFrom(rgb).dk) : null;
-    }
-    function cityInit() {
-      const meU = Store.currentUser();
-      // oldest account first: a home's number in the city is its resident's place in signing up
-      // (numbered before blocks are left out, so a number is the same to everyone)
-      const residents = Store.users().filter(u => u && u.id && u.username)
-        .map((u, k) => ({ u, k })).sort((x, y) => (x.u.joined || '￿').localeCompare(y.u.joined || '￿') || x.k - y.k)
-        .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, ink: cityInk(u), dm: canMessage(u.username), blocked: Store.isBlocked(u.username) }))
-        .filter(r => !r.blocked).map(({ blocked, ...r }) => r);
-      // a lit window wears its resident's heart (Zoe, 2026-12-03: "every window light ... the users' color
-      // preference"); a photo not yet sampled on this phone follows behind the city as {tria: inks}
-      const inksOwed = Store.users().filter(u => u && u.id && u.avatar && !residents.find(r => r.id === u.id && r.ink));
-      if (inksOwed.length) Promise.all(inksOwed.map(u => photoTone(u).then(rgb => [u.id, rgb && cityHex(heartsFrom(rgb).dk)], () => [u.id, null])))
-        .then((pairs) => {
-          const inks = {};
-          for (const [id, hex] of pairs) { const r = residents.find(x => x.id === id); if (r && hex) { r.ink = hex; inks[id] = hex; } }
-          if (sent && Object.keys(inks).length) post({ tria: 'inks', inks });
-        });
-      const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents };
-      // whose lights are on (city-lights.sql: opened Tria today or yesterday; until it runs, a sign of
-      // life this reader can see), handed over with the homes, or behind them if it comes later
-      const lightsOn = (set) => { for (const r of residents) r.on = set.has(String(r.id)); };
-      lightsOn(Store.cityLightsSeen());
-      let sent = false;
-      Store.cityLights().then((set) => {
-        if (!set) return;
-        if (meU) set.add(String(meU.id));
-        lightsOn(set);
-        if (sent) post({ tria: 'lights', on: residents.filter(r => r.on).map(r => r.id) });
-      }, () => {});
-      const send = (homes) => {
-        if (sent) return;
-        sent = true;
-        if (homes) {
-          const by = new Map(homes.map(h => [h.id, h]));
-          for (const r of residents) { const h = by.get(r.id); if (h) r.mini = h.mini; }
-          const mine = meU && by.get(meU.id);
-          if (mine) city.home = { mini: mine.mini, room: mine.room, at: mine.at };
-        }
-        post({ tria: 'init', city });
-      };
-      // a phone that already keeps your home goes in at once (Zoe, 2026-12-03: "uberquick"), the account's
-      // homes following, yours with them in case it's newer; only a phone with none waits up to a second,
-      // so a home made on another phone isn't met by the maker
-      let kept = false;
-      try { kept = !!localStorage.getItem(`triacity.home.${meU ? meU.id : 'local'}`); } catch { /* private */ }
-      const later = setTimeout(() => send(null), kept ? 0 : 1000);
-      Store.cityHomes().then((homes) => {
-        clearTimeout(later);
-        if (!sent) send(homes);
-        else if (homes) {
-          const mine = meU && homes.find(h => h.id === meU.id);
-          post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini })), home: mine ? { mini: mine.mini, room: mine.room, at: mine.at } : undefined });
-        }
-      }, () => { clearTimeout(later); send(null); });
-    }
     let runSeed = 0, runIntro = false;
     // still in the game's first runs together (the game's own count, THE TUTORIAL in its page: keep the key equal)
     const introWanted = () => {
