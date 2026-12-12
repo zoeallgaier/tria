@@ -86,7 +86,7 @@ window.TRIA_DICTIONARY = [
       { name: 'Private account', code: 'users.private', say: 'Posts fenced to friends; adding you is a request; never reposted by others.' },
       { name: 'Invite link', code: '/i/<code>', say: 'Makes two people friends outright. Private channels only (Messages, a QR held up).' },
       { name: 'Charms', code: 'CHARMS, users.charms', say: 'Little firsts worn on the rim of your photo, two at most. Stickers count. Shown on your profile, your Moments face, your Discover card and every post\'s byline (since 2026-11-12). Solid, in the wearer\'s heart colour, the colour of their filled like (since 2026-11-12).' },
-      { name: 'The face, held up', code: 'openFaceView, wireFaceView', say: 'A tap on a profile\'s photo or a charm lifts the face, charms and all, onto plain paper with the name and a row per charm saying what it is. Someone else\'s sticker charm has Save, which copies it into your own charms. A tap or Escape puts it back (since 2026-12-12).' },
+      { name: 'The face, held up', code: 'openFaceView, wireFaceView', say: 'A tap on a profile\'s photo or a charm lifts the face, charms and all, onto plain paper with the name and a row per charm saying what it is. Their colour\'s wash shows behind it, as on their page. Someone else\'s sticker charm has Save, which copies it into your own charms; on your own face every charm has Share, the charm as a picture with your profile link. A tap, the x or Escape puts it back (since 2026-12-12).' },
       { name: 'Block', code: 'blocks', say: 'Quiet: the blocked person learns nothing.' },
     ],
   },

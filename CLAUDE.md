@@ -964,7 +964,21 @@ and no charms: no tap. **Save** (Zoe: "allow for saving charms to your own
 charms stack"): someone else's STICKER charm has a Save pill (`saveCharm`):
 its PNG is fetched and uploaded as a sticker of yours (`Store.uploadSticker`),
 so it joins your picker's stack on every device, not worn until picked; the
-line charms are earned and have none. Fifty is still the cap.
+line charms are earned and have none. Fifty is still the cap. Never on your
+own face (Zoe: "I dont need to save my own"). **Share** (Zoe: "I want to be
+able to share them when I tap my own"): on your own face every charm has
+Share (`shareCharm`): a sticker's PNG, or a line charm drawn alone at 512px
+in its worn ink (`charmPng`), handed with your profile link to TriaShare's
+`shareLink`, which takes an `image` since this date (**needs a new binary**;
+an older one shares the link alone); the web shares the file or saves it.
+**The audit, same day** (Zoe: "do a uxui design audit and make sure its on
+brand"): the person's wash (`.ambient`, the body's `--wash-band`) shows
+behind the face as on their page; the name is `.account-name`'s upright
+serif, not italic; a bare x (`.fv-close`, the Moments viewer's) is the
+visible way out and takes focus; the flight is the lightbox's 480 and 260
+with no haptic; rows on the 14px gutter; your own charms read in the
+unlock's `got` words; a busy button is `aria-disabled`, never `disabled`
+(a disabled button hands its tap to the backdrop in WebKit and closed it).
 
 ## Charms: solid, in a heart's colour, on every byline (2026-11-12)
 

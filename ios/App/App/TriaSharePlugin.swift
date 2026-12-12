@@ -159,8 +159,12 @@ public class TriaSharePlugin: CAPPlugin, CAPBridgedPlugin {
     /// pending, and presents from a controller WebKit picks on its own, any of
     /// which can fail without a word. This depends on none of them. Resolves
     /// `{completed}`; false is a dismiss.
+    /// `image` (a PNG data URL) goes first when given: a charm shared off your
+    /// own face (2026-12-12). An older binary ignores it and shares the link.
     @objc func shareLink(_ call: CAPPluginCall) {
         var items: [Any] = []
+        if let raw = call.getString("image"), let data = Data(base64Encoded: stripDataURL(raw)),
+           let image = UIImage(data: data) { items.append(image) }
         if let text = call.getString("text"), !text.isEmpty { items.append(text) }
         if let raw = call.getString("url"), let url = URL(string: raw) { items.append(url) }
         guard !items.isEmpty else {

@@ -13672,13 +13672,27 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
   --fv-size: min(70vw, 50dvh, 320px);
   position: fixed; inset: 0; z-index: 260;
   display: grid; place-items: center;
-  padding: calc(env(safe-area-inset-top) + 1rem) 1.5rem calc(env(safe-area-inset-bottom) + 1rem);
+  /* The phone gutter (14px), as every page. */
+  padding: calc(env(safe-area-inset-top) + 60px) 14px calc(env(safe-area-inset-bottom) + 1rem);
   background: var(--bg);
   touch-action: none;
   -webkit-user-select: none; user-select: none;
 }
 .face-view.closing { background: transparent; }
-.face-view.closing .fv-cap { visibility: hidden; }
+.face-view.closing :is(.fv-cap, .fv-close, .ambient) { visibility: hidden; }
+/* The Moments viewer's bare x: a 24px glyph standing on the gutter, its 44px
+   hit box paid back past it. */
+.fv-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 8px); right: 4px;
+  width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: none;
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+}
+.fv-close svg { width: 24px; height: 24px; }
+.fv-close:active { opacity: 0.5; }
 .fv-stage {
   display: flex; flex-direction: column; align-items: center;
   gap: 1.4rem;
@@ -13688,10 +13702,11 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 .fv-face > .account-photo { width: 100%; flex: none; }
 .fv-face .account-photo-initial { font-size: calc(var(--fv-size) * 0.42); }
 .fv-cap { width: 100%; text-align: center; }
+/* The name as the profile's own head sets it (.account-name), upright. */
 .fv-name {
   margin: 0;
-  font-family: 'Instrument Serif', 'Times New Roman', serif; font-style: italic;
-  font-size: 2rem; line-height: 1.1; color: var(--text);
+  font-family: 'Instrument Serif', 'Times New Roman', serif;
+  font-size: clamp(1.7rem, 5.5vw, 2.1rem); line-height: 1.05; color: var(--text);
 }
 .fv-handle { margin: 0.15rem 0 0; font-size: 0.95rem; color: var(--muted); }
 .fv-charms { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1.1rem; text-align: left; }
@@ -13700,7 +13715,7 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 .fv-charm-words { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .fv-charm-name { font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 1.15rem; }
 .fv-charm-line { font-size: 0.82rem; color: var(--muted); }
-.fv-save { flex: none; min-height: 44px; padding: 0 1.1rem; }
+.fv-act { flex: none; min-height: 44px; padding: 0 1.1rem; }
 
 /* An unlock: the charm big, its name in the serif, what earned it. */
 .charm-unlock {

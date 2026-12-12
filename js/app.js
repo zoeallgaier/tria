@@ -29405,9 +29405,14 @@
      of the whole face box, so the charms ride the rim as it grows), with the
      name under it and a row a charm saying what each one is. Then simplified
      the same day (Zoe: "no opacity and sparkles, simpllify it all"): solid
-     paper, no lit charm, no stars, no pull. A tap or Escape flies it home.
-     It locks the page, so native chrome stands down (`overlaid`), and
-     route() takes it down at once. */
+     paper, no lit charm, no stars, no pull. A tap, the x or Escape flies it
+     home. It locks the page, so native chrome stands down (`overlaid`), and
+     route() takes it down at once. The audit (Zoe: "make sure its on brand"):
+     the person's wash shows behind it as on their page, the name is the
+     profile head's upright serif, the bare x is the Moments viewer's, the
+     flight runs on the lightbox's timings with no haptic, the rows sit on the
+     14px gutter, and your own charms read in the unlock's words. Your own
+     charm shares (shareCharm), someone else's sticker saves (saveCharm). */
   const FACE_CHARM_LINE = {
     word: 'Published a first post.', mutual: 'Shared Tria with a friend.',
     joined: 'Joined a circle.', founder: 'Started a circle.',
@@ -29429,6 +29434,11 @@
     el.setAttribute('aria-label', `${u.name}’s photo`);
     el.tabIndex = -1;
     el.innerHTML =
+      // Their wash, as on the page it lifted off (.ambient reads the body's
+      // --wash-band, so a profile with none simply shows paper).
+      `<div class="ambient" aria-hidden="true"></div>` +
+      // A way out you can see, the Moments viewer's bare x on the gutter.
+      `<button type="button" class="fv-close" aria-label="Close">${svgIcon('close')}</button>` +
       `<div class="fv-stage">` +
         `<div class="fv-face">` +
           `<div class="account-photo${u.avatar ? '' : ' account-photo--empty'}">` +
@@ -29444,13 +29454,18 @@
           (charms.length
             ? `<div class="fv-charms">` + charms.map((k, i) => {
                 const c = charmOf(k);
-                const line = c.custom ? (self ? 'Your own sticker.' : 'Their own sticker.') : (FACE_CHARM_LINE[k] || c.how);
-                const canSave = c.custom && !self && Store.isAuthed();
+                // Yours in your own words (the unlock's), anyone else's said plainly.
+                const line = self ? (c.custom ? 'Your own sticker.' : c.got)
+                  : c.custom ? 'Their own sticker.' : (FACE_CHARM_LINE[k] || c.how);
+                // Yours share; someone else's sticker saves; an earned one of
+                // theirs has nothing to hand over.
+                const act = self ? 'share' : c.custom && Store.isAuthed() ? 'save' : '';
                 return `<div class="fv-charm">` +
                   charmSvg(k, 'fv-charm-ico', u) +
                   `<span class="fv-charm-words"><span class="fv-charm-name">${esc(c.name)}</span>` +
                   `<span class="fv-charm-line">${esc(line)}</span></span>` +
-                  (canSave ? `<button type="button" class="pill-quiet fv-save" data-key="${esc(k)}">Save</button>` : '') +
+                  (act ? `<button type="button" class="pill-quiet fv-act" data-act="${act}" data-key="${esc(k)}">` +
+                    `${act === 'share' ? 'Share' : 'Save'}</button>` : '') +
                   `</div>`;
               }).join('') + `</div>`
             : '') +
@@ -29467,9 +29482,9 @@
     }
     const returnTo = document.activeElement;
     document.body.style.overflow = 'hidden';
-    hapticTap('LIGHT');
     // FLIP: the box laid out where it rests, inverted onto the page's face,
-    // then let go on the spring.
+    // then let go on the spring, on the photo lightbox's timings (480 and
+    // 260) and no haptic, as there: it only changes what you're looking at.
     const flipTo = (r0) => {
       const r1 = face.getBoundingClientRect();
       if (!r0.width || !r1.width) return null;
@@ -29481,11 +29496,10 @@
       from.style.visibility = 'hidden';
       try {
         face.animate([{ transformOrigin: '0 0', transform: start }, { transformOrigin: '0 0', transform: 'none' }],
-          { duration: 520, easing: springEase() });
+          { duration: 480, easing: springEase() });
       } catch {}
     }
-    requestAnimationFrame(() => el.classList.add('open'));
-    el.focus({ preventScroll: true });
+    el.querySelector('.fv-close').focus({ preventScroll: true });
 
     let closing = false;
     const close = (instant) => {
@@ -29498,7 +29512,6 @@
       const done = () => { unhide(); el.remove(); };
       if (returnTo && returnTo.focus && returnTo.isConnected) returnTo.focus({ preventScroll: true });
       if (instant) { done(); return; }
-      el.classList.remove('open');
       el.classList.add('closing');
       // Leave from wherever the opening spring has it, measured against the
       // box's resting place.
@@ -29511,9 +29524,9 @@
           const a = face.animate([
             { transformOrigin: '0 0', transform: now && now !== 'none' ? now : 'none' },
             { transformOrigin: '0 0', transform: home },
-          ], { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0.35, 1)', fill: 'forwards' });
+          ], { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0.35, 1)', fill: 'forwards' });
           a.onfinish = done;
-          setTimeout(done, 480);
+          setTimeout(done, 400);
           return;
         } catch {}
       }
@@ -29522,11 +29535,13 @@
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
 
-    // Save takes someone's sticker into your own charms; any other tap goes home.
+    // A charm's button does its one thing; any other tap goes home.
     el.addEventListener('click', (e) => {
-      const save = e.target.closest('.fv-save');
-      if (save) { saveCharm(save); return; }
-      close();
+      const b = e.target.closest('.fv-act');
+      if (!b) { close(); return; }
+      if (b.dataset.busy) return;
+      if (b.dataset.act === 'share') shareCharm(b, u);
+      else saveCharm(b);
     });
 
     faceView = { el, close };
@@ -29536,32 +29551,90 @@
      earned, never handed over. Its PNG is copied into your own media folder
      as a sticker of yours (Store.uploadSticker), so it joins your stack in
      the picker on every device; nothing is worn until you pick it there. */
+  // A sticker charm's PNG as a data URL.
+  async function stickerData(key) {
+    const res = await fetch(Store.stickerUrl(key));
+    if (!res.ok) throw new Error('unread');
+    const blob = await res.blob();
+    return new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => ok(r.result);
+      r.onerror = no;
+      r.readAsDataURL(blob);
+    });
+  }
+  // A line charm drawn on its own at 512px, transparent, in the ink it wears
+  // (read off the row's icon, so it is the wearer's heart in this scheme).
+  function charmPng(key, ink) {
+    const c = charmOf(key);
+    const art = c.art.replace(/class="(cl|cb|cf)"/g, (_, k) => CHARM_INK[k]);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="512" height="512" ` +
+      `style="color:${ink}"><defs>${charmWeave()}</defs>${art}</svg>`;
+    return new Promise((ok, no) => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = 512;
+        cv.getContext('2d').drawImage(img, 0, 0, 512, 512);
+        ok(cv.toDataURL('image/png'));
+      };
+      img.onerror = no;
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  const fvBusy = (btn, on, words) => {
+    if (on) btn.dataset.busy = '1'; else delete btn.dataset.busy;
+    btn.setAttribute('aria-disabled', String(!!on));
+    if (words) btn.textContent = words;
+  };
   async function saveCharm(btn) {
     const me = Store.currentUser();
-    if (!me || btn.disabled) return;
+    if (!me) return;
     const mine = stickersSeen(me.id);
-    if (mine.length >= STICKER_MAX) { toast('You have fifty charms. Delete one in Edit profile first.'); return; }
-    btn.disabled = true;
-    btn.textContent = 'Saving';
+    if (mine.length >= STICKER_MAX) { toast('You have fifty. Hold one in your charms to delete it.'); return; }
+    fvBusy(btn, true, 'Saving');
     try {
-      const res = await fetch(Store.stickerUrl(btn.dataset.key));
-      if (!res.ok) throw new Error();
-      const blob = await res.blob();
-      const uri = await new Promise((ok, no) => {
-        const r = new FileReader();
-        r.onload = () => ok(r.result);
-        r.onerror = no;
-        r.readAsDataURL(blob);
-      });
-      const k = await Store.uploadSticker(uri);
+      const k = await Store.uploadSticker(await stickerData(btn.dataset.key));
       seeStickers(me.id, stickerOrder([...mine, k]));
       hapticTap('LIGHT');
-      btn.textContent = 'Saved';
+      btn.textContent = 'Saved';   // stays busy: it's yours now
       toast('Saved to your charms.');
     } catch {
-      btn.disabled = false;
-      btn.textContent = 'Save';
+      fvBusy(btn, false, 'Save');
       toast('Couldn’t save that charm.');
+    }
+  }
+  /* SHARING YOUR OWN CHARM (Zoe, 2026-12-12: "I want to be able to share them
+     when I tap my own"): the charm as a picture, with your profile's link
+     behind it, through the system sheet (TriaShare's shareLink takes an
+     `image` since this date; an older binary shares the link alone). The web
+     shares the file where it can, else saves it. */
+  async function shareCharm(btn, u) {
+    const key = btn.dataset.key;
+    fvBusy(btn, true);
+    try {
+      const ico = btn.closest('.fv-charm')?.querySelector('.fv-charm-ico');
+      const image = isCustomCharm(key) ? await stickerData(key)
+        : await charmPng(key, (ico && getComputedStyle(ico).color) || '#00c9ce');
+      const url = profileLink(u.username);
+      if (nativeShell() && window.Capacitor?.isPluginAvailable?.('TriaShare')) {
+        const r = await window.Capacitor.nativePromise('TriaShare', 'shareLink', { image, url });
+        if (r && r.completed) noteShared();
+        return;
+      }
+      const file = new File([await (await fetch(image)).blob()], 'tria-charm.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], url }); noteShared(); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }   // refused: save it instead
+      }
+      const a = document.createElement('a');
+      a.href = image; a.download = 'tria-charm.png';
+      a.click();
+      toast('Saved.');
+    } catch {
+      toast('Couldn’t share that charm.');
+    } finally {
+      fvBusy(btn, false);
     }
   }
   function dismissFaceView() { if (faceView) faceView.close(true); }
