@@ -1356,7 +1356,11 @@ const LOOKS = {
 // the blade sign's letters, one over the next, up the corner
 const BLADE = (() => { const s = new Set(); [...'CINEMA'].forEach((ch, k) => { const g = FONT[ch].split('|'); g.forEach((row, r) => { for (let c = 0; c < 5; c++) if (row[c] === '#') s.add(c + ':' + (3 + k * 10 + r)); }); }); return s; })();
 
-/* —— THE TOWN HALL, beside Tria Tower on the square (Zoe: "put the town hall next to Tria tower"): a long white
+/* —— THE TOWN HALL, at the head of the park's west side since 2026-12-12 (Zoe: "put the town hall where the library
+   is currently", "resize the town hall and redesign as needed for the new plot"; it stood beside Mini Heights on the
+   square from 2026-12-03). On a frame block now, 210 between the outer walk and the avenue: 184 wide and 100 deep
+   (it was 216 by 84 on the square), so it clears both walks and fills its block back toward Main Street; the roof's
+   solar strips start clear of the drum, whatever the width. A long white
    civic pavilion with soft ends, glass all along its ground floor behind slender columns, white fins up its upper
    storey, a canopy on the columns whose front waves and whose top is a garden, TOWN HALL on its face. On its roof
    a drum of white columns with the clock on its front (Utah's time, drawAnim) and a glass dome over it, a lantern
@@ -1390,7 +1394,7 @@ function hallModel(S) {
       if (s <= 0 || z > H + 4) return null;
       if (s < 2.4 && z < H + 3) return 'pearl@4';
       if (z < H + 1) return lawn(x / 2, y / 2, 9);
-      if (ax > hw - 66 && ax < hw - 14 && y < -14 && y > -D + 12) return solar(ax, y, z - H, { u0: hw - 66, u1: hw - 14, v0: -D + 12, v1: -14, z0: 1 });
+      if (ax > HALL_DR + 8 && ax < hw - 14 && y < -14 && y > -D + 12) return solar(ax, y, z - H, { u0: HALL_DR + 8, u1: hw - 14, v0: -D + 12, v1: -14, z0: 1 });
       return vnoise(x / 4, y / 4, 480) > 0.6 && z < H + 3 ? leafAt(x, y, 481) : null;
     }
     // OUT FRONT: the steps, the columns, the canopy and its garden, the name on its face
@@ -3786,7 +3790,8 @@ function roomModel(u, v, z) {
      fountain's terrace, the lake under it with a jetty and a rowboat, woods either side, the great lawn to the
      south, a trail looping round it all.
      THE FRAME: the buildings stand round the park on its avenues, as a city frames its park. Up its west side
-     the Library, the Thrift Store and the Furniture Store; up its east side the Gallery (a museum on the
+     the Town Hall, the Library and the Thrift Store (since 2026-12-12: the hall came off the square and the
+     Furniture Store went); up its east side the Gallery (a museum on the
      park, as a famous one is), the Cinema and the Record Store; Park South along its foot.
      THE EDGES: robot farms in the north east corner past the Town Hall and in the south east past the
      airport's apron (rovers in the rows, drones over the crops, a harvester in the wheat, crops under solar
@@ -3907,12 +3912,15 @@ const LOTS = [
    Discover narrowed at #/city/<to>) or the maker or your room here. `go` is [key, label] each: a CITY_LISTS key
    in Tria, or 'mini' and 'room'. `badge` is where its sign floats, in its own frame [x, y, z] */
 const PLACES = [
-  { id: 'library', make: 'library', cu: BLOCK_W, fv: 676, W: 196, D: 84, H: 108, name: 'Library', small: 'Book takes', badge: [0, -60, 128],
+  // up the park's west side, in v order (the walks' graph reads them so): the Town Hall at the top since
+  // 2026-12-12, refitted to its block (see hallModel), then the Library and the Thrift Store a block down each; the Furniture Store is gone (Zoe: "remove the furniture store, push the
+  // library and thrift store down and put the town hall where the library is currently")
+  { id: 'hall', make: 'hall', cu: BLOCK_W, fv: 676, W: 184, D: 100, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-60, -52, 124],
+    sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
+  { id: 'library', make: 'library', cu: BLOCK_W, fv: 856, W: 196, D: 84, H: 108, name: 'Library', small: 'Book takes', badge: [0, -60, 128],
     sub: 'What people are reading, and what they thought.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book' },
-  { id: 'thrift', make: 'shop', cu: BLOCK_W, fv: 856, W: 124, D: 60, H: 96, sign: 'THRIFT', name: 'Thrift Store', small: 'Your Mini', badge: [0, -33, 140],
+  { id: 'thrift', make: 'shop', cu: BLOCK_W, fv: 1036, W: 124, D: 60, H: 96, sign: 'THRIFT', name: 'Thrift Store', small: 'Your Mini', badge: [0, -33, 140],
     sub: 'Swap your fit or try a whole new look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger' },
-  { id: 'furniture', make: 'shop', cu: BLOCK_W, fv: 1036, W: 132, D: 60, H: 96, sign: 'FURNITURE', name: 'Furniture Store', small: 'Opening soon', badge: [0, -30, 142],
-    sub: 'Chairs, lamps and plants for the town. Opening soon.', go: null, ink: '#a37a4e', icon: 'chair', soon: true },
   { id: 'cafe', make: 'shop', kiosk: true, cu: 320, fv: 438, W: 88, D: 50, H: 64, sign: 'CAFÉ', name: 'Café', small: 'Notes', badge: [0, -25, 98],
     sub: 'Pull up a chair and read what people wrote.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup' },
   { id: 'news', make: 'shop', kiosk: true, cu: 944, fv: 438, W: 70, D: 44, H: 58, sign: 'NEWS', name: 'Newsstand', small: 'Finds', badge: [0, -22, 84],
@@ -3923,8 +3931,6 @@ const PLACES = [
     sub: 'What everyone has been watching, and what they made of it.', go: [['films', 'See takes']], ink: '#c8283c', icon: 'film' },
   { id: 'records', make: 'shop', cu: BLOCK_E, fv: 1046, W: 124, D: 60, H: 98, sign: 'RECORDS', name: 'Record Store', small: 'Music and podcasts', badge: [-36, -30, 128],
     sub: 'What’s on repeat around town, and the podcasts people rate.', go: [['music', 'Music'], ['podcasts', 'Podcasts']], ink: '#5e4fb0', icon: 'vinyl' },
-  { id: 'hall', make: 'hall', cu: 902, fv: 270, W: 216, D: 84, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-66, -44, 124],
-    sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
   { id: 'airport', make: 'terminal', cu: 400, fv: 1612 + AY, W: 232, D: 92, H: 64, name: 'Airport', small: 'Place takes', badge: [0, -46, 104],
     sub: 'Where people have been, and what they thought of it.', go: [['places', 'See places']], ink: '#3b6fd8', icon: 'plane' },
   // CyberDefense's Base: its card raises the game's own sheet in Tria (`cyberdefense`), Play, Play with a friend
@@ -4288,7 +4294,7 @@ const placeBox = (P) => {
   if (P.make === 'gallery') return { u0: -108, u1: 100, v0: -108, v1: 20, z1: 132 };
   if (P.make === 'base') return { u0: -P.W / 2 - 2, u1: P.W / 2 + 2, v0: -P.D - 2, v1: 2, z1: 112 };
   const hw = Math.ceil(P.W / 2) + 6;
-  const up = { shop: { records: 60, thrift: 42, furniture: 38, cafe: 26, news: 16, cinema: 22 }[P.id] || 26, hall: HALL_DRUM + HALL_DR + 30, library: 10, terminal: 22 }[P.make];
+  const up = { shop: { records: 60, thrift: 42, cafe: 26, news: 16, cinema: 22 }[P.id] || 26, hall: HALL_DRUM + HALL_DR + 30, library: 10, terminal: 22 }[P.make];
   return { u0: -hw, u1: hw, v0: -P.D - 2, v1: P.make === 'hall' ? 28 : 22, z1: P.H + up };
 };
 function queueJobs() {
@@ -4995,15 +5001,15 @@ function bakeShadows() {
    "we need microanimations"). Up to 24 of them. The walks are a graph of points, joined where they meet */
 const ROUTES = [];
 {
-  const MS = HIGH.v0 + 18, SQ = PLAZA.v0 + 18, PS = PS_MID, FC = (FORECOURT.v0 + FORECOURT.v1) / 2, BFC = (BASEWALK.v0 + BASEWALK.v1) / 2, BW = (BASEW.u0 + BASEW.u1) / 2, F = FOUNTAIN.cv, T = LOTS[0], H = PLACE.hall;
+  const MS = HIGH.v0 + 18, SQ = PLAZA.v0 + 18, PS = PS_MID, FC = (FORECOURT.v0 + FORECOURT.v1) / 2, BFC = (BASEWALK.v0 + BASEWALK.v1) / 2, BW = (BASEW.u0 + BASEW.u1) / 2, F = FOUNTAIN.cv, T = LOTS[0];
   const cafe = PLACE.cafe.cu, news = PLACE.news.cu, sw = PLAZA.u0 + 46, se = PLAZA.u1 - 14, AR = (AIRRD.u0 + AIRRD.u1) / 2;
   const across = (v, us) => [...new Set(us)].sort((a, b) => a - b).map(u => [u, v]);
   const side = (u, west) => [[u, MS], ...FRAME.filter(P => (P.cu < AXIS) === west).map(P => [u, P.fv + WALK_W / 2]), [u, PS]];
   ROUTES.push(
     // Main Street, from one outer walk to the other
-    across(MS, [OUT_W, MOWN_U, PLACE.cafe.cu, AXIS, PLACE.news.cu, AVE_W, AVE_E, T.cu, LANE_U, H.cu, OUT_E]),
-    // the square: along the tower's and the hall's fronts, round the sundial, down to Main Street
-    across(SQ, [sw, T.cu, AXIS - 72, AXIS + 72, LANE_U, H.cu, se]),
+    across(MS, [OUT_W, MOWN_U, PLACE.cafe.cu, AXIS, PLACE.news.cu, AVE_W, AVE_E, T.cu, LANE_U, OUT_E]),
+    // the square: along the tower's front, round the sundial, down to Main Street
+    across(SQ, [sw, T.cu, AXIS - 72, AXIS + 72, LANE_U, se]),
     // the lane up between the tower and the hall, and the mown way through the meadow down to Main Street
     [[LANE_U, SQ], ...MOWN.pts.slice().reverse(), [MOWN_U, MS]],
     [[AXIS - 72, SQ], [AXIS - 88, PLAZA.cv], [AXIS - 52, PLAZA.cv + 64], [AXIS, PLAZA.cv + 76], [AXIS + 52, PLAZA.cv + 64], [AXIS + 88, PLAZA.cv], [AXIS + 72, SQ]],

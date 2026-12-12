@@ -6,6 +6,15 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE WEST SIDE, redrawn (2026-12-12)** (Zoe: "remove the furniture store, push the library and thrift store down
+and put the town hall where the library is currently", then "resize the town hall and redesign as needed for the
+new plot it sits on"). Up the park's west side, top down: the Town Hall (`BLOCK_W`, fv 676), the Library (856), the
+Thrift Store (1036). `PLACES` lists a side in v order; the outer walks' routes read `FRAME` in that order. The
+Furniture Store is gone from `PLACES` (its `LOOKS` entry is still in the file, unreachable). The hall on its frame
+block (210 between `OUTW` and `PARKW`) is 184 by 100 (it was 216 by 84 on the square), its roof's solar strips
+start clear of the drum (`HALL_DR + 8`). Its old spot beside Mini Heights on the square is open lawn; the square's
+and Main Street's walker routes no longer stop at it. THE LANE keeps its name and place.
+
 **A PLACE'S FEED is Tria's sheet over the city too (2026-12-12)** (Zoe: "can you give the feeds for locations that
 treatment too? like tapping the cinema just brings up a menu style card of the feed instead of the ask to go"). In
 Tria, a place whose buttons include a post list (`FEEDS`, kept equal to app.js's `CITY_LISTS` keys) no longer shows
