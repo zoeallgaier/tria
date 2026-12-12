@@ -103,16 +103,19 @@ create table public.posts (
     not moment
     or (type in ('note','find','photo','poll','song') and audience in ('circle','list'))
   ),
-  -- A song post carries a song, and nothing else does (add-song-posts.sql).
+  -- A song post carries a song (add-song-posts.sql); any other post may carry
+  -- one too, in the same shape (post-mix.sql).
   constraint posts_song_shape check (
-    (type = 'song' and song is not null and song ? 'title')
-    or (type <> 'song' and song is null)
+    (song is null or (jsonb_typeof(song) = 'object' and song ? 'title'))
+    and (type <> 'song' or song is not null)
   ),
-  -- A take carries the thing it is about, and nothing else does (add-takes.sql;
-  -- a place since place-takes.sql, which needs its point).
+  -- A take carries the thing it is about (add-takes.sql; a place since
+  -- place-takes.sql, which needs its point); any other post may carry one too,
+  -- in the same shape (post-mix.sql).
   constraint posts_take_shape check (
-    (type = 'take' and take is not null
-       and jsonb_typeof(take) = 'object'
+    (type <> 'take' or take is not null)
+    and (take is null
+    or (jsonb_typeof(take) = 'object'
        and take ? 'title'
        and take->>'kind' in ('film','show','book','podcast','place')
        and (take->>'kind' <> 'place'
@@ -121,14 +124,13 @@ create table public.posts (
                 and (take->>'lng')::numeric between -180 and 180))
        and (not take ? 'rating'
             or (jsonb_typeof(take->'rating') = 'number'
-                and (take->>'rating')::numeric in (1,2,3,4,5,6,7,8,9,10))))
-    or (type <> 'take' and take is null)
+                and (take->>'rating')::numeric in (1,2,3,4,5,6,7,8,9,10)))))
   ),
-  -- A carousel is a photo post whose cover is also its `image` (add-carousels.sql,
-  -- ten at most since carousels-ten.sql).
+  -- A carousel is a post whose cover is also its `image` (add-carousels.sql,
+  -- ten at most since carousels-ten.sql, on any type since post-mix.sql).
   constraint posts_images_shape check (
     images is null
-    or (type = 'photo' and image is not null
+    or (image is not null
         and cardinality(images) between 2 and 10
         and images[1] = image)
   )
@@ -511,14 +513,14 @@ create policy "poll_votes read all" on public.poll_votes for select to authentic
 create policy "poll_votes insert own" on public.poll_votes for insert to authenticated with check (
   user_id = auth.uid()
   and exists (select 1 from public.posts p
-              where p.id = post_id and p.type = 'poll' and now() < p.created_at + interval '24 hours')
+              where p.id = post_id and p.poll is not null and now() < p.created_at + interval '24 hours')
 );
 create policy "poll_votes update own" on public.poll_votes for update to authenticated
   using (user_id = auth.uid())
   with check (
     user_id = auth.uid()
     and exists (select 1 from public.posts p
-                where p.id = post_id and p.type = 'poll' and now() < p.created_at + interval '24 hours')
+                where p.id = post_id and p.poll is not null and now() < p.created_at + interval '24 hours')
   );
 create policy "poll_votes delete own" on public.poll_votes for delete to authenticated using (user_id = auth.uid());
 
@@ -733,6 +735,12 @@ grant execute on function public.delete_account() to authenticated;
 create or replace function public.take_kinds()
 returns text[] language sql immutable as $$ select array['film','show','book','podcast','place'] $$;
 grant execute on function public.take_kinds() to anon, authenticated;
+
+-- A post may carry more than one thing (post-mix.sql). The app asks once a
+-- session and lets attachments stack only when this answers.
+create or replace function public.post_mix()
+returns boolean language sql immutable as $$ select true $$;
+grant execute on function public.post_mix() to anon, authenticated;
 
 -- Tria City: a Mini and a room per person (tria-city.sql).
 create table if not exists public.city_homes (

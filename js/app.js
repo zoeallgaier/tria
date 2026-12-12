@@ -4044,7 +4044,7 @@
     { x:  -6, y:  11, s:  7, r: -18, d: 70 },
   ];
   function pollWidgetHtml(post, justVoted = null) {
-    if (post.type !== 'poll' || !post.poll) return '';
+    if (!post.poll) return '';
     const options = post.poll.options || [];
     const closed = Store.pollClosed(post);
     const myChoice = Store.myPollVote(post.id);
@@ -4360,7 +4360,27 @@
     el.dataset.type = post.type;
     el.dataset.tags = (post.tags || []).join(',');
 
-    if (post.type === 'photo') {
+    // Activities carry a where-line and a when-line under the caption — a quiet
+    // pin + place, then calendar + day (and time). Same voice, stacked.
+    const whenHtml = post.type === 'activity' && post.eventDate
+      ? `<p class="card-location">${svgIcon('cal', 'card-location-ico')}` +
+          `<span>${esc(eventWhenLabel(post.eventDate, post.eventTime))}</span></p>`
+      : '';
+    // A place is never shown to someone signed out (the public site): a public
+    // activity asks the room, not the whole internet, where to find you.
+    const locationHtml = post.type === 'activity' && post.location && Store.isAuthed()
+      ? `<p class="card-location"><a class="card-location-link" href="${esc(mapsUrl(post.location))}" ` +
+          `target="_blank" rel="noopener noreferrer">${svgIcon('pin', 'card-location-ico')}` +
+          `<span>${esc(post.location)}</span></a></p>`
+      : '';
+
+    // A POST THAT HOLDS MORE THAN ONE THING (post-mix.sql, Zoe 2026-12-12:
+    // "video with a poll, photo with link"). Anything with a photo or clip is
+    // laid out as a Frame, whatever its type says it is filed under (a plan
+    // or a take outranks the photo), and what else it carries follows the
+    // picture: its link tiles, then a song, a take, a poll, a place and a time.
+    if (post.type === 'photo' || post.image) {
+      if (post.type !== 'photo') el.className = 'card card--photo card--mix';
       // Identity first, then caption + tags, then the full-bleed frame last —
       // text settles before the media so the two don't compete for the read.
       // Real uploads (post.image) show the still/clip; seed entries fall back
@@ -4398,6 +4418,7 @@
       // tags. cardNoteHtml renders the same rich subset the composer offers, so a
       // formatted Frame caption no longer arrives as raw markup.
       const photoTitleHtml = post.title ? `<h2 class="card-title">${esc(post.title)}</h2>` : '';
+      const extras = songTileHtml(post) + takeTileHtml(post) + pollWidgetHtml(post) + locationHtml + whenHtml;
       const foot = photoTitleHtml + cardNoteHtml(post, full) + tagChips(post);
       const mediaHtml =
         (img.src ? `<img src="${esc(sizedSrc(img.src, 400))}" alt="${esc(img.alt)}"${sized ? ` width="${img.w}" height="${img.h}"` : ''} loading="lazy" decoding="async">` : '') +
@@ -4419,14 +4440,18 @@
             `</div>` +
           `</figure>`) +
           linkTilesHtml(post) +
+          (extras ? `<div class="card-extras">${extras}</div>` : '') +
           actions +
         `</div>` +
+        goingPanelHtml(post, full) +
         commentsPanelHtml(post, full);
       el.dataset.sig = cardSig(el);
       wireLinkTiles(el);
       if (isVideo) wireFrameVideo(el, post);
       else if (deck) wireDeck(el, post, img.alt);
       else wirePhoto(el, img);
+      if (extras) { fillPlaceArt(el); wirePoll(el, post, opts); }
+      wireGoing(el, post, opts);
       wireLikes(el, post, opts);
       wireComments(el, post);
       return el;
@@ -4436,20 +4461,6 @@
     // Headline as an <h2> (page title is the h1) for a clean heading outline.
     const titleHtml = post.title ? `<h2 class="card-title">${esc(post.title)}</h2>` : '';
     const noteHtml = cardNoteHtml(post, full);
-
-    // Activities carry a where-line and a when-line under the caption — a quiet
-    // pin + place, then calendar + day (and time). Same voice, stacked.
-    const whenHtml = post.type === 'activity' && post.eventDate
-      ? `<p class="card-location">${svgIcon('cal', 'card-location-ico')}` +
-          `<span>${esc(eventWhenLabel(post.eventDate, post.eventTime))}</span></p>`
-      : '';
-    // A place is never shown to someone signed out (the public site): a public
-    // activity asks the room, not the whole internet, where to find you.
-    const locationHtml = post.type === 'activity' && post.location && Store.isAuthed()
-      ? `<p class="card-location"><a class="card-location-link" href="${esc(mapsUrl(post.location))}" ` +
-          `target="_blank" rel="noopener noreferrer">${svgIcon('pin', 'card-location-ico')}` +
-          `<span>${esc(post.location)}</span></a></p>`
-      : '';
     // A post shared with chosen people says so with the lock in its top right
     // corner now (privateMarkHtml, Zoe 2026-11-11), its label holding what this
     // line said: the author's headcount, or "Shared privately".
@@ -4506,7 +4517,7 @@
     return `${n || (half ? '' : '0')}${half ? '½' : ''} star${r <= 2 ? '' : 's'}`;
   };
   function takeStarsHtml(post) {
-    const r = post && post.type === 'take' ? takeRating(post.take) : 0;
+    const r = post && post.take ? takeRating(post.take) : 0;
     if (!r) return '';
     const whole = `<svg class="take-star" viewBox="3 3 18 18" aria-hidden="true"><path d="${TAKE_STAR}"/></svg>`;
     const half = `<svg class="take-star take-star--half" viewBox="3 3 9 18" aria-hidden="true"><path d="${TAKE_STAR}"/></svg>`;
@@ -4522,7 +4533,7 @@
       (t.art ? '' : svgIcon('star', 'take-art-ico')) + `</span>`;
   }
   function takeTileHtml(post) {
-    const t = post.type === 'take' && post.take;
+    const t = post.take;
     if (!t || !t.title) return '';
     const inner = takeArtHtml(t) +
       `<span class="take-lines">` +
@@ -4631,7 +4642,7 @@
     } catch { return []; }
   }
 
-  const songTileHtml = (post) => post.type === 'song' && post.song ? songRowHtml(post.song) : '';
+  const songTileHtml = (post) => post.song ? songRowHtml(post.song) : '';
   function songRowHtml(s) {
     const sub = songSub(s);
     return `<div class="card-song">` +
@@ -8852,7 +8863,7 @@
     openSheet({
       title: 'Your moment',
       items: [
-        ...(post.type !== 'poll'
+        ...(!post.poll
           ? [{ label: 'Edit moment', icon: 'pencil', run: () => { before(); startPostEdit(post); } }] : []),
         // The viewer stays up behind the confirm, so a Cancel leaves you on the
         // moment; only the second Delete takes it (and the viewer) away.
@@ -11043,7 +11054,7 @@
         `<a class="ptile-go" href="${href}"` +
             (t.post ? '' : ` aria-label="${esc(u.name || u.username)}"`) + `>` +
           (t.post
-            ? (t.post.type === 'photo' && t.post.image
+            ? (t.post.image
               ? mediaFaceEl(t.post, saidOf(t.post))
               : sayFaceEl(t.post))
             : whoFaceEl(u)) +
@@ -14084,7 +14095,7 @@
     // post that has gone. A hand-typed or stale URL lands on the post itself
     // rather than on an error: `replace`, so the way back doesn't walk through a
     // page that refused to exist.
-    if (!post || post.author !== Store.session() || post.type === 'poll') {
+    if (!post || post.author !== Store.session() || post.poll) {
       replaceHash(postRoute(id));
       return;
     }
@@ -15189,7 +15200,7 @@
     // A song has no words of its own (the track is the post), so its card came
     // out blank: it goes out as a link too.
     // A Take's card would need its poster and stars drawn; not yet.
-    const cardable = own && post.type !== 'activity' && post.type !== 'poll' && post.type !== 'song' && post.type !== 'take';
+    const cardable = own && post.type !== 'activity' && !post.poll && !post.song && !post.take;
     const items = [{ label: 'Share', icon: 'send', run: () => (cardable
       ? openStoryCardSheet(cardSpecFor(post), postLink(post))
       : handOver(postShare(post))) }];
@@ -15213,7 +15224,7 @@
         : { label: 'Pin to profile', icon: 'pinned', run: () => pinPostFromMenu(post) });
       // Polls aren't editable — the choices are fixed once posted (editing them out
       // from under people who already voted makes no sense), so it's delete-only.
-      if (post.type !== 'poll')
+      if (!post.poll)
         items.push({ label: 'Edit post', icon: 'pencil', run: () => startPostEdit(post) });
       items.push({ label: 'Delete post', icon: 'trash', danger: true, run: () => confirmDeletePost(post) });
     } else {
@@ -25733,18 +25744,24 @@
     let wantSong = false;           // song surface open → this post is Music
     let wantTake = false;           // take surface open → this post is a Take
     let roll = null;                // the camera roll's { sync, ticks } (wireRoll), app only
+    // Whether attachments stack on this post (post-mix.sql): a plain post,
+    // a daily answer, never a Moment, never Music's own page or a quote.
+    const mixing = () => Store.postMixReady() && !moment && family === 'base';
 
     // The type is INFERRED from what's attached: a place and a time first (an
     // activity is the one thing here that lands in the real world, so it outranks
-    // anything decorating it), then a photo, then a poll, then a link, else a plain Note. The
-    // attachments are mutually exclusive — opening one folds the
-    // others — so at most one is ever live and this order is a tiebreak that should
-    // never be reached rather than a policy.
+    // anything decorating it), then a take (the stars are what it is), then a
+    // photo or clip, then a poll, then a song, then a link, else a plain Note.
+    // SINCE 2026-12-12 THIS ORDER IS A POLICY (Zoe: "add ability to have more
+    // than one type of post, ex video with a poll, photo with link"): once
+    // post-mix.sql has run, attachments stack (`mixing`), and the type is
+    // only where the post is filed. Until then, and always in a Moment (its
+    // viewer lays out one thing), opening one folds the others.
     function derivePostType() {
       if (wantEvent) return 'activity';
+      if (wantTake) return 'take';
       if (wantPhoto || cropper || videoCapture) return 'photo';
       if (wantPoll) return 'poll';
-      if (wantTake) return 'take';
       if (wantSong) return 'song';
       if (wantLink) return 'find';
       return 'note';
@@ -25773,14 +25790,16 @@
       }
       // No wash repaint here any more: the page's colour is the reader's, set once
       // in renderPublish, and attaching a photo doesn't change whose app this is.
-      fieldsEl.querySelector('#c-add-link')?.setAttribute('aria-pressed', String(pubType === 'find'));
-      fieldsEl.querySelector('#c-add-photo')?.setAttribute('aria-pressed', String(pubType === 'photo'));
-      fieldsEl.querySelector('#c-add-poll')?.setAttribute('aria-pressed', String(pubType === 'poll'));
-      fieldsEl.querySelector('#c-add-event')?.setAttribute('aria-pressed', String(pubType === 'activity'));
-      fieldsEl.querySelector('#c-add-song')?.setAttribute('aria-pressed', String(pubType === 'song'));
-      fieldsEl.querySelector('#c-add-take')?.setAttribute('aria-pressed', String(pubType === 'take'));
+      // Each button is lit while its own surface is open: with attachments
+      // stacking, more than one can be (one at a time, it is the type's).
+      fieldsEl.querySelector('#c-add-link')?.setAttribute('aria-pressed', String(wantLink));
+      fieldsEl.querySelector('#c-add-photo')?.setAttribute('aria-pressed', String(!!(wantPhoto || cropper || videoCapture)));
+      fieldsEl.querySelector('#c-add-poll')?.setAttribute('aria-pressed', String(wantPoll));
+      fieldsEl.querySelector('#c-add-event')?.setAttribute('aria-pressed', String(wantEvent));
+      fieldsEl.querySelector('#c-add-song')?.setAttribute('aria-pressed', String(wantSong));
+      fieldsEl.querySelector('#c-add-take')?.setAttribute('aria-pressed', String(wantTake));
       // A take begun: its tip has done its job.
-      if (pubType === 'take' && !tipSeen('takes')) spendTip('takes');
+      if (wantTake && !tipSeen('takes')) spendTip('takes');
       // The headline stops being optional on an activity — it is the plan's name and
       // submitComposer refuses one without it — so the box says so up front instead
       // of letting the reader find out at the foot of the form. Same field either
@@ -26032,15 +26051,17 @@
       // clearing it routes through clearFrame (stops any stream); the others
       // just fold their rows, leaving what's typed in them, so a mis-tap costs
       // nothing but the tap back.
-      const foldPhoto = () => { if (wantPhoto) { wantPhoto = false; clearFrame(); } };
-      const foldLink  = () => { wantLink = false; };
-      const foldPoll  = () => { wantPoll = false; };
-      const foldEvent = () => { wantEvent = false; };
+      // Once post-mix.sql has run they STACK instead (`mixing`, 2026-12-12),
+      // and each fold below is a no-op; a Moment still holds one thing.
+      const foldPhoto = () => { if (mixing()) return; if (wantPhoto) { wantPhoto = false; clearFrame(); } };
+      const foldLink  = () => { if (!mixing()) wantLink = false; };
+      const foldPoll  = () => { if (!mixing()) wantPoll = false; };
+      const foldEvent = () => { if (!mixing()) wantEvent = false; };
       // A folded song surface keeps its pick: a mis-tap costs the tap back. Only submitComposer reads it, and only for
       // a post that is still Music.
-      const foldSong  = () => { wantSong = false; };
+      const foldSong  = () => { if (!mixing()) wantSong = false; };
       // A folded take keeps its pick and stars, as a song does.
-      const foldTake  = () => { wantTake = false; };
+      const foldTake  = () => { if (!mixing()) wantTake = false; };
       linkBtn?.addEventListener('click', () => {
         wantLink = !wantLink;
         document.getElementById('c-error').textContent = '';
@@ -26335,8 +26356,9 @@
 
       const overlaid = () => sheetOpen || !!document.querySelector('.sheet-scrim')
         || !!fieldsEl.querySelector('.mention-list:not([hidden])');
-      const shown = () => ok && !gone && family === 'base'
-        && !wantLink && !wantPoll && !wantEvent && !wantSong && !wantTake && !videoCapture;
+      // A photo stacks with anything once attachments mix, so the row stays.
+      const shown = () => ok && !gone && family === 'base' && !videoCapture
+        && (mixing() || (!wantLink && !wantPoll && !wantEvent && !wantSong && !wantTake));
       function sync() {
         if (gone) return;
         const show = shown();
@@ -26577,7 +26599,14 @@
       const noteEl = fieldsEl.querySelector('#c-note');
       const kind = family === 'base' ? derivePostType() : 'note';
       const b = { v: 1, kind };
-      if (kind === 'photo') {
+      // Everything live, since attachments stack (post-mix.sql): `kind` is
+      // the type, `has` each thing the post holds, the type among them.
+      const on = family === 'base' ? {
+        find: wantLink, poll: wantPoll, activity: wantEvent, song: wantSong, take: wantTake,
+        photo: !!(wantPhoto || cropper || videoCapture),
+      } : {};
+      on[kind] = true;
+      if (on.photo) {
         const cl = videoCapture && videoCapture.clips;
         if (cl && cl.length && clipCutter() && cl.every(c => c.path)) {
           const at = (t) => Math.round(t * 1000) / 1000;
@@ -26587,7 +26616,10 @@
           const up = stills.filter(st => st.url);
           if (up.length) b.photos = up.map(st => ({ url: st.url, dims: st.dims || null, tint: st.tint || null }));
         }
-        if (!b.clips && !b.photos) b.kind = 'note';
+        if (!b.clips && !b.photos) {
+          on.photo = false;
+          if (b.kind === 'photo') b.kind = ['poll', 'song', 'find'].find(k => on[k]) || 'note';
+        }
       }
       if (quote) b.quote = String(quote.id);
       if (daily) b.daily = daily.slug;
@@ -26597,11 +26629,13 @@
       b.note = noteEl ? serializeNote(noteEl) : '';
       if (noteEl?.classList.contains('is-poem')) b.poem = true;
       b.tags = v('c-tags');
-      if (kind === 'find') b.url = v('c-url');
-      if (kind === 'poll') b.poll = [...fieldsEl.querySelectorAll('#c-poll-opts .poll-opt-input')].map(el => el.value.trim());
-      if (kind === 'activity') { b.location = v('c-location'); b.date = v('c-date'); b.time = v('c-time'); }
-      if (kind === 'song' && composeSong) b.song = composeSong;
-      if (kind === 'take' && composeTake) { b.take = composeTake; b.rating = v('c-take-rating'); }
+      if (on.find) b.url = v('c-url');
+      if (on.poll) b.poll = [...fieldsEl.querySelectorAll('#c-poll-opts .poll-opt-input')].map(el => el.value.trim());
+      if (on.activity) { b.location = v('c-location'); b.date = v('c-date'); b.time = v('c-time'); }
+      if (on.song && composeSong) b.song = composeSong;
+      if (on.take && composeTake) { b.take = composeTake; b.rating = v('c-take-rating'); }
+      const has = Object.keys(on).filter(k => on[k] && k !== 'photo');
+      if (has.length > 1) b.has = has;
       if (pubAudienceTouched) b.audience = { ...pubAudience, users: (pubAudience.users || []).slice() };
       return b;
     }
@@ -26628,20 +26662,22 @@
         fieldsEl.querySelector('.tag-add')?.insertAdjacentHTML('beforebegin', parseTags(b.tags).map(tagChipHtml).join(''));
       }
       const offers = (btn) => family === 'base' && !!fieldsEl.querySelector(btn);
-      if (b.kind === 'find' && offers('#c-add-link')) { wantLink = true; set('#c-url', b.url); }
-      if (b.kind === 'poll' && offers('#c-add-poll')) {
+      // Every thing it held where they still stack, else the one its type names.
+      const on = new Set(mixing() && b.has ? b.has : [b.kind]);
+      if (on.has('find') && offers('#c-add-link')) { wantLink = true; set('#c-url', b.url); }
+      if (on.has('poll') && offers('#c-add-poll')) {
         wantPoll = true;
         const opts = fieldsEl.querySelector('#c-poll-opts');
         const want = Math.min(4, Math.max(2, (b.poll || []).length));
         for (let i = opts.children.length; i < want; i++) opts.insertAdjacentHTML('beforeend', pollOptRowHtml(i));
         opts.querySelectorAll('.poll-opt-input').forEach((el, i) => { el.value = (b.poll || [])[i] || ''; });
       }
-      if (b.kind === 'activity' && offers('#c-add-event')) {
+      if (on.has('activity') && offers('#c-add-event')) {
         wantEvent = true;
         set('#c-location', b.location); set('#c-date', b.date); set('#c-time', b.time);
       }
-      if (b.kind === 'song' && b.song && offers('#c-add-song')) { wantSong = true; composeSong = { ...b.song }; }
-      if (b.kind === 'take' && b.take && offers('#c-add-take')) {
+      if (on.has('song') && b.song && offers('#c-add-song')) { wantSong = true; composeSong = { ...b.song }; }
+      if (on.has('take') && b.take && offers('#c-add-take')) {
         wantTake = true;
         composeTake = { ...b.take };
         set('#c-take-rating', b.rating);
@@ -28950,61 +28986,90 @@
 
     if (pubCarried && pubType !== 'song') data.note += `<p>${esc(pubCarried)}</p>`;
 
-    if (pubType === 'find') {
-      data.url = val('c-url');
-      data.title = val('c-title');
-      if (!/^https?:\/\/.+/i.test(data.url)) {
-        errEl.textContent = 'Add a link starting with http:// or https://.'; return;
-      }
-    } else if (pubType === 'activity') {
-      data.title = val('c-title');
-      data.location = val('c-location');
-      data.eventDate = val('c-date');
-      data.eventTime = val('c-time');
-      if (!data.title) {
-        errEl.textContent = 'Give the activity a title first.'; return;
-      }
-      if (!data.location) {
-        errEl.textContent = 'Add a place so people know where to show up.'; return;
-      }
-      // A plan needs its day (Zoe, 2026-10-23): it is what sorts it, reminds
-      // its people and puts it in their calendars. The time stays optional.
-      if (!data.eventDate) {
-        errEl.textContent = 'Add a date so people know when to show up.'; return;
-      }
-    } else if (pubType === 'photo') {
+    /* WHAT THE POST HOLDS (2026-12-12, post-mix.sql). The type is one of
+       these and must be whole; once attachments stack, the others it
+       carries ride along, each checked the same way, but one left open and
+       empty is passed over rather than refused (opening a surface by
+       mistake costs only the tap back, here too). Each part is read from
+       its own surface, open when it isn't `hidden`. */
+    const open = (id) => { const el = document.getElementById(id); return !!el && !el.hidden; };
+    const holds = new Set([pubType]);
+    if (Store.postMixReady() && !composingMoment) {
+      if (open('c-link-row')) holds.add('find');
+      if (open('c-event-row')) holds.add('activity');
+      if (cropper || videoCapture) holds.add('photo');
+      if (open('c-poll-row')) holds.add('poll');
+      if (open('c-song-row') && composeSong) holds.add('song');
+      if (open('c-take-row') && composeTake) holds.add('take');
+    }
+    const rides = (k) => k !== pubType;
+    data.title = val('c-title');
+    const fail = (msg) => { errEl.textContent = msg; return false; };
+    const PARTS = {
+      find() {
+        const url = val('c-url');
+        if (!url && rides('find')) return true;
+        if (!/^https?:\/\/.+/i.test(url)) return fail('Add a link starting with http:// or https://.');
+        data.url = url;
+        return true;
+      },
+      activity() {
+        data.location = val('c-location');
+        data.eventDate = val('c-date');
+        data.eventTime = val('c-time');
+        if (!data.title) return fail('Give the activity a title first.');
+        if (!data.location) return fail('Add a place so people know where to show up.');
+        // A plan needs its day (Zoe, 2026-10-23): it is what sorts it, reminds
+        // its people and puts it in their calendars. The time stays optional.
+        if (!data.eventDate) return fail('Add a date so people know when to show up.');
+        return true;
+      },
       // A Frame is a full post that carries a photo/clip: keep the headline and the
       // rich caption (both optional), same as a Note. Only the media is required.
-      data.title = val('c-title');
-      if (!cropper && !videoCapture) { errEl.textContent = 'Capture or choose a frame first.'; return; }
-      if (videoCapture) {
-        // The clip's media is made after the guidelines gate below (a cut
-        // takes a few seconds, and is wasted on a post that can't go out).
-        if (videoCapture.loading || !videoCapture.clips.length) { errEl.textContent = 'Your clip is still getting ready.'; return; }
-        clipPost = videoCapture;
-      } else {
-        // Photos: their files have been going up since they were picked;
-        // Share only waits for what's left (photoUrls, after the gate).
-        photoPost = stills.slice();
-      }
-    } else if (pubType === 'poll') {
+      photo() {
+        if (!cropper && !videoCapture) return fail('Capture or choose a frame first.');
+        if (videoCapture) {
+          // The clip's media is made after the guidelines gate below (a cut
+          // takes a few seconds, and is wasted on a post that can't go out).
+          if (videoCapture.loading || !videoCapture.clips.length) return fail('Your clip is still getting ready.');
+          clipPost = videoCapture;
+        } else {
+          // Photos: their files have been going up since they were picked;
+          // Share only waits for what's left (photoUrls, after the gate).
+          photoPost = stills.slice();
+        }
+        return true;
+      },
       // The QUESTION is the post itself (headline and/or body), same as a Note —
       // no separate question field. The choices come from the list, trimmed with
       // empties dropped, so a blank box just isn't a choice.
-      data.title = val('c-title');
-      const options = Array.from(document.querySelectorAll('#c-poll-opts .poll-opt-input'))
-        .map(el => el.value.trim()).filter(Boolean);
-      if (!data.title && !data.note) { errEl.textContent = 'Ask your poll a question first.'; return; }
-      if (options.length < 2) { errEl.textContent = 'Give the poll at least two choices.'; return; }
-      data.poll = { options };
-    } else if (pubType === 'song') {
-      data.title = val('c-title');
-      if (!composeSong) { errEl.textContent = 'Pick a song first.'; return; }
-      data.song = composeSong;
-    } else if (pubType === 'take') {
+      poll() {
+        const options = Array.from(document.querySelectorAll('#c-poll-opts .poll-opt-input'))
+          .map(el => el.value.trim()).filter(Boolean);
+        if (!options.length && rides('poll')) return true;
+        if (!data.title && !data.note) return fail('Ask your poll a question first.');
+        if (options.length < 2) return fail('Give the poll at least two choices.');
+        data.poll = { options };
+        return true;
+      },
+      song() {
+        if (!composeSong) return fail('Pick a song first.');
+        data.song = composeSong;
+        return true;
+      },
       // The words are optional, as on Letterboxd: a take can be its stars.
-      data.title = val('c-title');
-      if (!composeTake) { errEl.textContent = 'Pick what your take is about first.'; return; }
+      take() {
+        if (!composeTake) return fail('Pick what your take is about first.');
+        return takeOf();
+      },
+    };
+    // A plan's title and place are checked first, as the type is.
+    for (const k of ['activity', 'take', 'photo', 'poll', 'song', 'find'])
+      if (holds.has(k) && !PARTS[k]()) return;
+    if (pubType === 'note' && !data.title && !data.note) {
+      errEl.textContent = 'Write a title or a note first.'; return;
+    }
+    function takeOf() {
       const t = composeTake;
       data.take = { kind: TAKE_KIND[t.kind] ? t.kind : 'film', title: String(t.title).slice(0, 160) };
       for (const k of ['year', 'by', 'src', 'id']) if (t[k]) data.take[k] = String(t[k]).slice(0, 160);
@@ -29012,7 +29077,7 @@
       // A place keeps its point and what it is (place-takes.sql); its link is
       // read off the point as it is drawn, so it is never stored.
       if (t.kind === 'place') {
-        if (!placePoint(t)) { errEl.textContent = 'That place has no spot on the map.'; return; }
+        if (!placePoint(t)) return fail('That place has no spot on the map.');
         data.take.lat = Math.round(+t.lat * 1e6) / 1e6;
         data.take.lng = Math.round(+t.lng * 1e6) / 1e6;
         if (t.cat) data.take.cat = String(t.cat).slice(0, 40);
@@ -29021,11 +29086,7 @@
       }
       const rating = takeRating({ rating: val('c-take-rating') });
       if (rating) data.take.rating = rating;
-    } else {
-      data.title = val('c-title');
-      if (!data.title && !data.note) {
-        errEl.textContent = 'Write a title or a note first.'; return;
-      }
+      return true;
     }
 
     // Good-faith objectionable-content gate (App Store 1.2). Checks the text

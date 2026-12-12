@@ -787,6 +787,32 @@ is panel glass with an italic Instrument Serif name, the toast is Tria's ink
 pill, the maker is laid out as Edit profile (round swatches, quiet pills).
 The art keeps Tria teal; the chrome wears the reader's colour.
 
+## A post can hold more than one thing (2026-12-12)
+
+**Zoe: "add ability to have more than one type of post,. ex video with a poll,
+photo with link, etc".** Every attachment already had its own column; the TYPE
+is what kept them apart. Now attachments STACK in the composer (`mixing()` in
+renderPublish: a plain post or daily answer, **never a Moment**, whose viewer
+lays out one thing, nor Music's page or a quote): the folds in
+`wireAttachBar` are no-ops, the camera roll stays up beside a poll or link,
+each attach button lights by its own surface. **The type is still one word,
+now a policy, `derivePostType`: plan, take, photo or clip, poll, song, link,
+else note.** It says where the post is FILED (Frames, Takes, Discover's
+filter); what a post HOLDS is read off its columns (`pollWidgetHtml`,
+`songTileHtml`, `takeTileHtml`, `takeStarsHtml`, `votePoll`, edit refused on
+any post with a poll, the story card). **Anything with `image` is drawn as a
+Frame** (`makeCard`, `card--photo card--mix` when the type isn't photo), the
+picture then link tiles, then `.card-extras`: song, take, poll, place, time,
+and a plan's Who's going. `submitComposer` checks each part (`PARTS`): the
+type's part must be whole; a rider left open and EMPTY is passed over. Drafts
+keep every part (`b.has`). Music stays a Music post only when the song is the
+type. **Needs `supabase/post-mix.sql`** (**NOT run** as of 2026-12-12): a
+carousel, song or take on any type, and a vote on any post with a poll
+(`p.poll is not null`). Until `post_mix()` answers, `Store.postMixReady` is
+false and the composer keeps one at a time; its probe 404s in the console
+until then. The push function only words a photo post's push by type, so it
+needs no redeploy.
+
 ## Double tap a post to like it (2026-11-13)
 
 **Zoe: "since I can tap a post to open comments let me double tap to like

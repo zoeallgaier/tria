@@ -445,6 +445,7 @@ const Store = (() => {
     const primed = pushPrime();
     probeCarouselMax();
     probeTakeKinds();
+    probePostMix();
     try {
       const { data: { session } } = await sb.auth.getSession();
       // A recovery session getSession picked up from the reset link isn't a login —
@@ -1346,6 +1347,24 @@ const Store = (() => {
       .finally(() => { kindsAsking = false; });
   }
   const placeTakesReady = () => placeTakes === true;
+
+  // Whether a post may carry more than one thing (post-mix.sql, 2026-12-12:
+  // a clip with a poll, a photo with a link). Asked once of post_mix(), which
+  // answers PGRST202 before the file; until then the composer keeps one
+  // attachment at a time, so a vote on a photo's poll is never refused.
+  let postMix = null, mixAsking = false;
+  function probePostMix() {
+    if (postMix !== null || mixAsking) return;
+    mixAsking = true;
+    sb.rpc('post_mix')
+      .then(({ data, error }) => {
+        if (!error) postMix = data === true;
+        else if (isMissing(error)) postMix = false;
+      })
+      .catch(() => {})
+      .finally(() => { mixAsking = false; });
+  }
+  const postMixReady = () => postMix === true;
 
   // Discover: everything on Tria you're allowed to see that isn't yours, newest
   // first. This used to mean "public posts only", which was the right shape
@@ -2519,7 +2538,7 @@ const Store = (() => {
     }
     if ('tags' in data) patch.tags = data.tags || [];
     // A Take's subject and stars are written whole, like the song's shape.
-    if ('take' in data && before.type === 'take' && data.take && data.take.title) patch.take = data.take;
+    if ('take' in data && before.take && data.take && data.take.title) patch.take = data.take;
 
     // The same coercion createPost states, and it has to be stated twice because
     // both doors write the column: "choose people" with nobody chosen is your
@@ -2843,7 +2862,7 @@ const Store = (() => {
     const me = state.session;
     if (!me) return { ok: false };
     const post = state.posts.find(p => p.id === postId);
-    if (!post || post.type !== 'poll') return { ok: false };
+    if (!post || !post.poll) return { ok: false };
     // Voting sits with likes and comments, not with RSVPs: a poll made public is
     // asking the wider room, so anyone who can see it can answer it. A circle
     // poll stays friends-only. Unlike an RSVP, the author may vote in their own.
@@ -4863,7 +4882,7 @@ const Store = (() => {
     createPost, deletePost, updatePost, uploadPhoto, dropUploads,
     // Reposts
     createRepost, undoRepost, originalOf, repostable, repostedByMe, myRepostOf,
-    canRepost, quoteAudience, repostRulesReady, probeCarouselMax, carouselMax, probeTakeKinds, placeTakesReady,
+    canRepost, quoteAudience, repostRulesReady, probeCarouselMax, carouselMax, probeTakeKinds, placeTakesReady, postMixReady,
     probeCommentEdit, commentEditReady, editComment,
     // Comments
     commentsFor, addComment, deleteComment,

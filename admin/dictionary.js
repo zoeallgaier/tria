@@ -56,6 +56,7 @@ window.TRIA_DICTIONARY = [
       { name: 'Find', code: "type 'find'", say: 'A link, embedded as a tile. Any link in any post embeds too; a Find is a link as the post.' },
       { name: 'Poll', code: "type 'poll'", say: 'A question with options, open 24 hours.' },
       { name: 'Plan', code: "type 'activity'", say: 'Something happening on a date, with RSVPs (Going, Maybe) and Who\'s going. Activity in code.' },
+      { name: 'Mixed post', code: 'post-mix.sql, mixing, derivePostType, .card-extras', where: 'The composer and every feed', say: 'One post holding more than one thing: a clip with a poll, a photo with a link, a plan with photos. The type is the first of plan, take, photo, poll, song, link, and says where it is filed; the rest ride along under the picture. Not in a Moment. Needs post-mix.sql.' },
       { name: 'Music post', code: "type 'song'", say: 'A song you have on repeat. In no feed: read only on the On repeat rail.' },
       { name: 'On repeat', code: 'paintOnRepeat, songPostsOnRepeat', where: 'My Circle', say: 'Your people\'s songs this week. Double tap to like, hold to reply.' },
       { name: 'This week', code: 'paintWeekCards, .week-card', where: 'My Circle, over the feed', say: 'A reminder card for each plan you\'re going to or hosting in the next seven days: the host, the plan\'s name in the serif, then when. The x hides it for the day.' },
