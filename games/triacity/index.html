@@ -1356,11 +1356,11 @@ const LOOKS = {
 // the blade sign's letters, one over the next, up the corner
 const BLADE = (() => { const s = new Set(); [...'CINEMA'].forEach((ch, k) => { const g = FONT[ch].split('|'); g.forEach((row, r) => { for (let c = 0; c < 5; c++) if (row[c] === '#') s.add(c + ':' + (3 + k * 10 + r)); }); }); return s; })();
 
-/* —— THE TOWN HALL, at the head of the park's west side since 2026-12-12 (Zoe: "put the town hall where the library
-   is currently", "resize the town hall and redesign as needed for the new plot"; it stood beside Mini Heights on the
-   square from 2026-12-03). On a frame block now, 210 between the outer walk and the avenue: 184 wide and 100 deep
-   (it was 216 by 84 on the square), so it clears both walks and fills its block back toward Main Street; the roof's
-   solar strips start clear of the drum, whatever the width. A long white
+/* —— THE TOWN HALL, at the head of the park's EAST side since 2026-12-12 (Zoe: "put the town hall where the library
+   is currently", "resize the town hall and redesign as needed for the new plot", "swap town hall and the gallery
+   museum", "smaller town hall still a bit"; it stood beside Mini Heights on the square from 2026-12-03). On a frame
+   block now, 210 between the avenue and the outer walk: 172 wide and 92 deep (216 by 84 on the square), so it sits
+   in its block with lawn round it; the roof's solar strips start clear of the drum, whatever the width. A long white
    civic pavilion with soft ends, glass all along its ground floor behind slender columns, white fins up its upper
    storey, a canopy on the columns whose front waves and whose top is a garden, TOWN HALL on its face. On its roof
    a drum of white columns with the clock on its front (Utah's time, drawAnim) and a glass dome over it, a lantern
@@ -3790,9 +3790,8 @@ function roomModel(u, v, z) {
      fountain's terrace, the lake under it with a jetty and a rowboat, woods either side, the great lawn to the
      south, a trail looping round it all.
      THE FRAME: the buildings stand round the park on its avenues, as a city frames its park. Up its west side
-     the Town Hall, the Library and the Thrift Store (since 2026-12-12: the hall came off the square and the
-     Furniture Store went); up its east side the Gallery (a museum on the
-     park, as a famous one is), the Cinema and the Record Store; Park South along its foot.
+     the Library, the Gallery (a museum on the park, as a famous one is) and the Thrift Store; up its east side
+     the Town Hall (off the square since 2026-12-12, the Furniture Store gone), the Cinema and the Record Store; Park South along its foot.
      THE EDGES: robot farms in the north east corner past the Town Hall and in the south east past the
      airport's apron (rovers in the rows, drones over the crops, a harvester in the wheat, crops under solar
      glass, an orchard), and across the bottom the Airport, the runway along the town's foot (swapped with the
@@ -3912,21 +3911,22 @@ const LOTS = [
    Discover narrowed at #/city/<to>) or the maker or your room here. `go` is [key, label] each: a CITY_LISTS key
    in Tria, or 'mini' and 'room'. `badge` is where its sign floats, in its own frame [x, y, z] */
 const PLACES = [
-  // up the park's west side, in v order (the walks' graph reads them so): the Town Hall at the top since
-  // 2026-12-12, refitted to its block (see hallModel), then the Library and the Thrift Store a block down each; the Furniture Store is gone (Zoe: "remove the furniture store, push the
+  // each side of the park in v order (the walks' graph reads them so). Up the west side, 2026-12-12: the Library,
+  // the Gallery (swapped with the Town Hall, Zoe: "swap town hall and the gallery museum", then with the Library,
+  // "swap gallery and library"; its rotunda now on the park side) and the Thrift Store; the Furniture Store is gone (Zoe: "remove the furniture store, push the
   // library and thrift store down and put the town hall where the library is currently")
-  { id: 'hall', make: 'hall', cu: BLOCK_W, fv: 676, W: 184, D: 100, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-60, -52, 124],
-    sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
-  { id: 'library', make: 'library', cu: BLOCK_W, fv: 856, W: 196, D: 84, H: 108, name: 'Library', small: 'Book takes', badge: [0, -60, 128],
+  { id: 'library', make: 'library', cu: BLOCK_W, fv: 676, W: 196, D: 84, H: 108, name: 'Library', small: 'Book takes', badge: [0, -60, 128],
     sub: 'What people are reading, and what they thought.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book' },
+  { id: 'gallery', make: 'gallery', cu: BLOCK_W + 5, fv: 866, W: 204, D: 72, H: 106, door: -52, name: 'Gallery', small: 'Frames', badge: [GAL_RX, GAL_RY, 144],
+    sub: 'Photos the town has hung up.', go: [['frames', 'See frames']], ink: '#2a2b30', icon: 'frame' },
   { id: 'thrift', make: 'shop', cu: BLOCK_W, fv: 1036, W: 124, D: 60, H: 96, sign: 'THRIFT', name: 'Thrift Store', small: 'Your Mini', badge: [0, -33, 140],
     sub: 'Swap your fit or try a whole new look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger' },
   { id: 'cafe', make: 'shop', kiosk: true, cu: 320, fv: 438, W: 88, D: 50, H: 64, sign: 'CAFÉ', name: 'Café', small: 'Notes', badge: [0, -25, 98],
     sub: 'Pull up a chair and read what people wrote.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup' },
   { id: 'news', make: 'shop', kiosk: true, cu: 944, fv: 438, W: 70, D: 44, H: 58, sign: 'NEWS', name: 'Newsstand', small: 'Finds', badge: [0, -22, 84],
     sub: 'Links people found and passed along.', go: [['finds', 'See finds']], ink: '#00a884', icon: 'paper' },
-  { id: 'gallery', make: 'gallery', cu: BLOCK_E + 5, fv: 686, W: 204, D: 72, H: 106, door: -52, name: 'Gallery', small: 'Frames', badge: [GAL_RX, GAL_RY, 144],
-    sub: 'Photos the town has hung up.', go: [['frames', 'See frames']], ink: '#2a2b30', icon: 'frame' },
+  { id: 'hall', make: 'hall', cu: BLOCK_E, fv: 676, W: 172, D: 92, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-54, -48, 124],
+    sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
   { id: 'cinema', make: 'shop', cu: BLOCK_E, fv: 866, W: 150, D: 64, H: 100, sign: '', name: 'Cinema', small: 'Film and TV takes', badge: [0, -32, 128],
     sub: 'What everyone has been watching, and what they made of it.', go: [['films', 'See takes']], ink: '#c8283c', icon: 'film' },
   { id: 'records', make: 'shop', cu: BLOCK_E, fv: 1046, W: 124, D: 60, H: 98, sign: 'RECORDS', name: 'Record Store', small: 'Music and podcasts', badge: [-36, -30, 128],
