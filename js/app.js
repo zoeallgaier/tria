@@ -29423,7 +29423,7 @@
     if (faceView || !u || !from || !from.isConnected) return;
     const charms = Store.charmsReady() ? (u.charms || []).filter(k => charmOf(k)) : [];
     if (!u.avatar && !charms.length) return;
-    const self = u.id === Store.session();
+    const self = u.username === Store.session();   // the session is a username, as isSelf reads it
     const shownImg = from.querySelector('.account-photo img');
     const first = shownImg ? (shownImg.currentSrc || shownImg.src) : '';
     const big = u.avatar ? sizedSrc(u.avatar, 640) : '';

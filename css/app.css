@@ -13715,7 +13715,8 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 .fv-charm-words { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .fv-charm-name { font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 1.15rem; }
 .fv-charm-line { font-size: 0.82rem; color: var(--muted); }
-.fv-act { flex: none; min-height: 44px; padding: 0 1.1rem; }
+/* THE BUTTON's quiet weight owns its material, not its shape: a pill. */
+.fv-act { flex: none; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; font: inherit; color: var(--text); }
 
 /* An unlock: the charm big, its name in the serif, what earned it. */
 .charm-unlock {
