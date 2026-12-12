@@ -36,7 +36,11 @@ plans. dont make up words when standard vocab exists"): Plans was the Commons' l
 said See plans; both say Activities now, as Tria does everywhere. **The Thrift Store opens the maker at once** (Zoe:
 "thrift store should open immediately too"), on a tap as its door's button already did, in Tria or not; its card is
 gone. **And the sundial is today's daily at once** in Tria (Zoe: "fix the daily too"); outside Tria, where the daily
-can't open, its card stays. No place in Tria shows a card first now.
+can't open, its card stays. No place in Tria shows a card first now. **The daily is a sheet, not the page** (Zoe:
+"make sundial a menu style instead of the page"): `{cd: go, to: daily}` raises `openDailySheet` over the city
+(`sheet-scrim--daily`, the place sheet's height): renderDaily's kicker (Daily · its time left), the prompt in its
+serif, the hint, Add yours (`.dl-answer`, while you can still answer, closing the sheet into the composer), then
+the answers as the page's tile grid (`ptileEl`, `dealMasonry`). `#/daily/<slug>` is unchanged for every other way in.
 
 **SAY HI is Tria's sheet over the city (2026-12-12)** (Zoe: "when someone says hi in mini city and their profile
 info shows up, show their pfp and make the view profile an icon in the top right, replace the d pad and button and

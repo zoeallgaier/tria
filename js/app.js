@@ -23886,6 +23886,48 @@
      first, PLACE_SHEET_MAX of them, See all past that), and where a place holds two lists (the Record Store's music
      and podcasts) a pill for each. A place's way to a page of its own (the Town Hall's Circles) is a pill at the
      foot. A card's tap, its comments and See all go to their pages, the city one step back. */
+  /* THE SUNDIAL IS TODAY'S DAILY IN A SHEET (Zoe, 2026-12-12: "make sundial a menu style instead of the page"):
+     THE STANDARD SHEET over the city at the place sheet's height, the daily page's own parts (renderDaily): the
+     kicker (Daily · its time left), the prompt in the page's serif, its hint, Add yours (THE BUTTON's commit, while
+     you can still answer), then the answers as the page's tile grid. A tile goes to its post and Add yours to the
+     composer, the city one step back. */
+  function openDailySheet() {
+    if (sheetOpen) return;
+    const occ = todaysDaily();
+    if (!occ) return;
+    const me = Store.session();
+    const open = dailyIsOpen(occ);
+    const answers = dailyAnswers(occ);
+    const fenced = (name) => Store.isPrivate(name) && name !== me && Store.friendStatus(name) !== 'friends';
+    const tiles = answers.map(p => ({ user: Store.user(p.author), post: p })).filter(t => t.user);
+    const canAnswer = open && Store.isAuthed() && !myAnswer(occ, answers);
+    openSheet({
+      scrimClass: 'sheet-scrim--place sheet-scrim--daily',
+      head:
+        `<div class="dl-head" data-type="${esc(occ.type)}">` +
+          `<p class="masthead-kicker dl-kicker">Daily<span class="daily-sep" aria-hidden="true">·</span>${open ? esc(dailyLeft(occ)) : 'closed'}</p>` +
+          `<p class="masthead-title masthead-title--daily dl-prompt">${esc(occ.prompt)}</p>` +
+          (occ.hint ? `<p class="dl-hint">${esc(occ.hint)}</p>` : '') +
+          (canAnswer ? `<button class="publish-fill dl-answer" type="button">${DAILY_CTA}</button>` : '') +
+        `</div>` +
+        `<div class="dl-body">` +
+          (tiles.length
+            ? `<div class="pgrid">${tiles.map(t => ptileEl(t, fenced(t.user.username))).join('')}</div>`
+            : `<p class="feed-empty">${open ? 'Nobody’s answered yet. Go first?' : 'This one went by without an answer.'}</p>`) +
+        `</div>`,
+      wire: (scrim, close) => {
+        const body = scrim.querySelector('.dl-body');
+        requestAnimationFrame(() => {
+          if (!body.isConnected) return;
+          dealMasonry(body.querySelector('.pgrid'), true);
+          wireFrameFades(body);
+          wireTileLikes(body, tiles);
+        });
+        scrim.querySelector('.dl-answer')?.addEventListener('click', () => close(() => answerDaily(occ)));
+      },
+    });
+  }
+
   const PLACE_SHEET_MAX = 30;
   function openPlaceSheet(name, go) {
     if (sheetOpen) return;
@@ -32950,6 +32992,8 @@
         // the Base (Zoe, 2026-12-03: "this will be where users can play the game"): CyberDefense's own sheet
         // over the city, Play, Play with a friend and a room code; its back steps back to the city
         if (m.to === 'cyberdefense') { openGameSheet(gameOf('cyberdefense')); return; }
+        // the sundial: today's daily in a sheet over the city (openDailySheet)
+        if (m.to === 'daily' && todaysDaily()) { openDailySheet(); return; }
         // a place in the city: its posts, the daily or the circles, the city one step back
         const to = typeof m.to === 'string' && cityRoute(m.to);
         if (to) go(to);

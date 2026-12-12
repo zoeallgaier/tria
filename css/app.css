@@ -10500,6 +10500,19 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 }
 .pl-list[aria-pressed="false"] { color: var(--muted); }
 .pl-list[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
+/* The sundial's sheet (openDailySheet): the daily page's kicker and serif
+   prompt, centred like a place's head, Add yours as a pill, the tile grid. */
+.dl-head { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.5rem 0.5rem 1.1rem; }
+.dl-kicker { margin-bottom: 0.6rem; }
+.dl-prompt { font-size: clamp(1.7rem, 7vw, 2.1rem); line-height: 1.1; margin: 0; }
+.dl-hint { margin: 0.7rem 0 0; font-size: 0.92rem; line-height: 1.4; color: var(--muted); }
+.dl-answer {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; margin-top: 1rem; padding: 0.4rem 1.4rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem; font-weight: 700; line-height: 1;
+}
+.dl-body .feed-empty { margin: 1.5rem 0; text-align: center; }
 .pl-feed { max-width: none; margin: 0; padding: 0; }
 .pl-feed .feed-empty { margin: 2rem 0; text-align: center; }
 .pl-foot { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; padding: 1rem 0 0.5rem; }
