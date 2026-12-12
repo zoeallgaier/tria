@@ -7079,6 +7079,13 @@ function sayHi(w) {
   w.act.wave = 1.4; w.wait = Math.max(w.wait, 3); w.act.bubble = { kind: 'hi', t: 2.4 };
   w.face = faceFor(player.u - w.u, player.v - w.v);
   player.act.wave = 1; player.face = faceFor(w.u - player.u, w.v - player.v);
+  // in Tria a neighbour's hi is Tria's sheet over the city (Zoe, 2026-12-12): their profile and your DM with them,
+  // the message bar standing where the pad is (openNeighbourSheet). Out of Tria, and for you, the card as before
+  if (inTria && w.r.id !== me.id && w.r.username) {
+    buzz('pick'); closeCard(); if (player) player.goal = null;
+    say({ cd: 'person', username: w.r.username, act: 'hi' });
+    return;
+  }
   showResident(w.r);
 }
 function pressA() {

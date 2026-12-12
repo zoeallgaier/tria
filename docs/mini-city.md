@@ -6,6 +6,21 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**SAY HI is Tria's sheet over the city (2026-12-12)** (Zoe: "when someone says hi in mini city and their profile
+info shows up, show their pfp and make the view profile an icon in the top right, replace the d pad and button and
+add the chat nav from messages so chats are implemented into messages on tria", then "bring up their profile info
+from the profile page as well as the chat direct message ui on a card on the phone like a standard menu"). In Tria,
+`sayHi` on another Mini (a tap, or the action button) still waves both ways, then sends `{cd: person, act: hi}`
+and draws no card of its own; app.js answers with `openNeighbourSheet`: THE STANDARD SHEET in the thread sheet's
+shape (`sheet-scrim--thread sheet-scrim--neighbour`, `thread-live`, 74dvh), the profile page's head at a sheet's
+size (`.nb-head`, the `.account-*` markup: photo and charms, name, @handle always shown, stats, bio), their profile
+an icon in the panel's top right (`.nb-profile`), then the DM as the chat page draws it (`threadHtml`,
+`patchThread`, `wireMessages`, its `.chat-head` hidden), and the chat page's message bar (`mountPostBar` in chat
+mode) at the foot, over the pad and button. A send goes into your DM in Messages; with no DM yet the first send
+calls `start_direct_chat`, so saying hi and leaving makes no empty chat. The sheet takes `chatLive` while open and
+gives it back. The bar only where `canMessage` allows; a pending request shows Open the request. Outside Tria, and
+on your own Mini, `showResident`'s card stays as below.
+
 **WATCH, the city in Discover's card (2026-12-12)** (Zoe: "have it follow a persons mini as it auto explores the
 city", "zoom out the view a bit"): `?watch` (`WATCH`, `html.watch`) is the city with nothing on it: no bar, pad,
 cards, toasts, prompt, maker or loading wordmark, and the canvas takes no touches (Tria's card link is the tap).
