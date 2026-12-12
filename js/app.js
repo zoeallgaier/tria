@@ -18606,7 +18606,7 @@
      The sundial's daily and the town hall's circles are pages of their own (cityRoute) */
   const CITY_HOME = '#/games/triacity';
   const CITY_LISTS = {
-    activities: { title: 'The Commons', type: 'activity', label: 'Activities', empty: 'No plans to see yet.' },
+    activities: { title: 'The Commons', type: 'activity', label: 'Plans', empty: 'No plans to see yet.' },
     films:      { title: 'Cinema', type: 'take', kinds: ['film', 'show'], label: 'Film and TV takes', empty: 'No film or TV takes to see yet.' },
     music:      { title: 'Record Store', type: 'song', label: 'Music', empty: 'No music to see yet.' },
     podcasts:   { title: 'Record Store', type: 'take', kinds: ['podcast'], label: 'Podcast takes', empty: 'No podcast takes to see yet.' },
@@ -23887,11 +23887,14 @@
      and podcasts) a pill for each. A place's way to a page of its own (the Town Hall's Circles) is a pill at the
      foot. A card's tap, its comments and See all go to their pages, the city one step back. */
   const PLACE_SHEET_MAX = 30;
-  function openPlaceSheet(name, sub, go) {
+  function openPlaceSheet(name, go) {
     if (sheetOpen) return;
     const lists = go.filter(([k]) => Object.hasOwn(CITY_LISTS, k));
     const pages = go.filter(([k]) => !Object.hasOwn(CITY_LISTS, k) && cityRoute(k));
     if (!lists.length) return;
+    // the line under the name says what the feed is, in as few words as it takes (Zoe, 2026-12-12: "ubersimple
+    // and clear as to what the feed is"): its lists' labels, "Film and TV takes", "Music and podcast takes"
+    const sub = lists.map(([k], i) => i ? CITY_LISTS[k].label.toLowerCase() : CITY_LISTS[k].label).join(' and ');
     const me = Store.session();
     const postsOf = (L) => {
       const findable = new Set(Store.discover({ addressed: true }));
@@ -32953,7 +32956,7 @@
       } else if (m.cd === 'place' && g.city) {
         // a place that holds posts: its feed in a sheet over the city (openPlaceSheet)
         const goes = Array.isArray(m.go) ? m.go.filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string') : [];
-        if (typeof m.name === 'string' && goes.length) openPlaceSheet(m.name.slice(0, 60), typeof m.sub === 'string' ? m.sub.slice(0, 200) : '', goes);
+        if (typeof m.name === 'string' && goes.length) openPlaceSheet(m.name.slice(0, 60), goes);
       } else if (m.cd === 'person' && g.city) {
         // a Mini's card (Zoe, 2026-12-03: "options to message or view profiles when I tap on another mini"):
         // their profile or your DM with them, the city one step back. canMessage is asked again here

@@ -15,8 +15,12 @@ its card: a tap on it, or the action button at its door (`enter`), sends `{cd: p
 (`.pl-list`, the Record Store's Music and Podcasts), then the posts as feed cards (`syncCards`, the same set as
 `#/city/<key>`, newest first, `PLACE_SHEET_MAX` 30, See all past that), and a page of its own (the Town Hall's
 Circles) as a pill at the foot. A card's comments go to the post's page from inside a sheet (`asSheet` keeps the
-link while `sheetOpen`). The Thrift Store, the Base and the sundial keep their cards and doors. Outside Tria every
-place keeps its card.
+link while `sheetOpen`). The Thrift Store and the sundial keep their cards and doors. Outside Tria every
+place keeps its card. **The same day** (Zoe: "cyberdefense can just bring up its menu remove the initial one. make
+sure all eyebrow text for each place is ubersimple and clear as to what the feed is. as little words as needed"):
+in Tria a tap on the Base is CyberDefense's own sheet at once, no card first; and the sheet's line is no longer the
+city's sentence (`sub` isn't sent) but the lists' labels joined (`CITY_LISTS` `label`): Film and TV takes, Book
+takes, Notes, Frames, Finds, Polls, Place takes, Plans (the Commons' label, was Activities), Music and podcast takes.
 
 **SAY HI is Tria's sheet over the city (2026-12-12)** (Zoe: "when someone says hi in mini city and their profile
 info shows up, show their pfp and make the view profile an icon in the top right, replace the d pad and button and

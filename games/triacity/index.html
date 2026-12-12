@@ -7319,9 +7319,13 @@ function showCard(name, small, sub, acts, keepWho) {
 const FEEDS = new Set(['activities', 'films', 'music', 'podcasts', 'books', 'notes', 'frames', 'finds', 'polls', 'places']);
 const feedOf = (P) => inTria && P.go && P.go.some(([k]) => FEEDS.has(k));
 const showPlace = (P) => {
+  // the Base in Tria is CyberDefense's own sheet at once, no card first (Zoe, 2026-12-12: "cyberdefense can just
+  // bring up its menu remove the initial one")
+  if (inTria && P.go && P.go[0] && P.go[0][0] === 'cyberdefense') { closeCard(); if (player) player.goal = null; return follow('go:cyberdefense'); }
   if (!feedOf(P)) return showCard(P.name, P.small, esc(P.sub), P.go);
   buzz('pick'); closeCard(); if (player) player.goal = null; keepPos();
-  say({ cd: 'place', name: P.name, sub: P.sub, go: P.go });
+  // the sheet's line is Tria's (CITY_LISTS' `line`), a few words for what the feed is
+  say({ cd: 'place', name: P.name, go: P.go });
 };
 function closeCard() { if (cardOpen) { stage.innerHTML = ''; cardOpen = false; } }
 stage.addEventListener('click', (e) => {
