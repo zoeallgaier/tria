@@ -922,6 +922,20 @@ ramp on that box, so the overlay hands over to the fill without a shift.
 nav's lit tab is left to match), charms (the wearer's heart, `#charm-inks`),
 words in the colour (mentions, Going), the dot.
 
+## A profile's face is held up on a tap (2026-12-12)
+
+**Zoe: "add tapping a charm or pfp to expand it prettily on someone profile
+page".** `wireFaceView` makes a profile head's face box (`.charm-face`, or the
+bare `.account-photo`) a button; a tap opens `openFaceView`: the box FLIPs off
+the page (charms riding the rim) into a `.face-view` veil of the page's paper
+(blur, z 260, locks the page so native chrome stands down), photo at
+`sizedSrc(…, 640)` swapped in once decoded, the name in the italic serif, and
+a `.fv-charm` pill per worn charm (`FACE_CHARM_LINE`, worded for anyone's).
+A tap on a charm, on the page or in the viewer, lights it (`is-pop`, the rest
+dim, its row washed in `--heart`, `burstFace` in the charm's own colour,
+`hapticFeel('sparkle')`). Any other tap, Escape or a pull past 90px flies it
+home; route() drops it (`dismissFaceView`). No photo and no charms: no tap.
+
 ## Charms: solid, in a heart's colour, on every byline (2026-11-12)
 
 **Zoe: "make pfp in feeds a bit bigger, and add everyone's charms. keep

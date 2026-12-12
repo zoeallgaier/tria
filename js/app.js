@@ -11700,6 +11700,8 @@
     // A profile a link pushed pops its entry; getElementById, not view.query,
     // because the bar's leading control lives in #toolbar-page.
     document.getElementById('self-back')?.addEventListener('click', () => history.back());
+    // A tap on the photo or a charm holds it up (openFaceView).
+    wireFaceView(view.querySelector('.account'), u);
     // Your own new photo, or a friend you just made (celebrateFriend).
     if (arrivedChanged('u/' + u.username)) {
       if (isSelf) celebrateFace(view.querySelector('.account'), true);
@@ -29335,6 +29337,210 @@
     done();
   }
 
+  /* ── The face, held up ───────────────────────────────────────────────────── */
+  /* THE FACE, HELD UP (Zoe, 2026-12-12: "add tapping a charm or pfp to
+     expand it prettily on someone profile page"). A tap on a profile's photo
+     lifts it, charms and all, off the page into the middle of a frosted veil
+     of the page's own paper (a FLIP of the whole face box, so the charms ride
+     the rim as it grows), with the name under it and a row a charm saying
+     what each one is. A tap on a charm, on the page or in the viewer, lights
+     that one: it pops on the rim, its row washes in the heart, and stars
+     burst off it in the wearer's colour. A tap anywhere else, Escape or a
+     pull down flies the face home. It locks the page, so native chrome
+     stands down (`overlaid`), and route() takes it down at once. */
+  const FACE_CHARM_LINE = {
+    word: 'Published a first post.', mutual: 'Shared Tria with a friend.',
+    joined: 'Joined a circle.', founder: 'Started a circle.',
+    sunny: 'Answered the daily.', repeat: 'Shared a song.', bat: 'Happy Halloween.',
+  };
+  let faceView = null;   // { el, from, close }
+  function openFaceView(u, from, lit) {
+    if (faceView || !u || !from || !from.isConnected) return;
+    const charms = Store.charmsReady() ? (u.charms || []).filter(k => charmOf(k)) : [];
+    if (!u.avatar && !charms.length) return;
+    const self = u.id === Store.session();
+    const shownImg = from.querySelector('.account-photo img');
+    const first = shownImg ? (shownImg.currentSrc || shownImg.src) : '';
+    const big = u.avatar ? sizedSrc(u.avatar, 640) : '';
+    const el = document.createElement('div');
+    el.className = 'face-view';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.setAttribute('aria-label', `${u.name}’s photo`);
+    el.tabIndex = -1;
+    el.innerHTML =
+      `<div class="fv-stage">` +
+        `<div class="fv-face">` +
+          `<div class="account-photo${u.avatar ? '' : ' account-photo--empty'}">` +
+            (u.avatar
+              ? `<img src="${esc(first || big)}" crossorigin="anonymous" alt="" decoding="async">`
+              : `<span class="account-photo-initial" aria-hidden="true">${esc(initialOf(u.name || u.username))}</span>`) +
+          `</div>` +
+          charms.map((k, i) => charmSvg(k, `charm--worn charm--worn-${i ? 'b' : 'a'}`, u)
+            .replace('<svg ', `<svg data-i="${i}" `)).join('') +
+        `</div>` +
+        `<div class="fv-cap">` +
+          `<p class="fv-name">${esc(u.name)}</p>` +
+          `<p class="fv-handle">@${esc(u.username)}</p>` +
+          (charms.length
+            ? `<div class="fv-charms">` + charms.map((k, i) => {
+                const c = charmOf(k);
+                const line = c.custom ? (self ? 'Your own sticker.' : 'Their own sticker.') : (FACE_CHARM_LINE[k] || c.how);
+                return `<button type="button" class="fv-charm" data-i="${i}">` +
+                  charmSvg(k, 'fv-charm-ico', u) +
+                  `<span class="fv-charm-words"><span class="fv-charm-name">${esc(c.name)}</span>` +
+                  `<span class="fv-charm-line">${esc(line)}</span></span></button>`;
+              }).join('') + `</div>`
+            : '') +
+        `</div>` +
+      `</div>`;
+    document.body.appendChild(el);
+    const face = el.querySelector('.fv-face');
+    const pic = face.querySelector('img');
+    if (pic && big && first && first !== big) {
+      const full = new Image();
+      full.decoding = 'async';
+      full.src = big;
+      full.decode().then(() => { if (pic.isConnected) pic.src = big; }).catch(() => {});
+    }
+    const returnTo = document.activeElement;
+    document.body.style.overflow = 'hidden';
+    hapticTap('LIGHT');
+    // FLIP: the box laid out where it rests, inverted onto the page's face,
+    // then let go on the spring.
+    const flipTo = (r0) => {
+      const r1 = face.getBoundingClientRect();
+      if (!r0.width || !r1.width) return null;
+      const s = r0.width / r1.width;
+      return `translate(${r0.left - r1.left}px, ${r0.top - r1.top}px) scale(${s})`;
+    };
+    const still = prefersReduced();
+    const r0 = from.getBoundingClientRect();
+    const start = still ? null : flipTo(r0);
+    if (start) {
+      from.style.visibility = 'hidden';
+      try {
+        face.animate([{ transformOrigin: '0 0', transform: start }, { transformOrigin: '0 0', transform: 'none' }],
+          { duration: 520, easing: springEase() });
+      } catch {}
+    }
+    requestAnimationFrame(() => el.classList.add('open'));
+    el.focus({ preventScroll: true });
+
+    let litAt = -1;
+    const light = (i) => {
+      const mark = face.querySelector(`.charm--worn[data-i="${i}"]`);
+      if (!mark) return;
+      litAt = i;
+      face.querySelectorAll('.charm--worn').forEach(m => {
+        m.classList.toggle('is-lit', m === mark);
+        m.classList.remove('is-pop');
+      });
+      void mark.getBoundingClientRect();
+      mark.classList.add('is-pop');
+      el.querySelectorAll('.fv-charm').forEach(b => b.classList.toggle('is-lit', +b.dataset.i === i));
+      hapticFeel('sparkle');
+      if (prefersReduced()) return;
+      const ink = getComputedStyle(mark).color || 'var(--heart)';
+      const custom = mark.classList.contains('charm--sticker');
+      const inks = CIRCLE_SPARKS.map((_, j) => custom ? `var(${j % 2 ? '--brand-end' : '--brand-start'})` : ink);
+      setTimeout(() => { if (mark.isConnected) burstFace(mark, false, inks); }, 90);
+    };
+
+    let closing = false;
+    const close = (instant) => {
+      if (closing) return;
+      closing = true;
+      faceView = null;
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+      const unhide = () => { from.style.visibility = ''; };
+      const done = () => { unhide(); el.remove(); };
+      if (returnTo && returnTo.focus && returnTo.isConnected) returnTo.focus({ preventScroll: true });
+      if (instant) { done(); return; }
+      el.classList.remove('open');
+      el.classList.add('closing');
+      // Leave from wherever a drag or the opening spring has it, measured
+      // against the box's resting place.
+      const now = getComputedStyle(face).transform;
+      try { face.getAnimations().forEach(a => a.cancel()); } catch {}
+      face.style.transform = '';
+      const home = from.isConnected && !prefersReduced() ? flipTo(from.getBoundingClientRect()) : null;
+      if (home) {
+        try {
+          const a = face.animate([
+            { transformOrigin: '0 0', transform: now && now !== 'none' ? now : 'none' },
+            { transformOrigin: '0 0', transform: home },
+          ], { duration: 300, easing: 'cubic-bezier(0.32, 0.72, 0.35, 1)', fill: 'forwards' });
+          a.onfinish = done;
+          setTimeout(done, 480);
+          return;
+        } catch {}
+      }
+      unhide();
+      setTimeout(() => el.remove(), 260);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+
+    // A tap on a charm (the rim's or its row) lights it; anywhere else goes home.
+    let dragged = false;
+    el.addEventListener('click', (e) => {
+      if (dragged) { dragged = false; return; }
+      const hit = e.target.closest('.charm--worn[data-i], .fv-charm');
+      if (hit) { light(+hit.dataset.i); return; }
+      close();
+    });
+    // A pull down carries the face with the finger and lets it go past 90px.
+    let y0 = null, dy = 0;
+    el.addEventListener('pointerdown', (e) => { if (e.isPrimary) { y0 = e.clientY; dy = 0; } });
+    el.addEventListener('pointermove', (e) => {
+      if (y0 == null || closing) return;
+      dy = Math.max(0, e.clientY - y0);
+      if (dy > 6) dragged = true;
+      if (!dragged) return;
+      face.style.transform = `translateY(${dy}px)`;
+      el.style.setProperty('--fv-veil', String(Math.max(0.35, 1 - dy / 420)));
+    });
+    const let_go = () => {
+      if (y0 == null) return;
+      y0 = null;
+      if (!dragged || closing) return;
+      if (dy > 90) { close(); return; }
+      el.style.removeProperty('--fv-veil');
+      try {
+        face.animate([{ transform: face.style.transform }, { transform: 'none' }], { duration: 320, easing: springEase() });
+      } catch {}
+      face.style.transform = '';
+      setTimeout(() => { dragged = false; }, 0);
+    };
+    el.addEventListener('pointerup', let_go);
+    el.addEventListener('pointercancel', let_go);
+
+    faceView = { el, close };
+    if (lit != null && lit >= 0) setTimeout(() => { if (faceView && faceView.el === el && litAt < 0) light(lit); }, still ? 0 : 380);
+  }
+  function dismissFaceView() { if (faceView) faceView.close(true); }
+  // A profile's face: the photo, or one of its charms, held up.
+  function wireFaceView(root, u) {
+    const box = root && (root.querySelector('.account-head > .charm-face') || root.querySelector('.account-head > .account-photo'));
+    if (!box) return;
+    const charms = Store.charmsReady() ? (u.charms || []) : [];
+    if (!u.avatar && !charms.length) return;
+    box.classList.add('is-holdable');
+    box.setAttribute('role', 'button');
+    box.tabIndex = 0;
+    box.setAttribute('aria-label', `See ${u.name}’s photo${charms.length ? ' and charms' : ''}`);
+    box.querySelectorAll('.charm--worn').forEach((m, i) => { m.dataset.i = String(i); });
+    box.addEventListener('click', (e) => {
+      const mark = e.target.closest('.charm--worn[data-i]');
+      openFaceView(u, box, mark ? +mark.dataset.i : null);
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFaceView(u, box, null); }
+    });
+  }
+
   /* ── Lightbox ────────────────────────────────────────────────────────────── */
   let lightbox = null;
   let lightboxReturn = null;   // element to restore focus to on close
@@ -32530,6 +32736,7 @@
     // in. Its own close() is what runs, so the scroll lock, the focus return and
     // the exit animation are the sheet's, unchanged.
     dismissSheet();
+    dismissFaceView();
     if (momentsAway && momentsAway.at && prevHere && prevHere !== arriving) {
       momentReturn.set(prevHere, momentsAway.at());
       momentLeft.add(arriving);
