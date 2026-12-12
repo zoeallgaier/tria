@@ -6020,9 +6020,9 @@ function lightNow() {
   return light;
 }
 
-/* —— THE WEATHER, live over Provo (Zoe, 2026-12-03: "integrate live weather cycles (rain, overcast, storm,
+/* —— THE WEATHER, live over Salt Lake City (Zoe, 2026-12-03: "integrate live weather cycles (rain, overcast, storm,
    snow, etc) and other environmentals into the day/night cycle flow"). Open-Meteo's current conditions for
-   Provo (free, keyless, answers CORS; asked for nothing but the town's own point, so it learns nothing about
+   Salt Lake City (free, keyless, answers CORS; asked for nothing but the town's own point, so it learns nothing about
    who is looking), every 15 minutes while the city is open, kept on the phone (`triacity.wx`) so a reopen
    paints the same sky at once. WMO's weather code says what is falling, the cloud cover how grey, the wind how
    things move. It eases from one state to the next over about ten seconds, so a change never jumps. What it
@@ -6033,7 +6033,7 @@ function lightNow() {
    after a shower; the wind leans the trees and spins the turbines; the gulls stay in when it's wet; a dark
    enough day lights the town's windows and lamps early. The readout under the title says it ("Light rain
    41°"). `?wx=clear|partly|overcast|fog|drizzle|rain|showers|storm|snow` sets it for a look, no fetch. ——— */
-const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.23&longitude=-111.66&current=weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,temperature_2m,snow_depth&wind_speed_unit=ms&temperature_unit=fahrenheit&timezone=America%2FDenver';
+const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.76&longitude=-111.89&current=weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,temperature_2m,snow_depth&wind_speed_unit=ms&temperature_unit=fahrenheit&timezone=America%2FDenver';
 // a WMO code: what it's called, what falls and how hard, the least cloud it means
 function wxOfCode(c) {
   const T = (label, o = {}) => ({ label, rain: 0, snow: 0, fog: 0, storm: 0, minCloud: 0, shower: false, ...o });
@@ -6125,7 +6125,7 @@ const wxSlant = (room) => { const toward = Math.sin((wxGoal.dir + 180) * D2R); r
    wildflowers, fallen leaves on the ground (litter), snow lying up in the mountains (mtn) and ice on still water.
    Each kind keeps its own calendar (DECID): aspens turn first, gold; maples crimson; Gambel oak russet; the
    cottonwoods and willows last; willows leaf out first, oak last; the orchard blossoms before its leaves and
-   carries fruit only from July. THE WEATHER is the other half: Open-Meteo's snow depth over Provo lies on the
+   carries fruit only from July. THE WEATHER is the other half: Open-Meteo's snow depth over Salt Lake City lies on the
    ground as snow (the town's walks, setts and the square are heated and stay clear), falling snow starts it,
    snow on the branches only while it's cold, ponds and the tarn freeze from their edges in a hard winter (never
    the sea), and the wilds hold the mountains' snow further out from the hedge. The light leans with the year
@@ -6210,7 +6210,7 @@ function seasonNow() {
   const doy = utahDoy(utahNow()), K = seasonKeys(doy), q = (x, n = 10) => Math.round(x * n);
   const name = SEASON_NAMES.find(([d]) => doy < d)[1];
   const temp = wxGoal.temp, cold = temp == null ? 1 : smooth(50, 28, temp);
-  // the snow lying: what Open-Meteo says is on the ground in Provo (5cm covers it), started by snow falling now
+  // the snow lying: what Open-Meteo says is on the ground in Salt Lake City (5cm covers it), started by snow falling now
   const look = parseFloat(Q.get('snow'));
   let cover = wxGoal.depth == null ? 0 : smooth(0, 0.05, wxGoal.depth);
   if (wxGoal.snow > 0.05) cover = Math.max(cover, Math.min(1, 0.2 + wxGoal.snow * 0.6));
@@ -7287,7 +7287,7 @@ function setTitle() {
 $('#sky').addEventListener('click', () => {
   if (cardOpen && $('.card-nm')?.dataset.sky) { closeCard(); return; }
   const temp = wxGoal.temp != null ? `${wxGoal.temp}°` : '';
-  showCard(wxGoal.label || 'Weather', temp, 'The sky over Mini City is Provo’s, live.');
+  showCard(wxGoal.label || 'Weather', temp, 'The sky over Mini City is Salt Lake City’s, live.');
   const nm = $('.card-nm'); if (nm) nm.dataset.sky = '1';
 });
 function setDock() {

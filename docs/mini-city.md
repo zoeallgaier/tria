@@ -218,9 +218,9 @@ berries, logs, stumps, boulders, wildflowers `bloomO`), willows and reeds at the
 grass by `regionOf`, the shore running on past the town), darker under each crown from `wildShade`, an alpha mask
 baked once at half resolution. The town keeps NO FLOURISH; the wilds' flowers and shrubs are nature, outside it.
 
-**The weather is Provo's, live (2026-12-03)** (Zoe: "integrate live weather cycles (rain, overcast,
+**The weather is Salt Lake City's, live (2026-12-03; Provo's until 2026-12-12, Zoe: "set the weather to SLC instead of Provo")** (Zoe: "integrate live weather cycles (rain, overcast,
 storm, snow, etc) and other environmentals into the day/night cycle flow", "it should be accurate to utah
-county weather"): THE WEATHER in the game, after `lightNow`. Open-Meteo's `current` for 40.23, -111.66
+county weather"): THE WEATHER in the game, after `lightNow`. Open-Meteo's `current` for 40.76, -111.89 (the sun and the hour are still worked out over Provo)
 (keyless, CORS `*`, only the town's point is sent), every 15 minutes and on a foreground when stale, kept in
 `triacity.wx` (3 hours) and `triacity.wxWet` (when it last fell, for the rainbow). `wxOfCode` reads WMO's
 code; `wxShown` eases after `wxGoal` (`wxStep`, invalidating the light twice a second while it moves).
