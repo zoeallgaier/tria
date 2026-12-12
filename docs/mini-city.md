@@ -20,7 +20,11 @@ place keeps its card. **The same day** (Zoe: "cyberdefense can just bring up its
 sure all eyebrow text for each place is ubersimple and clear as to what the feed is. as little words as needed"):
 in Tria a tap on the Base is CyberDefense's own sheet at once, no card first; and the sheet's line is no longer the
 city's sentence (`sub` isn't sent) but the lists' labels joined (`CITY_LISTS` `label`): Film and TV takes, Book
-takes, Notes, Frames, Finds, Polls, Place takes, Plans (the Commons' label, was Activities), Music and podcast takes.
+takes, Notes, Frames, Finds, Polls, Place takes, Activities, Music and podcast takes. **Activities, never "plans"** (Zoe: "use activities instead of
+plans. dont make up words when standard vocab exists"): Plans was the Commons' label for an hour, and its button
+said See plans; both say Activities now, as Tria does everywhere. **The Thrift Store opens the maker at once** (Zoe:
+"thrift store should open immediately too"), on a tap as its door's button already did, in Tria or not; its card is
+gone. The sundial is the one place left with a card first.
 
 **SAY HI is Tria's sheet over the city (2026-12-12)** (Zoe: "when someone says hi in mini city and their profile
 info shows up, show their pfp and make the view profile an icon in the top right, replace the d pad and button and

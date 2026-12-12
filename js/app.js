@@ -18606,7 +18606,7 @@
      The sundial's daily and the town hall's circles are pages of their own (cityRoute) */
   const CITY_HOME = '#/games/triacity';
   const CITY_LISTS = {
-    activities: { title: 'The Commons', type: 'activity', label: 'Plans', empty: 'No plans to see yet.' },
+    activities: { title: 'The Commons', type: 'activity', label: 'Activities', empty: 'No activities to see yet.' },
     films:      { title: 'Cinema', type: 'take', kinds: ['film', 'show'], label: 'Film and TV takes', empty: 'No film or TV takes to see yet.' },
     music:      { title: 'Record Store', type: 'song', label: 'Music', empty: 'No music to see yet.' },
     podcasts:   { title: 'Record Store', type: 'take', kinds: ['podcast'], label: 'Podcast takes', empty: 'No podcast takes to see yet.' },

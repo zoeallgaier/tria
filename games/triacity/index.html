@@ -3935,8 +3935,8 @@ for (const P of PLACES) P.door = P.door || 0;
 const PLACE = Object.fromEntries(PLACES.map(P => [P.id, P]));
 // where A goes in: a mat on the ground before every door (THE DOORSTEPS in groundAt), the tower's at its portal
 const DOORS = [...LOTS.map(L => ({ u: L.cu, v: L.fv, w: 24 })), ...PLACES.map(P => ({ u: P.cu + P.door, v: P.fv, w: P.kiosk ? 12 : 16 }))];
-const COMMONS_AT = { name: 'The Commons', small: 'Activities', sub: 'The town’s park, wild and for everyone. See the plans people are making, and go along.',
-  go: [['activities', 'See plans']], ink: '#3f8a2e', icon: 'tree', u: FOUNTAIN.cu, v: FOUNTAIN.cv, badge: [0, 0, 86] };
+const COMMONS_AT = { name: 'The Commons', small: 'Activities', sub: 'The town’s park, wild and for everyone. See the activities people are planning, and go along.',
+  go: [['activities', 'See activities']], ink: '#3f8a2e', icon: 'tree', u: FOUNTAIN.cu, v: FOUNTAIN.cv, badge: [0, 0, 86] };
 const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'It tells the real sun over Provo, and holds today’s question.',
   go: [['daily', 'Today’s daily']], ink: '#c99a2e', icon: 'sun', u: PLAZA.cu, v: PLAZA.cv, badge: [0, 0, 64] };
 const FLIGHT_AT = { name: 'The Sunbird', small: 'Runs on sunshine', sub: 'A solar electric jet, in and out all day. Where people went is in the terminal.', go: [['places', 'See places']] };
@@ -7322,6 +7322,9 @@ const showPlace = (P) => {
   // the Base in Tria is CyberDefense's own sheet at once, no card first (Zoe, 2026-12-12: "cyberdefense can just
   // bring up its menu remove the initial one")
   if (inTria && P.go && P.go[0] && P.go[0][0] === 'cyberdefense') { closeCard(); if (player) player.goal = null; return follow('go:cyberdefense'); }
+  // and the Thrift Store is the Mini maker at once, in Tria or not (Zoe, 2026-12-12: "thrift store should open
+  // immediately too")
+  if (P.go && P.go[0] && P.go[0][0] === 'mini') { closeCard(); if (player) player.goal = null; return follow('go:mini'); }
   if (!feedOf(P)) return showCard(P.name, P.small, esc(P.sub), P.go);
   buzz('pick'); closeCard(); if (player) player.goal = null; keepPos();
   // the sheet's line is Tria's (CITY_LISTS' `line`), a few words for what the feed is
