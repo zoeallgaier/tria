@@ -1,0 +1,161 @@
+# Moments
+
+Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
+and Zoe's words; within a section, later notes override earlier ones, and
+"history" means it no longer holds. CLAUDE.md keeps the one line summary.
+
+## Moments (2026-11-04)
+
+**A Moment is an ordinary post that lasts a day** (Zoe: "24hr posts ... they can
+live where the music currently lives, as an extension of it"; she named it
+Moments over "In passing"). It is a FLAG, `posts.moment`, not a type: the type is
+still inferred (note, photo, find, poll, and a song once
+`supabase/moment-songs.sql` runs, **NOT run** as of 2026-11-04), never an activity
+or a repost (`posts_moment_shape`). **The New sheet's Music row is Moment now**
+(`ICONS.moment`, a bubble pair, off centre so it never reads as a lens; options in
+https://claude.ai/artifact/HQYYdesESYAuKUS6NATGsA), and **Activity left the New sheet**
+(Zoe, 2026-11-04): it is Note, Moment, Daily, Circle, a plan being the
+composer's calendar button. **The Music button is back in the attach bar**
+(Zoe, same day, `opts.song` on `richNoteField`, not on a daily answer): on a
+note it makes a Music post as ever, on a Moment a song for a day, which On
+repeat's week leaves out (`myWeekSong`, `songPostsOnRepeat`) and the rail draws
+as a Moment with its sleeve. Moment opens THE composer in a moment mode, like the
+daily's (`pendingMoment`/`composingMoment`): New moment, its own mark, no
+caption over it (Zoe took the eyebrow off), no calendar, and an audience of My circle or Choose people
+(`wide: false` drops Anyone, no circles). **It lives on the rail over My Circle and in no feed** (`offFeed` in store.js,
+also off profiles, circles, pins, reposts and Discover search). **The rail is
+one round face per person, their posts STACKED like stories** (Zoe, same day:
+"each persons moment posts stacking like instagram stories do", then "just
+someones pfp no matter how many posts", "circle everything", "just display name
+is fine"): `momentStacks`, a stack being their song for the week then their live
+Moments oldest first; the face (`.np-avatar`, 92px since 2026-11-06, Zoe: "a touch smaller", from
+104; with its ring it fills 104) and the name, nothing under it. **Unseen wears a solid
+ring** (Zoe, 2026-11-06, replacing a soft glow under the face): 3px of the
+POSTER's band, not the reader's, 3px off the face (`ringFor`, `.np-ring`, a
+masked donut): a pick's band, a photo's `bandFrom`, `--brand-band`, or
+`--mono-band` for None. Squircles and moment previews in place of faces were
+weighed and passed over: a row of squircle photos reads as app icons, a face is
+round everywhere else, and a preview leaves a text Moment second class. Seen
+ids are kept per device (`tria:moments-seen:<me>`).
+Order: you, the unseen, the rest, by newest. Your face wears a + for another
+Moment; with nothing up, your place is a round + saying **Share a moment**
+(`shareMoment`, the moment composer, Share a song only without
+add-moments.sql). **A tap opens the viewer** (`openMoments`, an overlay that
+locks the page like a sheet, so the native chrome stands down, and route()
+closes it): Tria's paper with a wash off the top-right corner (a photo or a song
+takes its picture's own colour, Zoe; anything else, or a sleeve that won't sample, the poster's), face, name, age
+and a bare x (the paper is always behind it), the content set as the feed sets it
+(a short note big in the serif, a song's sleeve, title and Listen). **Nothing
+advances by itself**: tap right for next, left for back, on into the next
+person, a double tap likes (the heart where the finger was), a hold hides the
+chrome, and on your OWN opens Edit moment and Delete moment (`openMyMoment`, or
+Listen/Change song/Take it down for your song).
+**One thing moves per gesture (2026-11-06, Zoe: "the full screen should move
+down to dismiss rather than just some content").** Three layers: `.mv`, the
+`.mv-veil` dim over the page behind, and `.mv-card`, the whole screen. A pull
+down carries the CARD with the finger, shrinking a little and rounding its
+corners as the page shows through; past `DISMISS_AT` (110px) or on a flick it
+falls away, else it springs back. Each person is a whole `.mv-page` (face,
+frame, rail, dots, and its own wash), so **a sideways drag is a page drag**:
+the next person's page comes in beside it one to one, going on 28% of the
+width or a flick (`slideIn`, `mvGlide`), and a tap past a person's last frame
+slides the same way. Past the last person a swipe on closes. **A pull up
+replies** (past `REPLY_AT`, 70px, the frame rising against a stiffening spring,
+the reply words inking, their chevron rising and a LIGHT haptic arming it, Zoe
+2026-11-05). **Reply is the foot** (Zoe, 2026-11-06: "replies at the bottom of
+moments, cleanly ... more clear about the swipe up gesture"): `.mv-foot`, a
+soft up chevron over "Reply to Ana", centred, no pill (Zoe: "remove the
+pill"); a tap or a pull up (the words included, a drag never also clicks them)
+opens the DM. Hidden with no Reply (`.no-reply`).
+**Vertical paging between people was weighed and passed over** (Zoe floated
+Reels' grammar, "not married to vertical scroll"): one axis would carry three
+jobs (next person, close, reply), and a swipe through faces is the infinite
+feed Tria isn't.
+**The reactions are a rail on the right** (Zoe: "stack them like tiktok/reels
+style"), `.mv-rail`: the heart, the song's play (its ring still runs round it),
+the •••, **bare 24px icons, no discs** (Zoe: "I dont love the circle buttons";
+the top bar's glyph size), a soft paper halo for a photo behind, no counts.
+**The viewer is a grid** (2026-11-06): every Moment's words and the face start
+on the gutter; every icon, the x included, ends on it (`--mv-inset` pays back
+the 44px hit box); words keep clear of the rail's lane (`--mv-lane`); and ONE
+BASE LINE (`--mv-base`: the Reply foot, held to its true 56px `--mv-foot`, plus
+`--mv-lift`) carries both the last line of the words and the foot of the last
+icon. **A song Moment with words of its own** (a headline or a note, `momentSaid`)
+**is a words frame**: the words centred, and the sleeve frame's own caption
+(serif title, artist, Listen) at the foot, the three as one group beside a
+112px sleeve as tall as it (`tuneHtml`, `.mv-frame--tuned`; Zoe, 2026-11-07:
+"let the user's content shine", "this with lil album", "bigger album and group
+the listen button with the info"). A title stays on one line and
+moves like Apple Music's when it's too long (`runTune`). In the head, under
+the name, was tried and taken out the same day. The page still wears the
+sleeve's wash, and the rail still plays it. Without words it is the sleeve
+frame below.
+**Every type is laid out alike** (Zoe: "all types of moments should have
+a consistent layout"): the thing itself centred (a picture, a song's sleeve, or
+the words), its words at the foot as a caption: a song's title, artist and
+Listen moved there from under the sleeve.
+**A stack of one has no indicator; two or more get soft dots under the face**
+(2026-11-06, left under the avatar; they were at the foot until Reply took it), the
+current one a pill (`.mv-dots`, Zoe: "no need for the gross instagram line
+indicator if its only one moment"). The hairline segments are gone.
+**A reply is a message, not a comment** (Zoe, 2026-11-05: "adding a comment
+should actually be replies"): Reply (`replyToSong`) is your DM with the frame
+on its bar. Your own frame, or someone you can't message, has no Reply, and
+your own heart opens Likes. Every frame has a ••• (yours edits, anyone else's
+reports and blocks). **The chip on the bar is led by what the frame showed**
+(`setChatSong(post, pic)`, Zoe 2026-11-06: "text moments get the correct reply
+preview (no album art)"): a song its sleeve in the round crop, a photo the very
+photo answered (a carousel's, not its first) in the sleeve's round crop (Zoe: "the squircle dont fit"; a 12px soft square until 2026-11-06), a clip its
+poster with a small play mark, words nothing at all (`.is-words`, padded as a
+message reply). Words take the
+vertical pan only when they really scroll (`.is-long`, a ResizeObserver), so the
+pulls work on a short note. **The viewer is one reading column** (2026-11-06,
+`--mv-col` 36rem, `--mv-side`): the head, stage and rail take the same side
+inset, 14px on any phone and centred on a desktop. The stage stays full width, so
+the tap zones (left third back, the rest forward) are unchanged. **On a desktop or an iPad (681px and up) the
+viewer is a phone in the middle** (Zoe, 2026-11-07: "sized and padded
+appropriately on desktop"): `.mv-card` is a 9:16 card, centred, 28px corners,
+the page dimmed 62% round it, a click on the dim closing it, and inside it
+every phone rule holds (full window, a portrait photo ran under the face and
+its caption). The tap zones read the card's box, not the window's.
+**A photo or clip Moment is edge to edge** (Zoe, 2026-11-06: "full edge to
+edge ... captions and content below like tiktok and reels ... don't overdo
+this"): the page takes `.is-pic`, the frame becomes the page-sized layer (so a
+pull up still carries it), and the picture is centred and never cropped
+(`contain`) on the page's own paper and wash. The caption sits at the foot in
+the page's ink; **a long one folds to five lines with Read more** (`is-cut`,
+the viewer's ResizeObserver, `toggleCaption`): a tap on the words opens it to
+46dvh where it scrolls, a tap anywhere else folds it rather than stepping on,
+and a hold hides it with the chrome. **Only a folded caption gets a contrast
+layer**, one plain 82% layer of paper running on under Reply to the screen's
+edge (Zoe: "just go with a regular opacity layer ... I fear we went
+overboard"). **A picture 9:16 or taller** (`is-tall`, read off its own size as
+it loads) reaches the face and the foot, so it wears the layer under any
+caption or, with none, under Reply (`has-words`), and a lighter 60% one under
+the head (Zoe: "top contrast can be less intense"). **Every layer is
+feathered** on its open edge in eased steps over `--mv-feather` (64px), added
+beyond what it covers, and the folded words feather out over their last line
+and a half (Zoe: "feather the text above read more too"); dropping the
+feather when the layer went plain was a mistake she caught. Tried and cut the same day: a blurred copy of the photo behind
+it, a picture ending above Reply on soft corners (its dark band read as a
+slab), feathered blur bands at the foot and the top, and a top scrim. **The
+clip's sound is on the rail, in the song's play disc's place** (Zoe,
+2026-11-07, `.mv-sound` in the rail, shown only on a clip's frame), and **a
+clip follows the song's sound rule** (Zoe: "mute and unmute rules for music
+... should extend"): it plays with sound by itself, through the ringer switch
+(`clipSound` takes the PLAYBACK session), muting either a clip or a song
+hushes every Moment until the app is opened again (`preview.hushed`), and a
+tap on either speaker brings sound back to all. A browser that refuses sound
+without a tap plays it muted and the speaker says so. The sound and mute marks are a soft filled speaker
+(playSoft's rounding) with two waves or an x, everywhere.
+Words frames are set in a further 10px (24px from a phone's edge) with 0.75rem
+of air above and below the scroller; a pictured frame fills the column.
+The rail's own double tap and hold are gone (`wireSongGestures` deleted).
+The hint is v6 ("Moments last a day. Tap someone to see theirs, and double tap
+one to like it."). **A day is enforced twice**: the client
+drops it from `Store.posts()` (`momentLive`, `MOMENT_MS`) and a RESTRICTIVE
+select policy hides it from everyone but its author (`supabase/add-moments.sql`,
+**confirmed run** 2026-11-04: anon `GET /rest/v1/posts?select=moment&limit=1`
+answered 42703 that morning and `[{"moment":false}]` that afternoon). Until it runs, `Store.momentsReady` is false and
+the New sheet keeps Music. An older binary draws a live Moment as an ordinary
+post until it expires.

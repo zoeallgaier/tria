@@ -1,0 +1,529 @@
+# Mini City, the Minis and their homes
+
+Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
+and Zoe's words; within a section, later notes override earlier ones, and
+"history" means it no longer holds. CLAUDE.md keeps the one line summary.
+
+## Mini City (was Tria City), the Minis and their homes (2026-11-28)
+
+**My Space is gone, and the bar is three matched pieces (2026-12-12)** (Zoe: "do a uxui audit and fix the header and
+any other oddidies in mini city", then mid-audit "remove my space"). **No way into My Space** remains: the dock is
+My Mini alone, Mini Heights' card and its action button say Look (no Go home), the Furniture Store has no door
+("Opening soon"), and a first Move in stays in the city. Your window and its heart bubble stay. The room's code
+(`roomModel`, `goHome`, `drawRoomView`, `roomMini`, the lot, pick up and drop) is still in the file, unreachable;
+delete it if My Space isn't coming back. **THE BAR over the city**: the line under the title ran wider than its
+capsule (residents, your room, season, weather) and spilled under the back disc, the capsule stood taller than
+the disc, and the right was empty. Now the back disc, the title capsule and **THE SKY** (`#sky`, `skyGlyph`,
+`SKY_GLYPH`: the weather's glyph and temperature, a tap its card) are one panel glass at one height, 44; the line
+is the residents alone. **The season is never written** (Zoe: "the season doesnt need to be stated visually");
+the trees, snow and light show it, and the readout's "Early winter · Overcast 43°" below is history. The city's first-run toast no longer sits
+over the maker (`openMaker` hides it). Everything below about My Space is history. **The same day, THE CRUMB** (Zoe: "combine the center and
+left header and make it left, pretty it up"): the back and the title are ONE capsule on the left (`.crumb`,
+`.crumb-back`, a soft round inset), the name in the serif's italic over the residents, the sky on the right, both
+52 tall. **The foot's right hand** (Zoe: "make my mini and the action button to be right aligned like half width of
+the current my mini button"): the action button (a 60px pill now, not a disc) over My Mini in one column `--half`
+wide (half the old full-width My Mini, at most 170), the pad on the left; the first-run tip sits just over it.
+
+**The maker, laid out after the Wii's Mii creator (2026-12-03)** (Zoe: "UX and design audit the mini creator page.
+It needs to be friendlier, smoother, and easier to navigate. study wii mii creation. Scrolling is busted on mobile with
+all the horizontal scrolling"). The bug: every group was a sideways row with `touch-action: pan-x`, so on iOS a vertical
+swipe that began on one (most of the page) was thrown away. Now the page never scrolls: your Mini is pinned at the top
+(drawn 3x on a phone, 2x under 720px tall, 4x wide; `#mkPeek` is gone), then the six tabs, then THE PARTS (`PARTS`,
+`paintParts`, `.mk-parts`, a chip a part, the one sideways strip, over no scroll; each tab remembers its part,
+`partOf`), then THE PANE (`#mkOpts`, `.mk-pane`, `pan-y`), the only scroll: the part's sections (its colour first as
+wrapped swatches at the profile colour sheet's size, 56px with its two ring pick and none of its fade, Zoe: "make
+color swatches the same size as profile color option menu"; then its shapes as a wrapping grid, the pick on a soft wash
+of your band). Sections keep GROUPS'
+labels and rules (`GROUP_OF`, `sectionsOf`). From 760px wide you stand on the left and the controls are on the right,
+chips wrapped. Don't bring back sideways option rows.
+**The Minis' little life, after the Mii Channel (2026-12-03)** (Zoe picked five from a study of the Wii's Mii
+Channel: "two residents stop to chat, pick up and drop, maker reactions, idle fidgets, Moving in", then "make
+sparkles match user color pref"). New poses in `miniPixels`: bases `stretch`, `dangle0`/`dangle1` (both arms up
+in a V clear of the hair, `reach`; a left arm with a cane, crutch, limb difference or prosthetic stays down) and
+mods `+talk`, `+yawn`, `+up`, `+down`, `+happy`, `+squash`. **IDLE FIDGETS** (`FIDGETS`, `fidgetPose`, in
+`stepAct`, which returns a fidget's length so a walker holds still for it): yawn, stretch, foot tap (never in a
+wheelchair, `act.chair`), a look at the sky, 18s or more apart. **CHATS** (`stepChats`, `endChat`): two walkers
+9 to 16 apart may stop, face, talk in turns, wave and part; four at once at most; you coming by ends it.
+**MOVING IN** (`SEEN_KEY` `triacity.seen`, ids only): a resident this phone hasn't seen walks out of Mini
+Heights' portal (`w.intro`) ahead of the 24; the first visit ever counts everyone seen. Your own first Move in
+walks in through My Space's teal door (`roomMini.arrive`). **Sparkles wear the person's colour**
+(`drawSparkles(…, ink)`, the resident's `ink`, `inkOfId`). **PICK UP AND DROP** in My Space (`liftMini`,
+`carryMini`, `grab`, `LIFT`): hold 260ms or drag 8px on your Mini; let go and it falls, squashes, puffs dust and
+shakes off. **The maker reacts** (`MK_REACT`, `MK_KIND`, `react`, `mkTick`): hair a head shake, feet a look
+down, a top or fit a turn, eyes a double blink, headwear a look up, the body a stretch, else a happy squint;
+Done and Move in spin first (`mkSaving`, 640ms). Under Reduce Motion nothing fidgets, chats or spins; a pick up still lifts and drops, without the kick or the dust.
+**THE BASE, CyberDefense's, in the south east (2026-12-03)** (Zoe: "add the base from cyberdefense to the tria map,
+bottom right, replace some of the fields. this will be where users can play the game", "redesign the base as needed
+to fit the mini city vibe", "put the walkway all the way around and make the building on it 1 story"). A place
+(`PLACE.base`, `baseModel`) where the south east farm's east half was (the farm keeps u 640 to `BASEW.u0 - 14`): the
+game's Base laid out as `baseModel` in CyberDefense lays it, `BASE_S` (4.25) city units to one of the game's, but
+built in the town's hand (pearl, aero glass, living roofs, teal; the purple `lupin` only on the mast's
+beacon; where the game's bunker sits stands its REFINERY, Zoe: "replace the purple green building thing with a cyberdefense refinery") and at the CITY'S heights, not the game's scaled up: the ops block one storey
+(`LOBBY`), a door 52, a gate a Mini walks under; the game's gatehouse is left out. A walk all the way round,
+`BASE_M` in: Park South, `BASEW`, `BASERD`, `BASEWALK`, the gate's pavers `BASEGATE`. Its card's Play is `{cd: go,
+to: 'cyberdefense'}`, which Tria answers with `openGameSheet` over the city (sheets are z 300 over the frame's
+200), not a `cityRoute`. It never mixes with CyberDefense's own code: this is the city's copy of a look.
+**Compact since 2026-12-03** (Zoe: "make the overall map size of mini city smaller while keeping building
+and mini and object size the same ... remove the farms on the sides of the map. the park has a lot of dead space below
+the pond"): the world is 1260 by 1534 (was 1840 by 1848), nothing resized. The farms down both sides are gone (farms
+stay in the north east corner and south east past the apron, `FARMS`); the frame's walks stop `EDGE` (40) in; the
+Commons is 600 by 620 (was 800 by 874) with the pond, loop and great lawn tied to `PC` so the lawn sits right under
+the lake; the airport's v's are written as before plus `AY`; the walkers' `ROUTES` are built from the plan's
+constants (`AVE_W`, `AVE_E`), no bare numbers. Older notes' coordinates are history.
+**The walks, redrawn with no dead ends (2026-12-03)** (Zoe: "cleanup and redesign the walkways on mini city to be
+consistent and pretty. there are a lot of dead ends that need to be solved"): ONE width, `WALK_W` (40), for the avenues,
+Park South, the OUTER WALKS (`OUTW`, `OUTE`) down both edges, each frame building's walk (outer walk to avenue, so the
+frame is blocks and the buildings stand in the middle of theirs, `BLOCK_W`, `BLOCK_E`), Airport Road and the
+`FORECOURT` (hangar apron to Airport Road). The terminal is not in `FRAME` any more (it gave it a walk to nowhere and
+sent walkers over the grass). THE LANE between Mini Heights and the Town Hall joins the square to THE MOWN WAY (`MOWN`,
+a `wayOf` curve), which now runs up from Main Street round the turbines and down the lane. Pearl `CROSSINGS` over
+Main Street's setts at the gate and the avenues; a kerb is never drawn against a walk, the street or the square
+(`joinsWalk`). The wild trails start AT their walks (across the grass margin, the hedge open for them), the south one
+out of Park South's west end (`TRAIL_S`); the Commons' spurs stop at the loop and its hedge opens at the gates. The
+walkers' graph follows: every walk meets another at both ends, the doors the only stops. `wayOf` files its segments
+in 24 unit cells, so a curve costs a few segments a pixel.
+**Load time, audited 2026-12-03** (Zoe: "audit mini city for load times ... uberquick"). Measured
+headless at iPhone size, splash to city: 2.2s every open in desktop WebKit before, **1.6s the first
+time and 0.3s after** now. Tracing the sprites was 85% of a boot, so **THE KEPT SPRITES** (`KEEP`)
+keep each one in IndexedDB (`triacity`, store `sprites`) as it's made: pixels, anchor, glow list, the
+jet's shadow, keyed by the job's `ck` under a hash of the page's own script, so **any code change
+re-traces everything by itself**; nothing to bump. A sprite must stay a pure function of the code
+(and a tower's storeys, in its `ck`): never bake the hour, the weather, a person or a colour into a
+model, lay it over as the windows are, or a kept sprite will show yesterday's. Both paths build
+through `spriteOf`, so a kept sprite is pixel for pixel a traced one (checked noon and night).
+Behind the splash only the tiles the FIRST SCREEN shows are baked (`onFirstScreen`), not the ring
+NEAR you. `hyp` replaces `Math.hypot` (several times slower, millions of calls), colours parse once
+(`hexInt`), glow is one putImageData. **A live game re-routed onto its own address keeps its frame**
+(route()'s first line, `gameAt`): the world landing behind the page re-routed it and remounted the
+game every open, throwing the load away (and in two, it would have said you left).
+
+**THE SEASONS (2026-12-04)** (Zoe: "add seasons and transitional seasons to match weather and day night cycles on
+Mini City", then "dont. make winter depressing"): Utah's year off `utahNow` (so `?day=` looks at another), ten
+seasons named in the readout ("Early winter · Overcast 43°", `SEASON_NAMES`, `wxRead`), eased KEYFRAMES
+(`SEASON_KEYS`: leaf, turn, bloom, fresh, dormant, dry, flowers, litter, mtn, ice), each broadleaf on its own
+calendar (`DECID`). All laid OVER the art, never in a model: a tree is recoloured from its kept sprite
+(`seasonal`, `seasonSprite`, kept on the sprite per state), a winter tree is its own kept sprite traced bare
+(`bare:<key>` jobs, `bareModel`, broadleaf's `bare`, queued only while the year needs them, `queueBare`) with the
+leaves still on laid over it; `treeSpr` keeps a stand-in's leafy and bare forms matched. **Never a dreary
+winter**: a bare crown keeps its shape as a silver frost lace (`SRAMP.frost`; buds in spring), the town's lawns
+stay green (watered; `greenOf` turns the wilds a soft sage gold, the town barely), winter's light is crisp and
+clear (`SEASON_TINT`), never grey; only the weather brings grey. The weather call asks `snow_depth` too
+(`wxGoal.depth`, 5cm covers it): snow lies on grass, earth and sand, never the heated walks, the wilds hold the
+mountains' (`mtn`) further out, branches take snow only while it's cold, still water freezes from its shallows in
+(never the sea; the ducks leave). Ground tiles re-bake a tile a frame when `groundKey` moves (`tile.sk`).
+`?snow=0..1` lays snow for a look.
+**THE WILDS' ANIMALS (2026-12-04)** (Zoe: "add dolphins, deer, birds, etc to the wilderness around mini city.
+subltle"): hand drawn pixel sprites (`pixSpr`, `FAUNA_SPR`; the deer by `deerRows`, about a Mini's shoulder high),
+never voxel models, never in WILD (so never kept, never in the shade mask) and never solids. `FAUNA` (found once off
+`faunaOk`: open wild ground, off water and trails, clear of trunks) holds mule deer in herds of two or three
+(graze, look, walk; heads up at you within 130 of the hedge), cottontails in the foothills (sit, hop, run off) and
+mallards circling the tarn, each a `critter` item sorted with the trees (`faunaItems`); a tap on a deer or rabbit
+`startle`s it. On the ground layer (the sea is behind everything) `drawPodsGulls`: two `PODS` swimming up and down
+the coast, a fin a while and now and then a leap with its splash, and `GULLS` wheeling over the shore. Over the
+items `drawSkyBirds`: `FLOCKS` crossing the woods now and then and a hawk over the foothills. Birds only while
+`flying(L)` (day, no rain, storm or heavy snow); Reduce Motion stills the deer and rabbits and draws no birds or
+dolphins. **Name trap:** My Space already has a `drawSea`; a second one silently replaced it.
+**The foliage, grown again, and THE WILDS (2026-12-03)** (Zoe: "redesign all foliage in mini city to be prettier
+and more organic looking. Add forestry and natural anvironments outside mini city", then "redesign the park willows").
+THE FOLIAGE in the game: every tree is `broadleaf` (a leaning, tapering trunk out of a root flare, forking into limbs
+and twigs, leaves as lumpy clumps on the crown's shell via `vnoise3`, holes in the outer leaves, flecks of new growth,
+a second colour turning in patches) or `conifer` (drooping star shaped whorls, ragged tips, a leader), the willows
+`weeping`, redrawn the same day (Zoe: "an odd flatness below an odd bulb"): LOBES, a crown and a ring of lower
+cascades, each a dome whose sides run straight on down as its curtain, so the outline never steps; leaves are
+streaked by column (x, y), a ragged hem well off the ground, a trunk and limbs in the cave under them. New ramps `leaf`, `lime`, `fir`, `olive`, `juni`. `TREE_KINDS` holds each kind's seeds: a kind has VARIANTS
+`kind_1`, `kind_2` (`vary` picks one per spot), each its own kept sprite; **only a kind's first variant is traced
+behind the splash**, the rest stand in with it until made (`kindOf`), which is what kept the first screen level with
+before (1.8s against 1.74s headless). Each builder declares its own box (`.r`, `.z`); never scan a model for one at
+load. Rooftop trees (`puffTree`) are clumps too, and My Space's lot grows the city's trees at half size (`PLANTS`'
+`lot`, read by vPlant). **THE WILDS** (`WILD`, its own list beside DECOR, never solids, so never in `blocked`'s
+loop): past the hedge out to `WILD_OUT` (640, what the camera's clamp can show), laid from a jittered grid once:
+west montane conifers and aspen groves with THE CREEK (`creekAt`) into the sea, east aspen and maple round THE TARN
+(`tarnAt`), south foothills (oak, juniper, boulders, conifers higher), clearings (`woodsWild`), understory (ferns,
+berries, logs, stumps, boulders, wildflowers `bloomO`), willows and reeds at the water, and THE TRAILS
+(`trailWild`) out of Main Street's ends and Park South's west end. Its ground is `wildGround` (needles, litter or dry
+grass by `regionOf`, the shore running on past the town), darker under each crown from `wildShade`, an alpha mask
+baked once at half resolution. The town keeps NO FLOURISH; the wilds' flowers and shrubs are nature, outside it.
+
+**The weather is Provo's, live (2026-12-03)** (Zoe: "integrate live weather cycles (rain, overcast,
+storm, snow, etc) and other environmentals into the day/night cycle flow", "it should be accurate to utah
+county weather"): THE WEATHER in the game, after `lightNow`. Open-Meteo's `current` for 40.23, -111.66
+(keyless, CORS `*`, only the town's point is sent), every 15 minutes and on a foreground when stale, kept in
+`triacity.wx` (3 hours) and `triacity.wxWet` (when it last fell, for the rainbow). `wxOfCode` reads WMO's
+code; `wxShown` eases after `wxGoal` (`wxStep`, invalidating the light twice a second while it moves).
+`lightNow` greys and darkens the bands, tints the wash, and raises `night` by the gloom (so a storm lights
+the windows early) while `dark` keeps the sun's own night for stars, the moon's earthshine and the
+rainbow; `starsA`, `bodyA` hide what cloud covers. Over the scene, `drawWeather` (rain, splashes, snow, fog
+banks off `noiseTile`, the storm's flash, none under Reduce Motion), `drawCloudShade` on the city's
+ground, `drawBolt` and `drawRainbow` in My Space's sky (opposite the sun, licence: looking south it would
+really be behind you). Wind is `windT` (turbines, clouds) and the trees' lean. `?wx=` sets one for a look.
+The readout under the title names it ("Rain 52°", `wxRead`).
+
+**Isometric since 2026-12-03** (Zoe: "use a smart, detailed isometric view of Tria city similar to
+the other games ... keep the ability to zoom in and out and the camera following the mini"). The
+suite's 2:1: `x = u - v`, `y = (u + v) / 2 - z` (`scr`, `unscr`, `isoX`, `isoY`), north at the
+diamond's top corner; a building shows its top, its SOUTH face (lower left, the doors) and its EAST
+face (lower right, one ramp step darker, never cast-shadowed). **`renderISteps`** is the head-on
+tracer made iso, lazy the same way (rays down (-1,-1,-1) clipped to a model's `boxes`, cells asked
+only along rays, a slice a frame); the head-on `renderOSteps` is deleted, and every model, box and
+anchor (`ax`, `ay` = the model's origin) carried over unchanged. **The ground** is `GT` 200 pixel
+tiles in screen space (`GX0`, `GY0`, `bakeTile` reads `groundAt` at each pixel's ground point,
+`tileNeeded` skips the far ones), the town in a `MARGIN` of countryside: the sea past the north shore
+(`v < 0`), meadow everywhere else settling to one green, a hedge at the town's edge. No sky in the
+city (My Space keeps it). Shadows are still baked on the ground plan and laid down through the iso
+transform; art on a south face (windows, the film, the record, turbine blades, the clock's hands,
+the flag) is sheared a pixel down per two across (`drawFace`, `onFace`), art on the ground through
+`drawFlat` (the jet's shadow). **Depth** (`drawCity`, `drawItem`): every standing thing has a
+footprint; small things draw by `u + v`, a building (`big`) after its far corner, and whatever is in
+front of it (`before`) but drew first is drawn again over it. Glow after dark is its own layer
+(`glowCv`), each sprite erasing what shines behind it. A building between you and the camera still
+goes see-through (`FADE`). **The city's bar has no band** (Zoe, 2026-12-03: "fix the black bar issue
+above Tria city"; 60% of a dark paper over an edge to edge city read as a black bar): the back disc floats
+and the title and its line ride a glass capsule (`.app > .bar`); the maker's bar keeps its band. **The
+real black bar was past the tiles**: a view up over the sea reached beyond the top row of baked tiles
+(`GY0`), where nothing was drawn and the paper showed. **The ground goes on as far as the view does**
+(Zoe: "extend the textures properly"): `groundTiles` is a Map keyed `tx,ty`, and `drawCity` bakes any tile in
+view that the jobs won't (past the grid, or one `tileNeeded` skipped), one a frame, with `groundAt`'s own
+sea and meadow; the far sea's half plane (v < 0, `GC.deep`) and the meadow's green stand in under it until it lands. **The pad is the screen's**: up is up the screen and its diagonals run
+along the streets (`D45` turn, `faceFor`: from behind going up, turned going across, front coming
+down), the speed evened across the screen. **A teal mat lies before every door** (`DOORS`, THE
+DOORSTEPS in `groundAt`). **The airport is across the SOUTH and the Wind Meadow NORTH WEST**
+(Zoe, 2026-12-03: "swap locations of the airport and the wind turbines"; that morning the airport
+had been north west, "put the airport with the hangar on the top left"). The world is 1848 deep
+(`WORLD_H`) to fit it: the terminal (400, 1612) and THE HANGAR (`hangarO`, `HANGAR`) face south onto
+the apron (`APRON`, `HANGAR_APRON`, the stand `PLANE_AT`), then the taxiway (`TAXI`) and the
+runway along the town's foot (`RUNWAY` u 40 to 1100, `PLANE_LANE`), the control tower (`CTRL`) west
+of the hangar; Airport Road (`AIRRD`) comes down from Park South to the forecourt. The jet taxis
+south to the runway and north back to its stand, climbing out east over the farms (`AIR_DX` -847).
+The turbines (`WIND`) stand in the meadow west of the square and north of the tower (`WINDF`,
+`inWindF`, its mown way `MOWN`). Farms: north east past the Town Hall, down both sides, and
+east of the runway. **No flourish** (Zoe: "remove all benches and flowers and lights
+and other uneeded flourish"): DECOR keeps only trees, the orchard and the farms' solar glass
+(the filter at its foot; the farms' glass domes went the same day, Zoe: "remove all the domes from the farms"); no wildflowers in the ground, no butterflies, leaves or fireflies, no lamp
+pools. My Space's own lot is untouched.
+**Every building has an east face now** (Zoe, 2026-12-03: "facelift and polish each building, detail
+the side views now that things are isometric. the gallery's dome is wack and it looks like the back is
+missing"). The models were made for a view that never showed a side, so every east face was a blank
+slab. A side is read off the shell's own distance in (`s` from `rrIn` < 3.6, behind the front), along
+`a = -y`, and glass sits 1.3 in (`rec`, a null at the skin). **A pod** (THE SIDE in `podModel`) carries
+its front round: the canopy's band, glass between piers on the ground floor (some lit within), the
+upstairs ribbon of glass, fins over it, a living wall at the back and a teal LED line under the roof's lip.
+**Tria Tower**: the west wing's face onto the gap is a green wall storey by storey, the east wing's end
+(behind its turret) has the corner homes' side windows, and the podium's glass goes round its east end.
+**The Town Hall, the Library (stacks, then timber fins, then a living wall, tier by tier) and the
+terminal** carry their facades round; the terminal's doors were drawn behind its wall and now show.
+**The Gallery's rotunda was cut at −D** (the wing's depth, 72, while the rotunda reaches 107 back): its
+model now runs to the rotunda's back. Each band has a ribbon of glass set into its face (lit after dark),
+the rim is a slim parapet with a teal line and a ring of planting, and a ribbed glass dome stands on a
+little drum with an oculus lantern (it was a squashed lens); the green strands are gone. Its sign floats
+at 144. **THE LAYER AUDIT (2026-12-03)** (Zoe: "lights that are on are on top of minis ... same for
+some buildings"): things are drawn ONCE each in `depthOrder`, a topological sort over every pair whose pictures
+meet (one footprint wholly past the other along u or v is in front, else u + v through their middles; a Mini on
+the sundial or fountain is over it; a jet in the air over all). The old sort plus "draw it again over the
+building" repainted whole sprites over whatever stood in front of them. A see-through building cuts its light
+off the Minis it shows (`cutGlow`), a bubble is drawn at its Mini's depth, and the jet's lights and the
+turbines' beacons are on the glow layer, so what stands in front hides them. Everything below about the head-on view, the sky band over
+the city and the backdrop sea behind it is history.
+
+**The town rebuilt 2026-12-03: eco futurism, a park in the middle, a smart city** (Zoe:
+"redesign Tria tower and other buildings from scratch. Make them all look more futurustic.
+buildings can be a bit smaller but keep minis the same size. ecofriendly overgrown futurism",
+"Each building should have a clear user friendly icon above it ... tapping it will bring up
+the menu", "put the town hall next to Tria tower, make the park the center like NYCs central
+park, then the buildings can frame the map", "Make Tria tower wider and less tall ... maybe
+even two bridged buildings", "Make the gallery a contemporary museum like the frank lloyd
+wright one", "Mini City is a Smart city ... put the wind turbines in a field or meadow
+elsewhere not on tria tower; and have friendly nonhumanoid robots do the farming off to the
+sides", then "no cars only futuristic public transit"; that morning, uncommitted until
+7848d86: "everyone lives in one single Tria tower", the Sunbird jet). **Tria Tower**
+(`towerModel`) is the ONLY home: two wings of five homes a storey (`WING`, `per` 10, so
+~80 people is 8 storeys), a round garden turret ringed in planters at each end, an arched
+portal between the wings, garden sky bridges across the gap every third storey, and a white
+arch from turret to turret lit teal underneath with Tria's triad at its crown; the slabs wave
+(`slabY`), vines hang at the piers, clear of the panes (`bayAt`, `bayX0`, `paneAt`). No
+turbines on it. **Every shop is one hand, the pod** (`podModel`, `LOOKS`): a soft shell, glass
+ground floor and teal framed doors, a planted canopy trailing strands (`strand`), a ribbon
+window and a living wall (`livingAt`), the name raised, a green, solar or deck roof, and its
+landmark (`own`: the cinema's screen playing a film, `paintFilm`, and CINEMA blade; the
+record on the roof; the hanger; the armchair; the café's cup with steam; the newsstand's
+ticker). The **Town Hall** is a long white pavilion, columns under a waving planted canopy,
+a drum with the clock (`hallClock`) under a glass dome and the flag (`hallFlag`); the
+**Library** three terraces stepped back, book spines lit; the **Gallery** a white rotunda of
+four bands each wider than the last (`galR`), ribbons of glass, a garden rim and skylight,
+beside a low wing. **The plan** (THE TOWN PLAN in the code, the world now 1840 by 1720): Tria
+Tower and the Town Hall side by side on THE SQUARE (`PLAZA`) round the sundial, Café and
+Newsstand on its front corners; MAIN STREET (`HIGH`) the whole width; THE COMMONS
+(`COMMONS`) in the middle as Central Park, a north gate (`GATE`), the fountain's terrace, the
+lake with a jetty and a rowboat (`BOAT`), woods, the great lawn (`LAWN`), the loop trail;
+framing it on avenues (`PARKW`, `PARKE`, `PARKS`, `FRAME`) the Library, Thrift and Furniture
+up the west, the Gallery, Cinema and Records up the east; the airport north east (moved
+`AIR_DX` east); robot farms (`FARMS`, `farmAt`) at the north west and down both sides; the
+Wind Meadow across the south (`WIND`, `turbineO`, blades by `rotorSpr`). **No cars and no
+roads, and no tram since 2026-12-03** (Zoe: "remove the tram from mini city"; it ran on rails down Main Street
+with glass shelters, `shuttleO`, `SHUTTLE`, in git before this date). **The farmbots** (`BOTS`, `stepBots`) are friendly machines with an eye and no
+face: rovers watering and picking, drones misting from above, harvesters in the wheat, half as many as were laid out (every other of each kind, Zoe, 2026-12-03: "halve the
+amount of farm robots"). **The
+signs** (`badgesNow`, `badgeArt`, `BADGE_ICONS`, `drawBadges`) float over every place, the
+tower's in the gap over its portal: a disc in the place's `ink` ringed white with a white
+pixel icon and a point, bobbing, drawn after the wash so they read by night; the one A
+reaches lifts with a breathing teal ring (findTarget's `key`); a tap is the card. They
+replaced the plates by the doors. Turbines and bots have small cards
+(`MEADOW_AT`, `BOT_AT`) with no buttons. **Everything below about the High
+Street, the civic row, the plates, the tower's six a storey and its roof turbines, Sunstack
+and Bloom House is history.**
+
+**Redesigned 2026-12-02: a town seen head on, walked with a pad** (Zoe: "Redesign Mini City
+for cleaner, simpler hierarchy. It should essentially be like poptropica for mobile in our
+style built to interact with Tria", two top-down town boards for the view and four solarpunk
+boards for the hand; "Make ALL buildings larger and more detailed, make minis same as
+apartment size", "add a d pad and buttons", "Push the buildings back, made the sundial
+larger", "group them architecturally more sensicle. perform an audit", "remove blue dotted
+lines", "make the surrounding sea (minus background) land instead and swap the peir for an
+airport. Remove all the air turbine things"; then a Mini sprite board, "we need
+microanimations"). **The view** is head on (`renderO`, `renderOSteps`): u across, v down the
+screen, z up it, only tops and fronts show, and every door faces south. It is a lazy voxel
+tracer: a model is asked only along rays, may declare `boxes` (outside them is air), and
+yields, so sprites are made a slice a frame (`jobs`, `workJobs`, nearest you first; the
+first screen behind the splash took about 1s in desktop Chromium and WebKit). The ground is
+200px tiles (`groundAt`, `bakeTile`). The 2:1 renderer (`render`) is My Space's alone now.
+**The scale**: the city's Mini IS My Space's (49 units, `miniSpr(…, false)`; the chibi isn't
+drawn in the city): a door 52, a storey 48 (a home's window a Mini tall), a lobby or shop
+floor 64 (`STOREY`, `LOBBY`). **The plan** (its audit is written at THE TOWN PLAN in the
+code): one spine down the middle, Tria Tower, the Plaza and its great sundial (`SUN_R` 64),
+the High Street, the Town Hall, the Commons. Homes at the back against the sky (`LOTS`:
+Tria Tower 6 homes a storey, Sunstack and Bloom House 5, up to 8 storeys, risen a storey at
+a time, staked until a first resident). Shops on the High Street, fronts to the sun: Thrift
+and Furniture west, Cinema and Records east, the Café and the Newsstand on the plaza's
+corners. The civic row faces the Commons: Library, Town Hall, Gallery. The airport is north
+east (`terminalModel`, a control tower, the Sunbird solar plane on the wall clock,
+`planeAt`). Farms west on what was sea (crops, solar glass over them, greenhouses, an
+orchard), meadows, and a beach on the north shore under the far sea, the backdrop's, the
+one water left. The world is 1600 by 1400 (`WORLD_W`, `WORLD_H`). `PLACES` holds every place.
+**Gone**: the island and its sea, the ferry and the pier, every turbine and rotor (the halo
+keeps its ring and beacon), the teal path dashes, the plaza's string lights and masts.
+Names are raised 5 by 7 pixel letters (`FONT`, `lettering`). A home's window is laid over
+its tower's pane (`windowArt`, `paneAt`), so a light changing never rebuilds a tower. What
+moves is drawn over the sprites (`drawAnim`: the marquee's and blade sign's bulbs, the
+record's label, the halo's running light and beacon, Sunstack's glint, the Town Hall's clock
+on Utah's time and its flag), plus the fountain's phases and each tree's one pixel lean. A
+building or big tree in front of your Mini goes see-through (`FADE`). **THE PAD is back since 2026-12-12 with ONE action button** (Zoe: "add a d pad an singl
+action button for mini city"; a D-pad with A and B lived 2026-12-02 to 2026-12-03, removed on "remove the d pad
+and a b buttons"): `#dpad` on the left walks eight ways, pushed past `RUN_AT` (0.86 of its radius) it runs (B's
+job, so no second button); `#act` on the right says what it will do (`setAct`: the target's verb, Open over a card
+with a go, else Wave) and wears the band's wash when something is near; My Mini and My Space are a row of two
+under them (`.pad`, `#mid`), all hidden but the dock before a Mini is made (`.pad.one`). The toast sits at 236px
+over the foot again, the first-run hint is `triacity.hint.pad2`. A card sits over the pad, never on it ("all info
+above buttons"). A tap on a thing is its card, a tap on the ground walks you
+there, a drag looks about, a pinch or the wheel zooms in whole device pixels (`zoomN`,
+`triacity.zoom`; at rest two thirds of My Space's size, pinch in for its own). On a
+keyboard arrow keys or WASD walk (`input`), Shift runs, Space or Enter is `pressA` (go into
+what's near, else wave), Escape closes a card; the prompt (`#prompt`) floats over your head
+naming what's near. The first-run toast is "Walk with the pad, push to its edge to run. The button does what it says."
+(`triacity.hint.pad2`). **The Minis' microanimations** (`poseOf`, `stepAct`): from behind walking north
+(`+back`), turned three quarters walking east or west (`+turn`, flipped for west), glances
+(`+look`, `+lookL`), blinks, breaths, a bob each step; residents stop, turn and wave as you
+come by, step round you, and now and then show a bubble (`EMOTES`, `drawBubble`). The poses
+are a post-process at the foot of `miniPixels` (TURNED AND FROM BEHIND). Where you stand is
+kept for the session (`triacity.pos`), so coming back from a place in Tria lands you at its
+door. Tria's `CITY_LISTS.places` is titled Airport. **Everything below about the island, the
+2:1 city, the ferry, the pier, turbines, the shore high streets, string lights, teal inlays,
+the horizon's reach, `SH`/`ROADS`/tiles and the chibi in the city is history.**
+
+**Renamed Mini City on 2026-11-29** (Zoe: "rename Tria City to Mini City"). Every word on
+screen says Mini City; code keeps `triacity` (the slug, `#/games/triacity`, `TC`, the
+`triacity.*` keys, `city_homes`, `tria-city.sql`) so saved homes and links carry over. Its
+buildings keep their names, but **Tria Tower is Mini Heights since 2026-12-03** (Zoe: "Tria Tower desperately
+needs a rename", picked from ten plays on mini; `LOTS`' name and its raised sign `MINI HEIGHTS`, code keeps `tower`,
+`towerModel`, so homes and rooms carry over; older notes say Tria Tower). Older notes below say Tria City.
+
+**Zoe: "create a new 'mini game' that is actually a city. Tria City is a
+solarpunk futuristic mini city housing all the residents of Tria. Users can
+'play' by creating a mini version of themselves and an apartment ... for now
+build the structure of the Tria city solarpunk thing on the mini game map,
+and the mini character and apartment skeleton"**, then "incorporate tria teal
+too". **A THIRD SEPARATE GAME** (`games/triacity/`, slug `triacity`), Tria's
+own (no draft, edited in place), sharing only the suite's pixel hand: it
+carries a copy of the voxel renderer (voxelize, trace, paint) and Triassic
+Park's solarpunk helpers (bubble, solar, rotor, turbine, puffTree), not
+imported. **Tria teal is its livery**: `tria` and `mint` ramps up to the
+brand's #00c9ce and #00cc9e, your window, your marker, the halo, the path
+inlays, the commits. **The city**: 21 tiles of 16 units since 2026-11-29 (13, then 19 the same day;
+Zoe: "3 rows/columns bigger on each side so everyone has breathing room", then "Expand the
+map as needed"): water, a pearl promenade, then a belt of lawn planted in drifts, the town
+three tiles in (`SH`): paths in a cross and a ring (`ROADS`), Tria Tower (halo crown),
+Sunstack (solar), Bloom House (dome, a community garden's beds), the plaza at the middle with
+string lights between four masts on its sides and THE SUNDIAL (its gnomon's shadow thrown off
+the real sun, `drawGnomonShadow`), turbines on the back shores, two HIGH STREETS of warm stone
+on the front shores (`HIGH`, 'h' tiles, with lanes 'p' between the shops), and a solar ferry
+at a ferry's size (Zoe: "Redesign the ferry at a proper scale"; `ferryModel`, 44 units, four
+headings) going round the island on the wall clock (`FERRY_T0`), slowing into THE PIER, tied
+up a while, a V wake behind it (`ferryAt`).
+**The places** (Zoe, 2026-11-29: "lets make locations on Tria city for features of Tria.
+Tapping the park for example, will show a card and allow you to view all activity posts. can
+just use discover filters ... a movie theater for movie takes, record store for music takes,
+a thrift store for editing my mini, a furniture store for furnishing the room. any other
+ideas based on post types??"): `SHOPS` along the high streets, doors to the sea, each its
+`shopShell` and its `LOOKS` (the Cinema's marquee and blade sign, the Record Store's rooftop
+record, the Gallery's gold frame, the Newsstand, the Thrift Store's hanger, the Furniture
+Store's armchair, the Library's portico, the Café's parasols), `HALL` (the Town Hall on the
+back shore, its clock telling Utah's time, `drawHands`), `PIER`, `SUNDIAL` and `COMMONS_AT`
+(the park's signpost). Each wears a sign plate in its colour with a pixel icon
+(`PLATE_ICONS`, `drawPlate`, lit after dark), and a tap on it or the building is a card
+(`showPlace`) whose buttons are its `go`: a key Tria opens (`{cd: 'go', to}`; app.js's
+`cityRoute`: `#/city/<key>` is Discover narrowed by `CITY_LISTS`, titled the place, its back
+to the city, the city's view kept in sessionStorage `triacity.cam`; `daily` is today's daily,
+`circles` Explore circles), or 'mini' (the maker) and 'room' (your room). Cinema film and show
+takes, Record Store music and podcast takes, Gallery frames, Newsstand finds, Library book
+takes, Café notes, Town Hall polls and circles, Pier place takes, the park activities, the
+sundial the daily. Played standalone a Tria button toasts. Told once a phone
+(`triacity.hint.places`). **The horizon** (Zoe: "Separate the ocean and sky on the backdrop
+more a more natural scroll horizon effect"): open sea always between the island and the
+horizon (`SEA_GAP`), two ranges of mountains on it sliding a little as you pan
+(`drawRanges`), the open sea in rows each sliding by how near it is (`drawSea`; the island's
+own water fades out past 30 units into it), a bright line and haze on it (`drawHaze`).
+**The Commons is a natural park filling the whole front corner** ('k' tiles 11 to 18,
+`PC`, `parkGround`; Zoe: "make the front half globe glass thing a park instead", "make it
+a park like a natural park not a fountain"; a glass greenhouse dome, then a lawn round a
+plaza with a supertree, both gone the same day, the supertree on "get rid of whatever this
+is"): THE FOUNTAIN in a flagstone clearing just inside its gate from the plaza (Zoe,
+2026-11-29: "put the fountain in the park"; `FOUNTAIN`, `CLEARING`), benches facing it, a
+wandering gravel trail (`trailAt`, `loopR`) with two ways in, a pond with lily pads,
+reeds, willows and a timber jetty, a meadow, groves where `woodsAt` says woods, boulders, a
+pergola, benches, warm bollards. **The flora is the Uintas'** (Zoe: "less trees more
+variety of uintah flora"; `PLANTS`): aspen groves that shimmer, Engelmann spruce, Utah
+juniper, Gambel oak, bigtooth maple, a cottonwood or two, willows at the water,
+sagebrush, rabbitbrush, lupine and Indian paintbrush, and the ground's `WILDFLOWERS`
+(paintbrush, lupine, balsamroot, columbine, globemallow, fireweed, yarrow). Trees lean in a
+breeze (`SWAYS`, four frames each on its own beat); leaves fall off aspens and maples,
+butterflies by day, gulls in the sky, ripples on the pond. **Residents fill the towers in
+account order** (`Store.users()`'s, blocks left out), four homes a floor on
+the two faces the camera sees, Tria Tower first; **a home's number is its
+resident's signup number** (Zoe, 2026-11-29: "the user's number in the order of people who
+signed up", "room number not home #": `cityInit` sorts by `joined` and stamps `n` before
+blocks are dropped, so a number is the same to everyone, shown "Room 1" by `aptName`;
+**numbered TOP DOWN** since 2026-12-03, Zoe: "number the apartments top down not bottom up": Room 1 is
+the top storey's first home, a new storey goes on top and everyone steps down one, `settle`, `lightOf`);
+a tower rises a floor at a time and a lot with nobody yet is staked out. **No
+skybridges** (built and taken out the same day, Zoe: "get rid of the bridges"; a Zaha
+Hadid redesign and a Namba Parks style terraced hill in a Utah valley were tried and
+dropped the same day too: "go back to the original towers design").
+**Day and night on Utah's clock** (Zoe, 2026-11-29: "a night day cycle that matches the utah
+time zone"): `sunAt` works out the sun's height and bearing over Provo from the moment
+itself, so it keeps Mountain time and daylight saving; `lightNow` blends five skies by it
+(`SKIES`: night, blue hour, sunset, golden hour, day) and a wash laid over the land and sea
+(the city draws onto `off`, washed `source-atop`, then over the sky); stars and a moon after
+dark; a material key ending in `!` shines after dark (`paint` keeps it on the sprite's
+`glow` canvas, drawn at the night's strength, `EMIT` its colour by ramp): lived-in windows
+warm, yours teal, the lobbies, lamps, the halo and turbine beacons, the ferry's cabin.
+**The sun and the moon are real** (Zoe: "redesign the moon and sun to be pretty and make
+the moon cycles accurate to life"): `moonAt` places the moon from its orbit's main terms and
+gives its phase off its elongation from the sun (checked: full on 2026-11-24, new about
+2026-12-09), so it rises, sets and shows by day as Utah's does; `sunSpr` and `moonSpr` draw
+them pixel by pixel (the moon lit on the side toward the sun, earthshine on its dark limb).
+**The sky looks south and is the screen's, not the board's** (Zoe: "dont squish the sky it
+shouldnt move with the board"): `skyLine` is the top 30%, `skyXY` puts east on the left,
+and the island never covers it. **Its reach is the screen's** (Zoe, 2026-11-29: "give me
+more scrollable room on tria city", "the bottom half is unviewable"): the island is WORLD
+(336) board pixels tall, more than a phone, so a horizon pinned still hid its whole front
+half. Now a pan toward the front slides the horizon up with the island, the sky whole and
+unsquished (`horizonNow`, `drawSky` translating `paintSky`), SEA_GAP kept, until the front
+corner sits at `REACH_FRONT` (80%) of the screen, over the dock; a side corner comes
+`REACH_SEA` (32) in from its edge; the far one sinks `REACH_BACK` (12%) below the gap. At
+rest the sky is the top 30% as before. **After dark the town is
+lit** (Zoe: "more nightime ambient lighting around town"): the ground draws as its own
+layer, then the teal inlays glow (`groundGlow`), light pools fall under every lamp,
+bollard, lobby, shop door, the pergola and the plaza (`poolsNow`, `poolSpr`, `lighter`), the moon's
+and the low sun's light breaks on the sea (`glitter`, `waterMask`), the plaza's bulbs
+twinkle and fireflies drift in the park. `?at=HH:MM` sets Utah's clock for a look, with
+`?day=YYYY-MM-DD` for another day. The dock says **My Mini** and **My Space** (Zoe; My Room until
+2026-11-29), and the room's title is My Space. **Every game opens on Tria's REGULAR splash**
+(Zoe, 2026-11-29: "use the regular splash load for everything, no separate one for games"; a
+games splash with an isometric tile over the wordmark lived a few hours that day and is gone with
+its `tile.svg` and `gen-game-tile.mjs`): the boot splash's `.splash-t` turning wordmark on your
+paper, laid over the frame while it loads (`gameSplash`, `.gsplash`) and gone as the game fades
+up; Mini City draws the same wordmark at the same size in its `#loading` while it builds
+(`.ld-word`, kept equal by hand). CyberDefense's line is "Hold the base against waves of bots." A home is a window: dark empty,
+Tria teal yours. **Its lights say whether its resident is really around** (Zoe, 2026-11-29: "use
+people's apartment lights on or off as indicators of actually being active or not on the app"): on
+(warm, a curtain and a hung bulb, `lit()` 1) if they opened Tria today or yesterday, off (a beige
+blind half down, nothing shining, 3) if not. `supabase/city-lights.sql`'s `city_lights()` reads the
+open ping's `user_days` and hands out only WHO, never when (**confirmed run** 2026-12-03: anon `rpc/city_lights` answers 42501 "permission denied", not PGRST202); until it
+answers, `Store.cityLightsSeen` lights anyone with a post, comment or like the reader can see from the
+last 36 hours. `r.on` rides `init`, `{tria: lights}` if it lands later; the cards say Lights on or off. **A lit window wears its resident's colour** (Zoe, 2026-12-03: "every window light signaling a users activity on mini heights to be the users' color preference"): `cityInk` in app.js hands each resident's heart as a hex (`ink`: a pick's hex, a photo's `heartsFrom(...).dk`, `#00c9ce` for Tria's own, a white light for None; a photo not yet sampled follows as `{tria: inks}`), and `windowArt(k, ink)` paints the lit room's wall, curtain, bulb and glow in it, and your own glass too (the heart bubble still says which is yours).
+**Your window wears a heart bubble** (`drawHomeMark`, `HOME_MARK`; Zoe: "redesign the indicator above
+my space to be cuter"; it was a teal pin): a white speech bubble with a teal heart, floating on a soft
+bob, the heart beating every 3.2s and a sparkle winking at its shoulder, still under Reduce Motion. Up to 24 residents walk the
+paths. Drag pans, a tap opens a card. **The Mini** is v3 since 2026-11-29 (Zoe: "audit and redesign
+Tria Minis ... MODERN designs despite the 8bit design", "create cool gen z
+starter outfits", a favourite board (a skull tee, a belt and wallet chain,
+ripped cuffed jeans, chunky boots: the Alt fit), "silver jewelry, more
+options ... 2026 gen z trendy", "difference in ability, physical or mental,
+in race or whatever should be represented fairly", "gender and culture and
+everything too"): forty-five small numbers (`MINI_KEYS`, `LISTS`), kept by
+NAME across versions (`namesV1`, `namesV2`, `fromNames`), so a v1 or v2 Mini
+carries over. Drawn big at 24 x 46 (legs long as the favourite's), shaded by
+region with a selective outline, and as a 10 x 13 chibi in the city.
+**Fairness is built in** (after CHI 2025's inclusive avatar guidelines, Toca
+Boca, Bitmoji and Meta): Body is the FIRST tab (fourteen skins deep to light
+with undertones, build (Slim, Medium, Broad, Curvy, Plus; no "Regular",
+and no Chest since 2026-11-29, Zoe: no visible difference), height, and ability: a
+wheelchair that rolls the city and the room, a cane, a white cane, crutches,
+a prosthetic arm or leg, a running blade, a limb difference, hearing aids or
+a cochlear implant in colours, a CGM, an insulin pump, the sunflower lanyard,
+ear defenders); faces and hair across heritage (monolid and hooded eyes,
+four noses, fuller lips, vitiligo, a birthmark; coils, locs, box braids,
+cornrows, bantu knots, an afro; a hijab, turban, headwrap, kippah, durag, a
+bindi); nothing gendered, pride flags are pins. **A fit never takes off what
+is someone's own** (`PROTECTED`: faith and culture's headwear, ear defenders,
+a comfort item) and **a guessed Mini never guesses a disability or a faith**
+(`seededMini`). Jewelry is silver by default (`metal`: Silver, Gold, Mixed).
+**The starter fits** (`FITS`, thirty, Alt first) set clothes and what goes
+with them, never the body, face, hair or piercings. **The maker** (audited
+the same day): no cards; your Mini breathes, blinks, hops on a change and
+waves when tapped, and a copy rides the bar once scrolled away (`#mkPeek`);
+every shape option is a thumbnail of YOUR Mini cropped to the part
+(`cropOf`, `drawThumb`), colours are swatches, a label names the pick; six
+tabs (Body first for a new Mini, then where you left off); groups only
+where they mean something; the foot is Shuffle (this tab only, then Undo for
+five seconds) and Done or Move in; the X asks Keep editing or Discard over
+changes. `city_homes.mini`'s check is 2000 bytes now (it was 600, before the
+SQL ever ran). **The home**
+is `roomModel`: a cutaway room, 80 units a side and 64 tall, a 10 x 10 cell
+floor for furniture (`room.items`, empty; Furnish says Soon). **It floats on the city's
+own backdrop, ONE background for everyone** (Zoe, 2026-11-29: "just use the
+space as the main board and use the same background as the city.
+simpliffffyyyyyyy!!!!! only one background basically go back to the first
+draft with refinements"): `drawRoomView` is the city's sky at its resting
+horizon (`skyLine`), its moving sea, haze and the sun's or moon's path on
+the water, washed by the hour. **It stands on a piece of the city** (Zoe:
+"add land, like a touch of the sidewalk and landscaping and stuff of the city
+around the space"): `bakeLot`/`lotTop`, the town's paving with a teal inlay
+that glows after dark, a kerb, a planted lawn border and a hedge's edge, the
+island's pearl wall into the sea with surf at its foot, and `LOT_ITEMS` (the
+city's trees, lamps, a bench, a planter, flowers as 3x models, `vPlant`, in
+front of the room drawn over it). Nothing goes right behind the round window
+(it is open, a maple there read as a blob). Tried and
+taken out the same day: the live map behind the room, three scenes built
+round it (park, city, pier, picked by a `viewKind` ray; their city scene drew
+five towers where the city has three), and an overlook down from your tower.
+Don't bring scenes back. The Mini is
+never scaled: the room scene's PX is a size down (2 on a phone, was 3) and the
+room grew in units instead. **Kept** per account on the phone
+(`triacity.home.<id>`) and on the account in `city_homes`
+(`supabase/tria-city.sql`, folded into schema.sql, **NOT run** as of
+2026-11-28; until it runs `Store.cityReady` is false and others' Minis are
+guessed). **The bridge**: on `ready` Tria posts `{tria: init, city: {me,
+residents, home}}` (`cityInit`: at once when the phone keeps a home, `{tria: homes}`
+behind it carrying yours if the account's is newer; with none it waits up to 1s for
+`cityHomes`, so a home made elsewhere isn't met by the maker); the game posts `{cd: home}` on every save
+(`Store.saveHome`), `haptic` and `exit`. It is the sidebar's Mini City row
+since 2026-12-02 (its menu plot went with the Mini Games page; `TC.plotFrames`
+under `?dev` is left over from it). `?demo` on the game adds 41 sample residents.
+**Its interface is TRIA'S, not the suite's** (Zoe, the same day: "use Tria
+styles, not CyberDefense styles. Same idea and function and placement"): it
+links `css/tokens.css` and copies Tria's root custom properties (your band,
+heart, paper) off the parent frame before first paint; the bar is Tria's
+blur and hairline with a glass back disc and a centred title over a stat line,
+the dock is THE BUTTON (`.pill`, `.pill.go` washed in `--pill-band`), the card
+is panel glass with an italic Instrument Serif name, the toast is Tria's ink
+pill, the maker is laid out as Edit profile (round swatches, quiet pills).
+The art keeps Tria teal; the chrome wears the reader's colour.
