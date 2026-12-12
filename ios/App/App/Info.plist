@@ -45,6 +45,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Tria uses your camera so you can take a photo or a short video to share in a post.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Mini City uses roughly where you are for its weather, and nothing else.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Tria uses your microphone so a Frame video can have sound.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

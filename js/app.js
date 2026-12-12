@@ -32908,6 +32908,31 @@
     const rgb = keptTone(u);
     return rgb ? cityHex(heartsFrom(rgb).dk) : null;
   }
+  // Mini City's weather where you are (Zoe, 2026-12-12: "set mini city's weather to the users location (ask to
+  // use), set to slc default"). The city asks (cd 'where'); `ask` only from its Use my weather button, else it
+  // answers only if location is already allowed. The app: TriaPlaces.here (a new binary; an older one answers
+  // 'old' and the city stays Salt Lake City's). The web: the browser's own ask. Rounded to two decimals
+  // (about a kilometre) before it goes anywhere; it is never stored but on the phone, by the city
+  async function cityWhere(ask) {
+    const round = (x) => Math.round(x * 100) / 100;
+    if (nativeShell()) {
+      const has = !!window.Capacitor?.PluginHeaders?.find((p) => p.name === 'TriaPlaces')?.methods?.some((m) => m.name === 'here');
+      if (!has) return { no: 'old' };
+      try {
+        const r = await window.Capacitor.nativePromise('TriaPlaces', 'here', { ask: !!ask });
+        if (r && Number.isFinite(r.lat) && Number.isFinite(r.lng)) return { lat: round(r.lat), lng: round(r.lng), name: typeof r.name === 'string' ? r.name.slice(0, 60) : '' };
+        return { no: (r && r.no) || 'failed' };
+      } catch { return { no: 'failed' }; }
+    }
+    if (!navigator.geolocation) return { no: 'failed' };
+    if (!ask) {
+      try { const p = await navigator.permissions?.query({ name: 'geolocation' }); if (!p || p.state !== 'granted') return { no: 'unasked' }; } catch { return { no: 'unasked' }; }
+    }
+    return new Promise((res) => navigator.geolocation.getCurrentPosition(
+      (p) => res({ lat: round(p.coords.latitude), lng: round(p.coords.longitude), name: '' }),
+      (e) => res({ no: e && e.code === 1 ? 'denied' : 'failed' }),
+      { enableHighAccuracy: false, maximumAge: 30 * 60e3, timeout: 15000 }));
+  }
   function cityInit(post) {
     const meU = Store.currentUser();
     // oldest account first: a home's number in the city is its resident's place in signing up
@@ -32986,6 +33011,8 @@
       if (!m || typeof m !== 'object') return;
       if (m.cd === 'ready' && g.city) {
         cityInit(post);
+      } else if (m.cd === 'where' && g.city) {
+        cityWhere(!!m.ask).then((w) => post({ tria: 'where', ask: !!m.ask, ...w }));
       } else if (m.cd === 'home' && g.city) {
         if (m.home && typeof m.home === 'object') Store.saveHome({ mini: m.home.mini, room: m.home.room });
       } else if (m.cd === 'go' && g.city) {

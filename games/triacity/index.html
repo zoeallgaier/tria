@@ -103,10 +103,17 @@ html.watch #cv{pointer-events:none;cursor:default}
 .card-sub{margin:0;font-size:.9rem;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .card-sub b{font-weight:700;color:var(--text)}
 .card-sub b.you{color:var(--heart)}
-.card-acts{display:flex;gap:8px;margin-top:10px}
+.card-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .card-acts .pill{min-height:44px;flex:1 1 0;font-size:.95rem}
 .card-x{flex:none;align-self:flex-start;width:36px;height:36px;margin:-4px -2px 0 0}
 .card-x svg{width:16px;height:16px}
+/* the weather's town picker: a field (16px, or iOS zooms the page) and the towns it finds as quiet pills */
+.wx-find{margin-top:8px;width:100%;min-height:44px;padding:0 16px;border-radius:var(--radius-pill,999px);font:400 16px/1 'Oxygen',system-ui,sans-serif;
+  color:var(--text);background:var(--glass-bg);border:var(--pill-edge);outline:none;-webkit-appearance:none;appearance:none}
+.wx-hits{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:40vh;overflow-y:auto}
+.wx-hits .pill{min-height:44px;flex:none;justify-content:flex-start;font-size:.95rem;text-align:left}
+.wx-hits .pill small{margin-left:auto;padding-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-hits p{margin:4px 2px;font-size:.88rem;color:var(--muted)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 
 /* THE BUTTON at its two weights: 52px pills, a commit washed in your band and the rest quiet glass */
@@ -6038,7 +6045,57 @@ function lightNow() {
    after a shower; the wind leans the trees and spins the turbines; the gulls stay in when it's wet; a dark
    enough day lights the town's windows and lamps early. The readout under the title says it ("Light rain
    41°"). `?wx=clear|partly|overcast|fog|drizzle|rain|showers|storm|snow` sets it for a look, no fetch. ——— */
-const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=40.76&longitude=-111.89&current=weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,temperature_2m,snow_depth&wind_speed_unit=ms&temperature_unit=fahrenheit&timezone=America%2FDenver';
+// WHERE the sky is (Zoe, 2026-12-12: "set mini city's weather to the users location (ask to use), set to slc
+// default"): Salt Lake City's unless you said Use my weather, then your own point, rounded to two decimals
+// (about a kilometre) and kept on the phone (`triacity.wxWhere`, {lat, lng, name}); Use Salt Lake City forgets
+// it. In Tria the app asks (cd 'where', TriaPlaces.here); outside it, the browser. Each open in Tria looks again
+// without asking, so the sky follows you (a town picked by name stays put); location turned off goes back to
+// Salt Lake City. The sun, moon and
+// hour stay Provo's. Once, the weather card offers it by itself (`triacity.wxAsked`)
+const WX_SLC = { lat: 40.76, lng: -111.89, name: 'Salt Lake City' };
+function wxWhere() {
+  try {
+    const w = JSON.parse(localStorage.getItem('triacity.wxWhere') || 'null');
+    if (w && Number.isFinite(w.lat) && Number.isFinite(w.lng) && Math.abs(w.lat) <= 90 && Math.abs(w.lng) <= 180) return { lat: w.lat, lng: w.lng, name: typeof w.name === 'string' ? w.name : '', gps: !!w.gps, mine: true };
+  } catch { /* none */ }
+  return { ...WX_SLC, mine: false };
+}
+const wxUrl = (w) => `https://api.open-meteo.com/v1/forecast?latitude=${w.lat.toFixed(2)}&longitude=${w.lng.toFixed(2)}&current=weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,temperature_2m,snow_depth&wind_speed_unit=ms&temperature_unit=fahrenheit&timezone=auto`;
+// the kept weather counts only if it was asked for the same point
+const wxKeptFor = (k, w) => k && k.cur && (k.lat == null ? !w.mine : Math.abs(k.lat - w.lat) < 0.005 && Math.abs(k.lng - w.lng) < 0.005);
+function wxSkyName(w = wxWhere()) { return w.mine ? (w.name ? `${w.name}’s` : 'yours') : 'Salt Lake City’s'; }
+// ask where you are: `ask` only from a tap (Use my weather), which may bring up the system's own question
+function wxAskWhere(ask) {
+  if (Q.get('wx')) return;
+  if (inTria) { say({ cd: 'where', ask: !!ask }); return; }
+  if (!navigator.geolocation || !ask) return;
+  navigator.geolocation.getCurrentPosition(
+    (p) => wxGotWhere({ ask, lat: Math.round(p.coords.latitude * 100) / 100, lng: Math.round(p.coords.longitude * 100) / 100, name: '' }),
+    (e) => wxGotWhere({ ask, no: e && e.code === 1 ? 'denied' : 'failed' }),
+    { enableHighAccuracy: false, maximumAge: 30 * 60e3, timeout: 15000 });
+}
+function wxGotWhere(m) {
+  const was = wxWhere();
+  if (Number.isFinite(m.lat) && Number.isFinite(m.lng)) {
+    // a look without asking only follows a point you already chose
+    if (!m.ask && !was.gps) return;
+    const w = { lat: m.lat, lng: m.lng, name: typeof m.name === 'string' ? m.name.slice(0, 60) : '', gps: true };
+    if (!w.name && was.gps && Math.abs(was.lat - w.lat) < 0.005 && Math.abs(was.lng - w.lng) < 0.005) w.name = was.name;
+    try { localStorage.setItem('triacity.wxWhere', JSON.stringify(w)); } catch { /* private */ }
+    if (m.ask) toast(`The sky is ${wxSkyName()} now.`);
+    if (!was.mine || Math.abs(was.lat - w.lat) >= 0.005 || Math.abs(was.lng - w.lng) >= 0.005) wxFetch();
+    return;
+  }
+  if (m.no === 'denied' && was.gps && !m.ask) { wxUseSLC(); return; }
+  if (!m.ask) return;
+  toast(m.no === 'denied' ? 'Location is off for Tria. You can pick a town instead.'
+    : m.no === 'old' ? 'Update Tria to use your weather, or pick a town.'
+    : 'Couldn’t find where you are. The sky stays Salt Lake City’s.');
+}
+function wxUseSLC() {
+  try { localStorage.removeItem('triacity.wxWhere'); } catch { /* private */ }
+  wxFetch();
+}
 // a WMO code: what it's called, what falls and how hard, the least cloud it means
 function wxOfCode(c) {
   const T = (label, o = {}) => ({ label, rain: 0, snow: 0, fog: 0, storm: 0, minCloud: 0, shower: false, ...o });
@@ -6071,11 +6128,13 @@ function wxSet(cur) {
 }
 async function wxFetch() {
   try {
-    const r = await fetch(WX_URL, { cache: 'no-store' });
+    const w = wxWhere();
+    const r = await fetch(wxUrl(w), { cache: 'no-store' });
     if (!r.ok) return;
     const j = await r.json();
     if (!j || !j.current) return;
-    try { localStorage.setItem('triacity.wx', JSON.stringify({ at: Date.now(), cur: j.current })); } catch { /* private */ }
+    const now = wxWhere(); if (now.lat !== w.lat || now.lng !== w.lng) return;   // the point changed under it
+    try { localStorage.setItem('triacity.wx', JSON.stringify({ at: Date.now(), cur: j.current, lat: w.lat, lng: w.lng })); } catch { /* private */ }
     wxSet(j.current);
   } catch { /* offline: the sky stays as it was */ }
 }
@@ -6089,13 +6148,23 @@ function wxStart() {
     return;
   }
   let kept = null; try { kept = JSON.parse(localStorage.getItem('triacity.wx') || 'null'); } catch { /* none */ }
-  if (kept && kept.cur && Date.now() - kept.at < 3 * 3600e3) { wxSet(kept.cur); Object.assign(wxShown, wxGoal); }
+  if (!wxKeptFor(kept, wxWhere())) kept = null;
+  if (kept && Date.now() - kept.at < 3 * 3600e3) { wxSet(kept.cur); Object.assign(wxShown, wxGoal); }
   if (!kept || Date.now() - kept.at > 15 * 60e3) wxFetch();
+  // the sky follows you: a look without asking, in Tria (not the Discover card's), only if you chose yours
+  if (inTria && !WATCH && wxWhere().gps) wxAskWhere(false);
   setInterval(() => { if (!document.hidden) wxFetch(); }, 15 * 60e3);
   document.addEventListener('visibilitychange', () => {
     let k = null; try { k = JSON.parse(localStorage.getItem('triacity.wx') || 'null'); } catch { /* none */ }
-    if (!document.hidden && (!k || Date.now() - k.at > 15 * 60e3)) wxFetch();
+    if (!document.hidden && (!wxKeptFor(k, wxWhere()) || Date.now() - k.at > 15 * 60e3)) wxFetch();
   });
+  // once, the weather card offers your own sky by itself, a little after the town is up
+  let asked = true; try { asked = !!localStorage.getItem('triacity.wxAsked'); } catch { /* private */ }
+  if (!asked && !WATCH && !wxWhere().mine && (inTria || navigator.geolocation)) setTimeout(() => {
+    if (cardOpen || document.hidden || !wxGoal.label || !$('#maker').hidden) return;   // next open, then
+    try { localStorage.setItem('triacity.wxAsked', '1'); } catch { /* private */ }
+    wxCard();
+  }, 4000);
 }
 // the shown weather eases after the live one; while it moves, the light is asked again twice a second
 let wxEasedAt = 0, windT = 0;
@@ -7075,6 +7144,7 @@ function setAct(word, ready) {
 }
 addEventListener('keydown', (e) => {
   if (!$('#maker').hidden) return;
+  if (e.target && e.target.closest && e.target.closest('input')) { if (e.key === 'Escape') closeCard(); return; }   // typing a town
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'w', 'a', 's', 'd', 'Shift'].includes(k)) { input.keys.add(k); if (player) player.goal = null; if (k.startsWith('Arrow')) e.preventDefault(); }
   else if ((k === ' ' || k === 'Enter' || k === 'e') && !e.repeat) { e.preventDefault(); pressA(); }
@@ -7289,11 +7359,65 @@ function setTitle() {
     sky.setAttribute('aria-label', `${wxGoal.label}${temp ? ', ' + temp : ''}`);
   }
 }
+// the weather's card: what it is, whose sky, and the switch between yours and Salt Lake City's
+function wxCard() {
+  const temp = wxGoal.temp != null ? `${wxGoal.temp}°` : '';
+  const w = wxWhere(), can = inTria || !!navigator.geolocation;
+  showCard(wxGoal.label || 'Weather', temp,
+    `The sky over Mini City is ${wxSkyName(w)}, live.${!w.mine && can ? ' It can be yours instead.' : ''}`,
+    [...(can ? [['wxhere', 'Use my weather']] : []), ['wxpick', 'Pick a town'], ...(w.mine ? [['wxslc', 'Salt Lake City']] : [])]);
+  const nm = $('.card-nm'); if (nm) nm.dataset.sky = '1';
+  try { localStorage.setItem('triacity.wxAsked', '1'); } catch { /* private */ }
+}
+// PICK A TOWN (Zoe, 2026-12-12: "or set manually so we dont need permssion always", "if tap weather"): a town's
+// sky by name, no location asked. Open-Meteo's geocoding (keyless, CORS; it hears only what you type), the
+// first five, kept as `triacity.wxWhere` exactly as Use my weather keeps yours. A picked town isn't followed:
+// only a point from Use my weather looks again on open (`gps`)
+let wxFindN = 0;
+function wxPicker() {
+  buzz('pick');
+  stage.innerHTML =
+    `<div class="card" role="dialog" aria-label="Pick a town">` +
+      `<div class="card-main"><p class="card-nm" data-sky="1">Pick a town</p>` +
+      `<input class="wx-find" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="A town or city" aria-label="A town or city">` +
+      `<div class="wx-hits" role="list"></div></div>` +
+      `<button class="disc card-x" type="button" aria-label="Close" data-card="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` +
+    `</div>`;
+  cardOpen = true;
+  if (player) player.goal = null;
+  const field = stage.querySelector('.wx-find'), hits = stage.querySelector('.wx-hits');
+  let t = 0;
+  field.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => wxFind(field.value, hits), 300); });
+  field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(t); wxFind(field.value, hits); } });
+  hits.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-at]'); if (!b) return;
+    e.stopPropagation();
+    const [lat, lng] = b.dataset.at.split(',').map(Number);
+    closeCard(); buzz('select');
+    try { localStorage.setItem('triacity.wxWhere', JSON.stringify({ lat, lng, name: b.dataset.nm || '' })); } catch { /* private */ }
+    wxFetch();
+    toast(`The sky is ${wxSkyName()} now.`);
+  });
+  field.focus();
+}
+async function wxFind(q, hits) {
+  q = (q || '').trim();
+  const n = ++wxFindN;
+  if (q.length < 2) { hits.innerHTML = ''; return; }
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q.slice(0, 80))}&count=5&language=en&format=json`);
+    const j = r.ok ? await r.json() : null;
+    if (n !== wxFindN || !hits.isConnected) return;
+    const list = (j && Array.isArray(j.results) ? j.results : []).filter(x => Number.isFinite(x.latitude) && Number.isFinite(x.longitude));
+    hits.innerHTML = list.length ? list.map((x) => {
+      const by = [x.admin1, x.country_code === 'US' ? '' : x.country].filter(Boolean).join(', ');
+      return `<button class="pill" type="button" role="listitem" data-at="${(Math.round(x.latitude * 100) / 100)},${(Math.round(x.longitude * 100) / 100)}" data-nm="${esc(String(x.name || '').slice(0, 60))}">${esc(x.name || '')}${by ? `<small>${esc(by)}</small>` : ''}</button>`;
+    }).join('') : `<p>No town by that name.</p>`;
+  } catch { if (n === wxFindN && hits.isConnected) hits.innerHTML = `<p>Couldn’t look that up. Try again in a bit.</p>`; }
+}
 $('#sky').addEventListener('click', () => {
   if (cardOpen && $('.card-nm')?.dataset.sky) { closeCard(); return; }
-  const temp = wxGoal.temp != null ? `${wxGoal.temp}°` : '';
-  showCard(wxGoal.label || 'Weather', temp, 'The sky over Mini City is Salt Lake City’s, live.');
-  const nm = $('.card-nm'); if (nm) nm.dataset.sky = '1';
+  wxCard();
 });
 function setDock() {
   const mid = $('#mid');
@@ -7351,6 +7475,9 @@ stage.addEventListener('click', (e) => {
 // a card's button, or A at a place's door: where its key goes
 function follow(k) {
   if (k === 'go:mini') { buzz('select'); openMaker(!home); }
+  else if (k === 'go:wxhere') { buzz('select'); wxAskWhere(true); }
+  else if (k === 'go:wxpick') { wxPicker(); }
+  else if (k === 'go:wxslc') { buzz('select'); wxUseSLC(); toast('The sky is Salt Lake City’s again.'); }
   else if (k.startsWith('go:who:')) {
     // a neighbour's card: their profile or your chat with them, in Tria; the way back lands you here again
     const r = cardWho; buzz('select');
@@ -7757,6 +7884,7 @@ window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
   const m = e.data;
   if (m.tria === 'init') start(m.city || {});
+  else if (m.tria === 'where') wxGotWhere(m);
   else if (m.tria === 'homes' && Array.isArray(m.homes)) {
     // everyone's Minis, from the account: a resident's own, in place of the city's guess
     const by = new Map(m.homes.map(h => [String(h.id), h]));

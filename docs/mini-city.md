@@ -225,7 +225,21 @@ berries, logs, stumps, boulders, wildflowers `bloomO`), willows and reeds at the
 grass by `regionOf`, the shore running on past the town), darker under each crown from `wildShade`, an alpha mask
 baked once at half resolution. The town keeps NO FLOURISH; the wilds' flowers and shrubs are nature, outside it.
 
-**The weather is Salt Lake City's, live (2026-12-03; Provo's until 2026-12-12, Zoe: "set the weather to SLC instead of Provo")** (Zoe: "integrate live weather cycles (rain, overcast,
+**Your weather, or a town's (2026-12-12)** (Zoe: "set mini city's weather to the users location (ask to use), set
+to slc default", "or set manually so we dont need permssion always", "if tap weather"). Salt Lake City stays the
+default. The weather chip's card (`wxCard`) offers **Use my weather** (in Tria: app.js `cityWhere` asks
+`TriaPlaces.here`, a NEW BINARY: `CLLocationManager` at reduced accuracy, the town's name from `CLGeocoder`,
+`NSLocationWhenInUseUsageDescription` in Info.plist; an older binary answers `old` and the city toasts "Update
+Tria to use your weather, or pick a town."; on the web, the browser's own ask), **Pick a town** (`wxPicker`: a
+16px field, Open-Meteo's geocoding API, five towns, no permission at all), and **Salt Lake City** once you've
+chosen. The point is rounded to two decimals (about a km) and kept only on the phone, `triacity.wxWhere`
+({lat, lng, name, gps}); the kept weather records its point so a change refetches. A point from Use my weather
+(`gps`) is looked at again on each open in Tria without asking, so the sky follows you, and location turned off
+puts it back to Salt Lake City; a picked town stays put. Once per device, 4s after the town is up (not while the
+maker is open, not in the Discover card's `?watch`), the card offers itself (`triacity.wxAsked`). The sun, moon
+and hour are still Provo's. This is the ONLY place Tria asks for location.
+
+**The weather is Salt Lake City's by default, live (2026-12-03; Provo's until 2026-12-12, Zoe: "set the weather to SLC instead of Provo")** (Zoe: "integrate live weather cycles (rain, overcast,
 storm, snow, etc) and other environmentals into the day/night cycle flow", "it should be accurate to utah
 county weather"): THE WEATHER in the game, after `lightNow`. Open-Meteo's `current` for 40.76, -111.89 (the sun and the hour are still worked out over Provo)
 (keyless, CORS `*`, only the town's point is sent), every 15 minutes and on a foreground when stale, kept in

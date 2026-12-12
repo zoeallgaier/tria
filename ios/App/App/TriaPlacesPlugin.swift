@@ -7,7 +7,7 @@ import Capacitor
 ///
 ///   - `search` is `MKLocalSearch`, points of interest and areas (a city, a
 ///     neighbourhood), never a bare street address. Free, keyless, and it
-///     asks for NO location permission: Tria never asks, so the results lean
+///     asks for NO location permission: search never asks, so the results lean
 ///     on what Apple's servers infer, and a query that names a town finds it.
 ///   - `snapshot` draws the place's own little map for a Take's tile, with a
 ///     dot in the reader's colour, cached on the device (Caches/tria-maps) so
@@ -20,6 +20,13 @@ import Capacitor
 /// is, the point, and the Place ID (`MKMapItem.identifier`, iOS 18, made to
 /// be stored). Missing from the binary, app.js finds no places and draws
 /// every place Take with a pin and a link out to maps.apple.com.
+///
+///   - `here` (2026-12-12, Zoe: "set mini city's weather to the users
+///     location (ask to use), set to slc default") is the one place Tria asks
+///     for location, and only when the person taps Use my weather in Mini
+///     City (`ask: true`); without it, it answers only if already allowed.
+///     Reduced accuracy, rounded to two decimals (about a kilometre), with
+///     the town's name. Nothing is stored here or sent anywhere but back.
 @objc(TriaPlacesPlugin)
 public class TriaPlacesPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "TriaPlacesPlugin"
@@ -28,9 +35,25 @@ public class TriaPlacesPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "search", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "snapshot", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "here", returnType: CAPPluginReturnPromise),
     ]
 
     private var live: MKLocalSearch?
+    private var locator: TriaLocator?
+
+    // MARK: here
+
+    @objc func here(_ call: CAPPluginCall) {
+        let ask = call.getBool("ask") ?? false
+        DispatchQueue.main.async {
+            let l = TriaLocator(ask: ask) { [weak self] out in
+                call.resolve(out)
+                self?.locator = nil
+            }
+            self.locator = l
+            l.start()
+        }
+    }
 
     // MARK: search
 
@@ -205,6 +228,63 @@ public class TriaPlacesPlugin: CAPPlugin, CAPBridgedPlugin {
         if #available(iOS 18.0, *) { return TriaPlaceCardCloser() }
         return nil
     }()
+}
+
+/// One look at where the phone is, for `here`: asks only when told to, answers
+/// once ({lat, lng, name} or {no: "denied" | "unasked" | "failed"}).
+final class TriaLocator: NSObject, CLLocationManagerDelegate {
+    private let mgr = CLLocationManager()
+    private let ask: Bool
+    private var done: (([String: Any]) -> Void)?
+    private var looking = false
+
+    init(ask: Bool, done: @escaping ([String: Any]) -> Void) {
+        self.ask = ask
+        self.done = done
+        super.init()
+        mgr.delegate = self
+        mgr.desiredAccuracy = kCLLocationAccuracyReduced
+    }
+
+    func start() { decide() }
+
+    private func finish(_ out: [String: Any]) {
+        guard let d = done else { return }
+        done = nil
+        d(out)
+    }
+
+    private func decide() {
+        switch mgr.authorizationStatus {
+        case .notDetermined:
+            if ask { mgr.requestWhenInUseAuthorization() } else { finish(["no": "unasked"]) }
+        case .denied, .restricted:
+            finish(["no": "denied"])
+        default:
+            if !looking { looking = true; mgr.requestLocation() }
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if done != nil && manager.authorizationStatus != .notDetermined { decide() }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard done != nil, let loc = locations.last else { return }
+        let lat = (loc.coordinate.latitude * 100).rounded() / 100
+        let lng = (loc.coordinate.longitude * 100).rounded() / 100
+        CLGeocoder().reverseGeocodeLocation(loc) { marks, _ in
+            var out: [String: Any] = ["lat": lat, "lng": lng]
+            if let town = marks?.first?.locality ?? marks?.first?.subAdministrativeArea, !town.isEmpty {
+                out["name"] = String(town.prefix(60))
+            }
+            DispatchQueue.main.async { self.finish(out) }
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        finish(["no": "failed"])
+    }
 }
 
 @available(iOS 18.0, *)
