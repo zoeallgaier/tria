@@ -13716,7 +13716,14 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 .fv-charm-name { font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 1.15rem; }
 .fv-charm-line { font-size: 0.82rem; color: var(--muted); }
 /* THE BUTTON's quiet weight owns its material, not its shape: a pill. */
-.fv-act { flex: none; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; font: inherit; color: var(--text); }
+/* Geometry only, as .friend-btn's: THE BUTTON owns the weight (700) and the
+   ink, so no `font` shorthand here (one turned them regular). */
+.fv-act {
+  flex: none;
+  min-height: 44px; padding: 0 1.2rem;
+  border-radius: var(--radius-pill);
+  font-family: inherit; font-size: 0.95rem; line-height: 1;
+}
 
 /* An unlock: the charm big, its name in the serif, what earned it. */
 .charm-unlock {

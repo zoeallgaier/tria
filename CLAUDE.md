@@ -966,11 +966,19 @@ its PNG is fetched and uploaded as a sticker of yours (`Store.uploadSticker`),
 so it joins your picker's stack on every device, not worn until picked; the
 line charms are earned and have none. Fifty is still the cap. Never on your
 own face (Zoe: "I dont need to save my own"). **Share** (Zoe: "I want to be
-able to share them when I tap my own"): on your own face every charm has
-Share (`shareCharm`): a sticker's PNG, or a line charm drawn alone at 512px
-in its worn ink (`charmPng`), handed with your profile link to TriaShare's
-`shareLink`, which takes an `image` since this date (**needs a new binary**;
-an older one shares the link alone); the web shares the file or saves it.
+able to share them when I tap my own", then "share via tria messages"): on
+your own face every charm has Share (`shareCharm`), the circle invite's
+sheet: friends ticked, then Send, each a DM holding the charm as a photo
+(`charmCard`: drawn on your paper as a JPEG, since a message photo's small
+copy loses transparency) with its name. Its row **More ways to share**
+(`shareCharmOut`) is the system sheet: a sticker's PNG, or a line charm drawn
+alone at 512px in its worn ink (`charmPng`), with your profile link, through
+TriaShare's `shareLink`, which takes an `image` since this date (**needs a
+new binary**; an older one shares the link alone); the web shares the file
+or saves it. A sheet's close lets go of the page, so the Send sheet's
+`onClose` locks it again while the face is up. **Share and Save are THE
+BUTTON's quiet pill and BOLD** (Zoe: "most others are bold"): `.fv-act` sets
+geometry only; a `font` shorthand there had turned them regular.
 **The audit, same day** (Zoe: "do a uxui design audit and make sure its on
 brand"): the person's wash (`.ambient`, the body's `--wash-band`) shows
 behind the face as on their page; the name is `.account-name`'s upright

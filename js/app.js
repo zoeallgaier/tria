@@ -29532,7 +29532,8 @@
       }
       done();
     };
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    // Escape is the Send sheet's while it's up.
+    const onKey = (e) => { if (e.key === 'Escape' && !sheetOpen) close(); };
     document.addEventListener('keydown', onKey);
 
     // A charm's button does its one thing; any other tap goes home.
@@ -29609,13 +29610,110 @@
      behind it, through the system sheet (TriaShare's shareLink takes an
      `image` since this date; an older binary shares the link alone). The web
      shares the file where it can, else saves it. */
-  async function shareCharm(btn, u) {
+  /* SEND IT IN TRIA FIRST (Zoe, 2026-12-12: "share via tria messages"):
+     Share is the circle invite's sheet, friends ticked then sent in one go,
+     each a DM holding the charm as a photo (on your paper, a JPEG, since a
+     message photo's small copy has no transparency) with its name. Under the
+     friends, More ways to share is the system sheet (shareCharmOut). */
+  function charmCard(png) {
+    return new Promise((ok, no) => {
+      const img = new Image();
+      img.onload = () => {
+        const S = 900, cv = document.createElement('canvas');
+        cv.width = cv.height = S;
+        const g = cv.getContext('2d');
+        g.fillStyle = '#fff';
+        g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#fff';
+        g.fillRect(0, 0, S, S);
+        const k = Math.min(S * 0.62 / img.naturalWidth, S * 0.62 / img.naturalHeight);
+        const w = img.naturalWidth * k, h = img.naturalHeight * k;
+        g.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+        ok({ src: cv.toDataURL('image/jpeg', 0.9), dims: { w: S, h: S } });
+      };
+      img.onerror = no;
+      img.src = png;
+    });
+  }
+  function shareCharm(btn, u) {
     const key = btn.dataset.key;
-    fvBusy(btn, true);
+    const c = charmOf(key);
+    if (!c) return;
+    const ico = btn.closest('.fv-charm')?.querySelector('.fv-charm-ico');
+    const ink = (ico && getComputedStyle(ico).color) || '#00c9ce';
+    const picture = () => (isCustomCharm(key) ? stickerData(key) : charmPng(key, ink));
+    const people = Store.friends()
+      .filter(x => !Blocks.has(x))
+      .map(x => Store.user(x)).filter(Boolean)
+      .sort((a, b) => (a.name || a.username).localeCompare(b.name || b.username));
+    const chosen = new Set();
+    let sending = false, dockBtn = null;
+    const syncDock = () => {
+      if (!dockBtn) return;
+      dockBtn.textContent = sending ? 'Sending…' : chosen.size ? 'Send' : 'Done';
+      dockBtn.classList.toggle('is-send', chosen.size > 0);
+      dockBtn.disabled = sending;
+    };
+    openSheet({
+      title: `Send ${c.custom ? 'your charm' : c.name}`,
+      dock: 'Done',
+      scrimClass: 'sheet-scrim--aud sheet-scrim--invite',
+      head:
+        `<div class="aud-list-wrap is-open"><div class="aud-list">` +
+          (people.map((p, i) => pickRowHtml(p, { i })).join('') ||
+            `<p class="aud-empty">Add some friends first.</p>`) +
+        `</div></div>`,
+      items: [{ label: 'More ways to share', icon: 'send', run: () => shareCharmOut(picture, u) }],
+      onDock: async (close) => {
+        if (sending) return;
+        if (!chosen.size) { close(); return; }
+        sending = true;
+        syncDock();
+        const sent = [];
+        let error = '';
+        let photo = null;
+        try { photo = await charmCard(await picture()); }
+        catch { error = 'Couldn’t send that charm.'; }
+        for (const name of photo ? [...chosen] : []) {
+          let res;
+          try {
+            res = await Store.startDirectChat(name);
+            if (res && res.ok) res = await Store.sendMessage(res.id, c.custom ? '' : c.name, photo);
+          } catch { res = null; }
+          if (!res || !res.ok) { error = error || (res && res.error) || 'Couldn’t send that, try again.'; continue; }
+          chosen.delete(name);
+          sent.push(name);
+          const row = dockBtn.closest('.sheet').querySelector(`button.aud-pick[data-user="${CSS.escape(name)}"]`);
+          if (row) {
+            row.classList.add('aud-pick--fixed', 'is-sent');
+            row.setAttribute('aria-disabled', 'true');
+          }
+        }
+        sending = false;
+        if (sent.length) hapticEvent('SUCCESS');
+        const said = sent.length ? `Sent to ${namesSaid(sent.map(displayNameOf))}.` : '';
+        if (error) { syncDock(); toast(said ? `${said} ${error}` : error); return; }
+        toast(said);
+        setTimeout(() => close(), prefersReduced() ? 0 : 320);
+      },
+      // A sheet's close lets go of the page; the face is still up under it.
+      onClose: () => setTimeout(() => { if (faceView) document.body.style.overflow = 'hidden'; }, 0),
+      wire: (scrim) => {
+        dockBtn = scrim.querySelector('.sheet-cancel');
+        scrim.querySelectorAll('button.aud-pick').forEach(row =>
+          row.addEventListener('click', () => {
+            if (sending || row.classList.contains('aud-pick--fixed')) return;
+            const name = row.dataset.user;
+            if (chosen.has(name)) chosen.delete(name); else chosen.add(name);
+            row.setAttribute('aria-checked', String(chosen.has(name)));
+            syncDock();
+          }));
+      },
+    });
+  }
+  // The charm as a picture with your profile link, out of Tria.
+  async function shareCharmOut(picture, u) {
     try {
-      const ico = btn.closest('.fv-charm')?.querySelector('.fv-charm-ico');
-      const image = isCustomCharm(key) ? await stickerData(key)
-        : await charmPng(key, (ico && getComputedStyle(ico).color) || '#00c9ce');
+      const image = await picture();
       const url = profileLink(u.username);
       if (nativeShell() && window.Capacitor?.isPluginAvailable?.('TriaShare')) {
         const r = await window.Capacitor.nativePromise('TriaShare', 'shareLink', { image, url });
@@ -29633,8 +29731,6 @@
       toast('Saved.');
     } catch {
       toast('Couldn’t share that charm.');
-    } finally {
-      fvBusy(btn, false);
     }
   }
   function dismissFaceView() { if (faceView) faceView.close(true); }
