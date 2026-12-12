@@ -31,6 +31,17 @@ it, it takes `post` now), and is told `{tria: watch, on}` by an
 IntersectionObserver, so off screen it stops (no step, no draw, no building).
 Each new Discover drops the last card's observer and listener
 (`cityCardDrop`). The game's side is in mini-city.md (WATCH).
+**THE STILL (2026-12-12, Zoe: "audit mini city and the discover card for mini
+city's load times ... even the mechanics of the card can change")**: Discover is
+drawn afresh on every visit, so the card's frame boots the city again each time
+and the card was bare paper for a second or so on a phone. Now the game keeps a
+picture of the card and its Mini's spot (`keepWatch`, `triacity.watch.<id>`,
+17KB) and `cityCardEl` lays it in the window at once (`lay`, on first sight),
+under the frame, at its own size at `50% 42%` (42% is `camTarget`'s WATCH share:
+change one, change the other). Only a still under two hours old, and only one at
+least the card's size (a still from the half card never stretches over a full
+width one). The next watch starts at that spot on that way, so the live city
+fades up over a picture of itself.
 
 ## Discover's search is the header; chips under it (2026-11-06)
 

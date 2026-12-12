@@ -32,7 +32,11 @@ visit) so it walks above the card's pill, at 1.25 art px a point (`layout`). **I
 not where you stood (`keepPos`, `placePlayer`), not who you've seen move in (`SEEN_KEY`), not your home on
 `pagehide`. It says only `ready` and `live` (after start, so Tria fades it up), never a haptic. `{tria: watch, on}`
 parks the loop (`watchOff`, `watchParked`) and starts it again. It builds three sprite jobs a frame, not seven, and
-the sprites it keeps are the same kept sprites a visit uses.
+the sprites it keeps are the same kept sprites a visit uses. **Lighter since the load audit (2026-12-12)**: it draws at most 30
+times a second while moving (`frame.tick`; a visit still draws every frame), bakes only the ground it shows (after
+the first screen its tile jobs are dropped and `drawCity` bakes a tile a frame as it comes into view: tiles aren't
+kept, so that queue was all of a warm card's work after it went live), and keeps THE STILL (`keepWatch`, every 6s
+while live, as it's parked, on `pagehide`; `placePlayer` resumes from it), see discover.md.
 
 **My Space is gone, and the bar is three matched pieces (2026-12-12)** (Zoe: "do a uxui audit and fix the header and
 any other oddidies in mini city", then mid-audit "remove my space"). **No way into My Space** remains: the dock is
@@ -124,6 +128,15 @@ NEAR you. `hyp` replaces `Math.hypot` (several times slower, millions of calls),
 (`hexInt`), glow is one putImageData. **A live game re-routed onto its own address keeps its frame**
 (route()'s first line, `gameAt`): the world landing behind the page re-routed it and remounted the
 game every open, throwing the load away (and in two, it would have said you left).
+**The frame, audited 2026-12-12** (Zoe: "audit mini city and the discover card for mini city's load times"): a
+draw looked up a sprite for EVERY plant in the wilds and the town (`treeSpr`, 2,500 a frame, each asking
+`seasonNow` twice) and only then asked if it was on screen. Now `near` (in `drawCity`, off `PLANT_REACH`, the
+furthest any plant's box reaches: 2r sideways, r + z up, r down, from `PLANTS_O`) skips what can't reach the view
+with plain arithmetic first, walkers too. Pixel for pixel the same (checked at 21 spots, card and visit, winter
+and summer). Headless WebKit, a visit: walking 109 to 60ms of work a second, standing 98 to 52; the card (with
+its 30 a second and its ground on demand): 150 to 220 down to 65 to 86, and the five seconds after it goes live
+421 to 635 down to 77. **A new list of things standing must be culled the same way before its sprite is asked
+for.**
 
 **THE SEASONS (2026-12-04)** (Zoe: "add seasons and transitional seasons to match weather and day night cycles on
 Mini City", then "dont. make winter depressing"): Utah's year off `utahNow` (so `?day=` looks at another), ten

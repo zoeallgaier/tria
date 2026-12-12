@@ -19242,6 +19242,21 @@
       `<div class="city-card-window" aria-hidden="true"></div>` +
       `<div class="daily-foot"><a class="daily-answer publish-fill" href="${CITY_HOME}" tabindex="-1">Visit Mini City</a></div>`;
     const win = el.querySelector('.city-card-window');
+    /* THE STILL (Zoe, 2026-12-12: "audit ... load times"): the city as this card last showed it, which the game
+       keeps (keepWatch, triacity.watch.<id>), laid in at once while the frame boots behind it; the next watch walks on
+       from that spot, so the city fades up over itself. Only a recent one (the light moves on), and only one that
+       fills the card: it's drawn at its own size, its Mini where the live camera puts it (50% 42%, camTarget) */
+    let still = null;
+    try {
+      const k = JSON.parse(localStorage.getItem('triacity.watch.' + (Store.currentUser()?.id || 'local')) || 'null');
+      if (k && typeof k.still === 'string' && k.still.startsWith('data:image/png') && Date.now() - k.at < 2 * 3600e3) still = k;
+    } catch { /* none kept */ }
+    const lay = () => {
+      if (!still || still.w < win.clientWidth - 1 || still.h < win.clientHeight - 1) return;
+      win.style.backgroundImage = `url(${still.still})`;
+      win.style.backgroundSize = `${still.w}px ${still.h}px`;
+      still = null;
+    };
     let frame = null, on = false, soon = 0;
     const post = (m) => { try { frame?.contentWindow?.postMessage(m, location.origin); } catch { /* going */ } };
     const onMsg = (e) => {
@@ -19265,10 +19280,10 @@
     const io = 'IntersectionObserver' in window ? new IntersectionObserver(([en]) => {
       if (!el.isConnected) return;
       on = en.isIntersecting;
-      if (on && !frame) { clearTimeout(soon); soon = setTimeout(mount, 350); }
+      if (on && !frame) { lay(); clearTimeout(soon); soon = setTimeout(mount, 350); }
       post({ tria: 'watch', on });
     }) : null;
-    if (io) io.observe(el); else { on = true; setTimeout(mount, 350); }
+    if (io) io.observe(el); else { on = true; setTimeout(() => { lay(); mount(); }, 350); }
     cityCardDrop = () => { clearTimeout(soon); io?.disconnect(); window.removeEventListener('message', onMsg); cityCardDrop = null; };
     return el;
   }

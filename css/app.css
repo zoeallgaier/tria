@@ -12814,6 +12814,12 @@ a.guest-join { display: block; text-align: center; text-decoration: none; }
   border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
+  /* THE STILL (cityCardEl): the city as the card last showed it, at its own
+     size, its Mini where the live camera holds it (42% down: camTarget's
+     WATCH share in the game; change one, change the other) */
+  background: no-repeat 50% 42%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 .city-card-frame {
   position: absolute;
