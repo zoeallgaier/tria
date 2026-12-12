@@ -276,7 +276,12 @@ the disc, and the right was empty. Now the back disc, the title capsule and **TH
 `SKY_GLYPH`: the weather's glyph and temperature, a tap its card) are one panel glass at one height, 44; the line
 is the residents alone. **The season is never written** (Zoe: "the season doesnt need to be stated visually");
 the trees, snow and light show it, and the readout's "Early winter · Overcast 43°" below is history. The city's first-run toast no longer sits
-over the maker (`openMaker` hides it). Everything below about My Space is history.
+over the maker (`openMaker` hides it). Everything below about My Space is history. **The same day, THE CRUMB** (Zoe: "combine the center and
+left header and make it left, pretty it up"): the back and the title are ONE capsule on the left (`.crumb`,
+`.crumb-back`, a soft round inset), the name in the serif's italic over the residents, the sky on the right, both
+52 tall. **The foot's right hand** (Zoe: "make my mini and the action button to be right aligned like half width of
+the current my mini button"): the action button (a 60px pill now, not a disc) over My Mini in one column `--half`
+wide (half the old full-width My Mini, at most 170), the pad on the left; the first-run tip sits just over it.
 
 **The maker, laid out after the Wii's Mii creator (2026-12-03)** (Zoe: "UX and design audit the mini creator page.
 It needs to be friendlier, smoother, and easier to navigate. study wii mii creation. Scrolling is busted on mobile with
