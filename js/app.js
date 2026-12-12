@@ -6803,7 +6803,8 @@
   // an anchor, so a desktop, a middle click and a long-press preview still
   // reach the post's page.
   const asSheet = (a, open) => a?.addEventListener('click', (e) => {
-    if (!sheetsForThreads()) return;
+    // a card inside a sheet (a Mini City place's) keeps its link: one sheet at a time
+    if (!sheetsForThreads() || sheetOpen) return;
     e.preventDefault();
     open();
   });
@@ -23813,9 +23814,10 @@
               stat('friends', fc, 'friend', 'friends') +
               (cc >= 0 ? stat('circle', cc, 'circle', 'circles') : '') +
             `</div>` +
+            // the bio where the profile page has it: in the column, under the stats
+            (u.bio ? `<div class="account-bio">${parasHtml(u.bio)}</div>` : '') +
           `</div>` +
         `</div>` +
-        (u.bio ? `<div class="account-bio nb-bio">${parasHtml(u.bio)}</div>` : '') +
       `</div>`;
     // the thread, or what stands in for it before there is one
     const threadOf = () => c
@@ -23874,6 +23876,74 @@
       },
       onSent: () => { setChatReply(null); repaint(true); },
       onFocus: () => setTimeout(toFoot, 360),
+    });
+  }
+
+  /* A PLACE IN MINI CITY IS A SHEET OF ITS FEED (Zoe, 2026-12-12: "give the feeds for locations that treatment
+     too? like tapping the cinema just brings up a menu style card of the feed instead of the ask to go"). A tap
+     on the Cinema, the Café or any place that holds posts, or the button at its door, raises THE STANDARD SHEET
+     over the city: the place's name and line, its posts as feed cards (the #/city/<key> page's own set, newest
+     first, PLACE_SHEET_MAX of them, See all past that), and where a place holds two lists (the Record Store's music
+     and podcasts) a pill for each. A place's way to a page of its own (the Town Hall's Circles) is a pill at the
+     foot. A card's tap, its comments and See all go to their pages, the city one step back. */
+  const PLACE_SHEET_MAX = 30;
+  function openPlaceSheet(name, sub, go) {
+    if (sheetOpen) return;
+    const lists = go.filter(([k]) => Object.hasOwn(CITY_LISTS, k));
+    const pages = go.filter(([k]) => !Object.hasOwn(CITY_LISTS, k) && cityRoute(k));
+    if (!lists.length) return;
+    const me = Store.session();
+    const postsOf = (L) => {
+      const findable = new Set(Store.discover({ addressed: true }));
+      return Store.posts().filter(p =>
+        !p.repostOf && !p.moment && !Blocks.has(p.author) && p.type === L.type
+        && (!L.kinds || (!!p.take && L.kinds.includes(p.take.kind || 'film')))
+        && (p.author === me || (p.communityId
+          ? (() => { const c = Store.community(p.communityId); return !!c && (!c.inviteOnly || Store.inCommunity(c.id)); })()
+          : findable.has(p))));
+    };
+    let on = lists[0][0], feed = null, foot = null;
+    const paint = () => {
+      const L = CITY_LISTS[on], all = postsOf(L), shown = all.slice(0, PLACE_SHEET_MAX);
+      feed.innerHTML = '';
+      if (shown.length) syncCards(feed, shown, () => {}, null, false);
+      else feed.innerHTML = `<p class="feed-empty">${esc(L.empty)}</p>`;
+      foot.innerHTML =
+        (all.length > shown.length ? `<a class="pill-quiet" href="#/city/${esc(on)}">See all</a>` : '') +
+        pages.map(([k, label]) => `<button class="pill-quiet" type="button" data-page="${esc(k)}">${esc(label)}</button>`).join('');
+      foot.hidden = !foot.innerHTML;
+    };
+    openSheet({
+      title: name,
+      scrimClass: 'sheet-scrim--place',
+      head:
+        `<div class="pl-head">` +
+          (sub ? `<p class="pl-sub">${esc(sub)}</p>` : '') +
+          (lists.length > 1
+            ? `<div class="pl-lists" role="group" aria-label="${esc(name)}">` +
+                lists.map(([k, label]) => `<button class="pill-quiet pl-list" type="button" data-list="${esc(k)}" aria-pressed="${k === on}">${esc(label)}</button>`).join('') +
+              `</div>` : '') +
+        `</div>` +
+        `<div class="feed pl-feed"></div>` +
+        `<div class="pl-foot" hidden></div>`,
+      wire: (scrim, close) => {
+        feed = scrim.querySelector('.pl-feed');
+        foot = scrim.querySelector('.pl-foot');
+        paint();
+        scrim.querySelector('.pl-lists')?.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-list]');
+          if (!b || b.dataset.list === on) return;
+          on = b.dataset.list;
+          hapticPick();
+          scrim.querySelectorAll('[data-list]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.list === on)));
+          paint();
+          scrim.querySelector('.sheet-items').scrollTop = 0;
+        });
+        foot.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-page]');
+          if (b) close(() => goKept(cityRoute(b.dataset.page)));
+        });
+      },
     });
   }
 
@@ -32880,6 +32950,10 @@
         // a place in the city: its posts, the daily or the circles, the city one step back
         const to = typeof m.to === 'string' && cityRoute(m.to);
         if (to) go(to);
+      } else if (m.cd === 'place' && g.city) {
+        // a place that holds posts: its feed in a sheet over the city (openPlaceSheet)
+        const goes = Array.isArray(m.go) ? m.go.filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string') : [];
+        if (typeof m.name === 'string' && goes.length) openPlaceSheet(m.name.slice(0, 60), typeof m.sub === 'string' ? m.sub.slice(0, 200) : '', goes);
       } else if (m.cd === 'person' && g.city) {
         // a Mini's card (Zoe, 2026-12-03: "options to message or view profiles when I tap on another mini"):
         // their profile or your DM with them, the city one step back. canMessage is asked again here

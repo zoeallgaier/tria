@@ -6,6 +6,18 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**A PLACE'S FEED is Tria's sheet over the city too (2026-12-12)** (Zoe: "can you give the feeds for locations that
+treatment too? like tapping the cinema just brings up a menu style card of the feed instead of the ask to go"). In
+Tria, a place whose buttons include a post list (`FEEDS`, kept equal to app.js's `CITY_LISTS` keys) no longer shows
+its card: a tap on it, or the action button at its door (`enter`), sends `{cd: place, name, sub, go}` (and
+`keepPos`), and app.js's `openPlaceSheet` raises THE STANDARD SHEET at the hi sheet's height
+(`sheet-scrim--place`): the place's name as the title, its line under it, a pill per list where it holds two
+(`.pl-list`, the Record Store's Music and Podcasts), then the posts as feed cards (`syncCards`, the same set as
+`#/city/<key>`, newest first, `PLACE_SHEET_MAX` 30, See all past that), and a page of its own (the Town Hall's
+Circles) as a pill at the foot. A card's comments go to the post's page from inside a sheet (`asSheet` keeps the
+link while `sheetOpen`). The Thrift Store, the Base and the sundial keep their cards and doors. Outside Tria every
+place keeps its card.
+
 **SAY HI is Tria's sheet over the city (2026-12-12)** (Zoe: "when someone says hi in mini city and their profile
 info shows up, show their pfp and make the view profile an icon in the top right, replace the d pad and button and
 add the chat nav from messages so chats are implemented into messages on tria", then "bring up their profile info
@@ -13,7 +25,8 @@ from the profile page as well as the chat direct message ui on a card on the pho
 `sayHi` on another Mini (a tap, or the action button) still waves both ways, then sends `{cd: person, act: hi}`
 and draws no card of its own; app.js answers with `openNeighbourSheet`: THE STANDARD SHEET in the thread sheet's
 shape (`sheet-scrim--thread sheet-scrim--neighbour`, `thread-live`, 74dvh), the profile page's head at a sheet's
-size (`.nb-head`, the `.account-*` markup: photo and charms, name, @handle always shown, stats, bio), their profile
+size (`.nb-head`, the `.account-*` markup: photo and charms, name, @handle always shown, stats, and the bio in the
+column under them as on the profile page, Zoe: "bio should go in the same place as profiles too"), their profile
 an icon in the panel's top right (`.nb-profile`), then the DM as the chat page draws it (`threadHtml`,
 `patchThread`, `wireMessages`, its `.chat-head` hidden), and the chat page's message bar (`mountPostBar` in chat
 mode) at the foot, over the pad and button. A send goes into your DM in Messages; with no DM yet the first send

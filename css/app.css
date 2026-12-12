@@ -10471,7 +10471,6 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 .nb-head .account-photo-initial { font-size: 2.4rem; }
 .nb-head .account-name { font-size: 1.65rem; }
 .nb-head .account-meta { gap: 0.5rem; }
-.nb-bio { margin-top: 0.9rem; }
 .nb-profile {
   position: absolute; top: 0; right: -0.4rem;
   width: 44px; height: 44px;
@@ -10484,6 +10483,26 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 .nb-thread .chat-head { display: none; }
 .nb-thread .msg-empty { margin: 1.4rem 0; text-align: center; }
 .nb-request { display: flex; justify-content: center; margin-top: 0.75rem; }
+/* A MINI CITY PLACE'S FEED (openPlaceSheet, 2026-12-12): the same height, its
+   line under the title, a pill per list where it holds two, the feed's cards
+   at the sheet's width, and a foot for See all and a page of its own. */
+.sheet-scrim--place .sheet { height: min(74dvh, 680px); }
+.sheet-scrim--place .sheet-items { flex: 1 1 auto; overscroll-behavior: contain; padding-inline: 1rem; }
+.pl-head { padding: 0 0.25rem 0.5rem; text-align: center; }
+.pl-sub { margin: 0; font-size: 0.92rem; line-height: 1.4; color: var(--muted); }
+.pl-lists { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
+/* the pill's geometry (the quiet pill is its material only): the one you're on in ink */
+.pl-list, .pl-foot .pill-quiet {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0.4rem 1.2rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem; line-height: 1; text-decoration: none;
+}
+.pl-list[aria-pressed="false"] { color: var(--muted); }
+.pl-list[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
+.pl-feed { max-width: none; margin: 0; padding: 0; }
+.pl-feed .feed-empty { margin: 2rem 0; text-align: center; }
+.pl-foot { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; padding: 1rem 0 0.5rem; }
 /* The bar and what hangs off it (the mention list, the photo tray) over the
    scrim, for the sheet's length. */
 body.thread-live .postbar { z-index: 310; }

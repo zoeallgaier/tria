@@ -7313,7 +7313,16 @@ function showCard(name, small, sub, acts, keepWho) {
   if (player) player.goal = null;
   paintPrompt();
 }
-const showPlace = (P) => showCard(P.name, P.small, esc(P.sub), P.go);
+// a place that holds posts is, in Tria, its feed in Tria's sheet over the city (Zoe, 2026-12-12: "tapping the
+// cinema just brings up a menu style card of the feed instead of the ask to go"; openPlaceSheet). Keep FEEDS
+// equal to app.js's CITY_LISTS keys. Everywhere else, the card as before
+const FEEDS = new Set(['activities', 'films', 'music', 'podcasts', 'books', 'notes', 'frames', 'finds', 'polls', 'places']);
+const feedOf = (P) => inTria && P.go && P.go.some(([k]) => FEEDS.has(k));
+const showPlace = (P) => {
+  if (!feedOf(P)) return showCard(P.name, P.small, esc(P.sub), P.go);
+  buzz('pick'); closeCard(); if (player) player.goal = null; keepPos();
+  say({ cd: 'place', name: P.name, sub: P.sub, go: P.go });
+};
 function closeCard() { if (cardOpen) { stage.innerHTML = ''; cardOpen = false; } }
 stage.addEventListener('click', (e) => {
   const b = e.target.closest('[data-card]'); if (!b) return;
@@ -7338,7 +7347,7 @@ function follow(k) {
   }
 }
 // A at a place goes straight in, to its first door (a tap on it still shows the card)
-const enter = (P) => P.go && P.go.length ? () => follow('go:' + P.go[0][0]) : () => showPlace(P);
+const enter = (P) => P.go && P.go.length ? () => (feedOf(P) ? showPlace(P) : follow('go:' + P.go[0][0])) : () => showPlace(P);
 const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
 function showLot(li) {
   const lot = lotsNow[li], L = lot.L;
