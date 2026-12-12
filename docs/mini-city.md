@@ -248,9 +248,9 @@ code; `wxShown` eases after `wxGoal` (`wxStep`, invalidating the light twice a s
 `lightNow` greys and darkens the bands, tints the wash, and raises `night` by the gloom (so a storm lights
 the windows early) while `dark` keeps the sun's own night for stars, the moon's earthshine and the
 rainbow; `starsA`, `bodyA` hide what cloud covers. Over the scene, `drawWeather` (rain, splashes, snow, fog
-banks off `noiseTile`, the storm's flash, none under Reduce Motion), `drawCloudShade` on the city's
-ground, `drawBolt` and `drawRainbow` in My Space's sky (opposite the sun, licence: looking south it would
-really be behind you). Wind is `windT` (turbines, clouds) and the trees' lean. `?wx=` sets one for a look.
+banks off `noiseTile`, the storm's flash, none under Reduce Motion), `drawBolt` and `drawRainbow` in My Space's sky (opposite the sun, licence: looking south it would
+really be behind you). No cloud shadows drift over the town (`drawCloudShade` taken out 2026-12-12, Zoe:
+"remove the cloud shadows from mini city"). Wind is `windT` (turbines, clouds) and the trees' lean. `?wx=` sets one for a look.
 The readout under the title names it ("Rain 52°", `wxRead`).
 
 **Isometric since 2026-12-03** (Zoe: "use a smart, detailed isometric view of Tria city similar to

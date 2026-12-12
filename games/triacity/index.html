@@ -5707,7 +5707,6 @@ function drawCity() {
     for (let s = 4; s <= len; s += 0.6) { const wdt = Math.max(1, Math.round(4 * (1 - s / (len + 8)))), c = scr(PLAZA.cu + su * s, PLAZA.cv + sv * s, 9); ctx.fillRect(c.x - (wdt >> 1), c.y, wdt, Math.max(1, wdt >> 1)); }
     ctx.globalAlpha = 1;
   }
-  drawCloudShade(cx, cy, L);
   washLayer(L);
   ctx = main; ctx.drawImage(off, 0, 0);
   if (night > 0.04) {
@@ -6039,7 +6038,7 @@ function lightNow() {
    paints the same sky at once. WMO's weather code says what is falling, the cloud cover how grey, the wind how
    things move. It eases from one state to the next over about ten seconds, so a change never jumps. What it
    does: the sky greys and darkens (lightNow), the sun and moon hide behind cloud, the stars too; clouds fill
-   the sky and drift with the wind, their shadows drift over the town on a broken day; rain falls slanted by the
+   the sky and drift with the wind (no shadows on the town since 2026-12-12); rain falls slanted by the
    wind and splashes, drizzle finer, snow drifts down and brightens the light, fog lies over everything in
    slow banks, a storm flashes now and then (never under Reduce Motion), a rainbow stands opposite a low sun
    after a shower; the wind leans the trees and spins the turbines; the gulls stay in when it's wet; a dark
@@ -6480,7 +6479,7 @@ function seasonGround(hex, u, v, wild) {
    lands, drizzle finer, snow drifting, fog in banks, a storm's flash. `top` is where the ground starts (My
    Space's horizon; the city is all ground) */
 let flash = { at: -99, next: 8, x: 0 };
-let fogTile = null, shadeTile = null;
+let fogTile = null;
 function noiseTile(seed, rgb, lo, hi, maxA, sx, sy) {
   const W = 256, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d'), im = g.createImageData(W, H), d = im.data;
@@ -6501,13 +6500,7 @@ function tiled(img, ox, oy, a) {
   for (let y = y0; y < BH; y += img.height) for (let x = x0; x < BW; x += img.width) ctx.drawImage(img, x, y);
   ctx.globalAlpha = 1;
 }
-// the shadows of a broken sky drifting over the town, on the ground layer before the hour's wash
-function drawCloudShade(cx, cy, L) {
-  const W = L.wx, a = Math.min(W.cloud, 1 - W.cloud) * 2 * (1 - L.dark) * (1 - W.fog);
-  if (a < 0.05) return;
-  shadeTile = shadeTile || noiseTile(611, [18, 34, 40], 0.5, 0.68, 0.22, 70, 46);
-  tiled(shadeTile, cx - (reduce ? 0 : windT * 6) , cy - (reduce ? 0 : windT * 2), Math.min(1, a * 1.3));
-}
+// (no cloud shadows over the town since 2026-12-12, Zoe: "remove the cloud shadows from mini city")
 function drawWeather(top, room, L, ground = top) {
   const W = L.wx, beat = reduce ? 0 : t, day = 1 - L.dark, area = BW * (BH - top) / (390 * 560);
   const slant = wxSlant(room);
