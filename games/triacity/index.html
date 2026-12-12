@@ -3925,7 +3925,10 @@ const PLACES = [
     sub: 'Pull up a chair and read what people wrote.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup' },
   { id: 'news', make: 'shop', kiosk: true, cu: 944, fv: 438, W: 70, D: 44, H: 58, sign: 'NEWS', name: 'Newsstand', small: 'Finds', badge: [0, -22, 84],
     sub: 'Links people found and passed along.', go: [['finds', 'See finds']], ink: '#00a884', icon: 'paper' },
-  { id: 'hall', make: 'hall', cu: BLOCK_E, fv: 676, W: 172, D: 92, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-54, -48, 124],
+  // the hall's steps and colonnade stand APRON out from its front (fv), so it sits that far back and its walk
+  // starts past the steps, level with the Library's across the park (Zoe: "fix the positioning of the town hall
+  // with the street"; its plinth and columns stood on its own walk)
+  { id: 'hall', make: 'hall', cu: BLOCK_E, fv: 652, apron: 24, W: 172, D: 92, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-54, -48, 124],
     sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
   { id: 'cinema', make: 'shop', cu: BLOCK_E, fv: 866, W: 150, D: 64, H: 100, sign: '', name: 'Cinema', small: 'Film and TV takes', badge: [0, -32, 128],
     sub: 'What everyone has been watching, and what they made of it.', go: [['films', 'See takes']], ink: '#c8283c', icon: 'film' },
@@ -3938,9 +3941,11 @@ const PLACES = [
     badge: [-9 * BASE_S, -9 * BASE_S - BASE_W / 2, 108], sub: 'Hold it against waves of bots, alone or with a friend.', go: [['cyberdefense', 'Play']], ink: '#6e4fd0', icon: 'shield' },
 ];
 for (const P of PLACES) P.door = P.door || 0;
+// where a place's ground meets its walk: its front, or past its steps where it has an apron (the Town Hall)
+const frontV = (P) => P.fv + (P.apron || 0);
 const PLACE = Object.fromEntries(PLACES.map(P => [P.id, P]));
 // where A goes in: a mat on the ground before every door (THE DOORSTEPS in groundAt), the tower's at its portal
-const DOORS = [...LOTS.map(L => ({ u: L.cu, v: L.fv, w: 24 })), ...PLACES.map(P => ({ u: P.cu + P.door, v: P.fv, w: P.kiosk ? 12 : 16 }))];
+const DOORS = [...LOTS.map(L => ({ u: L.cu, v: L.fv, w: 24 })), ...PLACES.map(P => ({ u: P.cu + P.door, v: frontV(P), w: P.kiosk ? 12 : 16 }))];
 const COMMONS_AT = { name: 'The Commons', small: 'Activities', sub: 'The town’s park, wild and for everyone. See the activities people are planning, and go along.',
   go: [['activities', 'See activities']], ink: '#3f8a2e', icon: 'tree', u: FOUNTAIN.cu, v: FOUNTAIN.cv, badge: [0, 0, 86] };
 const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'It tells the real sun over Provo, and holds today’s question.',
@@ -3991,7 +3996,7 @@ const inBox = (b, u, v, p = 0) => u >= b.u0 - p && u < b.u1 + p && v >= b.v0 - p
 // every building's footprint, [u0, v0, u1, v1]
 const footprints = () => [
   ...lotsNow.map(l => { const w = towerW(l.L) / 2; return [l.L.cu - w, l.L.fv - l.L.D, l.L.cu + w, l.L.fv]; }),
-  ...PLACES.map(P => P.make === 'gallery' ? [P.cu - 106, P.fv - 104, P.cu + 94, P.fv] : [P.cu - P.W / 2, P.fv - P.D, P.cu + P.W / 2, P.fv]),
+  ...PLACES.map(P => P.make === 'gallery' ? [P.cu - 106, P.fv - 104, P.cu + 94, P.fv] : [P.cu - P.W / 2, P.fv - P.D, P.cu + P.W / 2, P.fv + (P.make === 'hall' ? 10 : 0)]),   // the hall's colonnade is solid
   [HANGAR.u - HANGAR_W, HANGAR.v - HANGAR_D, HANGAR.u + HANGAR_W, HANGAR.v],
 ];
 // the walks that aren't streets: the avenues round the park, Park South, the outer walks, each framing building's
@@ -4002,7 +4007,7 @@ const FRAME = PLACES.filter(P => P.fv > HIGH.v1 && P.fv < PARKS.v0);
 const FORECOURT = { u0: HANGAR_APRON.u1, u1: AIRRD.u1, v0: PLACE.airport.fv, v1: APRON.v0 };
 const WALKS = [
   PARKW, PARKE, PARKS, OUTW, OUTE, LANE, AIRRD, FORECOURT, BASEW, BASERD, BASEWALK, BASEGATE,
-  ...FRAME.map(P => P.cu < AXIS ? { u0: OUTW.u1, u1: PARKW.u0, v0: P.fv, v1: P.fv + WALK_W } : { u0: PARKE.u1, u1: OUTE.u0, v0: P.fv, v1: P.fv + WALK_W }),
+  ...FRAME.map(P => P.cu < AXIS ? { u0: OUTW.u1, u1: PARKW.u0, v0: frontV(P), v1: frontV(P) + WALK_W } : { u0: PARKE.u1, u1: OUTE.u0, v0: frontV(P), v1: frontV(P) + WALK_W }),
 ];
 // where walks meet across Main Street, a crossing of pearl pavers over its setts: the square to the park's gate,
 // and the square to each avenue
@@ -4516,7 +4521,7 @@ const DECOR = [];
   // between the framing buildings, their gardens
   for (const P of FRAME) {
     const next = FRAME.filter(Q => (Q.cu < AXIS) === (P.cu < AXIS) && Q.fv > P.fv).sort((a, b) => a.fv - b.fv)[0];
-    const v0 = P.fv + 54, v1 = next ? next.fv - next.D - 10 : PARKS.v0 - 10, mid = (v0 + v1) / 2, sx = P.cu < AXIS ? 1 : -1;
+    const v0 = frontV(P) + 54, v1 = next ? next.fv - next.D - 10 : PARKS.v0 - 10, mid = (v0 + v1) / 2, sx = P.cu < AXIS ? 1 : -1;
     put(P.cu - 70 * sx, mid, v1 - v0 > 120 ? 'maple' : 'oak'); put(P.cu + 60 * sx, mid - 10, 'aspen'); put(P.cu + 84 * sx, mid + 16, 'aspen2');
   }
   // THE COMMONS. Round its edge a ring of trees, as a city park is walled in green, the gates left open
@@ -5004,7 +5009,7 @@ const ROUTES = [];
   const MS = HIGH.v0 + 18, SQ = PLAZA.v0 + 18, PS = PS_MID, FC = (FORECOURT.v0 + FORECOURT.v1) / 2, BFC = (BASEWALK.v0 + BASEWALK.v1) / 2, BW = (BASEW.u0 + BASEW.u1) / 2, F = FOUNTAIN.cv, T = LOTS[0];
   const cafe = PLACE.cafe.cu, news = PLACE.news.cu, sw = PLAZA.u0 + 46, se = PLAZA.u1 - 14, AR = (AIRRD.u0 + AIRRD.u1) / 2;
   const across = (v, us) => [...new Set(us)].sort((a, b) => a - b).map(u => [u, v]);
-  const side = (u, west) => [[u, MS], ...FRAME.filter(P => (P.cu < AXIS) === west).map(P => [u, P.fv + WALK_W / 2]), [u, PS]];
+  const side = (u, west) => [[u, MS], ...FRAME.filter(P => (P.cu < AXIS) === west).map(P => [u, frontV(P) + WALK_W / 2]), [u, PS]];
   ROUTES.push(
     // Main Street, from one outer walk to the other
     across(MS, [OUT_W, MOWN_U, PLACE.cafe.cu, AXIS, PLACE.news.cu, AVE_W, AVE_E, T.cu, LANE_U, OUT_E]),
@@ -5024,7 +5029,7 @@ const ROUTES = [];
     side(OUT_W, true), side(OUT_E, false),
     across(PS, [OUT_W, AVE_W, AR, AXIS, AVE_E, BW, OUT_E]),
     // each framing building's walk, outer walk to avenue past its door, and in to the door
-    ...FRAME.map(P => { const v = P.fv + WALK_W / 2, w = P.cu < AXIS; return across(v, [w ? OUT_W : OUT_E, P.cu + P.door, w ? AVE_W : AVE_E]); }),
+    ...FRAME.map(P => { const v = frontV(P) + WALK_W / 2, w = P.cu < AXIS; return across(v, [w ? OUT_W : OUT_E, P.cu + P.door, w ? AVE_W : AVE_E]); }),
     // into the Commons: the north gate down to the fountain's terrace, round it, and on to the loop; in from
     // each avenue to the loop's sides, and from Park South to its foot
     [[AXIS, MS], [AXIS, COMMONS.v0 + 20], [AXIS, F - 62]],
@@ -7086,7 +7091,7 @@ function findTarget() {
     const L = lot.L;
     T.push({ key: 'lot:' + li, u: L.cu, v: L.fv + 14, r: 40, z: LOBBY - 8, name: L.name, verb: 'Look', go: () => showLot(li) });
   });
-  for (const P of PLACES) T.push({ key: 'place:' + P.id, u: P.cu + P.door, v: P.fv + 12, r: 38, name: P.name, verb: 'Go in', go: enter(P) });
+  for (const P of PLACES) T.push({ key: 'place:' + P.id, u: P.cu + P.door, v: frontV(P) + 12, r: 38, name: P.name, verb: 'Go in', go: enter(P) });
   T.push({ key: 'sundial', u: PLAZA.cu, v: PLAZA.cv, r: SUN_R + 30, name: SUNDIAL.name, verb: 'Go', go: enter(SUNDIAL) });
   T.push({ key: 'commons', u: FOUNTAIN.cu, v: FOUNTAIN.cv, r: 66, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   T.push({ key: 'commons', u: GATE.u, v: GATE.v + 10, r: 30, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });

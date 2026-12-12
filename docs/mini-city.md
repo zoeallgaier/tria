@@ -14,7 +14,10 @@ on the park side), the Thrift Store (1036). Up the east: the Town Hall (`BLOCK_E
 `PLACES` lists each side in v order; the outer walks' routes read `FRAME` in that order. The Furniture Store is gone
 from `PLACES` (its `LOOKS` entry is still in the file, unreachable). The hall on its frame block (210 between the
 avenue and the outer walk) is 172 by 92 (it was 216 by 84 on the square), its roof's solar strips start clear of the
-drum (`HALL_DR + 8`). Its old spot beside Mini Heights on the square is open lawn; the square's and Main Street's
+drum (`HALL_DR + 8`). **Set back off its walk (2026-12-12)** (Zoe: "fix the positioning of the town hall with the
+street"): its steps and colonnade stand 24 out from its front, which put them on its own walk, so the hall stands
+at fv 652 with `apron: 24`, and `frontV(P)` (fv plus apron) is where its walk, door mat, walker route, gardens and
+tap spot start: still 676, level with the Library's. Its colonnade is solid to fv + 10. Its old spot beside Mini Heights on the square is open lawn; the square's and Main Street's
 walker routes no longer stop at it. THE LANE keeps its name and place.
 
 **A PLACE'S FEED is Tria's sheet over the city too (2026-12-12)** (Zoe: "can you give the feeds for locations that
