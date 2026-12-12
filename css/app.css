@@ -10460,6 +10460,30 @@ body.chat-answering .msg-list { padding-bottom: calc(1rem + 44px + 1.4rem + 2px)
 html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
   --sheet-foot: calc(var(--native-postbar-lift, 96px) - 6px + 0.75rem);
 }
+/* SAY HI IN MINI CITY (openNeighbourSheet, 2026-12-12): the thread sheet with
+   the profile page's head over a DM. The head is the page's own, at a sheet's
+   size: a smaller photo, the handle always shown (no bar title says it here),
+   no page air. Their profile is an icon in the panel's top right. */
+.sheet-scrim--neighbour .sheet { height: min(74dvh, 680px); }
+.nb-head { position: relative; padding: 0.4rem 0 0; }
+.nb-head .account-head { gap: 1rem; padding-right: 2.75rem; }
+.nb-head .account-photo { flex: 0 0 92px; }
+.nb-head .account-photo-initial { font-size: 2.4rem; }
+.nb-head .account-name { font-size: 1.65rem; }
+.nb-head .account-meta { gap: 0.5rem; }
+.nb-bio { margin-top: 0.9rem; }
+.nb-profile {
+  position: absolute; top: 0; right: -0.4rem;
+  width: 44px; height: 44px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: var(--text);
+}
+.nb-profile svg { width: 24px; height: 24px; }
+.nb-thread { padding-top: 0.25rem; border-top: 1px solid var(--rule); margin-top: 1.1rem; }
+.nb-thread .chat-head { display: none; }
+.nb-thread .msg-empty { margin: 1.4rem 0; text-align: center; }
+.nb-request { display: flex; justify-content: center; margin-top: 0.75rem; }
 /* The bar and what hangs off it (the mention list, the photo tray) over the
    scrim, for the sheet's length. */
 body.thread-live .postbar { z-index: 310; }
@@ -10474,6 +10498,53 @@ body.thread-live .lightbox { z-index: 320; }
 .thread-list .comment-text { font-size: 0.95rem; line-height: 1.42; }
 .thread-list .comment-meta { font-size: 0.76rem; margin-top: 0.2rem; }
 .thread-list .comment .card-like { margin-top: 0.15rem; }
+/* REPLY CHAINS (threadRows): one level deep, a reply stepped in to the first
+   comment's words on a smaller face, and pulled a little nearer the row above
+   so a chain reads as one exchange. Your own comment's fill bleeds 0.65rem
+   past its row, so its step is that much less and the face still lines up. */
+.comments-list { --reply-in: calc(26px + 0.55rem); --reply-pull: -0.2rem; }
+.thread-list { --reply-in: calc(34px + 0.7rem); --reply-pull: -0.4rem; }
+.comment--reply { margin-left: var(--reply-in); margin-top: var(--reply-pull); }
+.comment--own.comment--reply {
+  margin-left: calc(var(--reply-in) - 0.65rem);
+  margin-top: calc(var(--reply-pull) - 0.55rem);
+}
+.comments-list .comment--reply .comment-avatar { width: 20px; height: 20px; font-size: 0.7rem; }
+.thread-list .comment--reply .comment-avatar { width: 26px; height: 26px; font-size: 0.86rem; }
+/* Reply: a word in the meta line, its ink and weight the name's quiet
+   cousin, with a thumb's worth of target that doesn't move the line. */
+.comment-reply {
+  margin: -0.6rem -0.5rem;
+  padding: 0.6rem 0.5rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--dur-micro);
+}
+.comment-reply:active { color: var(--text); }
+@media (hover: hover) { .comment-reply:hover { color: var(--text); } }
+/* The comment a reply is being written to: the held comment's soft fill,
+   for as long as its name is on the bar's chip. */
+.comment.is-answering { position: relative; isolation: isolate; }
+.comment.is-answering::before {
+  content: '';
+  position: absolute;
+  inset: -0.55rem -0.65rem;
+  z-index: -1;
+  border-radius: var(--radius-soft);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  pointer-events: none;
+}
+.comment--own.is-answering::before { inset: 0; }
+/* A chip over the bar (editing, replying) stands over the list's last line,
+   so the sheet's list makes room for it: the chip's height and its gap. */
+body.postbar-chip .sheet-scrim--thread .sheet-items {
+  padding-bottom: calc(var(--sheet-foot) + 44px + 1.4rem + 2px);
+}
 /* A comment you just sent rises into place under the sparkles. */
 .thread-list .comment--new { animation: thread-rise 0.38s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
 @keyframes thread-rise {

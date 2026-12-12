@@ -162,6 +162,7 @@ create table public.comments (
   author     uuid not null references public.users(id) on delete cascade,
   body       text not null,
   image      text,                          -- a photo or GIF's Storage URL (see add-comment-images.sql)
+  parent_id  uuid references public.comments(id) on delete set null,  -- the comment this answers (comment-replies.sql)
   created_at timestamptz not null default now(),
   -- Words, a picture, or both. Never neither.
   constraint comments_not_empty check (btrim(body) <> '' or image is not null)
@@ -741,6 +742,34 @@ grant execute on function public.take_kinds() to anon, authenticated;
 create or replace function public.post_mix()
 returns boolean language sql immutable as $$ select true $$;
 grant execute on function public.post_mix() to anon, authenticated;
+
+-- Replies in comments (comment-replies.sql): a reply lives on its parent's
+-- post, and deleting a comment on its own hands what answered it up a level.
+create index if not exists comments_parent_idx on public.comments(parent_id) where parent_id is not null;
+create or replace function public.comments_parent_same_post()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if new.parent_id is not null and not exists (
+    select 1 from public.comments p where p.id = new.parent_id and p.post_id = new.post_id
+  ) then
+    raise exception 'That comment isn’t on this post.' using errcode = '23514';
+  end if;
+  return new;
+end; $$;
+create trigger comments_parent_same_post before insert on public.comments
+  for each row execute function public.comments_parent_same_post();
+create or replace function public.comments_reparent()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  if pg_trigger_depth() > 1 then return old; end if;
+  update public.comments set parent_id = old.parent_id where parent_id = old.id;
+  return old;
+end; $$;
+create trigger comments_reparent before delete on public.comments
+  for each row execute function public.comments_reparent();
+create or replace function public.comment_replies()
+returns boolean language sql immutable as $$ select true $$;
+grant execute on function public.comment_replies() to anon, authenticated;
 
 -- Tria City: a Mini and a room per person (tria-city.sql).
 create table if not exists public.city_homes (

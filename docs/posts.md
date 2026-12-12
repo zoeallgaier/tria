@@ -4,6 +4,45 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Reply chains in comments (2026-12-12)
+
+**Zoe: "add reply chains in comments. keep it clean and on brand".** A comment
+may answer another on the same post: `comments.parent_id` names the one it
+answers, which may itself be a reply (`supabase/comment-replies.sql`, a trigger
+keeps a reply on its parent's post). **A chain is drawn one level deep**
+(`threadRows`): the first comment, then everything that grew under it, oldest
+first, stepped in to the first comment's words on a smaller face (26px in the
+sheet, 20px on the post page, `--reply-in`), a touch nearer the row above. A
+thread never staircases off a phone. A reply that answers someone further down
+the chain says who in its meta line ("30m · to Ana"), and only then. A reply
+whose first comment isn't drawn (blocked, or gone in a cascade) stands alone.
+
+**Reply is a word in every comment's meta line** (`.comment-reply`, bold
+muted, a thumb's target that doesn't move the line), there only while
+`canReplyIn(post)`: signed in, `Store.commentRepliesReady`, and `canSocial`. A
+tap puts the comment bar on it (`postBarReply`): the chat's chip, "Replying to
+**Ana**", over the bar, the answered row on the held comment's soft fill
+(`markAnswering`, `.is-answering`, kept through a repaint by `answeringId`),
+and the send label "Post reply". Words already typed stay; the chip's X lets go
+of the reply and keeps them, the face's discard throws both away; Edit and
+Reply each end the other. A photo still rides along. The reply lands under its
+chain, and the sheet and the page go to it there rather than to the foot. Any
+chip over the bar (editing or replying) sets `body.postbar-chip`, which pads
+the sheet's list so its last line isn't under the chip. No haptic on the tap.
+
+**Deleting a comment keeps its chain together**: whatever answered it now
+answers what it answered (`comments_reparent`, definer, and `deleteComment`
+mirrors it in the cache). Only for a comment deleted on its own; inside a
+cascade (a post, an account) `on delete set null` answers, since Postgres
+refuses a BEFORE DELETE trigger moving rows the same command deletes.
+
+**Updates**: a reply to something you said is its own kind, `'reply'`, "replied
+to you on …", the comment mark, filed under Comments, and it comes before
+"commented on" when it is also your post. **Push**: the person answered hears
+"X replied to you" first and only once (the post's owner too); needs a redeploy
+of `push` (`swift-processor`). Until the SQL runs, `comment_replies()` answers
+PGRST202 and no comment shows Reply.
+
 ## A post can hold more than one thing (2026-12-12)
 
 **Zoe: "add ability to have more than one type of post,. ex video with a poll,

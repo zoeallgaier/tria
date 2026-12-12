@@ -360,6 +360,7 @@ const Store = (() => {
   const mapComment = (row, nameById) => ({
     id: row.id, postId: row.post_id, author: nameById.get(row.author),
     text: row.body, image: row.image || null, date: dateOf(row.created_at), _ts: row.created_at,
+    parentId: row.parent_id || null,
   });
   const nameMap = () => new Map(state.users.map(u => [u.id, u.username]));
 
@@ -446,6 +447,7 @@ const Store = (() => {
     probeCarouselMax();
     probeTakeKinds();
     probePostMix();
+    probeCommentReplies();
     try {
       const { data: { session } } = await sb.auth.getSession();
       // A recovery session getSession picked up from the reset link isn't a login —
@@ -2592,7 +2594,10 @@ const Store = (() => {
   // `photo` is optional: { src, dims } off the comment bar, where `src` is a
   // data URI — a JPEG the bar already re-encoded, or a GIF's original bytes —
   // and `dims` its pixel size, stamped into the filename like a post photo's.
-  async function addComment(postId, text, photo = null) {
+  // `parentId` makes it a reply (comment-replies.sql): the comment it answers,
+  // on the same post. Sent only when there is one, so a database without the
+  // column still takes every comment.
+  async function addComment(postId, text, photo = null, parentId = null) {
     const me = state.session;
     if (!me) return { ok: false, error: 'You need to be signed in.' };
     text = String(text || '').trim();
@@ -2609,6 +2614,11 @@ const Store = (() => {
     // that isn't there. `image` is only sent when there is one: a DB without the
     // column (add-comment-images.sql) still takes every text comment.
     const row = { post_id: postId, author: idOf(me), body: text };
+    if (parentId) {
+      if (!state.comments.some(c => c.id === parentId && c.postId === postId))
+        return { ok: false, error: 'That comment is gone.' };
+      row.parent_id = parentId;
+    }
     if (photo) {
       try { row.image = await uploadImage(photo.src, 'comment', photo.dims); }
       catch { return { ok: false, error: 'Couldn’t upload the photo, try again.' }; }
@@ -2624,7 +2634,7 @@ const Store = (() => {
       return { ok: false, error: 'Couldn’t post your comment, try again.' };
     }
     const added = { id: c.id, postId, author: me, text, image: c.image || null,
-                    date: dateOf(c.created_at), _ts: c.created_at };
+                    date: dateOf(c.created_at), _ts: c.created_at, parentId: c.parent_id || null };
     write('comments', cs => upsert(cs, added, x => x.id === added.id));
     return { ok: true, comment: added };
   }
@@ -2636,7 +2646,10 @@ const Store = (() => {
       return { ok: false, error: 'That comment isn’t yours to delete.' };
     const { error } = await sb.from('comments').delete().eq('id', id);
     if (error) return { ok: false, error: 'Couldn’t delete, try again.' };
-    write('comments', cs => cs.filter(c => c.id !== id));
+    // What answered it now answers what it answered (comments_reparent).
+    const up = state.comments[i].parentId || null;
+    write('comments', cs => cs.filter(c => c.id !== id)
+      .map(c => (c.parentId === id ? { ...c, parentId: up } : c)));
     write('commentLikes', xs => xs.filter(x => x.commentId !== id));
     return { ok: true };
   }
@@ -2656,6 +2669,23 @@ const Store = (() => {
       .finally(() => { commentEditAsking = false; });
   }
   const commentEditReady = () => commentEdit === true;
+
+  // ── Replies in comments (supabase/comment-replies.sql, 2026-12-12) ──────────
+  // Asked once a session of comment_replies(), which answers PGRST202 before
+  // the file; until then a comment has no Reply.
+  let commentReplies = null, repliesAsking = false;
+  function probeCommentReplies() {
+    if (commentReplies !== null || repliesAsking) return;
+    repliesAsking = true;
+    sb.rpc('comment_replies')
+      .then(({ data, error }) => {
+        if (!error) commentReplies = data === true;
+        else if (isMissing(error)) commentReplies = false;
+      })
+      .catch(() => {})
+      .finally(() => { repliesAsking = false; });
+  }
+  const commentRepliesReady = () => commentReplies === true;
 
   async function editComment(id, text) {
     const me = state.session;
@@ -2896,8 +2926,12 @@ const Store = (() => {
     const mentionRe = new RegExp(`(^|[^\\w@])@${me}\\b`);
     const mentionsMe = (text, author) =>
       author !== me && mentionRe.test(text || '') && areFriends(author, me);
+    // A reply to something I said is a reply first, wherever it is.
+    const saidByMe = new Set(state.comments.filter(c => c.author === me).map(c => c.id));
     for (const c of state.comments) {
-      if (mine.has(c.postId) && c.author !== me)
+      if (c.parentId && saidByMe.has(c.parentId) && c.author !== me)
+        evts.push({ kind: 'reply', postId: c.postId, commentId: c.id, user: c.author, text: c.text, image: c.image, _ts: c._ts || '' });
+      else if (mine.has(c.postId) && c.author !== me)
         evts.push({ kind: 'comment', postId: c.postId, commentId: c.id, user: c.author, text: c.text, image: c.image, _ts: c._ts || '' });
       else if (mentionsMe(c.text, c.author))
         evts.push({ kind: 'mention', postId: c.postId, commentId: c.id, user: c.author, text: c.text, _ts: c._ts || '' });
@@ -4883,7 +4917,7 @@ const Store = (() => {
     // Reposts
     createRepost, undoRepost, originalOf, repostable, repostedByMe, myRepostOf,
     canRepost, quoteAudience, repostRulesReady, probeCarouselMax, carouselMax, probeTakeKinds, placeTakesReady, postMixReady,
-    probeCommentEdit, commentEditReady, editComment,
+    probeCommentEdit, commentEditReady, editComment, probeCommentReplies, commentRepliesReady,
     // Comments
     commentsFor, addComment, deleteComment,
     // Likes

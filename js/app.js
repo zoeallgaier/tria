@@ -6528,15 +6528,62 @@
   // `post` is required, and every caller passes it with an arrow: a bare
   // `list.map(commentItemHtml)` would hand the INDEX in as the post (see the
   // note on likerItemHtml, which shipped exactly that bug).
-  function commentItemHtml(c, post) {
+  /* REPLY CHAINS (2026-12-12, Zoe: "add reply chains in comments. keep it
+     clean and on brand"). A reply names the comment it answers
+     (`parentId`, comment-replies.sql), which may itself be a reply, and every
+     chain is drawn ONE level deep: the first comment, then everything that
+     grew under it, oldest first, stepped in to the first comment's words on a
+     smaller face. A thread never staircases off the side of a phone. A reply
+     that answers someone further down the chain says who in its meta line
+     ("to Ana"), and only then.
+     A reply whose first comment isn't drawn (deleted in a cascade, or by
+     someone blocked) stands as a comment of its own. `list` is the thread in
+     the order it was said, as Store.commentsFor gives it. */
+  function threadRows(list) {
+    const byId = new Map(list.map(c => [c.id, c]));
+    const rootOf = (c) => {
+      let r = c;
+      for (let hops = 0; r.parentId && byId.has(r.parentId) && hops < 64; hops++) r = byId.get(r.parentId);
+      return r;
+    };
+    const roots = [], under = new Map();
+    for (const c of list) {
+      const r = rootOf(c);
+      if (r === c) { roots.push(c); continue; }
+      if (!under.has(r.id)) under.set(r.id, []);
+      under.get(r.id).push(c);
+    }
+    const out = [];
+    for (const r of roots) {
+      out.push({ c: r, reply: false, to: null });
+      for (const c of under.get(r.id) || []) {
+        const p = byId.get(c.parentId);
+        out.push({ c, reply: true, to: p && p !== r && p.author !== c.author ? p.author : null });
+      }
+    }
+    return out;
+  }
+
+  const threadListHtml = (list, post, cls) =>
+    `<ul class="${cls}">${threadRows(list).map(row => commentItemHtml(row.c, post, row)).join('')}</ul>`;
+
+  // Who may answer a comment: whoever may comment here, once the column is live.
+  const canReplyIn = (post) =>
+    Store.isAuthed() && Store.commentRepliesReady() && canSocial(post);
+  // The comment the bar is answering right now (markAnswering), so a thread
+  // repainted under the bar still shows which one.
+  let answeringId = null;
+
+  function commentItemHtml(c, post, row = null) {
     const u = Store.user(c.author);
     const name = esc(u ? u.name : c.author);
     const own = c.author === Store.session();
     // A comment wears its first link's tile, the one link a thread has room for.
     const link = linksIn(c.text)[0];
+    const to = row && row.to ? Store.user(row.to) : null;
     // Your own comment has no trash: holding it offers Edit and Delete
     // (wireCommentHold, 2026-10-29, Zoe).
-    return `<li class="comment${own ? ' comment--own' : ''}" data-comment="${esc(c.id)}">` +
+    return `<li class="comment${own ? ' comment--own' : ''}${row && row.reply ? ' comment--reply' : ''}${c.id === answeringId ? ' is-answering' : ''}" data-comment="${esc(c.id)}">` +
         `<a class="comment-avatar-link" href="#/u/${esc(encodeURIComponent(c.author))}" aria-label="${name}">` +
           avatarEl(u || { name: c.author }, { cls: 'comment-avatar' }) +
         `</a>` +
@@ -6547,7 +6594,13 @@
           `</p>` +
           (link ? linkTileHtml(link.href) : '') +
           commentPhotoHtml(c, name) +
-          `<p class="comment-meta">${esc(niceAgo(c._ts, c.date))}</p>` +
+          `<p class="comment-meta">${esc(niceAgo(c._ts, c.date))}` +
+            (row && row.to ? `<span class="dot">·</span>to ${esc(to ? to.name : row.to)}` : '') +
+            (canReplyIn(post)
+              ? `<span class="dot">·</span><button class="comment-reply" type="button" data-comment="${esc(c.id)}" ` +
+                  `aria-label="Reply to ${name}">Reply</button>`
+              : '') +
+          `</p>` +
         `</div>` +
         commentLikeHtml(c, post) +
       `</li>`;
@@ -6628,7 +6681,7 @@
         `<div class="comments-inner">` +
           `<div class="comments-content">` +
             (list.length
-              ? `<ul class="comments-list">${list.map(c => commentItemHtml(c, post)).join('')}</ul>`
+              ? threadListHtml(list, post, 'comments-list')
               : `<p class="comments-empty">No comments yet.</p>`) +
           `</div>` +
         `</div>` +
@@ -6781,13 +6834,32 @@
     wireLinkTiles(root);
     root.querySelectorAll('button.comment-like').forEach(btn =>
       wireHeart(btn, () => Store.toggleCommentLike(btn.dataset.comment)));
+    // Reply: the comment bar answers that comment (postBarReply), straight
+    // into the field inside the tap so iOS raises the keys. The row keeps a
+    // soft fill while it is the one being answered.
+    root.querySelectorAll('button.comment-reply').forEach(btn =>
+      btn.addEventListener('click', () => {
+        const c = Store.commentsFor(post.id).find(x => x.id === btn.dataset.comment);
+        if (!c || !postBarReply) return;
+        letGoComment();
+        postBarReply(c);
+      }));
+  }
+
+  // The row a reply is being written to, wherever the thread is drawn now
+  // (a repaint makes fresh rows), or none.
+  function markAnswering(id) {
+    answeringId = id || null;
+    document.querySelectorAll('.comment.is-answering').forEach(li => li.classList.remove('is-answering'));
+    if (id) document.querySelectorAll(`.comment[data-comment="${CSS.escape(id)}"]`)
+      .forEach(li => li.classList.add('is-answering'));
   }
 
   function paintThread(root, post) {
     letGoComment();
     const list = shownComments(post);
     root.innerHTML = list.length
-      ? `<ul class="comments-list thread-list">${list.map(c => commentItemHtml(c, post)).join('')}</ul>`
+      ? threadListHtml(list, post, 'comments-list thread-list')
       : `<p class="thread-empty">No comments yet.</p>`;
     wireThreadRows(root, post);
   }
@@ -7002,12 +7074,21 @@
         if (list && list.scrollHeight > list.clientHeight
           && list.scrollTop + list.clientHeight >= list.scrollHeight - 8) setTimeout(toFoot, 360);
       },
-      onPosted: () => {
+      // A reply lands under what it answered, not at the foot, so the list
+      // goes to wherever it landed.
+      onPosted: (res) => {
         repaint('up');
-        const mine = root && [...root.querySelectorAll('.thread-list > .comment')].pop();
+        const id = res && res.comment && res.comment.id;
+        const mine = root && (id && root.querySelector(`.comment[data-comment="${CSS.escape(id)}"]`)
+          || [...root.querySelectorAll('.thread-list > .comment')].pop());
         if (!mine) return;
         mine.classList.add('comment--new');
-        requestAnimationFrame(toFoot);
+        if (mine === root.querySelector('.thread-list > .comment:last-child')) requestAnimationFrame(toFoot);
+        else requestAnimationFrame(() => {
+          const r = mine.getBoundingClientRect(), l = list.getBoundingClientRect();
+          if (r.top < l.top + 8 || r.bottom > l.bottom - list.clientHeight * 0.3)
+            mine.scrollIntoView({ block: 'center', behavior: prefersReduced() ? 'auto' : 'smooth' });
+        });
         celebrateComment(mine, burstTypeOf(post));
       },
     });
@@ -12984,11 +13065,17 @@
      (comment, { done, end }) while a comment bar is mounted, null otherwise.
      `end` runs however the edit finishes, `done` only when it saved. */
   let postBarEdit = null;
+  /* Makes the bar's next comment a reply to this one (a comment's Reply):
+     (comment) while a comment bar is mounted, null otherwise. */
+  let postBarReply = null;
 
   function resetPostBar() {
     postBarKeyboardOff?.();
     postBarKeyboardOff = null;
     postBarEdit = null;
+    postBarReply = null;
+    markAnswering(null);
+    document.body.classList.remove('postbar-chip');
     // The native bar's hooks go with the bar they were wired for. sync() below
     // is what actually takes it off the screen (and the keyboard with it); this
     // is so a late event from the one that is leaving can't land on the next.
@@ -13336,6 +13423,9 @@
     editChip.className = 'postbar-attach postbar-reply postbar-editing';
     editChip.hidden = true;
     bar.appendChild(editChip);
+    // A chip over the bar covers the thread's last line, so the sheet's list
+    // makes room for it (body.postbar-chip, app.css).
+    const syncChip = () => document.body.classList.toggle('postbar-chip', !!editing || !!replyTo);
     function endEdit() {
       if (!editing) return;
       editing.end?.();
@@ -13344,8 +13434,10 @@
       editChip.innerHTML = '';
       pick.disabled = false;
       send.setAttribute('aria-label', sendLabel);
+      syncChip();
     }
     if (!chat) postBarEdit = (c, { done, end }) => {
+      endReply();
       endEdit();
       editing = { id: c.id, image: c.image, done, end };
       setPhoto(null);
@@ -13361,10 +13453,51 @@
       x.addEventListener('mousedown', (e) => e.preventDefault());
       x.addEventListener('click', discard);
       input.value = c.text || '';
+      syncChip();
       syncSend();
       autoGrow();
       try { input.focus({ preventScroll: true }); } catch { input.focus(); }
       try { input.setSelectionRange(input.value.length, input.value.length); } catch { /* not selectable */ }
+      NativeChrome.postBarText(input.value, input.value.length, true);
+      NativeChrome.sync();
+    };
+
+    /* ── Answering a comment (a comment's Reply, 2026-12-12) ──────────────────
+       The chat's reply chip, worn the same way: "Replying to Ana" over the
+       bar, the row being answered on a soft fill, and the next send goes in
+       under it. The chip's X lets go of the reply and keeps the words; the
+       face's discard throws away both. Words already typed stay, so a
+       comment half written can become a reply. A photo still rides along. */
+    let replyTo = null;      // the id of the comment the next send answers
+    const replyChip = document.createElement('div');
+    replyChip.className = 'postbar-attach postbar-reply postbar-commentreply';
+    replyChip.hidden = true;
+    bar.appendChild(replyChip);
+    function endReply() {
+      if (!replyTo) return;
+      replyTo = null;
+      replyChip.hidden = true;
+      replyChip.innerHTML = '';
+      send.setAttribute('aria-label', sendLabel);
+      markAnswering(null);
+      syncChip();
+    }
+    if (!chat) postBarReply = (c) => {
+      endEdit();
+      replyTo = c.id;
+      send.setAttribute('aria-label', 'Post reply');
+      replyChip.innerHTML =
+        `<div class="postbar-reply-chip">` +
+          `<span class="postbar-reply-text">Replying to <strong>${esc(displayNameOf(c.author))}</strong></span>` +
+          `<button class="postbar-reply-x" type="button" aria-label="Cancel reply">${svgIcon('close')}</button>` +
+        `</div>`;
+      replyChip.hidden = false;
+      const x = replyChip.querySelector('.postbar-reply-x');
+      x.addEventListener('mousedown', (e) => e.preventDefault());
+      x.addEventListener('click', endReply);
+      markAnswering(c.id);
+      syncChip();
+      try { input.focus({ preventScroll: true }); } catch { input.focus(); }
       NativeChrome.postBarText(input.value, input.value.length, true);
       NativeChrome.sync();
     };
@@ -13391,6 +13524,7 @@
     };
     const discard = () => {
       endEdit();
+      endReply();
       input.value = '';
       setPhoto(null);
       syncSend();
@@ -13508,6 +13642,7 @@
     // the web's copy of the words.
     NativeChrome.postBarHooks.discard = () => {
       endEdit();
+      endReply();
       input.value = '';
       setPhoto(null);
       syncSend();
@@ -13551,12 +13686,14 @@
       // what is already on its way.
       pick.disabled = true;
       bar.classList.add('is-sending');
+      const answering = replyTo;
       const res = await (chat
         ? chat.submit(input.value, photo)
-        : Store.addComment(post.id, input.value, photo)).catch(() => null);
+        : Store.addComment(post.id, input.value, photo, answering)).catch(() => null);
       pick.disabled = false;
       bar.classList.remove('is-sending');
       if (res && res.ok) {
+        if (replyTo === answering) endReply();
         // The like heart has buzzed on its confirmed write since the haptics
         // landed; its neighbour on the same row never did, which left the two
         // halves of the social row speaking different languages. LIGHT: a posted
@@ -13577,7 +13714,10 @@
         if (chat) { if (chat.onSent) chat.onSent(res); return; }
         if (thread) { thread.onPosted(res); return; }
         const fresh = rebuildPostCard('up');
-        const mine = fresh && [...fresh.querySelectorAll('.comments-list > .comment')].pop();
+        // A reply lands under what it answered, not at the end.
+        const id = res.comment && res.comment.id;
+        const mine = fresh && (id && fresh.querySelector(`.comment[data-comment="${CSS.escape(id)}"]`)
+          || [...fresh.querySelectorAll('.comments-list > .comment')].pop());
         // Down a long thread the new comment lands off screen, so the page
         // goes to it, as the sheet does (after the keys are down, which moves
         // the page under it), and the sparkles go off where you can see them.
@@ -13599,7 +13739,7 @@
       // photo that silently didn't go reads as one that did.
       // A message that didn't go always says so: a chat has no card that would
       // otherwise show the reader what happened.
-      if (photo || chat)
+      if (photo || chat || answering)
         toast((res && res.error) || (chat ? 'Couldn’t send that, try again.' : 'Couldn’t post your comment, try again.'));
       syncSend();
     });
@@ -22991,17 +23131,18 @@
     // text is empty, so the line simply doesn't appear.
     // A like on your comment quotes YOUR comment, so the row says which reply it
     // was (a picture-only reply has no words and draws no quote line).
-    const said = (n.kind === 'comment' || n.kind === 'mention' || n.kind === 'repost' ||
+    const said = (n.kind === 'comment' || n.kind === 'reply' || n.kind === 'mention' || n.kind === 'repost' ||
                   n.kind === 'commentlike')
       ? notePlain(n.text) : '';
     // A comment that is only a picture has no words to quote, so it says what it is.
-    const shown = said || (n.kind === 'comment' && n.image ? 'Sent a photo.' : '');
+    const shown = said || ((n.kind === 'comment' || n.kind === 'reply') && n.image ? 'Sent a photo.' : '');
     const quote = esc(shown.length > 90 ? shown.slice(0, 90).trimEnd() + '…' : shown);
     // NOTE the fallthrough here is `going`, not an error — a kind added in
     // store.js without an arm in this chain renders "is going to" and nothing
     // complains. Any new kind has to land above this line.
     const what =
       n.kind === 'comment' ? `commented on ${label}` :
+      n.kind === 'reply'   ? `replied to you on ${label}` :
       n.kind === 'like'    ? `liked ${label}` :
       n.kind === 'commentlike' ? `liked your comment on ${label}` :
       n.kind === 'mention' ? `mentioned you in ${label}` :
@@ -23063,7 +23204,7 @@
      faces reads as one system: a like and a comment are solid marks, the
      rest the icon set's line at a heavier stroke so it holds at 11px. */
   const NOTIF_MARK = {
-    like: 'heart', commentlike: 'heart', comment: 'comment', mention: 'at',
+    like: 'heart', commentlike: 'heart', comment: 'comment', reply: 'comment', mention: 'at',
     repost: 'repost', vote: 'poll', going: 'check', maybe: 'cal',
     follow: 'profileOn', circlejoin: 'circle',
   };
@@ -23616,6 +23757,109 @@
     // Through the app: the round trip can outlast the tap's activation, and
     // the back swipe off an unactivated entry skips the page under it.
     goKept(`#/chat/${encodeURIComponent(res.id)}`);
+  }
+
+  /* SAY HI IN MINI CITY (Zoe, 2026-12-12: "when someone says hi in mini city ... show their pfp and make the
+     view profile an icon in the top right, replace the d pad and button and add the chat nav from messages",
+     "bring up their profile info from the profile page as well as the chat direct message ui on a card on the
+     phone like a standard menu"). THE STANDARD SHEET over the city, wearing the thread sheet's height and its
+     bar (`sheet-scrim--thread`, `thread-live`): the profile page's head (photo with its charms, name, handle and
+     pronouns, the stat line, the bio), their profile as an icon in the panel's top right, then your DM with them
+     as the chat page draws it, and the chat page's message bar at the foot, standing where the pad was. What is
+     sent is a message in your chat with them in Messages; no chat is made until the first one goes. */
+  function openNeighbourSheet(username) {
+    const u = Store.user(username);
+    if (!u || sheetOpen) return;
+    const find = () => [...Store.chats(), ...Store.chatRequests()].find(c => c.kind === 'direct' && c.other === username) || null;
+    let c = find();
+    const can = Store.isAuthed() && canMessage(username);
+    const fc = Store.friendCount(username);
+    const cc = Store.communitiesReady() && Store.isAuthed() ? Store.communitiesOf(username).length : -1;
+    const posts = Store.isPrivate(username) && !Store.isFriend(username) ? -1 : Store.postsBy(username).length;
+    const stat = (ico, n, one, many) => `<span class="account-stat">${statIco(ico, n === 1 ? one : many)}<span class="account-stat-num">${n}</span></span>`;
+    const head =
+      `<div class="nb-head account">` +
+        `<a class="nb-profile" href="#/u/${esc(encodeURIComponent(username))}" aria-label="View ${esc(u.name)}’s profile">${svgIcon('profile')}</a>` +
+        `<div class="account-head">` +
+          (charmsOnFace(u) ? `<div class="charm-face">` : '') +
+          `<div class="account-photo${u.avatar ? '' : ' account-photo--empty'}">` +
+            (u.avatar
+              ? `<img src="${esc(sizedSrc(u.avatar, 130))}" crossorigin="anonymous" alt="" decoding="async">`
+              : `<span class="account-photo-initial" aria-hidden="true">${esc(initialOf(u.name || u.username))}</span>`) +
+          `</div>` +
+          (charmsOnFace(u) ? charmsOnFace(u) + `</div>` : '') +
+          `<div class="account-meta">` +
+            `<div class="account-id">` +
+              `<p class="account-name">${esc(u.name)}</p>` +
+              `<p class="account-handle">@${esc(u.username)}${u.pronouns ? ' · ' + esc(u.pronouns) : ''}</p>` +
+            `</div>` +
+            `<div class="account-stats">` +
+              (posts >= 0 ? stat('pencil', posts, 'post', 'posts') : '') +
+              stat('friends', fc, 'friend', 'friends') +
+              (cc >= 0 ? stat('circle', cc, 'circle', 'circles') : '') +
+            `</div>` +
+          `</div>` +
+        `</div>` +
+        (u.bio ? `<div class="account-bio nb-bio">${parasHtml(u.bio)}</div>` : '') +
+      `</div>`;
+    // the thread, or what stands in for it before there is one
+    const threadOf = () => c
+      ? threadHtml(c)
+      : `<li class="msg-empty">${can ? `Say hi. It lands in your chat with ${esc(u.name)} in Messages.`
+        : Store.isAuthed() ? `You can message friends, and people you follow.` : ''}</li>`;
+    const bar = can && (!c || (c.status === 'member' && !c.archived));
+    let items = null, list = null, wired = false;
+    const toFoot = () => { if (items) items.scrollTop = items.scrollHeight; };
+    const wire = () => { if (c && !wired && list) { wired = true; wireMessages(list, c.id); wireLinkTiles(list); } };
+    const repaint = (stick) => {
+      if (!list?.isConnected) return;
+      if (holdRepaint(() => repaint(stick))) return;
+      c = c ? Store.chat(c.id) : find();
+      const atFoot = items.scrollTop + items.clientHeight >= items.scrollHeight - 40;
+      patchThread(list, threadOf());
+      wire();
+      if (stick || atFoot) toFoot();
+      if (c && c.status === 'member') Store.markChatRead(c.id).then(syncNavDot, () => {});
+    };
+    const was = chatLive;
+    chatReply = null;
+    chatSong = null;
+    document.body.classList.add('thread-live');
+    openSheet({
+      scrimClass: 'sheet-scrim--thread sheet-scrim--neighbour',
+      head: head +
+        `<ol class="msg-list nb-thread" aria-label="Your chat with ${esc(u.name)}">${threadOf()}</ol>` +
+        (c && c.status === 'request'
+          ? `<div class="nb-request"><a class="pill-quiet" href="#/chat/${esc(encodeURIComponent(c.id))}">Open the request</a></div>` : ''),
+      wire: (scrim) => {
+        items = scrim.querySelector('.sheet-items');
+        list = scrim.querySelector('.nb-thread');
+        wire();
+        chatLive = () => repaint(false);
+        if (c && c.status === 'member') Store.markChatRead(c.id).then(syncNavDot, () => {});
+        requestAnimationFrame(() => { if (c && c.last) toFoot(); });
+      },
+      onClose: () => {
+        chatLive = was;
+        setChatReply(null);
+        document.body.classList.remove('thread-live');
+        resetPostBar();
+      },
+    });
+    if (!bar) return;
+    mountPostBar(null, {
+      submit: async (text, photo) => {
+        if (!c) {
+          const res = await Store.startDirectChat(username).catch(() => null);
+          if (!res || !res.ok) return res || { ok: false, error: 'Couldn’t start that chat, try again.' };
+          c = Store.chat(res.id);
+          if (!c) return { ok: false, error: 'Couldn’t start that chat, try again.' };
+        }
+        return Store.sendMessage(c.id, text, photo, chatReply && chatReply.id);
+      },
+      onSent: () => { setChatReply(null); repaint(true); },
+      onFocus: () => setTimeout(toFoot, 360),
+    });
   }
 
   /* A CIRCLE'S LINK IN A MESSAGE IS THE CIRCLE. An invite (openCommunityInvite)
@@ -24694,7 +24938,9 @@
     // rather than the whole view tearing down. friendRequestsHtml reads the live
     // notifFilter and yields '' under anything but All.
     const panelHtml = () => {
-      const list = notifFilter === 'all' ? all : all.filter(n => n.kind === notifFilter);
+      // A reply is a comment, under Comments.
+      const list = notifFilter === 'all' ? all
+        : all.filter(n => n.kind === notifFilter || (notifFilter === 'comment' && n.kind === 'reply'));
       // Only ever the newest page of it (see NOTIF_PAGE). The foot row asks for
       // the next one; it is a sibling of the list rather than a row in it, so the
       // reconcile below never mistakes it for an event.
@@ -32624,7 +32870,9 @@
         // their profile or your DM with them, the city one step back. canMessage is asked again here
         const who = typeof m.username === 'string' && Store.user(m.username) ? m.username : null;
         if (!who || who === Store.session() || Store.isBlocked(who)) return;
-        if (m.act === 'message' && canMessage(who)) messageUser(who);
+        // Say hi: their profile and your DM in a sheet over the city (openNeighbourSheet)
+        if (m.act === 'hi') openNeighbourSheet(who);
+        else if (m.act === 'message' && canMessage(who)) messageUser(who);
         else go('#/u/' + encodeURIComponent(who));
       } else if (m.cd === 'ready') {
         const best = Math.max(localBest(g.slug, live ? 'duo' : 'solo'), 0);

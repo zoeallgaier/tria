@@ -328,8 +328,24 @@ async function handle(table: string, rec: Row) {
     if (!author) return;
     const notified = new Set<string>();
 
+    // A reply (comment-replies.sql) is news first to whoever was answered,
+    // the post's owner included, so they hear it as a reply and only once.
+    if (rec.parent_id) {
+      const { data: parent } = await supabase.from('comments')
+        .select('author').eq('id', rec.parent_id).maybeSingle();
+      if (parent && parent.author !== rec.author) {
+        await sendTo(parent.author, {
+          title: `${author.name} replied to you`,
+          body: snip(rec.body) || `Replied on ${postLabel(post)}`,
+          tag: `post:${post.id}`, collapse: `comment:${rec.id}`,
+          url: commentAt(post.id, rec.id),
+        });
+        notified.add(parent.author);
+      }
+    }
+
     // The post's owner hears about the comment (unless they commented on their own).
-    if (post.author !== rec.author) {
+    if (post.author !== rec.author && !notified.has(post.author)) {
       await sendTo(post.author, {
         title: `${author.name} commented`,
         body: snip(rec.body) || `Commented on ${postLabel(post)}`,

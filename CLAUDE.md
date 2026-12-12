@@ -75,6 +75,9 @@ The bullets below are what to know before you open it.
   reposted by others. Needs `repost-audience.sql`.
 - **A private post wears a lock** (list audience or invite-only circle), one
   mark per Frames tile (`frameMarkHtml`: lock, else play, else trio).
+- **Reply chains** (2026-12-12): `comments.parent_id`, drawn one level deep
+  (`threadRows`), Reply in the meta line, a "Replying to" chip on the bar
+  (`postBarReply`). Needs `comment-replies.sql` (`Store.commentRepliesReady`).
 - **Comments and likes are sheets** over a feed on a phone; hold your own
   comment for Edit and Delete. **A link lands on its row** (`?c=`, `?m=`),
   washed in `--heart`. **An Updates row** is a face, a mark and a preview.

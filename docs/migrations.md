@@ -10,6 +10,7 @@ update this file (and the feature's doc) when you confirm one.
 
 | File | What waits on it | Fallback flag |
 | --- | --- | --- |
+| `supabase/comment-replies.sql` | reply chains in comments (and the push's "replied to you", which needs a redeploy) | `Store.commentRepliesReady` |
 | `supabase/post-mix.sql` | more than one thing in a post | `Store.postMixReady` |
 | `supabase/minigames.sql` | CyberDefense runs and the board (`game_runs`) | `Store.gamesReady` |
 | `supabase/tria-city.sql` | Mini City homes on the account (`city_homes`) | `Store.cityReady` |
@@ -25,7 +26,8 @@ update this file (and the feature's doc) when you confirm one.
 
 Also not done: the `nudge` Edge Function's REV 2026-11-12b (Send me a test) is
 **not deployed** (see admin.md); the push function (`push` folder, deployed slug
-`swift-processor`) has several changes waiting on a redeploy (comment seeks
+`swift-processor`) has several changes waiting on a redeploy (a reply's push
+to whoever was answered, 2026-12-12; comment seeks
 REV 2026-11-05, `plain()` learning `</li>` and `<br>`, quote reach `canRead`,
 circles); provider sign-in's dashboard half (`supabase/OAUTH-SETUP.md`); the
 APNs `.p8` key. App Store Connect's privacy label needs "Product Interaction,
