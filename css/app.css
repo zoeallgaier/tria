@@ -4527,6 +4527,10 @@ body.postbar-live main { padding-bottom: 6.5rem; }
 .card--photo .byline { padding-inline: var(--inset); }
 .card--photo .card-foot { padding: 0 var(--inset) 1rem; }
 .card--photo .tags { margin-top: 0.6rem; }
+/* What else a Frame carries (post-mix.sql, 2026-12-12): a song, a take, a
+   poll, a plan's place and time, under the picture at the words' inset. */
+.card--photo .card-extras { padding-inline: var(--inset); margin-top: 0.9rem; }
+.card--photo .card-extras > :first-child { margin-top: 0; }
 
 /* ── Frame video (feed playback) ────────────────────────────────────────────
    The poster reveal above is untouched (wireFrameVideo calls the same
@@ -11970,6 +11974,7 @@ body[data-ambient="none"] .pf-row-swatch {
   .card--photo .card-passed,
   .card--photo .card-foot { padding-inline: var(--gutter); }
   .card--photo [data-tile] { margin-inline: var(--gutter); }
+  .card--photo .card-extras { padding-inline: var(--gutter); }
 
   /* Tapped photo goes full-bleed edge-to-edge, uncropped (portraits letterbox,
      landscapes span the full width). Drop the desktop padding + inset caps. */
@@ -13657,92 +13662,45 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 .charm--worn-b { left: 63.4%; top: 63.4%; }
 
 /* THE FACE, HELD UP (openFaceView, 2026-12-12): a profile's photo and its
-   charms lifted into the middle of a frosted veil of the page's own paper.
-   The face box is FLIPped from the page, so its charms keep their rim. */
+   charms lifted onto the page's own paper, solid, no fades and no stars
+   (Zoe: "no opacity and sparkles, simpllify it all"). The face box is
+   FLIPped from the page, so its charms keep their rim. */
 .account-head .is-holdable { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .account-head .is-holdable .charm--worn { pointer-events: auto; }
 .account-head .is-holdable:focus-visible { outline: 2px solid var(--heart); outline-offset: 4px; border-radius: 50%; }
 .face-view {
-  --fv-veil: 1;
   --fv-size: min(70vw, 50dvh, 320px);
   position: fixed; inset: 0; z-index: 260;
   display: grid; place-items: center;
   padding: calc(env(safe-area-inset-top) + 1rem) 1.5rem calc(env(safe-area-inset-bottom) + 1rem);
+  background: var(--bg);
   touch-action: none;
   -webkit-user-select: none; user-select: none;
 }
-.face-view::before {
-  content: ''; position: absolute; inset: 0;
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
-  -webkit-backdrop-filter: blur(22px) saturate(1.4);
-  backdrop-filter: blur(22px) saturate(1.4);
-  opacity: 0;
-  transition: opacity 0.32s var(--ease-soft);
-}
-.face-view.open::before { opacity: var(--fv-veil); }
-.face-view.closing::before { transition-duration: 0.26s; }
-@media (prefers-reduced-transparency: reduce) {
-  .face-view::before { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
+.face-view.closing { background: transparent; }
+.face-view.closing .fv-cap { visibility: hidden; }
 .fv-stage {
-  position: relative;
   display: flex; flex-direction: column; align-items: center;
   gap: 1.4rem;
   width: 100%; max-width: 420px;
 }
-.fv-face { position: relative; width: var(--fv-size); transform-origin: 0 0; will-change: transform; }
+.fv-face { position: relative; width: var(--fv-size); transform-origin: 0 0; }
 .fv-face > .account-photo { width: 100%; flex: none; }
 .fv-face .account-photo-initial { font-size: calc(var(--fv-size) * 0.42); }
-.fv-face .charm--worn {
-  pointer-events: auto; cursor: pointer;
-  transition: opacity 0.24s var(--ease-soft);
-}
-.fv-face:has(.charm--worn.is-lit) .charm--worn:not(.is-lit) { opacity: 0.5; }
-.charm--worn.is-pop { animation: charm-pop 0.62s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
-@keyframes charm-pop {
-  0%   { transform: scale(1) rotate(0deg); }
-  35%  { transform: scale(1.32) rotate(-10deg); }
-  65%  { transform: scale(1.12) rotate(6deg); }
-  100% { transform: scale(1.16) rotate(0deg); }
-}
-.charm--worn.is-lit { transform: scale(1.16); }
-.fv-cap {
-  display: flex; flex-direction: column; align-items: center;
-  text-align: center;
-  opacity: 0; transform: translateY(10px);
-  transition: opacity 0.3s var(--ease-soft) 0.12s, transform 0.42s var(--ease) 0.12s;
-}
-.face-view.open .fv-cap { opacity: 1; transform: none; }
-.face-view.closing .fv-cap { transition-delay: 0s; transition-duration: 0.16s; }
+.fv-cap { width: 100%; text-align: center; }
 .fv-name {
   margin: 0;
   font-family: 'Instrument Serif', 'Times New Roman', serif; font-style: italic;
   font-size: 2rem; line-height: 1.1; color: var(--text);
 }
 .fv-handle { margin: 0.15rem 0 0; font-size: 0.95rem; color: var(--muted); }
-.fv-charms {
-  display: flex; flex-wrap: wrap; justify-content: center;
-  gap: 0.5rem; margin-top: 1.1rem;
-}
-.fv-charm {
-  display: flex; align-items: center; gap: 0.55rem;
-  min-height: 52px; max-width: 100%;
-  padding: 0.45rem 1rem 0.45rem 0.55rem;
-  border: var(--pill-edge); border-radius: 999px;
-  background: color-mix(in srgb, var(--surface) 60%, transparent);
-  color: var(--text); font: inherit; text-align: left;
-  cursor: pointer;
-  transition: background 0.24s var(--ease-soft);
-}
-.fv-charm.is-lit { background: color-mix(in srgb, var(--heart) 16%, var(--surface)); }
-.fv-charm-ico { width: 38px; height: 38px; flex: none; }
-.fv-charm-words { display: flex; flex-direction: column; line-height: 1.2; }
+.fv-charms { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1.1rem; text-align: left; }
+.fv-charm { display: flex; align-items: center; gap: 0.7rem; min-height: 52px; }
+.fv-charm-ico { width: 40px; height: 40px; flex: none; }
+.fv-charm-words { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .fv-charm-name { font-family: 'Instrument Serif', 'Times New Roman', serif; font-size: 1.15rem; }
 .fv-charm-line { font-size: 0.82rem; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) {
-  .charm--worn.is-pop { animation: none; }
-  .fv-cap { transform: none; transition: opacity 0.2s; }
-}
+.fv-save { flex: none; min-height: 44px; padding: 0 1.1rem; }
 
 /* An unlock: the charm big, its name in the serif, what earned it. */
 .charm-unlock {

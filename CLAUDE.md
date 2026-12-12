@@ -926,15 +926,19 @@ words in the colour (mentions, Going), the dot.
 
 **Zoe: "add tapping a charm or pfp to expand it prettily on someone profile
 page".** `wireFaceView` makes a profile head's face box (`.charm-face`, or the
-bare `.account-photo`) a button; a tap opens `openFaceView`: the box FLIPs off
-the page (charms riding the rim) into a `.face-view` veil of the page's paper
-(blur, z 260, locks the page so native chrome stands down), photo at
-`sizedSrc(…, 640)` swapped in once decoded, the name in the italic serif, and
-a `.fv-charm` pill per worn charm (`FACE_CHARM_LINE`, worded for anyone's).
-A tap on a charm, on the page or in the viewer, lights it (`is-pop`, the rest
-dim, its row washed in `--heart`, `burstFace` in the charm's own colour,
-`hapticFeel('sparkle')`). Any other tap, Escape or a pull past 90px flies it
-home; route() drops it (`dismissFaceView`). No photo and no charms: no tap.
+bare `.account-photo`) a button, a charm on it too; a tap opens
+`openFaceView`: the box FLIPs off the page (charms riding the rim) onto a
+`.face-view` of SOLID paper (z 260, locks the page so native chrome stands
+down), photo at `sizedSrc(…, 640)` swapped in once decoded, the name in the
+italic serif, and a `.fv-charm` row per worn charm (`FACE_CHARM_LINE`, worded
+for anyone's). **Simplified the same day** (Zoe: "no opacity and sparkles,
+simpllify it all"): no fades, no blur, no lit charm, no stars, no pull down;
+a tap or Escape flies it home, route() drops it (`dismissFaceView`). No photo
+and no charms: no tap. **Save** (Zoe: "allow for saving charms to your own
+charms stack"): someone else's STICKER charm has a Save pill (`saveCharm`):
+its PNG is fetched and uploaded as a sticker of yours (`Store.uploadSticker`),
+so it joins your picker's stack on every device, not worn until picked; the
+line charms are earned and have none. Fifty is still the cap.
 
 ## Charms: solid, in a heart's colour, on every byline (2026-11-12)
 

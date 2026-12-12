@@ -29340,21 +29340,20 @@
   /* ── The face, held up ───────────────────────────────────────────────────── */
   /* THE FACE, HELD UP (Zoe, 2026-12-12: "add tapping a charm or pfp to
      expand it prettily on someone profile page"). A tap on a profile's photo
-     lifts it, charms and all, off the page into the middle of a frosted veil
-     of the page's own paper (a FLIP of the whole face box, so the charms ride
-     the rim as it grows), with the name under it and a row a charm saying
-     what each one is. A tap on a charm, on the page or in the viewer, lights
-     that one: it pops on the rim, its row washes in the heart, and stars
-     burst off it in the wearer's colour. A tap anywhere else, Escape or a
-     pull down flies the face home. It locks the page, so native chrome
-     stands down (`overlaid`), and route() takes it down at once. */
+     lifts it, charms and all, off the page onto the page's own paper (a FLIP
+     of the whole face box, so the charms ride the rim as it grows), with the
+     name under it and a row a charm saying what each one is. Then simplified
+     the same day (Zoe: "no opacity and sparkles, simpllify it all"): solid
+     paper, no lit charm, no stars, no pull. A tap or Escape flies it home.
+     It locks the page, so native chrome stands down (`overlaid`), and
+     route() takes it down at once. */
   const FACE_CHARM_LINE = {
     word: 'Published a first post.', mutual: 'Shared Tria with a friend.',
     joined: 'Joined a circle.', founder: 'Started a circle.',
     sunny: 'Answered the daily.', repeat: 'Shared a song.', bat: 'Happy Halloween.',
   };
   let faceView = null;   // { el, from, close }
-  function openFaceView(u, from, lit) {
+  function openFaceView(u, from) {
     if (faceView || !u || !from || !from.isConnected) return;
     const charms = Store.charmsReady() ? (u.charms || []).filter(k => charmOf(k)) : [];
     if (!u.avatar && !charms.length) return;
@@ -29376,8 +29375,7 @@
               ? `<img src="${esc(first || big)}" crossorigin="anonymous" alt="" decoding="async">`
               : `<span class="account-photo-initial" aria-hidden="true">${esc(initialOf(u.name || u.username))}</span>`) +
           `</div>` +
-          charms.map((k, i) => charmSvg(k, `charm--worn charm--worn-${i ? 'b' : 'a'}`, u)
-            .replace('<svg ', `<svg data-i="${i}" `)).join('') +
+          charms.map((k, i) => charmSvg(k, `charm--worn charm--worn-${i ? 'b' : 'a'}`, u)).join('') +
         `</div>` +
         `<div class="fv-cap">` +
           `<p class="fv-name">${esc(u.name)}</p>` +
@@ -29386,10 +29384,13 @@
             ? `<div class="fv-charms">` + charms.map((k, i) => {
                 const c = charmOf(k);
                 const line = c.custom ? (self ? 'Your own sticker.' : 'Their own sticker.') : (FACE_CHARM_LINE[k] || c.how);
-                return `<button type="button" class="fv-charm" data-i="${i}">` +
+                const canSave = c.custom && !self && Store.isAuthed();
+                return `<div class="fv-charm">` +
                   charmSvg(k, 'fv-charm-ico', u) +
                   `<span class="fv-charm-words"><span class="fv-charm-name">${esc(c.name)}</span>` +
-                  `<span class="fv-charm-line">${esc(line)}</span></span></button>`;
+                  `<span class="fv-charm-line">${esc(line)}</span></span>` +
+                  (canSave ? `<button type="button" class="pill-quiet fv-save" data-key="${esc(k)}">Save</button>` : '') +
+                  `</div>`;
               }).join('') + `</div>`
             : '') +
         `</div>` +
@@ -29414,9 +29415,7 @@
       const s = r0.width / r1.width;
       return `translate(${r0.left - r1.left}px, ${r0.top - r1.top}px) scale(${s})`;
     };
-    const still = prefersReduced();
-    const r0 = from.getBoundingClientRect();
-    const start = still ? null : flipTo(r0);
+    const start = prefersReduced() ? null : flipTo(from.getBoundingClientRect());
     if (start) {
       from.style.visibility = 'hidden';
       try {
@@ -29426,26 +29425,6 @@
     }
     requestAnimationFrame(() => el.classList.add('open'));
     el.focus({ preventScroll: true });
-
-    let litAt = -1;
-    const light = (i) => {
-      const mark = face.querySelector(`.charm--worn[data-i="${i}"]`);
-      if (!mark) return;
-      litAt = i;
-      face.querySelectorAll('.charm--worn').forEach(m => {
-        m.classList.toggle('is-lit', m === mark);
-        m.classList.remove('is-pop');
-      });
-      void mark.getBoundingClientRect();
-      mark.classList.add('is-pop');
-      el.querySelectorAll('.fv-charm').forEach(b => b.classList.toggle('is-lit', +b.dataset.i === i));
-      hapticFeel('sparkle');
-      if (prefersReduced()) return;
-      const ink = getComputedStyle(mark).color || 'var(--heart)';
-      const custom = mark.classList.contains('charm--sticker');
-      const inks = CIRCLE_SPARKS.map((_, j) => custom ? `var(${j % 2 ? '--brand-end' : '--brand-start'})` : ink);
-      setTimeout(() => { if (mark.isConnected) burstFace(mark, false, inks); }, 90);
-    };
 
     let closing = false;
     const close = (instant) => {
@@ -29460,8 +29439,8 @@
       if (instant) { done(); return; }
       el.classList.remove('open');
       el.classList.add('closing');
-      // Leave from wherever a drag or the opening spring has it, measured
-      // against the box's resting place.
+      // Leave from wherever the opening spring has it, measured against the
+      // box's resting place.
       const now = getComputedStyle(face).transform;
       try { face.getAnimations().forEach(a => a.cancel()); } catch {}
       face.style.transform = '';
@@ -29477,48 +29456,52 @@
           return;
         } catch {}
       }
-      unhide();
-      setTimeout(() => el.remove(), 260);
+      done();
     };
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
 
-    // A tap on a charm (the rim's or its row) lights it; anywhere else goes home.
-    let dragged = false;
+    // Save takes someone's sticker into your own charms; any other tap goes home.
     el.addEventListener('click', (e) => {
-      if (dragged) { dragged = false; return; }
-      const hit = e.target.closest('.charm--worn[data-i], .fv-charm');
-      if (hit) { light(+hit.dataset.i); return; }
+      const save = e.target.closest('.fv-save');
+      if (save) { saveCharm(save); return; }
       close();
     });
-    // A pull down carries the face with the finger and lets it go past 90px.
-    let y0 = null, dy = 0;
-    el.addEventListener('pointerdown', (e) => { if (e.isPrimary) { y0 = e.clientY; dy = 0; } });
-    el.addEventListener('pointermove', (e) => {
-      if (y0 == null || closing) return;
-      dy = Math.max(0, e.clientY - y0);
-      if (dy > 6) dragged = true;
-      if (!dragged) return;
-      face.style.transform = `translateY(${dy}px)`;
-      el.style.setProperty('--fv-veil', String(Math.max(0.35, 1 - dy / 420)));
-    });
-    const let_go = () => {
-      if (y0 == null) return;
-      y0 = null;
-      if (!dragged || closing) return;
-      if (dy > 90) { close(); return; }
-      el.style.removeProperty('--fv-veil');
-      try {
-        face.animate([{ transform: face.style.transform }, { transform: 'none' }], { duration: 320, easing: springEase() });
-      } catch {}
-      face.style.transform = '';
-      setTimeout(() => { dragged = false; }, 0);
-    };
-    el.addEventListener('pointerup', let_go);
-    el.addEventListener('pointercancel', let_go);
 
     faceView = { el, close };
-    if (lit != null && lit >= 0) setTimeout(() => { if (faceView && faceView.el === el && litAt < 0) light(lit); }, still ? 0 : 380);
+  }
+  /* SAVING SOMEONE'S CHARM (Zoe, 2026-12-12: "allow for saving charms to your
+     own charms stack"). Only a sticker can be saved: the line charms are
+     earned, never handed over. Its PNG is copied into your own media folder
+     as a sticker of yours (Store.uploadSticker), so it joins your stack in
+     the picker on every device; nothing is worn until you pick it there. */
+  async function saveCharm(btn) {
+    const me = Store.currentUser();
+    if (!me || btn.disabled) return;
+    const mine = stickersSeen(me.id);
+    if (mine.length >= STICKER_MAX) { toast('You have fifty charms. Delete one in Edit profile first.'); return; }
+    btn.disabled = true;
+    btn.textContent = 'Saving';
+    try {
+      const res = await fetch(Store.stickerUrl(btn.dataset.key));
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      const uri = await new Promise((ok, no) => {
+        const r = new FileReader();
+        r.onload = () => ok(r.result);
+        r.onerror = no;
+        r.readAsDataURL(blob);
+      });
+      const k = await Store.uploadSticker(uri);
+      seeStickers(me.id, stickerOrder([...mine, k]));
+      hapticTap('LIGHT');
+      btn.textContent = 'Saved';
+      toast('Saved to your charms.');
+    } catch {
+      btn.disabled = false;
+      btn.textContent = 'Save';
+      toast('Couldn’t save that charm.');
+    }
   }
   function dismissFaceView() { if (faceView) faceView.close(true); }
   // A profile's face: the photo, or one of its charms, held up.
@@ -29531,13 +29514,9 @@
     box.setAttribute('role', 'button');
     box.tabIndex = 0;
     box.setAttribute('aria-label', `See ${u.name}’s photo${charms.length ? ' and charms' : ''}`);
-    box.querySelectorAll('.charm--worn').forEach((m, i) => { m.dataset.i = String(i); });
-    box.addEventListener('click', (e) => {
-      const mark = e.target.closest('.charm--worn[data-i]');
-      openFaceView(u, box, mark ? +mark.dataset.i : null);
-    });
+    box.addEventListener('click', () => openFaceView(u, box));
     box.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFaceView(u, box, null); }
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openFaceView(u, box); }
     });
   }
 
