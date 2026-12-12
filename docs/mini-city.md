@@ -33,7 +33,8 @@ takes, Notes, Frames, Finds, Polls, Place takes, Activities, Music and podcast t
 plans. dont make up words when standard vocab exists"): Plans was the Commons' label for an hour, and its button
 said See plans; both say Activities now, as Tria does everywhere. **The Thrift Store opens the maker at once** (Zoe:
 "thrift store should open immediately too"), on a tap as its door's button already did, in Tria or not; its card is
-gone. The sundial is the one place left with a card first.
+gone. **And the sundial is today's daily at once** in Tria (Zoe: "fix the daily too"); outside Tria, where the daily
+can't open, its card stays. No place in Tria shows a card first now.
 
 **SAY HI is Tria's sheet over the city (2026-12-12)** (Zoe: "when someone says hi in mini city and their profile
 info shows up, show their pfp and make the view profile an icon in the top right, replace the d pad and button and

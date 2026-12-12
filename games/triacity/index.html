@@ -7327,7 +7327,8 @@ const feedOf = (P) => inTria && P.go && P.go.some(([k]) => FEEDS.has(k));
 const showPlace = (P) => {
   // the Base in Tria is CyberDefense's own sheet at once, no card first (Zoe, 2026-12-12: "cyberdefense can just
   // bring up its menu remove the initial one")
-  if (inTria && P.go && P.go[0] && P.go[0][0] === 'cyberdefense') { closeCard(); if (player) player.goal = null; return follow('go:cyberdefense'); }
+  // and the sundial is today's daily at once (Zoe, 2026-12-12: "fix the daily too")
+  if (inTria && P.go && P.go[0] && (P.go[0][0] === 'cyberdefense' || P.go[0][0] === 'daily')) { closeCard(); if (player) player.goal = null; return follow('go:' + P.go[0][0]); }
   // and the Thrift Store is the Mini maker at once, in Tria or not (Zoe, 2026-12-12: "thrift store should open
   // immediately too")
   if (P.go && P.go[0] && P.go[0][0] === 'mini') { closeCard(); if (player) player.goal = null; return follow('go:mini'); }
