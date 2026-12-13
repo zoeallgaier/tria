@@ -95,7 +95,9 @@ html.watch #cv{pointer-events:none;cursor:default}
 /* it sits over the pad, never on it (Zoe, 2026-12-03: "all info above buttons") */
 .card{position:absolute;left:14px;right:14px;bottom:10px;z-index:2;pointer-events:auto;display:flex;align-items:center;gap:12px;
   padding:14px 10px 14px 18px;border-radius:var(--radius-soft);
-  background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel);
+  /* solid, Tria's own menu surface, not glass (Zoe, 2026-12-12: "lets make mini city menus the normal darker bg
+     and use normal tokens"): the town no longer shows through what you're reading */
+  background:var(--surface);border:var(--glass-edge);box-shadow:0 10px 34px rgba(0,0,0,.18);
   animation:rise var(--dur-quick) var(--ease) both}
 .card-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .card-nm{margin:0;font:italic 400 1.45rem/1.15 'Instrument Serif',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

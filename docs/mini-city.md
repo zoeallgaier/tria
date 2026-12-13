@@ -55,9 +55,9 @@ shape (`sheet-scrim--thread sheet-scrim--neighbour`, `thread-live`, 74dvh), the 
 size (`.nb-head`, the `.account-*` markup: photo and charms, name, @handle always shown, stats, and the bio in the
 column under them as on the profile page, Zoe: "bio should go in the same place as profiles too"), their profile
 an icon in the panel's top right (`.nb-profile`), then the DM as the chat page draws it (`threadHtml`,
-`patchThread`, `wireMessages`, its `.chat-head` hidden; their bubbles solid, `--text` 11% into `--bg`, since
---surface vanished on the glass over the city, Zoe 2026-12-12: "the other persons chats on mini menus are falling
-into the background"), and the chat page's message bar (`mountPostBar` in chat
+`patchThread`, `wireMessages`, its `.chat-head` hidden; their bubbles `--surface-2`, since a bubble's
+`--surface` is the sheet's own panel, Zoe 2026-12-12: "the other persons chats on mini menus are falling into the
+background", "use normal tokens"), and the chat page's message bar (`mountPostBar` in chat
 mode) at the foot, over the pad and button. A send goes into your DM in Messages; with no DM yet the first send
 calls `start_direct_chat`, so saying hi and leaving makes no empty chat. The sheet takes `chatLive` while open and
 gives it back. The bar only where `canMessage` allows; a pending request shows Open the request. Outside Tria, and
@@ -88,7 +88,9 @@ My Mini alone, Mini Heights' card and its action button say Look (no Go home), t
 delete it if My Space isn't coming back. **THE BAR over the city**: the line under the title ran wider than its
 capsule (residents, your room, season, weather) and spilled under the back disc, the capsule stood taller than
 the disc, and the right was empty. Now the back disc, the title capsule and **THE SKY** (`#sky`, `skyGlyph`,
-`SKY_GLYPH`: the weather's glyph and temperature, a tap its card) are one panel glass at one height, 44; the line
+`SKY_GLYPH`: the weather's glyph and temperature, a tap its card) are one panel glass at one height, 44 (the city's CARDS, `.card`, the menus over the town, are NOT glass since
+2026-12-12: solid `--surface`, Tria's menu surface, Zoe: "lets make mini city menus the normal darker bg and use
+normal tokens"); the line
 is the residents alone. **The season is never written** (Zoe: "the season doesnt need to be stated visually");
 the trees, snow and light show it, and the readout's "Early winter · Overcast 43°" below is history. The city's first-run toast no longer sits
 over the maker (`openMaker` hides it). Everything below about My Space is history. **The same day, THE CRUMB** (Zoe: "combine the center and

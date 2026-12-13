@@ -10487,12 +10487,10 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 .nb-profile svg { width: 24px; height: 24px; }
 .nb-thread { padding-top: 0.25rem; border-top: 1px solid var(--rule); margin-top: 1.1rem; }
 .nb-thread .chat-head { display: none; }
-/* Their messages stand off the glass (Zoe, 2026-12-12: "the other persons chats on mini menus are falling into
-   the background"): --surface is the paper's own near twin, and over the panel's see-through glass and the city
-   behind it, it vanished. Here it is solid, a step of ink into the paper, so it reads on any colour and in dark. */
-.nb-thread .msg:not(.msg--mine) .msg-bubble {
-  background: color-mix(in srgb, var(--text) 11%, var(--bg));
-}
+/* Their messages stand off the sheet (Zoe, 2026-12-12: "the other persons chats on mini menus are falling into
+   the background", then "use normal tokens"): a bubble is --surface, which IS a sheet's panel, so here it is
+   --surface-2, the token for what is lifted on --surface. */
+.nb-thread .msg:not(.msg--mine) .msg-bubble { background: var(--surface-2); }
 .nb-thread .msg-empty { margin: 1.4rem 0; text-align: center; }
 .nb-request { display: flex; justify-content: center; margin-top: 0.75rem; }
 /* A MINI CITY PLACE'S FEED (openPlaceSheet, 2026-12-12): the same height, its
