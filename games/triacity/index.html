@@ -2031,32 +2031,25 @@ function crownOf(seed, { h, r, wide = 1, tall = 1, n = 12, flat = 0 }) {
    broken the outer leaves are; accent a second colour turning in patches over `accentAt`; eyes an aspen's dark
    marks; berries the odd fleck of fruit */
 const broadleaf = (o) => {
-  const { h, r, trunk = 3, bark = 'bark', leaf = 'leaf', accent = null, accentAt = 0.8, seed, lean = 3, forks = 3, eyes = false, holes = 0.34, berries = null, berryP = 0.965, bare = false } = o;
+  const { h, r, trunk = 3, bark = 'bark', leaf = 'leaf', accent = null, accentAt = 0.8, seed, lean = 3, forks = 3, eyes = false, holes = 0.34, berries = null, berryP = 0.965 } = o;
   const wide = o.wide || 1, tall = o.tall || 1;
   const C = crownOf(seed, o), fz = o.fork ?? h - r * tall * 1.35;
   const F = [(hash(1, 1, seed) - 0.5) * lean, (hash(1, 2, seed) - 0.5) * lean, fz];
   const LIMBS = C.slice(1).filter(c => c[2] > fz).slice(0, forks).map(c => [F, [F[0] + (c[0] - F[0]) * 0.8, F[1] + (c[1] - F[1]) * 0.8, F[2] + (c[2] - F[2]) * 0.8]]);
   // twigs: from each limb's end out toward the clumps beside it, seen through the holes
-  const TWIGS = (bare ? C.slice(1).filter(c => c[2] > fz - 6) : C.slice(1 + forks).filter(c => c[2] > fz - 4).slice(0, 5)).map(c => [[F[0] + (c[0] - F[0]) * 0.35, F[1] + (c[1] - F[1]) * 0.35, F[2] + (c[2] - F[2]) * 0.4], c]);
-  // BARE (THE SEASONS, 2026-12-04): the same tree in winter, no leaves, a twig out to every clump and sprigs
-  // fanning up and out of each, so the crown still reads as its shape. Each sprig carries its own box, a quick no
-  const SPRIGS = bare ? C.slice(1).flatMap((c, k) => [0, 1, 2].map(q => {
-    const a = hash(k, q + 20, seed) * Math.PI * 2, up = 0.3 + hash(k, q + 30, seed) * 0.6, L = c[3] * (0.7 + hash(k, q + 40, seed) * 0.5);
-    const A = [c[0], c[1], c[2]], B = [c[0] + Math.cos(a) * (1 - up * 0.5) * L, c[1] + Math.sin(a) * (1 - up * 0.5) * L, c[2] + up * L];
-    return [A, B, Math.min(A[0], B[0]) - 1, Math.max(A[0], B[0]) + 1, Math.min(A[1], B[1]) - 1, Math.max(A[1], B[1]) + 1, Math.min(A[2], B[2]) - 1, Math.max(A[2], B[2]) + 1];
-  })) : [];
+  const TWIGS = C.slice(1 + forks).filter(c => c[2] > fz - 4).slice(0, 5).map(c => [[F[0] + (c[0] - F[0]) * 0.35, F[1] + (c[1] - F[1]) * 0.35, F[2] + (c[2] - F[2]) * 0.4], c]);
   const reach = r * wide * 1.5 + 3, top = h + r * 0.45 + 4, T0 = [0, 0, 0];
   // what can be asked about quickly: below the lowest clump there are no leaves, and away from the trunk's line
   // and the limbs' there's no wood
   const leafLo = Math.min(...C.map(c => c[2] - c[3] * 1.15)), woodR = Math.max(trunk * 2.2, hyp(F[0], F[1]) + trunk * 1.6) + 1;
-  const limbR = Math.max(...LIMBS.concat(TWIGS, SPRIGS).map(([A, B]) => hyp(B[0], B[1]))) + trunk + 1;
+  const limbR = Math.max(...LIMBS.concat(TWIGS).map(([A, B]) => hyp(B[0], B[1]))) + trunk + 1;
   return Object.assign((sw = 0) => (x, y, z) => {
     if (z > top || z < 0) return null;
     const bnd = sw * 3 * Math.min(1, z / h) ** 2, X = x - bnd, Y = y + bnd;
     if (X * X + Y * Y > reach * reach) return null;
     const rr2 = X * X + Y * Y;
     // the leaves
-    if (z > leafLo && !bare) for (let j = 0; j < C.length; j++) {
+    if (z > leafLo) for (let j = 0; j < C.length; j++) {
       const c = C[j], dx = X - c[0], dy = Y - c[1], dz = (z - c[2]) * 1.12, cr = c[3];
       const d2 = dx * dx + dy * dy + dz * dz; if (d2 > cr * cr * 1.5) continue;
       const q = Math.sqrt(d2) / cr, n = vnoise3(X / 2.4, Y / 2.4, z / 2.4, seed + j);
@@ -2083,7 +2076,6 @@ const broadleaf = (o) => {
     // the limbs, then the twigs
     for (const [A, B] of LIMBS) if (segAt(X, Y, z, A, B) < trunk * (0.62 - 0.34 * segAt.t)) return eyes && hash(Math.floor(z / 2.6), 3, seed) > 0.85 ? 'chrome@1' : bark;
     for (const [A, B] of TWIGS) if (segAt(X, Y, z, A, B) < 0.75) return bark + '-';
-    for (const q of SPRIGS) if (X >= q[2] && X <= q[3] && Y >= q[4] && Y <= q[5] && z >= q[6] && z <= q[7] && segAt(X, Y, z, q[0], q[1]) < 0.6) return bark + '-';
     return null;
   }, { r: reach + 2, z: top + 1 });
 };
@@ -2391,16 +2383,16 @@ const greenhouseO = (x, y, z) => {
 // A kind with seeds has VARIANTS, `kind_1` and on, the same tree grown from another seed
 const PLANTS_O = {};
 const TREE_KINDS = {
-  cottonwood: { seeds: [501, 521, 531], make: (s, i, b) => broadleaf({ bare: b, h: 96 - i * 6, r: 30 - i * 2, wide: 1.15, tall: 0.95, trunk: 5, n: 14, forks: 4, leaf: 'leaf', accent: 'gold', accentAt: 0.84, seed: s }) },
-  maple: { seeds: [502, 522, 532], make: (s, i, b) => broadleaf({ bare: b, h: 74 - i * 4, r: 25, trunk: 3.4, n: 12, leaf: i === 1 ? 'leaf' : 'ember', accent: i === 1 ? 'ember' : 'gold', accentAt: i === 1 ? 0.6 : i === 2 ? 0.55 : 0.74, seed: s }) },
-  oak: { seeds: [503, 523, 533], make: (s, i, b) => broadleaf({ bare: b, h: 54 + i * 4, r: 22, wide: 1.3, tall: 0.8, trunk: 3, n: 13, forks: 4, lean: 7, leaf: 'olive', accent: 'ember', accentAt: 0.84, seed: s }) },
-  aspen: { seeds: [504, 524, 534], make: (s, i, b) => broadleaf({ bare: b, h: 94 - i * 8, r: 16, tall: 2, trunk: 2.1, bark: 'pearl', eyes: true, n: 16, forks: 3, fork: 30 - i * 3, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.76, holes: 0.38, seed: s }) },
-  aspen2: { seeds: [505], make: (s, i, b) => broadleaf({ bare: b, h: 74, r: 14, tall: 1.9, trunk: 1.9, bark: 'pearl', eyes: true, n: 14, forks: 3, fork: 22, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.7, holes: 0.38, seed: s }) },
+  cottonwood: { seeds: [501, 521, 531], make: (s, i) => broadleaf({ h: 96 - i * 6, r: 30 - i * 2, wide: 1.15, tall: 0.95, trunk: 5, n: 14, forks: 4, leaf: 'leaf', accent: 'gold', accentAt: 0.84, seed: s }) },
+  maple: { seeds: [502, 522, 532], make: (s, i) => broadleaf({ h: 74 - i * 4, r: 25, trunk: 3.4, n: 12, leaf: i === 1 ? 'leaf' : 'ember', accent: i === 1 ? 'ember' : 'gold', accentAt: i === 1 ? 0.6 : i === 2 ? 0.55 : 0.74, seed: s }) },
+  oak: { seeds: [503, 523, 533], make: (s, i) => broadleaf({ h: 54 + i * 4, r: 22, wide: 1.3, tall: 0.8, trunk: 3, n: 13, forks: 4, lean: 7, leaf: 'olive', accent: 'ember', accentAt: 0.84, seed: s }) },
+  aspen: { seeds: [504, 524, 534], make: (s, i) => broadleaf({ h: 94 - i * 8, r: 16, tall: 2, trunk: 2.1, bark: 'pearl', eyes: true, n: 16, forks: 3, fork: 30 - i * 3, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.76, holes: 0.38, seed: s }) },
+  aspen2: { seeds: [505], make: (s, i) => broadleaf({ h: 74, r: 14, tall: 1.9, trunk: 1.9, bark: 'pearl', eyes: true, n: 14, forks: 3, fork: 22, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.7, holes: 0.38, seed: s }) },
   spruce: { seeds: [506, 526, 536], make: (s, i) => conifer({ h: 104 + (i - 1) * 8, base: 26 - i, tiers: 10 + i, bare: 7, seed: s, tips: i === 2 ? 'bark+' : null }) },
   fir: { seeds: [541, 542], make: (s, i) => conifer({ h: 96 + i * 10, base: 15, shape: 0.8, tiers: 13, bare: 5, trunk: 2.2, seed: s }) },
   pine: { seeds: [543, 544], make: (s, i) => broadleaf({ h: 104 + i * 8, r: 16, tall: 1.9, wide: 0.95, trunk: 2.6, bark: 'timber', n: 18, forks: 3, fork: 46, lean: 5, leaf: 'fir', holes: 0.42, seed: s }) },
   juniper: { seeds: [507, 527], make: (s) => broadleaf({ h: 44, r: 16, wide: 1.2, tall: 0.75, trunk: 2.8, n: 12, forks: 4, fork: 9, lean: 8, leaf: 'juni', berries: 'lupin@4', berryP: 0.95, holes: 0.42, seed: s }) },
-  fruit: { seeds: [508, 528], make: (s, i, b) => broadleaf({ bare: b, h: 50, r: 18, wide: 1.2, tall: 0.85, trunk: 3, n: 11, forks: 3, lean: 4, leaf: 'leaf', berries: i ? 'gold@4' : 'blush@3', berryP: 0.9, seed: s }) },
+  fruit: { seeds: [508, 528], make: (s, i) => broadleaf({ h: 50, r: 18, wide: 1.2, tall: 0.85, trunk: 3, n: 11, forks: 3, lean: 4, leaf: 'leaf', berries: i ? 'gold@4' : 'blush@3', berryP: 0.9, seed: s }) },
   willow: { seeds: [509], make: (s) => weeping({ seed: s }) },
 };
 for (const [k, T] of Object.entries(TREE_KINDS)) T.seeds.forEach((s, i) => {
@@ -4213,7 +4205,7 @@ const lightOf = (li, f, slot) => { const p = homeAt(li, f, slot); return !p ? 0 
 
 /* ════ THE SPRITES ═════════════════════════════════════════════════════════════════════════════════════
    Made once a city (a tower again when its storeys change), a few at a time behind the splash */
-const SPR = { towers: [], places: {}, plants: {}, bare: {}, fountain: [], sundial: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, boat: [] };
+const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, boat: [] };
 /* THE KEPT SPRITES (2026-12-03, Zoe: "audit mini city for load times ... uberquick"). Tracing the town was
    nearly all of a boot (1.45 of 1.7s behind the splash in desktop Chromium, more on a phone), and none of it
    changes between visits: a sprite is fixed art, and the lights, the hour and the weather are laid over it. So
@@ -4339,8 +4331,6 @@ function queueJobs() {
     if (!DECOR.some(d => d[2] === k) && !WILD.some(d => d[2] === k)) continue;
     jobs.push({ kind: k, at: null, ck: 'plant:' + k, make: () => renderISteps(P.m, { u0: -P.r, u1: P.r, v0: -P.r, v1: P.r, z1: P.z }), done: (s) => { SPR.plants[k] = s; } });
   }
-  // THE SEASONS' bare trees, when the year has leaves off
-  bareQueued = false; if (seasonNow().needBare) queueBare();
   // what's kept is back at once, the whole town before the splash goes, and never queued
   jobs = jobs.filter(j => { const s = j.ck && KEEP.take(j.ck); if (s) j.done(s); return !s; });
 }
@@ -6204,8 +6194,8 @@ const wxSlant = (room) => { const toward = Math.sin((wxGoal.dir + 180) * D2R); r
    the sea), and the wilds hold the mountains' snow further out from the hedge. The light leans with the year
    (a cool winter, a golden autumn). It is all laid OVER the art, never in it: a sprite stays a pure function
    of the code (THE KEPT SPRITES), so a tree is recoloured from its kept sprite (`seasonal`, kept per state),
-   a winter tree is its own kept sprite traced bare (`bare:` jobs, only queued while the year needs them) with
-   the leaves still on laid over it, and the ground's tiles are re-baked, a tile a frame, when the season or
+   a winter tree is its leafy sprite with the crown frosted (SRAMP.frost on each leaf's own lit step, so the
+   crown's shading holds), and the ground's tiles are re-baked, a tile a frame, when the season or
    the snow moves on (`groundKey`). `?snow=0..1` lays snow for a look */
 const SEASON_NAMES = [[45, 'Winter'], [79, 'Late winter'], [110, 'Early spring'], [152, 'Spring'], [222, 'Summer'], [258, 'Late summer'], [283, 'Early autumn'], [310, 'Autumn'], [324, 'Late autumn'], [355, 'Early winter'], [367, 'Winter']];
 // [day of the year (Jan 1 is 0), leaf, turn, bloom, fresh, dormant, dry, flowers, litter, mtn, ice]
@@ -6258,7 +6248,7 @@ const SRAMP = {
   straw: ['#383210', '#6a5e1c', '#9c8c2c', '#cdbb48', '#f0e48a'],
   gold: RAMP.gold,
   snow: ['#9fb2c4', '#c3d2de', '#dbe6ee', '#eef4f8', '#ffffff'],
-  frost: ['#8aa4b8', '#b2c8d8', '#d2e2ec', '#eaf3f8', '#ffffff'],
+  frost: ['#8790bf', '#a5afd8', '#c5cfeb', '#e1e8f7', '#fbfdff'],
 };
 const BLOSSOM = [['#c88a98', '#e8a8b8', '#f6c6d2', '#ffe0e8', '#fff2f5'], ['#c8c4bc', '#e0dcd4', '#f0ece4', '#faf8f2', '#ffffff']];
 // a sprite's pixel back to its ramp and step: what is a leaf, what turns, what takes snow
@@ -6295,41 +6285,37 @@ function seasonNow() {
   const TA = SEASON_TINT[ti], TB = SEASON_TINT[ti + 1], tf = smooth(TA[0], TB[0], doy), tint = [1, 2, 3, 4].map(k => TA[k] + (TB[k] - TA[k]) * tf);
   // each broadleaf kind on its own calendar, and the name of its state for the sprites kept for it
   const kinds = {};
-  let needBare = false;
   for (const [k, D] of Object.entries(DECID)) {
     const at = doy - (doy > 182 ? D.a : D.s), P = seasonKeys(at);
     P.fruit = at > 185 && at < 290;
     if (D.keep) { P.turn = Math.max(P.turn, P.dormant); P.leaf = 1; P.bloom = 0; }
     if (!D.bloom) P.bloom = 0;
-    if (!D.keep && P.leaf < 0.995) needBare = true;
     // high summer is the art as drawn
     P.plain = P.leaf > 0.995 && P.turn < 0.01 && P.fresh < 0.01 && P.bloom < 0.01 && (P.fruit || !D.bloom);
     kinds[k] = { P, key: P.plain ? 'p' : [P.leaf, P.turn, P.bloom, P.fresh].map(x => q(x, 20)).join(',') + (P.fruit ? 'f' : '') };
   }
   const was = SEAS && SEAS.groundKey;
-  SEAS = { doy, name, ...K, ice, cover, mtn, treeSnow, treeSnowW, tint, kinds, needBare,
+  SEAS = { doy, name, ...K, ice, cover, mtn, treeSnow, treeSnowW, tint, kinds,
     tKey: '|' + q(treeSnow), wKey: '|' + q(treeSnowW),
     groundKey: [K.dormant, K.dry, K.fresh, K.flowers, K.litter].map(x => q(x, 20)).join(',') + '|' + [cover, mtn, ice].map(x => q(x)).join(',') };
   if (was && was !== SEAS.groundKey) greenOf.m.clear();
-  if (needBare && started) queueBare();
   return SEAS;
 }
 // a tree's or a plant's sprite as the year has it, made once per state and kept on the sprite. k is the
 // sprite's own name (a variant standing in for another is its own), wild whether it stands out in the wilds
-function seasonal(s, k, wild, B) {
+function seasonal(s, k, wild) {
   if (!s) return s;
   const S = seasonNow(), kk = kindOf(k), Ks = S.kinds[kk], snowAmt = wild ? S.treeSnowW : S.treeSnow;
   if ((!Ks || Ks.P.plain) && snowAmt < 0.05) return s;
-  const bare = Ks && !DECID[kk].keep && Ks.P.leaf < 0.995 ? B : null;
-  const key = (Ks ? Ks.key : '') + (bare ? 'b' : '') + (wild ? S.wKey : S.tKey);
+  const key = (Ks ? Ks.key : '') + (wild ? S.wKey : S.tKey);
   const m = s._season || (s._season = new Map());
   let c = m.get(key);
-  if (!c) { if (m.size > 3) m.clear(); c = seasonSprite(s, k, bare, Ks && Ks.P, snowAmt); m.set(key, c); }
+  if (!c) { if (m.size > 3) m.clear(); c = seasonSprite(s, k, Ks && Ks.P, snowAmt); m.set(key, c); }
   return c;
 }
-function seasonSprite(s, k, B, P, snowAmt) {
-  const W = s.width, H = s.height, src = pxOf(s), useB = !!(B && B.width === W && B.height === H);
-  const out = new Uint8ClampedArray(useB ? pxOf(B) : src);
+function seasonSprite(s, k, P, snowAmt) {
+  const W = s.width, H = s.height, src = pxOf(s);
+  const out = new Uint8ClampedArray(src);
   const put = (i, hex) => { const n = hexInt(hex); out[i * 4] = n >> 16; out[i * 4 + 1] = (n >> 8) & 255; out[i * 4 + 2] = n & 255; out[i * 4 + 3] = 255; };
   const kk = kindOf(k), D = DECID[kk], seed = strHash(k) % 997, white = k.endsWith('_1') ? 1 : 0;
   if (P && D) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -6341,15 +6327,13 @@ function seasonSprite(s, k, B, P, snowAmt) {
     // its fruit only from July; out of season a fleck of fruit is a leaf
     if (D.bloom && !P.fruit && (r === 'blush' || r === 'gold')) { r = 'leaf'; idx = Math.min(idx, 3); }
     const tn = vnoise(x / 6, y / 6, seed), here = tn * 0.55 + hash(x >> 1, y >> 1, seed + 7) * 0.45;
-    // fallen (the first to turn are the first to go), or not out yet: the bare tree under it shows
-    // NEVER A DREARY WINTER (Zoe, 2026-12-04: "dont make winter depressing"): a bare crown keeps its shape as a
-    // fine silver lace of frosted twigs over the branches, so a winter tree is a pretty thing, not a stump
-    if (here < 1 - P.leaf) {
-      const lace = P.turn > 0.5 ? SRAMP.frost : SRAMP.spring;                     // in spring the lace is buds
-      if (hash(x, y, seed + 13) < 0.32 * (1 - P.leaf)) put(i, lace[Math.min(4, idx + 1)]);
-      else if (!useB) put(i, lace[idx]);
-      continue;
-    }
+    // fallen (the first to turn are the first to go), or not out yet: frost where the leaves were, buds in spring.
+    // NEVER A DREARY WINTER (Zoe, 2026-12-04: "dont make winter depressing"), and a cute one (Zoe, 2026-12-12:
+    // "the tight mix of black and white pixels isnt very pleasant. make something cuter"): the crown keeps its
+    // shape and its own shading as a soft frosted puff, white with lilac blue shade, each pixel the leaf's own
+    // step and never a random fleck. (Until 2026-12-12 a bare sprite of one pixel twigs showed under a scatter of
+    // frost, outlined again in black: that salt and pepper is what was taken out, with the bare sprites.)
+    if (here < 1 - P.leaf) { put(i, (P.turn > 0.5 ? SRAMP.frost : SRAMP.spring)[idx]); continue; }
     const turns = GREENS.has(r) || (kk === 'maple' && r === 'ember');
     let ramp = r;
     if (turns) {
@@ -6357,15 +6341,6 @@ function seasonSprite(s, k, B, P, snowAmt) {
       else if (P.fresh > 0.01 && hash(x >> 1, y >> 1, seed + 3) < P.fresh) ramp = 'spring';
     } else if (P.fresh > 0.3) ramp = 'spring';                        // the summer's turned patches are spring's new green
     put(i, (SRAMP[ramp] || RAMP[ramp])[idx]);
-  }
-  if (useB) {
-    // leaves laid over the bare tree want the outline round them again
-    const op = (i) => out[i * 4 + 3] > 0, o = [];
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = y * W + x; if (op(i)) continue;
-      if ((x > 0 && op(i - 1)) || (x < W - 1 && op(i + 1)) || (y > 0 && op(i - W)) || (y < H - 1 && op(i + W))) o.push(i);
-    }
-    for (const i of o) put(i, K);
   }
   // snow on what faces up: the lit steps of leaves, needles, bark and stone
   if (snowAmt > 0.05) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -6377,39 +6352,10 @@ function seasonSprite(s, k, B, P, snowAmt) {
   const c = spriteOf(W, H, s.ax, s.ay, out, null); delete c.kept;
   return c;
 }
-// a broadleaf's bare model, for the `bare:` sprite of a tree key (a willow is its weeping model with its
-// leaves taken off)
-function bareModel(k) {
-  const kk = kindOf(k), T = TREE_KINDS[kk], i = +(k.split('_')[1] || 0);
-  if (kk === 'willow') {
-    const f = T.make(T.seeds[i], i)(0);
-    return (x, y, z) => { const m = f(x, y, z); return m && FOLI.has(/^[a-zA-Z]+/.exec(m)[0]) ? null : m; };
-  }
-  return T.make(T.seeds[i], i, true)(0);
-}
-// the bare trees to trace, each where its nearest stands, once a year needs them
-let bareQueued = false;
-function queueBare() {
-  if (bareQueued) return;
-  bareQueued = true;
-  for (const [k, P] of Object.entries(PLANTS_O)) {
-    const D = DECID[kindOf(k)];
-    if (!D || D.keep || !TREES.has(k) || SPR.bare[k]) continue;
-    if (!DECOR.some(d => d[2] === k) && !WILD.some(d => d[2] === k)) continue;
-    const J = { kind: k, at: null, ck: 'bare:' + k, make: () => renderISteps(bareModel(k), { u0: -P.r, u1: P.r, v0: -P.r, v1: P.r, z1: P.z }), done: (s) => { SPR.bare[k] = s; } };
-    const kept = KEEP.take(J.ck);
-    if (kept) J.done(kept); else jobs.push(J);
-  }
-  if (started) sortJobs();
-}
-// a tree's sprite to draw, as the year has it: its own variant, else the first standing in (with the first's
-// bare form, so the two always match)
+// a tree's sprite to draw, as the year has it: its own variant, else the first standing in
 function treeSpr(k, wild) {
-  let sk = SPR.plants[k] ? k : kindOf(k);
-  const s = SPR.plants[sk]; if (!s) return null;
-  const S = seasonNow(), Ks = S.kinds[kindOf(k)];
-  if (Ks && !Ks.P.plain && S.needBare && !SPR.bare[sk] && SPR.bare[kindOf(sk)] && SPR.plants[kindOf(sk)]) sk = kindOf(sk);
-  return seasonal(SPR.plants[sk], sk, wild, SPR.bare[sk]);
+  const sk = SPR.plants[k] ? k : kindOf(k);
+  return seasonal(SPR.plants[sk], sk, wild);
 }
 
 /* THE GROUND through the year: a colour groundAt chose, as the season has it at that spot. Water freezes (from
@@ -6864,12 +6810,6 @@ function vPlant(k) {
   const R = Math.ceil(P.R * VS) + 1, Z = Math.ceil(P.Z * VS) + 1;
   return vBig(k, () => P.sway ? SWAYS.map(sw => big(P.m(sw), VS)) : P.ph ? Array.from({ length: PH_N }, (_, ph) => big(P.m(ph), VS)) : [big(P.m(), VS)], R, Z);
 }
-// a lot tree's bare frames, for THE SEASONS
-function vBare(k) {
-  const [kind, i, sc, r, z] = PLANTS[k].lot, T = TREE_KINDS[kind];
-  return vBig(k + ':bare', () => SWAYS.map(sw => { const f = kind === 'willow' ? bareModel(kind) : T.make(T.seeds[i], i, true)(sw * 3); return sc === 1 ? f : (u, v, w) => f(u / sc, v / sc, w / sc); }),
-    Math.ceil((r || T.make(T.seeds[i], i).r) * sc) + 1, Math.ceil((z || T.make(T.seeds[i], i).z) * sc) + 1);
-}
 const lotGrass = (u, v) => {
   const h = hash(Math.floor(u / 2), Math.floor(v / 2), 310), n = vnoise(u / 9, v / 9, 311);
   if (h > 0.94) return GC.grassL;
@@ -6967,9 +6907,9 @@ function drawRoomView(ox, oy) {
     for (const [u, v, k] of list) {
       if ((k === 'lupine' || k === 'paint') && hash(u, v, 909) > seasonNow().flowers) continue;
       const fr = vPlant(k), n = fr.length === 1 || reduce ? 0 : Math.floor(t * 2 + hash(u, v, 5) * 4) % fr.length, c = scr(u, v);
-      // THE SEASONS on the lot's own trees: a broadleaf bare in winter (its own bare frames), snow on what's up
-      const P = PLANTS[k], kind = P && P.lot && typeof P.lot[0] === 'string' ? P.lot[0] : null, D = kind && DECID[kind];
-      const s = P && P.lot ? seasonal(fr[n], kind || k, false, D && !D.keep && seasonNow().needBare ? vBare(k)[n] : null) : fr[n];
+      // THE SEASONS on the lot's own trees: a broadleaf frosted in winter, snow on what's up
+      const P = PLANTS[k], kind = P && P.lot && typeof P.lot[0] === 'string' ? P.lot[0] : null;
+      const s = P && P.lot ? seasonal(fr[n], kind || k, false) : fr[n];
       blit(s, c.x, c.y); drawn.push({ s, x: Math.round(c.x - s.ax), y: Math.round(c.y - s.ay) });
     }
     washLayer(L);
@@ -7924,7 +7864,7 @@ requestAnimationFrame(frame);
 if (DEV) window.TC = {
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
   residents: () => residents, me: () => me, showResident, closeCard,
-  seasonNow, seasonKeys, SEASON_NAMES, utahDoy, treeSpr, bare: () => SPR.bare,
+  seasonNow, seasonKeys, SEASON_NAMES, utahDoy, treeSpr,
   go: (u, v, face) => { player.u = u; player.v = v; if (face) player.face = face; cam.free = false; const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
