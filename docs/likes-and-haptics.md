@@ -4,6 +4,15 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The heart rides over a sheet (2026-12-12)
+
+**Zoe: "the double tap like animation on mini city places is hidden, make sure
+its on top"**. A Mini City place's feed is THE STANDARD SHEET (z 300), and the
+pop and the flight (z 90) went under it. `.sheet-scrim ~ .heart-fly-layer` and
+`~ .heart-pop` lift them to 330 whenever a sheet is on the body (the scrim is
+appended before the heart, so the sibling rule holds), over a thread's bar and
+lightbox too. Anywhere else they stay at 90, under the bars.
+
 ## Double tap a post to like it (2026-11-13)
 
 **Zoe: "since I can tap a post to open comments let me double tap to like

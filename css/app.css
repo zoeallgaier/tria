@@ -6861,6 +6861,12 @@ body > .heart-pop { z-index: 90; }
   pointer-events: none;
   --burst: var(--heart);
 }
+/* Over a sheet (a Mini City place's feed, 2026-12-12, Zoe: "the double tap
+   like animation on mini city places is hidden, make sure its on top"): the
+   scrim (300) is on the body before the heart, so the heart rides over it,
+   and over a thread's bar and lightbox (310, 320) too. */
+.sheet-scrim ~ .heart-fly-layer,
+.sheet-scrim ~ .heart-pop { z-index: 330; }
 .heart-fly, .heart-fly-spark { position: absolute; width: 0; height: 0; }
 .heart-fly-down { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 /* Filled AND stroked, as a liked heart is, so the silhouette it lands with
@@ -10481,6 +10487,12 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 .nb-profile svg { width: 24px; height: 24px; }
 .nb-thread { padding-top: 0.25rem; border-top: 1px solid var(--rule); margin-top: 1.1rem; }
 .nb-thread .chat-head { display: none; }
+/* Their messages stand off the glass (Zoe, 2026-12-12: "the other persons chats on mini menus are falling into
+   the background"): --surface is the paper's own near twin, and over the panel's see-through glass and the city
+   behind it, it vanished. Here it is solid, a step of ink into the paper, so it reads on any colour and in dark. */
+.nb-thread .msg:not(.msg--mine) .msg-bubble {
+  background: color-mix(in srgb, var(--text) 11%, var(--bg));
+}
 .nb-thread .msg-empty { margin: 1.4rem 0; text-align: center; }
 .nb-request { display: flex; justify-content: center; margin-top: 0.75rem; }
 /* A MINI CITY PLACE'S FEED (openPlaceSheet, 2026-12-12): the same height, its
