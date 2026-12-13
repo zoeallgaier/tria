@@ -55,7 +55,9 @@ shape (`sheet-scrim--thread sheet-scrim--neighbour`, `thread-live`, 74dvh), the 
 size (`.nb-head`, the `.account-*` markup: photo and charms, name, @handle always shown, stats, and the bio in the
 column under them as on the profile page, Zoe: "bio should go in the same place as profiles too"), their profile
 an icon in the panel's top right (`.nb-profile`), then the DM as the chat page draws it (`threadHtml`,
-`patchThread`, `wireMessages`, its `.chat-head` hidden), and the chat page's message bar (`mountPostBar` in chat
+`patchThread`, `wireMessages`, its `.chat-head` hidden; their bubbles solid, `--text` 11% into `--bg`, since
+--surface vanished on the glass over the city, Zoe 2026-12-12: "the other persons chats on mini menus are falling
+into the background"), and the chat page's message bar (`mountPostBar` in chat
 mode) at the foot, over the pad and button. A send goes into your DM in Messages; with no DM yet the first send
 calls `start_direct_chat`, so saying hi and leaving makes no empty chat. The sheet takes `chatLive` while open and
 gives it back. The bar only where `canMessage` allows; a pending request shows Open the request. Outside Tria, and
