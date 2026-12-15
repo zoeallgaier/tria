@@ -12,8 +12,16 @@ bare `.account-photo`) a button, a charm on it too; a tap opens
 `openFaceView`: the box FLIPs off the page (charms riding the rim) onto a
 `.face-view` of SOLID paper (z 260, locks the page so native chrome stands
 down), photo at `sizedSrc(…, 640)` swapped in once decoded, the name in the
-italic serif, and a `.fv-charm` row per worn charm (`FACE_CHARM_LINE`, worded
-for anyone's). **Simplified the same day** (Zoe: "no opacity and sparkles,
+italic serif, and a `.fv-charm` row per worn charm. **One line a charm**
+(2026-12-15, Zoe: "your sticker their sticker all of it is slop I want one
+line for each and it should be correct based on whos pfp im looking at"): no
+charm name over it, one sentence from `faceCharmLine`, said of whoever's face
+it is: yours in the unlock's words (`got`, "Your sticker."), anyone else's by
+their name (`FACE_CHARM_LINE`: "Ava posted for the first time.", "Ava's
+sticker."). Save and Share were reworded with it: the Send sheet is "Send your
+charm" or "Send your sticker", the message says the charm in your voice
+(`CHARM_SENT_LINE`, "I answered the daily."; a sticker goes with no words),
+a full stack is "Your charms are full. Delete one to make room." **Simplified the same day** (Zoe: "no opacity and sparkles,
 simpllify it all"): no fades, no blur, no lit charm, no stars, no pull down;
 a tap or Escape flies it home, route() drops it (`dismissFaceView`). No photo
 and no charms: no tap. **Save** (Zoe: "allow for saving charms to your own

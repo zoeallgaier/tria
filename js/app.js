@@ -29854,10 +29854,29 @@
      flight runs on the lightbox's timings with no haptic, the rows sit on the
      14px gutter, and your own charms read in the unlock's words. Your own
      charm shares (shareCharm), someone else's sticker saves (saveCharm). */
+  /* ONE LINE A CHARM (Zoe, 2026-12-15: "your sticker their sticker all of it
+     is slop I want one line for each and it should be correct based on whos
+     pfp im looking at"). No charm name over it, just one sentence, said of
+     whoever's face this is: yours in the unlock's words (c.got), anyone
+     else's by their name. */
   const FACE_CHARM_LINE = {
-    word: 'Published a first post.', mutual: 'Shared Tria with a friend.',
-    joined: 'Joined a circle.', founder: 'Started a circle.',
-    sunny: 'Answered the daily.', repeat: 'Shared a song.', bat: 'Happy Halloween.',
+    word: (n) => `${n} posted for the first time.`, mutual: (n) => `${n} shared Tria with a friend.`,
+    joined: (n) => `${n} joined a circle.`, founder: (n) => `${n} started a circle.`,
+    sunny: (n) => `${n} answered the daily.`, repeat: (n) => `${n} shared a song.`,
+    bat: () => 'Happy Halloween.',
+  };
+  // The same, said by you in the message that carries it (shareCharm).
+  const CHARM_SENT_LINE = {
+    word: 'I posted for the first time.', mutual: 'I shared Tria with a friend.',
+    joined: 'I joined a circle.', founder: 'I started a circle.',
+    sunny: 'I answered the daily.', repeat: 'I shared a song.', bat: 'Happy Halloween.',
+  };
+  const faceCharmLine = (k, u, self) => {
+    const c = charmOf(k);
+    if (self) return c.custom ? 'Your sticker.' : c.got;
+    const n = u.name || `@${u.username}`;
+    if (c.custom) return `${n}’s sticker.`;
+    return FACE_CHARM_LINE[k] ? FACE_CHARM_LINE[k](n) : c.how;
   };
   let faceView = null;   // { el, from, close }
   function openFaceView(u, from) {
@@ -29895,16 +29914,12 @@
           (charms.length
             ? `<div class="fv-charms">` + charms.map((k, i) => {
                 const c = charmOf(k);
-                // Yours in your own words (the unlock's), anyone else's said plainly.
-                const line = self ? (c.custom ? 'Your own sticker.' : c.got)
-                  : c.custom ? 'Their own sticker.' : (FACE_CHARM_LINE[k] || c.how);
                 // Yours share; someone else's sticker saves; an earned one of
                 // theirs has nothing to hand over.
                 const act = self ? 'share' : c.custom && Store.isAuthed() ? 'save' : '';
                 return `<div class="fv-charm">` +
                   charmSvg(k, 'fv-charm-ico', u) +
-                  `<span class="fv-charm-words"><span class="fv-charm-name">${esc(c.name)}</span>` +
-                  `<span class="fv-charm-line">${esc(line)}</span></span>` +
+                  `<span class="fv-charm-line">${esc(faceCharmLine(k, u, self))}</span>` +
                   (act ? `<button type="button" class="pill-quiet fv-act" data-act="${act}" data-key="${esc(k)}">` +
                     `${act === 'share' ? 'Share' : 'Save'}</button>` : '') +
                   `</div>`;
@@ -30033,8 +30048,8 @@
     const me = Store.currentUser();
     if (!me) return;
     const mine = stickersSeen(me.id);
-    if (mine.length >= STICKER_MAX) { toast('You have fifty. Hold one in your charms to delete it.'); return; }
-    fvBusy(btn, true, 'Saving');
+    if (mine.length >= STICKER_MAX) { toast('Your charms are full. Delete one to make room.'); return; }
+    fvBusy(btn, true, 'Saving…');
     try {
       const k = await Store.uploadSticker(await stickerData(btn.dataset.key));
       seeStickers(me.id, stickerOrder([...mine, k]));
@@ -30043,7 +30058,7 @@
       toast('Saved to your charms.');
     } catch {
       fvBusy(btn, false, 'Save');
-      toast('Couldn’t save that charm.');
+      toast('Couldn’t save that sticker.');
     }
   }
   /* SHARING YOUR OWN CHARM (Zoe, 2026-12-12: "I want to be able to share them
@@ -30095,7 +30110,7 @@
       dockBtn.disabled = sending;
     };
     openSheet({
-      title: `Send ${c.custom ? 'your charm' : c.name}`,
+      title: c.custom ? 'Send your sticker' : 'Send your charm',
       dock: 'Done',
       scrimClass: 'sheet-scrim--aud sheet-scrim--invite',
       head:
@@ -30113,12 +30128,14 @@
         let error = '';
         let photo = null;
         try { photo = await charmCard(await picture()); }
-        catch { error = 'Couldn’t send that charm.'; }
+        catch { error = c.custom ? 'Couldn’t send that sticker.' : 'Couldn’t send that charm.'; }
         for (const name of photo ? [...chosen] : []) {
           let res;
           try {
             res = await Store.startDirectChat(name);
-            if (res && res.ok) res = await Store.sendMessage(res.id, c.custom ? '' : c.name, photo);
+            // The message says what the charm is, in your own voice (a sticker
+            // needs no words).
+            if (res && res.ok) res = await Store.sendMessage(res.id, c.custom ? '' : (CHARM_SENT_LINE[key] || ''), photo);
           } catch { res = null; }
           if (!res || !res.ok) { error = error || (res && res.error) || 'Couldn’t send that, try again.'; continue; }
           chosen.delete(name);
