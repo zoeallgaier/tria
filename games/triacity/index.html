@@ -130,13 +130,14 @@ html.watch #cv{pointer-events:none;cursor:default}
 .pill.soon{color:var(--muted)}
 
 /* THE PAD (2026-12-12, Zoe: "add a d pad an singl action button for mini city"; a D-pad with A and B lived from
-   2026-12-02 to 2026-12-03): the pad on the left walks you eight ways, pushed to its rim you run; ONE action button
-   on the right does what is written on it (Go in, Say hi, Look; with nothing near, Wave). Under them My Mini (My
+   2026-12-02 to 2026-12-03): the pad on the right (left until 2026-12-15) walks you eight ways, pushed to its rim you run; ONE action button
+   on the left does what is written on it (Go in, Say hi, Look; with nothing near, Wave). Under them My Mini (My
    Space went 2026-12-12, Zoe: "remove my space"). All of it Tria's glass, over the city. A tap on the ground still walks you */
 .app > .pad{pointer-events:none}
-/* the right hand (2026-12-12, Zoe: "make my mini and the action button to be right aligned like half width of the
-   current my mini button"): the button over My Mini, one column, each half the old full-width My Mini */
-.pad{--half:min(calc((100vw - 36px) / 2),170px);flex:none;position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr var(--half);grid-template-areas:"dpad . act" "dpad . mid";align-items:end;row-gap:10px;column-gap:10px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+/* the button over My Mini, one column, each half the old full-width My Mini (2026-12-12, Zoe: "make my mini and
+   the action button to be right aligned like half width of the current my mini button"). FLIPPED 2026-12-15 (Zoe:
+   "flip the d pad and the buttons on mini city"): the button and My Mini on the left, the pad on the right */
+.pad{--half:min(calc((100vw - 36px) / 2),170px);flex:none;position:relative;z-index:2;display:grid;grid-template-columns:var(--half) 1fr auto;grid-template-areas:"act . dpad" "mid . dpad";align-items:end;row-gap:10px;column-gap:10px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .pad > *{pointer-events:auto}
 .pad.one{grid-template-columns:1fr;grid-template-areas:"mid"}
 .pad.one .dpad,.pad.one .act{display:none}
@@ -3917,29 +3918,29 @@ const PLACES = [
   // "swap gallery and library"; its rotunda now on the park side) and the Thrift Store; the Furniture Store is gone (Zoe: "remove the furniture store, push the
   // library and thrift store down and put the town hall where the library is currently")
   { id: 'library', make: 'library', cu: BLOCK_W, fv: 676, W: 196, D: 84, H: 108, name: 'Library', small: 'Book takes', badge: [0, -60, 128],
-    sub: 'What people are reading, and what they thought.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book' },
+    sub: 'Takes on books people are reading.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book' },
   { id: 'gallery', make: 'gallery', cu: BLOCK_W + 5, fv: 866, W: 204, D: 72, H: 106, door: -52, name: 'Gallery', small: 'Frames', badge: [GAL_RX, GAL_RY, 144],
-    sub: 'Photos the town has hung up.', go: [['frames', 'See frames']], ink: '#2a2b30', icon: 'frame' },
+    sub: 'Photos people have posted.', go: [['frames', 'See frames']], ink: '#2a2b30', icon: 'frame' },
   { id: 'thrift', make: 'shop', cu: BLOCK_W, fv: 1036, W: 124, D: 60, H: 96, sign: 'THRIFT', name: 'Thrift Store', small: 'Your Mini', badge: [0, -33, 140],
-    sub: 'Swap your fit or try a whole new look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger' },
+    sub: 'Change your Mini’s outfit or look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger' },
   { id: 'cafe', make: 'shop', kiosk: true, cu: 320, fv: 438, W: 88, D: 50, H: 64, sign: 'CAFÉ', name: 'Café', small: 'Notes', badge: [0, -25, 98],
-    sub: 'Pull up a chair and read what people wrote.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup' },
+    sub: 'Notes people have written.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup' },
   { id: 'news', make: 'shop', kiosk: true, cu: 944, fv: 438, W: 70, D: 44, H: 58, sign: 'NEWS', name: 'Newsstand', small: 'Finds', badge: [0, -22, 84],
-    sub: 'Links people found and passed along.', go: [['finds', 'See finds']], ink: '#00a884', icon: 'paper' },
+    sub: 'Links people have shared.', go: [['finds', 'See finds']], ink: '#00a884', icon: 'paper' },
   // the hall's steps and colonnade stand APRON out from its front (fv), so it sits that far back and its walk
   // starts past the steps, level with the Library's across the park (Zoe: "fix the positioning of the town hall
   // with the street"; its plinth and columns stood on its own walk)
   { id: 'hall', make: 'hall', cu: BLOCK_E, fv: 652, apron: 24, W: 172, D: 92, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-54, -48, 124],
-    sub: 'Have your say on what’s being asked, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
+    sub: 'Vote in polls, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
   { id: 'cinema', make: 'shop', cu: BLOCK_E, fv: 866, W: 150, D: 64, H: 100, sign: '', name: 'Cinema', small: 'Film and TV takes', badge: [0, -32, 128],
-    sub: 'What everyone has been watching, and what they made of it.', go: [['films', 'See takes']], ink: '#c8283c', icon: 'film' },
+    sub: 'Takes on films and TV.', go: [['films', 'See takes']], ink: '#c8283c', icon: 'film' },
   { id: 'records', make: 'shop', cu: BLOCK_E, fv: 1046, W: 124, D: 60, H: 98, sign: 'RECORDS', name: 'Record Store', small: 'Music and podcasts', badge: [-36, -30, 128],
-    sub: 'What’s on repeat around town, and the podcasts people rate.', go: [['music', 'Music'], ['podcasts', 'Podcasts']], ink: '#5e4fb0', icon: 'vinyl' },
+    sub: 'Songs and podcasts people have shared.', go: [['music', 'Music'], ['podcasts', 'Podcasts']], ink: '#5e4fb0', icon: 'vinyl' },
   { id: 'airport', make: 'terminal', cu: 400, fv: 1612 + AY, W: 232, D: 92, H: 64, name: 'Airport', small: 'Place takes', badge: [0, -46, 104],
-    sub: 'Where people have been, and what they thought of it.', go: [['places', 'See places']], ink: '#3b6fd8', icon: 'plane' },
+    sub: 'Takes on places people have been.', go: [['places', 'See places']], ink: '#3b6fd8', icon: 'plane' },
   // CyberDefense's Base: its card raises the game's own sheet in Tria (`cyberdefense`), Play, Play with a friend
   { id: 'base', make: 'base', cu: BASE.cu, fv: BASE.fv, W: BASE_W, D: BASE_W, H: 64, shade: 20, door: BASE.door, name: 'The Base', small: 'CyberDefense',
-    badge: [-9 * BASE_S, -9 * BASE_S - BASE_W / 2, 108], sub: 'Hold it against waves of bots, alone or with a friend.', go: [['cyberdefense', 'Play']], ink: '#6e4fd0', icon: 'shield' },
+    badge: [-9 * BASE_S, -9 * BASE_S - BASE_W / 2, 108], sub: 'Defend against waves of bots. Play alone or with a friend.', go: [['cyberdefense', 'Play']], ink: '#6e4fd0', icon: 'shield' },
 ];
 for (const P of PLACES) P.door = P.door || 0;
 // where a place's ground meets its walk: its front, or past its steps where it has an apron (the Town Hall)
@@ -3947,16 +3948,16 @@ const frontV = (P) => P.fv + (P.apron || 0);
 const PLACE = Object.fromEntries(PLACES.map(P => [P.id, P]));
 // where A goes in: a mat on the ground before every door (THE DOORSTEPS in groundAt), the tower's at its portal
 const DOORS = [...LOTS.map(L => ({ u: L.cu, v: L.fv, w: 24 })), ...PLACES.map(P => ({ u: P.cu + P.door, v: frontV(P), w: P.kiosk ? 12 : 16 }))];
-const COMMONS_AT = { name: 'The Commons', small: 'Activities', sub: 'The town’s park, wild and for everyone. See the activities people are planning, and go along.',
+const COMMONS_AT = { name: 'The Commons', small: 'Activities', sub: 'The town park. See what people are planning and join in.',
   go: [['activities', 'See activities']], ink: '#3f8a2e', icon: 'tree', u: FOUNTAIN.cu, v: FOUNTAIN.cv, badge: [0, 0, 86] };
-const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'It tells the real sun over Provo, and holds today’s question.',
+const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'Answer today’s question.',
   go: [['daily', 'Today’s daily']], ink: '#c99a2e', icon: 'sun', u: PLAZA.cu, v: PLAZA.cv, badge: [0, 0, 64] };
-const FLIGHT_AT = { name: 'The Sunbird', small: 'Runs on sunshine', sub: 'A solar electric jet, in and out all day. Where people went is in the terminal.', go: [['places', 'See places']] };
-const MEADOW_AT = { name: 'The Wind Meadow', small: 'Powers the town', sub: 'Every light in Mini City runs on what these turn up, and on the sun.' };
+const FLIGHT_AT = { name: 'The Sunbird', small: 'A solar plane', sub: 'It flies in and out all day. Place takes are in the airport.', go: [['places', 'See places']] };
+const MEADOW_AT = { name: 'The Wind Meadow', small: 'Wind turbines', sub: 'They power Mini City, along with the sun.' };
 const BOT_AT = {
-  rover: { name: 'Sprout', small: 'A farm rover', sub: 'Waters the rows, picks what’s ripe, and beeps hello.' },
-  drone: { name: 'Mist', small: 'A crop drone', sub: 'Keeps the crops misted from above, a little at a time.' },
-  harvester: { name: 'Bale', small: 'A harvester', sub: 'Takes the wheat in, slowly and very carefully.' },
+  rover: { name: 'Sprout', small: 'A farm rover', sub: 'Waters the crops and picks what’s ripe.' },
+  drone: { name: 'Mist', small: 'A crop drone', sub: 'Waters the crops from above.' },
+  harvester: { name: 'Bale', small: 'A harvester', sub: 'Harvests the wheat.' },
 };
 
 // THE COMMONS' SHAPES: the lake, the trail, the woods, the great lawn
@@ -7299,7 +7300,7 @@ function wxCard() {
   const temp = wxGoal.temp != null ? `${wxGoal.temp}°` : '';
   const w = wxWhere(), can = inTria || !!navigator.geolocation;
   showCard(wxGoal.label || 'Weather', temp,
-    `The sky over Mini City is ${wxSkyName(w)}, live.${!w.mine && can ? ' It can be yours instead.' : ''}`,
+    `Showing ${w.mine && !w.name ? 'your' : wxSkyName(w)} weather, live.${!w.mine && can ? ' You can use yours instead.' : ''}`,
     [...(can ? [['wxhere', 'Use my weather']] : []), ['wxpick', 'Pick a town'], ...(w.mine ? [['wxslc', 'Salt Lake City']] : [])]);
   const nm = $('.card-nm'); if (nm) nm.dataset.sky = '1';
   try { localStorage.setItem('triacity.wxAsked', '1'); } catch { /* private */ }
@@ -7436,7 +7437,7 @@ function showLot(li) {
   const names = ppl.slice(0, 3).map(r => r.id === me.id ? `<b class="you">You</b>` : `<b>${esc(nameOf(r))}</b>`);
   const more = ppl.length > 3 ? ` and ${ppl.length - 3} more` : '';
   const on = ppl.filter(r => r.on !== false).length;
-  const sub = `Everyone’s home, run on the wind. ${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '');
+  const sub = `${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '');
   showCard(L.name, `${lot.floors} floors`, sub, null);
 }
 function showResident(r) {
@@ -7813,7 +7814,7 @@ async function start(city) {
   if (WATCH) { draw(); say({ cd: 'live' }); keepWatch.every ||= setInterval(() => { if (!watchOff) keepWatch(); }, 6000); return; }
   if (!home) setTimeout(() => openMaker(true), 350);
   // told once on this phone: how to get about
-  else try { if (!localStorage.getItem('triacity.hint.pad2')) { localStorage.setItem('triacity.hint.pad2', '1'); setTimeout(() => { if (!cardOpen) toast('Walk with the pad, push to its edge to run. The button does what it says.'); }, 900); } } catch { /* private */ }
+  else try { if (!localStorage.getItem('triacity.hint.pad2')) { localStorage.setItem('triacity.hint.pad2', '1'); setTimeout(() => { if (!cardOpen) toast('Drag the pad to walk. Push it to the edge to run.'); }, 900); } } catch { /* private */ }
 }
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
