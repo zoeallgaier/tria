@@ -41,6 +41,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 /* WATCH (?watch, Discover's Mini City card): the city alone, nothing to press, nothing said */
 html.watch .app,html.watch .prompt,html.watch .toast,html.watch .maker,html.watch .loading{display:none!important}
 html.watch #cv{pointer-events:none;cursor:default}
+html.face body{display:none}
 .app > :not(.stage){pointer-events:auto}
 
 /* THE BAR: Tria's top bar. A blur with a whisper of the paper and one hairline, the back a glass disc,
@@ -339,6 +340,10 @@ const DEV = Q.has('dev'), DEMO = Q.has('demo');
    (`{tria: watch, on}`) while the card is off screen */
 const WATCH = Q.has('watch');
 if (WATCH) document.documentElement.classList.add('watch');
+/* FACE (2026-12-15, Zoe: "an option to use my mini as my profile image"): a frame Tria makes, out of sight, only
+   to draw your Mini's face (faceShot, THE BRIDGE's `{tria: face}`). No city, no weather, no loop, nothing kept */
+const FACE = Q.has('face');
+if (FACE) document.documentElement.classList.add('face');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hash = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -7641,6 +7646,29 @@ function drawThumb(c, m, kind) {
   c.width = w; c.height = h; c.style.width = w * k + 'px'; c.style.height = h * k + 'px';
   const g = c.getContext('2d'); g.clearRect(0, 0, w, h); g.drawImage(s, sx, sy, w, h, 0, 0, w, h);
 }
+/* YOUR MINI'S FACE, for a profile photo (2026-12-15): the big Mini standing, its head and shoulders, 32 of its
+   pixels square at 16 to the pixel (512, the size every face on Tria is kept at), its top two pixels over
+   the first one with ink (so a hat, a bun or an afro is never cut), over a fall from `bg[0]` to `bg[1]`
+   (Tria picks them: your colour). ALL OF IT IN THE MINI'S PIXELS (Zoe: "that dont look sharp enough"): the fall
+   is sixteen bands two pixels deep, not a smooth gradient, the Mini lands on the 16 grid, and it is a PNG, so
+   nothing smears the outline. Tria draws a PNG face with hard edges at any size (app.css) */
+function faceShot(m, bg) {
+  const s = miniSpr(m, 'stand', false, false), W = s.width, H = s.height, N = 32, k = 16;
+  let top = 0;
+  for (; top < H - 1; top++) { let hit = false; for (let x = 0; x < W; x++) if (s.alpha[top * W + x]) { hit = true; break; } if (hit) break; }
+  const lead = 2, rows = Math.min(N - lead, H - top);
+  const c = document.createElement('canvas'); c.width = c.height = N * k;
+  const g = c.getContext('2d'), hex = (v, d) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : d);
+  const a = hexRgb(hex(bg && bg[0], '#33d4d6')), b = hexRgb(hex(bg && bg[1], '#00cc9e')), bands = 16;
+  for (let i = 0; i < bands; i++) {
+    const t = i / (bands - 1);
+    g.fillStyle = rgbHex(a.map((v, j) => Math.round(v + (b[j] - v) * t)));
+    g.fillRect(0, i * (N / bands) * k, N * k, (N / bands) * k);
+  }
+  g.imageSmoothingEnabled = false;
+  g.drawImage(s, 0, top, W, rows, (N - W) / 2 * k, lead * k, W * k, rows * k);
+  return c.toDataURL('image/png');
+}
 const isDirty = () => miniKey(draft) !== savedKey;
 // a first Mini starts plain, so you build up rather than pick apart: a face, hair and a fit, nothing extra
 function starterMini(id) {
@@ -7921,7 +7949,13 @@ async function start(city) {
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
   const m = e.data;
-  if (m.tria === 'init') start(m.city || {});
+  if (m.tria === 'face') {
+    // your Mini's face, for a profile photo (faceShot); answered in any mode, asked of a ?face frame
+    let src = '';
+    try { if (m.mini && typeof m.mini === 'object') src = faceShot(cleanMini(m.mini, String(m.id || 'me')), m.bg); } catch { src = ''; }
+    say({ cd: 'face', src });
+  }
+  else if (m.tria === 'init') start(m.city || {});
   else if (m.tria === 'where') wxGotWhere(m);
   else if (m.tria === 'homes' && Array.isArray(m.homes)) {
     // everyone's Minis, from the account: a resident's own, in place of the city's guess
@@ -7966,12 +8000,16 @@ window.addEventListener('message', (e) => {
 addEventListener('resize', () => layout());
 addEventListener('pagehide', () => { keepPos(); keepWatch(); if (home && !WATCH) try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } });
 // wait for Tria to say who you are; alone, start as you
+// (a ?face frame only answers `{tria: face}`: it says ready at once, as a hidden frame may get no frames at all)
+if (FACE) say({ cd: 'ready' });
+else {
 requestAnimationFrame(() => {
   say({ cd: 'ready' });
   setTimeout(() => { if (!started) start({ me: { id: Q.get('me') || 'local', name: '' } }); }, inTria ? 1500 : 0);
 });
 wxStart();
 requestAnimationFrame(frame);
+}
 if (DEV) window.TC = {
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
   residents: () => residents, me: () => me, showResident, closeCard,

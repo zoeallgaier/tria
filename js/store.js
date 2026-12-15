@@ -3942,7 +3942,13 @@ const Store = (() => {
 
     let url = null;
     if (dataURI) {
-      try { url = await uploadImage(dataURI, 'avatar'); }
+      // A Mini's face (app.js miniFace) is the one PNG face: it goes up as a
+      // .png, so app.css can draw it with hard pixels; photos stay JPEGs.
+      try {
+        url = /^data:image\/png;/.test(dataURI)
+          ? await uploadMedia(dataURI, 'avatar', { contentType: 'image/png', ext: 'png' })
+          : await uploadImage(dataURI, 'avatar');
+      }
       catch { revert(); return { ok: false, error: 'Couldn’t upload, try again.' }; }
     }
     const { error } = await sb.from('users').update({ avatar: url }).eq('id', id);

@@ -12801,6 +12801,9 @@
     // A crop settled with Use this photo and not yet saved (Edit profile only:
     // the first run saves it as it settles).
     let pfShot = null;
+    // The face in the figure is your Mini's (openFaceSheet): `{ mini, src, key }`,
+    // held with pfShot until Save (the first run saves it at once).
+    let pfMini = null;
     // Two gestures, one of which doesn't exist on the device you're holding, so
     // name the one that does.
     pfHint.textContent = finePointer()
@@ -12814,10 +12817,79 @@
     // which reads as the picker being broken rather than as a no-op.
     const openPicker = () => { pfFile.value = ''; pfFile.click(); };
     const pickKey = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } };
-    pfPick.addEventListener('click', openPicker);
+    // A face is a photo or your Mini (2026-12-15), so the row and the face open
+    // THE FACE SHEET. The first run, with no Mini on this phone (a new account
+    // has none), goes straight to the photos as it always did.
+    const showFace = (src) => {
+      const face = pfFigure.querySelector('.pf-photo-avatar');
+      face.classList.add('avatar--photo');
+      face.innerHTML = `<img src="${esc(src)}" alt="" decoding="async">`;
+      pfPick.querySelector('.pf-row-label').textContent = 'New photo';
+    };
+    const useMini = (f) => {
+      if (!f || !f.src || !pfFigure.isConnected) return;
+      const me = Store.currentUser();
+      // already your face, drawn from the same: nothing to change
+      if (!pfShot && !pfCropper && miniFaceKept(me)?.key === f.key) return;
+      errEl.textContent = '';
+      if (pfCropper) { pfCropper.destroy(); pfCropper = null; pfStage.hidden = true; pfPhotoRow.hidden = false; }
+      showFace(f.src);
+      pfMini = f;
+      hapticTap('LIGHT');
+      if (welcome) {
+        Store.updateAvatar(f.src).then(r => {
+          if (!r.ok) { toast(r.error); return; }
+          keepMiniFace(f.key);
+          syncThemeIcon();
+          paintBrandBand();
+          if (pfFigure.isConnected) paintWash(Store.currentUser(), 'profile');
+        });
+        paintWash(Store.currentUser(), 'profile');
+      } else {
+        pfShot = f.src;
+      }
+      syncAnswers();
+    };
+    const openFaceMenu = () => {
+      const me = Store.currentUser();
+      if (!me) return;
+      if (welcome) {
+        let mine = false;
+        try { mine = !!localStorage.getItem('triacity.home.' + me.id); } catch { /* private */ }
+        if (!mine) { openPicker(); return; }
+      }
+      const current = pfShot ? (pfMini ? 'mini' : 'photo')
+        : pfCropper ? 'photo'
+        : me.avatar ? (miniFaceKept(me) ? 'mini' : 'photo') : '';
+      openFaceSheet({
+        current,
+        photoSrc: current === 'photo' && !pfCropper ? (pfShot || me.avatar) : '',
+        makeMini: !welcome,
+        photo: openPicker,
+        mini: useMini,
+      });
+    };
+    // A new Theme while your Mini is the face here: it is drawn again in the
+    // new colour (applyAccent calls this; a saved face follows by itself too,
+    // refreshMiniFace).
+    onOwnAccent = () => {
+      if (!pfFigure.isConnected) { onOwnAccent = null; return; }
+      const me = Store.currentUser(), held = pfMini;
+      if (!held && (pfShot || pfCropper || !miniFaceKept(me))) return;
+      const bg = miniFaceBg(me);
+      (held ? Promise.resolve(held.mini) : myMini()).then(m => m && miniFace(m, bg).then(src => {
+        if (!src || !pfFigure.isConnected || pfMini !== held) return;
+        if (held) {
+          pfMini = { mini: m, src, key: faceKeyOf(m, bg) };
+          if (!welcome) pfShot = src;
+        }
+        showFace(src);
+      })).catch(() => {});
+    };
+    pfPick.addEventListener('click', openFaceMenu);
     // The face is the photo, so a tap on it picks one too (a pointer's way in;
     // the row beside it is the keyboard's and the screen reader's).
-    view.querySelector('#pf-figure .pf-photo-avatar').addEventListener('click', openPicker);
+    view.querySelector('#pf-figure .pf-photo-avatar').addEventListener('click', openFaceMenu);
 
     view.querySelector('#pf-accent').addEventListener('click', () => openAccentSheet());
 
@@ -12854,9 +12926,11 @@
       face.innerHTML = `<img src="${esc(shot)}" alt="" decoding="async">`;
       pfPick.querySelector('.pf-row-label').textContent = 'New photo';
       hapticTap('LIGHT');
+      pfMini = null;   // a photo now, not your Mini
       if (welcome) {
         Store.updateAvatar(shot).then(r => {
           if (!r.ok) { toast(r.error); return; }
+          forgetMiniFace();
           syncThemeIcon();
           paintBrandBand();   // the band and the paper, off the photo now stored
           if (view.contains(face)) paintWash(Store.currentUser(), 'profile');
@@ -12940,6 +13014,11 @@
         // A freshly cropped photo commits alongside — optimistic (cache updates
         // synchronously), upload in the background; on failure the store reverts.
         const pendingAvatar = shot ? Store.updateAvatar(shot) : null;
+        // your Mini's face is kept so it can follow the Mini; a photo ends that
+        const heldMini = shot && pfMini && pfMini.src === shot ? pfMini : null;
+        if (pendingAvatar) pendingAvatar.then(r => {
+          if (r.ok) { if (heldMini) keepMiniFace(heldMini.key); else forgetMiniFace(); }
+        });
         // A new face is celebrated on the profile that wears it.
         if (shot && !welcome) celebrateArrival = 'u/' + Store.session();
         leave();
@@ -14926,6 +15005,70 @@
       `<span class="swatch-label">${esc(src.label)}</span>` +
     `</button>`;
 
+  /* THE FACE SHEET (2026-12-15): Edit profile's photo, now that a face can be
+     a photo or your Mini (Zoe: "since this changes the photo picker make a
+     tria style menu for this"). The Theme sheet's grid, two discs as big as
+     the choice: Photo (yours, if a photo is what you wear, else a camera) and
+     My Mini (its face, drawn as the sheet comes up; Make your Mini, into the
+     city, when you have none). The one you wear wears the ring. `photo` runs
+     INSIDE the tap, as a file input only opens for a gesture; `mini` is
+     handed `{ mini, src, key }` once the face is drawn. */
+  function openFaceSheet({ current, photoSrc, photo: onPhoto, mini: onMini, makeMini = true }) {
+    const me = Store.currentUser();
+    if (!me) return;
+    const pick = (key, label, inner, css) =>
+      `<button class="swatch${key === current ? ' is-on' : ''}" type="button" data-face="${key}" ` +
+        `aria-pressed="${key === current}">` +
+        `<span class="swatch-disc"${css ? ` style="background-image:${esc(css)}"` : ''}>${inner}</span>` +
+        `<span class="swatch-label">${esc(label)}</span>` +
+      `</button>`;
+    // drawn as the sheet opens: null without a Mini, else the face
+    const bg = miniFaceBg(me);
+    const drawing = myMini().then(m => (m ? miniFace(m, bg).then(src => (src ? { mini: m, src, key: faceKeyOf(m, bg) } : null)) : 'none'), () => null);
+    openSheet({
+      title: 'Profile photo',
+      head:
+        `<div class="swatches swatches--faces" role="group" aria-label="Profile photo">` +
+          pick('photo', 'Photo', photoSrc ? '' : svgIcon('camera'), photoSrc ? `url(${photoSrc})` : '') +
+          pick('mini', 'My Mini', '', '') +
+        `</div>`,
+      wire: (scrim, close) => {
+        const miniBtn = scrim.querySelector('[data-face="mini"]');
+        const miniDisc = miniBtn.querySelector('.swatch-disc');
+        let face = null, none = false;
+        miniDisc.classList.add('is-drawing');
+        drawing.then((f) => {
+          if (!miniBtn.isConnected) return;
+          miniDisc.classList.remove('is-drawing');
+          if (f === 'none') {
+            none = true;
+            if (!makeMini) { miniBtn.remove(); return; }
+            miniDisc.innerHTML = svgIcon('plus');
+            miniBtn.querySelector('.swatch-label').textContent = 'Make your Mini';
+          } else if (f) {
+            face = f;
+            miniDisc.style.backgroundImage = `url("${f.src}")`;
+          } else {
+            miniBtn.querySelector('.swatch-label').textContent = 'Couldn’t draw it';
+          }
+        });
+        scrim.querySelector('[data-face="photo"]').addEventListener('click', () => {
+          onPhoto();
+          close();
+        });
+        miniBtn.addEventListener('click', () => {
+          if (none) { close(() => go('#/games/triacity')); return; }
+          if (current === 'mini' && !face) { close(); return; }
+          // still drawing: the sheet goes now and the face lands when it's done
+          close(() => (face ? Promise.resolve(face) : drawing).then((f) => {
+            if (f && f !== 'none') onMini(f);
+            else if (!f) toast('Couldn’t draw your Mini, try again.');
+          }));
+        });
+      },
+    });
+  }
+
   /* THE APP ICON wears Tria's own, one of the nine, or MY THEME (Zoe,
      2026-10-27), which follows the profile's: an accent is itself, Tria is
      Tria's own, None the black and white icon, and a photo takes the accent
@@ -15015,13 +15158,16 @@
     // primary button in the app. Both repaint here rather than waiting for a
     // navigation, which is the point of a picker you can watch.
     paintBrandBand();
+    // Edit profile's held Mini face takes the new colour (renderEditProfile)
+    if (onOwnAccent) onOwnAccent();
     saving.then(r => {
       if (!r.ok) toast(r.error);
       paintWash(Store.currentUser(), 'profile');   // confirmed, or store reverted it
       paintBrandBand();
-      if (r.ok) syncThemeIcon();
+      if (r.ok) { syncThemeIcon(); refreshMiniFace(); }   // a Mini face wears the Theme
     });
   }
+  let onOwnAccent = null;
 
   // A shareable link to a single post: the post's own page. It used to be the
   // author's profile plus ?p=<id>, which the router turned into a scroll — so a
@@ -32951,6 +33097,141 @@
       (e) => res({ no: e && e.code === 1 ? 'denied' : 'failed' }),
       { enableHighAccuracy: false, maximumAge: 30 * 60e3, timeout: 15000 }));
   }
+  /* MY MINI AS MY FACE (2026-12-15, Zoe: "build an option to use my mini as
+     my profile image on my profile"). The Mini is drawn only in Mini City's
+     own code, so its face is asked of the city: a frame made out of sight at
+     `?face` (no city, no weather, no loop), `{tria: face, mini, id, bg}` in,
+     `{cd: face, src}` out, a 512 JPEG of its head and shoulders over a fall
+     of YOUR colour (miniFaceBg), then the frame goes. Once uploaded it is an
+     ordinary photo to everyone else.
+
+     IT FOLLOWS YOU on this phone: the face you chose is kept by its URL and
+     what it was drawn from (`tria:mini-face:<id>`), and while your avatar is
+     still that URL, a Mini saved in the city or a new Theme draws and uploads
+     it again (refreshMiniFace). A photo picked after it ends that. */
+  const MINI_FACE_KEY = (id) => 'tria:mini-face:' + id;
+  const miniFaces = new Map();   // what a face was drawn from -> a promise of it, this session
+  const faceKeyOf = (mini, bg) => JSON.stringify([mini, bg]);
+  // yours, the newer of this phone's (the city keeps it, same origin) and the account's
+  function myMini() {
+    const me = Store.currentUser();
+    if (!me) return Promise.resolve(null);
+    let local = null;
+    try { local = JSON.parse(localStorage.getItem('triacity.home.' + me.id) || 'null'); } catch { /* none */ }
+    const here = local && local.mini && typeof local.mini === 'object' ? local : null;
+    return Store.cityHomes().then((homes) => {
+      const acc = homes && homes.find(h => h.id === me.id && h.mini && typeof h.mini === 'object');
+      if (acc && (!here || (acc.at || 0) > (+here.at || 0))) return acc.mini;
+      return here ? here.mini : null;
+    }, () => (here ? here.mini : null));
+  }
+  // the fall behind it: your colour, lit at the top; Tria's ramp for Tria's own
+  // or a photo's; a quiet paper grey for None
+  function miniFaceBg(me) {
+    const a = me && accentOf(me.accent);
+    if (a) {
+      const c = cssToRgb(a.hex), lit = (v) => Math.round(v + (255 - v) * 0.3).toString(16).padStart(2, '0');
+      return ['#' + lit(c.r) + lit(c.g) + lit(c.b), a.hex];
+    }
+    if (me && me.accent === 'none') return ['#f1efea', '#d9d6cf'];
+    return ['#33d4d6', '#00cc9e'];
+  }
+  function miniFace(mini, bg) {
+    const key = faceKeyOf(mini, bg);
+    if (miniFaces.has(key)) return miniFaces.get(key);
+    const job = new Promise((resolve) => {
+      const frame = document.createElement('iframe');
+      frame.className = 'mini-face-frame';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      let done = false, timer = 0;
+      const finish = (src) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        window.removeEventListener('message', onMsg);
+        frame.remove();
+        resolve(src || null);
+      };
+      const onMsg = (e) => {
+        if (e.source !== frame.contentWindow || e.origin !== location.origin) return;
+        const m = e.data;
+        if (!m || typeof m !== 'object') return;
+        if (m.cd === 'ready') {
+          try { frame.contentWindow.postMessage({ tria: 'face', mini, id: Store.currentUser()?.id || 'me', bg }, location.origin); } catch { finish(null); }
+        } else if (m.cd === 'face') finish(typeof m.src === 'string' && m.src.startsWith('data:image/png') ? m.src : null);
+      };
+      timer = setTimeout(() => finish(null), 12000);
+      window.addEventListener('message', onMsg);
+      frame.src = 'games/triacity/index.html?face';
+      document.body.appendChild(frame);
+    });
+    miniFaces.set(key, job);
+    job.then((src) => { if (!src) miniFaces.delete(key); });   // a failure is asked again next time
+    return job;
+  }
+  function miniFaceKept(me) {
+    if (!me || !me.avatar) return null;
+    try {
+      const k = JSON.parse(localStorage.getItem(MINI_FACE_KEY(me.id)) || 'null');
+      return k && k.url === me.avatar ? k : null;
+    } catch { return null; }
+  }
+  // after a Mini face is saved: the avatar it became, and what it was drawn from
+  function keepMiniFace(key) {
+    const me = Store.currentUser();
+    if (!me || !me.avatar) return;
+    try { localStorage.setItem(MINI_FACE_KEY(me.id), JSON.stringify({ url: me.avatar, key })); } catch { /* private */ }
+  }
+  function forgetMiniFace() {
+    const me = Store.currentUser();
+    if (me) try { localStorage.removeItem(MINI_FACE_KEY(me.id)); } catch { /* private */ }
+  }
+  // the face follows the Mini and the Theme, while it is still your face
+  function refreshMiniFace(mini) {
+    const me = Store.currentUser();
+    const kept = miniFaceKept(me);
+    if (!kept) return;
+    (mini && typeof mini === 'object' ? Promise.resolve(mini) : myMini()).then((m) => {
+      if (!m) return;
+      const bg = miniFaceBg(me), key = faceKeyOf(m, bg);
+      if (key === kept.key) return;
+      return miniFace(m, bg).then((src) => {
+        // still the face to replace? a photo may have landed while it drew
+        if (!src || !miniFaceKept(Store.currentUser())) return;
+        return Store.updateAvatar(src).then((r) => {
+          if (!r.ok) return;
+          keepMiniFace(key);
+          syncThemeIcon();
+          paintBrandBand();
+        });
+      });
+    }).catch(() => {});
+  }
+  // Your Mini, made your face, whole: drawn, uploaded, kept to follow, the
+  // band and icon after it, said in a toast. `mini` null means yours
+  // (myMini). Resolves true or false on every path. Mini City's Share sheet
+  // calls it (Make it my photo); Edit profile holds its face for Save instead.
+  async function useMiniAsFace(mini) {
+    try {
+      const me = Store.currentUser();
+      if (!me) return false;
+      const m = mini && typeof mini === 'object' ? mini : await myMini();
+      if (!m) { toast('Make your Mini first.'); return false; }
+      const bg = miniFaceBg(me), src = await miniFace(m, bg);
+      if (!src) { toast('Couldn’t draw your Mini, try again.'); return false; }
+      const r = await Store.updateAvatar(src);
+      if (!r.ok) { toast(r.error); return false; }
+      keepMiniFace(faceKeyOf(m, bg));
+      syncThemeIcon();
+      paintBrandBand();
+      toast('Your Mini is your photo now.');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function cityInit(post) {
     const meU = Store.currentUser();
     // oldest account first: a home's number in the city is its resident's place in signing up
@@ -33032,7 +33313,10 @@
       } else if (m.cd === 'where' && g.city) {
         cityWhere(!!m.ask).then((w) => post({ tria: 'where', ask: !!m.ask, ...w }));
       } else if (m.cd === 'home' && g.city) {
-        if (m.home && typeof m.home === 'object') Store.saveHome({ mini: m.home.mini, room: m.home.room });
+        if (m.home && typeof m.home === 'object') {
+          Store.saveHome({ mini: m.home.mini, room: m.home.room });
+          refreshMiniFace(m.home.mini);   // a face that is your Mini follows it
+        }
       } else if (m.cd === 'go' && g.city) {
         // the Base (Zoe, 2026-12-03: "this will be where users can play the game"): CyberDefense's own sheet
         // over the city, Play, Play with a friend and a room code; its back steps back to the city

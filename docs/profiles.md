@@ -4,6 +4,46 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Your Mini as your photo (2026-12-15)
+
+**Zoe: "build an option to use my mini as my profile image on my profile
+since this changes the photo picker make a tria style menu for this".** Edit
+profile's New photo row and its face open **THE FACE SHEET** (`openFaceSheet`):
+the Theme sheet's swatches two across at 96px (`.swatches--faces`), titled
+Profile photo. **Photo** wears your photo if a photo is what you wear, else a
+camera, and opens the file input INSIDE the tap (a file input only opens for a
+gesture). **My Mini** breathes (`.is-drawing`) while its face is drawn, then
+wears it; with no Mini it says Make your Mini and goes to `#/games/triacity`.
+The ring is on the one you wear. Edit profile holds a Mini face for Save as it
+holds a crop (`pfMini`, `pfShot`); the first run saves it at once, and with no
+Mini on the phone (a new account has none) goes straight to photos as before.
+
+**The face is drawn by Mini City**, since the Mini lives only in its code:
+`miniFace` makes a frame at `games/triacity/index.html?face` out of sight
+(`.mini-face-frame`, 1px in the page: WebKit may starve a frame off screen),
+posts `{tria: face, mini, id, bg}` on `ready` and takes `{cd: face, src}`.
+`faceShot` is the big Mini standing, 32 of its pixels square at 16 a pixel
+(512, a face's size), topped two pixels over its first inked row so a hat or
+an afro is never cut, over a fall of `miniFaceBg`: your accent lit 30% at the
+top, Tria's ramp for Tria or a photo theme, a pale grey for None. **All of it
+in the Mini's pixels** (Zoe, the same day: "that dont look sharp enough"; the
+first cut was a JPEG over a smooth gradient, which smeared the outline): the
+fall is sixteen bands two pixels deep, and it is a **PNG**, the one face that
+is. `Store.updateAvatar` uploads a PNG face as `avatar-<time>.png`, and app.css
+draws `img[src*="/avatar-"][src$=".png"]` (and its data URL in the moment
+before) `image-rendering: pixelated`, so it keeps hard pixels at every size,
+for everyone. About 11KB, 40ms a face in WebKit. `?face` starts no city, weather or loop and says
+`ready` without waiting for a frame. Your Mini is `myMini`: the newer of this
+phone's `triacity.home.<id>` and the account's `city_homes` row.
+
+**It follows you, on this phone.** `tria:mini-face:<id>` keeps the avatar URL a
+Mini face became and what it was drawn from; while your avatar is still that
+URL, a Mini saved in the city (renderGame's `home`) or a new Theme
+(`applyAccent`, and `onOwnAccent` repaints Edit profile's held face) draws and
+uploads it again (`refreshMiniFace`). A photo picked after ends it. To everyone
+else it is an ordinary photo. `useMiniAsFace(mini)` does the whole of it in
+one call (draw, upload, keep, toast, true or false), for Mini City's Share.
+
 ## A profile's face is held up on a tap (2026-12-12)
 
 **Zoe: "add tapping a charm or pfp to expand it prettily on someone profile

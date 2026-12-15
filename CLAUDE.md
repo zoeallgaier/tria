@@ -95,6 +95,10 @@ The bullets below are what to know before you open it.
 
 ### [docs/profiles.md](docs/profiles.md) — profiles, charms, colour, first run, tips
 
+- **Your Mini as your photo** (2026-12-15): New photo opens the face sheet
+  (`openFaceSheet`, Photo or My Mini); Mini City draws the face in a hidden
+  `?face` frame (`miniFace`, `faceShot`), a pixel PNG drawn `pixelated`. It
+  follows the Mini and the Theme on that phone (`refreshMiniFace`).
 - **The held-up face** (2026-12-12): a tap on a profile's face or charm opens it
   on solid paper; Save someone's sticker charm, Share your own (DM or system sheet).
 - **Charms**: six earned firsts plus sticker charms (up to fifty, files in your
