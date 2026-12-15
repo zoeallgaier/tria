@@ -97,6 +97,8 @@ over the maker (`openMaker` hides it). Everything below about My Space is histor
 left header and make it left, pretty it up"): the back and the title are ONE capsule on the left (`.crumb`,
 `.crumb-back`, a soft round inset), the name in the serif's italic over the residents, the sky on the right, both
 52 tall. **The foot's right hand** (Zoe: "make my mini and the action button to be right aligned like half width of
+**Flipped 2026-12-15** (Zoe: "flip the d pad and the buttons on mini city"): the button and My Mini on the
+left, the pad on the right (`.pad`'s columns and areas mirrored, nothing else moved).
 the current my mini button"): the action button (a 60px pill now, not a disc) over My Mini in one column `--half`
 wide (half the old full-width My Mini, at most 170), the pad on the left; the first-run tip sits just over it.
 
@@ -409,8 +411,8 @@ record's label, the halo's running light and beacon, Sunstack's glint, the Town 
 on Utah's time and its flag), plus the fountain's phases and each tree's one pixel lean. A
 building or big tree in front of your Mini goes see-through (`FADE`). **THE PAD is back since 2026-12-12 with ONE action button** (Zoe: "add a d pad an singl
 action button for mini city"; a D-pad with A and B lived 2026-12-02 to 2026-12-03, removed on "remove the d pad
-and a b buttons"): `#dpad` on the left walks eight ways, pushed past `RUN_AT` (0.86 of its radius) it runs (B's
-job, so no second button); `#act` on the right says what it will do (`setAct`: the target's verb, Open over a card
+and a b buttons"): `#dpad` on the right (left until 2026-12-15) walks eight ways, pushed past `RUN_AT` (0.86 of its radius) it runs (B's
+job, so no second button); `#act` on the left says what it will do (`setAct`: the target's verb, Open over a card
 with a go, else Wave) and wears the band's wash when something is near; My Mini and My Space are a row of two
 under them (`.pad`, `#mid`), all hidden but the dock before a Mini is made (`.pad.one`). The toast sits at 236px
 over the foot again, the first-run hint is `triacity.hint.pad2`. A card sits over the pad, never on it ("all info
