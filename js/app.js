@@ -23783,7 +23783,7 @@
      pronouns, the stat line, the bio), their profile as an icon in the panel's top right, then your DM with them
      as the chat page draws it, and the chat page's message bar at the foot, standing where the pad was. What is
      sent is a message in your chat with them in Messages; no chat is made until the first one goes. */
-  function openNeighbourSheet(username) {
+  function openNeighbourSheet(username, closed) {
     const u = Store.user(username);
     if (!u || sheetOpen) return;
     const find = () => [...Store.chats(), ...Store.chatRequests()].find(c => c.kind === 'direct' && c.other === username) || null;
@@ -23861,6 +23861,7 @@
         setChatReply(null);
         document.body.classList.remove('thread-live');
         resetPostBar();
+        if (closed) closed();
       },
     });
     if (!bar) return;
@@ -33051,7 +33052,8 @@
         const who = typeof m.username === 'string' && Store.user(m.username) ? m.username : null;
         if (!who || who === Store.session() || Store.isBlocked(who)) return;
         // Say hi: their profile and your DM in a sheet over the city (openNeighbourSheet)
-        if (m.act === 'hi') openNeighbourSheet(who);
+        // (as it closes the city is told, so they wave goodbye: {tria: bye})
+        if (m.act === 'hi') openNeighbourSheet(who, () => post({ tria: 'bye', username: who }));
         else if (m.act === 'message' && canMessage(who)) messageUser(who);
         else go('#/u/' + encodeURIComponent(who));
       } else if (m.cd === 'ready') {

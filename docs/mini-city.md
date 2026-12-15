@@ -122,6 +122,27 @@ mods `+talk`, `+yawn`, `+up`, `+down`, `+happy`, `+squash`. **IDLE FIDGETS** (`F
 `stepAct`, which returns a fidget's length so a walker holds still for it): yawn, stretch, foot tap (never in a
 wheelchair, `act.chair`), a look at the sky, 18s or more apart. **CHATS** (`stepChats`, `endChat`): two walkers
 9 to 16 apart may stop, face, talk in turns, wave and part; four at once at most; you coming by ends it.
+**WAVES AND CHATS, refined (2026-12-15)** (Zoe: "audit and refine/design more and better microanimations like
+waving and convos for mini city"). The audit: a wave was one still frame (the arm up a second, snapped up and
+down); a crowd waved on the same frame; your Mini never waved back; a bubble's pop played only for 2.4s bubbles
+(`drawBubble` read its age as 2.4 less what was left) and every bubble vanished in a frame; a chat was a mouth on
+a 7 Hz metronome beside a frozen listener, its bubbles random, and the pair could "face" each other both looking
+at the camera; and a resident walked the rest of its way still facing whoever it had waved at. Now: **A WAVE**
+(`waveOf`, `armOf`) is `+lift` (the hand at the chin, elbow out, new in `miniPixels`), then `+hi` and
+`+hi+sway` (the hand a pixel in and tipped) about three wags a second, then `+lift` again; `glad` smiles
+(`+happy`) through it; `+hi` lays the arm on any base, so a Mini waves walking; `after` holds it a beat (`waveQ`).
+**A GREETING**: residents turn to you at once and wave each after their own beat (0.12 to 0.52s, by `k`); your
+Mini waves back, at most one in six seconds (`backCd`). **A BUBBLE** keeps its length (`emote`, `d`, and `in` to
+hold it back) and grows from a dot to a small blank bubble to the whole one a pixel high, and leaves small then a
+dot. **A CHAT** (`stepChats`, `endChat`, `CHAT_TOPICS`): a pair forms only side by side on the screen and faces
+left and right; hello waves, the second 0.22s after; the first talker's bubble is the `topic`; the talker's mouth
+in syllables (open on odd beats where `hash` passes, 8 a second); a hand up on some turns (`gest`, `+lift`);
+the listener nods (`+down+breathe`, about once a second); once a chat at most a shared laugh (`laugh`, `+happy`
+with `+talk` every other beat and a pixel hop, `hopOf`); answers are a heart or the topic again; goodbye waves,
+then whoever's way runs toward the other turns round. Walkers face their way while they walk. **SAY HI** is you
+first, they answer 0.28s later with "hi", held facing you while Tria's sheet is up (`hiHold`, 30s at most), and
+`{tria: bye}` from the sheet's close (`openNeighbourSheet`'s `closed`) has them wave goodbye and you too. The
+maker's wave wags and smiles. Reduce Motion: the arm up and still, bubbles whole, no chats, nods or laughs.
 **MOVING IN** (`SEEN_KEY` `triacity.seen`, ids only): a resident this phone hasn't seen walks out of Mini
 Heights' portal (`w.intro`) ahead of the 24; the first visit ever counts everyone seen. Your own first Move in
 walks in through My Space's teal door (`roomMini.arrive`). **Sparkles wear the person's colour**
