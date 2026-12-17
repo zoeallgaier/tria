@@ -161,9 +161,22 @@ Heights' portal (`w.intro`) ahead of the 24; the first visit ever counts everyon
 walks in through My Space's teal door (`roomMini.arrive`). **Sparkles wear the person's colour**
 (`drawSparkles(…, ink)`, the resident's `ink`, `inkOfId`). **PICK UP AND DROP** in My Space (`liftMini`,
 `carryMini`, `grab`, `LIFT`): hold 260ms or drag 8px on your Mini; let go and it falls, squashes, puffs dust and
-shakes off. **The maker reacts** (`MK_REACT`, `MK_KIND`, `react`, `mkTick`): hair a head shake, feet a look
-down, a top or fit a turn, eyes a double blink, headwear a look up, the body a stretch, else a happy squint;
-Done and Move in spin first (`mkSaving`, 640ms). Under Reduce Motion nothing fidgets, chats or spins; a pick up still lifts and drops, without the kick or the dust.
+shakes off. **TRYING THINGS ON, redone (2026-12-15)** (Zoe: "audit and refine work and make sure clean animations
+are applied wholly. the animation when someone tries stuff on needs work too"). The audit: a pick showed the new
+look at once under a CSS hop of 8 screen pixels (not whole Mini pixels at 2x or 3x, on its own clock), new hair
+flipped the whole Mini between its two three quarter turns 8 times a second, a colour swatch restarted the
+reaction every tap (flicking colours was endless shaking), an eye pick opened on a blink, Done's wave was cut off
+by its 640ms save, and the maker's and My Space's waves were still the old still frame. Now the maker runs on one
+clock (`mkLoop` on requestAnimationFrame, `mkTick(dt)`, redrawn only when the frame changes, `mkShown`), the
+canvas wears a margin of Mini pixels for the hop and sparkles (`MK_PAD`, taken back off the layout by negative
+margins, `pointer-events: none`). A pick (`tryOn`) is THE POP (`MK_POP`: `+squash`, up 2, 3, 2 pixels, `+squash`;
+no hop in a wheelchair) with sparkles in your colour round the part that changed (`burstAt` on `cropOf`'s crops via
+`cropKey`, `drawBurst`, no white), then THE LOOK (`MK_REACT` by `MK_KIND`): hair a turn to each side through the
+front, headwear a look up and a nod, eyes a double blink and a glance each way, shoes or socks a look down and a
+foot tap, bottoms a step in place, a top or layer a twirl, a fit (and Shuffle) a spin in the air, the body a
+stretch, else a grin; then a smile. A colour (`sw`) is the sparkles alone unless nothing is playing. Undo pops.
+Done is a twirl and the city's wave and saves when it ends (`seqLen`). A tap on you is the city's wave (`waveOf`
+on `mkAct`), as is My Space's Mini's (`roomMini.act`). Under Reduce Motion nothing fidgets, chats or spins; a pick up still lifts and drops, without the kick or the dust.
 **THE BASE, CyberDefense's, in the south east (2026-12-03)** (Zoe: "add the base from cyberdefense to the tria map,
 bottom right, replace some of the fields. this will be where users can play the game", "redesign the base as needed
 to fit the mini city vibe", "put the walkway all the way around and make the building on it 1 story"). A place
