@@ -127,6 +127,11 @@ color swatches the same size as profile color option menu"; then its shapes as a
 of your band). Sections keep GROUPS'
 labels and rules (`GROUP_OF`, `sectionsOf`). From 760px wide you stand on the left and the controls are on the right,
 chips wrapped. Don't bring back sideways option rows.
+
+**A pride pin wears every stripe of its flag (2026-12-16)** (Zoe: "make sure the trans flag mini city pin has the
+right colors need pink"): the pin (`PRIDE`, in `miniPixels`) was three rows picked out of the flag, so Trans's five
+stripes drew blue, white, blue, and Lesbian, Nonbinary and Ace each lost a colour too. Now it is a row a stripe, up to
+five, two pixels wide from row 19; only the six-stripe Rainbow keeps three (red, green, purple).
 **The Minis' little life, after the Mii Channel (2026-12-03)** (Zoe picked five from a study of the Wii's Mii
 Channel: "two residents stop to chat, pick up and drop, maker reactions, idle fidgets, Moving in", then "make
 sparkles match user color pref"). New poses in `miniPixels`: bases `stretch`, `dangle0`/`dangle1` (both arms up
