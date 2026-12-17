@@ -7475,9 +7475,10 @@ $('#mid').addEventListener('click', (e) => {
 });
 let cardOpen = false;
 // a card: the name, a small line, a sentence, and its buttons, each [key, label] (a place's `go`)
-function showCard(name, small, sub, acts, keepWho) {
+// (`quiet`: no buzz of its own, for a card that rises out of a save, which buzzed already)
+function showCard(name, small, sub, acts, keepWho, quiet) {
   if (!keepWho) cardWho = null;
-  buzz('pick');
+  if (!quiet) buzz('pick');
   $('#toast').classList.remove('show');
   stage.innerHTML =
     `<div class="card" role="dialog" aria-label="${esc(name)}">` +
@@ -7517,6 +7518,7 @@ stage.addEventListener('click', (e) => {
 // a card's button, or A at a place's door: where its key goes
 function follow(k) {
   if (k === 'go:mini') { buzz('select'); openMaker(!home); }
+  else if (k === 'go:share') { buzz('select'); shareMini(); }
   else if (k === 'go:wxhere') { buzz('select'); wxAskWhere(true); }
   else if (k === 'go:wxpick') { wxPicker(); }
   else if (k === 'go:wxslc') { buzz('select'); wxUseSLC(); toast('The sky is Salt Lake City’s again.'); }
@@ -7548,7 +7550,7 @@ function showLot(li) {
 }
 function showResident(r) {
   const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : LOTS[0].name;
-  if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`);
+  if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`, canShareMini() ? [['share', 'Share']] : null);
   const lights = r.on === false ? ' Lights off.' : ' Lights on.';
   // their doors in Tria (Zoe, 2026-12-03: "options to message or view profiles when I tap on another mini"):
   // Message when Tria says you can (`dm`, canMessage's answer), and Profile always
@@ -7881,6 +7883,32 @@ function saveMaker() {
     toast(p ? `Welcome home. You live in ${LOTS[p.lot].name}, ${aptName(p)}.` : 'Welcome to Mini City.');
     setTitle(); setDock(); layout();
   } else { setDock(); draw(); }
+  // SHARE, after any change (2026-12-15, Zoe: "cleanly add a way to post or share a mini after any
+  // customization or add to profile"): a card over the pad, its one button Share (shareMini). On a first
+  // Move in the card says the welcome the toast did
+  if (canShareMini()) {
+    const p = first && lotOfId(me.id);
+    showCard(first ? 'Welcome home' : (me.name || 'You'), first ? '' : 'New look',
+      (p ? `You live in <b class="you">${esc(LOTS[p.lot].name + ', ' + aptName(p))}</b>. ` : '') + 'Post your Mini, send it to friends, or make it your photo.',
+      [['share', 'Share']], false, true);
+  }
+}
+/* SHARING YOUR MINI: Tria's sheet (app.js's openMiniShare) is handed your Mini and its picture, the big Mini
+   waving, trimmed to its ink, at 1x (`miniShot`; Tria lays it on your paper a whole number of times its size).
+   Only in Tria, signed in, moved in, and never in Discover's watching card */
+const canShareMini = () => inTria && !WATCH && !!me.username && !!(home && home.mini);
+function miniShot(m) {
+  const s = miniSpr(m, 'wave+happy', false, false), W = s.width, H = s.height;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (s.alpha[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) { x0 = y0 = 0; x1 = W - 1; y1 = H - 1; }
+  const c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
+  c.getContext('2d').drawImage(s, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
+}
+function shareMini() {
+  if (!canShareMini()) { toast('Open Mini City in Tria to share your Mini.'); return; }
+  say({ cd: 'mini', full: miniShot(home.mini), mini: home.mini });
 }
 
 /* ════ THE BRIDGE ══════════════════════════════════════════════════════════════════════════════════════

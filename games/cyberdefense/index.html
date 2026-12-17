@@ -409,6 +409,8 @@ h1 .mate-li{color:var(--lithium);margin-left:.5em}
 .btn2:focus-visible{outline:none;--k:var(--text)}
 @media (hover:hover){.btn2:hover{filter:brightness(1.15)}}
 
+/* the run's Share, under its footnotes: a plain plate its own size, not the foot's stretched pair */
+.card-in .share{flex:none;align-self:center;margin:2px 0 4px;padding:14px 22px 13px}
 /* the run's footnotes, read off like the console's readouts */
 .tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-top:4px;margin:0 -8px;
   background:linear-gradient(var(--k) 0 1px,var(--ledge) 1px 2px,transparent 2px) center top/calc(100% - 16px) 2px no-repeat}
@@ -521,6 +523,8 @@ h1 .mate-li{color:var(--lithium);margin-left:.5em}
       <div class="stat"><div class="k">Lithium</div><div class="v lithium" id="tLi">0</div></div>
       <div class="stat"><div class="k">Bots</div><div class="v" id="tKills">0</div></div>
     </div>
+    <!-- in Tria, the run's end: the run as a card, to post or send (runCard, Tria's openRunShare) -->
+    <button class="btn2 plate share" id="shareBtn" type="button" hidden>Share your run</button>
   </div>
   <div class="card-foot">
     <button class="btn2 plate" id="guideBtn" type="button">Field guide</button>
@@ -4709,6 +4713,9 @@ function gameOver(why) {
   const n = S.wave - 1 + S.lead, prev = loadBest(), best = Math.max(n, prev);
   if (best > prev) saveBest(best);
   tria({ cd: 'over', waves: n, kills: S.kills, mined: Math.round(S.mined), mode: DUO ? 'duo' : 'solo' });
+  // the board as it fell, before the Base goes dark and the menu breaks it up, for the run's card
+  endRun = { n, best, isBest: n > prev && !why, li: Math.round(S.mined), kills: S.kills, shot: shotBoard() };
+  $('#shareBtn').hidden = !(EMBED && n > 0);
   $('#ovEye').textContent = why ? `${MATE.name} left` : 'Signal lost'; $('#ovEye').classList.add('lost'); $('#ovEye').hidden = false;
   $('#ovTitle').textContent = `${n} ${n === 1 ? 'wave' : 'waves'} held${DUO ? ' together' : ''}.`; $('#ovTitle').classList.remove('name');
   $('#ovText').textContent = why ? 'The run ends when one of you goes.' : n > prev ? 'A new best. The Base went dark anyway.' : 'The Base went dark.';
@@ -4717,6 +4724,60 @@ function gameOver(why) {
   cardIn.scrollTop = 0;
   $('#ovBtn').textContent = DUO ? 'Back to the room' : 'Again';
 }
+/* SHARING A RUN (2026-12-15, Zoe: "add a way to cleanly post high scores on cyberdefense"). In Tria the end
+   card has Share your run: the run drawn as a square card in the game's own night, the board as it fell (taken at
+   gameOver, `shotBoard`), the waves held big in Michroma, the footnotes under, framed as a plate is, cut corners
+   and all. Tria takes it from there (`{cd: share}`, its openRunShare: Post, send to friends, more ways). Nothing
+   in it touches the sim: the snapshot is a copy of what the screen already shows */
+let endRun = null, sharingRun = false;
+function shotBoard() {
+  try {
+    const k = Math.min(1, 900 / Math.max(cv.width, cv.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(cv.width * k)); c.height = Math.max(1, Math.round(cv.height * k));
+    c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
+    return c;
+  } catch { return null; }
+}
+async function runCard(r) {
+  try { await document.fonts.load('400 40px Michroma'); } catch { /* the fallback face draws it */ }
+  const SZ = 1080, X = 92, c = document.createElement('canvas'); c.width = c.height = SZ;
+  const g = c.getContext('2d'), sp = (px) => { if ('letterSpacing' in g) g.letterSpacing = px + 'px'; };
+  g.fillStyle = '#0c0a0a'; g.fillRect(0, 0, SZ, SZ);
+  if (r.shot) {
+    const k = Math.max(SZ / r.shot.width, SZ / r.shot.height), w = r.shot.width * k, h = r.shot.height * k;
+    g.globalAlpha = 0.62; g.drawImage(r.shot, (SZ - w) / 2, (SZ - h) / 2, w, h); g.globalAlpha = 1;
+  }
+  // night falls toward the foot, so the words always read
+  const fall = g.createLinearGradient(0, SZ * 0.3, 0, SZ);
+  fall.addColorStop(0, 'rgba(12,10,10,0)'); fall.addColorStop(1, 'rgba(12,10,10,.94)');
+  g.fillStyle = fall; g.fillRect(0, 0, SZ, SZ);
+  // the plate's frame: corners cut at 45°, the ledge's colour
+  const m = 40, cc = 34;
+  g.beginPath();
+  g.moveTo(m + cc, m); g.lineTo(SZ - m - cc, m); g.lineTo(SZ - m, m + cc); g.lineTo(SZ - m, SZ - m - cc);
+  g.lineTo(SZ - m - cc, SZ - m); g.lineTo(m + cc, SZ - m); g.lineTo(m, SZ - m - cc); g.lineTo(m, m + cc); g.closePath();
+  g.strokeStyle = '#3a312f'; g.lineWidth = 3; g.stroke();
+  g.textBaseline = 'alphabetic';
+  g.font = '400 30px Michroma,Arial Black,sans-serif'; sp(9);
+  g.fillStyle = '#9b6ef0'; g.fillText('CYBERDEFENSE', X, 136);
+  if (r.isBest) { g.fillStyle = '#7fd48a'; g.textAlign = 'right'; g.fillText('NEW BEST', SZ - X, 136); g.textAlign = 'left'; }
+  g.fillStyle = '#eee4d4';
+  g.font = '400 250px Michroma,Arial Black,sans-serif'; sp(2);
+  g.fillText(String(r.n), X - 8, SZ - 316);
+  g.font = '400 38px Michroma,Arial Black,sans-serif'; sp(8);
+  g.fillText(`${r.n === 1 ? 'WAVE' : 'WAVES'} HELD${DUO ? ' TOGETHER' : ''}`, X, SZ - 236);
+  g.font = '400 24px Michroma,Arial Black,sans-serif'; sp(6);
+  g.fillStyle = 'rgba(238,228,212,.62)';
+  g.fillText(`BEST ${r.best}    LITHIUM ${r.li}    BOTS ${r.kills}`, X, SZ - 128);
+  return c.toDataURL('image/jpeg', 0.9);
+}
+$('#shareBtn').addEventListener('click', async () => {
+  if (!endRun || sharingRun) return;
+  sfx('blip'); sharingRun = true;
+  try { tria({ cd: 'share', card: await runCard(endRun), waves: endRun.n, best: endRun.isBest, mode: DUO ? 'duo' : 'solo' }); }
+  catch { /* nothing to hand over */ }
+  finally { sharingRun = false; }
+});
 
 /* ---------- drawing ----------
    Order: ground → pools → ground marks → cables → one painter's pass over buildings and bots by
@@ -5916,7 +5977,7 @@ soundIcon();
 $('#speedBtn').addEventListener('click', () => { speed = speed === 1 ? 2 : 1; $('#speedBtn').textContent = '×' + speed; sfx('blip', { rate: speed === 2 ? 1.2 : 1 }); });
 // the ? card: the short rules
 function rulesCard() {
-  $('#rules').hidden = false; $('#tally').hidden = true; $('#ovText').hidden = true; $('#guideBtn').hidden = false;
+  $('#rules').hidden = false; $('#tally').hidden = true; $('#shareBtn').hidden = true; $('#ovText').hidden = true; $('#guideBtn').hidden = false;
   $('#ovEye').hidden = true; $('#ovEye').classList.remove('lost');
   $('#ovTitle').textContent = 'CyberDefense'; $('#ovTitle').classList.add('name');
   cardIn.scrollTop = 0; fold();
@@ -6273,7 +6334,7 @@ function mateHud() {
 for (const b of [$('#backBtn'), $('#ovBack')]) b.addEventListener('click', () => { sfx('blip'); if (DUO) Net.leave(); tria({ cd: 'exit' }); });
 // ?test: a handle for the headless checks (two runs side by side, a resync forced)
 // (SPR is for gen-game-plots.mjs, which draws the Base onto Tria's Mini Games menu from the game's own sprites)
-if (QS.has('test')) window.__cd = { S: () => S, Net, order, digest, canPlace, sideOf, pack, unpack, restore, step, power, newGame, ME: () => ME, TILES, SPR };
+if (QS.has('test')) window.__cd = { S: () => S, Net, order, digest, canPlace, sideOf, pack, unpack, restore, step, power, newGame, ME: () => ME, TILES, SPR, runCard, shotBoard };
 if (EMBED) document.body.classList.add('embed');
 if (DUO) document.body.classList.add('duo');
 

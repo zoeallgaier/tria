@@ -16510,6 +16510,11 @@
   // route() and a trip to the background flush it, a share spends it.
   let pendingDraft = null;
   let liveDraft = null;
+  // A picture Tria drew to be posted, `{ src, dims, note? }` (your Mini, a
+  // CyberDefense run: openMiniShare, openRunShare): the composer opens holding
+  // it as a photo, uploaded as any picked one is, with `note` written in.
+  // One-shot like the rest, and only on a plain post.
+  let pendingStill = null;
   // The track a Music post will carry, picked on the composer's song surface.
   // Module scope because submitComposer reads it, the way it reads `cropper`.
   let composeSong = null;
@@ -26229,6 +26234,11 @@
     const sharing = !quote && !daily && !song && !moment && pendingCircleShare
       ? Store.community(pendingCircleShare) : null;
     pendingCircleShare = null;
+    // A picture to post (pendingStill), never over a draft or the five above;
+    // let go of once it is in the post.
+    let still = !db && !quote && !daily && !song && !moment && !sharing && pendingStill && pendingStill.src
+      ? pendingStill : null;
+    pendingStill = null;
     // The composer never persists a draft across navigations, so every entry opens
     // fresh: a plain Note until something's attached.
     pubType = song ? 'song' : 'note';
@@ -26542,6 +26552,10 @@
       }
       fieldsEl.innerHTML = fieldsFor(quote ? 'quote' : 'post', { event: !daily && !moment, song: !daily && (moment || !Store.momentsReady()), moment });
       if (db) fillFromDraft(db, qa);
+      if (still && still.note && family === 'base') {
+        const noteEl = fieldsEl.querySelector('#c-note');
+        if (noteEl) noteEl.innerHTML = editorPrefill(still.note, false);
+      }
       // The Takes tip sits under the box whose star it points at (Zoe: "put
       // takes on the publish page", a tip is by its feature). A plain post
       // only: a daily answers a prompt and a Moment has no take.
@@ -26601,6 +26615,14 @@
           document.getElementById('c-error').textContent = 'This draft’s clip is on the phone you started it on.';
         }
       }
+      // A picture Tria drew (pendingStill), in the post as a photo is.
+      if (still && frame && family === 'base') {
+        wantPhoto = true;
+        applyBaseSurface();
+        frame.take(still.src, still.dims);
+        syncType();
+      }
+      still = null;
     }
 
     // The nameplate rides the inferred type alongside the mark: attach a photo and
@@ -27523,6 +27545,12 @@
         const items = (b.photos || []).filter(p => p && p.url).slice(0, maxStills())
           .map(p => ({ src: sizedSrc(p.url, 1280), url: p.url, files: { dims: p.dims, tint: p.tint } }));
         if (items.length) finishStills(items, false);
+      },
+      // A picture Tria drew (a data URL, pendingStill), made into its three
+      // files and uploaded as a picked photo is.
+      take(src) {
+        if (videoCapture || !src) return;
+        finishStills([{ src }], false);
       },
     };
 
@@ -30218,19 +30246,23 @@
      each a DM holding the charm as a photo (on your paper, a JPEG, since a
      message photo's small copy has no transparency) with its name. Under the
      friends, More ways to share is the system sheet (shareCharmOut). */
-  function charmCard(png) {
+  // A picture on your paper, a square JPEG (`S` a side, the picture `frac` of
+  // it). `crisp` is pixel art (a Mini): a whole number of times its size and
+  // never smoothed, so every pixel stays square.
+  function paperCard(png, { S = 900, frac = 0.62, crisp = false } = {}) {
     return new Promise((ok, no) => {
       const img = new Image();
       img.onload = () => {
-        const S = 900, cv = document.createElement('canvas');
+        const cv = document.createElement('canvas');
         cv.width = cv.height = S;
         const g = cv.getContext('2d');
         g.fillStyle = '#fff';
         g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#fff';
         g.fillRect(0, 0, S, S);
-        const k = Math.min(S * 0.62 / img.naturalWidth, S * 0.62 / img.naturalHeight);
+        let k = Math.min(S * frac / img.naturalWidth, S * frac / img.naturalHeight);
+        if (crisp) { k = Math.max(1, Math.floor(k)); g.imageSmoothingEnabled = false; }
         const w = img.naturalWidth * k, h = img.naturalHeight * k;
-        g.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
+        g.drawImage(img, Math.round((S - w) / 2), Math.round((S - h) / 2), w, h);
         ok({ src: cv.toDataURL('image/jpeg', 0.9), dims: { w: S, h: S } });
       };
       img.onerror = no;
@@ -30244,12 +30276,33 @@
     const ico = btn.closest('.fv-charm')?.querySelector('.fv-charm-ico');
     const ink = (ico && getComputedStyle(ico).color) || '#00c9ce';
     const picture = () => (isCustomCharm(key) ? stickerData(key) : charmPng(key, ink));
+    // The message says what the charm is, in your own voice (a sticker needs
+    // no words); the sheet is just who it goes to.
+    sendPictureSheet({
+      title: c.custom ? 'Send your sticker' : 'Send your charm',
+      photo: async () => paperCard(await picture()),
+      text: c.custom ? '' : (CHARM_SENT_LINE[key] || ''),
+      failed: c.custom ? 'Couldn’t send that sticker.' : 'Couldn’t send that charm.',
+      items: [{ label: 'More ways to share', icon: 'send', run: () => sharePictureOut(picture, u, 'tria-charm', c.custom ? 'Couldn’t share that sticker.' : 'Couldn’t share that charm.') }],
+      // A sheet's close lets go of the page; the face is still up under it.
+      onClose: () => setTimeout(() => { if (faceView) document.body.style.overflow = 'hidden'; }, 0),
+    });
+  }
+  /* A PICTURE TO PASS ON (2026-12-15, Zoe: "cleanly add a way to post or
+     share a mini ... We also need to add a way to cleanly post high scores on
+     cyberdefense"): the charm's sheet, made one for anything Tria draws as a
+     picture (a charm, your Mini, a CyberDefense run). Friends ticked and sent
+     in one go, each a DM holding the picture as a photo with `text`; `items`
+     are its rows, under the friends, or over them with `rowsFirst` (Post, Add
+     to my photo), as the circle invite's are. `photo()` resolves to the
+     message's { src, dims }, made once, on the first Send. */
+  function sendPictureSheet({ title, photo, text = '', items = [], rowsFirst = false, failed = 'Couldn’t send that.', onClose }) {
     const people = Store.friends()
       .filter(x => !Blocks.has(x))
       .map(x => Store.user(x)).filter(Boolean)
       .sort((a, b) => (a.name || a.username).localeCompare(b.name || b.username));
     const chosen = new Set();
-    let sending = false, dockBtn = null;
+    let sending = false, dockBtn = null, made = null;
     const syncDock = () => {
       if (!dockBtn) return;
       dockBtn.textContent = sending ? 'Sending…' : chosen.size ? 'Send' : 'Done';
@@ -30257,15 +30310,16 @@
       dockBtn.disabled = sending;
     };
     openSheet({
-      title: c.custom ? 'Send your sticker' : 'Send your charm',
+      title,
       dock: 'Done',
       scrimClass: 'sheet-scrim--aud sheet-scrim--invite',
+      rowsFirst,
       head:
         `<div class="aud-list-wrap is-open"><div class="aud-list">` +
           (people.map((p, i) => pickRowHtml(p, { i })).join('') ||
             `<p class="aud-empty">Add some friends first.</p>`) +
         `</div></div>`,
-      items: [{ label: 'More ways to share', icon: 'send', run: () => shareCharmOut(picture, u) }],
+      items,
       onDock: async (close) => {
         if (sending) return;
         if (!chosen.size) { close(); return; }
@@ -30273,16 +30327,14 @@
         syncDock();
         const sent = [];
         let error = '';
-        let photo = null;
-        try { photo = await charmCard(await picture()); }
-        catch { error = c.custom ? 'Couldn’t send that sticker.' : 'Couldn’t send that charm.'; }
-        for (const name of photo ? [...chosen] : []) {
+        let pic = null;
+        try { pic = made || (made = await photo()); }
+        catch { error = failed; }
+        for (const name of pic ? [...chosen] : []) {
           let res;
           try {
             res = await Store.startDirectChat(name);
-            // The message says what the charm is, in your own voice (a sticker
-            // needs no words).
-            if (res && res.ok) res = await Store.sendMessage(res.id, c.custom ? '' : (CHARM_SENT_LINE[key] || ''), photo);
+            if (res && res.ok) res = await Store.sendMessage(res.id, text, pic);
           } catch { res = null; }
           if (!res || !res.ok) { error = error || (res && res.error) || 'Couldn’t send that, try again.'; continue; }
           chosen.delete(name);
@@ -30300,8 +30352,7 @@
         toast(said);
         setTimeout(() => close(), prefersReduced() ? 0 : 320);
       },
-      // A sheet's close lets go of the page; the face is still up under it.
-      onClose: () => setTimeout(() => { if (faceView) document.body.style.overflow = 'hidden'; }, 0),
+      onClose,
       wire: (scrim) => {
         dockBtn = scrim.querySelector('.sheet-cancel');
         scrim.querySelectorAll('button.aud-pick').forEach(row =>
@@ -30315,8 +30366,10 @@
       },
     });
   }
-  // The charm as a picture with your profile link, out of Tria.
-  async function shareCharmOut(picture, u) {
+  // A picture (a data URL) with your profile link, out of Tria: the system
+  // sheet, else the web's share, else it is saved. `name` is the file's, no
+  // extension (the picture's own type gives it).
+  async function sharePictureOut(picture, u, name, failed) {
     try {
       const image = await picture();
       const url = profileLink(u.username);
@@ -30325,18 +30378,68 @@
         if (r && r.completed) noteShared();
         return;
       }
-      const file = new File([await (await fetch(image)).blob()], 'tria-charm.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], url }); noteShared(); return; }
+      const type = /^data:(image\/[\w+.-]+)/.exec(image)?.[1] || 'image/png';
+      const file = `${name}.${type === 'image/jpeg' ? 'jpg' : 'png'}`;
+      const f = new File([await (await fetch(image)).blob()], file, { type });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) {
+        try { await navigator.share({ files: [f], url }); noteShared(); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }   // refused: save it instead
       }
       const a = document.createElement('a');
-      a.href = image; a.download = 'tria-charm.png';
+      a.href = image; a.download = file;
       a.click();
       toast('Saved.');
     } catch {
-      toast('Couldn’t share that charm.');
+      toast(failed);
     }
+  }
+
+  /* YOUR MINI, PASSED ON (2026-12-15). Mini City offers Share on the card that
+     rises once the maker saves a change, and on your own Mini's card; it
+     hands Tria the Mini (`mini`) and its picture (`full`, the 1x sprite,
+     waving), and this is the sheet: Post (the composer holding your Mini on
+     your paper), Make it my photo (MY MINI AS MY FACE's own way, so there is
+     one), More ways to share, then your friends to send it to. */
+  function openMiniShare({ full, mini }) {
+    const me = Store.currentUser();
+    if (!me) return;
+    const card = () => paperCard(full, { S: 1080, frac: 0.72, crisp: true });
+    const items = [
+      { label: 'Post', icon: 'compose', run: async () => {
+        try { pendingStill = { ...(await card()) }; go('#/publish'); }
+        catch { toast('Couldn’t make that picture.'); }
+      } },
+      ...(typeof useMiniAsFace === 'function'
+        ? [{ label: 'Make it my photo', icon: 'profile', run: () => useMiniAsFace(mini) }] : []),
+      { label: 'More ways to share', icon: 'send', run: () => sharePictureOut(async () => (await card()).src, me, 'my-mini', 'Couldn’t share your Mini.') },
+    ];
+    sendPictureSheet({ title: 'Share your Mini', photo: card, text: 'My Mini, from Mini City.', failed: 'Couldn’t send your Mini.', items, rowsFirst: true });
+  }
+
+  /* A CYBERDEFENSE RUN, PASSED ON (2026-12-15): the end card's Share. The game
+     draws the run as a square card in its own night (the board as it fell,
+     the waves held, the run's footnotes) and Tria offers it as the Mini's
+     sheet does: Post (the card, with the run in words to start the post),
+     More ways to share, then friends. */
+  function openRunShare({ card, waves, best, mate }) {
+    const me = Store.currentUser();
+    if (!me) return;
+    const photo = { src: card, dims: { w: 1080, h: 1080 } };
+    const n = `${waves} ${waves === 1 ? 'wave' : 'waves'}`;
+    const words = mate
+      ? `${n} held in CyberDefense with ${displayNameOf(mate)}.`
+      : best ? `A new best: ${n} held in CyberDefense.` : `${n} held in CyberDefense.`;
+    sendPictureSheet({
+      title: 'Share your run',
+      photo: async () => photo,
+      text: words,
+      failed: 'Couldn’t send your run.',
+      rowsFirst: true,
+      items: [
+        { label: 'Post', icon: 'compose', run: () => { pendingStill = { ...photo, note: words }; go('#/publish'); } },
+        { label: 'More ways to share', icon: 'send', run: () => sharePictureOut(async () => card, me, 'cyberdefense-run', 'Couldn’t share your run.') },
+      ],
+    });
   }
   function dismissFaceView() { if (faceView) faceView.close(true); }
   // A profile's face: the photo, or one of its charms, held up.
@@ -33340,6 +33443,15 @@
         if (m.act === 'hi') openNeighbourSheet(who, () => post({ tria: 'bye', username: who }));
         else if (m.act === 'message' && canMessage(who)) messageUser(who);
         else go('#/u/' + encodeURIComponent(who));
+      } else if (m.cd === 'mini' && g.city) {
+        // Share on your Mini's card (openMiniShare): its picture, a 1x PNG, and the Mini it is
+        if (!Store.isAuthed() || typeof m.full !== 'string' || !m.full.startsWith('data:image/png') || m.full.length > 200e3) return;
+        openMiniShare({ full: m.full, mini: m.mini && typeof m.mini === 'object' ? m.mini : null });
+      } else if (m.cd === 'share' && !g.city && !g.park) {
+        // a run's end card's Share (openRunShare): the game's own square card, a JPEG
+        if (!Store.isAuthed()) { toast('Join Tria to share your run.'); return; }
+        if (typeof m.card !== 'string' || !m.card.startsWith('data:image/jpeg') || m.card.length > 4e6) return;
+        openRunShare({ card: m.card, waves: Math.max(0, m.waves | 0), best: !!m.best, mate: m.mode === 'duo' ? mate : null });
       } else if (m.cd === 'ready') {
         const best = Math.max(localBest(g.slug, live ? 'duo' : 'solo'), 0);
         post({ tria: 'init', seed: run ? runSeed : undefined, intro: run ? runIntro : undefined, mate: { name: mate ? displayNameOf(mate) : '' }, best });

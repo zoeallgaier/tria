@@ -4,6 +4,18 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## A picture Tria drew, into the composer (2026-12-15)
+
+`pendingStill` (`{ src, dims, note? }`, one-shot like the other pendings, never
+over a draft, a quote, a daily, Music, a Moment or a circle's card) opens the
+composer holding a picture Tria made, a data URL: `frame.take(src)` lands it as
+a still (`finishStills`), so it is made into its three files and uploaded as any
+picked photo is, and `note` is written into the editor (`editorPrefill`). Its
+callers: Share your Mini and Share your run ([mini-city.md](mini-city.md),
+[games.md](games.md)), both on `sendPictureSheet`, which the charm's Send sheet
+became (`shareCharm` calls it; `paperCard` was `charmCard`, `sharePictureOut`
+was `shareCharmOut`).
+
 ## Reply chains in comments (2026-12-12)
 
 **Zoe: "add reply chains in comments. keep it clean and on brand".** A comment

@@ -6,6 +6,19 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**SHARE YOUR MINI (2026-12-15)** (Zoe: "cleanly add a way to post or share a mini after any customization or add
+to profile"). Every save in the maker that changed something (and a first Move in) ends on a card over the pad
+(`saveMaker`, `showCard(…, quiet)`: the save already buzzed), "New look" (or "Welcome home" with where you live, in
+place of that toast), its one button Share; your own Mini's card (`showResident`) has Share too. Only in Tria,
+signed in, moved in, never in Discover's watching card (`canShareMini`). Share (`follow('go:share')`, `shareMini`)
+hands Tria `{cd: mini, full, mini}`: `full` is `miniShot`, the big Mini in `wave+happy`, trimmed to its ink, at 1x.
+Tria's sheet is `openMiniShare` on `sendPictureSheet` (the charm's Send sheet made one for any picture, rows first as
+the circle invite's): Post (`paperCard(full, {crisp})`, the Mini a whole number of times its size on your paper,
+1080 square, into the composer through `pendingStill` and `frame.take`), Make it my photo (MY MINI AS MY FACE's
+own `useMiniAsFace`, so there is one way, shown only where it exists), More ways to share (`sharePictureOut`), then
+friends ticked and sent as DMs, "My Mini, from Mini City." A charm of your Mini was weighed and left out: the face
+already is the Mini.
+
 **THE FRAME, redrawn (2026-12-12)** (Zoe: "remove the furniture store, push the library and thrift store down
 and put the town hall where the library is currently", "resize the town hall and redesign as needed for the new plot
 it sits on", "swap town hall and the gallery museum", "smaller town hall still a bit", "swap gallery and library").

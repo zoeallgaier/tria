@@ -4,6 +4,25 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## CyberDefense: Share your run (2026-12-15)
+
+Zoe: "We also need to add a way to cleanly post high scores on cyberdefense". In
+Tria (`EMBED`) a run that held a wave or more ends on a card with **Share your
+run** under the footnotes (`#shareBtn`, a plain `.btn2` plate its own size; the
+foot keeps Field guide and Again; `rulesCard` hides it). `gameOver` keeps
+`endRun` (waves, best, whether it is a NEW best, Lithium, bots) and
+`shotBoard()`, a copy of the screen as the Base falls, before the menu breaks it
+into mosaic. Cosmetic only: it reads the screen canvas and nothing in `S`, so
+the lockstep is untouched. A tap draws `runCard`: 1080 square, the game's night,
+the board dimmed under it, night falling to the foot, a plate's cut corner frame
+in `--ledge`, CYBERDEFENSE in `--user` and NEW BEST in `--data`, the waves big in
+Michroma, the footnotes under, a JPEG. Out as `{cd: share, card, waves, best,
+mode}`; Tria's `openRunShare` (on `sendPictureSheet`, rows first) is Post (the
+composer holding the card through `pendingStill`, the run in words to start
+the post: "A new best: 34 waves held in CyberDefense.", "… with <partner>." in
+two), More ways to share, then friends to send it to as a DM. A guest is told
+"Join Tria to share your run."
+
 ## Mini Games, CyberDefense for one or two, and Triassic Park (2026-11-28)
 
 **Zoe: "Add minigames to the sidebar menu after explore circles, and add
