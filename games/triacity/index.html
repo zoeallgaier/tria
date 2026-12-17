@@ -2694,13 +2694,15 @@ function look(m) {
 /* —— THE HAIR'S SHAPES, in the big Mini's grid: the head centred between columns 11 and 12, the face from
    row 2 to 14. `back` is what falls behind the head and body, `front` what lies over the brow and the face.
    A fringe never reaches the eyes (row 7 holds a lash): where hair crosses the brow it stops at row 6 */
-const HM = (x, y) => inE(x, y, 12, 7.6, 7.3, 7.6);
+// the head's hair mass: an ellipse below the eyes, a rounder dome above (a cube's power, not a square's), so a
+// crown is 8, 12, 12 then 14 wide; the plain ellipse stepped a pixel a row and peaked like a gable
+const HM = (x, y) => { const dx = Math.abs(x + 0.5 - 12) / 7.3, dy = (y + 0.5 - 7.6) / 7.6; return dy < 0 ? dx ** 3 + (-dy) ** 3 <= 1 : dx * dx + dy * dy <= 1; };
 function hairBack(L, x, y) {
   const hs = L.hs, ax = Math.abs(x + 0.5 - 12), n = (s) => hash(x, y, s);
   switch (hs) {
     case 'Buzz': case 'Fade': case 'Broccoli': case 'Pixie': case 'Cornrows': case 'Slick bun': return false;
     case 'Coils': return inE(x, y, 12, 5.6, 8.2, 6.8) && y <= 10;
-    case 'Afro': return inE(x, y, 12, 6.6, 9.6, 8.2) && (n(5) > 0.25 || inE(x, y, 12, 6.6, 8.6, 7.4));
+    case 'Afro': return inE(x, y, 12, 6.6, 9.6, 8.2) && y >= -1 && (n(5) > 0.25 || inE(x, y, 12, 6.6, 8.6, 7.4));
     case 'Curls': return inE(x, y, 12, 7.4, 8.6, 8.4) && y <= 16 && (n(6) > 0.3 || inE(x, y, 12, 7.4, 7.6, 7.6));
     case 'Fluffy': return inE(x, y, 12, 7, 8, 7.4) && y <= 11 && (n(2) > 0.2 || inE(x, y, 12, 7, 7.2, 6.8));
     case 'Waves': {
@@ -2737,7 +2739,7 @@ function hairFront(L, x, y) {
   const part = (o, k) => h && y >= 4 && ax >= o + (y - 4) * k;
   const up = !L.covers;
   switch (hs) {
-    case 'Buzz': return h && (y <= 2 || (y <= 4 && side));
+    case 'Buzz': return h && x >= 6 && x <= 17 && (y <= 2 || (y <= 5 && side));   // hugs the skull, never wider than the face
     case 'Fade': return (h && y <= 3 && (y >= 0 || hash(x, y, 2) > 0.4)) || (side && h && y <= 8);
     case 'Broccoli': return (inE(x, y, 12, 2.6, 7.6, 4.8) && y <= 5 && (hash(x, y, 3) > 0.22 || inE(x, y, 12, 2.6, 6.6, 4))) || (y === 6 && x >= 8 && x <= 15 && (x + Math.floor(hash(x, 6, 2) * 2)) % 2 === 0) || (side && h && y <= 8);
     case 'Fluffy': return inE(x, y, 12, 7, 8, 7.4) && (y <= 4 || (x >= 6 && x <= 17 && y <= 4 + Math.floor(hash(x, 1, 5) * 3)) || (side && y <= 10)) && (y > 0 || hash(x, y, 2) > 0.3);
@@ -2745,7 +2747,7 @@ function hairFront(L, x, y) {
     case 'Wolf':
       // volume up top with choppy tufts, a centre-parted curtain fringe in wisps to the brow, layers framing
       // the face to the jaw with two cheek pieces, then the length at the neck flicking out (hairBack)
-      return (inE(x, y, 12, 6.8, 8, 7.4) && y <= 3 && (y >= 0 || hash(x, y, 2) > 0.35))
+      return (inE(x, y, 12, 6.8, 8, 7.4) && y >= 0 && y <= 3 && (y >= 1 || hash(x, y, 2) > 0.2))
         || (h && y >= 4 && y <= 5 + (hash(x, 4, 7) > 0.5 ? 1 : 0) && ax >= 0.9 + (y - 4) * 1.4 && x >= 6 && x <= 17)
         || (side && x >= 5 && x <= 18 && y <= 12 && !(y >= 11 && hash(x, y, 1) > 0.5))
         || ((x === 7 || x === 16) && y >= 8 && y <= 11 && !(y === 11 && x === 16));
@@ -2771,7 +2773,7 @@ function hairFront(L, x, y) {
     case 'Half up': return crown || (part(1, 1.5) && y <= 6) || (side && x >= 5 && x <= 18 && y <= 13) || ((x === 6 || x === 7 || x === 16 || x === 17) && y >= 13 && y <= 22) || (up && inE(x, y, 12, -1.3, 2.6, 2));
     case 'Curls': return (inE(x, y, 12, 7.4, 8.6, 8.4) && y <= 5) || (y === 6 && x >= 6 && x <= 17 && (x + Math.floor(hash(x, 0, 3) * 2)) % 2 === 0) || (side && inE(x, y, 12, 7.4, 8.6, 8.4) && y <= 12);
     case 'Coils': return (inE(x, y, 12, 5.6, 8.2, 6.8) && y <= 4) || (side && inE(x, y, 12, 5.6, 8.2, 6.8) && y <= 9);
-    case 'Afro': return (inE(x, y, 12, 6.6, 9.6, 8.2) && y <= 3) || (side && inE(x, y, 12, 6.6, 9.6, 8.2) && y <= 11);
+    case 'Afro': return (inE(x, y, 12, 6.6, 9.6, 8.2) && y >= -1 && y <= 3) || (side && inE(x, y, 12, 6.6, 9.6, 8.2) && y <= 11);
     case 'Locs': return crown || (part(0.8, 1.6) && y <= 5) || (side && h && y <= 10) || ((x >= 5 && x <= 7 || x >= 16 && x <= 18) && y >= 10 && y <= 20 + Math.floor(hash(x, 0, 7) * 3));
     case 'Braids': return crown || (part(0.6, 2) && y <= 5) || (side && h && y <= 10) || ((x >= 5 && x <= 7 || x >= 16 && x <= 18) && y >= 10 && y <= 24 + Math.floor(hash(x, 0, 7) * 2));
     case 'Cornrows': return h && (y <= 3 || (side && y <= 7));

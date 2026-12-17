@@ -610,7 +610,13 @@ a cochlear implant in colours, a CGM, an insulin pump, the sunflower lanyard,
 ear defenders); faces and hair across heritage (monolid and hooded eyes,
 four noses, fuller lips, vitiligo, a birthmark; coils, locs, box braids,
 cornrows, bantu knots, an afro; a hijab, turban, headwrap, kippah, durag, a
-bindi); nothing gendered, pride flags are pins. **A fit never takes off what
+bindi); nothing gendered, pride flags are pins. **The crown is a dome**
+(2026-12-16, Zoe: "shag butterfly and some other mini hairstyles have odd
+corners on the top of the head... Buzz looks like an arrowhead"): `HM`, the
+hair mass most styles are cut from, is an ellipse below the eyes and a cubic
+dome above (8, 12, 12, 14 wide), not the plain ellipse that stepped a pixel a
+row to a peak; Buzz never runs wider than the face, and no style puts a lone
+tuft above the dome (Wolf, Afro). **A fit never takes off what
 is someone's own** (`PROTECTED`: faith and culture's headwear, ear defenders,
 a comfort item) and **a guessed Mini never guesses a disability or a faith**
 (`seededMini`). Jewelry is silver by default (`metal`: Silver, Gold, Mixed).
