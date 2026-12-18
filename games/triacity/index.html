@@ -3267,10 +3267,11 @@ function miniPixels(m, pose = 'stand') {
   }
   if (L.pin !== 'None' && L.carry !== 'Sling bag') {
     const flag = PRIDE[L.pin], px0 = 14 + B, py0 = 19;
-    // a pin wears every stripe of its flag, a row each, up to five (Trans is blue, pink, white, pink, blue: three
-    // rows picked out of five were blue, white, blue, 2026-12-16); the six-stripe Rainbow keeps three
-    const rows = flag && flag.length <= 5 ? flag.length : 3;
-    if (flag) for (let j = 0; j < rows; j++) { const c = flag[Math.min(flag.length - 1, Math.round(j * (flag.length - 1) / Math.max(1, rows - 1)))]; set(px0, py0 + j, c); set(px0 + 1, py0 + j, c); }
+    // a pin wears each colour of its flag once, a row each, in the order they first appear, up to five (Trans is
+    // blue, pink, white; three rows picked out of five stripes were blue, white, blue, Zoe 2026-12-16: "just one
+    // of each"); the six-colour Rainbow keeps three
+    const inks = flag ? [...new Set(flag)] : null, rows = inks && inks.length <= 5 ? inks.length : 3;
+    if (inks) for (let j = 0; j < rows; j++) { const c = inks[Math.min(inks.length - 1, Math.round(j * (inks.length - 1) / Math.max(1, rows - 1)))]; set(px0, py0 + j, c); set(px0 + 1, py0 + j, c); }
     else { set(px0, py0, '#e5484d'); set(px0 + 1, py0, '#e5484d'); set(px0, py0 + 1, '#c8283c'); set(px0 + 1, py0 + 1, '#e5484d'); }
   }
   if (L.health === 'CGM' && hands[0] !== undefined && !reachL) {
