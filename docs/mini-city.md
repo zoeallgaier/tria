@@ -6,6 +6,35 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE EXTRAS, FIXED AND REDRAWN (2026-12-16)** (Zoe: "fix and redesign all mini extras"). Every option of the maker's
+Extras tab was drawn on three Minis, big and in the city, and gridded up close; what was wrong, and what each is now
+(all in `miniPixels`, the city's chibi in `tinyPixels`). **Headwear**: a cap's brim was flush with a crown wider than the
+head and one pixel longer on the left, so it read as a mushroom; now the crown is the head's width with a button and
+seams, the brim a pixel wider than the head both sides, lit on top, shadowed under. Backwards lost the fin it had up on
+the right and shows the snapback's arch with the hair through it. The headwrap and turban were ellipses wider than the
+head floating over a bare forehead; they sit on the head now, down to the brow and the temples (the wrap piled up with
+a twist at the front, the turban's front edge dipping to a point with its layers running up and out). The durag's one
+tail beside the right ear (it read as a flap) is gone; its ties cross the forehead. The hijab frames the face in an
+oval, not a box with a light rim. Headphones' band rides the top of whatever is under it (an afro, a bun) by reading
+the drawn head (`crownAt`); ear defenders are deeper all round. From behind, a covered head is painted in the
+headwear's own region (no ring where the face was), a cap's logo turns to its colour and a hijab covers the chin.
+**Glasses** all rim the same box round each eye and no white glint sits on a pupil: Round thin wire in your metal,
+Square thick black with the bar out to the temples, Slim a dark brow bar over a wire lower rim, Cat eye tortoiseshell
+flicked up, Shades dark glass with a glint, Tinted a rose wash over the eye (it tinted nothing before). **Ears**: a hoop
+is a ring with its hole, huggies hug the lobe, stacked climb the rim, dangles drop to a pearl; nothing is drawn over a
+headphone's cup. **Face jewelry** is drawn after the facial hair and the fringe, as a 'mark' so a turn carries it: the
+septum ring hangs in a row of its own (the mouth steps down, as under a mustache; it had read as teeth), the nose ring
+loops off the nostril clear of a smile, the bindi sits on the first row of skin between the brows (any fringe hid it).
+**Neck**: a chain is one clean line (it was every other pixel light and dark), a cross is centred, pearls a strand, a
+choker a velvet band with a charm, a bow a bow. **Wrist**: a bracelet stands a pixel proud of the wrist; bangles wear
+the middle tones (silver's lightest made a white block); rings in the middle tone on both hands. **Belt**: the wallet
+chain loops down the thigh instead of out into the air. **Carry**: a film camera with a lens (was a grey brick), a
+phone in a lilac case (was black on black), a bear with ears and a snout (was a box with a brow), a pop-it (was four
+dots), the board in the hand (it hung a column off it); what reaches four columns out slides in on a broad build so
+nothing is cut at the sprite's edge. **Metal** now shows for any belt (every one has a buckle; it showed only for
+Studded and the chain) and not for a bindi, pearls, a bow, beads or a sweatband (`wearsMetal`). Pride pins are
+another session's (2026-12-16) and were left as they were.
+
 **SHARE YOUR MINI (2026-12-15)** (Zoe: "cleanly add a way to post or share a mini after any customization or add
 to profile"). Every save in the maker that changed something (and a first Move in) ends on a card over the pad
 (`saveMaker`, `showCard(…, quiet)`: the save already buzzed), "New look" (or "Welcome home" with where you live, in

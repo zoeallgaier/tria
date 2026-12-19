@@ -3215,7 +3215,9 @@ function miniPixels(m, pose = 'stand') {
     const bc = L.belt === 'Brown belt' ? '#5a3a24' : '#1d1d22', mt = L.metalAt(4);
     box(7 - L.Hp, 26, 16 + L.Hp, 26, (x) => x >= 11 && x <= 12 ? mt[1] : (L.belt === 'Studded' && x % 2 === 0) ? mt[0] : bc);
   }
-  if (L.belt === 'Wallet chain') { region('metal'); const mt = L.metalAt(4); [[15, 27], [15, 28], [16, 29], [16, 30], [17, 31], [18, 30], [18, 29], [18, 28]].forEach(([x, y], i) => set(x + L.Hp, y, i % 2 ? mt[2] : mt[0])); }
+  // the wallet chain a loop down the thigh, from a belt loop to the side seam (2026-12-16: it swung out past the
+  // leg into the air)
+  if (L.belt === 'Wallet chain') { region('metal'); const mt = L.metalAt(4); [[14, 27], [14, 28], [14, 29], [15, 30], [16, 29], [16, 28], [16, 27]].forEach(([x, y], i) => set(x + L.Hp, y, i % 2 ? mt[2] : mt[1])); }
   if (L.health === 'Insulin pump') { region('metal'); box(15 + L.Hp, 26, 16 + L.Hp, 27, (x, y) => (x === 15 + L.Hp && y === 26) ? '#9cd7e0' : '#5a6068'); set(14 + L.Hp, 27, '#c4ccd1'); }
   /* 10, THE CARRY in front, and what's in a hand */
   dy = UP;
@@ -3240,27 +3242,61 @@ function miniPixels(m, pose = 'stand') {
     const put = (x, y, c) => set(handSide ? mir(x) : x, y, c);
     region('cloth');
     const it = L.carry;
+    // what reaches four columns out (the camera, the board's wheels) slides in on a broad build in a big top,
+    // whose hand hangs at column 3, so nothing is cut off at the sprite's edge
+    const ox = Math.max(0, 4 - hx);
     if (it === 'Mini bag') { put(hx - 2, hy1, '#4a1e18'); put(hx + 1, hy1, '#4a1e18'); for (let y = hy1 + 1; y <= hy1 + 4; y++) for (let x = hx - 3; x <= hx + 1; x++) put(x, y, y === hy1 + 1 ? '#55221c' : (y === hy1 + 2 && x === hx - 1) ? '#e0b23a' : '#7a2e26'); }
     if (it === 'Iced matcha') { put(hx, hy0 - 3, '#3a7a4a'); put(hx, hy0 - 2, '#3a7a4a'); for (let x = hx - 1; x <= hx + 1; x++) put(x, hy0 - 1, '#e6eef0'); for (let y = hy0; y <= hy0 + 3; y++) for (let x = hx - 1; x <= hx + 1; x++) put(x, y, (x + y) % 3 === 0 ? '#e6f2dc' : y === hy0 ? '#c8dcae' : '#9cc07a'); }
-    if (it === 'Camera') { for (let y = hy0; y <= hy0 + 2; y++) for (let x = hx - 2; x <= hx + 1; x++) put(x, y, y === hy0 && x === hx - 2 ? '#ffffff' : (x === hx && y === hy0 + 1) ? '#26272c' : '#c4ccd1'); }
-    if (it === 'Phone') { for (let y = hy0 - 1; y <= hy0 + 1; y++) for (let x = hx; x <= hx + 1; x++) put(x, y, x === hx && y === hy0 - 1 ? '#5a7a8a' : '#1d1f24'); }
-    if (it === 'Plushie') { const pc = '#c9a27a'; for (let y = hy1 + 1; y <= hy1 + 4; y++) for (let x = hx - 2; x <= hx + 1; x++) put(x, y, (y === hy1 + 1 && (x === hx - 1 || x === hx)) ? null : (y === hy1 + 2 && (x === hx - 1 || x === hx)) ? '#2a1a12' : (y === hy1 + 3 && (x === hx - 1 || x === hx)) ? '#ecd8b8' : pc); }
-    if (it === 'Fidget') { put(hx, hy0, '#00c9ce'); put(hx + 1, hy0, '#f49ab8'); put(hx, hy0 + 1, '#f2d34a'); put(hx + 1, hy0 + 1, '#8e6ad8'); }
-    if (it === 'Skateboard') { const top = hy0 - 9, bot = hy0 + 7; for (let y = top; y <= bot; y++) { put(hx - 2, y, '#26272c'); put(hx - 3, y, (y + 1) % 4 === 0 ? '#f2d34a' : '#e8a33a'); } for (const y of [top + 2, bot - 2]) { put(hx - 4, y, '#c4ccd1'); put(hx - 5, y, '#f2f2ee'); } }
+    // (2026-12-16) the camera, phone, plushie, fidget and board redrawn: the camera was a grey brick, the phone
+    // black on black, the plushie a box with a brow, the fidget four dots, the board a hand's width off the hand
+    // a little film camera: a silver top with its viewfinder, a black body, a glass lens with a catch light;
+    // the hand keeps its outer column
+    if (it === 'Camera') {
+      const c = hx + ox;
+      put(c - 2, hy0 - 1, '#c4ccd1');
+      for (let x = c - 4; x <= c; x++) { put(x, hy0, x === c - 4 ? '#b8c0c4' : '#e4e8ea'); put(x, hy0 + 1, '#26272c'); put(x, hy0 + 2, '#1d1e22'); }
+      put(c - 3, hy0 + 1, '#7e868d'); put(c - 2, hy0 + 1, '#7e868d'); put(c - 3, hy0 + 2, '#2a4a5a'); put(c - 2, hy0 + 2, '#7cc4dc');
+    }
+    // a phone in its case hanging from the fingers, its back to us: a lilac case, the camera's dark square
+    if (it === 'Phone') for (let y = hy1 + 1; y <= hy1 + 4; y++) for (let x = hx; x <= hx + 1; x++) put(x, y, x === hx && y === hy1 + 1 ? '#26272c' : x === hx + 1 && y === hy1 + 1 ? '#cfc2f2' : y === hy1 + 4 ? '#9a86d6' : '#b7a4ea');
+    // a little bear held by its paw: ears, a round head, two eyes apart, a pale snout with a nose, a body
+    if (it === 'Plushie') {
+      const B = '#c9a27a', E = '#a8825c', k = '#2a1a12', m = '#ecd8b8';
+      const bear = ['E...E', 'BBBBB', 'BkBkB', 'BBmBB', '.BBB.', '.E.E.'];
+      bear.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(hx - 3 + i, hy1 + 1 + j, { B, E, k, m }[ch]); }));
+      put(hx - 1, hy1 + 4, '#5a3a24');
+    }
+    // a pop-it in the hand, a row each of pink, butter and mint, its bubbles lit by turns
+    if (it === 'Fidget') ['#f49ab8', '#f2d34a', '#5ad1c8'].forEach((c, j) => { for (let x = hx - 1; x <= hx + 1; x++) put(x, hy0 + j, (x + j) % 2 ? tone(c, 0.3) : c); });
+    // a board stood on its tail in the hand: grip tape toward you, the deck's edge and its graphic, the trucks
+    // and wheels out the far side, its ends rounded
+    if (it === 'Skateboard') {
+      const top = hy0 - 9, bot = hy0 + 7;
+      for (let y = top; y <= bot; y++) { const end = y === top || y === bot; put(hx - 1 + ox, y, end ? null : '#26272c'); put(hx - 2 + ox, y, (y + 1) % 4 === 0 ? '#f2d34a' : '#e8a33a'); }
+      for (const y of [top + 3, bot - 4]) { put(hx - 3 + ox, y, '#c4ccd1'); put(hx - 3 + ox, y + 1, '#9aa4aa'); put(hx - 4 + ox, y, '#f2f2ee'); put(hx - 4 + ox, y + 1, '#d8d4c8'); }
+    }
     dy = UP;
   }
   /* 11, AT THE NECK AND CHEST: jewelry, a pin, the sunflower lanyard, a CGM on the arm */
   region('metal');
-  const mn = L.metalAt(2);
-  if (L.neck === 'Choker') box(10, 15, 13, 15, (x) => x === 12 ? mn[1] : '#1a1416');
-  if (L.neck === 'Bow') { box(10, 15, 13, 15, '#f49ab8'); set(11, 16, '#f7b4cc'); set(12, 16, '#f7b4cc'); set(10, 16, '#e07fa0'); set(13, 16, '#e07fa0'); }
-  if (['Chain', 'Cross', 'Pendant', 'Layered'].includes(L.neck)) {
-    [[10, 16], [10, 17], [11, 18], [13, 16], [13, 17], [12, 18]].forEach(([x, y], i) => set(x, y, i % 2 ? mn[2] : mn[0]));
-    if (L.neck === 'Cross') [[11, 19], [10, 20], [11, 20], [12, 20], [11, 21], [11, 22]].forEach(([x, y]) => set(x, y, mn[0]));
-    if (L.neck === 'Pendant') { set(11, 19, mn[0]); set(12, 19, mn[1]); set(11, 20, mn[1]); set(12, 20, mn[2]); }
-    if (L.neck === 'Layered') [[9, 17], [9, 18], [10, 19], [11, 20], [12, 20], [13, 19], [14, 18], [14, 17]].forEach(([x, y], i) => set(x, y, i % 2 ? mn[1] : mn[0]));
+  // (2026-12-16) a chain is ONE clean line in one tone with a lit pixel at its lowest, drawn as its left half and
+  // mirrored (it was every other pixel light and dark, a grey fizz); a cross is centred on the body (it sat a
+  // column left), pearls a strand of beads lit and shaded by turns (they were a block), a choker a velvet band
+  // with a charm that shows on any skin, a bow a bow (it was a pink bar)
+  const mn = L.metalAt(2), mn2 = L.metalAt(3);
+  const strand = (pts, c, low, alt) => pts.forEach(([x, y], i) => { const k = alt ? (i % 2 ? alt : c) : (i === pts.length - 1 && low ? low : c); set(x, y, k); set(mir(x), y, alt ? (i % 2 ? c : alt) : c); });
+  if (L.neck === 'Choker') { box(10, 15, 13, 15, '#2a222c'); set(11, 16, mn[0]); set(12, 16, mn[1]); }
+  if (['Chain', 'Cross', 'Pendant', 'Layered'].includes(L.neck)) strand([[10, 16], [10, 17], [11, 18]], mn[1], mn[0]);
+  if (L.neck === 'Layered') strand([[9, 16], [9, 17], [9, 18], [10, 19], [10, 20], [11, 21]], mn2[1], mn2[0]);
+  if (L.neck === 'Cross') { box(11, 19, 12, 22, (x) => x === 11 ? mn[0] : mn[1]); set(10, 20, mn[1]); set(13, 20, mn[2]); }
+  if (L.neck === 'Pendant') { set(11, 19, mn[1]); set(12, 19, mn[2]); set(11, 20, '#7fe6ea'); set(12, 20, '#1fa3b4'); }
+  if (L.neck === 'Pearls') strand([[9, 16], [10, 17], [11, 17]], '#e2d8c6', null, '#fbf6ec');
+  if (L.neck === 'Bow') {
+    region('cloth');
+    const P = '#f49ab8', D = '#d2648c', H = '#fcc8da';
+    for (const [x, y, c] of [[9, 15, H], [10, 15, P], [9, 16, P], [10, 16, P], [11, 16, D], [9, 17, P], [10, 17, D], [10, 18, P]]) { set(x, y, c); set(mir(x), y, c === H ? P : c); }
+    region('metal');
   }
-  if (L.neck === 'Pearls') { for (let x = 9; x <= 14; x++) if (x % 2 === 1) set(x, 16, '#f8f3ea'); [[10, 17], [13, 17], [11, 18], [12, 18]].forEach(([x, y]) => set(x, y, '#f8f3ea')); }
   if (L.health === 'Sunflower') {
     [[9, 16], [9, 17], [10, 18], [10, 19], [14, 16], [14, 17], [13, 18], [13, 19]].forEach(([x, y], i) => set(x, y, i % 2 ? '#f2c94c' : '#1f7a3a'));
     box(10, 20, 13, 22, (x, y) => (y === 21 && x >= 11 && x <= 12) ? '#f2c94c' : '#2f8a46');
@@ -3319,7 +3355,8 @@ function miniPixels(m, pose = 'stand') {
   for (const [x, y, t] of NOSE_PX) set(x, y, tone(skin, t));
   const tint = L.makeup === 'Lip tint' || L.makeup === 'Glam';
   const lip = tint ? mix(skin, '#c0304a', 0.62) : mix(skin, '#a8323e', 0.42), dark = '#3a1418', tongue = '#e46a7e';
-  const my = L.beard === 'Mustache' || L.beard === 'Goatee' || L.beard === 'Beard' ? 1 : 0;
+  // the mouth a row down under a mustache, and under a septum ring, which hangs where a mouth's top row was
+  const my = L.beard === 'Mustache' || L.beard === 'Goatee' || L.beard === 'Beard' || L.piercing === 'Septum' ? 1 : 0;
   const MO = { Soft: [[11, 13, lip], [12, 13, lip]], Smile: [[10, 12, lip], [13, 12, lip], [11, 13, lip], [12, 13, lip]],
     Grin: [[10, 12, dark], [11, 12, white], [12, 12, white], [13, 12, dark], [11, 13, dark], [12, 13, dark]],
     Braces: [[10, 12, dark], [11, 12, '#dfe6e9'], [12, 12, '#9aa4aa'], [13, 12, dark], [11, 13, dark], [12, 13, dark]],
@@ -3341,14 +3378,6 @@ function miniPixels(m, pose = 'stand') {
   if (L.marks === 'Smile lines') { both(9, 12, tone(skin, -0.13)); both(5 + 1, 9, tone(skin, -0.12)); }
   if (L.makeup === 'Glitter') for (const [x, y, c] of [[7, 11, '#ffffff'], [9, 12, '#d8f4f2'], [6, 10, '#f4e0ff']]) both(x, y, c);
   if (L.makeup === 'Gems') { both(6, 10, '#00c9ce'); both(6, 11, '#f49ab8'); }
-  const mp = L.metalAt(1);
-  if (L.piercing === 'Nose stud') set(13, 11, mp[0]);
-  if (L.piercing === 'Nose ring') { set(13, 11, mp[1]); set(13, 12, mp[2]); }
-  if (L.piercing === 'Septum') { set(11, 12 + (my ? 0 : 0), mp[1]); set(12, 12, mp[0]); }
-  if (L.piercing === 'Lip ring') set(13, 14, mp[1]);
-  if (L.piercing === 'Snake bites') { set(10, 14, mp[1]); set(13, 14, mp[1]); }
-  if (L.piercing === 'Brow bar') { set(16, br - 1, mp[0]); set(16, br + 1, mp[1]); }
-  if (L.piercing === 'Bindi') { set(11, 5, '#c8283c'); set(12, 5, '#c8283c'); }
 
   /* 14, FACIAL HAIR, in the hair's colour */
   if (L.beard !== 'None') {
@@ -3375,36 +3404,77 @@ function miniPixels(m, pose = 'stand') {
     }
     if (L.hs === 'Pony') set(17, 3, '#e8e0d0');
   }
-  /* 17, GLASSES */
+  /* 16, FACE JEWELRY (2026-12-16), after the facial hair and the fringe so neither hides it: a septum ring had
+     sat on the mouth's top row and read as teeth, a nose ring ran into a smile's corner, and a bindi under any
+     fringe never showed. Now the septum hangs in a row of its own (the mouth steps down, as under a mustache),
+     the nose ring loops off the nostril, and the bindi sits between the brows on the first row of skin. A
+     'mark', as the face is, so a turn carries them with it */
+  region('mark');
+  const mp = L.metalAt(1);
+  if (L.piercing === 'Nose stud') set(13, 11, mp[0]);
+  if (L.piercing === 'Nose ring') { set(13, 11, mp[0]); set(14, 11, mp[1]); set(14, 12, mp[2]); }
+  if (L.piercing === 'Septum') { set(11, 12, mp[1]); set(12, 12, mp[2]); }
+  if (L.piercing === 'Lip ring') { set(13, 14, mp[1]); set(14, 13, mp[2]); }
+  if (L.piercing === 'Snake bites') { set(10, 14, mp[1]); set(13, 14, mp[1]); }
+  if (L.piercing === 'Brow bar') { set(16, br - 1, mp[0]); set(16, br + 1, mp[1]); }
+  if (L.piercing === 'Bindi') {
+    const r = [5, 6, 7].find(y => kindAt(11, y) === 'skin' && kindAt(12, y) === 'skin');
+    if (r != null) { set(11, r, '#d42e44'); set(12, r, '#a81e30'); }
+  }
+  /* 17, GLASSES (redrawn 2026-12-16): every pair rims the same box round each eye (x 7 to 10, rows 7 to 11), so
+     the eye inside is never covered and no white glint sits on a pupil. What tells them apart is the rim: Round
+     is thin wire in your metal, corners off; Square is thick black, corners on, the bar out to the temples; Slim
+     is a dark brow bar along the brow over a wire lower rim; Cat eye is tortoiseshell, flicked up at the outer corners; Shades
+     are dark glass with a glint; Tinted are wire round a rose wash over the eye */
   if (L.glasses !== 'None') {
     region('mark');
-    const g = L.glasses, fc = g === 'Slim' || g === 'Tinted' ? '#7e8a90' : '#2a2226';
-    if (g === 'Shades') { for (const ox of [7, 13]) box(ox, 8, ox + 3, 10, (x, y) => (y === 8 && x === ox + 1) ? '#6a8296' : '#141a20'); box(11, 8, 12, 8, fc); }
-    else {
-      const top = 7, bot = g === 'Slim' || g === 'Tinted' ? 10 : 11, sq = g !== 'Round';
-      for (const ox of [7, 13]) for (let x = ox; x <= ox + 3; x++) for (let y = top; y <= bot; y++) {
-        const edge = y === top || y === bot || x === ox || x === ox + 3, corner = (y === top || y === bot) && (x === ox || x === ox + 3);
-        if (edge && (sq || !corner)) set(x, y, fc);
-        else if (!edge && g === 'Tinted' && kindAt(x, y) === 'skin') set(x, y, mix(skin, '#e88aa8', 0.38));
+    const g = L.glasses, mg = L.metalAt(1), pxAt = (x, y) => px[(y + OY + dy) * W + x];
+    const tort = (x, y) => (x * 3 + y * 5) % 7 === 0 ? '#b8662e' : '#3e1e12';
+    const rim = (x, y) => g === 'Round' || g === 'Tinted' ? mg[2] : g === 'Slim' ? (y === 7 ? '#2a2226' : mg[2]) : g === 'Cat eye' ? tort(x, y) : g === 'Shades' ? '#141a20' : '#1d181c';
+    for (const side of [0, 1]) {
+      const X = (x) => side ? mir(x) : x;              // drawn as the left lens, x 7 (outer) to 10 (inner), mirrored
+      for (let x = 7; x <= 10; x++) for (let y = 7; y <= 11; y++) {
+        const outer = x === 7, inner = x === 10, edge = y === 7 || y === 11 || outer || inner, top = y === 7, bot = y === 11;
+        const cut = g === 'Square' ? false : g === 'Slim' ? bot && (outer || inner) : g === 'Cat eye' ? bot && inner : g === 'Shades' ? bot && outer : (top || bot) && (outer || inner);
+        if (cut) continue;
+        if (g === 'Shades' && !edge) { set(X(x), y, x === 8 && y === 8 ? '#8aa8bc' : y === 8 ? '#2c3a48' : y === 9 ? '#1f2a36' : '#141a20'); continue; }
+        if (g === 'Shades' && y >= 8 && y <= 10) { set(X(x), y, '#141a20'); continue; }
+        if (edge) set(X(x), y, rim(X(x), y));
+        else if (g === 'Tinted') set(X(x), y, mix(pxAt(X(x), y) || skin, '#f06a98', kindAt(X(x), y) === 'skin' ? 0.5 : 0.34));
       }
-      if (g === 'Cat eye') { set(6, 6, fc); set(17, 6, fc); }
-      set(11, 8, fc); set(12, 8, fc); set(6, 8, fc); set(17, 8, fc);
-      if (g !== 'Tinted') { set(9, 8, '#ffffff'); set(14, 8, '#ffffff'); }
+      set(X(6), 8, rim(X(6), 8));                          // the arm, back into the hair
+      if (g === 'Square') set(X(6), 7, rim(X(6), 7));
+      if (g === 'Slim') for (let x = 7; x <= 10; x++) set(X(x), 6, '#2a2226');      // the brow bar, over the brow
+      if (g === 'Cat eye') { set(X(6), 7, tort(X(6), 7)); set(X(6), 6, tort(X(6), 6)); set(X(5), 6, tort(X(5), 6)); }
     }
+    set(11, 8, rim(11, 8)); set(12, 8, rim(12, 8));       // the bridge
   }
   /* 18, HEADWEAR, last on the head */
   if (L.hat !== 'None') {
     region('cloth');
     const hcC = L.hatc, hat = L.hat;
     if (hat === 'Headphones' || hat === 'Ear defenders') {
-      const band = tone(hcC, -0.05), big = hat === 'Ear defenders';
-      [[9, -1], [10, -1], [11, -1], [12, -1], [13, -1], [14, -1], [7, 0], [8, 0], [6, 1], [5, 2], [5, 3], [4, 4], [4, 5]].forEach(([x, y]) => { set(x, y, band); set(mir(x), y, band); });
-      if (big) [[9, 0], [10, 0], [11, 0], [12, 0], [13, 0], [14, 0]].forEach(([x, y]) => set(x, y, tone(band, -0.15)));
-      for (const ox of [big ? 2 : 3, 18]) box(ox, big ? 5 : 6, ox + (big ? 3 : 2), big ? 12 : 11, (x, y) => {
-        const inner = ox < 12 ? x === ox + (big ? 3 : 2) : x === ox;
-        if ((y === (big ? 5 : 6) || y === (big ? 12 : 11)) && (ox < 12 ? x === ox : x === ox + (big ? 3 : 2))) return null;
-        return inner ? tone(hcC, -0.35) : (ox < 12 && x === ox && y <= 8) ? tone(hcC, 0.3) : hcC;
-      });
+      // (2026-12-16) the band rides the top of whatever is under it, so it sits ON an afro or a bun rather than
+      // through it, and comes down to the cups; a cup is rounded on its outside, its cushion dark against the
+      // head. Ear defenders are bigger all round: a deeper band, wide cups, a grey yoke where they meet
+      const big = hat === 'Ear defenders', band = tone(hcC, -0.06);
+      const cx0 = big ? 2 : 3, cw = big ? 4 : 3, cy0 = big ? 5 : 6, ch = big ? 8 : 6, bx0 = cx0 + 1, bx1 = mir(bx0);
+      const crownAt = (x) => { for (let y = -3; y <= 12; y++) { const k = kindAt(x, y); if (k === 'hairF' || k === 'hairB' || k === 'skin') return y; } return 12; };
+      const ys = [];
+      for (let x = bx0; x <= bx1; x++) ys[x] = Math.max(-3, Math.min(cy0 - 1, crownAt(x) - 1));
+      ys[bx0] = ys[bx1] = cy0 - 1;
+      for (let x = bx0; x <= bx1; x++) {
+        const lo = Math.max(ys[x], x > bx0 ? ys[x - 1] - 1 : ys[x], x < bx1 ? ys[x + 1] - 1 : ys[x]);
+        for (let y = ys[x]; y <= lo; y++) set(x, y, band);
+        if (big && x > bx0 + 1 && x < bx1 - 1) set(x, lo + 1, tone(band, -0.22));
+      }
+      if (big) for (const x of [bx0, bx1]) set(x, cy0 - 1, '#8a9096');
+      for (const side of [0, 1]) for (let y = cy0; y < cy0 + ch; y++) for (let i = 0; i < cw; i++) {
+        const outer = i === 0, inner = i === cw - 1, end = y === cy0 || y === cy0 + ch - 1;
+        if (outer && end) continue;
+        const c = inner ? tone(hcC, -0.42) : outer ? tone(hcC, side ? -0.06 : 0.22) : (!big && y === cy0 + 2 && i === 1) ? tone(hcC, 0.38) : hcC;
+        set(side ? mir(cx0 + i) : cx0 + i, y, c);
+      }
     }
     if (hat === 'Beanie') for (let y = -1; y <= 5; y++) for (let x = 4; x <= 19; x++) {
       if (!inE(x, y, 12, 4.5, 7.8, 6.2) && y < 4) continue;
@@ -3412,14 +3482,25 @@ function miniPixels(m, pose = 'stand') {
       set(x, y, y >= 4 ? (x % 2 ? tone(hcC, -0.2) : tone(hcC, -0.06)) : (x % 2 && y > 0 ? tone(hcC, -0.08) : hcC));
     }
     if (hat === 'Cap' || hat === 'Backwards' || hat === 'Trucker') {
-      for (let y = -1; y <= 4; y++) for (let x = 5; x <= 18; x++) if (inE(x, y, 12, 4.4, 7.4, 5.6)) {
-        let c = x === 12 && y > 0 ? tone(hcC, -0.14) : hcC;
-        if (hat === 'Trucker') c = (x >= 8 && x <= 15) ? '#f1efe9' : ((x + y) % 2 ? tone(hcC, -0.3) : hcC);
+      // (2026-12-16) the crown as wide as the head with a button and two panel seams; the brim a step wider than
+      // the head both sides (it was one wider on the left only), its top lit and its underside in shadow over the
+      // brow, so it reads as a peak toward you and not a mushroom. A trucker's front is white foam with a patch.
+      // Backwards: no peak in front, the snapback's arch over the forehead with the hair through it and the strap
+      // across (the fin it had up on the right is gone)
+      const tr = hat === 'Trucker', back = hat === 'Backwards';
+      const hole = (x, y) => back && ((y === 2 && (x === 11 || x === 12)) || (y === 3 && x >= 10 && x <= 13));
+      for (let y = -1; y <= 4; y++) for (let x = 5; x <= 18; x++) if (inE(x, y, 12, 4.6, 7.1, 5.8) && !hole(x, y)) {
+        let c = (x === 8 || x === 15) && y >= 0 && y <= 3 ? tone(hcC, -0.1) : (x <= 10 && y <= 1) ? tone(hcC, 0.08) : hcC;
+        if (tr) c = (x >= 8 && x <= 15 && y <= 3) ? ((y === 1 || y === 2) && x >= 10 && x <= 13 ? (y === 1 ? tone(hcC, 0.12) : hcC) : '#f1efe9') : ((x + y) % 2 ? tone(hcC, -0.3) : hcC);
+        if (back && y === 4 && x >= 10 && x <= 13) c = tone(hcC, -0.32);
         set(x, y, c);
       }
-      set(11, -1, tone(hcC, 0.2)); set(12, -1, tone(hcC, 0.2));
-      if (hat === 'Cap' || hat === 'Trucker') { box(4, 5, 18, 5, tone(hcC, -0.06)); box(5, 6, 17, 6, tone(hcC, -0.32)); set(11, 2, hat === 'Trucker' ? hcC : tone(hcC, 0.45)); set(12, 2, hat === 'Trucker' ? hcC : tone(hcC, 0.45)); }
-      else { box(10, 3, 13, 3, tone(hcC, -0.25)); box(10, 4, 13, 4, L.hairHidden ? skin : hcol(10, 4)); box(15, -2, 19, -2, tone(hcC, -0.12)); box(17, -1, 20, -1, tone(hcC, -0.3)); }
+      set(11, -1, tone(hcC, 0.22)); set(12, -1, tone(hcC, 0.12));
+      if (!back) {
+        if (!tr) { set(11, 2, '#f4f2ec'); set(12, 2, '#f4f2ec'); }
+        box(4, 5, 19, 5, (x) => x === 4 || x === 19 ? tone(hcC, -0.08) : tone(hcC, 0.1));
+        box(5, 6, 18, 6, tone(hcC, -0.4));
+      }
     }
     if (hat === 'Bucket') {
       for (let y = -1; y <= 3; y++) for (let x = 6; x <= 17; x++) if (y >= 0 || (x >= 9 && x <= 14)) set(x, y, y === 3 ? tone(hcC, -0.14) : hcC);
@@ -3429,46 +3510,68 @@ function miniPixels(m, pose = 'stand') {
       for (let y = 1; y <= 4; y++) for (let x = 5; x <= 18; x++) if (HM(x, y) && (y >= 2 || (x >= 7 && x <= 16))) set(x, y, (x * 3 + y) % 5 === 0 ? '#f6f4ee' : y === 4 ? tone(hcC, -0.15) : hcC);
       for (const [x, y] of [[18, 4], [19, 5], [19, 6], [20, 7], [18, 6]]) set(x, y, hcC);
     }
+    // (2026-12-16) the durag, headwrap and turban sit ON the head, as wide as it and down to the brow and the
+    // temples; they had been ellipses wider than the head floating over a bare forehead, and the durag's one
+    // tail hung beside the right ear like a flap
     if (hat === 'Durag') {
-      for (let y = -1; y <= 5; y++) for (let x = 5; x <= 18; x++) if (inE(x, y, 12, 5.4, 7.2, 6.4) && y <= 5) set(x, y, x === 12 ? tone(hcC, -0.16) : ((x === 9 && y <= 2) || (x === 8 && y === 3)) ? tone(hcC, 0.32) : y === 5 ? tone(hcC, -0.1) : hcC);
-      for (let y = 5; y <= 14; y++) { set(19, y, hcC); if (y >= 8) set(20, y, tone(hcC, -0.12)); }
+      // a close cap with a seam down the middle and the sheen of the fabric up on the left, the ties wrapped
+      // across the forehead, and the sides down over the temples
+      for (let y = -1; y <= 6; y++) for (let x = 5; x <= 18; x++) {
+        if (!(inE(x, y, 12, 5.6, 7.2, 6.6) && (y <= 4 || x <= 6 || x >= 17))) continue;
+        set(x, y, y === 4 && x >= 7 && x <= 16 ? tone(hcC, -0.14) : x === 11 && y <= 3 ? tone(hcC, -0.16) : ((x === 8 && y >= 0 && y <= 2) || (x === 7 && y === 3)) ? tone(hcC, 0.34) : hcC);
+      }
     }
     if (hat === 'Hijab') {
-      // it frames the face from the brow to under the chin, and drapes over the shoulders
-      for (let y = -1; y <= 20; y++) for (let x = 3; x <= 20; x++) {
-        const head = inE(x, y, 12, 7.6, 8.4, 8.8) && y <= 14, drape = y >= 13 && y <= 20 && Math.abs(x + 0.5 - 12) <= 6.2 + Math.min(2, (y - 13) * 0.5);
+      // it frames the face in an oval from the brow to under the chin, the cheeks' edges inside it, and drapes
+      // over the shoulders in a few soft folds (the face opening was a box with a light rim round it)
+      for (let y = -1; y <= 21; y++) for (let x = 2; x <= 21; x++) {
+        const ax = Math.abs(x + 0.5 - 12);
+        const head = inE(x, y, 12, 7.4, 8.2, 8.6) && y <= 15, drape = y >= 13 && ax <= 6.4 + Math.min(2.5, (y - 13) * 0.55);
         if (!head && !drape) continue;
-        const open = y >= 4 && y <= 14 && inFace(x, y) && x >= FACE[y][0] + (y <= 11 ? 1 : 0) && x <= FACE[y][1] - (y <= 11 ? 1 : 0);
-        if (open) continue;
-        const edge = (y >= 3 && y <= 15 && (inFace(x + 1, y) || inFace(x - 1, y) || inFace(x, y + 1))) ;
-        set(x, y, edge ? tone(hcC, 0.12) : (x + y * 2) % 7 === 0 ? tone(hcC, -0.14) : hcC);
+        if (y >= 5 && inFace(x, y) && inE(x, y, 12, 9.6, 5.3, 5.6)) continue;
+        const fold = y >= 16 && (x === 8 || x === 15) ? -0.12 : y === 15 && ax <= 3 ? -0.14 : (y <= 1 && x <= 10) ? 0.1 : 0;
+        set(x, y, fold ? tone(hcC, fold) : hcC);
       }
     }
     if (hat === 'Headwrap') {
-      for (let y = -3; y <= 5; y++) for (let x = 3; x <= 20; x++) if (inE(x, y, 12, 1.6, 8.4, 5.6) && y <= 5) {
-        const fold = ((x - y * 1.5) % 5 + 5) % 5 < 1;
-        set(x, y, (x >= 11 && x <= 12 && y >= 0 && y <= 3) ? tone(hcC, 0.2) : fold ? tone(hcC, -0.2) : hcC);
+      // wrapped close over the head to the hairline and piled up on top, its layers curving round, a twist at
+      // the front where the ends cross
+      const knot = [[10, 0], [13, 0], [11, 1], [12, 1], [11, 2], [12, 2], [10, 3], [13, 3]];
+      for (let y = -4; y <= 5; y++) for (let x = 4; x <= 19; x++) {
+        const ax = Math.abs(x + 0.5 - 12);
+        const base = HM(x, y) && y <= 5 && !(y === 5 && x >= 8 && x <= 15), pile = inE(x, y, 12, -0.4, 5.2, 3.4) && y <= 1;
+        if (!base && !pile) continue;
+        const layer = (y + Math.round(ax * 0.5)) % 3 === 0;
+        set(x, y, knot.some(([a, b]) => a === x && b === y) ? tone(hcC, 0.24) : (y <= -2 && x <= 10) ? tone(hcC, 0.1) : layer ? tone(hcC, -0.18) : hcC);
       }
     }
     if (hat === 'Turban') {
-      for (let y = -2; y <= 6; y++) for (let x = 4; x <= 19; x++) if (inE(x, y, 12, 2.8, 7.8, 5.8) && y <= 6) {
-        const fold = Math.floor(y + Math.abs(x + 0.5 - 12) * 0.8) % 3 === 0;
-        set(x, y, (Math.abs(x + 0.5 - 12) <= 1 && y >= 0 && y <= 5) ? tone(hcC, 0.14) : y === 6 ? tone(hcC, -0.12) : fold ? tone(hcC, -0.2) : hcC);
+      // a tall, rounded wrap down over the temples, its front edge dipping to a point at the middle of the
+      // forehead where the layers cross, each layer running up and out from there
+      for (let y = -4; y <= 7; y++) for (let x = 4; x <= 19; x++) {
+        const ax = Math.abs(x + 0.5 - 12), edge = ax <= 1 ? 5 : ax <= 4 ? 4 : ax <= 5.5 ? 5 : 7;
+        if (y > edge || !(inE(x, y, 12, 2.2, 6.9, 5.2) || HM(x, y))) continue;
+        const fold = ((Math.floor(y + ax * 0.8) % 3) + 3) % 3 === 0;
+        set(x, y, y === edge ? tone(hcC, -0.12) : (y <= -1 && x <= 10) ? tone(hcC, 0.1) : fold ? tone(hcC, -0.2) : hcC);
       }
     }
     if (hat === 'Kippah') for (let y = -1; y <= 1; y++) for (let x = 8; x <= 15; x++) if (inE(x, y, 12, 0.8, 3.6, 1.8)) set(x, y, y === 1 ? tone(hcC, 0.24) : (x + y) % 3 === 0 ? tone(hcC, -0.16) : hcC);
   }
   /* 19, EARS: earrings, hearing aids and a cochlear implant, over the hair (not under a hijab) */
-  if (L.hat !== 'Hijab') {
+  // (2026-12-16) not under a headphone's cup either: earrings and aids had been drawn on top of the cups
+  if (L.hat !== 'Hijab' && L.hat !== 'Headphones' && L.hat !== 'Ear defenders') {
     region('metal');
-    const me_ = L.metalAt(0);
-    if (L.ears !== 'None') for (const x of [5, 18]) {
-      const o = x === 5 ? -1 : 1;
-      if (L.ears === 'Studs') set(x, 10, me_[0]);
-      if (L.ears === 'Hoops') { set(x, 11, me_[1]); set(x + o, 12, me_[1]); set(x, 13, me_[2]); }
-      if (L.ears === 'Huggies') { set(x, 11, me_[0]); set(x + o, 11, me_[1]); }
-      if (L.ears === 'Stacked') { set(x + o, 8, me_[1]); set(x + o, 9, me_[0]); set(x, 11, me_[1]); }
-      if (L.ears === 'Dangles') { set(x, 11, me_[2]); set(x, 12, me_[2]); set(x, 13, me_[0]); }
+    const me_ = L.metalAt(0), me2 = L.metalAt(1);
+    // each drawn on the left ear (its lobe at x 5, row 10) and mirrored: a stud on the lobe; a hoop a ring
+    // hanging from it with the hole showing; huggies a small one hugging the lobe; stacked a stud, a second
+    // and one up the rim (gold and silver by turns, if Mixed); dangles a fine chain to a pearl drop
+    if (L.ears !== 'None') for (const side of [0, 1]) {
+      const S = (x, y, c) => set(side ? mir(x) : x, y, c), e = L.ears;
+      if (e === 'Studs') S(5, 10, me_[0]);
+      if (e === 'Hoops') { S(5, 11, me_[1]); S(4, 12, me_[0]); S(6, 12, me_[2]); S(5, 13, me_[2]); }
+      if (e === 'Huggies') { S(4, 10, me_[1]); S(4, 11, me_[0]); S(5, 11, me_[2]); }
+      if (e === 'Stacked') { S(5, 10, me_[0]); S(4, 10, me2[1]); S(4, 9, me_[1]); }
+      if (e === 'Dangles') { S(5, 11, me_[2]); S(5, 12, me_[2]); S(5, 13, '#fbf6ec'); S(5, 14, '#ddd0ba'); }
     }
     const ac = L.aidc;
     const behind = (side) => { const x = side ? 19 : 4; set(x, 7, ac); set(x, 8, ac); set(x, 9, tone(ac, -0.2)); set(side ? 18 : 5, 7, tone(ac, 0.2)); };
@@ -3482,14 +3585,18 @@ function miniPixels(m, pose = 'stand') {
     const mw = L.metalAt(3);
     const wr = (side) => {
       const h = hands[side]; if (!h) return;
-      const [x0, x1, y0, y1] = h, row = y0 - 1, xs = [Math.min(x0, x1), Math.max(x0, x1)];
+      // (2026-12-16) what goes round a wrist stands a pixel proud of it on the outside, as a bracelet does, so it
+      // reads as worn and not as a sleeve: a watch is a dark strap with its face out there; bangles two rings, a
+      // loose one under a snug one; beads and a sweatband that wide too. Silver's lightest tone had made bangles
+      // a white block, so they wear the middle tones. Rings are on both hands, in the middle tone
+      const [x0, x1, y0, y1] = h, row = y0 - 1, xs = [Math.min(x0, x1), Math.max(x0, x1)], out = side ? xs[1] + 1 : xs[0] - 1;
       const W3 = [xs[0] - (side ? 0 : 1), xs[1] + (side ? 1 : 0)];
       if (L.wrist === 'Studded cuff') for (let x = W3[0]; x <= W3[1]; x++) { set(x, row, '#1d1d22'); set(x, row - 1, x % 2 ? mw[0] : '#1d1d22'); }
-      if (L.wrist === 'Watch') { set(xs[0], row, '#26272c'); set(xs[1], row, mw[1]); }
-      if (L.wrist === 'Bangles') { for (let x = xs[0]; x <= xs[1]; x++) { set(x, row, mw[1]); set(x, row - 1, mw[0]); } }
-      if (L.wrist === 'Beads') { const bd = ['#f49ab8', '#00c9ce', '#f2d34a', '#8e6ad8']; for (let x = xs[0]; x <= xs[1]; x++) set(x, row, bd[(x + side) % 4]); }
-      if (L.wrist === 'Sweatband') for (let x = xs[0]; x <= xs[1]; x++) { set(x, row, '#f6f6f2'); set(x, row - 1, '#e6e6e0'); }
-      if (L.wrist === 'Rings') set(xs[side ? 0 : 1], y1, mw[0]);
+      if (L.wrist === 'Watch') { set(xs[0], row, '#26272c'); set(xs[1], row, '#26272c'); set(out, row, mw[1]); set(out, row - 1, mw[2]); }
+      if (L.wrist === 'Bangles') { for (let x = W3[0]; x <= W3[1]; x++) set(x, row, x === out ? mw[0] : mw[2]); for (let x = xs[0]; x <= xs[1]; x++) set(x, row - 1, mw[1]); }
+      if (L.wrist === 'Beads') { const bd = ['#f49ab8', '#00c9ce', '#f2d34a', '#8e6ad8']; for (let x = W3[0]; x <= W3[1]; x++) set(x, row, bd[(x + side) % 4]); }
+      if (L.wrist === 'Sweatband') for (let x = W3[0]; x <= W3[1]; x++) { set(x, row, '#e2e2da'); set(x, row - 1, '#f6f6f2'); }
+      if (L.wrist === 'Rings') set(xs[side ? 0 : 1], y1, mw[1]);
     };
     wr(1); if (L.wrist === 'Rings') wr(0);
   }
@@ -3526,10 +3633,13 @@ function miniPixels(m, pose = 'stand') {
       for (const [x, y, c, r] of moved) { const xx = x + by, k = kindAt(xx, y); if (xx >= 0 && xx < W && inFace(xx, y) && (k === 'skin' || k === 'mark')) { px[at(xx, y)] = c; reg[at(xx, y)] = r; } }
     };
     if (back) {
-      region(L.hairHidden ? 'cloth' : 'hairF');
+      // a covered head is painted in the headwear's own region, so no ring is drawn where the face was (2026-12-16),
+      // and a cap's logo or a trucker's foam front, which face forward, turn to the cap's colour
+      if (L.hairHidden && R.lastIndexOf('cloth') >= 0) cur = R.lastIndexOf('cloth'); else region(L.hairHidden ? 'cloth' : 'hairF');
+      if (L.hat === 'Cap' || L.hat === 'Trucker') for (let y = -1; y <= 3; y++) for (let x = 8; x <= 15; x++) if (kindAt(x, y) === 'cloth') { const c0 = cur; cur = reg[at(x, y)]; set(x, y, L.hatc); cur = c0; }
       for (let y = -3; y <= 15; y++) for (let x = 0; x < W; x++) {
         const k = kindAt(x, y); if (!k) continue;
-        const inHead = HM(x, y) && y <= 13;
+        const inHead = (HM(x, y) && y <= 13) || (L.hat === 'Hijab' && inFace(x, y));     // a hijab wraps under the chin
         if (inHead && (k === 'skin' || k === 'mark' || k === 'hairF' || k === 'hairB' || k === 'beard')) {
           if ((x === 5 || x === 18) && y >= 9 && y <= 10 && !L.hairHidden) continue;       // the ears
           set(x, y, L.hairHidden ? L.hatc : hairPx(x, y));
@@ -3719,10 +3829,12 @@ function tinyPixels(m, pose = 'stand') {
   }
   if (hat === 'Bucket') { for (let x = 2; x <= 7; x++) { set(x, -1, hcC); set(x, 0, hcC); } for (let x = 0; x <= 9; x++) set(x, 1, tone(hcC, -0.15)); }
   if (hat === 'Bandana') { for (let x = 1; x <= 8; x++) set(x, 1, x % 3 ? hcC : '#f6f4ee'); set(9, 2, hcC); }
-  if (hat === 'Durag') { for (let x = 2; x <= 7; x++) set(x, 0, hcC); for (let y = 1; y <= 2; y++) for (let x = 1; x <= 8; x++) set(x, y, y === 1 && x === 3 ? tone(hcC, 0.3) : hcC); for (let y = 2; y <= 5; y++) set(9, y, hcC); }
+  // (2026-12-16) the durag, headwrap and turban as wide as the head and down over the temples, not wider than
+  // it; the durag's tail beside the ear is gone, as on the big Mini
+  if (hat === 'Durag') { for (let x = 2; x <= 7; x++) set(x, 0, hcC); for (let y = 1; y <= 2; y++) for (let x = 1; x <= 8; x++) set(x, y, y === 1 && x === 3 ? tone(hcC, 0.3) : y === 2 && x >= 2 && x <= 7 ? tone(hcC, -0.12) : hcC); set(1, 3, hcC); set(8, 3, hcC); }
   if (hat === 'Hijab') { for (let y = 0; y <= 8; y++) for (let x = 0; x <= 9; x++) { const inner = y >= 3 && y <= 6 && x >= 2 && x <= 7 && !((y === 6) && (x === 2 || x === 7)); if (!inner && inE(x, y, 5, 4, 5, 5.4)) set(x, y, hcC); } for (let x = 1; x <= 8; x++) set(x, 7, hcC); }
-  if (hat === 'Headwrap') for (let y = -1; y <= 2; y++) for (let x = 0; x <= 9; x++) if (inE(x, y, 5, 0.8, 5, 2.6)) set(x, y, (x + y) % 3 === 0 ? tone(hcC, -0.2) : hcC);
-  if (hat === 'Turban') for (let y = -1; y <= 2; y++) for (let x = 1; x <= 8; x++) if (inE(x, y, 5, 1, 4.4, 2.4)) set(x, y, (x === 4 || x === 5) && y >= 0 ? tone(hcC, 0.14) : (x + y) % 3 === 0 ? tone(hcC, -0.2) : hcC);
+  if (hat === 'Headwrap') for (let y = -2; y <= 2; y++) for (let x = 1; x <= 8; x++) if (Math.abs(x + 0.5 - 5) <= [1.5, 2.5, 3.5, 4, 4][y + 2]) set(x, y, (x === 4 || x === 5) && y === 0 ? tone(hcC, 0.24) : (x + y) % 3 === 0 ? tone(hcC, -0.18) : hcC);
+  if (hat === 'Turban') { for (let y = -2; y <= 2; y++) for (let x = 1; x <= 8; x++) if (Math.abs(x + 0.5 - 5) <= [2.5, 3.5, 4, 4, 4][y + 2]) set(x, y, y === 2 && (x === 4 || x === 5) ? tone(hcC, -0.22) : (Math.floor(y + Math.abs(x + 0.5 - 5) * 0.8) % 2 === 0) ? tone(hcC, -0.16) : hcC); set(1, 3, hcC); set(8, 3, hcC); }
   if (hat === 'Kippah') { set(4, 0, hcC); set(5, 0, hcC); }
   if ((L.hearing !== 'None') && hat !== 'Hijab') set(1, 3, L.aidc);
   // a touch of the light: the right column of each run a step down
@@ -7603,6 +7715,10 @@ let draft = null, savedKey = '', makerFirst = false, makerTab = 'body', lastTab 
 const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['fits', 'Fits'], ['clothes', 'Clothes'], ['extras', 'Extras']];
 const hairShows = (m) => !HIDES_HAIR.includes(optName('hat', m.hat));
 const lowShoes = ['Loafers', 'Mary Janes', 'Ballet flats', 'Slides', 'Clogs'];
+// the Metal swatches show once something worn is metal: every belt has a buckle (it showed only for Studded
+// and the chain, 2026-12-16), and a bindi, pearls, a bow, beads or a sweatband have none
+const wearsMetal = (m) => !!(m.ears || m.belt || (m.piercing && optName('piercing', m.piercing) !== 'Bindi')
+  || (m.neck && !['Pearls', 'Bow'].includes(optName('neck', m.neck))) || (m.wrist && !['Beads', 'Sweatband'].includes(optName('wrist', m.wrist))));
 const GROUPS = {
   body: [['skin', 'Skin', 'sw'], ['build', 'Build', 'full'], ['height', 'Height', 'full'], ['mobility', 'Mobility', 'full'], ['limb', 'Limbs', 'full'],
     ['hearing', 'Hearing', 'head'], ['aidC', 'Aid color', 'sw', (m) => m.hearing !== 0], ['health', 'Health', 'torso']],
@@ -7615,7 +7731,7 @@ const GROUPS = {
     ['shoes', 'Shoes', 'feet'], ['shoeC', 'Shoe color', 'sw'],
     ['socks', 'Socks', 'feet', (m) => ['Mini skirt', 'Pleated', 'Shorts', 'Jorts'].includes(optName('bottom', m.bottom)) || lowShoes.includes(optName('shoes', m.shoes)) || optName('mobility', m.mobility) === 'Wheelchair']],
   extras: [['hat', 'Headwear', 'head'], ['hatC', 'Headwear color', 'sw', (m) => m.hat !== 0], ['glasses', 'Glasses', 'face'], ['ears', 'Ears', 'head'], ['piercing', 'Face jewelry', 'face'],
-    ['neck', 'Neck', 'torso'], ['wrist', 'Wrist', 'torso'], ['pin', 'Pin', 'torso'], ['metal', 'Metal', 'sw', (m) => m.ears || m.piercing || m.neck || m.wrist || m.belt === 3 || m.belt === 4],
+    ['neck', 'Neck', 'torso'], ['wrist', 'Wrist', 'torso'], ['pin', 'Pin', 'torso'], ['metal', 'Metal', 'sw', wearsMetal],
     ['belt', 'Belt', 'torso'], ['carry', 'Carry', 'full']],
 };
 // THE PARTS: each tab's groups gathered as Mii gathers them, a shape with its colour (the colour first, a short
