@@ -101,8 +101,8 @@ The bullets below are what to know before you open it.
   follows the Mini and the Theme on that phone (`refreshMiniFace`).
 - **Your Mini as a charm** (2026-12-19): a sticker charm, the whole Mini,
   Mini City draws (`charmShot`); My Mini tile in Charms, Make it a charm in Share. Follows the Mini.
-- **The Santa hat charm** (2026-12-20): `free` like the bat, hidden until
-  `santa-charm.sql` runs (`Store.santaCharmReady`, `charmOffered`).
+- **The Santa hat charm** (2026-12-20): `free` like the bat, three solid parts;
+  `santa-charm.sql` is run (`Store.santaCharmReady`, `charmOffered`).
 - **The held-up face** (2026-12-12): a tap on a profile's face or charm opens it
   on solid paper; Save someone's sticker charm, Share your own (DM or system sheet).
 - **Charms**: six earned firsts plus sticker charms (up to fifty, files in your

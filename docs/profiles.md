@@ -10,13 +10,15 @@ Zoe: "add a santa hat tria charm like our bat". A line charm in `CHARMS`, key
 `santa`, named Santa hat, `free` as the bat is: held by everyone, so it never
 raises an unlock or joins the welcome, and its lines are "Merry Christmas." (the
 face held up, a share). Drawn in the charms' solid style in the same 48 box with
-the same four trims: the cap solid, its tip flopped over to the right onto a
-solid pom-pom, the fur band a line (hollow, so it reads white as a real one's
-is). **It needs `supabase/santa-charm.sql`**: the database's `charms_valid`
+the same four trims, in three solid parts as the sprout is (Zoe, same day:
+"redesign and simplify make it on brand"): a leaning cone whose tip hooks over
+onto a pom-pom, and the fur band a bar under it. The first drawing, a hollow
+band and a heavier cap, didn't sit with the set. **It needs `supabase/santa-charm.sql`**: the database's `charms_valid`
 allows only fixed keys, so until it runs the picker leaves the hat out
 (`ready` on the charm, `charmOffered`, `Store.santaCharmReady`, which asks
 `charms_valid(['santa'], <zero uuid>)`: false before the file, true after;
-checked false on 2026-12-20, so **not yet run**). Stays all year, as the bat does.
+checked false on 2026-12-20, then **confirmed run** the same day: anon `rpc/charms_valid` with
+`['santa']` answered true). Stays all year, as the bat does.
 
 ## Your Mini as a charm (2026-12-19)
 

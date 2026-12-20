@@ -22,7 +22,6 @@ update this file (and the feature's doc) when you confirm one.
 | `supabase/moment-songs.sql` | a song as a Moment | |
 | `supabase/repost-audience.sql` | repost inherits, quote chooses | `Store.repostRulesReady` |
 | `supabase/circle-join-news.sql` | the host's push on a join | |
-| `supabase/santa-charm.sql` | the Santa hat charm (checked not run 2026-12-20: `rpc/charms_valid` with `['santa']` answers false) | `Store.santaCharmReady` |
 | `supabase/drop-circle-chats.sql` | deleting circles' old chats (REST can't verify) | client hides them anyway |
 
 Also not done: the `nudge` Edge Function's REV 2026-11-12b (Send me a test) is
@@ -39,7 +38,9 @@ linked to user" before a build with the open ping ships.
 **Verify before repeating that a migration is pending.** This file records
   intent; the dashboard holds the truth, and migration state is checkable
   read-only over PostgREST — call the RPC with its REAL signature, because a
-  wrong one answers PGRST202 whether or not the function exists. **`chat-roster.sql`
+  wrong one answers PGRST202 whether or not the function exists. **`santa-charm.sql`
+  is confirmed run** (2026-12-20): anon `rpc/charms_valid` with `{"c":["santa"],
+  "uid":<zero uuid>}` answered false that morning and true after. **`chat-roster.sql`
   is confirmed run** (2026-09-19): live `remove_chat_member` raises "That chat has
   no guest list.", a string that exists only in that file. Two open items REST
   cannot reach: the APNs `.p8` key, and whether the deployed Edge Function is
