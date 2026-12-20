@@ -8843,6 +8843,7 @@
         if (g) g.city ? goKept(CITY_HOME) : openGameSheet(g);
       }));
       inkVenn(host);
+      wireRailHold(host);
       host.querySelectorAll('.np-item--stack').forEach(item => {
         const open = item.querySelector('.np-open');
         open.addEventListener('click', (e) => openMoments(item.dataset.who, e.currentTarget));
@@ -12556,6 +12557,8 @@
           settingRowHtml('paper', 'Background color', colourLabel(paperPick())) +
           (nativeShell() ? settingRowHtml('icon', 'App icon color', 'My theme', true) : '') +
           settingRowHtml('music', 'Open songs in', musicLabel()) +
+          // The places a hold took off the Moments rail come back here (wireRailHold).
+          settingRowHtml('rail', 'Places on Moments', railPlacesLabel()) +
           pushToggleHtml() +
           `<div class="push-toggle-row">` +
             `<span class="push-toggle-label" id="privacy-label">Private account</span>` +
@@ -12623,6 +12626,29 @@
           label: c.label,
           icon: c.key === current ? 'check' : 'blank',
           run: () => pickMusic(c.key),
+        })),
+      });
+    });
+
+    // Places on Moments: Mini City, CyberDefense and Circles, each a check that
+    // flips in place, so it is the one sheet of these with a Done.
+    const railValEl = view.querySelector('#rail-value');
+    view.querySelector('#rail-pick').addEventListener('click', () => {
+      const off = railOff();
+      openSheet({
+        title: 'Places on Moments',
+        head: RAIL_PLACES.map(([k, name]) =>
+          `<button class="sheet-item" type="button" data-place="${k}" aria-pressed="${!off.has(k)}">` +
+            svgIcon(off.has(k) ? 'blank' : 'check', 'sheet-ico') + `<span>${esc(name)}</span>` +
+          `</button>`).join(''),
+        dock: 'Done',
+        wire: (scrim) => scrim.querySelectorAll('[data-place]').forEach(b => b.addEventListener('click', () => {
+          const on = b.getAttribute('aria-pressed') !== 'true';
+          setRailOff(b.dataset.place, !on);
+          b.setAttribute('aria-pressed', String(on));
+          b.querySelector('.sheet-ico').outerHTML = svgIcon(on ? 'check' : 'blank', 'sheet-ico');
+          railValEl.textContent = railPlacesLabel();
+          hapticPick();
         })),
       });
     });
@@ -17780,7 +17806,9 @@
     const hint = friends && Store.momentsReady() && Store.isAuthed() && !tipSeen('moments')
       ? tipHtml('moments') : '';
     return `<section class="nowplaying" aria-label="Moments and songs from your people">` +
-        `<div class="np-strip">${me ? railPlacesHtml() : ''}${own}${stacks.map(item).join('')}</div>${hint}` +
+        // You, then your people, then Tria's places (Zoe, 2026-12-20: "friends moments should also appear
+        // before the tria stuff"); the places led the rail until then.
+        `<div class="np-strip">${own}${stacks.map(item).join('')}${me ? railPlacesHtml() : ''}</div>${hint}` +
       `</section>`;
   }
 
@@ -17802,13 +17830,90 @@
     // CIRCLES (Zoe, 2026-12-20: "add circles to the moments bar with the tri circle thing we have on the
     // current card"): the Explore circles card's own Venn, smaller, floating as it does there, and a tap goes
     // to the field. Only while there are circles to explore, as the card.
-    const circles = Store.communitiesReady() && exploreList().length
+    // A place held and taken off stays off on this phone until Edit profile's Places on Moments puts it
+    // back (railOff, wireRailHold).
+    const off = railOff();
+    const circles = !off.has('circles') && Store.communitiesReady() && exploreList().length
       ? place('circles', 'Circles', `<span class="np-place-venn" style="width:${RAIL_VENN_W}px;height:${RAIL_VENN_H}px">` +
           `${vennDiscsHtml(RAIL_VENN_PX)}</span>`)
       : '';
-    return place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`) +
-      place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`) +
+    return (off.has('triacity') ? '' : place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`)) +
+      (off.has('cyberdefense') ? '' : place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`)) +
       circles;
+  }
+
+  /* TAKING A PLACE OFF THE RAIL (Zoe, 2026-12-20: "if I hold down on mini city or cyber defense or
+     circles, allow me to remove it (or add back from profile settings)"). A hold on a place raises a
+     sheet with Remove from Moments; Edit profile's Places on Moments row puts any back. Kept on the
+     device, per account (tria:rail-off:<me>), as the other device settings are. */
+  const RAIL_PLACES = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense'], ['circles', 'Circles']];
+  const railOffKey = () => 'tria:rail-off:' + (Store.session() || '');
+  const railOff = () => {
+    try { return new Set(JSON.parse(localStorage.getItem(railOffKey()) || '[]')); } catch { return new Set(); }
+  };
+  const setRailOff = (slug, isOff) => {
+    const off = railOff();
+    if (isOff) off.add(slug); else off.delete(slug);
+    try { localStorage.setItem(railOffKey(), JSON.stringify([...off])); } catch { /* private mode: for the session */ }
+  };
+  const railPlacesLabel = () => {
+    const off = railOff();
+    const on = RAIL_PLACES.filter(([k]) => !off.has(k));
+    return on.length === RAIL_PLACES.length ? 'All' : on.length ? on.map(p => p[1]).join(', ') : 'None';
+  };
+  // The hold is the comment's (COMMENT_HOLD_MS, a drag cancels it, the lift's click is swallowed); a right
+  // click on a desktop does the same. Wired once on the host, which outlives its repaints.
+  function wireRailHold(host) {
+    if (host.dataset.railHold) return;
+    host.dataset.railHold = '1';
+    let press = null, swallowUntil = 0;
+    const cancel = () => { if (press) { clearTimeout(press.timer); press = null; } };
+    host.addEventListener('pointerdown', (e) => {
+      cancel();
+      const b = !e.button && e.target.closest('.np-place');
+      if (!b) return;
+      press = { x: e.clientX, y: e.clientY, timer: setTimeout(() => {
+        press = null;
+        swallowUntil = performance.now() + 1500;   // until the lift, below
+        holdRailPlace(b);
+      }, COMMENT_HOLD_MS) };
+    });
+    host.addEventListener('pointermove', (e) => {
+      if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) cancel();
+    });
+    const lift = () => {
+      cancel();
+      if (swallowUntil > performance.now()) swallowUntil = performance.now() + 350;
+    };
+    host.addEventListener('pointerup', lift);
+    host.addEventListener('pointercancel', lift);
+    host.addEventListener('click', (e) => {
+      if (performance.now() < swallowUntil && e.target.closest('.np-place')) {
+        swallowUntil = 0;
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    host.addEventListener('contextmenu', (e) => {
+      const b = e.target.closest('.np-place');
+      if (!b) return;
+      e.preventDefault();
+      holdRailPlace(b);
+    });
+  }
+  function holdRailPlace(b) {
+    const slug = b.dataset.game;
+    const name = (RAIL_PLACES.find(([k]) => k === slug) || [])[1];
+    if (!name) return;
+    hapticTap('LIGHT');
+    openSheet({
+      title: name,
+      items: [{ label: 'Remove from Moments', icon: 'close', run: () => {
+        setRailOff(slug, true);
+        paintOnRepeat();
+        toast(`${name} is off Moments. Add it back in Edit profile.`);
+      } }],
+    });
   }
   // The rail's Venn: 6.2px a unit draws it 92 wide, a face's width, and 87 tall
   const RAIL_VENN_PX = 6.2;

@@ -6049,6 +6049,10 @@ button.poll-option:disabled { cursor: default; }
    104 and named under it like a face. No disc and no ring: a building stands
    on the faces' foot line, so it reads as a place and never as a person. */
 .np-item.np-place { width: 104px; align-items: center; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+/* A hold takes a place off the rail (wireRailHold), so it must never raise the
+   picture's callout or select its name. */
+.np-place { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.np-place img { -webkit-user-drag: none; }
 .np-place .np-song { max-width: 100%; }
 .np-place-art {
   display: flex;

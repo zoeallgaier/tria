@@ -4,6 +4,24 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Friends first, and a place can be taken off (2026-12-20)
+
+Zoe: "friends moments should also appear before the tria stuff." **The rail is
+you, then your people, then the places** (`nowPlayingEl`): your face or Share a
+moment, every stack, then Mini City, CyberDefense and Circles at the end. The
+places led the rail until now; that is history.
+
+Zoe, same day: "if I hold down on mini city or cyber defense or circles, allow
+me to remove it (or add back from profile settings)." **A hold on a place**
+(`wireRailHold`, the comment's 450ms, a drag cancels it, the lift's click is
+swallowed; a right click on a desktop) raises a sheet named for it with one row,
+**Remove from Moments**; the toast says where it comes back. **Edit profile's
+Places on Moments** row (`settingRowHtml('rail', …)`, under Open songs in) opens
+a sheet of the three, each a check that flips in place, with a Done (the one
+picker with a dock, since every tap is already taken). Its value reads All, None,
+or the names still on. Kept on the device per account (`railOff`,
+`tria:rail-off:<me>`), like the other device settings; no SQL.
+
 ## Circles on the rail (2026-12-20)
 
 Zoe: "add circles to the moments bar with the tri circle thing we have on the
