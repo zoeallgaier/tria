@@ -229,6 +229,14 @@ The bullets below are what to know before you open it.
   unreachable since 2026-12-12. The pad walks, one action button.
 - Its interface is Tria's styles, not the games'. Homes need `tria-city.sql`.
 
+### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
+
+- **An outline, nothing built yet** (2026-12-20). Never "pet". **A Kin needs
+  nothing** (no meter, no decay, no count), is never guessed, one at a time, kept
+  by NAME. Body plans (`quad`, `biped`, `bird`, `flutter`, ...) are parametric rigs
+  on the city's `painter`; a species is numbers and parts on a plan. Base model:
+  the Mutt on `quad`. Needs `kin.sql` (`Store.kinReady`) before `saveHome` sends it.
+
 ### Elsewhere
 
 - [docs/sign-in.md](docs/sign-in.md) — email, Apple (native), Google (browser

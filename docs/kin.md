@@ -1,0 +1,350 @@
+# Kin, your Mini's companion
+
+An outline, written 2026-12-20, before any code. Nothing here is built yet. When
+a piece is built, its section gets the names as they landed and the date, the way
+mini-city.md does.
+
+Zoe, 2026-12-20: "Create 'Kin' your mini's companion. Kin are customizable options
+for companions that follow you around the map and can be a charm on your profile.
+Each Kin should have variations of microanimations interaction with the user and
+their mini with and without tapping so: idle animations, cute interactions,
+pets/love, treats, chatting, etc. Kin customization should follow the mini
+customiation outline and design ... for now make one base model and then we will
+create subspecies and customization. I just want an outline so the architecture is
+correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
+
+## The words
+
+- **Kin**, one or many ("your Kin", "Lulu's Kin", "three Kin by the fountain").
+  In code `kin` (`home.kin`, `KIN_*`, `kinPixels`), the same word both sides.
+- You **meet** your Kin, never adopt or buy it. It is never "owned" on screen:
+  "your Kin", "Kin of @lulu", never "@lulu's pet".
+- A **species** is what it is (Dog, Axolotl, Utahraptor). A **form** is its
+  subspecies or breed (Corgi, Tabby, Snow leopard), what "subspecies" meant in
+  Zoe's ask. A **plan** is its body (four legs, two legs, wings) and only lives in
+  code.
+
+## What is load-bearing (the rules)
+
+1. **A Kin needs nothing.** No hunger, no happiness meter, no streak, no "your Kin
+   misses you", no decay while you're away, nothing that gets worse. A treat is a
+   moment of joy, never a chore. This is the No COUNT rule and Tria's
+   non-addictive ethos applied to the one feature most likely to break them.
+   Nothing about a Kin is a number, anywhere.
+2. **A buzz only for something you caused** (a pet, a treat). A Kin never buzzes
+   or notifies by itself.
+3. **A Kin is never guessed.** Residents without one walk alone. Unlike
+   `seededMini`, nobody gets a Kin they didn't choose.
+4. **One Kin at a time.** You can change its species or form any time and lose
+   nothing, but there is no collection to fill, so no grind.
+5. **It is a sprite, a pure function of the Kin.** The hour, the weather, the
+   season and the person are laid over it, never drawn into it, as with a Mini.
+6. **Kept by name, not by index.** A Mini is kept as indices and needed `namesV1`
+   and `namesV2` to survive reordering. A Kin is kept as names from day one
+   (`{v: 1, species: 'Dog', form: 'Corgi', coat: 'Fawn', ...}`). An unknown name
+   falls back to its species' default, so lists can grow, reorder and add forms
+   freely.
+7. **Big animals are drawn young.** An elephant, a bear, a brachiosaurus or a
+   T. rex is a calf, a cub or a hatchling, so every Kin stays at a companion's
+   scale beside a Mini (see Scale). That is the honest reason a baby elephant
+   trots behind you, and it is also the cute one.
+8. **A Kin is not a critter.** It is never a `critter` item and has no `fk`, so a
+   tap on a Kin fox never "spots" a fox (`spot`, the animal charms).
+
+## The architecture in one picture
+
+```
+KIN_PLANS     body plans: skeleton, poses, views, gait, follow numbers, charm crop
+   └ KIN_SPECIES  each species: its plan, proportions, parts, forms, natural coats,
+        │         idle flavours, sound glyph, status (Endangered and so on)
+        └ forms   each form: proportion nudges, parts, its coats and patterns
+kin (kept)    {v, species, form, coat, coat2, pattern, eyes, eyeC, wear, wearC, name}
+kinPixels(k, pose, view)  plan rig + species parts + pattern → painter → pixCanvas
+kinSpr(k, pose, flip)     cached like miniSpr (KIN_SPR, keyed kinKey + pose)
+newKinAct / stepKin / kinPoseOf   its little life, the same shape as newAct/stepAct/poseOf
+kinFollow     where it walks, off your Mini's breadcrumbs
+kinShot / kinCharmShot    share picture and charm, like miniShot / charmShot
+```
+
+**The plan is the unit of work, not the species.** Poses, views, gait and every
+microanimation are written once per plan. A new species on an existing plan is a
+set of proportions and a few parts (a trunk, horns, a crest), not new frames. A
+new plan is the expensive step. That is what makes thirty-plus species possible.
+
+## The body plans
+
+Each plan is a **parametric rig** drawn with the city's `painter` (regions, the
+Minis' light, `soft` and `keep`, the dark outline from `pixCanvas`), the way
+`foxPixels` and `reindeerPixels` are drawn, but posed by joints rather than
+redrawn per frame. A species gives numbers (body length and depth, leg length,
+neck, head size, snout, ear shape, tail) and part functions. A pose gives joint
+angles.
+
+| Plan | Who | Moves by | Can |
+|---|---|---|---|
+| `quad` | dogs, cats, big cats, bears, deer, foxes, red panda, farm animals, elephant, capybara, the four-legged dinosaurs | walk, trot, bound | sit, lie, roll over, beg, dig, shake off |
+| `low` | lizards, tortoise, axolotl, pangolin, crocodilians | scurry, pause, scurry | bask, tongue flick, ride a shoulder (small ones) |
+| `biped` | T. rex, Utahraptor, Allosaurus, penguins, chickens, ducks, kakapo, monkeys (they sit upright) | step, waddle or run | hop, flap, sit back on the tail, ride a shoulder (monkey) |
+| `bird` | songbirds, parrots, owls, crows | hop on the ground, fly to catch up | perch on the Mini's shoulder or head, preen |
+| `flutter` | butterflies, moths, bees, dragonflies, fireflies, hummingbirds | always in the air, orbiting | land on the Mini's head or hand, glow at night (firefly) |
+| `crab` | crabs | sideways scuttle | wave a claw, dig into sand on the beach |
+| `float` (later) | water Kin: axolotl, sea turtle, jellyfish, seahorse | drift beside you in a water orb | swirl, bubble |
+
+**Views.** As a Mini has three (front, from behind, turned and flipped for
+left), a Kin has `front`, `back` and `side` (flipped). Walking up the screen
+shows the back and down shows the front, the same as `faceFor`. Flyers add height
+(`z`) with a shadow on the ground that narrows as they rise, as the city's birds
+do.
+
+**Riding.** Small Kin (`bird`, `flutter`, small `low`, the monkey) can ride on the
+Mini. This needs one new thing from the Mini's art: **anchors**. `miniPixels` has
+to report where the shoulder, the top of the head and the hand are in each pose,
+so a rider sits on the shoulder as it bobs, turns and waves. That is the one
+change the Mini code needs, and it should go in with the base model.
+
+## Scale
+
+A Mini is about 44 art pixels tall (the big sprite is 24 by 46). A Kin's box is
+measured against that:
+
+- **Small**, up to 14 high: butterflies, bees, songbirds, crabs, geckos,
+  hedgehogs, hamsters, the axolotl, chicks.
+- **Medium**, 14 to 22 high: most dogs and cats, foxes, the red panda, monkeys,
+  penguins, lambs, piglets, tortoises, raptors.
+- **Large (young)**, 22 to 30 high, never above the Mini's shoulder: the elephant
+  calf, bear cub, fawn, foal, calf, the big cat cub, and the young of T. rex,
+  triceratops and brachiosaurus.
+
+A Kin is drawn no taller than the Mini's shoulder, so it never hides the person.
+
+## Following you (`kinFollow`)
+
+- It follows **your trail, not a straight line**: your Mini leaves breadcrumbs
+  every few units, and the Kin walks them, so it never snags on a building. It
+  uses the same `blocked`.
+- **A loose leash.** It settles 10 to 22 units off your heel, to the side you're
+  not walking toward. Past 22 it walks to catch up, past 40 it trots or bounds (a
+  flyer flies). Past 120, or when it's stuck, it catches up with a sparkle in your
+  colour (`drawSparkles` with your `ink`) and not a jump cut.
+- **It goes where you go.** When you go into a place in Tria (a sheet over the
+  city), your Kin sits on that place's teal mat and looks up at the door. When you
+  come back, it's there. In a wheelchair it walks beside you, not behind.
+- **Everyone's Kin.** A resident's Kin walks with that resident's walker (the 24),
+  off the same walkers' graph, culled with `near` before its sprite is asked for
+  (the rule since 2026-12-12). In Discover's card (`?watch`) your Kin follows the
+  autopilot.
+- **Depth.** It is an item in `depthOrder` with its own footprint, like a walker.
+  A rider draws in the Mini's own item, after it.
+
+## Its little life (`newKinAct`, `stepKin`, `kinPoseOf`)
+
+The same shape as a Mini's: a state that ticks, a pose built from a base plus
+mods (`'sit+blink+wag1'`), and nothing under Reduce Motion but standing, sitting
+and blinking. Each plan writes the animations below, and each species picks
+**flavours** from them (a cat kneads and grooms, a dog sniffs and play-bows, a
+lizard basks, a bird preens), so species feel different without new code.
+
+**Idle, on its own** (no tap, no Mini nearby): blink, breathe, a tail beat, an ear
+flick, a look round, a sniff of the ground. It sits after a few seconds still,
+lies down after about twenty and curls up asleep after about a minute (a `z`
+bubble, breathing). Now and then a stretch, a yawn, a scratch, a shake.
+
+**With its Mini, without a tap:**
+- When you stop, it comes and sits by you and looks up.
+- **A yawn is catching.** A Mini's `yawn` fidget sets off a Kin yawn a beat
+  later, and the same goes for a stretch.
+- When your Mini waves, it hops and wags. When you run, it bounds alongside.
+- When your Mini is greeted (THE GREETING), the Kin perks up too. When two
+  residents stop to chat (`stepChats`), their Kin meet: a sniff, a nose boop, a
+  play bow, and sometimes a little chase round the pair.
+- When you save in the maker or move in, it shares your sparkles.
+- When you're near a wild animal (a fox, a magpie, the heron), it points, ears
+  up. It never chases or startles one.
+
+**With a tap (yours or anyone's):**
+- **Pet** (a tap): it leans in, its eyes go happy, a heart bubble, a wag or a purr
+  glyph. A light haptic, because you caused it.
+- **More love** (a few taps close together): it rolls over for a belly rub or
+  does the zoomies, at most once a while so it never becomes a button to mash.
+- **Treat** (on your own Kin's card): your Mini kneels or reaches, a tiny treat
+  is tossed and caught, a happy chew and crumbs. Every species has its own treat
+  drawn (a bone, a fish, seeds, a berry, a leaf). Unlimited, meaningless, a joy.
+- **Play** (the card's second button): fetch for `quad`, a hop and chase for
+  `biped`, a loop through the air for `flutter` and `bird`.
+- **Chat** (its bubble): now and then it says something in its own glyph
+  (`EMOTES` plus a sound glyph for each species: a bark mark, `~` for a purr, a
+  note for birdsong, a chirp for a raptor). A tap on its bubble makes it say it
+  again.
+- **Hold** (small Kin only): your Mini picks it up, or it hops onto a shoulder.
+  Tap again to set it down.
+- **Someone else's Kin** can be petted, and it reacts to you. Nothing is written
+  or sent, and they aren't told.
+
+**The world, laid over** (never drawn into the sprite): asleep at night on Utah's
+clock, a shake off after rain, snow dusting its back and a penguin's or husky's
+joy in it, a lizard or cat lying in the sun on a sunny day. A Santa hat in Wear
+(HAT parity, wearable all year).
+
+**The action button** says Pet when your own Kin is the nearest thing.
+
+## Making your Kin (the maker)
+
+**The Mini maker's layout and rules, with Kin's own tabs.** At the top a switch,
+**Mini · Kin**, so it is one maker you already know, reached the same ways (My
+Mini, the Thrift Store) plus a tap on your own Kin's card (Edit). Your Kin is
+pinned at the top drawn whole (3x on a phone), then the tabs, then THE PARTS
+chips, then THE PANE, the only scroll. Colours come first as 56px swatches and
+shapes as a grid of thumbnails of **your** Kin cropped to the part. Shuffle covers
+this tab only and turns to Undo, Done saves, and the X asks before discarding.
+Don't bring back sideways rows.
+
+Tabs, first draft:
+
+- **Kind**: species (grouped: Dogs, Cats, Birds, Small friends, Farm, Wild,
+  Reptiles, Dinosaurs, In the air, By the water), then form.
+- **Coat**: coat colour, second colour, pattern, markings. A form's natural coats
+  come first.
+- **Face**: eyes, eye colour, ears (where the species has a choice), and the
+  form's own options (a mane, horns, a crest).
+- **Wear**: collar, bandana, bow, bell, harness, hat (the Santa hat), each with a
+  colour.
+- **Name**: optional, up to 16 characters, shown on its card.
+
+**Patterns are functions, not art**: solid, two tone, spots, stripes, tabby,
+tuxedo, calico, merle, points (Siamese), brindle, rosettes, patches, piebald,
+dappled. Each one tints the painter's regions by `(x, y)`, so a pattern works on
+any species whose plan has those regions. A species lists the patterns it really
+wears.
+
+**Trying things on**: THE POP and THE LOOK, with Kin's reactions (`KIN_REACT`): a
+new species or form is a spin in a burst of sparkles, a coat is a shake off, wear
+is a look up and a happy wiggle, a name is a wag. A colour on its own is just the
+sparkles.
+
+**Fairness, Kin's version.** Animals come in every body too: a three-legged dog,
+a dog in a wheel cart, a cat with one eye, a deaf (blue-eyed white) dog, an
+elderly grey muzzle. These are options in **Body** (a Kin tab that comes later,
+after Kind). A **service harness** (a guide dog's, a service vest) is in Wear and
+is PROTECTED: Shuffle never takes it off. A Mini with a white cane is never handed
+a guide dog without asking.
+
+## The charm and sharing
+
+- **`kinCharmShot(k)`**, after `charmShot`: the Kin's head and chest on nothing,
+  cut along the plan's own crop line (a long neck is cut to the head, a flutter is
+  drawn whole). It is square, 12 to the pixel, a PNG. It is asked for over THE
+  BRIDGE as `{tria: charm, kin, id}` → `{cd: charm, src}` in the same `?face`
+  frame.
+- **Tria's side** mirrors the Mini charm: a **My Kin** tile in Charms by My Mini
+  (`makeKinCharm`, `refreshKinCharm`, `tria:kin-charm:<id>`). It follows your Kin
+  on the phone you made it on, is a sticker that counts toward the fifty, and is
+  **earned by meeting your first Kin** (`earnKinCharm`, a New charm sheet, once a
+  phone). It can hang on the Christmas tree (`treeHoldable`).
+- **Share**: Done in the Kin maker ends on the same card as a Mini's (Share, then
+  Post, Make it a charm, More ways, friends). A Kin and its Mini together
+  (`kinShot` with the Mini beside it) is the picture worth posting.
+
+## Kept where
+
+- **On the phone**: `home.kin` beside `home.mini` and `home.room`
+  (`triacity.home.<id>`).
+- **On the account**: a new `kin jsonb` column on `city_homes`, checked at 1000
+  bytes or less, in `supabase/kin.sql` (additive; folded into schema.sql). It
+  needs `Store.kinReady`, off a probe that selects `kin` (an unknown column
+  answers 42703). **Until it runs, `saveHome` must leave `kin` out of the upsert**,
+  or the unknown column fails every save of the Mini too. Kin stay on the phone
+  until then, and others' Kin don't show.
+- **The bridge**: `init` and `homes` carry `kin` for you and each resident, and
+  the game's `{cd: home}` carries it back.
+- **`cleanKin(k)`**, after `cleanMini`: names in, an unknown name the species'
+  default, an unknown species no Kin at all (rule 3).
+
+## The species (the list Zoe asked for, and what to add)
+
+Each species has its `plan`, its `size`, its forms and a **status** for the ones
+that are threatened (IUCN's words: Vulnerable, Endangered, Critically
+endangered). **Check each one against the IUCN Red List when that species is
+built**, since these were written from memory and assessments change. The status shows as a small line on its card and in the maker, with
+one sentence about it. It informs; it never guilts.
+
+**Dogs** (`quad`): Mutt (the base model), Corgi, Shiba, Golden, Lab, Husky,
+Dachshund, Poodle, Pug, Frenchie, Border collie, Pit bull, Greyhound, Chihuahua,
+Bernese.
+**Cats** (`quad`): Tabby, Tuxedo, Calico, Siamese, Black, Orange, Maine coon,
+Sphynx, Persian, Scottish fold.
+**Big cats** (`quad`, cubs): Lion, Tiger (Endangered), Snow leopard (Vulnerable),
+Cheetah (Vulnerable), Amur leopard (Critically endangered), Jaguar.
+**Bears** (`quad`, cubs): Brown, Black, Polar (Vulnerable), Giant panda
+(Vulnerable), Sun bear.
+**Deer** (`quad`, fawns): Mule deer (Utah's), Reindeer (the city's), Elk, Moose.
+**Farm** (`quad` and `biped`): Piglet, Lamb, Goat kid, Calf, Foal, Alpaca, Bunny,
+Chick, Duckling, Gosling.
+**Elephant** (`quad`, calves): Asian (Endangered), African forest (Critically
+endangered), African savanna (Endangered).
+**Monkeys and apes** (`biped`, they sit upright): Capuchin, Golden lion tamarin
+(Endangered), Ring-tailed lemur (Endangered), Orangutan baby (Critically
+endangered), Gorilla baby (Critically endangered).
+**Birds** (`bird`, `biped` for the walkers): Budgie, Cockatiel, Parrot, Crow,
+Owl, Burrowing owl, Robin, Penguin (African, Critically endangered; Emperor),
+Kakapo (Critically endangered, a flightless night parrot), California condor
+chick (Critically endangered, flying free again over Zion).
+**Reptiles and amphibians** (`low`): Gecko, Bearded dragon, Chameleon, Desert
+tortoise (Utah's, Mojave; Critically endangered), Sea turtle (on land, a hatchling), Frog,
+Axolotl (Critically endangered).
+**Small friends** (`quad` small): Hedgehog, Hamster, Guinea pig, Ferret,
+Black-footed ferret (Endangered, brought back to Utah), Utah prairie dog
+(Endangered, found only in Utah), Red panda (Endangered), Pangolin (Critically
+endangered, the most trafficked mammal), Capybara, Raccoon, Fox.
+**By the water** (`crab`, `float` later): Crab, Hermit crab, Otter (`quad`),
+Seahorse, Jellyfish, Octopus.
+**In the air** (`flutter`): Monarch butterfly (Vulnerable), Blue butterfly, Moth,
+Bumblebee, Dragonfly, Firefly (glows at night), Hummingbird, Bat (`bird`).
+**Dinosaurs** (`biped` and `quad`, hatchlings, feathered where they were):
+**Utahraptor** (Utah's state dinosaur), **Allosaurus** (Utah's state fossil),
+T. rex, Velociraptor (feathered), Triceratops, Stegosaurus (found in Utah),
+Ankylosaurus, Brachiosaurus, Parasaurolophus, and Pteranodon (`bird`; a flying
+reptile, not a dinosaur, and the card says so).
+**Mini City's own**: a little farmbot (`bird` plan, hovering), the friendly
+machines that already tend the farms, with an eye and no face.
+
+Why these additions: Utah's own (the prairie dog, the black-footed ferret, the
+desert tortoise, the burrowing owl, the condor, the Utahraptor and the
+Allosaurus), because Mini City is a Utah town. Animals people love that are in
+trouble (the axolotl, the kakapo, the pangolin, the red panda, the monarch, the
+African penguin). And animals in every kind of body.
+
+## The base model (the first build)
+
+**The Mutt, on the `quad` plan.** Four legs covers the most species on the list,
+and a dog has the widest range of interactions (wag, sit, beg, fetch, play bow,
+roll over), so the first build proves the most architecture:
+
+- `KIN_PLANS.quad`: the rig, the three views, walk, trot, sit, lie, sleep, roll
+  over, beg, play bow, shake off, and the tail and ear mods.
+- `KIN_SPECIES.Dog` with one form, Mutt: four coats, solid, two tone and patches,
+  and a collar in Wear.
+- `kinFollow`, `newKinAct`, `stepKin` and `kinPoseOf` with every interaction
+  above (idle, with the Mini, tap, treat, chat). A tap goes through `slopHit`'s
+  sibling for Kin.
+- The Mini's shoulder, head and hand anchors (needed later for riders, cheapest
+  to add now).
+- `home.kin` on the phone and over the bridge, and `kin.sql` with
+  `Store.kinReady`.
+- The maker's Mini · Kin switch with the Kind, Coat and Wear tabs, `kinCharmShot`
+  and the My Kin tile. Admin Dictionary entries for Kin, the Kin maker and the
+  Kin charm in the same commit.
+
+After that, each new species is proportions and parts on a plan that already
+works, and each new plan (`biped` next, for the dinosaurs and penguins) is its own
+step.
+
+## Open for Zoe
+
+- **The moodboard didn't come through** in the 2026-12-20 message (no image
+  arrived), so nothing here is drawn from it yet.
+- Where you first meet your Kin: the maker's switch alone, or also a spot in the
+  city (the Commons' great lawn)?
+- Fun coat colours (Tria teal, lilac, pink), the way hair has dyes, or natural
+  coats only?
+- A Kin's name is free text shown to everyone in the city. Keep it, or leave
+  names off?
