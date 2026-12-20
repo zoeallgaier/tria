@@ -8413,6 +8413,12 @@ dpad.addEventListener('pointermove', (e) => { if (e.pointerId === padId) padAt(e
 dpad.addEventListener('pointerup', padUp); dpad.addEventListener('pointercancel', padUp);
 actBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); feelWake(); actBtn.classList.add('down'); pressA(); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) actBtn.addEventListener(ev, () => actBtn.classList.remove('down'));
+/* THE GHOST CLICK (Zoe, 2026-12-20: "going into places ... registers as a double tap"). The board, the pad and the
+   button act on pointer events alone, and in Tria what they open (a place's feed, the daily, a neighbour, the Base)
+   is a sheet in the PAGE, over this frame, raised before the finger is up (A acts on its down). iOS then sent the
+   same touch's click to the point it was at: onto the sheet's dim, which closed it, or onto a card in it, which
+   opened a post. Nothing here listens for that click, so every touch's is cancelled at its end */
+for (const el of [cv, dpad, actBtn]) el.addEventListener('touchend', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 // the button says what it will do: what's near, Open over a card with somewhere to go, else Wave
 let actSay = '';
 function setAct(word, ready) {
@@ -8505,6 +8511,9 @@ function paintPrompt() {
 let dragging = false, down = null, pinch = null;
 const pts = new Map();
 cv.addEventListener('pointerdown', (e) => {
+  // a first finger means no other is down: a lift this frame never heard (a sheet rose over it mid touch) would
+  // otherwise stay in `pts`, and the next tap be read as the second finger of a pinch, doing nothing
+  if (e.isPrimary) { pts.clear(); pinch = null; }
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); feelWake();
   if (pts.size === 2 && scene === 'city') {
     const [a, b] = [...pts.values()]; pinch = { d: hyp(a.x - b.x, a.y - b.y), n: Math.round(PX * (devicePixelRatio || 1)) }; down = null; dragging = false; return;
@@ -8585,22 +8594,42 @@ function tap(x, y) {
     }
     return;
   }
-  for (let k = drawList.length - 1; k >= 0; k--) {
-    const it = drawList[k];
-    if (it.box) { const [bx, by, bw, bh] = it.box; if (x >= bx && y >= by && x < bx + bw && y < by + bh) return it.P ? showPlace(it.P) : showLot(it.li); continue; }
-    if (!it.s || !inkAt(it.s, it.flip ? it.x + 2 * it.s.ax - x : x - it.x, y - it.y)) continue;
-    if (it.kind === 'mini') return sayHi(it.w);
-    if (it.kind === 'me') { waveOf(player.act, 1.1, true); emote(player.act, 'heart', 2.2); buzz('pick'); return; }
-    if (it.kind === 'tower') return showLot(it.li);
-    if (it.P) return showPlace(it.P);
-    if (it.park) return showPlace(COMMONS_AT);
-    if (it.kind === 'critter') { if (it.c0) startle(it.c0); break; }
-    if (it.kind === 'decor' || it.kind === 'tree') break;
-  }
+  // A FINGER IS NOT A PIXEL (Zoe, 2026-12-20: "going into places on mini city is OFTEN met with mistaps"): a tree
+  // or a piece of decor in front of a place is see-through to a tap (it used to stop it, and you walked to the tree),
+  // and a tap that just misses a place, a Mini or a badge is tried again a finger's width round before it walks you
+  const exact = hitAt(x, y), hit = exact === 'ground' ? null : exact || slopHit(x, y);
+  if (hit) return hit();
   closeCard();
   // the ground: walk there
   const { u, v } = unscr(x, y);
   if (player && !blocked(u, v)) { player.goal = { u, v }; buzz('select'); }
+}
+// what a tap at an art pixel asks, front first, or null (or 'ground', for an animal) for the ground. `only` keeps to what a tap means to reach
+// (a place, a home, a Mini), for the slop round a miss: a critter or yourself there is the ground
+function hitAt(x, y, only) {
+  for (let k = drawList.length - 1; k >= 0; k--) {
+    const it = drawList[k];
+    if (it.box) { const [bx, by, bw, bh] = it.box; if (x >= bx && y >= by && x < bx + bw && y < by + bh) return () => (it.P ? showPlace(it.P) : showLot(it.li)); continue; }
+    if (!it.s || !inkAt(it.s, it.flip ? it.x + 2 * it.s.ax - x : x - it.x, y - it.y)) continue;
+    if (it.kind === 'mini') return () => sayHi(it.w);
+    if (it.kind === 'tower') return () => showLot(it.li);
+    if (it.P) return () => showPlace(it.P);
+    if (it.park) return () => showPlace(COMMONS_AT);
+    if (it.kind === 'decor' || it.kind === 'tree') continue;   // see-through: what stands behind it
+    if (only) continue;
+    if (it.kind === 'me') return () => { waveOf(player.act, 1.1, true); emote(player.act, 'heart', 2.2); buzz('pick'); };
+    if (it.kind === 'critter') { if (it.c0) startle(it.c0); return 'ground'; }   // it starts, and you walk there
+  }
+  return null;
+}
+// eight points a finger's width round the tap (9 CSS px), nearest the tap's own pixel first
+function slopHit(x, y) {
+  const r = 9 / PX;
+  for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) {
+    const h = hitAt(x + dx * r, y + dy * r, true);
+    if (h) return h;
+  }
+  return null;
 }
 
 /* —— THE CHROME: the title, the readouts, a card, the pad's middle —— */

@@ -6,6 +6,18 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE GHOST CLICK AND A FINGER'S WIDTH (2026-12-20)** (Zoe: "going into places on mini city is OFTEN met with
+mistaps or registers as a double tap or something. major issue"). Three causes. (1) The board acts on `pointerup`,
+A on its `pointerdown`, and in Tria what they open (a place's feed, the daily, a neighbour, the Base) is a sheet in
+the PAGE over the frame, up before iOS sends the touch's own click; that click hit-tests the point fresh and landed on
+the sheet's dim (closing it) or a card in it (opening a post). The board, the pad and A now cancel `touchend`, so no
+click follows; nothing in the city listens for one. (2) A tree or decor in front of a place stopped the tap and walked
+you to it; they are see-through now (`hitAt`). (3) A tap a few pixels off a place, a home, a Mini or a badge walked
+you; a miss is tried again at eight points 9 CSS px round (`slopHit`, places and Minis only, never a critter or you).
+Also a primary `pointerdown` clears `pts`, so a lift the frame never heard can't make the next tap a pinch. Headless
+WebKit at iPhone size: a tap, a tap through a tree and a near miss each open the Cinema. Desktop WebKit sends no click
+after a touch at all, so (1) is only provable on a phone.
+
 **THE UNDERSTORY, REDRAWN (2026-12-20)** (Zoe, over shots of a winter berry bush and a winter fern: "these need
 to go ... audit and redesign smaller bushes and stuff. trees are good as is"). What was wrong: a shrub was one lumpy
 dome on the ground (`shrub`), so at its few pixels it read as a pebble; a berry bush and a fern were `keep` in
