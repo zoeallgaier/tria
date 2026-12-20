@@ -5903,7 +5903,7 @@ function faunaItems(add, vis) {
   FAUNA.deer.forEach((d, i) => {
     const pose = d.st === 'walk' ? (Math.floor(d.walked / 3) % 2 ? 'w' : 's') : d.st === 'graze' ? 'g' : 's';
     const s = S['deer' + d.buck + pose], u = Math.round(d.u), v = Math.round(d.v);
-    if (vis(u, v, s)) add({ kind: 'critter', c0: d, s, u, v, flip: d.face < 0, sh: 15, id: 'fd' + i }, fpAt(u, v, 6));
+    if (vis(u, v, s)) add({ kind: 'critter', c0: d, fk: 'reindeer', s, u, v, flip: d.face < 0, sh: 15, id: 'fd' + i }, fpAt(u, v, 6));
   });
   FAUNA.foxes.forEach((f, i) => {
     // the trot's stride lengthens with its speed; the leap up nose first, down nose first; asleep, breathing;
@@ -5912,27 +5912,27 @@ function faunaItems(add, vis) {
       : f.st === 'pounce' ? (f.q < 0.42 ? 'j' : f.q < 0.92 ? 'p' : 'n') : f.st === 'sniff' ? 'n'
       : f.st === 'rest' ? (!reduce && mod(t + i * 1.3, 3.2) < 1.4 ? 'c2' : 'c') : ph < 0.3 ? 'se' : ph > 4 && ph < 4.6 ? 'tl' : 's';
     const s = S['fox' + pose], u = Math.round(f.u), v = Math.round(f.v), z = Math.round(f.z || 0);
-    if (vis(u, v, s, z)) add({ kind: 'critter', c0: f, s, u, v, z, flip: f.face < 0, sh: 9, id: 'fx' + i }, fpAt(u, v, 4));
+    if (vis(u, v, s, z)) add({ kind: 'critter', c0: f, fk: 'fox', s, u, v, z, flip: f.face < 0, sh: 9, id: 'fx' + i }, fpAt(u, v, 4));
   });
   FAUNA.rabbits.forEach((r, i) => {
     const s = r.st === 'hop' ? S.rabh : near(r, 100) ? S.raba : S.rabs, u = Math.round(r.u), v = Math.round(r.v), z = r.st === 'hop' ? Math.round(Math.sin(r.hop * Math.PI) * 3) : 0;
-    if (vis(u, v, s, z)) add({ kind: 'critter', c0: r, s, u, v, z, flip: r.face < 0, sh: 5, id: 'fr' + i }, fpAt(u, v));
+    if (vis(u, v, s, z)) add({ kind: 'critter', c0: r, fk: 'rabbit', s, u, v, z, flip: r.face < 0, sh: 5, id: 'fr' + i }, fpAt(u, v));
   });
   FAUNA.magpies.forEach((m, i) => {
     const s = m.st === 'fly' ? (Math.floor(t * 10 + i) % 2 ? S.magf1 : S.magf2) : m.st === 'pk' ? S.magpk : S.magst, u = Math.round(m.u), v = Math.round(m.v), z = Math.round(m.z || 0);
-    if (vis(u, v, s, z)) add({ kind: 'critter', c0: m, s, u, v, z, flip: m.face < 0, sh: 3, id: 'fm' + i }, fpAt(u, v));
+    if (vis(u, v, s, z)) add({ kind: 'critter', c0: m, fk: 'magpie', s, u, v, z, flip: m.face < 0, sh: 3, id: 'fm' + i }, fpAt(u, v));
   });
   if (seasonNow().ice < 0.6) {
     // the mallards, round and round, now and then one bottoms up
     FAUNA.ducks.forEach((k, i) => {
       const a = k.a0 + (reduce ? 0 : t * k.sp), u = Math.round(TARN.u + Math.cos(a) * k.r), v = Math.round(TARN.v + Math.sin(a) * k.r * 0.8);
       const up = !reduce && mod(t + i * 7.3, 17 + i * 3) < 2.6, s = S[(k.hen ? 'hen' : 'duck') + (up ? 'u' : 'f')];
-      if (vis(u, v, s)) add({ kind: 'critter', s, u, v, flip: faceOf(-Math.sin(a) * k.sp, Math.cos(a) * k.sp * 0.8, 1) < 0, wake: 7, id: 'fk' + i }, fpAt(u, v));
+      if (vis(u, v, s)) add({ kind: 'critter', fk: 'mallard', s, u, v, flip: faceOf(-Math.sin(a) * k.sp, Math.cos(a) * k.sp * 0.8, 1) < 0, wake: 7, id: 'fk' + i }, fpAt(u, v));
     });
     // the heron, ankle deep at the edge, or over the water on its slow wings
     FAUNA.herons.forEach((h, i) => {
       const fl = h.st === 'fly', s = fl ? S.herf[Math.floor(t * 2.4) % 2] : S['her' + (h.st === 'wade' ? 'rc' : h.st)], u = Math.round(h.u), v = Math.round(h.v), z = Math.round(h.z || 0) + (fl ? 14 : 0);
-      if (vis(u, v, s, z)) add({ kind: 'critter', c0: h, s, u, v, z, flip: h.face < 0, sh: fl ? 6 : 4, wake: fl ? 0 : 4, id: 'fh' + i }, fpAt(u, v));
+      if (vis(u, v, s, z)) add({ kind: 'critter', c0: h, fk: 'heron', s, u, v, z, flip: h.face < 0, sh: fl ? 6 : 4, wake: fl ? 0 : 4, id: 'fh' + i }, fpAt(u, v));
     });
   }
 }
@@ -5964,9 +5964,10 @@ function swimSprites() {
 const swimAt = (set, a) => set.reduce((b, f) => Math.abs(f[0] - a) < Math.abs(b[0] - a) ? f : b)[1];
 // a swimmer with its middle at (x, cy) and the sea's face at wy: what's above the water drawn, what's under it a
 // shadow in the water (fading as it goes deeper), and a line of foam where it breaks the surface
-function drawSwim(s, x, wy, cy, flip) {
+function drawSwim(s, x, wy, cy, flip, kind) {
   const top = cy - s.ay, cut = Math.max(0, Math.min(s.height, wy - top));
   if (x + s.width < -4 || x - s.width > BW + 4 || top > BH || top + s.height < 0) return;
+  if (kind && cut > 2) spotBox(kind, flip ? x + s.ax - s.width : x - s.ax, top, s.width, cut);
   ctx.save(); if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); x = 0; }
   const dx = x - s.ax;
   if (cut > 0) ctx.drawImage(s, 0, 0, s.width, cut, dx, top, s.width, cut);
@@ -6028,12 +6029,12 @@ function drawPodsGulls(L) {
     const [b0, v0] = at(t - p * per), [b, v] = at(t), base = b + seaUp(b0, v0, dirP * 14, 30, leaping ? 22 : 8), wy = scr(base, v).y;
     if (leaping) {
       const q = p / 0.11, u = base + dirP * q * 28, z = Math.sin(q * Math.PI) * 13, c = scr(u, v);
-      drawSwim(swimAt(S.dol, 0.6 - 1.2 * q), c.x, c.y, Math.round(c.y - z + 2), dirP < 0);
+      drawSwim(swimAt(S.dol, 0.6 - 1.2 * q), c.x, c.y, Math.round(c.y - z + 2), dirP < 0, 'dolphin');
       drawSplash(scr(base, v).x, wy, q * 3, 5); drawSplash(scr(base + dirP * 28, v).x, wy, q * 3 - 2, 5);
     } else if (p > 0.16 && p < 0.42) {
       // a roll: up, the blowhole and the fin over, and down again
       const q = (p - 0.16) / 0.26, u = base + dirP * q * 30, c = scr(u, v);
-      drawSwim(swimAt(S.dol, 0.32 * (1 - 2 * q)), c.x, c.y, Math.round(c.y + 2 + (1 - Math.sin(q * Math.PI)) * 9), dirP < 0);
+      drawSwim(swimAt(S.dol, 0.32 * (1 - 2 * q)), c.x, c.y, Math.round(c.y + 2 + (1 - Math.sin(q * Math.PI)) * 9), dirP < 0, 'dolphin');
     }
   }
   {
@@ -6047,14 +6048,14 @@ function drawPodsGulls(L) {
       if (roll < 0.08 && p < 0.34) {
         // the spyhop: straight up, head and shoulders out, a look round, and back down
         const q = p / 0.34, c = scr(base, v), up = Math.min(1, Math.sin(q * Math.PI) * 1.7);
-        drawSwim(swimAt(set, 1.45), c.x, c.y, Math.round(c.y + 10 + (1 - up) * 32), dir < 0);
+        drawSwim(swimAt(set, 1.45), c.x, c.y, Math.round(c.y + 10 + (1 - up) * 32), dir < 0, 'orca');
       } else if (roll < 0.16 && p < 0.14) {
         const q = p / 0.14, u = base + dir * q * 38, z = Math.sin(q * Math.PI) * 18, c = scr(u, v);
-        drawSwim(swimAt(set, 0.6 - 1.2 * q), c.x, c.y, Math.round(c.y - z + 4), dir < 0);
+        drawSwim(swimAt(set, 0.6 - 1.2 * q), c.x, c.y, Math.round(c.y - z + 4), dir < 0, 'orca');
         drawSplash(scr(base, v).x, c.y, q * 3, 8); drawSplash(scr(base + dir * 38, v).x, c.y, q * 2.4 - 1.4, 10);
       } else if (p < 0.3) {
         const q = p / 0.3, u = base + dir * q * 32, c = scr(u, v);
-        drawSwim(swimAt(set, 0.26 * (1 - 2 * q)), c.x, c.y, Math.round(c.y + 2.5 + (1 - Math.sin(q * Math.PI)) * 15), dir < 0);
+        drawSwim(swimAt(set, 0.26 * (1 - 2 * q)), c.x, c.y, Math.round(c.y + 2.5 + (1 - Math.sin(q * Math.PI)) * 15), dir < 0, 'orca');
         if (q > 0.3 && q < 0.65) drawBlow(c.x + dir * L0 * 0.25, c.y, (q - 0.3) / 0.35, false);
       }
     });
@@ -6069,23 +6070,23 @@ function drawPodsGulls(L) {
       const [c, wy] = spot(0, 12, 58, 80);
       // the breach: up out of the sea nose first, over onto its side, and down in a burst of white
       const q = s / 5, up = q < 0.4, a = up ? 1.15 : 1.15 - (q - 0.4) / 0.6 * 0.95, dep = up ? 44 - q / 0.4 * 76 : -32 + (q - 0.4) / 0.6 * 60, x = c.x + dir * Math.round(q * 24);
-      drawSwim(swimAt(S.hump, a), x, wy, Math.round(wy + dep), fl);
+      drawSwim(swimAt(S.hump, a), x, wy, Math.round(wy + dep), fl, 'humpback');
       drawSplash(c.x, wy, q * 2.5, 12); drawSplash(x + dir * 20, wy, (q - 0.72) * 3, 22);
     }
     for (const at of [8, 17, 26]) if (s > at && s < at + 6) {
       // a breath: the head up first and the blow, then the back rolling up and over, the fin, and down
       const [c, wy] = spot(at, 20, 56, 12), q = (s - at) / 6, x = c.x + dir * Math.round(q * 20);
-      drawSwim(swimAt(S.hump, 0.3 * (1 - 2 * q)), x, wy, Math.round(wy + 4 + (1 - Math.sin(q * Math.PI)) * 16), fl);
+      drawSwim(swimAt(S.hump, 0.3 * (1 - 2 * q)), x, wy, Math.round(wy + 4 + (1 - Math.sin(q * Math.PI)) * 16), fl, 'humpback');
       if (q > 0.14 && q < 0.6) drawBlow(x + dir * 27, wy, (q - 0.14) / 0.46, true);
     }
     if (s > 35 && s < 45) {
       // the last dive: the back humped high, the knuckles and the stock rising as the head goes down; then the
       // flukes, up, a moment, and down, dripping (one surfacing)
       const [c, wy] = spot(35, 12, 64, 22);
-      if (s < 39.5) { const q = (s - 35) / 4.5, x = c.x + dir * Math.round(q * 16); drawSwim(swimAt(S.arch, -0.45 * q), x, wy, Math.round(wy + 3 + (1 - Math.sin(q * Math.PI)) * 18), fl); }
+      if (s < 39.5) { const q = (s - 35) / 4.5, x = c.x + dir * Math.round(q * 16); drawSwim(swimAt(S.arch, -0.45 * q), x, wy, Math.round(wy + 3 + (1 - Math.sin(q * Math.PI)) * 18), fl, 'humpback'); }
       if (s > 38) {
         const q = (s - 38) / 7, r = q < 0.3 ? q / 0.3 : q < 0.55 ? 1 : 1 - (q - 0.55) / 0.45, x = c.x + dir * 22;
-        drawSwim(S.fluke, x, wy, Math.round(wy + 2 + (1 - r) * 30), false);
+        drawSwim(S.fluke, x, wy, Math.round(wy + 2 + (1 - r) * 30), false, 'humpback');
         if (q > 0.55 && q < 0.95) { ctx.fillStyle = 'rgba(244,251,250,0.7)'; for (let k = 0; k < 6; k++) { const dx = Math.round((hash(k, 3, 776) - 0.5) * 40), dy = Math.round(mod(t * 30 + k * 7, 20)); ctx.fillRect(x + dx, wy - 22 + Math.round((1 - r) * 30) + dy, 1, 1); } }
       }
     }
@@ -6096,8 +6097,29 @@ function drawPodsGulls(L) {
     if (c.x < -12 || c.x > BW + 12 || c.y < -12 || c.y > BH + 12) return;
     // a few quick beats, then a long glide
     const fp = mod(t + k * 1.7, 4.5), s = FAUNA_SPR.gull[fp < 1.1 && Math.floor(fp * 7) % 2 ? 1 : 0][headOf(-Math.sin(a) * w, Math.cos(a) * w * 0.7)];
-    ctx.drawImage(s, c.x - s.ax, c.y - s.ay);
+    ctx.drawImage(s, c.x - s.ax, c.y - s.ay); spotBox('gull', c.x - s.ax, c.y - s.ay, s.width, s.height, true);
   });
+}
+/* SPOTTING AN ANIMAL (Zoe, 2026-12-20: "make cute charms for all of the animals on mini city and tapping them
+   earns you the charms"): a tap on one says `{cd: found}` to Tria, which keeps it and raises its charm the first
+   time (app.js's foundAnimal). The ones on the board are critters (`fk`, hitAt); the swimmers and the birds
+   overhead are drawn straight on, so each leaves its box here as it's drawn (SPOTS, made fresh each frame), and a
+   tap tries them a finger's width round: the birds over everything, the sea only where nothing else was hit */
+const SPOTS = [];
+function spotBox(kind, x, y, w, h, sky) { SPOTS.push([x, y, w, h, kind, !!sky]); }
+function spotAt(x, y, sky) {
+  const r = 9 / PX;
+  for (let k = SPOTS.length - 1; k >= 0; k--) {
+    const [bx, by, bw, bh, kind, up] = SPOTS[k];
+    if (up === sky && x >= bx - r && y >= by - r && x < bx + bw + r && y < by + bh + r) return kind;
+  }
+  return null;
+}
+const spottedNow = new Set();
+function spot(kind) {
+  if (spottedNow.has(kind)) return;
+  spottedNow.add(kind);
+  say({ cd: 'found', kind });
 }
 // over everything, high up: A FLOCK of starlings crossing the woods now and then, A HAWK (a red-tail) soaring over
 // the foothills, and a V of CANADA GEESE going over, high, every few minutes
@@ -6113,7 +6135,7 @@ function drawSkyBirds(L) {
     for (let k = 0; k < F.n; k++) {
       const ou = (hash(k, f, 730) - 0.5) * 40 + Math.sin(t * 0.9 + k) * 3, ov = (hash(k, f, 731) - 0.5) * 40, c = scr(u + ou, v + ov, 120 + hash(k, f, 732) * 30);
       if (!on(c, 6)) continue;
-      const s = FAUNA_SPR.song[Math.floor(t * 7 + k * 1.3) % 2][h]; ctx.drawImage(s, c.x - s.ax, c.y - s.ay);
+      const s = FAUNA_SPR.song[Math.floor(t * 7 + k * 1.3) % 2][h]; ctx.drawImage(s, c.x - s.ax, c.y - s.ay); spotBox('starling', c.x - s.ax, c.y - s.ay, s.width, s.height, true);
     }
   });
   GEESE.forEach((G) => {
@@ -6123,11 +6145,11 @@ function drawSkyBirds(L) {
       // the V: each one back along the way and out to a side of the one ahead
       const row = Math.ceil(k / 2), side = k === 0 ? 0 : k % 2 ? -1 : 1, c = scr(u - fu * row * 10 - fv * side * row * 9, v - fv * row * 10 + fu * side * row * 9, G.z + Math.sin(t * 0.6 + k) * 1.5);
       if (!on(c, 12)) continue;
-      const s = FAUNA_SPR.goose[Math.floor(t * 3.2 + k * 0.7) % 2][h]; ctx.drawImage(s, c.x - s.ax, c.y - s.ay);
+      const s = FAUNA_SPR.goose[Math.floor(t * 3.2 + k * 0.7) % 2][h]; ctx.drawImage(s, c.x - s.ax, c.y - s.ay); spotBox('goose', c.x - s.ax, c.y - s.ay, s.width, s.height, true);
     }
   });
   const a = t * 0.12, c = scr(520 + Math.cos(a) * 90, WORLD_H + 260 + Math.sin(a) * 60, 170);
-  if (on(c, 14)) { const s = FAUNA_SPR.hawk[headOf(-Math.sin(a) * 90, Math.cos(a) * 60)]; ctx.drawImage(s, c.x - s.ax, c.y - s.ay); }
+  if (on(c, 14)) { const s = FAUNA_SPR.hawk[headOf(-Math.sin(a) * 90, Math.cos(a) * 60)]; ctx.drawImage(s, c.x - s.ax, c.y - s.ay); spotBox('hawk', c.x - s.ax, c.y - s.ay, s.width, s.height, true); }
 }
 // the shade the wilds' crowns throw on their own ground, baked once at half a unit's resolution as the ground
 // needs it: an alpha mask over the wilds' extent, read by wildGround
@@ -7040,6 +7062,7 @@ function drawCity() {
     const n = groundWet.length / 2, step = Math.floor(t * 2);
     for (let k = 0; k < 90 && n; k++) { const q = Math.floor(hash(k, step, 8) * n) * 2, c = scr(groundWet[q], groundWet[q + 1]); if (c.x >= 0 && c.y >= 0 && c.x < BW && c.y < BH) ctx.fillRect(c.x, c.y, 2, 1); }
   }
+  SPOTS.length = 0;
   drawPodsGulls(L);
   // the gnomon's shadow on the dial, thrown off the real sun, longer as it gets low
   if (L.sun.alt > 0.5) {
@@ -8613,8 +8636,12 @@ function tap(x, y) {
   // A FINGER IS NOT A PIXEL (Zoe, 2026-12-20: "going into places on mini city is OFTEN met with mistaps"): a tree
   // or a piece of decor in front of a place is see-through to a tap (it used to stop it, and you walked to the tree),
   // and a tap that just misses a place, a Mini or a badge is tried again a finger's width round before it walks you
+  const bird = spotAt(x, y, true);
+  if (bird) { spot(bird); buzz('pick'); return; }
   const exact = hitAt(x, y), hit = exact === 'ground' ? null : exact || slopHit(x, y);
   if (hit) return hit();
+  const sea = exact ? null : spotAt(x, y, false);
+  if (sea) { spot(sea); buzz('pick'); return; }
   closeCard();
   // the ground: walk there
   const { u, v } = unscr(x, y);
@@ -8634,7 +8661,7 @@ function hitAt(x, y, only) {
     if (it.kind === 'decor' || it.kind === 'tree') continue;   // see-through: what stands behind it
     if (only) continue;
     if (it.kind === 'me') return () => { waveOf(player.act, 1.1, true); emote(player.act, 'heart', 2.2); buzz('pick'); };
-    if (it.kind === 'critter') { if (it.c0) startle(it.c0); return 'ground'; }   // it starts, and you walk there
+    if (it.kind === 'critter') { if (it.c0) startle(it.c0); if (it.fk) spot(it.fk); return 'ground'; }   // it starts (and is spotted), and you walk there
   }
   return null;
 }

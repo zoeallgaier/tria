@@ -101,6 +101,10 @@ The bullets below are what to know before you open it.
   follows the Mini and the Theme on that phone (`refreshMiniFace`).
 - **Your Mini as a charm** (2026-12-19): a sticker charm, the whole Mini,
   Mini City draws (`charmShot`); My Mini tile in Charms, Make it a charm in Share. Follows the Mini.
+- **Mini City's animal charms** (2026-12-20): thirteen pixel charms (`PIX_ART`,
+  `pixArt`), earned by tapping the animal in the city (`spot`, `foundAnimal`);
+  need `animal-charms.sql` (`Store.animalCharmsReady`). The Mini charm is earned
+  by the first Mini saved (`earnMiniCharm`).
 - **The Santa hat charm** (2026-12-20): `free` like the bat, three solid parts;
   `santa-charm.sql` is run (`Store.santaCharmReady`, `charmOffered`).
 - **The held-up face** (2026-12-12): a tap on a profile's face or charm opens it

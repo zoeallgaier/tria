@@ -2788,7 +2788,7 @@ body.toolbar-field .toolbar-actions { margin-left: var(--toolbar-gap); }
 .byline-face .charm--worn { width: 54%; height: 54%; }
 .byline-face .charm--worn-a { left: -12.4%; top: -12.4%; }
 .byline-face .charm--worn-b { left: 58.4%; top: 58.4%; }
-.byline-face .charm--worn:not(.charm--sticker) { filter: drop-shadow(0 0 0.5px var(--bg)) drop-shadow(0 0 3px var(--bg)); }
+.byline-face .charm--worn:not(.charm--sticker, .charm--pix) { filter: drop-shadow(0 0 0.5px var(--bg)) drop-shadow(0 0 3px var(--bg)); }
 
 /* ── Type tag — a small glyph (Note / Find / Photo) at the right of the
    byline, marking the entry's type. Replaces the old left type-rule. */
@@ -12751,7 +12751,7 @@ a.guest-join { display: block; text-align: center; text-decoration: none; }
 .person-card-face { position: relative; flex-shrink: 0; align-self: flex-start; width: 80px; height: 80px; margin-bottom: 0.5rem; }
 .person-card-avatar.avatar { width: 80px; height: 80px; font-size: 2.4rem; }
 /* The card is surface, not page paper, so the line charms' halo is too. */
-.person-card .charm--worn:not(.charm--sticker) { filter: drop-shadow(0 0 1px var(--surface)) drop-shadow(0 0 6px var(--surface)); }
+.person-card .charm--worn:not(.charm--sticker, .charm--pix) { filter: drop-shadow(0 0 1px var(--surface)) drop-shadow(0 0 6px var(--surface)); }
 
 /* THE PERSON'S WASH, in the card's top-right corner (washPersonCard): the
    profile's bloom at a card's size, same tint-first mix per stop, same
@@ -13925,7 +13925,7 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 .charm--worn-a { left: -7.4%; top: -7.4%; }
 /* A sticker charm is worn as it is, with no halo and no edge; the halo is
    for the line charms. */
-.charm--worn.charm--sticker { filter: none; }
+.charm--worn:is(.charm--sticker, .charm--pix) { filter: none; }
 .charm--worn-b { left: 63.4%; top: 63.4%; }
 
 /* THE FACE, HELD UP (openFaceView, 2026-12-12): a profile's photo and its
@@ -14085,6 +14085,13 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 /* The web's picture input, out of sight; the label around it is the tap. */
 .charm-add-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .charm-tile--locked .charm { --charm-ink: var(--muted); opacity: 0.45; }
+/* Mini City's animals (2026-12-20): their own group under yours, a found one
+   in its colours, the rest a silhouette in the locked tiles' muted ink. */
+.charm-grid-head { margin: 0.6rem 0 0.3rem; text-align: center; font-size: 0.92rem; color: var(--muted); }
+/* My Mini still to earn: no Mini yet, the tile points at the maker. */
+.charm-tile--mini.is-locked .charm-add-face { opacity: 0.45; }
+/* The Mini charm's unlock (earnMiniCharm): the bust as the hero, hard edged. */
+.charm--mini-hero img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 
 /* ── The first run (2026-10-28) ─────────────────────────────────────────────
    #/welcome is Edit profile's form held to the face, the theme, the charms and

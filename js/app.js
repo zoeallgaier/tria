@@ -21614,6 +21614,226 @@
      device that finds you already wearing charms baselines without a word.
 
      Keys never move (users.charms stores them, add-charms.sql checks them). */
+  /* MINI CITY'S ANIMALS (Zoe, 2026-12-20: "make cute charms for all of the
+     animals on mini city and tapping them earns you the charms. kind of like
+     the mini charm"). Each is pixel art in the Mini charm's way, its own
+     colours (the city's palettes) and the city's dark outline round it
+     (pixCanvas's rule: an empty cell beside ink is K), never a heart's
+     colour. Drawn ONCE into the charm sprite as one path a colour, so a worn
+     one is a <use> like any line charm; a locked tile wears its silhouette
+     (`-sil`, currentColor). Rows are a palette letter a pixel, `h` the left
+     half of a face mirrored. Earned by a tap on the animal in the city
+     (foundAnimal), kept on the device as Mutuals is. */
+  const PIX_K = '#050c0d';
+  const PIX_ART = {
+    fox: { h: true, p: { o: '#c8622b', d: '#a04b1f', w: '#f4ebdd', p: '#ead3b3', k: '#2a1f1a', n: '#141010' }, r: [
+      '.k......',
+      '.kk.....',
+      '.kpo....',
+      '.kppo...',
+      '.oppoooo',
+      'oooooooo',
+      'oooooooo',
+      'ooonoooo',
+      'wwonoooo',
+      'wwwoooww',
+      '.wwwwwww',
+      '..wwwwww',
+      '...wwwwn',
+      '....wwww',
+    ] },
+    rabbit: { h: true, p: { f: '#9b8467', b: '#7c6950', e: '#e8decd', i: '#e0aaa0', k: '#0a0a0a', n: '#d98c8c' }, r: [
+      '...ff...',
+      '..fif...',
+      '..fif...',
+      '..fif...',
+      '..fif...',
+      '..fff...',
+      '..ffffff',
+      '.fffffff',
+      '.ffkffff',
+      '.ffkffff',
+      '.fffffee',
+      '.ffffeen',
+      '..ffeeee',
+      '...fffff',
+    ] },
+    reindeer: { h: true, p: { a: '#dcc9a2', h: '#7d6652', f: '#6a5646', m: '#9a8670', n: '#2b211b', k: '#0a0a0a', M: '#f3eddf' }, r: [
+      'a...a...',
+      'a.a.a...',
+      'aaa.a...',
+      '.aaaa...',
+      '...aa...',
+      '.hh.ahhh',
+      '..hhhhhh',
+      '...hhhhh',
+      '...hkhhh',
+      '....hhhh',
+      '....hmmm',
+      '....mmmm',
+      '.....mmn',
+      '....MMMM',
+      '...MMMMM',
+    ] },
+    mallard: { p: { g: '#2d6f3f', G: '#1f5432', y: '#e3c13c', w: '#f2f0ea', b: '#7c3e25', f: '#b4b0a7', v: '#8d877c', s: '#1d1d22', t: '#e9e6df', k: '#0a0a0a', c: '#3d58b4' }, r: [
+      '..........GG....',
+      '.........Gggg...',
+      '........gggkgg..',
+      '........ggggggyy',
+      '.........gggg.yy',
+      '.........wwww...',
+      '.s......bbbb....',
+      'tss..ffffbbbbb..',
+      '.sffffvvcvfbbb..',
+      '..fffvvvvvffbb..',
+      '...fffffffffff..',
+      '....fffffffff...',
+    ] },
+    magpie: { p: { K: '#16181d', w: '#f2f2ee', u: '#24406e', t: '#1f5552', b: '#0e0f12', l: '#3a3a40' }, r: [
+      '..........KKK...',
+      '.........KKKKK..',
+      '.........KKwKKbb',
+      '........KKKKK...',
+      '.......KKKKK....',
+      '......uuKwww....',
+      '.....uuuwwwww...',
+      '....tuuuwwwww...',
+      '...ttuuuuwwwK...',
+      '..tt.uuuuKKK....',
+      '.tt.....l.l.....',
+      'tt......l.l.....',
+    ] },
+    heron: { p: { l: '#4a4639', c: '#151619', f: '#f4f4f0', y: '#e0a83a', e: '#e8c24a', n: '#c3c8cd', s: '#3a4048', b: '#6e8399', B: '#56697d' }, r: [
+      '........cff.....',
+      '......cccefyyyy.',
+      '.....c..fff.....',
+      '.........nn.....',
+      '........nsn.....',
+      '.......nsn......',
+      '.......nsn......',
+      '......bbnbb.....',
+      '.....BbbbbbB....',
+      '....BBbbbbbbB...',
+      '...BB.bbbbbB....',
+      '.......l.l......',
+      '.......l.l......',
+    ] },
+    dolphin: { p: { g: '#6f8395', d: '#596c7e', p: '#dfe7ec', k: '#0c0f12' }, r: [
+      '.......d........',
+      '.......dd.......',
+      '....ggggggg.....',
+      '...ggggggggggg..',
+      'd.gggggggggggkg.',
+      'ddggggggggggggg.',
+      '.dgppppppppppggg',
+      '..gpppppppppppk.',
+      '...ppppppppp....',
+      '....gg..........',
+    ] },
+    orca: { p: { K: '#1b2026', w: '#eef1ef', s: '#8f989f' }, r: [
+      '.......K........',
+      '......KK........',
+      '.....KKK........',
+      '..K.KKKKKKKK....',
+      '.KKKKsKKKKKKKK..',
+      '..KKKKKKKKKwwKK.',
+      '...KKKKKKKKKKKKK',
+      '...KwwwKKKKKKKK.',
+      '....wwwwwwwwwKK.',
+      '.......KK.......',
+    ] },
+    humpback: { p: { D: '#3a444d', m: '#59656f', p: '#cfd6d9', w: '#e7ecee', k: '#0a0a0a', b: '#dfeaf0' }, r: [
+      '............b.b.',
+      '.............b..',
+      '......DDDDDDD...',
+      'D...DDDDDDDDDDD.',
+      'DD.DDDDDDDDDkDDD',
+      '.DDDDDDDDDDDDDDD',
+      '..DDpppppppppppD',
+      '...DmmmmmmmmmmD.',
+      '....wwwwpppp....',
+      '.....www........',
+    ] },
+    gull: { p: { w: '#f5f6f4', g: '#a9b3ba', k: '#1d2024', y: '#e8c33c', r: '#d04a3a', e: '#0a0a0a' }, r: [
+      '..........www...',
+      '.........wwwww..',
+      '.........wwewwyy',
+      '........wwwwwyr.',
+      '.......wwwww....',
+      '....gggwwwww....',
+      '..kggggggwww....',
+      '.kkgggggwwww....',
+      '..kkggggwww.....',
+      '....wwwwww......',
+      '.......y.y......',
+      '......yy.yy.....',
+    ] },
+    hawk: { p: { b: '#6b4a30', B: '#7b5638', p: '#ecdcc4', s: '#8a6446', y: '#e8c33c', k: '#1a1410' }, r: [
+      '.......bbbb.....',
+      '......bbbbbb....',
+      '.....bbbpkbbb...',
+      '.....bbbbbbbyy..',
+      '......pbbbbbyk..',
+      '.....bppppb.....',
+      '....bbpppppb....',
+      '...bbbpppppbb...',
+      '...bbspppppsb...',
+      '...bbbpppppbb...',
+    ] },
+    goose: { p: { k: '#141417', w: '#f2f2ee', b: '#8c8173', p: '#c9bfb0' }, r: [
+      '.........kkk....',
+      '........kkkkk...',
+      '........kwwkkkk.',
+      '........wwwkk...',
+      '........kkk.....',
+      '........kkk.....',
+      '.......kkk......',
+      '.....bbkkb......',
+      '...bbbbbppp.....',
+      '..bbbbbbbppp....',
+      '.wbbbbbbbbbp....',
+      '..bbbbbbbbb.....',
+    ] },
+    starling: { p: { d: '#2e2b33', s: '#e8e0c8', y: '#e8c33c', k: '#0a0a0a', l: '#c77a6a', g: '#3f5a4e' }, r: [
+      '.........ddd....',
+      '........ddddd...',
+      '........ddkddyy.',
+      '.......dddddd...',
+      '....dddsdddd....',
+      '..ddgdddsdsd....',
+      '.ddddsdgdddd....',
+      'ddd.dddsddd.....',
+      '.....dddd.......',
+      '......l.l.......',
+    ] },
+  };
+  function pixArt(a, sil) {
+    const rows = a.h ? a.r.map(r => r + [...r].reverse().join('')) : a.r;
+    const H = rows.length, W = Math.max(...rows.map(r => r.length));
+    const at = (x, y) => (y >= 0 && y < H && x >= 0 && x < W && rows[y][x] && rows[y][x] !== '.' ? a.p[rows[y][x]] : null);
+    const by = new Map();
+    for (let y = -1; y <= H; y++) {
+      let run = null, n = 0, x0 = 0;
+      const put = () => { if (run) { const k = sil ? 'currentColor' : run; by.set(k, (by.get(k) || '') + `M${x0 + 1} ${y + 1}h${n}v1h-${n}z`); } };
+      for (let x = -1; x <= W + 1; x++) {
+        let c = x <= W ? at(x, y) : null;
+        if (!c && x <= W && (at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1))) c = PIX_K;
+        if (c === run) { n++; continue; }
+        put(); run = c; n = 1; x0 = x;
+      }
+    }
+    // as big as fits a sticker's 44, its middle at the box's
+    const GW = W + 2, GH = H + 2, s = Math.min(44 / GW, 44 / GH);
+    return `<g transform="translate(${+((48 - GW * s) / 2).toFixed(2)} ${+((48 - GH * s) / 2).toFixed(2)}) scale(${+s.toFixed(4)})" shape-rendering="crispEdges">` +
+      [...by].map(([c, d]) => `<path fill="${c}" d="${d}"/>`).join('') + `</g>`;
+  }
+  // [key, name, how it is said in a sentence]. Keys never move (users.charms, animal-charms.sql).
+  const CITY_ANIMALS = [
+    ['fox', 'Fox', 'a fox'], ['rabbit', 'Rabbit', 'a rabbit'], ['reindeer', 'Reindeer', 'a reindeer'],
+    ['mallard', 'Mallard', 'a mallard'], ['magpie', 'Magpie', 'a magpie'], ['heron', 'Heron', 'the heron'],
+    ['dolphin', 'Dolphin', 'a dolphin'], ['orca', 'Orca', 'an orca'], ['humpback', 'Humpback', 'the humpback'],
+    ['gull', 'Gull', 'a gull'], ['hawk', 'Hawk', 'the hawk'], ['goose', 'Goose', 'a goose'], ['starling', 'Starling', 'a starling'],
+  ];
   const CHARMS = [
     { key: 'word', name: 'First word', how: 'Publish your first post.', got: 'You published your first post.',
       art: '<g transform="translate(8.4 8.4) scale(1.3)"><path class="cl" d="M11.58 12.74C11.67 12.86 11.68 13.1 11.52 13.28C11.36 13.46 11.04 13.58 10.7 13.48C10.36 13.38 10.02 13.06 9.9 12.61C9.79 12.15 9.91 11.57 10.32 11.14C10.72 10.71 11.4 10.45 12.1 10.56C12.81 10.68 13.51 11.18 13.86 11.93C14.22 12.69 14.2 13.69 13.72 14.52C13.24 15.35 12.3 15.98 11.22 16.07C10.14 16.17 8.96 15.71 8.18 14.79C7.4 13.87 7.06 12.51 7.39 11.22C7.72 9.93 8.72 8.76 10.07 8.23C11.43 7.71 13.1 7.85 14.42 8.72C15.74 9.58 16.66 11.15 16.73 12.85C16.81 14.54 16.01 16.33 14.58 17.46C13.15 18.59 11.1 19.01 9.23 18.47C7.35 17.93 5.71 16.42 5.01 14.47C4.32 12.52 4.6 10.17 5.84 8.36C7.09 6.55 9.28 5.34 11.6 5.29C13.92 5.24 16.31 6.36 17.78 8.31C19.26 10.26 19.77 12.99 19.02 15.45"/></g><g transform="translate(-2 2)"><path class="cf" d="M38.5 5.7C38.64 8.12 39.74 9.36 42.3 9.5C39.74 9.64 38.64 10.88 38.5 13.3C38.36 10.88 37.26 9.64 34.7 9.5C37.26 9.36 38.36 8.12 38.5 5.7Z"/><circle class="cf" cx="32.2" cy="5.6" r="1.1"/></g><g transform="translate(2 -2)"><circle class="cf" cx="9.5" cy="38.5" r="1.9"/><path class="cf" d="M15.4 40L16.03 41.53L17.68 41.66L16.43 42.73L16.81 44.34L15.4 43.48L13.99 44.34L14.37 42.73L13.12 41.66L14.77 41.53Z"/></g>' },
@@ -21637,6 +21857,9 @@
     // once santa-charm.sql has run (`ready`, Store.santaCharmReady): charms_valid refuses it until then.
     { key: 'santa', name: 'Santa hat', free: true, ready: () => Store.santaCharmReady(), how: 'Merry Christmas.', got: 'Merry Christmas.',
       art: '<g transform="translate(7.4 8.8) scale(1.3)"><path class="cb" d="M5.5 14C6.5 9.5 9 6 13 4.8C15.6 4 18 5.4 19.6 8.6C17 8 15.6 10 15.8 14Z"/><circle class="cb" cx="19.8" cy="10.8" r="1.6"/><rect class="cb" x="4.4" y="16.6" width="12.6" height="1.4" rx=".7"/></g><g transform="translate(-2 2)"><path class="cf" d="M38.5 5.7C38.64 8.12 39.74 9.36 42.3 9.5C39.74 9.64 38.64 10.88 38.5 13.3C38.36 10.88 37.26 9.64 34.7 9.5C37.26 9.36 38.36 8.12 38.5 5.7Z"/><circle class="cf" cx="32.2" cy="5.6" r="1.1"/></g><g transform="translate(2 -2)"><circle class="cf" cx="9.5" cy="38.5" r="1.9"/><path class="cf" d="M15.4 40L16.03 41.53L17.68 41.66L16.43 42.73L16.81 44.34L15.4 43.48L13.99 44.34L14.37 42.73L13.12 41.66L14.77 41.53Z"/></g>' },
+    // Mini City's animals, offered once animal-charms.sql has run (Store.animalCharmsReady)
+    ...CITY_ANIMALS.map(([key, name, a]) => ({ key, name, a, city: true, pix: true, ready: () => Store.animalCharmsReady(),
+      how: `Spot ${a} in Mini City.`, got: `You spotted ${a} in Mini City.`, art: pixArt(PIX_ART[key]), sil: pixArt(PIX_ART[key], true) })),
   ];
   // A charm the picker may offer: every one, but one whose SQL hasn't run (`ready`) stays out.
   const charmOffered = (c) => !c.ready || c.ready();
@@ -21689,20 +21912,23 @@
     document.body.insertAdjacentHTML('beforeend',
       `<svg class="charm-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>` + charmWeave() +
         CHARMS.map(c => `<g id="tria-charm-${c.key}">` +
-          c.art.replace(/class="(cl|cb|cf)"/g, (_, k) => CHARM_INK[k]) + `</g>`).join('') +
+          c.art.replace(/class="(cl|cb|cf)"/g, (_, k) => CHARM_INK[k]) + `</g>` +
+          (c.sil ? `<g id="tria-charm-${c.key}-sil">${c.sil}</g>` : '')).join('') +
       `</defs></svg>`);
   }
   // `who` is the face it sits on (charmsOnFace): the charm then wears their
-  // heart (charmInk), else yours.
-  function charmSvg(key, cls, who) {
+  // heart (charmInk), else yours. A pixel charm (Mini City's animals) wears
+  // its own colours, so no ink and, as a sticker, no halo; `sil` asks for its
+  // silhouette instead (a locked tile).
+  function charmSvg(key, cls, who, sil) {
     const c = charmOf(key);
     if (!c) return '';
     if (!c.custom) drawCharmSprite();
     const art = c.custom
       ? `<image href="${esc(sizedSrc(Store.stickerUrl(key), 120))}" x="2" y="2" width="44" height="44" preserveAspectRatio="xMidYMid meet"/>`
-      : `<use href="#tria-charm-${c.key}"/>`;
-    const ink = !c.custom && who ? charmInk(who) : '';
-    return `<svg class="charm${c.custom ? ' charm--sticker' : ''}${cls ? ' ' + cls : ''}" viewBox="0 0 48 48"` +
+      : `<use href="#tria-charm-${c.key}${sil && c.sil ? '-sil' : ''}"/>`;
+    const ink = !c.custom && !c.pix && who ? charmInk(who) : '';
+    return `<svg class="charm${c.custom ? ' charm--sticker' : c.pix ? ' charm--pix' : ''}${cls ? ' ' + cls : ''}" viewBox="0 0 48 48"` +
       `${ink ? ` data-ink="${ink}"` : ''} aria-hidden="true">${art}</svg>`;
   }
 
@@ -21802,7 +22028,31 @@
       sunny: mine.some(p => (p.tags || []).some(t => t.startsWith('daily-'))),
       repeat: mine.some(p => p.type === 'song'),
     };
-    return CHARMS.filter(c => has[c.key]).map(c => c.key);  // never a free one: nothing to celebrate
+    const found = foundAnimals(me);
+    return CHARMS.filter(c => has[c.key] || (c.city && charmOffered(c) && found.includes(c.key))).map(c => c.key);  // never a free one: nothing to celebrate
+  }
+  /* AN ANIMAL SPOTTED in Mini City (2026-12-20): a tap on it there says
+     `{cd: found}`, and like Mutuals it is a mark on the device
+     (`tria:found:<id>`), set the moment it happens. The first time, its
+     unlock rises over the city at once; with a sheet already up, or before
+     the world has landed, the next look celebrates it (noticeCharms). */
+  const FOUND_KEY = 'tria:found:';
+  function foundAnimals(me) {
+    try { const v = JSON.parse(localStorage.getItem(FOUND_KEY + me) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
+  }
+  function foundAnimal(kind) {
+    const me = Store.session();
+    const c = CHARMS.find(x => x.city && x.key === kind);
+    if (!me || !c || !Store.charmsReady() || !charmOffered(c)) return;
+    const had = foundAnimals(me);
+    if (had.includes(kind)) return;
+    try { localStorage.setItem(FOUND_KEY + me, JSON.stringify([...had, kind])); } catch { return; }
+    if (sheetOpen || !charmsLive) return;
+    const seen = charmsSeen(me);
+    if (seen && seen.includes(kind)) return;
+    // a device's first look baselines what is already done, as noticeCharms does, so no welcome sheet follows
+    setCharmsSeen(me, seen ? [...seen, kind] : [...charmsEarned(), ...((Store.currentUser() || {}).charms || [])]);
+    openCharmUnlock(kind);
   }
   /* MUTUALS is the one first the cache can't see: Tria shared with a friend
      off the app (Zoe, 2026-10-24: "we need more new users"; it was your first
@@ -21968,7 +22218,7 @@
       return `<button type="button" class="charm-tile${has ? '' : ' charm-tile--locked'}" data-charm="${esc(c.key)}"` +
           (has ? ` aria-pressed="${worn.includes(c.key)}"` : ' disabled') + `>` +
         (has ? svgIcon('check', 'charm-tile-check') : '') +
-        charmSvg(c.key) +
+        charmSvg(c.key, '', null, !has) +
         `<span class="charm-tile-name">${esc(c.custom && c.key === miniK() ? 'My Mini' : c.name)}</span>` +
         (has ? '' : `<span class="charm-tile-how">${esc(c.how)}</span>`) +
       `</button>`;
@@ -21978,7 +22228,7 @@
       dock: 'Done',
       head:
         `<p class="charm-pick-hint">Wear up to two on your photo.</p>` +
-        `<div class="charm-grid">${CHARMS.filter(charmOffered).map(tile).join('')}` +
+        `<div class="charm-grid">${CHARMS.filter(c => !c.city && charmOffered(c)).map(tile).join('')}` +
           stickers.map(k => tile(charmOf(k))).join('') +
           `<button type="button" class="charm-tile charm-tile--mini">` +
             `<span class="charm-add-face is-drawing"></span>` +
@@ -21992,7 +22242,12 @@
             `<span class="charm-tile-name">New charm</span>` +
             `<span class="charm-tile-how">${stickerSheet ? 'Add an emoji or sticker.' : 'Choose a picture.'}</span>` +
             (stickerSheet ? `</button>` : `<input class="charm-add-file" type="file" accept="image/*"></label>`) +
-          `</div>`,
+          `</div>` +
+          // Mini City's animals, their own group under yours: found ones in colour, the rest a silhouette
+          (CHARMS.some(c => c.city && charmOffered(c))
+            ? `<p class="charm-grid-head">Spotted in Mini City</p>` +
+              `<div class="charm-grid charm-grid--city">${CHARMS.filter(c => c.city && charmOffered(c)).map(tile).join('')}</div>`
+            : ''),
       wire: (scrim, close) => {
         const grid = scrim.querySelector('.charm-grid');
         const add = scrim.querySelector('.charm-tile--add');
@@ -22010,8 +22265,8 @@
           miniFaceEl.classList.remove('is-drawing');
           if (f === 'none') {
             miniFaceEl.innerHTML = svgIcon('plus');
-            miniTile.querySelector('.charm-tile-name').textContent = 'Make your Mini';
-            miniTile.querySelector('.charm-tile-how').textContent = 'In Mini City.';
+            miniTile.classList.add('is-locked');
+            miniTile.querySelector('.charm-tile-how').textContent = 'Make your Mini in Mini City.';
           } else if (f) {
             miniFaceEl.innerHTML = `<img src="${f.src}" alt="">`;
           } else {
@@ -22070,7 +22325,7 @@
           paintStickers();
           syncAdd();
         });
-        const paint = () => grid.querySelectorAll('.charm-tile[aria-pressed]').forEach(b =>
+        const paint = () => scrim.querySelectorAll('.charm-tile[aria-pressed]').forEach(b =>
           b.setAttribute('aria-pressed', String(worn.includes(b.dataset.charm))));
         const wear = async (next) => {
           const prev = worn;
@@ -22170,6 +22425,14 @@
           const del = e.target.closest('.charm-tile-del');
           if (del) { deleteSticker(del.closest('.charm-tile')); return; }
           if (editing) { stopEditing(); return; }            // a tap puts it back, and does nothing else
+          const b = e.target.closest('.charm-tile[aria-pressed]');
+          if (!b) return;
+          const k = b.dataset.charm;
+          wear(worn.includes(k) ? worn.filter(x => x !== k) : [...worn, k].slice(-2));
+        });
+        // the animals' grid: a tap on one you've spotted puts it on or takes it off, as above
+        scrim.querySelector('.charm-grid--city')?.addEventListener('click', (e) => {
+          if (editing) { stopEditing(); return; }
           const b = e.target.closest('.charm-tile[aria-pressed]');
           if (!b) return;
           const k = b.dataset.charm;
@@ -30254,6 +30517,7 @@
     if (self) return c.custom ? 'Your sticker.' : c.got;
     const n = u.name || `@${u.username}`;
     if (c.custom) return `${n}’s sticker.`;
+    if (c.city) return `${n} spotted ${c.a} in Mini City.`;
     return FACE_CHARM_LINE[k] ? FACE_CHARM_LINE[k](n) : c.how;
   };
   let faceView = null;   // { el, from, close }
@@ -30484,7 +30748,7 @@
     sendPictureSheet({
       title: c.custom ? 'Send your sticker' : 'Send your charm',
       photo: async () => paperCard(await picture()),
-      text: c.custom ? '' : (CHARM_SENT_LINE[key] || ''),
+      text: c.custom ? '' : (CHARM_SENT_LINE[key] || (c.city ? `I spotted ${c.a} in Mini City.` : '')),
       failed: c.custom ? 'Couldn’t send that sticker.' : 'Couldn’t send that charm.',
       items: [{ label: 'More ways to share', icon: 'send', run: () => sharePictureOut(picture, u, 'tria-charm', c.custom ? 'Couldn’t share that sticker.' : 'Couldn’t share that charm.') }],
       // A sheet's close lets go of the page; the face is still up under it.
@@ -33621,6 +33885,54 @@
       return false;
     }
   }
+  /* YOUR MINI CHARM IS EARNED (Zoe, 2026-12-20: "also make the mini charm
+     earnable when you customize your character"): the first Mini saved in
+     the city's maker raises an unlock, as a first post does, with your Mini
+     drawn as the charm and the same two answers (wear it, or not now; with
+     two on, which it replaces). Once a device (`tria:mini-earned:<id>`); a
+     Mini charm you already have earns nothing. Not now loses nothing: the
+     picker's My Mini tile still makes it. */
+  const MINI_EARNED = (id) => 'tria:mini-earned:' + id;
+  function earnMiniCharm(mini) {
+    const u = Store.currentUser();
+    if (!u || !Store.charmsReady() || !mini || typeof mini !== 'object' || sheetOpen) return;
+    try { if (localStorage.getItem(MINI_EARNED(u.id))) return; } catch { return; }
+    const done = () => { try { localStorage.setItem(MINI_EARNED(u.id), '1'); } catch { /* private */ } };
+    if (miniCharmKept(u.id)) { done(); return; }
+    miniFace(mini, null, 'charm').then((src) => {
+      if (!src || sheetOpen || Store.currentUser()?.id !== u.id) return;
+      done();
+      const worn = u.charms || [];
+      const wear = (pick) => async () => {
+        const have = (await Store.myStickers()) || stickersSeen(u.id);
+        const k = await makeMiniCharm(mini, have);
+        if (!k) return;
+        const now = Store.currentUser()?.charms || [];
+        if (!now.includes(k) && await wearCharms(pick(now, k))) { hapticTap('LIGHT'); repaintOwnCharms(); }
+      };
+      const items = worn.length < 2
+        ? [{ label: 'Add to my photo', icon: 'profile', run: wear((w, k) => [...w, k]) }]
+        : worn.map((x, i) => ({
+            label: `Wear it instead of ${charmOf(x).name}`, icon: 'profile',
+            run: wear((w, k) => w.map((y, j) => (j === i ? k : y))),
+          })).filter((it, i, all) => all.findIndex(o => o.label === it.label) === i);
+      items.push({ label: 'Not now', icon: 'close' });
+      openSheet({
+        title: 'New charm',
+        head:
+          `<div class="charm-unlock">` +
+            `<span class="charm charm--hero charm--mini-hero"><img src="${src}" alt=""></span>` +
+            `<p class="charm-unlock-name">My Mini</p>` +
+            `<p class="charm-unlock-got">You made your Mini.</p>` +
+          `</div>`,
+        items,
+        wire: (scrim) => {
+          const hero = scrim.querySelector('.charm--hero');
+          setTimeout(() => { if (hero && hero.isConnected) celebrateFace(hero, true); }, 320);
+        },
+      });
+    }, () => {});
+  }
 
   function cityInit(post) {
     const meU = Store.currentUser();
@@ -33707,7 +34019,11 @@
           Store.saveHome({ mini: m.home.mini, room: m.home.room });
           refreshMiniFace(m.home.mini);   // a face that is your Mini follows it
           refreshMiniCharm(m.home.mini);  // and so does a charm that is
+          earnMiniCharm(m.home.mini);     // and the first one saved earns it
         }
+      } else if (m.cd === 'found' && g.city) {
+        // an animal tapped in the city: its charm, the first time (foundAnimal)
+        if (Store.isAuthed() && typeof m.kind === 'string') foundAnimal(m.kind);
       } else if (m.cd === 'go' && g.city) {
         // the Base (Zoe, 2026-12-03: "this will be where users can play the game"): CyberDefense's own sheet
         // over the city, Play, Play with a friend and a room code; its back steps back to the city

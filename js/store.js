@@ -240,7 +240,9 @@ const Store = (() => {
   // column that doesn't exist is omitted, an empty one is []. Until it is, no
   // charm shows anywhere (Store.charmsReady), the songsReady rule.
   let hasCharmsColumn = false;
-  const CHARM_KEYS = ['word', 'mutual', 'joined', 'founder', 'sunny', 'repeat', 'bat', 'santa'];
+  const CHARM_KEYS = ['word', 'mutual', 'joined', 'founder', 'sunny', 'repeat', 'bat', 'santa',
+    // Mini City's animals (animal-charms.sql, 2026-12-20)
+    'fox', 'rabbit', 'reindeer', 'mallard', 'magpie', 'heron', 'dolphin', 'orca', 'humpback', 'gull', 'hawk', 'goose', 'starling'];
   // A sticker charm is 'i:' and the path of a PNG in the wearer's OWN media
   // folder (add-charms.sql checks the same), never a URL: a free URL would
   // have every viewer's device fetch from wherever its wearer liked.
@@ -448,6 +450,7 @@ const Store = (() => {
     probeTakeKinds();
     probePostMix();
     probeSantaCharm();
+    probeAnimalCharms();
     probeCommentReplies();
     try {
       const { data: { session } } = await sb.auth.getSession();
@@ -1383,6 +1386,19 @@ const Store = (() => {
       .finally(() => { santaAsking = false; });
   }
   const santaCharmReady = () => santaCharm === true;
+  // Whether Mini City's animal charms may be worn (animal-charms.sql,
+  // 2026-12-20), asked the same way of 'fox'. Until then the picker leaves
+  // them out and a tap on an animal in the city earns nothing.
+  let animalCharms = null, animalAsking = false;
+  function probeAnimalCharms() {
+    if (animalCharms !== null || animalAsking) return;
+    animalAsking = true;
+    sb.rpc('charms_valid', { c: ['fox'], uid: '00000000-0000-0000-0000-000000000000' })
+      .then(({ data, error }) => { if (!error) animalCharms = data === true; })
+      .catch(() => {})
+      .finally(() => { animalAsking = false; });
+  }
+  const animalCharmsReady = () => animalCharms === true;
 
   // Discover: everything on Tria you're allowed to see that isn't yours, newest
   // first. This used to mean "public posts only", which was the right shape
@@ -4938,7 +4954,7 @@ const Store = (() => {
     createPost, deletePost, updatePost, uploadPhoto, dropUploads,
     // Reposts
     createRepost, undoRepost, originalOf, repostable, repostedByMe, myRepostOf,
-    canRepost, quoteAudience, repostRulesReady, probeCarouselMax, carouselMax, probeTakeKinds, placeTakesReady, postMixReady, santaCharmReady,
+    canRepost, quoteAudience, repostRulesReady, probeCarouselMax, carouselMax, probeTakeKinds, placeTakesReady, postMixReady, santaCharmReady, animalCharmsReady,
     probeCommentEdit, commentEditReady, editComment, probeCommentReplies, commentRepliesReady,
     // Comments
     commentsFor, addComment, deleteComment,

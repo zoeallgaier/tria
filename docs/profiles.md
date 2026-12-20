@@ -4,6 +4,39 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Mini City's animal charms, and the Mini charm earned (2026-12-20)
+
+Zoe: "make cute charms for all of the animals on mini city and tapping them
+earns you the charms. kind of like the mini charm. also make the mini charm
+earnable when you customize your character". **Thirteen animal charms** in
+`CHARMS` (`CITY_ANIMALS`: fox, rabbit, reindeer, mallard, magpie, heron,
+dolphin, orca, humpback, gull, hawk, goose, starling; keys never move). They
+are **pixel art in the Mini charm's way**: hand drawn portraits (`PIX_ART`, a
+palette letter a pixel, `h` a mirrored half for the faces) in the city's own
+palettes with the city's dark outline (`PIX_K`, pixCanvas's rule), never a
+heart's colour. `pixArt` turns one into a path a colour, so it is drawn ONCE
+into the charm sprite as any line charm is and worn as a `<use>`
+(`.charm--pix`: no ink, no halo, as a sticker); a locked tile wears its
+silhouette (`-sil`, the muted locked ink). Fixed keys, not stickers: no
+upload, not in the fifty. **Earned by a tap on the animal** in the city:
+`{cd: found, kind}` (the city's `spot`), kept on the device as Mutuals is
+(`tria:found:<id>`, `foundAnimal`), and its unlock rises over the city at once
+the first time (else the next look, `noticeCharms`). Lines: "You spotted a fox
+in Mini City.", "Ava spotted a fox in Mini City.", "Spot a fox in Mini City."
+on a locked tile. The picker shows them as their own group under yours,
+**Spotted in Mini City** (`.charm-grid--city`). **They need
+`supabase/animal-charms.sql`** (`Store.animalCharmsReady`, asking
+`charms_valid(['fox'], <zero uuid>)`; checked false on 2026-12-20): until it
+runs they are hidden and a tap earns nothing.
+
+**The Mini charm is earned** (`earnMiniCharm`): the first Mini saved in the
+maker (a Move in, or a Done with changes: the city's `{cd: home}`) raises the
+same unlock, your Mini drawn as the hero, My Mini, "You made your Mini.", Add
+to my photo (or Wear it instead of …) and Not now. Once a device
+(`tria:mini-earned:<id>`); a Mini charm you already have earns nothing. With no
+Mini the picker's My Mini tile is a locked one, "Make your Mini in Mini City.",
+and still goes there.
+
 ## The Santa hat charm (2026-12-20)
 
 Zoe: "add a santa hat tria charm like our bat". A line charm in `CHARMS`, key

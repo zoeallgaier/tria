@@ -4,6 +4,16 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Spotting an animal (2026-12-20)
+
+Every animal is tappable and a tap spots it (`spot`, `{cd: found, kind}`;
+Tria's `foundAnimal` keeps it and raises its charm, docs/profiles.md). On the
+board a critter carries `fk`; the swimmers (`drawSwim`'s `kind`) and the birds
+overhead leave a box as they are drawn (`spotBox`, `SPOTS`, fresh each frame).
+A tap tries the birds first, then the board, then the sea where nothing else
+was hit, each a finger's width round (`spotAt`). Once a visit (`spottedNow`).
+The critter still starts and you still walk there.
+
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
 **THE BEACH, ONE SHORE (2026-12-20)** (Zoe: "clean up and smoothen the beach transition on mini city. can be longer
