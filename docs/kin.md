@@ -53,17 +53,18 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   Your Kin's card: Treat (it comes, your Mini tosses, it chews, crumbs), Play
   (zoomies round you), Edit. Someone else's: "Kin of @them".
 - **The Kin maker** (`#kinMaker`, `openKinMaker`, `kmPaint`, `KM_TABS`): the Mini
-  maker's layout and rules with Kin's tabs, Yours, Kind, Coat (natural, then
-  Bright, `KIN_FUN`), Look (eyes, and body: three legs, wheels, one eye, a grey
-  muzzle, never shuffled), Wear (`KIN_WEAR`; a swimmer's orb tint, `KIN_ORB`; the
-  service vest PROTECTED), Name (a 16px field, up to 16 characters, and idea
+  maker's layout and rules; your Kin a strip of faces up top, then Kind
+  (Family, Animal, Breed), Body (coat, Bright `KIN_FUN`, pattern, claws, and body:
+  three legs, wheels, one eye, a grey muzzle, never shuffled), Face (eyes, eye
+  colour, ears, mouth, nose, cheeks), Extras (`KIN_WEAR`; a swimmer's orb tint,
+  `KIN_ORB`; the service vest PROTECTED), Name (a 16px field, up to 16 characters, and idea
   chips). Done takes the one you're on out. The Mini maker's corner has Kin and
   the Kin maker's has Mini. The dock is My Mini and My Kin (Meet a Kin before
   your first).
 - **The charm** (`kinCharmShot`, `{tria: kincharm}` in the `?face` frame; in
   Tria `makeKinCharm`, `refreshKinCharms`, `useKinAsCharm`,
   `tria:kin-charm:<uid>` keyed by the Kin's id): Make it a charm on your Kin's
-  card after Done and in Yours. Each charm follows its own Kin; a name isn't
+  card after Done and on Name in the maker. Each charm follows its own Kin; a name isn't
   drawn, so a rename redraws nothing. **Not built yet**: a My Kin tile in Edit
   profile's Charms, an earned sheet for the first Kin, hanging a Kin on the tree.
 - **On the account** (`supabase/kin.sql`, `Store.probeKin`, `Store.kinReady`):
@@ -252,6 +253,34 @@ joy in it, a lizard or cat lying in the sun on a sunny day. A Santa hat in Wear
 **The action button** says Pet when your own Kin is the nearest thing.
 
 ## Making your Kin (the maker)
+
+**The maker as it is (2026-12-20, the polish).** Zoe: "put yours up top with the
+icons for easier access", "animal Genus first, then Species? or Family species?",
+"remove coat wear, etc in favor of more depthful customizations like minis, I need
+to be able to customize eyes and floppy ears and a silly lil tongue sticking out
+and painted claws and stuff".
+
+- **Your Kin are a strip of faces under the header** (`#kmYours`, `kmYours`): the
+  one you're on ringed in `--heart`, the one out with you dotted, a + for a new one.
+  There is no Yours tab. Everyone stays home, Make it a charm and Remove live at
+  the foot of Name.
+- **The menu is Family, then Animal, then Breed** (`KIN_FAMILIES`): Dogs, Cats,
+  Bears, Small friends (Bunny, Red panda, Capybara, Fox), By the water (the four
+  orbs). The families are this doc's species list's, so every Kin to come has a
+  home; a family of one animal skips straight to its breeds. Not genus: a fox and
+  a dog share a family in biology, nobody looks for a fox under Dogs.
+- **Tabs, as the Mini maker's**: Kind, Body, Face, Extras, Name. **Body** is the
+  coat (natural, Bright), pattern, second colour, Claws (None, Painted, Tips) with
+  a Polish swatch (`KIN_POLISH`), and Body (three legs, wheels...). **Face** is
+  Eyes (Dot, Sparkle, Big, Sleepy, Happy, Wink, Lashes), Eye color (`KIN_IRIS`,
+  the low half of the eye), Ears (Natural is the breed's own; Pointy, Floppy,
+  Round, Long, Lop, Tiny override it), Mouth (Smile, Blep, Tongue out, Grin,
+  Fang), Nose (Natural, Pink, Dark, Heart) and Cheeks (Blush, Big blush,
+  Freckles, None). Swimmers get eyes, eye colour and cheeks. **Extras** is what
+  it wears (a swimmer's orb).
+- All kept by name in `cleanKin`; a Kin saved before has every new key Natural or
+  its old look. A mouth pose (a yawn, a chomp, panting) wins over the chosen mouth.
+  Changing animal keeps the face picks.
 
 **The Mini maker's layout and rules, with Kin's own tabs.** At the top a switch,
 **Mini · Kin**, so it is one maker you already know, reached the same ways (My

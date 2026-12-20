@@ -253,6 +253,16 @@ html.face body{display:none}
 .mk-switch{font-weight:700;font-size:.8rem;color:var(--text)}
 .mk-switch[hidden]{display:grid;visibility:hidden}
 .km-stage{width:auto;min-width:180px}
+/* your Kin, up top as faces (Zoe, 2026-12-20: "put yours up top with the icons for easier access") */
+.km-yours{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 14px 6px;-webkit-overflow-scrolling:touch}
+.km-yours::-webkit-scrollbar{display:none}
+.km-y{flex:none;position:relative;width:52px;height:52px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--text);
+  background:color-mix(in srgb,var(--text) 5%,transparent)}
+.km-y[aria-checked="true"]{background:color-mix(in srgb,var(--heart) 16%,transparent);box-shadow:inset 0 0 0 2px var(--heart)}
+.km-y canvas{image-rendering:pixelated;max-width:40px;max-height:40px}
+.km-y svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.km-y .km-dot{position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-radius:50%;background:var(--heart);box-shadow:0 0 0 2px var(--bg)}
+.km-fams{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 4px}
 .km-out{display:block;font-weight:700;font-size:.7rem;color:var(--heart)}
 .km-new .opt-pic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;align-self:center}
 .km-acts{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 0}
@@ -328,6 +338,7 @@ html.face body{display:none}
     <div class="bar-mid"><h2 class="bar-title" id="kmTitle">Your Kin</h2></div>
     <button class="disc mk-switch" id="kmMini" type="button" aria-label="Your Mini">Mini</button>
   </header>
+  <div class="km-yours" id="kmYours" role="radiogroup" aria-label="Your Kin"></div>
   <div class="mk-body">
     <div class="mk-show">
       <button class="mk-stage km-stage" id="kmStage" type="button" aria-label="Pet"><canvas id="kmCv" aria-hidden="true"></canvas></button>
@@ -9558,7 +9569,16 @@ const KIN_SPECIES = {
 };
 const KIN_NAMES = Object.keys(KIN_SPECIES);
 const KIN_PATTERN_NAME = { solid: 'Solid', twotone: 'Two tone', patches: 'Patches', spots: 'Spots', mask: 'Mask', tabby: 'Tabby', tuxedo: 'Tuxedo', calico: 'Calico', points: 'Points', socks: 'Socks', muzzle: 'Muzzle', panda: 'Panda' };
-const KIN_EYES = ['Dot', 'Sparkle', 'Sleepy'];
+// THE FACE AND THE PAWS, as deep as a Mini's (Zoe, 2026-12-20: "I need to be able to customize eyes and floppy
+// ears and a silly lil tongue sticking out and painted claws and stuff"). 'Natural' is the form's own
+const KIN_EYES = ['Dot', 'Sparkle', 'Big', 'Sleepy', 'Happy', 'Wink', 'Lashes'];
+const KIN_IRIS = [['Natural', '#21140f'], ['Brown', '#7a4526'], ['Blue', '#3a78c8'], ['Green', '#3d9a5a'], ['Gold', '#d9a42a'], ['Violet', '#7a52b8'], ['Pink', '#e0609a']];
+const KIN_EARS = ['Natural', 'Pointy', 'Floppy', 'Round', 'Long', 'Lop', 'Tiny'];
+const KIN_MOUTH_ = ['Smile', 'Blep', 'Tongue out', 'Grin', 'Fang'];
+const KIN_NOSE = ['Natural', 'Pink', 'Dark', 'Heart'];
+const KIN_CHEEKS = ['Blush', 'Big blush', 'Freckles', 'None'];
+const KIN_CLAWS = ['None', 'Painted', 'Tips'];
+const KIN_POLISH = [['#e0445a', 'Cherry'], ['#f49ab8', 'Pink'], ['#b7a4ea', 'Lilac'], ['#00c9ce', 'Tria'], ['#9fe0c0', 'Mint'], ['#f2d98a', 'Butter'], ['#2c2a2d', 'Black'], ['#f6f2ea', 'White'], ['#e8c34a', 'Gold']];
 const KIN_BODY = ['None', 'Three legs', 'Wheels', 'One eye', 'Grey muzzle'];
 const KIN_WEAR = { quad: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], float: ['Clear', 'Sea glass', 'Tria', 'Rose', 'Lilac', 'Sunset'] };
 // a service vest is someone's own: Shuffle never takes it off (as a Mini's PROTECTED)
@@ -9567,7 +9587,7 @@ const KIN_ORB = { Clear: '#cdeff3', 'Sea glass': '#bfe8d6', Tria: '#a8ecec', Ros
 const kinCoats = (S) => [...S.coats, ...KIN_FUN];
 const kinHex = (S, name, d = '#c08a52') => { const c = kinCoats(S).find(x => x[1] === name); return c ? c[0] : d; };
 const kinForm = (k) => { const S = KIN_SPECIES[k.species]; return S.forms.find(f => f[0] === k.form) || S.forms[0]; };
-const kinKey = (k) => k ? [k.species, k.form, k.coat, k.coat2, k.pattern, k.eyes, k.body, k.wear, k.wearC].join('.') : '';
+const kinKey = (k) => k ? [k.species, k.form, k.coat, k.coat2, k.pattern, k.eyes, k.body, k.wear, k.wearC, k.iris, k.ears, k.mouth, k.nose, k.cheeks, k.claws, k.clawC].join('.') : '';
 const newKinId = () => 'k' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
 const kinPlan = (k) => KIN_SPECIES[k.species].plan;
 const kinWearOf = (k) => KIN_WEAR[kinPlan(k)];
@@ -9584,6 +9604,13 @@ function cleanKin(k) {
     species: k.species, form: f[0], coat: coat(k.coat, c0), coat2: coat(k.coat2, c1),
     pattern: S.patterns.includes(k.pattern) ? k.pattern : p0,
     eyes: KIN_EYES.includes(k.eyes) ? k.eyes : 'Dot',
+    iris: KIN_IRIS.some(c => c[0] === k.iris) ? k.iris : 'Natural',
+    cheeks: KIN_CHEEKS.includes(k.cheeks) ? k.cheeks : 'Blush',
+    ears: S.plan === 'quad' && KIN_EARS.includes(k.ears) ? k.ears : 'Natural',
+    mouth: S.plan === 'quad' && KIN_MOUTH_.includes(k.mouth) ? k.mouth : 'Smile',
+    nose: S.plan === 'quad' && KIN_NOSE.includes(k.nose) ? k.nose : 'Natural',
+    claws: S.plan === 'quad' && KIN_CLAWS.includes(k.claws) ? k.claws : 'None',
+    clawC: KIN_POLISH.some(c => c[1] === k.clawC) ? k.clawC : 'Cherry',
     body: S.plan === 'quad' && KIN_BODY.includes(k.body) ? k.body : 'None',
     wear: wears.includes(k.wear) ? k.wear : wears[0],
     wearC: CLOTH.some(c => c[1] === k.wearC) ? k.wearC : 'Cherry',
@@ -9608,13 +9635,57 @@ function freshKin(species) {
 const kinParse = (pose) => { const [vb, ...mods] = pose.split('+'), i = vb.indexOf('-'); return { view: vb.slice(0, i), base: vb.slice(i + 1), has: (m) => mods.includes(m) }; };
 // the eyes, as the moodboard draws them: a dot two pixels tall; happy an arch; shut a line; sparkle a 2x2 with its
 // glint; sleepy half lidded
-function kinEye(p, x, y, k, has, bg, eyeC) {
-  const closed = has('blink') || has('sleep') || has('yawn'), happy = has('happy');
+function kinEye(p, x, y, k, has, bg, eyeC, wink) {
+  const closed = has('blink') || has('sleep') || has('yawn'), happy = has('happy') || (!closed && (k.eyes === 'Happy' || wink));
+  // an iris a colour of its own: the low half of the eye, the top stays dark
+  const iris = k.iris && k.iris !== 'Natural' ? (KIN_IRIS.find(c => c[0] === k.iris) || KIN_IRIS[0])[1] : eyeC;
   if (happy) { p.put(x - 1, y + 1, eyeC, KR.dot); p.put(x, y, eyeC, KR.dot); p.put(x + 1, y + 1, eyeC, KR.dot); return; }
   if (closed) { p.put(x - 1, y + 1, eyeC, KR.dot); p.put(x, y + 1, eyeC, KR.dot); p.put(x + 1, y + 1, eyeC, KR.dot); return; }
-  if (k.eyes === 'Sleepy') { p.put(x, y, tone(bg, -0.28), KR.dot); p.put(x, y + 1, eyeC, KR.dot); p.put(x + 1, y + 1, eyeC, KR.dot); return; }
-  p.put(x, y, eyeC, KR.dot); p.put(x, y + 1, eyeC, KR.dot);
-  if (k.eyes === 'Sparkle') { p.put(x + 1, y, eyeC, KR.dot); p.put(x + 1, y + 1, eyeC, KR.dot); p.put(x, y, KIN_WHITE, KR.dot); }
+  if (k.eyes === 'Sleepy') { p.put(x, y, tone(bg, -0.28), KR.dot); p.put(x, y + 1, iris, KR.dot); p.put(x + 1, y + 1, iris, KR.dot); return; }
+  if (k.eyes === 'Big') {
+    // a big shiny eye, two wide and three tall, its glint up top
+    p.put(x, y - 1, KIN_WHITE, KR.dot); p.put(x + 1, y - 1, eyeC, KR.dot);
+    for (const X of [x, x + 1]) { p.put(X, y, eyeC, KR.dot); p.put(X, y + 1, iris, KR.dot); }
+    return;
+  }
+  p.put(x, y, eyeC, KR.dot); p.put(x, y + 1, iris, KR.dot);
+  if (k.eyes === 'Sparkle') { p.put(x + 1, y, eyeC, KR.dot); p.put(x + 1, y + 1, iris, KR.dot); p.put(x, y, KIN_WHITE, KR.dot); }
+  if (k.eyes === 'Lashes') p.put(x + 1, y - 1, eyeC, KR.dot);
+}
+const kinIrisHex = (k) => (KIN_IRIS.find(c => c[0] === k.iris) || KIN_IRIS[0])[1];
+// cheeks: a blush, a big one, freckles, or none
+function kinCheek(p, x, y, k, dir) {
+  if (k.cheeks === 'None') return;
+  if (k.cheeks === 'Freckles') { p.put(x, y, '#a8664a', KR.dot); p.put(x + dir, y + 1, '#a8664a', KR.dot); p.put(x + dir * 2, y, '#a8664a', KR.dot); return; }
+  p.put(x, y, KIN_BLUSH, KR.dot);
+  if (k.cheeks === 'Big blush') { p.put(x + dir, y, KIN_BLUSH, KR.dot); p.put(x, y + 1, '#f6b8c6', KR.dot); p.put(x + dir, y + 1, '#f6b8c6', KR.dot); }
+}
+const kinNoseHex = (k, S) => (k.nose === 'Pink' || k.nose === 'Heart' ? KIN_PINK : k.nose === 'Dark' ? KIN_EYE : S.nose || KIN_EYE);
+const KIN_POLISH_HEX = (k) => (KIN_POLISH.find(c => c[1] === k.clawC) || KIN_POLISH[0])[0];
+// painted claws: the toe row of each paw (the lowest row of the legs; the top row for paws in the air), every
+// other pixel a claw; Tips paints just the outer toe
+function kinClaws(p, W, H, rs, k, up, xmin = -1) {
+  if (k.claws === 'None') return;
+  const c = KIN_POLISH_HEX(k);
+  // each leg's own toe row: per column, the lowest (or highest) pixel of the legs
+  const toe = new Map();
+  for (let x = Math.max(0, xmin); x < W; x++) for (let y = 0; y < H; y++) {
+    if (!rs.includes(p.reg[y * W + x])) continue;
+    const t = toe.get(x); if (t == null || (up ? y < t : y > t)) toe.set(x, y);
+  }
+  let run = 0, prev = -9;
+  for (const [x, y] of [...toe.entries()].sort((a, b) => a[0] - b[0])) {
+    run = x === prev + 1 ? run + 1 : 0; prev = x;
+    if (k.claws === 'Tips' ? run === 0 : run % 2 === 0) p.put(x, y, c, KR.dot);
+  }
+}
+// what the mouth does when nothing else is going on: a blep, a tongue out, a grin, a little fang
+function kinMouthSide(p, nx, ny, k) {
+  if (k.mouth === 'Blep') { p.put(nx - 1, ny + 2, KIN_PINK, KR.dot); return true; }
+  if (k.mouth === 'Tongue out') { p.put(nx - 1, ny + 2, KIN_PINK, KR.dot); p.put(nx - 1, ny + 3, KIN_PINK, KR.dot); p.put(nx, ny + 3, '#e07f98', KR.dot); return true; }
+  if (k.mouth === 'Grin') { p.put(nx - 1, ny + 2, KIN_MOUTH, KR.dot); p.put(nx - 2, ny + 2, KIN_MOUTH, KR.dot); p.put(nx - 1, ny + 1, KIN_MOUTH, KR.dot); return true; }
+  if (k.mouth === 'Fang') { p.put(nx - 2, ny + 2, KIN_WHITE, KR.dot); return true; }
+  return false;
 }
 // a dark coat gets light eyes, so a black cat's eyes still show
 const kinEyeOn = (bg, S) => (lum(bg) < 0.3 ? (S.nose === KIN_PINK ? '#f0c64a' : '#e9e2d0') : KIN_EYE);
@@ -9710,12 +9781,16 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   const bgEye = p.col[ey * W + ex] || C, eyeC = kinEyeOn(bgEye, S);
   kinEye(p, ex, ey, k, k.body === 'One eye' ? (m) => m === 'blink' || has(m) : has, bgEye, eyeC);
   if (S.fx === 'redpanda') p.put(ex, ey - 2, '#f4eee4', KR.dot);
-  p.put(ex + 1, ey + 2, KIN_BLUSH, KR.dot); if (f.hw > 5.4) p.put(ex + 2, ey + 2, KIN_BLUSH, KR.dot);
-  const nose = S.nose || KIN_EYE;
+  if (k.cheeks === 'Blush' || !k.cheeks) { p.put(ex + 1, ey + 2, KIN_BLUSH, KR.dot); if (f.hw > 5.4) p.put(ex + 2, ey + 2, KIN_BLUSH, KR.dot); }
+  else kinCheek(p, ex + 1, ey + 2, k, 1);
+  const nose = kinNoseHex(k, S);
   const nx = f.sn > 0 ? Math.round(snx + f.sn + 0.6) : Math.round(hx + f.hw - 0.4), ny = f.sn > 0 ? Math.round(sny - 0.9) : Math.round(hy + 0.6);
   p.put(nx, ny, nose, KR.dot);
+  const busy = has('open') || has('yawn') || has('chomp') || has('tongue');
   if (has('open') || has('yawn') || has('chomp')) { p.put(nx - 1, ny + 2, KIN_MOUTH, KR.dot); if (!has('chomp')) p.put(nx - 2, ny + 2, KIN_MOUTH, KR.dot); }
   if (has('tongue')) { p.put(nx - 1, ny + 2, KIN_PINK, KR.dot); p.put(nx - 1, ny + 3, KIN_PINK, KR.dot); }
+  if (!busy) kinMouthSide(p, nx, ny, k);
+  if (!lying) kinClaws(p, W, H, [KR.near, KR.far], k, false, wheels ? Math.round(bx) : -1);
   // what it wears
   const WC = (CLOTH.find(c => c[1] === k.wearC) || CLOTH[16])[0], nkx = hx - f.hw * 0.45, nky = hy + f.hh * 0.75;
   if (k.wear === 'Collar' || k.wear === 'Bell') { p.line(nkx - 0.3, nky - 1.2, nkx + 1.6, nky + 0.8, 2, WC, KR.wear); p.put(nkx + 1, nky + 2, KIN_GOLD, KR.dot); if (k.wear === 'Bell') p.put(nkx + 1, nky + 3, KIN_GOLD, KR.dot); }
@@ -9733,7 +9808,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
     p.put(bx, by - f.bh * 0.3, '#f7f3ec', KR.dot); p.put(bx - 1, by - f.bh * 0.3, '#f7f3ec', KR.dot);
   }
   if (S.fx === 'yuzu' || f.fx === 'yuzu') { p.ell(hx - 0.5, hy - f.hh - 0.6, 1.7, 1.5, '#f2b632', KR.wear); p.put(hx + 0.8, hy - f.hh - 2, '#5e9a3a', KR.dot); keepC.push('#5e9a3a'); }
-  keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_GOLD, eyeC, nose, '#f2d45a');
+  keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_GOLD, eyeC, nose, '#f2d45a', kinIrisHex(k), KIN_POLISH_HEX(k), '#a8664a', '#f6b8c6', '#e07f98');
   return p;
 }
 
@@ -9800,14 +9875,23 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (P === 'panda') for (const x of [exL, exR]) kinTint(p, [KR.head], (X, Y) => inE(X, Y, x, ey + 0.6, 1.6, 1.5), C2);
   const bgEye = p.col[ey * W + exL] || C, eyeC = kinEyeOn(bgEye, S), happy = has('happy') || belly ? (m) => m === 'happy' || has(m) : has;
   kinEye(p, exL, ey, k, happy, bgEye, eyeC);
-  kinEye(p, exR, ey, k, k.body === 'One eye' ? (m) => m === 'blink' : happy, bgEye, eyeC);
+  kinEye(p, exR, ey, k, k.body === 'One eye' ? (m) => m === 'blink' : happy, bgEye, eyeC, k.eyes === 'Wink');
   if (S.fx === 'redpanda') { p.put(exL, ey - 2, '#f4eee4', KR.dot); p.put(exR, ey - 2, '#f4eee4', KR.dot); }
-  p.put(exL - 1, ey + 2, KIN_BLUSH, KR.dot); p.put(exR + 1, ey + 2, KIN_BLUSH, KR.dot);
-  const nose = S.nose || KIN_EYE, ny = Math.round(hyF + 1.2);
+  kinCheek(p, exL - 1, ey + 2, k, -1); kinCheek(p, exR + 1, ey + 2, k, 1);
+  const nose = kinNoseHex(k, S), ny = Math.round(hyF + 1.2);
   p.put(cx, ny, nose, KR.dot);
+  if (k.nose === 'Heart') { p.put(cx - 1, ny - 1, nose, KR.dot); p.put(cx + 1, ny - 1, nose, KR.dot); }
   if (has('yawn')) { p.ell(cx, ny + 2, 1.2, 1.4, KIN_MOUTH, KR.dot); p.put(cx, ny + 3, KIN_PINK, KR.dot); }
   else if (has('open') || has('chomp')) { p.put(cx, ny + 1, KIN_MOUTH, KR.dot); if (has('open')) p.put(cx, ny + 2, KIN_MOUTH, KR.dot); }
-  else { p.put(cx - 1, ny + 1, KIN_EYE, KR.dot); p.put(cx + 1, ny + 1, KIN_EYE, KR.dot); if (has('tongue')) { p.put(cx, ny + 2, KIN_PINK, KR.dot); p.put(cx, ny + 1, KIN_MOUTH, KR.dot); } }
+  else if (k.mouth === 'Grin' && !has('tongue')) { for (const x of [cx - 1, cx, cx + 1]) p.put(x, ny + 1, KIN_MOUTH, KR.dot); p.put(cx, ny + 2, KIN_PINK, KR.dot); }
+  else {
+    p.put(cx - 1, ny + 1, KIN_EYE, KR.dot); p.put(cx + 1, ny + 1, KIN_EYE, KR.dot);
+    // the silly lil tongue: a blep is its tip, Tongue out hangs to one side
+    if (has('tongue') || k.mouth === 'Blep') { p.put(cx, ny + 2, KIN_PINK, KR.dot); p.put(cx, ny + 1, KIN_MOUTH, KR.dot); }
+    else if (k.mouth === 'Tongue out') { p.put(cx, ny + 1, KIN_MOUTH, KR.dot); p.put(cx, ny + 2, KIN_PINK, KR.dot); p.put(cx + 1, ny + 2, KIN_PINK, KR.dot); p.put(cx + 1, ny + 3, '#e07f98', KR.dot); }
+    else if (k.mouth === 'Fang') p.put(cx + 1, ny + 2, KIN_WHITE, KR.dot);
+  }
+  kinClaws(p, W, H, [KR.near], k, belly);
   // what it wears
   const WC = (CLOTH.find(c => c[1] === k.wearC) || CLOTH[16])[0], nky = Math.round(hyF + f.hh - 0.4);
   if (!belly) {
@@ -9824,7 +9908,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
     p.ell(cx + f.hw * 1.1, top - 3, 1.2, 1.2, '#f7f3ec', KR.wear);
   }
   if (f.fx === 'yuzu') { p.ell(cx, top - 0.6, 1.7, 1.5, '#f2b632', KR.wear); p.put(cx + 1, top - 2, '#5e9a3a', KR.dot); keepC.push('#5e9a3a'); }
-  keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_GOLD, eyeC, nose, '#f2d45a');
+  keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_GOLD, eyeC, nose, '#f2d45a', kinIrisHex(k), KIN_POLISH_HEX(k), '#a8664a', '#f6b8c6', '#e07f98');
   return p;
 }
 
@@ -9867,7 +9951,7 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
     const ey = Math.round(bell - 0.5);
     const hs = (m) => has(m) || (sleep && m === 'sleep');
     kinEye(p, Math.round(cx - 2), ey, k, hs, C, KIN_EYE); kinEye(p, Math.round(cx + 2), ey, k, hs, C, KIN_EYE);
-    p.put(Math.round(cx - 3), ey + 2, KIN_BLUSH, KR.dot); p.put(Math.round(cx + 3), ey + 2, KIN_BLUSH, KR.dot);
+    kinCheek(p, Math.round(cx - 3), ey + 2, k, -1); kinCheek(p, Math.round(cx + 3), ey + 2, k, 1);
     p.put(Math.round(cx), ey + 1, has('open') || has('chomp') ? KIN_MOUTH : tone(C, -0.45), KR.dot);
   } else if (kind === 'puffer') {
     if (has('puff')) {
@@ -9895,12 +9979,12 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
   if (eye) {
     const hs = (m) => has(m) || (sleep && m === 'sleep');
     kinEye(p, Math.round(eye[0]), Math.round(eye[1]), k, hs, C, lum(C) < 0.3 ? '#e9e2d0' : KIN_EYE);
-    p.put(Math.round(eye[0]) - 1, Math.round(eye[1]) + 2, KIN_BLUSH, KR.dot);
+    kinCheek(p, Math.round(eye[0]) - 1, Math.round(eye[1]) + 2, k, -1);
     p.put(Math.round(mouth[0]), Math.round(mouth[1]), has('open') || has('chomp') || has('puff') ? KIN_MOUTH : tone(C, -0.4), KR.dot);
   }
   // the glint
   for (const [x, y] of [[cx - 7, cy - 6], [cx - 6, cy - 7], [cx - 5, cy - 8], [cx - 8, cy - 4]]) p.put(x, y, '#ffffff', KR.dot);
-  keepC.push('#ffffff', KIN_BLUSH, KIN_EYE, KIN_MOUTH, '#e9e2d0', KIN_WHITE, sand, deep, water, '#6fbf8a', '#c9b98e');
+  keepC.push('#ffffff', KIN_BLUSH, KIN_EYE, KIN_MOUTH, '#e9e2d0', KIN_WHITE, sand, deep, water, '#6fbf8a', '#c9b98e', kinIrisHex(k), '#a8664a', '#f6b8c6');
   return p;
 }
 // the pixels of a Kin in a pose: `view-base+mod+mod` ('s-walk0+wag', 'f-sit+happy', 's-swim1+happy')
@@ -9909,8 +9993,11 @@ function kinPixels(k, pose) {
   const C = kinHex(S, k.coat), C2 = kinHex(S, k.coat2);
   let p;
   if (S.plan === 'float') p = kinFloat(k, S, f, base === 'swim1' || base === 'sleep' ? base : 'swim0', has, C, C2, keepC);
-  else if (view === 'f') p = kinQuadFront(k, S, f[1], base, has, C, C2, keepC);
-  else p = kinQuadSide(k, S, f[1], base, has, C, C2, keepC);
+  else {
+    // your ears over the form's own (a Natural ear is the breed's)
+    const q = k.ears && k.ears !== 'Natural' ? { ...f[1], ear: k.ears.toLowerCase(), es: Math.max(0.95, Math.min(1.25, f[1].es)) } : f[1];
+    p = view === 'f' ? kinQuadFront(k, S, q, base, has, C, C2, keepC) : kinQuadSide(k, S, q, base, has, C, C2, keepC);
+  }
   return p.done([KR.dot], keepC);
 }
 const KIN_SPR = new Map();
@@ -10260,7 +10347,13 @@ function drawKinOver(it, y) {
    and the Mini maker's Kin switch between the two ════ */
 let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmRemove = false, kmUndo = null, kmUndoTimer = 0, kmNew = false;
 let kmRaf = 0, kmLast = 0, kmT = 0, kmSeq = null, kmBlinkAt = 2, kmWagAt = 5, kmShown = '', kmBurst = null, kmPics = [];
-const KM_TABS = [['yours', 'Yours'], ['kind', 'Kind'], ['coat', 'Coat'], ['look', 'Look'], ['wear', 'Wear'], ['name', 'Name']];
+// the tabs as the Mini maker's are (Zoe, 2026-12-20: "remove coat wear, etc in favor of more depthful
+// customizations like minis"): what it is, its body, its face, what it wears, its name. Your Kin are the strip up top
+const KM_TABS = [['kind', 'Kind'], ['body', 'Body'], ['face', 'Face'], ['extras', 'Extras'], ['name', 'Name']];
+// THE MENU: family, then animal, then breed (the families of docs/kin.md's list, so every Kin to come has a home)
+const KIN_FAMILIES = [['Dogs', ['Dog']], ['Cats', ['Cat']], ['Bears', ['Bear']], ['Small friends', ['Bunny', 'Red panda', 'Capybara', 'Fox']], ['By the water', ['Axolotl', 'Goldfish', 'Jellyfish', 'Pufferfish']]];
+const kinFamily = (sp) => (KIN_FAMILIES.find(f => f[1].includes(sp)) || KIN_FAMILIES[0]);
+const KM_BREED = { Dog: 'Breed', Cat: 'Breed', Bear: 'Kind', Bunny: 'Breed' };
 const kmKey = (k) => kinKey(k) + '|' + k.name;
 const kmDirty = () => !!kmDraft && kmKey(kmDraft) !== kmSaved;
 const myKinHome = () => cleanKinHome(home && home.kin);
@@ -10275,7 +10368,16 @@ function openKinMaker(id) {
   if (kmNew) kmTab = 'kind';
   $('#kinMaker').hidden = false;
   $('#kmTabs').innerHTML = KM_TABS.map(([key, label]) => `<button class="tab" type="button" role="tab" data-tab="${key}" aria-selected="${key === kmTab}">${label}</button>`).join('');
+  if (!KM_TABS.some(t => t[0] === kmTab)) kmTab = 'kind';
   kmPaint(); kmLoop(true);
+}
+// your Kin as faces under the header, the one you're on ringed, the one out with you dotted, a + for a new one
+function kmYours() {
+  const K = myKinHome(), box = $('#kmYours');
+  box.innerHTML = K.list.map(x => `<button class="km-y" type="button" role="radio" data-kin="${esc(x.id)}" aria-checked="${x.id === kmDraft.id && !kmNew}" aria-label="${esc(x.name)}${x.id === K.out ? ', out with you' : ''}"><canvas aria-hidden="true"></canvas>${x.id === K.out ? '<i class="km-dot" aria-hidden="true"></i>' : ''}</button>`).join('')
+    + (K.list.length < KIN_MAX ? `<button class="km-y" type="button" role="radio" data-kin="new" aria-checked="${kmNew}" aria-label="New Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>` : '');
+  box.querySelectorAll('[data-kin]').forEach(b => { const c = b.querySelector('canvas'), x = K.list.find(y => y.id === b.dataset.kin); if (c && x) drawKinThumb(c, x, 1); });
+  const on = box.querySelector('[aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function kmLoad(k) {
   kmNew = !k;
@@ -10305,31 +10407,35 @@ function kmPaint(fresh = true) {
   kmPics = [];
   const as = (o) => cleanKin({ ...k, ...o, id: k.id, name: k.name });
   let h = '';
-  if (kmTab === 'yours') {
-    const K = myKinHome();
-    h += `<p class="mk-note">${K.list.length ? `Your Kin, up to ${KIN_MAX}. One comes out with you at a time: Done takes this one out.` : 'Meet your first Kin. Done takes it out with you.'}</p>`;
-    h += `<div class="mk-grid" role="radiogroup" aria-label="Your Kin">` + K.list.map(x => { kmPics.push(x); return `<button class="opt" type="button" role="radio" data-kin="${esc(x.id)}" data-pic="${kmPics.length - 1}" aria-checked="${x.id === k.id}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm">${esc(x.name)}${x.id === K.out ? '<small class="km-out">Out</small>' : ''}</span></button>`; }).join('')
-      + (K.list.length < KIN_MAX ? `<button class="opt km-new" type="button" data-kin="new" aria-checked="${kmNew}"><span class="opt-pic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></span><span class="opt-nm">New Kin</span></button>` : '') + `</div>`;
-    const acts = [];
-    if (K.out) acts.push(`<button class="pill tight" type="button" data-km="home">Everyone stays home</button>`);
-    if (!kmNew && inTria && me.username) acts.push(`<button class="pill tight" type="button" data-km="charm">Make it a charm</button>`);
-    if (!kmNew) acts.push(`<button class="pill tight danger" type="button" data-km="remove">Remove ${esc(k.name)}</button>`);
-    if (acts.length) h += `<div class="km-acts">${acts.join('')}</div>`;
-  } else if (kmTab === 'kind') {
-    h += kmGroup('species', 'Kin', KIN_NAMES.map(n => [n, n, kinDefault(n)]), k.species, 'pic');
-    h += kmGroup('form', 'Kind', S.forms.map(f => [f[0], f[0], as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, 'pic', kinForm(k)[3]);
+  if (kmTab === 'kind') {
+    // family, then animal, then breed
+    const fam = kinFamily(k.species);
+    h += `<span class="mk-k">Family <b>${esc(fam[0])}</b></span><div class="km-fams" role="radiogroup" aria-label="Family">${KIN_FAMILIES.map(f => `<button class="part" type="button" role="radio" data-kk="family" data-v="${esc(f[0])}" aria-checked="${f === fam}" aria-selected="${f === fam}">${esc(f[0])}</button>`).join('')}</div>`;
+    if (fam[1].length > 1) h += kmGroup('species', 'Animal', fam[1].map(n => [n, n, kinDefault(n)]), k.species, 'pic');
+    h += kmGroup('form', KM_BREED[k.species] || 'Kind', S.forms.map(f => [f[0], f[0], as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, 'pic', kinForm(k)[3]);
     const st = kinStatus(k);
     if (st) h += `<p class="mk-note">${esc(st)}</p>`;
-  } else if (kmTab === 'coat') {
+  } else if (kmTab === 'body') {
     const all = kinCoats(S), cn = (all.find(c => c[1] === k.coat) || ['', k.coat])[1];
     h += kmGroup('coat', fl ? 'Color' : 'Coat', S.coats.map(c => [c[1], c[1], c[0]]), k.coat, 'sw', cn);
     h += kmGroup('coat', 'Bright', KIN_FUN.map(c => [c[1], c[1], c[0]]), k.coat, 'sw', KIN_FUN.some(c => c[1] === k.coat) ? cn : '');
     if (S.patterns.length > 1) h += kmGroup('pattern', 'Pattern', S.patterns.map(p => [p, KIN_PATTERN_NAME[p], as({ pattern: p })]), k.pattern, 'pic');
     if (k.pattern !== 'solid' || fl) h += kmGroup('coat2', KM_SECOND[k.species] || 'Second color', all.map(c => [c[1], c[1], c[0]]), k.coat2, 'sw');
-  } else if (kmTab === 'look') {
+    if (!fl) {
+      h += kmGroup('claws', 'Claws', KIN_CLAWS.map(c => [c, c, as({ claws: c, clawC: k.clawC })]), k.claws, 'pic');
+      if (k.claws !== 'None') h += kmGroup('clawC', 'Polish', KIN_POLISH.map(c => [c[1], c[1], c[0]]), k.clawC, 'sw');
+      h += kmGroup('body', 'Body', KIN_BODY.map(b => [b, b === 'None' ? 'Typical' : b, as({ body: b })]), k.body, 'pic');
+    }
+  } else if (kmTab === 'face') {
     h += kmGroup('eyes', 'Eyes', KIN_EYES.map(e => [e, e, as({ eyes: e })]), k.eyes, 'pic');
-    if (!fl) h += kmGroup('body', 'Body', KIN_BODY.map(b => [b, b === 'None' ? 'Typical' : b, as({ body: b })]), k.body, 'pic');
-  } else if (kmTab === 'wear') {
+    h += kmGroup('iris', 'Eye color', KIN_IRIS.map(c => [c[0], c[0], c[1]]), k.iris, 'sw');
+    if (!fl) {
+      h += kmGroup('ears', 'Ears', KIN_EARS.map(e => [e, e, as({ ears: e })]), k.ears, 'pic');
+      h += kmGroup('mouth', 'Mouth', KIN_MOUTH_.map(m => [m, m, as({ mouth: m })]), k.mouth, 'pic');
+      h += kmGroup('nose', 'Nose', KIN_NOSE.map(n => [n, n, as({ nose: n })]), k.nose, 'pic');
+    }
+    h += kmGroup('cheeks', 'Cheeks', KIN_CHEEKS.map(c => [c, c, as({ cheeks: c })]), k.cheeks, 'pic');
+  } else if (kmTab === 'extras') {
     const W = KIN_WEAR[S.plan];
     h += kmGroup('wear', fl ? 'Orb' : 'Wear', W.map(w => [w, w, as({ wear: w })]), k.wear, 'pic');
     if (!fl && k.wear !== 'None') h += kmGroup('wearC', 'Color', CLOTH.map(c => [c[1], c[1], c[0]]), k.wearC, 'sw');
@@ -10337,13 +10443,19 @@ function kmPaint(fresh = true) {
   } else if (kmTab === 'name') {
     h += `<div class="km-name"><input class="km-field" id="kmField" type="text" maxlength="16" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Kin’s name" placeholder="A name" value="${esc(k.name)}"></div>`;
     h += `<span class="mk-k">Ideas</span><div class="km-ideas">${S.names.map(n => `<button class="part" type="button" data-name="${esc(n)}" aria-selected="${n === k.name}">${esc(n)}</button>`).join('')}</div>`;
+    const K = myKinHome(), acts = [];
+    if (K.out) acts.push(`<button class="pill tight" type="button" data-km="home">Everyone stays home</button>`);
+    if (!kmNew && inTria && me.username) acts.push(`<button class="pill tight" type="button" data-km="charm">Make it a charm</button>`);
+    if (!kmNew) acts.push(`<button class="pill tight danger" type="button" data-km="remove">Remove ${esc(k.name)}</button>`);
+    h += `<p class="mk-note">${K.list.length ? `Up to ${KIN_MAX} Kin, one out with you at a time: Done takes this one out.` : 'Meet your first Kin. Done takes it out with you.'}</p>`;
+    if (acts.length) h += `<div class="km-acts">${acts.join('')}</div>`;
   }
   box.innerHTML = h;
   for (const b of box.querySelectorAll('[data-pic]')) { const c = b.querySelector('canvas'); if (c) drawKinThumb(c, kmPics[+b.dataset.pic], 2); }
   const field = box.querySelector('#kmField');
   if (field) field.addEventListener('input', () => { kmDraft.name = field.value.replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, 16); $('#kmName').textContent = kmDraft.name || ' '; kmChanged(); });
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } else box.scrollTop = y;
-  kmFoot();
+  kmYours(); kmFoot();
 }
 function kmFoot() {
   const f = $('#kmFoot');
@@ -10364,7 +10476,7 @@ function kmTry(key) {
   if (reduce) return;
   const P = kinPlan(kmDraft), R = KIN_REACT[P];
   const seq = key === 'species' || key === 'form' || key === 'new' ? KM_SPIN[P] : key === 'coat' || key === 'coat2' || key === 'pattern' ? (P === 'quad' ? [...R.shake, ['f-sit+happy', 0.4, 0]] : KM_SPIN[P])
-    : key === 'eyes' || key === 'body' ? KM_BLINK[P] : key === 'pet' ? (P === 'quad' ? R.pet : R.pet) : R.hello;
+    : ['eyes', 'iris', 'ears', 'mouth', 'nose', 'cheeks', 'body', 'claws', 'clawC'].includes(key) ? KM_BLINK[P] : key === 'pet' ? (P === 'quad' ? R.pet : R.pet) : R.hello;
   kmSeq = { seq, i: 0, left: seq[0][1] };
 }
 function kmTick(dt) {
@@ -10421,15 +10533,15 @@ $('#kmTabs').addEventListener('click', (e) => {
   kmTab = b.dataset.tab; buzz('select'); kmPaint();
 });
 $('#kmStage').addEventListener('click', () => { kmTry('pet'); buzz('pick'); });
+$('#kmYours').addEventListener('click', (e) => {
+  const y = e.target.closest('[data-kin]'); if (!y) return;
+  const id = y.dataset.kin; if ((id === 'new' && kmNew) || (id === kmDraft.id && !kmNew)) return;
+  kmLeave(() => { const K = myKinHome(); kmLoad(id === 'new' ? null : K.list.find(x => x.id === id)); if (kmNew) kmTab = 'kind'; buzz('select'); kmTry('new'); kmPaint(); });
+});
 $('#kmOpts').addEventListener('click', (e) => {
   const n = e.target.closest('[data-name]');
   if (n) { kmDraft.name = n.dataset.name; $('#kmName').textContent = kmDraft.name; buzz('select'); kmChanged(); kmTry('name'); kmPaint(false); return; }
-  const y = e.target.closest('[data-kin]');
-  if (y) {
-    const id = y.dataset.kin; if ((id === 'new' && kmNew) || id === kmDraft.id) return;
-    kmLeave(() => { const K = myKinHome(); kmLoad(id === 'new' ? null : K.list.find(x => x.id === id)); buzz('select'); kmTry('new'); kmPaint(false); });
-    return;
-  }
+  
   const a = e.target.closest('[data-km]');
   if (a) {
     const what = a.dataset.km;
@@ -10439,13 +10551,14 @@ $('#kmOpts').addEventListener('click', (e) => {
     return;
   }
   const b = e.target.closest('[data-kk]'); if (!b) return;
-  const key = b.dataset.kk, v = b.dataset.v;
+  let key = b.dataset.kk, v = b.dataset.v;
+  if (key === 'family') { const fam = KIN_FAMILIES.find(f => f[0] === v); if (!fam || fam[1].includes(kmDraft.species)) return; key = 'species'; v = fam[1][0]; }
   if (kmDraft[key] === v) return;
   const was = kmDraft;
   if (key === 'species') {
     const S0 = KIN_SPECIES[was.species], fresh = freshKin(v);
     // a name you gave it stays; one off the old species' list becomes one off the new
-    kmDraft = { ...fresh, id: was.id, name: S0.names.includes(was.name) ? KIN_SPECIES[v].names[0] : was.name, eyes: was.eyes, body: KIN_SPECIES[v].plan === 'quad' ? was.body : 'None' };
+    kmDraft = { ...fresh, id: was.id, name: S0.names.includes(was.name) ? KIN_SPECIES[v].names[0] : was.name, eyes: was.eyes, iris: was.iris, cheeks: was.cheeks, mouth: was.mouth, nose: was.nose, claws: was.claws, clawC: was.clawC, body: KIN_SPECIES[v].plan === 'quad' ? was.body : 'None' };
   } else if (key === 'form') {
     const f = KIN_SPECIES[was.species].forms.find(x => x[0] === v);
     kmDraft = { ...was, form: v, coat: f[2][0], coat2: f[2][1], pattern: f[2][2] };
@@ -10457,10 +10570,10 @@ $('#kmOpts').addEventListener('click', (e) => {
 function kmShuffle() {
   kmUndo = { ...kmDraft };
   const k = kmDraft, S = KIN_SPECIES[k.species], pick = (a) => a[Math.floor(Math.random() * a.length)];
-  if (kmTab === 'kind' || kmTab === 'yours') { const sp = pick(KIN_NAMES), f = pick(KIN_SPECIES[sp].forms); kmDraft = { ...k, species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], body: KIN_SPECIES[sp].plan === 'quad' ? k.body : 'None', name: KIN_SPECIES[k.species].names.includes(k.name) ? pick(KIN_SPECIES[sp].names) : k.name }; }
-  else if (kmTab === 'coat') { const nat = S.coats; kmDraft = { ...k, coat: pick(nat)[1], coat2: pick(nat)[1], pattern: pick(S.patterns) }; }
-  else if (kmTab === 'look') kmDraft = { ...k, eyes: pick(KIN_EYES) };           // never the body: a Kin's body is never guessed
-  else if (kmTab === 'wear') { if (!KIN_PROTECTED.includes(k.wear)) kmDraft = { ...k, wear: pick(KIN_WEAR[S.plan]), wearC: pick(CLOTH)[1] }; }
+  if (kmTab === 'kind') { const sp = pick(KIN_NAMES), f = pick(KIN_SPECIES[sp].forms); kmDraft = { ...k, species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], body: KIN_SPECIES[sp].plan === 'quad' ? k.body : 'None', name: KIN_SPECIES[k.species].names.includes(k.name) ? pick(KIN_SPECIES[sp].names) : k.name }; }
+  else if (kmTab === 'body') { const nat = S.coats; kmDraft = { ...k, coat: pick(nat)[1], coat2: pick(nat)[1], pattern: pick(S.patterns), claws: pick(KIN_CLAWS), clawC: pick(KIN_POLISH)[1] }; }   // never the body: a Kin's body is never guessed
+  else if (kmTab === 'face') kmDraft = { ...k, eyes: pick(KIN_EYES), iris: pick(KIN_IRIS)[0], ears: pick(KIN_EARS), mouth: pick(KIN_MOUTH_), nose: pick(KIN_NOSE), cheeks: pick(KIN_CHEEKS) };
+  else if (kmTab === 'extras') { if (!KIN_PROTECTED.includes(k.wear)) kmDraft = { ...k, wear: pick(KIN_WEAR[S.plan]), wearC: pick(CLOTH)[1] }; }
   else if (kmTab === 'name') kmDraft = { ...k, name: pick(S.names.filter(n => n !== k.name)) || k.name };
   kmDraft = cleanKin(kmDraft);
   clearTimeout(kmUndoTimer); kmUndoTimer = setTimeout(() => { kmUndo = null; if (!$('#kinMaker').hidden) kmFoot(); }, 5000);
