@@ -13,6 +13,48 @@ customiation outline and design ... for now make one base model and then we will
 create subspecies and customization. I just want an outline so the architecture is
 correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
 
+## Redrawn off her references: tiger, stegosaurus, toucan, condor (2026-12-20)
+
+Zoe: "mini kin needs some visual work. here are some direct inspo for some
+redesigns", with five pixel pictures: a sitting tiger cub facing you, a
+stegosaurus side on, two toucans perched (a Toco and a Keel-billed) and a big-beaked
+bird of prey with its wings up in a V (read as the condor). Each redesign is behind a
+form's `fx`, so no other species moved.
+
+- **Tiger** (and the big cats, through `BIGCAT`): the quad's `stripes` coat
+  (`kinQuadCoat`) is drawn as a tiger wears it, not scattered: bars down from the
+  back that stop above the pale belly, three marks on the crown (tall in the
+  middle), two dashes in from each cheek, a banded tail, banded legs. Round ears
+  are pale inside on a `pale` form. Facing you, a `curl` tail (`BIGCAT.curl`)
+  curls up its side and hooks in, the tip dark on a striped or maned cat.
+- **Stegosaurus** has its own rig, `kinStegoSide` and `kinStegoFront` (picked in
+  `kinPixels` by `fx: 'stego'`), still a quad in its life and options: the back
+  arched high over the hips, four near plates in the second colour with the far
+  row's three darker between them, **each plate in its own dark outline** (five
+  outlined plates were too small to read), a small head low on a short neck,
+  thick legs (the back pair longer), a long tail with two pairs of spikes, a pale
+  belly. Its markings are the coat's own darker tone, so the second colour stays
+  the plates'; its first form's pattern is Spots (a dark spine, blotches low on
+  the flank). Facing you the plates are a fan behind it.
+- **Toucan** (`fx: 'toucan'`, in `kinBirdSide` and `kinBirdFront`): upright on
+  the perch, a `hang` tail down behind, blue feet, a ring round the eye (`ring`),
+  and **the beak as long as the bird** (`kinToucanBeak`, `bl` its length,
+  `KIN_TOUCAN` its colours): the Toco's orange with a yellow stripe and a black
+  tip and base, the Keel-bill's lime, orange and red over a blue lower half. Its
+  Belly pattern is a bib (white or yellow) on the throat and chest, the
+  Keel-bill's edged red (`bibEdge`), with a red patch under the tail.
+- **Condor** (`fx: 'condor'`): the California form is grown now, labelled
+  California condor (rule 7 bends: a condor is never big at a Kin's scale):
+  hunched level, a bald orange head darker at the throat (`fc`), a big pale
+  hooked beak with a dark hook, a bare neck out of a dark ruff, a long folded
+  wing with the adult's white bar (`bar`). **Happy, it lifts its wings into a
+  V** (the reference's pose); it flies on bigger wings. The grey fuzzy chick
+  stays as the second form, **Chick**. A Brown coat was added.
+
+Checked headless in WebKit: every form of all 81 species in 21 poses, with a hat,
+a collar, a vest, wheels and three legs (25,830 sprites, none threw), the charm
+shot of each redrawn Kin, and sheets of the four at 10 to 14 times.
+
 ## Every species on the list (2026-12-20)
 
 Zoe, with the species list selected: "lets add the rest of these animals pretty
@@ -42,8 +84,8 @@ family shows once it has a Kin, so the list stays the one place to add one.
     waddle; **theropods lean level** (`f.lean`) with the tail out behind and the
     legs out under the hips, the T. rex upright with its tail on the ground.
   - `bird` (`kinBirdSide`, `kinWing`, `kinBirdFront`): parrots, macaws, toucans,
-    owls, songbirds, the condor, Pteranodon and Archaeopteryx, and the Dragon (an
-    original chibi sky dragon: swept horns, whiskers, a mane, membrane wings).
+    owls, songbirds, the condor, Pteranodon and Archaeopteryx, and the Dragon's
+    winged types (see **The Dragon, four types**).
     **Birds fly to catch up**: following past 20, `F.wantUp` lifts them 7 and
     the pose is `s-fly0`/`s-fly1`; stopped they land.
   - `low` (`kinLowSide`, `kinLowFront`): geckos, the bearded dragon, the
@@ -66,6 +108,37 @@ family shows once it has a Kin, so the list stays the one place to add one.
 Checked headless in WebKit: a sheet a family of every form in every pose (no
 throw, no species in two families), the city with a T. rex, toucan, dolphin and
 firefly out, and every maker tab on three of them.
+
+## The Dragon, four types (2026-12-20)
+
+Zoe, with two pixel references (a slim green dragon rearing up under tall pink
+wings, and a red serpentine dragon with a cream mane, antlers, whiskers and a
+pearl): "redesign dragon kin heres some inspo add types". The old round chibi
+sky dragon is gone; a saved one comes back as a Western (`cleanKin` falls back
+to the first form), its colours kept, since the old coat names are still on the
+list.
+
+- **The maker's row is Type** (`KM_BREED`), the second colour is "Wings and
+  crest" (`KM_SECOND`), patterns Belly, Scales (new, `kinScales`) and Solid.
+- **Western** (Moss, Petal) and **Wyvern** (Ember, Gold) are on the `bird` rig
+  (`kinWyrmSide`, `kinWyrmFront`, `f.kind`): they rear up on their hind legs,
+  the neck an S, the belly in light bands, two membrane wings raised behind
+  (`kinDragonWing`: a bony leading edge, scallops, a rib to each, the near wing
+  paler toward its edge, the far one deeper), a long whip of a tail. Happy
+  flares the wings, lying folds them, flight beats them. The wyvern has no arms
+  and a spade on its tail.
+- **Eastern** (Crimson, Cream, Scales) and **Sea** (Deep, Mint) are on the
+  `flutter` rig (`kinLung`), so they live as the orb's swimmers do, aloft at
+  your side: a serpent spine that ripples between `swim0` and `swim1`, a crest
+  and a tail tuft in the second colour, a mane, antlers, a whisker, a toothy
+  grin and a pearl; the sea dragon has fins for legs, frills for antlers and no
+  pearl. Asleep it lies long and low. Its sprite is 36 wide (anchored by its
+  middle, as every sprite is).
+- The bird rig's dragon-only parts (the `dragon` tail, its mane and whiskers)
+  went with the old one.
+
+Checked headless in WebKit: a sheet of the four in every pose, with Scales and
+a Santa hat, no throw.
 
 ## Never hidden behind its Mini (2026-12-20)
 
