@@ -27,7 +27,11 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
 - **Species built** (`KIN_SPECIES`): on `quad`, Dog (Mutt, Shiba, Corgi, Pug,
   Beagle, Husky, Dalmatian), Cat (Tabby, Orange, Tuxedo, Calico, Siamese, Void,
   Blue), Bunny (Lop, Dutch, Snow, Wild; it hops), Red panda (Himalayan,
-  Chinese), Capybara (and one with a yuzu on its head), Fox (Red, Arctic,
+  Chinese), Capybara (and one with a yuzu on its head; redrawn 2026-12-20 off
+  Zoe's pixel reference, `fx: 'capy'`: a barrel with a flat back, the head low
+  on it with no neck, a block head with a blunt square nose, its end a darker
+  brown with the nostril high in it, dark feet; facing you, a long face, a broad
+  dark snout, two nostrils, eyes wide and high), Fox (Red, Arctic,
   Fennec), Bear (Brown, Black, Panda, Polar); on `float`, **water Kin** in a
   floating orb of water (sand, weed, a glint, bubbles rising): Axolotl,
   Goldfish, Jellyfish, Pufferfish, each in four looks. A species is `plan`,

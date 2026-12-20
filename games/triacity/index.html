@@ -197,9 +197,8 @@ html.face body{display:none}
 .tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-0.5px;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--text)}
 .mk-name{margin:0;font:italic 400 1.4rem/1.1 'Instrument Serif',Georgia,serif}
 .mk-hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
-/* THE PARTS: one quiet chip a part, the one you're on washed in your band. A sideways strip (the options under it
-   are too, since 2026-12-20), and it sits on no scroll, so a vertical swipe on it has nothing to lose; its far
-   edge fades to say there's more */
+/* THE PARTS: one quiet chip a part, the one you're on washed in your band. The one sideways strip left, and it
+   sits on no scroll, so a vertical swipe on it has nothing to lose; its far edge fades to say there's more */
 .mk-parts{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;overscroll-behavior-x:contain;
   -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .mk-parts::-webkit-scrollbar{display:none}
@@ -210,11 +209,8 @@ html.face body{display:none}
 .part:active{transform:scale(.95)}
 .part[aria-selected="true"]{color:var(--text)}
 .part[aria-selected="true"]::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
-/* THE PANE: the part's choices, sections stacked (its colours first, then its shapes), every one a single row that
-   slides (Zoe, 2026-12-20: "make all customizer options single rows that slide"). The rows were taken out on
-   2026-12-03 because each wore touch-action:pan-x and ate every vertical swipe that began on it; now neither the
-   rows nor the pane name one axis (pan-x pan-y), so iOS locks a swipe to whichever way it goes */
-.mk-pane{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
+/* THE PANE: the part's choices, sections stacked (its colours first, then its shapes), every one a wrapping grid */
+.mk-pane{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
   padding:6px 0 20px;display:flex;flex-direction:column;gap:16px}
 .mk-pane.swap > *{animation:fade var(--dur-quick) var(--ease) both}
 .mk-note{margin:0;padding:0 14px;font-size:.86rem;line-height:1.45;color:var(--muted)}
@@ -275,17 +271,6 @@ html.face body{display:none}
 .km-field{width:100%;min-height:52px;padding:0 18px;border-radius:999px;border:0.5px solid var(--rule);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 16px/1.2 'Oxygen',system-ui,sans-serif}
 .km-field:focus{outline:2px solid color-mix(in srgb,var(--heart) 60%,transparent);outline-offset:1px}
 .km-ideas{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
-/* ONE ROW A GROUP: every option group (pictures, swatches, fits, Kin's families and name ideas) slides sideways,
-   its far edge faded as the parts' strip is; `rowsAt`/`rowsBack` keep a row where it stood when the pane redraws */
-.mk-grid,.mk-sws,.mk-fits,.km-fams,.km-ideas{display:flex;flex-wrap:nowrap;justify-content:flex-start;position:relative;overflow-x:auto;overflow-y:hidden;
-  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none;
-  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-.mk-grid::-webkit-scrollbar,.mk-sws::-webkit-scrollbar,.mk-fits::-webkit-scrollbar,.km-fams::-webkit-scrollbar,.km-ideas::-webkit-scrollbar{display:none}
-.mk-grid > *,.mk-sws > *,.mk-fits > *,.km-fams > *,.km-ideas > *{flex:none}
-.mk-grid > *:last-child,.mk-sws > *:last-child,.mk-fits > *:last-child,.km-fams > *:last-child,.km-ideas > *:last-child{margin-right:24px}
-.mk-grid > .opt{width:84px}
-.mk-sws{gap:10px;padding:4px 14px}
-.mk-fits > .fit{width:100px}
 /* a short phone keeps the most room for the grid: you a size down, no line under your name */
 @media (max-height:760px){.mk-show{padding-bottom:4px}.mk-name{font-size:1.2rem}.mk-hint{display:none}}
 @media (min-width:760px){.mk-name{font-size:1.6rem}}
@@ -9147,7 +9132,7 @@ function paintParts() {
 function paintOpts(fresh = true) {
   for (const b of document.querySelectorAll('#mkTabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === makerTab));
   paintParts();
-  const box = $('#mkOpts'), y = box.scrollTop, xs = rowsAt(box);
+  const box = $('#mkOpts'), y = box.scrollTop;
   if (makerTab === 'fits') {
     box.innerHTML = `<p class="mk-note">A fit changes your clothes and what goes with them. Your face, hair, headwear and anything you use stay yours.</p><div class="mk-fits" role="radiogroup" aria-label="Fits">` + FITS.map((f, i) =>
       `<button class="fit" type="button" role="radio" data-fit="${i}" aria-checked="${wearing(draft, f)}"><canvas aria-hidden="true"></canvas><span>${esc(f.name)}</span></button>`).join('') + `</div>`;
@@ -9164,33 +9149,8 @@ function paintOpts(fresh = true) {
     box.innerHTML = (note ? `<p class="mk-note">${note}</p>` : '') + (p ? sectionsOf(p).map(groupHtml).join('') : '');
   }
   paintThumbs();
-  rowsBack(box, xs, fresh);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   else box.scrollTop = y;
-}
-// ONE ROW A GROUP: a row is known by its first option (its key and value), so a redraw after a pick puts every row
-// back where it was slid to, even when a row comes or goes above it; a fresh part, or a row new to the pane, slides
-// to its pick, near the middle
-const MK_ROWS = '.mk-grid,.mk-sws,.mk-fits,.km-fams,.km-ideas';
-function rowKey(r) {
-  const b = r.firstElementChild, d = b ? b.dataset : {};
-  return [d.k || d.kk || '', d.v || d.i || d.fit || d.name || ''].join(':');
-}
-function rowsAt(box) {
-  const m = new Map();
-  for (const r of box.querySelectorAll(MK_ROWS)) m.set(rowKey(r), r.scrollLeft);
-  return m;
-}
-function rowsBack(box, xs, fresh) {
-  for (const r of box.querySelectorAll(MK_ROWS)) {
-    // a kept row stays put unless its pick now sits off it (Shuffle, Undo): then it slides to the pick too
-    const k = rowKey(r), on = r.querySelector('[aria-checked="true"]');
-    if (!fresh && xs.has(k)) {
-      r.scrollLeft = xs.get(k);
-      if (!on || (on.offsetLeft >= r.scrollLeft && on.offsetLeft + on.offsetWidth <= r.scrollLeft + r.clientWidth)) continue;
-    }
-    r.scrollLeft = on ? Math.max(0, on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2) : 0;
-  }
 }
 // every thumbnail redrawn on the Mini as it stands now, and every pick marked
 const TOP_KEYS = ['top', 'topC', 'topC2', 'print'];
@@ -9538,13 +9498,13 @@ const KIN_SPECIES = {
       ['Himalayan', KQ({ ear: 'round', es: 1.1, tail: 'ringed', sn: 0.8 }), ['Rust', 'Dark', 'socks'], 'Red panda', 'Red pandas are endangered in the wild.'],
       ['Chinese', KQ({ ear: 'round', es: 1.15, tail: 'ringed', sn: 0.8 }), ['Deep rust', 'Dark', 'socks'], 'Chinese red panda', 'Red pandas are endangered in the wild.'],
     ] },
-  Capybara: { plan: 'quad', sound: 'note', treat: 'leaf', flav: ['yawn', 'sniff', 'ear'], line: 'The calmest Kin in Mini City.',
+  Capybara: { plan: 'quad', sound: 'note', treat: 'leaf', flav: ['yawn', 'sniff', 'ear'], line: 'The calmest Kin in Mini City.', fx: 'capy',
     coats: [['#a77b52', 'Brown'], ['#8a6342', 'Dark brown'], ['#c49a6c', 'Light']],
     patterns: ['solid', 'muzzle'],
     names: ['Yuzu', 'Pebble', 'Kombu', 'Tater', 'Mocha', 'Spud'],
     forms: [
-      ['Capybara', KQ({ ear: 'tiny', tail: 'none', sn: 2.2, hw: 5.2, hh: 4.6, bw: 6.8, bh: 4.5, leg: 2 }), ['Brown', 'Dark brown', 'solid'], 'Capybara'],
-      ['Yuzu', KQ({ ear: 'tiny', tail: 'none', sn: 2.2, hw: 5.2, hh: 4.6, bw: 6.8, bh: 4.5, leg: 2, fx: 'yuzu' }), ['Brown', 'Dark brown', 'solid'], 'Capybara with a yuzu'],
+      ['Capybara', KQ({ ear: 'tiny', tail: 'none', sn: 2.6, hw: 4.6, hh: 4.4, bw: 7.6, bh: 5, leg: 2.4 }), ['Brown', 'Dark brown', 'solid'], 'Capybara'],
+      ['Yuzu', KQ({ ear: 'tiny', tail: 'none', sn: 2.6, hw: 4.6, hh: 4.4, bw: 7.6, bh: 5, leg: 2.4, fx: 'yuzu' }), ['Brown', 'Dark brown', 'solid'], 'Capybara with a yuzu'],
     ] },
   Fox: { plan: 'quad', sound: 'paw', treat: 'berry', flav: ['wag', 'sniff', 'ear', 'bow', 'yawn'], line: 'Quick, curious, and very fluffy.',
     coats: [['#d46a2c', 'Red'], ['#f6f2ea', 'White'], ['#f2f0ea', 'Snow'], ['#d8d4cc', 'Silver'], ['#e8cc9a', 'Sand'], ['#3a3236', 'Black']],
@@ -9737,8 +9697,10 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   const W = 32, H = 32, GY = 30, p = painter(W, H);
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0;
   const leg = base === 'hop' ? Math.max(1, f.leg - 1.5) : f.leg;
+  // a capybara's head sits low and forward on its barrel, the crown just over the line of its back, no neck
+  const capy = S.fx === 'capy';
   let bx = 12 + sh, by = GY - leg - f.bh + 1.5, ba = 0;
-  let hx = bx + f.bw - 0.8, hy = by - f.bh - f.hh * 0.25;
+  let hx = bx + f.bw - (capy ? 1.6 : 0.8), hy = capy ? by + f.bh * 0.2 - f.hh * 0.78 : by - f.bh - f.hh * 0.25;
   const lying = base === 'lie' || base === 'sleep';
   if (base === 'sit') { by += 1.2; ba = -0.42; hy -= 0.6; hx -= 1.2; }
   if (lying) { by = GY - f.bh + 0.8; hy = GY - f.hh - 1.2 + (base === 'sleep' ? 0.8 : 0); hx = bx + f.bw + 0.2; }
@@ -9769,6 +9731,8 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   else if (f.tail === 'ringed') { p.path([[tx, ty], [tx - 2.2, ty - 1.4], [tx - 3, ty - 4.2 + wag * 0.5]], 3, C, KR.tail); kinTint(p, [KR.tail], (x, y) => y % 3 === 0, C2); }
   // the body, and a cart under it for a Kin on wheels
   p.ell(bx, by, f.bw, f.bh, C, KR.body, ba);
+  // a capybara is a barrel: a flat back and a flat belly between the round ends
+  if (capy && !ba) p.poly([[bx - f.bw * 0.62, by - f.bh + 0.2], [bx + f.bw * 0.62, by - f.bh + 0.2], [bx + f.bw * 0.62, by + f.bh - 0.3], [bx - f.bw * 0.62, by + f.bh - 0.3]], C, KR.body);
   if (wheels && !lying) {
     p.line(rx - 1.5, by, rx + 1, by + 1, 1, '#c4ccd1', KR.near);
     p.ell(rx - 0.8, GY - 1.6, 1.9, 1.9, '#3a3a40', KR.near); p.put(rx - 0.8, GY - 1.6, '#c4ccd1', KR.dot); keepC.push('#c4ccd1');
@@ -9788,7 +9752,13 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   // the head, the snout
   p.ell(hx, hy, f.hw, f.hh, C, KR.head);
   const snx = hx + f.hw - 1.2 + f.sn * 0.5, sny = hy + f.hh * 0.32;
-  if (f.sn > 0) p.ell(snx, sny, f.sn + 0.9, 1.7, C, KR.head);
+  // a capybara's head is a block (Zoe's reference, 2026-12-20): the crown round at the back, the top sloping a
+  // little to a blunt square nose, the end of it a darker brown with the nostril high in it
+  const cTop = hy - f.hh * 0.82, cEnd = hx + f.hw + f.sn, cBot = hy + f.hh * 0.8;
+  if (capy) {
+    p.poly([[hx - 0.5, cTop], [cEnd - 1, cTop + 1.4], [cEnd + 0.3, cTop + 2.4], [cEnd + 0.3, cBot - 1.2], [cEnd - 0.9, cBot], [hx - 0.5, cBot]], C, KR.head);
+    kinTint(p, [KR.head], (x, y) => x >= cEnd - 2.6 && y > cTop + 1, tone(C, -0.26));
+  } else if (f.sn > 0) p.ell(snx, sny, f.sn + 0.9, 1.7, C, KR.head);
   // the near ear
   const ec = f.ear === 'floppy' || f.ear === 'lop' ? tone(C, -0.18) : C;
   if (f.ear === 'pointy') { p.poly([[e1x - 1.9 * es, e1y + 1.2], [e1x - 0.4 + flick, e1y - 3.6 * es], [e1x + 1.7 * es, e1y + 1]], C, KR.ear); if (es >= 1) p.put(e1x - 0.3, e1y - 1, KIN_PINK, KR.dot); }
@@ -9796,7 +9766,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   else if (f.ear === 'round') { p.ell(e1x, e1y - 0.3, 1.8 * es, 1.7 * es, C, KR.ear); p.put(e1x, e1y - 0.3, tone(C, -0.3), KR.ear); }
   else if (f.ear === 'long') { p.ell(e1x - 0.6 + flick * 0.5, e1y - 3.8 * es, 1.4, 4.2 * es, C, KR.ear, -0.18); for (let y = Math.round(e1y - 6); y <= Math.round(e1y - 2); y++) p.put(e1x - 0.6, y, KIN_PINK, KR.dot); }
   else if (f.ear === 'lop') p.ell(hx - f.hw * 0.3, hy + 0.6, 1.5, 4.1, ec, KR.ear, 0.22);
-  else if (f.ear === 'tiny') p.ell(e1x, e1y + 0.6, 1.1, 1.1, C, KR.ear);
+  else if (f.ear === 'tiny') { p.ell(e1x, e1y + 0.6, 1.1, 1.1, C, KR.ear); if (capy) p.put(e1x, e1y + 0.6, tone(C, -0.3), KR.ear); }
   // the coat's pattern
   const isLeg = (r) => r === KR.far || r === KR.near, muzzle = (x, y) => x > hx + f.hw * 0.25 && y > hy + 0.2;
   const P = k.pattern;
@@ -9816,7 +9786,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   if (S.fx === 'redpanda') { kinTint(p, [KR.head], muzzle, '#f4eee4'); }
   if (k.body === 'Grey muzzle') kinTint(p, [KR.head], muzzle, (x, y, c) => mix(c, '#dcd9d2', 0.6));
   // the face: an eye, its blush, the nose, the mouth
-  const ex = Math.round(hx + f.hw * 0.36), ey = Math.round(hy - 0.8);
+  const ex = Math.round(hx + f.hw * (capy ? 0.5 : 0.36)), ey = Math.round(hy - (capy ? 1.4 : 0.8));
   if (P === 'panda') { kinTint(p, [KR.head], (x, y) => inE(x, y, ex - 0.3, ey + 0.6, 1.6, 1.5), C2); }
   const bgEye = p.col[ey * W + ex] || C, eyeC = kinEyeOn(bgEye, S);
   kinEye(p, ex, ey, k, k.body === 'One eye' ? (m) => m === 'blink' || has(m) : has, bgEye, eyeC);
@@ -9824,12 +9794,13 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   if (k.cheeks === 'Blush' || !k.cheeks) { p.put(ex + 1, ey + 2, KIN_BLUSH, KR.dot); if (f.hw > 5.4) p.put(ex + 2, ey + 2, KIN_BLUSH, KR.dot); }
   else kinCheek(p, ex + 1, ey + 2, k, 1);
   const nose = kinNoseHex(k, S);
-  const nx = f.sn > 0 ? Math.round(snx + f.sn + 0.6) : Math.round(hx + f.hw - 0.4), ny = f.sn > 0 ? Math.round(sny - 0.9) : Math.round(hy + 0.6);
+  const nx = capy ? Math.round(cEnd - 1) : f.sn > 0 ? Math.round(snx + f.sn + 0.6) : Math.round(hx + f.hw - 0.4), ny = capy ? Math.round(cTop + 2.6) : f.sn > 0 ? Math.round(sny - 0.9) : Math.round(hy + 0.6);
   p.put(nx, ny, nose, KR.dot);
   const busy = has('open') || has('yawn') || has('chomp') || has('tongue');
   if (has('open') || has('yawn') || has('chomp')) { p.put(nx - 1, ny + 2, KIN_MOUTH, KR.dot); if (!has('chomp')) p.put(nx - 2, ny + 2, KIN_MOUTH, KR.dot); }
   if (has('tongue')) { p.put(nx - 1, ny + 2, KIN_PINK, KR.dot); p.put(nx - 1, ny + 3, KIN_PINK, KR.dot); }
   if (!busy) kinMouthSide(p, nx, ny, k);
+  if (capy && !lying) kinTint(p, [KR.near, KR.far], (x, y) => y >= GY - 1, (x, y, c) => tone(c, -0.24));
   if (!lying) kinClaws(p, W, H, [KR.near, KR.far], k, false, wheels ? Math.round(bx) : -1);
   // what it wears
   const WC = (CLOTH.find(c => c[1] === k.wearC) || CLOTH[16])[0], nkx = hx - f.hw * 0.45, nky = hy + f.hh * 0.75;
@@ -9854,7 +9825,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
 
 // THE QUAD, FACING YOU, sitting: sit, beg (paws up), belly (on its back, paws in the air)
 function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
-  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), wag = has('wag') ? 1 : 0, es = f.es;
+  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), wag = has('wag') ? 1 : 0, es = f.es, capy = S.fx === 'capy';
   const belly = base === 'belly', three = k.body === 'Three legs', wheels = k.body === 'Wheels';
   const byF = belly ? GY - 3.2 : GY - f.bh - 1.2, hyF = belly ? GY - 3 - f.hh - 1.2 : byF - (f.bh + 1.4) - f.hh + 2.4;
   const dk = tone(C, -0.12), mir = (pts) => pts.map(([x, y]) => [2 * cx - x, y]);
@@ -9874,7 +9845,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
     if (f.ear === 'pointy') { const a = [[cx - f.hw - 0.2, hyF - f.hh * 0.2], [cx - f.hw + 0.6 - (has('ear') ? 1 : 0), top - 3.2 * es], [cx - f.hw * 0.15, top + 0.8]]; p.poly(a, c, r); p.poly(mir(a), c, r); }
     else if (f.ear === 'round') { p.ell(cx - f.hw * 0.75, top + 0.6, 1.9 * es, 1.9 * es, c, r); p.ell(cx + f.hw * 0.75, top + 0.6, 1.9 * es, 1.9 * es, c, r); }
     else if (f.ear === 'long') { p.ell(cx - 2.2 - (has('ear') ? 0.6 : 0), top - 3.4 * es + 1, 1.5, 4.4 * es, c, r, -0.12); p.ell(cx + 2.2, top - 3.4 * es + 1, 1.5, 4.4 * es, c, r, 0.12); }
-    else if (f.ear === 'tiny') { p.ell(cx - f.hw * 0.7, top + 0.9, 1.1, 1.1, c, r); p.ell(cx + f.hw * 0.7, top + 0.9, 1.1, 1.1, c, r); }
+    else if (f.ear === 'tiny') { const er = capy ? 1.5 : 1.1, ex = f.hw * (capy ? 0.85 : 0.7); p.ell(cx - ex, top + 0.9, er, er, c, r); p.ell(cx + ex, top + 0.9, er, er, c, r); }
     else if (f.ear === 'floppy') { p.ell(cx - f.hw - 0.4, hyF + 0.4, 1.7 * es, 3.2 * es, c, r, 0.25); p.ell(cx + f.hw + 0.4, hyF + 0.4, 1.7 * es, 3.2 * es, c, r, -0.25); }
     else if (f.ear === 'lop') { p.ell(cx - f.hw - 0.2, hyF + 1.4, 1.5, 4.1, c, r, 0.12); p.ell(cx + f.hw + 0.2, hyF + 1.4, 1.5, 4.1, c, r, -0.12); }
     return L;
@@ -9890,7 +9861,12 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (!belly && f.tail === 'long') p.path([[cx + 3.5, GY - 0.5], [cx + 6.5, GY - 0.8], [cx + 7.5, GY - 3 - wag]], 2, C, KR.near);
   // the head, its snout, the ears that hang
   p.ell(cx, hyF, f.hw + 0.9, f.hh, C, KR.head);
-  if (f.sn > 0.5) p.ell(cx, hyF + 1.9, 1.8 + f.sn * 0.35, 1.4, C, KR.head);
+  // a capybara's face is long: a broad square snout below the eyes, the lower half of it a darker brown
+  const sw = f.hw * 0.62, sBot = hyF + f.hh + 1.6;
+  if (capy) {
+    p.poly([[cx - sw, hyF], [cx + sw, hyF], [cx + sw, sBot - 1], [cx + sw - 1, sBot], [cx - sw + 1, sBot], [cx - sw, sBot - 1]], C, KR.head);
+    kinTint(p, [KR.head], (x, y) => y >= hyF + f.hh * 0.45 && Math.abs(x - cx) <= sw + 0.4, tone(C, -0.26));
+  } else if (f.sn > 0.5) p.ell(cx, hyF + 1.9, 1.8 + f.sn * 0.35, 1.4, C, KR.head);
   if (!behind) ears(tone(C, -0.18), KR.ear);
   // the pattern
   const P = k.pattern, muzzle = (x, y) => y >= hyF + 0.6 && Math.abs(x - cx) <= f.hw * 0.55, chest = (x) => Math.abs(x - cx) <= f.bw * 0.45;
@@ -9911,21 +9887,23 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (S.fx === 'redpanda') kinTint(p, [KR.head], muzzle, '#f4eee4');
   if (k.body === 'Grey muzzle') kinTint(p, [KR.head], muzzle, (x, y, c) => mix(c, '#dcd9d2', 0.6));
   // the face
-  const exL = cx - Math.round(f.hw * 0.48), exR = cx + Math.round(f.hw * 0.48), ey = Math.round(hyF - 0.4);
+  const exL = cx - Math.round(f.hw * (capy ? 0.72 : 0.48)), exR = cx + Math.round(f.hw * (capy ? 0.72 : 0.48)), ey = Math.round(hyF - (capy ? 1.4 : 0.4));
   if (P === 'panda') for (const x of [exL, exR]) kinTint(p, [KR.head], (X, Y) => inE(X, Y, x, ey + 0.6, 1.6, 1.5), C2);
   const bgEye = p.col[ey * W + exL] || C, eyeC = kinEyeOn(bgEye, S), happy = has('happy') || belly ? (m) => m === 'happy' || has(m) : has;
   kinEye(p, exL, ey, k, happy, bgEye, eyeC);
   kinEye(p, exR, ey, k, k.body === 'One eye' ? (m) => m === 'blink' : happy, bgEye, eyeC, k.eyes === 'Wink');
   if (S.fx === 'redpanda') { p.put(exL, ey - 2, '#f4eee4', KR.dot); p.put(exR, ey - 2, '#f4eee4', KR.dot); }
   kinCheek(p, exL - 1, ey + 2, k, -1); kinCheek(p, exR + 1, ey + 2, k, 1);
-  const nose = kinNoseHex(k, S), ny = Math.round(hyF + 1.2);
-  p.put(cx, ny, nose, KR.dot);
+  const nose = kinNoseHex(k, S), ny = Math.round(capy ? hyF + f.hh * 0.55 : hyF + 1.2);
+  if (capy) { p.put(cx - 1, ny, nose, KR.dot); p.put(cx + 1, ny, nose, KR.dot); }
+  else p.put(cx, ny, nose, KR.dot);
   if (k.nose === 'Heart') { p.put(cx - 1, ny - 1, nose, KR.dot); p.put(cx + 1, ny - 1, nose, KR.dot); }
   if (has('yawn')) { p.ell(cx, ny + 2, 1.2, 1.4, KIN_MOUTH, KR.dot); p.put(cx, ny + 3, KIN_PINK, KR.dot); }
   else if (has('open') || has('chomp')) { p.put(cx, ny + 1, KIN_MOUTH, KR.dot); if (has('open')) p.put(cx, ny + 2, KIN_MOUTH, KR.dot); }
   else if (k.mouth === 'Grin' && !has('tongue')) { for (const x of [cx - 1, cx, cx + 1]) p.put(x, ny + 1, KIN_MOUTH, KR.dot); p.put(cx, ny + 2, KIN_PINK, KR.dot); }
   else {
-    p.put(cx - 1, ny + 1, KIN_EYE, KR.dot); p.put(cx + 1, ny + 1, KIN_EYE, KR.dot);
+    if (capy) p.put(cx, ny + 2, KIN_EYE, KR.dot);
+    else { p.put(cx - 1, ny + 1, KIN_EYE, KR.dot); p.put(cx + 1, ny + 1, KIN_EYE, KR.dot); }
     // the silly lil tongue: a blep is its tip, Tongue out hangs to one side
     if (has('tongue') || k.mouth === 'Blep') { p.put(cx, ny + 2, KIN_PINK, KR.dot); p.put(cx, ny + 1, KIN_MOUTH, KR.dot); }
     else if (k.mouth === 'Tongue out') { p.put(cx, ny + 1, KIN_MOUTH, KR.dot); p.put(cx, ny + 2, KIN_PINK, KR.dot); p.put(cx + 1, ny + 2, KIN_PINK, KR.dot); p.put(cx + 1, ny + 3, '#e07f98', KR.dot); }
@@ -10443,7 +10421,7 @@ function kmGroup(key, label, items, cur, kind, shown) {
 }
 function kmPaint(fresh = true) {
   for (const b of document.querySelectorAll('#kmTabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === kmTab));
-  const box = $('#kmOpts'), y = box.scrollTop, xs = rowsAt(box), k = kmDraft, S = KIN_SPECIES[k.species], fl = S.plan === 'float';
+  const box = $('#kmOpts'), y = box.scrollTop, k = kmDraft, S = KIN_SPECIES[k.species], fl = S.plan === 'float';
   kmPics = [];
   const as = (o) => cleanKin({ ...k, ...o, id: k.id, name: k.name });
   let h = '';
@@ -10494,7 +10472,6 @@ function kmPaint(fresh = true) {
   for (const b of box.querySelectorAll('[data-pic]')) { const c = b.querySelector('canvas'); if (c) drawKinThumb(c, kmPics[+b.dataset.pic], 2); }
   const field = box.querySelector('#kmField');
   if (field) field.addEventListener('input', () => { kmDraft.name = field.value.replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, 16); $('#kmName').textContent = kmDraft.name || ' '; kmChanged(); });
-  rowsBack(box, xs, fresh);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } else box.scrollTop = y;
   kmYours(); kmFoot();
 }
