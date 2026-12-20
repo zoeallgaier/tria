@@ -7985,12 +7985,12 @@ button.card-song-play:active { transform: scale(0.9); }
 .daily-answered { display: flex; align-items: center; gap: 0.55rem; min-width: 0; }
 .daily-faces { display: flex; }
 .daily-face.avatar {
-  width: 24px;
-  height: 24px;
-  font-size: 0.85rem;
+  width: 34px;
+  height: 34px;
+  font-size: 1.1rem;
   border: 2px solid color-mix(in srgb, var(--text) 30%, var(--bg));
 }
-.daily-face.avatar + .daily-face.avatar { margin-left: -0.5rem; }
+.daily-face.avatar + .daily-face.avatar { margin-left: -0.65rem; }
 .daily-count { font-size: 0.82rem; color: var(--muted); }
 
 /* The invitation, on the card. Everything it looks like is declared once up in
@@ -9909,7 +9909,7 @@ body.chat-answering .msg-list { padding-bottom: calc(1rem + 44px + 1.4rem + 2px)
 .week-card-kicker { margin-top: 0.3rem; }
 /* The host, as the daily card wears who has answered (.daily-answered,
    .daily-face), leading the card. */
-.week-card-who { min-height: 28px; }
+.week-card-who { min-height: 38px; }
 .week-card-who .daily-count { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .week-card-x {
   position: absolute;
