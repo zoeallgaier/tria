@@ -1,8 +1,8 @@
 # Kin, your Mini's companion
 
-An outline, written 2026-12-20, before any code. Nothing here is built yet. When
-a piece is built, its section gets the names as they landed and the date, the way
-mini-city.md does.
+An outline written 2026-12-20, then built the same day (see **Built**, next).
+The outline's sections below stay as the plan for what isn't built yet; a built
+piece's section names the code as it landed.
 
 Zoe, 2026-12-20: "Create 'Kin' your mini's companion. Kin are customizable options
 for companions that follow you around the map and can be a charm on your profile.
@@ -13,12 +13,74 @@ customiation outline and design ... for now make one base model and then we will
 create subspecies and customization. I just want an outline so the architecture is
 correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
 
+## Built (2026-12-20)
+
+Zoe, with the moodboard: "go crazy I love this!!!!! add water kin in the floating
+orb. make sure people can name their kin and save kin that they can show at
+different times."
+
+**The look** is the moodboard's: chibi, a big head on a small body, dot eyes, a
+pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
+`edge` argument; the Minis keep theirs). Everything is in
+`games/triacity/index.html`, the KIN block before THE BRIDGE.
+
+- **Species built** (`KIN_SPECIES`): on `quad`, Dog (Mutt, Shiba, Corgi, Pug,
+  Beagle, Husky, Dalmatian), Cat (Tabby, Orange, Tuxedo, Calico, Siamese, Void,
+  Blue), Bunny (Lop, Dutch, Snow, Wild; it hops), Red panda (Himalayan,
+  Chinese), Capybara (and one with a yuzu on its head), Fox (Red, Arctic,
+  Fennec), Bear (Brown, Black, Panda, Polar); on `float`, **water Kin** in a
+  floating orb of water (sand, weed, a glint, bubbles rising): Axolotl,
+  Goldfish, Jellyfish, Pufferfish, each in four looks. A species is `plan`,
+  `sound`, `treat`, `flav` (its idle flavours), `line` (its card's sentence),
+  `coats`, `patterns`, `names` (ideas) and `forms` `[key, KQ(proportions),
+  [coat, coat2, pattern], label, status?]`.
+- **The art**: `kinQuadSide` (stand, walk, sit, lie, sleep, bow, sniff, hop),
+  `kinQuadFront` (sit, beg, belly), `kinFloat` (the orb and its swimmer, puff),
+  read by `kinPixels(k, 'view-base+mods')`, cached by `kinSpr` (`KIN_SPR`).
+- **Saved Kin, named, one out** (rule 4 as built): `home.kin` is
+  `{v: 1, out, list}`, up to `KIN_MAX` (12), each `{id, species, form, coat,
+  coat2, pattern, eyes, body, wear, wearC, name}`, kept by name (`cleanKin`,
+  `cleanKinHome`, `outKin`). `out` is the one with you, or null.
+- **Its life** (`stepKinF`, `kinPoseF`, `stepKins`): it walks your crumbs
+  `KIN_GAP` behind, bounds when far, catches up in sparkles in your colour past
+  `KIN_FAR`, and when you stop it comes to your side (the side it's nearer, never
+  across your feet). It sits, lies down, sleeps (sooner at night), and now and
+  then wags, sniffs, play bows, yawns, flicks an ear, grooms or does a binky
+  (`KIN_FLAV`), says its sound (`KIN_BUBBLE`: woof, purr, paw, bub), shakes off
+  after rain, answers your wave, catches your yawn, and meets other Kin.
+- **Taps** (`tapKin`, `showKinCard`): a tap is a pet (a heart, a lean); three in a
+  couple of seconds is love (a belly up, or a puffer's puff), once in a while.
+  Your Kin's card: Treat (it comes, your Mini tosses, it chews, crumbs), Play
+  (zoomies round you), Edit. Someone else's: "Kin of @them".
+- **The Kin maker** (`#kinMaker`, `openKinMaker`, `kmPaint`, `KM_TABS`): the Mini
+  maker's layout and rules with Kin's tabs, Yours, Kind, Coat (natural, then
+  Bright, `KIN_FUN`), Look (eyes, and body: three legs, wheels, one eye, a grey
+  muzzle, never shuffled), Wear (`KIN_WEAR`; a swimmer's orb tint, `KIN_ORB`; the
+  service vest PROTECTED), Name (a 16px field, up to 16 characters, and idea
+  chips). Done takes the one you're on out. The Mini maker's corner has Kin and
+  the Kin maker's has Mini. The dock is My Mini and My Kin (Meet a Kin before
+  your first).
+- **The charm** (`kinCharmShot`, `{tria: kincharm}` in the `?face` frame; in
+  Tria `makeKinCharm`, `refreshKinCharms`, `useKinAsCharm`,
+  `tria:kin-charm:<uid>` keyed by the Kin's id): Make it a charm on your Kin's
+  card after Done and in Yours. Each charm follows its own Kin; a name isn't
+  drawn, so a rename redraws nothing. **Not built yet**: a My Kin tile in Edit
+  profile's Charms, an earned sheet for the first Kin, hanging a Kin on the tree.
+- **On the account** (`supabase/kin.sql`, `Store.probeKin`, `Store.kinReady`):
+  a `kin jsonb` on `city_homes`, at most 6000 bytes. Until it runs, Kin stay on
+  each phone and no one else's Kin show; `saveHome` names the column only once
+  the probe answers.
+- **Not built yet**: the `low`, `biped`, `bird`/Avian, `flutter` and `crab` plans
+  (dinosaurs, birds, butterflies, crabs), a back view, riding (the Mini's
+  anchors), the action button saying Pet, holding a small Kin, Kin in
+  Discover's `?watch`.
+
 ## The words
 
 - **Kin**, one or many ("your Kin", "Lulu's Kin", "three Kin by the fountain").
   In code `kin` (`home.kin`, `KIN_*`, `kinPixels`), the same word both sides.
 - You **meet** your Kin, never adopt or buy it. It is never "owned" on screen:
-  "your Kin", "Kin of @lulu", never "@lulu's pet".
+  "your Kin", "Kin of @lulu", never "@lulu's pet". 
 - A **species** is what it is (Dog, Axolotl, Utahraptor). A **form** is its
   subspecies or breed (Corgi, Tabby, Snow leopard), what "subspecies" meant in
   Zoe's ask. A **plan** is its body (four legs, two legs, wings) and only lives in
@@ -35,8 +97,10 @@ correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
    or notifies by itself.
 3. **A Kin is never guessed.** Residents without one walk alone. Unlike
    `seededMini`, nobody gets a Kin they didn't choose.
-4. **One Kin at a time.** You can change its species or form any time and lose
-   nothing, but there is no collection to fill, so no grind.
+4. **One Kin out at a time.** Since 2026-12-20 you can save up to twelve, each
+   named, and pick which one comes out (Zoe: "save kin that they can show at
+   different times"). There is still nothing to collect: no locked species, no
+   count of how many you have, no grind.
 5. **It is a sprite, a pure function of the Kin.** The hour, the weather, the
    season and the person are laid over it, never drawn into it, as with a Mini.
 6. **Kept by name, not by index.** A Mini is kept as indices and needed `namesV1`
@@ -82,13 +146,13 @@ angles.
 
 | Plan | Who | Moves by | Can |
 |---|---|---|---|
-| `quad` | dogs, cats, big cats, bears, deer, foxes, red panda, farm animals, elephant, capybara, the four-legged dinosaurs | walk, trot, bound | sit, lie, roll over, beg, dig, shake off |
+| `quad` | dogs, cats, big cats, bears, deer, foxes, red panda, farm animals, elephant, capybara, parasarolophus, maiasaurus, triceratops, brachiosaurus | walk, trot, bound | sit, lie, roll over, beg, dig, shake off |
 | `low` | lizards, tortoise, axolotl, pangolin, crocodilians | scurry, pause, scurry | bask, tongue flick, ride a shoulder (small ones) |
-| `biped` | T. rex, Utahraptor, Allosaurus, penguins, chickens, ducks, kakapo, monkeys (they sit upright) | step, waddle or run | hop, flap, sit back on the tail, ride a shoulder (monkey) |
-| `bird` | songbirds, parrots, owls, crows | hop on the ground, fly to catch up | perch on the Mini's shoulder or head, preen |
+| `biped` | T. rex, Utahraptor, Allosaurus, therizinosaurus, Dilophosaurus, Carnotaurus, penguins, shoebill stork, chickens, ducks, kakapo, monkeys (they sit upright) | step, waddle or run | hop, flap, sit back on the tail, ride a shoulder (monkey) |
+| `Avian` | songbirds, parrots, mckaws, toucans, owls, crows, archeaopteryx, pteranodon, dragon (ghibli style) | hop on the ground, fly to catch up | perch on the Mini's shoulder or head, preen |
 | `flutter` | butterflies, moths, bees, dragonflies, fireflies, hummingbirds | always in the air, orbiting | land on the Mini's head or hand, glow at night (firefly) |
 | `crab` | crabs | sideways scuttle | wave a claw, dig into sand on the beach |
-| `float` (later) | water Kin: axolotl, sea turtle, jellyfish, seahorse | drift beside you in a water orb | swirl, bubble |
+| `float` | water Kin: axolotl, sea turtle, jellyfish, seahorse, ammonite, mososaurus, plesiosaurus, dolphin, orca | drift beside you in a water orb | swirl, bubble |
 
 **Views.** As a Mini has three (front, from behind, turned and flipped for
 left), a Kin has `front`, `back` and `side` (flipped). Walking up the screen
@@ -248,8 +312,8 @@ a guide dog without asking.
 
 - **On the phone**: `home.kin` beside `home.mini` and `home.room`
   (`triacity.home.<id>`).
-- **On the account**: a new `kin jsonb` column on `city_homes`, checked at 1000
-  bytes or less, in `supabase/kin.sql` (additive; folded into schema.sql). It
+- **On the account**: a new `kin jsonb` column on `city_homes`, checked at 6000
+  bytes or less (twelve Kin of about 170 bytes), in `supabase/kin.sql` (additive; folded into schema.sql). It
   needs `Store.kinReady`, off a probe that selects `kin` (an unknown column
   answers 42703). **Until it runs, `saveHome` must leave `kin` out of the upsert**,
   or the unknown column fails every save of the Mini too. Kin stay on the phone
@@ -340,11 +404,9 @@ step.
 
 ## Open for Zoe
 
-- **The moodboard didn't come through** in the 2026-12-20 message (no image
-  arrived), so nothing here is drawn from it yet.
-- Where you first meet your Kin: the maker's switch alone, or also a spot in the
-  city (the Commons' great lawn)?
-- Fun coat colours (Tria teal, lilac, pink), the way hair has dyes, or natural
-  coats only?
-- A Kin's name is free text shown to everyone in the city. Keep it, or leave
-  names off?
+- Where you first meet your Kin: the maker alone (Meet a Kin in the dock, as
+  built), or also a spot in the city (the Commons' great lawn)?
+
+Answered 2026-12-20 by the build Zoe asked for: the moodboard came (the look
+above); names are kept and shown on a Kin's card; fun coats are in, as Bright
+after the natural ones.

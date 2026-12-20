@@ -34173,6 +34173,91 @@
     }, () => {});
   }
 
+  /* A KIN AS A CHARM (2026-12-20, Zoe: Kin "can be a charm on your
+     profile"). As the Mini's: Mini City draws it (kinCharmShot, through the
+     same ?face frame, `kincharm`), it is uploaded as one of your sticker
+     charms and worn, no new column. Asked for by name from the city: Make it
+     a charm on your Kin's card, after Done, and in the Kin maker's Yours.
+     EACH FOLLOWS ITS KIN: which sticker each Kin became and what it was drawn
+     from are kept on this phone (`tria:kin-charm:<id>`, by the Kin's id), and
+     a home saved with that Kin changed draws it again and swaps it where it
+     was worn (refreshKinCharms). Deleting the sticker ends it; a Kin let go
+     leaves its charm yours. Its name is never drawn, so a rename redraws
+     nothing. */
+  const KIN_CHARM_KEY = (id) => 'tria:kin-charm:' + id;
+  const kinDrawnOf = (kin) => { const { id, name, ...look } = kin || {}; return JSON.stringify(look); };
+  function kinCharmsKept(id) {
+    try {
+      const k = JSON.parse(localStorage.getItem(KIN_CHARM_KEY(id)) || 'null');
+      return k && typeof k === 'object' && !Array.isArray(k) ? k : {};
+    } catch { return {}; }
+  }
+  function keepKinCharm(id, kinId, v) {
+    const all = kinCharmsKept(id);
+    if (v) all[kinId] = v; else delete all[kinId];
+    try { localStorage.setItem(KIN_CHARM_KEY(id), JSON.stringify(all)); } catch { /* private */ }
+  }
+  // The sticker key of this Kin as a charm, drawn and uploaded if it isn't yet
+  // (or if the Kin changed since, replacing the old one where it was worn). null on any failure.
+  async function makeKinCharm(kin, have) {
+    const me = Store.currentUser();
+    if (!me || !kin || typeof kin.id !== 'string') return null;
+    const key = kinDrawnOf(kin);
+    const kept = kinCharmsKept(me.id)[kin.id];
+    const old = kept && isCustomCharm(kept.k) && have.includes(kept.k) ? kept.k : null;
+    if (old && kept.key === key) return old;
+    if (!old && have.length >= STICKER_MAX) { toast('Your charms are full. Delete one to make room.'); return null; }
+    const src = await miniFace(kin, null, 'kincharm');
+    if (!src) { toast('Couldn’t draw your Kin, try again.'); return null; }
+    let k;
+    try { k = await Store.uploadSticker(src); } catch { toast('Couldn’t add that charm.'); return null; }
+    keepKinCharm(me.id, kin.id, { k, key });
+    const seen = stickersSeen(me.id).filter(x => x !== old);
+    seeStickers(me.id, stickerOrder([...seen, k]));
+    if (old) {
+      const worn = Store.currentUser()?.charms || [];
+      if (worn.includes(old)) await wearCharms(worn.map(x => (x === old ? k : x)));
+      Store.dropSticker(old);
+    }
+    return k;
+  }
+  // After a home is saved in the city: each Kin that is a charm follows its Kin.
+  function refreshKinCharms(K) {
+    const me = Store.currentUser();
+    if (!me || !K || typeof K !== 'object' || !Array.isArray(K.list)) return;
+    const kept = kinCharmsKept(me.id);
+    const owed = K.list.filter(k => k && kept[k.id] && kept[k.id].key !== kinDrawnOf(k));
+    if (!owed.length) return;
+    Store.myStickers().then(async (list) => {
+      if (!list) return;
+      let changed = false;
+      for (const kin of owed) {
+        if (!list.includes(kept[kin.id].k)) { keepKinCharm(me.id, kin.id, null); continue; }   // deleted: it ends
+        const k = await makeKinCharm(kin, list);
+        if (k) { changed = true; list = list.filter(x => x !== kept[kin.id].k).concat(k); }
+      }
+      if (changed) repaintOwnCharms();
+    }).catch(() => {});
+  }
+  // Make it a charm, from the city: this Kin made a charm and worn. True or false on every path.
+  async function useKinAsCharm(kin) {
+    try {
+      const me = Store.currentUser();
+      if (!me || !Store.charmsReady()) { toast('Charms aren’t ready yet.'); return false; }
+      const have = (await Store.myStickers()) || stickersSeen(me.id);
+      const k = await makeKinCharm(kin, have);
+      if (!k) return false;
+      const worn = Store.currentUser()?.charms || [];
+      if (!worn.includes(k) && !(await wearCharms([...worn, k].slice(-2)))) return false;
+      repaintOwnCharms();
+      const name = typeof kin.name === 'string' && kin.name.trim() ? kin.name.trim().slice(0, 16) : 'Your Kin';
+      toast(`${name} is a charm now.`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   function cityInit(post) {
     const meU = Store.currentUser();
     // oldest account first: a home's number in the city is its resident's place in signing up
@@ -34207,9 +34292,9 @@
       sent = true;
       if (homes) {
         const by = new Map(homes.map(h => [h.id, h]));
-        for (const r of residents) { const h = by.get(r.id); if (h) r.mini = h.mini; }
+        for (const r of residents) { const h = by.get(r.id); if (h) { r.mini = h.mini; if (h.kin) r.kin = h.kin; } }
         const mine = meU && by.get(meU.id);
-        if (mine) city.home = { mini: mine.mini, room: mine.room, at: mine.at };
+        if (mine) city.home = { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, at: mine.at };
       }
       post({ tria: 'init', city });
     };
@@ -34224,7 +34309,7 @@
       if (!sent) send(homes);
       else if (homes) {
         const mine = meU && homes.find(h => h.id === meU.id);
-        post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini })), home: mine ? { mini: mine.mini, room: mine.room, at: mine.at } : undefined });
+        post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini, kin: h.kin || undefined })), home: mine ? { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, at: mine.at } : undefined });
       }
     }, () => { clearTimeout(later); send(null); });
   }
@@ -34255,11 +34340,17 @@
         cityWhere(!!m.ask).then((w) => post({ tria: 'where', ask: !!m.ask, ...w }));
       } else if (m.cd === 'home' && g.city) {
         if (m.home && typeof m.home === 'object') {
-          Store.saveHome({ mini: m.home.mini, room: m.home.room });
+          // (one too big to keep is left out, so the account's stays as it was)
+          const kin = !m.home.kin ? null : typeof m.home.kin === 'object' && JSON.stringify(m.home.kin).length <= 6000 ? m.home.kin : undefined;
+          Store.saveHome({ mini: m.home.mini, room: m.home.room, kin });
           refreshMiniFace(m.home.mini);   // a face that is your Mini follows it
           refreshMiniCharm(m.home.mini);  // and so does a charm that is
           earnMiniCharm(m.home.mini);     // and the first one saved earns it
+          refreshKinCharms(kin);          // a Kin that is a charm follows its Kin
         }
+      } else if (m.cd === 'kincharm' && g.city) {
+        // Make it a charm on a Kin's card or in the Kin maker: that Kin, drawn, uploaded and worn
+        if (Store.isAuthed() && m.kin && typeof m.kin === 'object') useKinAsCharm(m.kin);
       } else if (m.cd === 'found' && g.city) {
         // an animal tapped in the city: its charm, the first time (foundAnimal)
         if (Store.isAuthed() && typeof m.kind === 'string') foundAnimal(m.kind);

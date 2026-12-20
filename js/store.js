@@ -4807,12 +4807,27 @@ const Store = (() => {
     return !!cityLive;
   }
   const cityReady = () => cityLive === true && !!state.session;
-  // every home you can read: [{ id, mini, room, at }] (at in ms), or null without the table
+  /* KIN (kin.sql): your Kin, the companions you've made and which one is out
+     with you, `{ v, out, list }` in `city_homes.kin`. `kinReady` is false until
+     the column answers; till then each phone keeps its own Kin and no one
+     else's is seen, and saveHome never names the column. */
+  let kinLive = null;
+  async function probeKin() {
+    if (!(await probeCity())) return false;
+    if (kinLive !== null) return kinLive;
+    const { error } = await sb.from('city_homes').select('kin').limit(1);
+    kinLive = !error;
+    if (error && error.code !== '42703' && error.code !== 'PGRST204') kinLive = null;   // a blip: ask again later
+    return !!kinLive;
+  }
+  const kinReady = () => kinLive === true && !!state.session;
+  // every home you can read: [{ id, mini, room, kin, at }] (at in ms), or null without the table
   async function cityHomes() {
     if (!(await probeCity())) return null;
-    const { data, error } = await sb.from('city_homes').select('user_id, mini, room, updated_at').limit(5000);
+    const kin = await probeKin();
+    const { data, error } = await sb.from('city_homes').select('user_id, mini, room, updated_at' + (kin ? ', kin' : '')).limit(5000);
     if (error) return null;
-    return (data || []).map(r => ({ id: r.user_id, mini: r.mini, room: r.room, at: Date.parse(r.updated_at) || 0 }));
+    return (data || []).map(r => ({ id: r.user_id, mini: r.mini, room: r.room, kin: r.kin && typeof r.kin === 'object' ? r.kin : null, at: Date.parse(r.updated_at) || 0 }));
   }
   /* MINI CITY'S LIGHTS (city-lights.sql): a Set of the ids who opened Tria
      today or yesterday, or null until the function answers. Otherwise a window
@@ -4834,10 +4849,13 @@ const Store = (() => {
     for (const l of state.likes) note(l.user, l._ts);
     return seen;
   }
-  async function saveHome({ mini, room }) {
+  // `kin` goes only once kin.sql has run (probeKin), and only when it's handed in
+  async function saveHome({ mini, room, kin }) {
     const me = currentUser();
     if (!me || !mini || typeof mini !== 'object' || !(await probeCity())) return { ok: false };
-    const { error } = await sb.from('city_homes').upsert({ user_id: me.id, mini, room: room || null, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+    const row = { user_id: me.id, mini, room: room || null, updated_at: new Date().toISOString() };
+    if (kin !== undefined && (await probeKin())) row.kin = kin && typeof kin === 'object' ? kin : null;
+    const { error } = await sb.from('city_homes').upsert(row, { onConflict: 'user_id' });
     if (error) { console.warn('[tria] city home not saved:', error.message); return { ok: false }; }
     return { ok: true };
   }
@@ -4977,7 +4995,7 @@ const Store = (() => {
   return {
     noteOpen,
     // Minigames
-    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeTree, treeReady, treeCharms, hangTreeCharm, takeDownTreeCharm, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
+    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeTree, treeReady, treeCharms, hangTreeCharm, takeDownTreeCharm, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
     init, refresh, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth

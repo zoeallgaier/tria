@@ -771,14 +771,16 @@ create or replace function public.comment_replies()
 returns boolean language sql immutable as $$ select true $$;
 grant execute on function public.comment_replies() to anon, authenticated;
 
--- Tria City: a Mini and a room per person (tria-city.sql).
+-- Tria City: a Mini and a room per person (tria-city.sql), and their Kin (kin.sql).
 create table if not exists public.city_homes (
   user_id    uuid primary key references public.users(id) on delete cascade,
   mini       jsonb not null,
   room       jsonb,
+  kin        jsonb,
   updated_at timestamptz not null default now(),
   constraint city_homes_mini check (jsonb_typeof(mini) = 'object' and octet_length(mini::text) <= 2000),
-  constraint city_homes_room check (room is null or (jsonb_typeof(room) = 'object' and octet_length(room::text) <= 20000))
+  constraint city_homes_room check (room is null or (jsonb_typeof(room) = 'object' and octet_length(room::text) <= 20000)),
+  constraint city_homes_kin check (kin is null or (jsonb_typeof(kin) = 'object' and octet_length(kin::text) <= 6000))
 );
 
 alter table public.city_homes enable row level security;

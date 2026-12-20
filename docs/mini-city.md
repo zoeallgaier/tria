@@ -4,6 +4,15 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Kin, your Mini's companion (2026-12-20)
+
+Kin walk with their Minis in the city: they are items of kind `'kin'` in
+`depthOrder` (their footprint `boxOf`, a tap `tapKin` in `hitAt`), stepped after
+the player (`stepKins` in `frame()`), drawn with their shadow and bubble
+(`drawKinShadow`, `drawKinOver`). A resident's Kin comes in on `init` and
+`homes` as `r.kin`. The Mini maker's corner switches to the Kin maker. All of it
+is in [kin.md](kin.md).
+
 ## The Christmas tree, close up, and its charms (2026-12-20)
 
 Zoe: "Make a closer up detail view for tapping the christmas tree in mini city,

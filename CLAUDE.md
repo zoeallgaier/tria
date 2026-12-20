@@ -231,11 +231,14 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
-- **An outline, nothing built yet** (2026-12-20). Never "pet". **A Kin needs
-  nothing** (no meter, no decay, no count), is never guessed, one at a time, kept
-  by NAME. Body plans (`quad`, `biped`, `bird`, `flutter`, ...) are parametric rigs
-  on the city's `painter`; a species is numbers and parts on a plan. Base model:
-  the Mutt on `quad`. Needs `kin.sql` (`Store.kinReady`) before `saveHome` sends it.
+- **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): dogs,
+  cats, bunnies, red panda, capybara, fox, bears on `quad`, and water Kin in a
+  floating orb on `float`. Never "pet". **A Kin needs nothing** (no meter, no
+  decay, no count), is never guessed, kept by NAME. Up to twelve saved and named,
+  one out (`home.kin` `{v, out, list}`); the Kin maker (`openKinMaker`), a Kin
+  charm (`useKinAsCharm`). Body plans are parametric rigs on the city's
+  `painter`; `biped`, birds, `flutter`, `crab` are next. Needs `kin.sql`
+  (`Store.kinReady`) to sync and be seen; `saveHome` names `kin` only once ready.
 
 ### Elsewhere
 
