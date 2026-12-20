@@ -217,6 +217,9 @@ html.face body{display:none}
    rows nor the pane name one axis (pan-x pan-y), so iOS locks a swipe to whichever way it goes */
 .mk-pane{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
   padding:6px 0 20px;display:flex;flex-direction:column;gap:16px}
+/* a group never gives up height to fit the pane: the pane scrolls instead. A sliding row is overflow:auto, so it
+   would shrink to nothing (the Kin maker's Family chips did, 2026-12-20, under an Animal row) */
+.mk-pane > *{flex:none}
 .mk-pane.swap > *{animation:fade var(--dur-quick) var(--ease) both}
 .mk-note{margin:0;padding:0 14px;font-size:.86rem;line-height:1.45;color:var(--muted)}
 .mk-group{display:flex;flex-direction:column;gap:6px}
@@ -10525,7 +10528,7 @@ function kmPaint(fresh = true) {
   if (kmTab === 'kind') {
     // family, then animal, then breed
     const fam = kinFamily(k.species);
-    h += `<span class="mk-k">Family <b>${esc(fam[0])}</b></span><div class="km-fams" role="radiogroup" aria-label="Family">${KIN_FAMILIES.map(f => `<button class="part" type="button" role="radio" data-kk="family" data-v="${esc(f[0])}" aria-checked="${f === fam}" aria-selected="${f === fam}">${esc(f[0])}</button>`).join('')}</div>`;
+    h += `<div class="mk-group"><span class="mk-k" id="km-family">Family</span><div class="km-fams" role="radiogroup" aria-labelledby="km-family">${KIN_FAMILIES.map(f => `<button class="part" type="button" role="radio" data-kk="family" data-v="${esc(f[0])}" aria-checked="${f === fam}" aria-selected="${f === fam}">${esc(f[0])}</button>`).join('')}</div></div>`;
     if (fam[1].length > 1) h += kmGroup('species', 'Animal', fam[1].map(n => [n, n, kinDefault(n)]), k.species, 'pic');
     h += kmGroup('form', KM_BREED[k.species] || 'Kind', S.forms.map(f => [f[0], f[0], as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, 'pic', kinForm(k)[3]);
     const st = kinStatus(k);
