@@ -6,6 +6,18 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE CHRISTMAS TREE (2026-12-19)** (Zoe: "put a big cute christmas tree in the park lawn", then "not curved like
+whoville. make it more mini city themed"). In the middle of the great lawn (`XMAS`, at `LAWN`'s centre), `xmasO(ph)`:
+a tall straight tree in the town's hand, the city's `fir` in six puffy tiers, each hem scalloped and swagged (pearl
+beads, then gold, by turns), a bauble at every swag's peak (pearl, blush, aero glass, gold, teal), bulbs in two rows a
+tier that twinkle in two sets, warm gold and Tria teal (two kept sprites, `XMAS_PH`; the lit set is '!' so it shines
+after dark; the second waits till you're walking, as a tree's variants do), a teal four point sparkle on top as
+Tria's sparkles are drawn, and a low pearl planter with a teal band round its foot, presents inside. It throws a
+shadow, pools warm light at night, is solid (`XMAS.r`), and a tap or A at its front shows its card (`XMAS_AT`, no
+button). **Seasonal**: only from November 25 to January 6 on Utah's clock (`xmasOn`, so `?day=` looks), and
+outside that it isn't even traced. A first try leaned each tier off the last with a tip curling over to hang a
+gold star, on a red velvet skirt; that is history.
+
 **THE MAKER, AUDITED (2026-12-19)** (Zoe: "audit mini city and check for any UXUI issues especially with the mini
 customization"). Driven headless in WebKit at 390, 375, 320 and 1024 wide, every tab and part. Fixed: an option's
 name takes two lines, never an ellipsis ("Prosthetic a…", "Running bla…", "Limb differe…"), the pictures of a row
