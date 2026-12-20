@@ -21837,13 +21837,15 @@
     let stickers = stickerOrder([...stickersSeen(me.id), ...worn]);
     const gone = new Set();
     const stickerSheet = nativeShell() && !!window.Capacitor?.isPluginAvailable?.('TriaSticker');
+    // your Mini as a charm (MY MINI AS A CHARM) is a sticker named for what it is
+    const miniK = () => miniCharmKept(me.id)?.k || '';
     const tile = (c) => {
       const has = c.custom || held.includes(c.key);
       return `<button type="button" class="charm-tile${has ? '' : ' charm-tile--locked'}" data-charm="${esc(c.key)}"` +
           (has ? ` aria-pressed="${worn.includes(c.key)}"` : ' disabled') + `>` +
         (has ? svgIcon('check', 'charm-tile-check') : '') +
         charmSvg(c.key) +
-        `<span class="charm-tile-name">${esc(c.name)}</span>` +
+        `<span class="charm-tile-name">${esc(c.custom && c.key === miniK() ? 'My Mini' : c.name)}</span>` +
         (has ? '' : `<span class="charm-tile-how">${esc(c.how)}</span>`) +
       `</button>`;
     };
@@ -21854,6 +21856,11 @@
         `<p class="charm-pick-hint">Wear up to two on your photo.</p>` +
         `<div class="charm-grid">${CHARMS.map(tile).join('')}` +
           stickers.map(k => tile(charmOf(k))).join('') +
+          `<button type="button" class="charm-tile charm-tile--mini">` +
+            `<span class="charm-add-face is-drawing"></span>` +
+            `<span class="charm-tile-name">My Mini</span>` +
+            `<span class="charm-tile-how">Wear your Mini.</span>` +
+          `</button>` +
           (stickerSheet
             ? `<button type="button" class="charm-tile charm-tile--add">`
             : `<label class="charm-tile charm-tile--add">`) +
@@ -21862,11 +21869,55 @@
             `<span class="charm-tile-how">${stickerSheet ? 'Add an emoji or sticker.' : 'Choose a picture.'}</span>` +
             (stickerSheet ? `</button>` : `<input class="charm-add-file" type="file" accept="image/*"></label>`) +
           `</div>`,
-      wire: (scrim) => {
+      wire: (scrim, close) => {
         const grid = scrim.querySelector('.charm-grid');
         const add = scrim.querySelector('.charm-tile--add');
         const addHow = add.querySelector('.charm-tile-how');
         const addFile = add.querySelector('.charm-add-file');
+        // stickers land before My Mini, which sits by New charm
+        const miniTile = scrim.querySelector('.charm-tile--mini');
+        const miniFaceEl = miniTile.querySelector('.charm-add-face');
+        const syncMini = () => { miniTile.hidden = !!miniK() && stickers.includes(miniK()); };
+        syncMini();
+        // drawn as the sheet opens: { mini, src }, 'none' without a Mini, null if it failed
+        const miniDrawn = myMini().then(m => (m ? miniFace(m, null, 'charm').then(src => (src ? { mini: m, src } : null)) : 'none'), () => null);
+        miniDrawn.then((f) => {
+          if (!miniTile.isConnected) return;
+          miniFaceEl.classList.remove('is-drawing');
+          if (f === 'none') {
+            miniFaceEl.innerHTML = svgIcon('plus');
+            miniTile.querySelector('.charm-tile-name').textContent = 'Make your Mini';
+            miniTile.querySelector('.charm-tile-how').textContent = 'In Mini City.';
+          } else if (f) {
+            miniFaceEl.innerHTML = `<img src="${f.src}" alt="">`;
+          } else {
+            miniTile.querySelector('.charm-tile-how').textContent = 'Couldn’t draw it.';
+          }
+        });
+        let miniBusy = false;
+        miniTile.addEventListener('click', async () => {
+          if (miniBusy) return;
+          hapticPick();
+          const f = await miniDrawn;
+          if (f === 'none') { close(() => go('#/games/triacity')); return; }
+          if (!f) { toast('Couldn’t draw your Mini, try again.'); return; }
+          miniBusy = true;
+          miniTile.classList.add('is-busy');
+          try {
+            const k = await makeMiniCharm(f.mini, stickers);
+            if (!k || !scrim.isConnected) return;
+            if (!stickers.includes(k)) {
+              stickers = [...stickers, k];
+              miniTile.insertAdjacentHTML('beforebegin', tile(charmOf(k)));
+            }
+            syncAdd();
+            syncMini();
+            await wear([...worn.filter(x => x !== k), k].slice(-2));
+          } finally {
+            miniTile.classList.remove('is-busy');
+            miniBusy = false;
+          }
+        });
         // At fifty, New charm says so and points at the hold.
         const full = () => stickers.length >= STICKER_MAX;
         const syncAdd = () => {
@@ -21880,7 +21931,8 @@
         // deleted on another phone shows up or goes here.
         const paintStickers = () => {
           grid.querySelectorAll('.charm-tile[data-charm^="i:"]').forEach(b => b.remove());
-          add.insertAdjacentHTML('beforebegin', stickers.map(k => tile(charmOf(k))).join(''));
+          miniTile.insertAdjacentHTML('beforebegin', stickers.map(k => tile(charmOf(k))).join(''));
+          syncMini();
         };
         syncAdd();
         Store.myStickers().then((list) => {
@@ -21940,7 +21992,9 @@
           gone.add(k);
           stickers = stickers.filter(x => x !== k);
           seeStickers(me.id, stickers);
+          if (k === miniK()) keepMiniCharm(me.id, null);   // your Mini charm, deleted: My Mini comes back
           syncAdd();
+          syncMini();
           Store.dropSticker(k);
           b.classList.add('is-leaving');
           setTimeout(() => b.remove(), prefersReduced() ? 0 : 220);
@@ -22006,7 +22060,7 @@
             const k = await Store.uploadSticker(await stickerPng(source));
             stickers = [...stickers, k];
             seeStickers(me.id, stickers);
-            add.insertAdjacentHTML('beforebegin', tile(charmOf(k)));
+            miniTile.insertAdjacentHTML('beforebegin', tile(charmOf(k)));
             syncAdd();
             await wear([...worn, k].slice(-2));
           } catch {
@@ -30435,6 +30489,8 @@
       } },
       ...(typeof useMiniAsFace === 'function'
         ? [{ label: 'Make it my photo', icon: 'profile', run: () => useMiniAsFace(mini) }] : []),
+      ...(typeof useMiniAsCharm === 'function' && Store.charmsReady()
+        ? [{ label: 'Make it a charm', icon: 'charm', run: () => useMiniAsCharm(mini) }] : []),
       { label: 'More ways to share', icon: 'send', run: () => sharePictureOut(async () => (await card()).src, me, 'my-mini', 'Couldn’t share your Mini.') },
     ];
     sendPictureSheet({ title: 'Share your Mini', photo: card, text: 'My Mini, from Mini City.', failed: 'Couldn’t send your Mini.', items, rowsFirst: true });
@@ -33263,8 +33319,10 @@
     if (me && me.accent === 'none') return ['#f1efea', '#d9d6cf'];
     return ['#33d4d6', '#00cc9e'];
   }
-  function miniFace(mini, bg) {
-    const key = faceKeyOf(mini, bg);
+  // `kind` 'charm' asks for the Mini as a charm instead (charmShot: head and
+  // shoulders on nothing, no `bg`), the same frame and the same bridge
+  function miniFace(mini, bg, kind = 'face') {
+    const key = kind + faceKeyOf(mini, bg);
     if (miniFaces.has(key)) return miniFaces.get(key);
     const job = new Promise((resolve) => {
       const frame = document.createElement('iframe');
@@ -33285,8 +33343,8 @@
         const m = e.data;
         if (!m || typeof m !== 'object') return;
         if (m.cd === 'ready') {
-          try { frame.contentWindow.postMessage({ tria: 'face', mini, id: Store.currentUser()?.id || 'me', bg }, location.origin); } catch { finish(null); }
-        } else if (m.cd === 'face') finish(typeof m.src === 'string' && m.src.startsWith('data:image/png') ? m.src : null);
+          try { frame.contentWindow.postMessage({ tria: kind, mini, id: Store.currentUser()?.id || 'me', bg }, location.origin); } catch { finish(null); }
+        } else if (m.cd === kind) finish(typeof m.src === 'string' && m.src.startsWith('data:image/png') ? m.src : null);
       };
       timer = setTimeout(() => finish(null), 12000);
       window.addEventListener('message', onMsg);
@@ -33353,6 +33411,82 @@
       syncThemeIcon();
       paintBrandBand();
       toast('Your Mini is your photo now.');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /* MY MINI AS A CHARM (2026-12-19, Zoe: "make it so I can make my mini a
+     charm"). Mini City draws it (charmShot: the head and shoulders on
+     nothing, through miniFace's frame) and it is uploaded as one of your
+     sticker charms, so it is worn, held, deleted and seen by everyone as any
+     sticker is, with no new column. The charms picker's My Mini tile makes it
+     (gone while you have one), and Mini City's Share sheet has Make it a
+     charm. IT FOLLOWS YOUR MINI: which sticker it is and what it was drawn
+     from are kept on this phone (`tria:mini-charm:<id>`), and a Mini saved in
+     the city draws it again, uploads the new one, swaps it where it was worn
+     and deletes the old file (refreshMiniCharm). Deleting the sticker ends it. */
+  const MINI_CHARM_KEY = (id) => 'tria:mini-charm:' + id;
+  function miniCharmKept(id) {
+    try {
+      const k = JSON.parse(localStorage.getItem(MINI_CHARM_KEY(id)) || 'null');
+      return k && isCustomCharm(k.k) ? k : null;
+    } catch { return null; }
+  }
+  function keepMiniCharm(id, v) {
+    try { if (v) localStorage.setItem(MINI_CHARM_KEY(id), JSON.stringify(v)); else localStorage.removeItem(MINI_CHARM_KEY(id)); } catch { /* private */ }
+  }
+  // The sticker key of your Mini as a charm, drawn and uploaded if it isn't
+  // yet (or if your Mini changed since, replacing the old one everywhere).
+  // `have` is your stickers as known now. null on any failure.
+  async function makeMiniCharm(mini, have) {
+    const me = Store.currentUser();
+    if (!me || !mini) return null;
+    const key = faceKeyOf(mini, null);
+    const kept = miniCharmKept(me.id);
+    const old = kept && have.includes(kept.k) ? kept.k : null;
+    if (old && kept.key === key) return old;
+    if (!old && have.length >= STICKER_MAX) { toast('Your charms are full. Delete one to make room.'); return null; }
+    const src = await miniFace(mini, null, 'charm');
+    if (!src) { toast('Couldn’t draw your Mini, try again.'); return null; }
+    let k;
+    try { k = await Store.uploadSticker(src); } catch { toast('Couldn’t add that charm.'); return null; }
+    keepMiniCharm(me.id, { k, key });
+    const seen = stickersSeen(me.id).filter(x => x !== old);
+    seeStickers(me.id, stickerOrder([...seen, k]));
+    if (old) {
+      const worn = Store.currentUser()?.charms || [];
+      if (worn.includes(old)) await wearCharms(worn.map(x => (x === old ? k : x)));
+      Store.dropSticker(old);
+    }
+    return k;
+  }
+  // After a Mini is saved in the city: a Mini charm you still have follows it.
+  function refreshMiniCharm(mini) {
+    const me = Store.currentUser();
+    const kept = me && miniCharmKept(me.id);
+    if (!kept || !mini || typeof mini !== 'object' || kept.key === faceKeyOf(mini, null)) return;
+    Store.myStickers().then((list) => {
+      if (!list) return;
+      if (!list.includes(kept.k)) { keepMiniCharm(me.id, null); return; }   // deleted: it ends
+      return makeMiniCharm(mini, list).then((k) => { if (k) repaintOwnCharms(); });
+    }).catch(() => {});
+  }
+  // Mini City's Share sheet: your Mini made a charm and worn. True or false on every path.
+  async function useMiniAsCharm(mini) {
+    try {
+      const me = Store.currentUser();
+      if (!me || !Store.charmsReady()) return false;
+      const m = mini && typeof mini === 'object' ? mini : await myMini();
+      if (!m) { toast('Make your Mini first.'); return false; }
+      const have = (await Store.myStickers()) || stickersSeen(me.id);
+      const k = await makeMiniCharm(m, have);
+      if (!k) return false;
+      const worn = Store.currentUser()?.charms || [];
+      if (!worn.includes(k) && !(await wearCharms([...worn, k].slice(-2)))) return false;
+      repaintOwnCharms();
+      toast('Your Mini is a charm now.');
       return true;
     } catch {
       return false;
@@ -33443,6 +33577,7 @@
         if (m.home && typeof m.home === 'object') {
           Store.saveHome({ mini: m.home.mini, room: m.home.room });
           refreshMiniFace(m.home.mini);   // a face that is your Mini follows it
+          refreshMiniCharm(m.home.mini);  // and so does a charm that is
         }
       } else if (m.cd === 'go' && g.city) {
         // the Base (Zoe, 2026-12-03: "this will be where users can play the game"): CyberDefense's own sheet

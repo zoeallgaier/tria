@@ -99,6 +99,8 @@ The bullets below are what to know before you open it.
   (`openFaceSheet`, Photo or My Mini); Mini City draws the face in a hidden
   `?face` frame (`miniFace`, `faceShot`), a pixel PNG drawn `pixelated`. It
   follows the Mini and the Theme on that phone (`refreshMiniFace`).
+- **Your Mini as a charm** (2026-12-19): a sticker charm Mini City draws
+  (`charmShot`); My Mini tile in Charms, Make it a charm in Share. Follows the Mini.
 - **The held-up face** (2026-12-12): a tap on a profile's face or charm opens it
   on solid paper; Save someone's sticker charm, Share your own (DM or system sheet).
 - **Charms**: six earned firsts plus sticker charms (up to fifty, files in your
@@ -203,6 +205,7 @@ The bullets below are what to know before you open it.
   Provo) and the day lay over the art.
 - Everyone lives in Mini Heights; a home's number is its resident's signup number,
   top down; a lit window means they opened Tria today or yesterday, in their colour.
+- A Santa hat (2026-12-19) is `HAT`'s last option; new options only go on the end.
 - The Mini maker (fairness built in: a guessed Mini never guesses a disability
   or a faith, a fit never takes off what is someone's own). My Space is
   unreachable since 2026-12-12. The pad walks, one action button.

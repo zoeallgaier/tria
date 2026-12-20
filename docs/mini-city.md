@@ -6,6 +6,19 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE SANTA HAT (2026-12-19)** (Zoe: "add a santa hat for christmas"). `HAT`'s last option, `'Santa'` (a Mini keeps
+indices, so a new option only ever goes on the end). On the big Mini: the beanie's crown in `hatC`, lit on the left,
+its tip rising right and flopping over the side (`SANTA_TIP`) to a fur pompom by the temple, and a three row fur cuff
+round the brow (white with a soft dither, a scalloped shadow under). The chibi has the crown, a white cuff and the
+pompom over its right ear. It is in `L.covers`, so buns and knots don't poke through. Picking it in the maker sets
+`hatC` to Cherry (recolour after). Wearable all year, not gated by `xmasOn`.
+
+**YOUR MINI AS A CHARM (2026-12-19)** (Zoe: "make it so I can make my mini a charm"). `charmShot(m)`: the big Mini's
+raw pixels cut at body row 18 (plus the seat for a chair), the shoulders' last two rows rounded off, then `pixCanvas`
+outlines the cut edge like the rest; square, bust at the foot, 12 to the pixel, a transparent PNG. Asked over THE
+BRIDGE as `{tria: charm, mini, id}` → `{cd: charm, src}`, in the same `?face` frame as `faceShot`. Tria's side is in
+[profiles.md](profiles.md).
+
 **THE CHRISTMAS TREE (2026-12-19)** (Zoe: "put a big cute christmas tree in the park lawn", then "not curved like
 whoville. make it more mini city themed"). In the middle of the great lawn (`XMAS`, at `LAWN`'s centre), `xmasO(ph)`:
 a tall straight tree in the town's hand, the city's `fir` in six puffy tiers, each hem scalloped and swagged (pearl

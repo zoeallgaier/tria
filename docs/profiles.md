@@ -4,6 +4,26 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Your Mini as a charm (2026-12-19)
+
+**Zoe: "make it so I can make my mini a charm".** It is a **sticker charm**: Mini
+City draws it (`charmShot`, the head and shoulders on nothing, through
+`miniFace(mini, null, 'charm')`, the face's own frame), and it is uploaded with
+`Store.uploadSticker`, so it is worn, held to delete, counted in the fifty and
+seen by everyone as any sticker is. No SQL. `makeMiniCharm(mini, have)` draws
+and uploads it, or hands back the one you have if your Mini hasn't changed.
+**The charms picker** has a **My Mini** tile (`.charm-tile--mini`) just before
+New charm: your Mini drawn as the charm while the sheet opens (breathing until
+then), a tap uploads and wears it. Hidden while you hold it (`syncMini`), back
+when you delete it. With no Mini it says Make your Mini, In Mini City, and goes
+there. Your Mini charm's tile is named My Mini; to everyone else it is a
+sticker. **Mini City's Share sheet** has **Make it a charm** (`useMiniAsCharm`,
+worn at once, "Your Mini is a charm now."). **It follows your Mini** on this
+phone: `tria:mini-charm:<id>` keeps the sticker key and what it was drawn from;
+a Mini saved in the city (`refreshMiniCharm`, next to `refreshMiniFace`) checks
+Storage still has it, draws the new one, uploads it, swaps it where worn and
+deletes the old file. Deleting the sticker ends it.
+
 ## Your Mini as your photo (2026-12-15)
 
 **Zoe: "build an option to use my mini as my profile image on my profile

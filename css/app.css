@@ -14034,6 +14034,15 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 .charm-tile--add.is-busy { opacity: 0.4; pointer-events: none; }
 .charm-tile--add.is-full .charm-add-face { opacity: 0.4; }
 .charm-tile--add.is-full { cursor: default; }
+/* My Mini (2026-12-19): your Mini drawn as a charm, breathing while Mini City
+   draws it; gone while you have one (a tile is flex, so [hidden] needs saying) */
+.charm-tile[hidden] { display: none; }
+.charm-tile--mini .charm-add-face img { width: 56px; height: 56px; image-rendering: pixelated; }
+.charm-tile--mini .charm-add-face.is-drawing { background: var(--surface-2); border-radius: 50%; animation: face-drawing 1.1s var(--ease) infinite alternate; }
+.charm-tile--mini.is-busy { opacity: 0.4; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .charm-tile--mini .charm-add-face.is-drawing { animation: none; opacity: 0.6; }
+}
 /* Your sticker, held: a red x where its check sits, centred on the same
    point, and that is all (Zoe: no wiggle). No callout or selection on the
    hold. */

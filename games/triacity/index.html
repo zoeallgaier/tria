@@ -2495,7 +2495,8 @@ const BOTTOM = ['Baggy', 'Flares', 'Cargo', 'Straight', 'Parachute', 'Track pant
 const WEAR = ['Clean', 'Ripped', 'Cuffed', 'Ripped + cuffed'];
 const SOCKS = ['None', 'White crew', 'Black crew', 'Striped', 'Frilly', 'Knee-high', 'Leg warmers'];
 const SHOES = ['Sneakers', 'Dad shoes', 'Court', 'Canvas', 'High-tops', 'Platforms', 'Checkers', 'Skate', 'Terrace', 'Runners', 'Boots', 'Cowboy boots', 'Loafers', 'Mary Janes', 'Ballet flats', 'Clogs', 'Shearling', 'Slides'];
-const HAT = ['None', 'Headphones', 'Ear defenders', 'Beanie', 'Cap', 'Backwards', 'Trucker', 'Bucket', 'Bandana', 'Durag', 'Hijab', 'Headwrap', 'Turban', 'Kippah'];
+// a Mini keeps indices, so a new option only ever goes on the end (Santa, 2026-12-19)
+const HAT = ['None', 'Headphones', 'Ear defenders', 'Beanie', 'Cap', 'Backwards', 'Trucker', 'Bucket', 'Bandana', 'Durag', 'Hijab', 'Headwrap', 'Turban', 'Kippah', 'Santa'];
 const GLASSES = ['None', 'Round', 'Square', 'Slim', 'Cat eye', 'Shades', 'Tinted'];
 const EARS = ['None', 'Studs', 'Hoops', 'Huggies', 'Stacked', 'Dangles'];
 const PIERCING = ['None', 'Nose stud', 'Nose ring', 'Septum', 'Lip ring', 'Brow bar', 'Snake bites', 'Bindi'];
@@ -2683,7 +2684,7 @@ function look(m) {
   L.bare = L.skirt || L.short;
   L.pants = !L.bare;
   L.hairHidden = HIDES_HAIR.includes(L.hat);
-  L.covers = ['Beanie', 'Cap', 'Backwards', 'Trucker', 'Bucket'].includes(L.hat) || L.hairHidden;
+  L.covers = ['Beanie', 'Cap', 'Backwards', 'Trucker', 'Bucket', 'Santa'].includes(L.hat) || L.hairHidden;
   L.sleeved = L.outer !== 'None' && L.outer !== 'Puffer vest';
   L.big = ['Hoodie', 'Sweater', 'Stripes', 'Jersey', 'Rugby', 'Kurta'].includes(L.top) || L.outer !== 'None';
   L.long = ['Hoodie', 'Sweater', 'Stripes', 'Button-up', 'Rugby', 'Turtleneck', 'Layered tee', 'Sweater vest', 'Kurta'].includes(L.top) || L.sleeved;
@@ -3564,6 +3565,26 @@ function miniPixels(m, pose = 'stand') {
       }
     }
     if (hat === 'Kippah') for (let y = -1; y <= 1; y++) for (let x = 8; x <= 15; x++) if (inE(x, y, 12, 0.8, 3.6, 1.8)) set(x, y, y === 1 ? tone(hcC, 0.24) : (x + y) % 3 === 0 ? tone(hcC, -0.16) : hcC);
+    if (hat === 'Santa') {
+      // (2026-12-19, Zoe: "add a santa hat for christmas") the beanie's crown in the hat's colour, lit up on the
+      // left, its tip rising to the right and flopping over the side to a fur pompom by the temple, and a thick
+      // fur cuff round the brow, white with a soft dither so it reads as fur and not a band. Any colour; red
+      // when it's picked (the maker)
+      const SANTA_TIP = { '-3': [14, 18], '-2': [11, 20], '-1': [8, 21], '0': [16, 21] };
+      for (let y = -3; y <= 2; y++) for (let x = 4; x <= 21; x++) {
+        const t = SANTA_TIP[y], crown = y >= -1 && inE(x, y, 12, 4.5, 7.8, 6.2);
+        if (!crown && !(t && x >= t[0] && x <= t[1])) continue;
+        set(x, y, (x <= 9 && y <= 1 && y >= -1) || (y === -3 && x <= 15) ? tone(hcC, 0.14) : (x >= 17 && y >= 1) || (y === 0 && x >= 19) ? tone(hcC, -0.2) : hcC);
+      }
+      const furC = (x, y) => (x + y * 2) % 4 === 0 ? '#e4ded3' : '#f8f5ef';
+      for (let y = 3; y <= 5; y++) for (let x = 4; x <= 19; x++) {
+        if ((y === 3 && (x < 5 || x > 18)) || (y === 5 && (x === 4 || x === 19) )) continue;
+        set(x, y, y === 5 && x % 2 ? '#d9d2c5' : furC(x, y));
+      }
+      // the pompom, round, lit up on its left
+      for (const [x, y] of [[20, 0], [21, 0], [19, 1], [20, 1], [21, 1], [22, 1], [19, 2], [20, 2], [21, 2], [22, 2], [20, 3], [21, 3]])
+        set(x, y, (x === 20 && y <= 1) || (x === 19 && y === 1) ? '#ffffff' : (x >= 21 && y >= 2) || y === 3 ? '#ddd6ca' : '#f4f0e8');
+    }
   }
   /* 19, EARS: earrings, hearing aids and a cochlear implant, over the hair (not under a hijab) */
   // (2026-12-16) not under a headphone's cup either: earrings and aids had been drawn on top of the cups
@@ -3844,6 +3865,8 @@ function tinyPixels(m, pose = 'stand') {
   if (hat === 'Headwrap') for (let y = -2; y <= 2; y++) for (let x = 1; x <= 8; x++) if (Math.abs(x + 0.5 - 5) <= [1.5, 2.5, 3.5, 4, 4][y + 2]) set(x, y, (x === 4 || x === 5) && y === 0 ? tone(hcC, 0.24) : (x + y) % 3 === 0 ? tone(hcC, -0.18) : hcC);
   if (hat === 'Turban') { for (let y = -2; y <= 2; y++) for (let x = 1; x <= 8; x++) if (Math.abs(x + 0.5 - 5) <= [2.5, 3.5, 4, 4, 4][y + 2]) set(x, y, y === 2 && (x === 4 || x === 5) ? tone(hcC, -0.22) : (Math.floor(y + Math.abs(x + 0.5 - 5) * 0.8) % 2 === 0) ? tone(hcC, -0.16) : hcC); set(1, 3, hcC); set(8, 3, hcC); }
   if (hat === 'Kippah') { set(4, 0, hcC); set(5, 0, hcC); }
+  // the Santa hat (2026-12-19): the crown, a tip leaning right to a pompom over the ear, a white cuff
+  if (hat === 'Santa') { for (let x = 2; x <= 8; x++) set(x, -1, x === 8 ? tone(hcC, -0.2) : hcC); for (let x = 1; x <= 8; x++) set(x, 0, x <= 2 ? tone(hcC, 0.14) : hcC); for (let x = 1; x <= 8; x++) set(x, 1, x % 3 === 0 ? '#e4ded3' : '#f8f5ef'); set(9, 0, '#f8f5ef'); set(9, 1, '#ddd6ca'); }
   if ((L.hearing !== 'None') && hat !== 'Hijab') set(1, 3, L.aidc);
   // a touch of the light: the right column of each run a step down
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = px[y * W + x]; if (c && (x === W - 1 || !px[y * W + x + 1]) && x > 4) px[y * W + x] = tone(c, -0.18); }
@@ -7920,6 +7943,31 @@ function faceShot(m, bg) {
   g.drawImage(s, 0, top, W, rows, (N - W) / 2 * k, lead * k, W * k, rows * k);
   return c.toDataURL('image/png');
 }
+/* YOUR MINI AS A CHARM (2026-12-19, Zoe: "make it so I can make my mini a charm"): the big Mini's head and
+   shoulders on nothing, a sticker. Cut at body row 18 (the seat moves it down for a chair, so every Mini is
+   the same bust), the shoulders' two corners rounded off, and the cut sprite outlined again by pixCanvas, so
+   the bottom has the same dark edge as the rest. Square, the bust at its foot and centred, so a tall hat or an
+   afro never shrinks the face beside someone else's; 12 to the pixel, a PNG (Tria uploads it as a sticker) */
+function charmShot(m) {
+  const L = look(m), p = miniPixels(m, 'stand'), { W, H } = p, px = p.px.slice();
+  const last = 18 + MOY + (L.chair ? 8 : 0);
+  for (let y = last + 1; y < H; y++) for (let x = 0; x < W; x++) px[y * W + x] = null;
+  for (const [y, n] of [[last, 2], [last - 1, 1]]) {
+    let a = 0, b = W - 1;
+    while (a < W && !px[y * W + a]) a++;
+    while (b >= 0 && !px[y * W + b]) b--;
+    for (let i = 0; i < n && a + i <= b - i; i++) { px[y * W + a + i] = null; px[y * W + b - i] = null; }
+  }
+  const s = pixCanvas({ W, H, px }), SW = s.width;
+  let top = 0;
+  for (; top < s.height - 1; top++) { let hit = false; for (let x = 0; x < SW; x++) if (s.alpha[top * SW + x]) { hit = true; break; } if (hit) break; }
+  const rows = last + 2 - top + 1, N = Math.max(rows, SW), k = 12;
+  const c = document.createElement('canvas'); c.width = c.height = N * k;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.drawImage(s, 0, top, SW, rows, (N - SW) / 2 * k, (N - rows) * k, SW * k, rows * k);
+  return c.toDataURL('image/png');
+}
 const isDirty = () => miniKey(draft) !== savedKey;
 // a first Mini starts plain, so you build up rather than pick apart: a face, hair and a fit, nothing extra
 function starterMini(id) {
@@ -8159,7 +8207,9 @@ $('#mkOpts').addEventListener('click', (e) => {
   const k = b.dataset.k, shown = () => partsNow().map(p => p[0] + ':' + sectionsOf(p).map(g => g[0])).join();
   const before = shown();
   if (draft[k] === +b.dataset.i) return;
-  draft[k] = +b.dataset.i; buzz('select'); changed(); tryOn(k, GROUP_OF[k] && GROUP_OF[k][2] === 'sw'); paintMaker(true);
+  draft[k] = +b.dataset.i;
+  if (k === 'hat' && optName('hat', draft.hat) === 'Santa') draft.hatC = optIx('hatC', 'Cherry');   // it comes red; recolour it after
+  buzz('select'); changed(); tryOn(k, GROUP_OF[k] && GROUP_OF[k][2] === 'sw'); paintMaker(true);
   // a pick that shows or hides a section or a part (a graphic tee's print, a layer's colour, jewelry's metal)
   // redraws the pane where it stands
   if (shown() !== before || k === 'hat') paintOpts(false); else paintThumbs();
@@ -8312,6 +8362,12 @@ window.addEventListener('message', (e) => {
     let src = '';
     try { if (m.mini && typeof m.mini === 'object') src = faceShot(cleanMini(m.mini, String(m.id || 'me')), m.bg); } catch { src = ''; }
     say({ cd: 'face', src });
+  }
+  if (m.tria === 'charm') {
+    // your Mini as a charm (charmShot), asked of a ?face frame the same way
+    let src = '';
+    try { if (m.mini && typeof m.mini === 'object') src = charmShot(cleanMini(m.mini, String(m.id || 'me'))); } catch { src = ''; }
+    say({ cd: 'charm', src });
   }
   else if (m.tria === 'init') start(m.city || {});
   else if (m.tria === 'where') wxGotWhere(m);
