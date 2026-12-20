@@ -197,8 +197,9 @@ html.face body{display:none}
 .tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-0.5px;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--text)}
 .mk-name{margin:0;font:italic 400 1.4rem/1.1 'Instrument Serif',Georgia,serif}
 .mk-hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
-/* THE PARTS: one quiet chip a part, the one you're on washed in your band. The one sideways strip left, and it
-   sits on no scroll, so a vertical swipe on it has nothing to lose; its far edge fades to say there's more */
+/* THE PARTS: one quiet chip a part, the one you're on washed in your band. A sideways strip (the options under it
+   are too, since 2026-12-20), and it sits on no scroll, so a vertical swipe on it has nothing to lose; its far
+   edge fades to say there's more */
 .mk-parts{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;overscroll-behavior-x:contain;
   -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .mk-parts::-webkit-scrollbar{display:none}
@@ -209,8 +210,11 @@ html.face body{display:none}
 .part:active{transform:scale(.95)}
 .part[aria-selected="true"]{color:var(--text)}
 .part[aria-selected="true"]::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
-/* THE PANE: the part's choices, sections stacked (its colours first, then its shapes), every one a wrapping grid */
-.mk-pane{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+/* THE PANE: the part's choices, sections stacked (its colours first, then its shapes), every one a single row that
+   slides (Zoe, 2026-12-20: "make all customizer options single rows that slide"). The rows were taken out on
+   2026-12-03 because each wore touch-action:pan-x and ate every vertical swipe that began on it; now neither the
+   rows nor the pane name one axis (pan-x pan-y), so iOS locks a swipe to whichever way it goes */
+.mk-pane{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;
   padding:6px 0 20px;display:flex;flex-direction:column;gap:16px}
 .mk-pane.swap > *{animation:fade var(--dur-quick) var(--ease) both}
 .mk-note{margin:0;padding:0 14px;font-size:.86rem;line-height:1.45;color:var(--muted)}
@@ -271,6 +275,17 @@ html.face body{display:none}
 .km-field{width:100%;min-height:52px;padding:0 18px;border-radius:999px;border:0.5px solid var(--rule);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 16px/1.2 'Oxygen',system-ui,sans-serif}
 .km-field:focus{outline:2px solid color-mix(in srgb,var(--heart) 60%,transparent);outline-offset:1px}
 .km-ideas{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
+/* ONE ROW A GROUP: every option group (pictures, swatches, fits, Kin's families and name ideas) slides sideways,
+   its far edge faded as the parts' strip is; `rowsAt`/`rowsBack` keep a row where it stood when the pane redraws */
+.mk-grid,.mk-sws,.mk-fits,.km-fams,.km-ideas{display:flex;flex-wrap:nowrap;justify-content:flex-start;position:relative;overflow-x:auto;overflow-y:hidden;
+  overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:none;
+  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.mk-grid::-webkit-scrollbar,.mk-sws::-webkit-scrollbar,.mk-fits::-webkit-scrollbar,.km-fams::-webkit-scrollbar,.km-ideas::-webkit-scrollbar{display:none}
+.mk-grid > *,.mk-sws > *,.mk-fits > *,.km-fams > *,.km-ideas > *{flex:none}
+.mk-grid > *:last-child,.mk-sws > *:last-child,.mk-fits > *:last-child,.km-fams > *:last-child,.km-ideas > *:last-child{margin-right:24px}
+.mk-grid > .opt{width:84px}
+.mk-sws{gap:10px;padding:4px 14px}
+.mk-fits > .fit{width:100px}
 /* a short phone keeps the most room for the grid: you a size down, no line under your name */
 @media (max-height:760px){.mk-show{padding-bottom:4px}.mk-name{font-size:1.2rem}.mk-hint{display:none}}
 @media (min-width:760px){.mk-name{font-size:1.6rem}}
@@ -9132,7 +9147,7 @@ function paintParts() {
 function paintOpts(fresh = true) {
   for (const b of document.querySelectorAll('#mkTabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === makerTab));
   paintParts();
-  const box = $('#mkOpts'), y = box.scrollTop;
+  const box = $('#mkOpts'), y = box.scrollTop, xs = rowsAt(box);
   if (makerTab === 'fits') {
     box.innerHTML = `<p class="mk-note">A fit changes your clothes and what goes with them. Your face, hair, headwear and anything you use stay yours.</p><div class="mk-fits" role="radiogroup" aria-label="Fits">` + FITS.map((f, i) =>
       `<button class="fit" type="button" role="radio" data-fit="${i}" aria-checked="${wearing(draft, f)}"><canvas aria-hidden="true"></canvas><span>${esc(f.name)}</span></button>`).join('') + `</div>`;
@@ -9149,8 +9164,33 @@ function paintOpts(fresh = true) {
     box.innerHTML = (note ? `<p class="mk-note">${note}</p>` : '') + (p ? sectionsOf(p).map(groupHtml).join('') : '');
   }
   paintThumbs();
+  rowsBack(box, xs, fresh);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   else box.scrollTop = y;
+}
+// ONE ROW A GROUP: a row is known by its first option (its key and value), so a redraw after a pick puts every row
+// back where it was slid to, even when a row comes or goes above it; a fresh part, or a row new to the pane, slides
+// to its pick, near the middle
+const MK_ROWS = '.mk-grid,.mk-sws,.mk-fits,.km-fams,.km-ideas';
+function rowKey(r) {
+  const b = r.firstElementChild, d = b ? b.dataset : {};
+  return [d.k || d.kk || '', d.v || d.i || d.fit || d.name || ''].join(':');
+}
+function rowsAt(box) {
+  const m = new Map();
+  for (const r of box.querySelectorAll(MK_ROWS)) m.set(rowKey(r), r.scrollLeft);
+  return m;
+}
+function rowsBack(box, xs, fresh) {
+  for (const r of box.querySelectorAll(MK_ROWS)) {
+    // a kept row stays put unless its pick now sits off it (Shuffle, Undo): then it slides to the pick too
+    const k = rowKey(r), on = r.querySelector('[aria-checked="true"]');
+    if (!fresh && xs.has(k)) {
+      r.scrollLeft = xs.get(k);
+      if (!on || (on.offsetLeft >= r.scrollLeft && on.offsetLeft + on.offsetWidth <= r.scrollLeft + r.clientWidth)) continue;
+    }
+    r.scrollLeft = on ? Math.max(0, on.offsetLeft - (r.clientWidth - on.offsetWidth) / 2) : 0;
+  }
 }
 // every thumbnail redrawn on the Mini as it stands now, and every pick marked
 const TOP_KEYS = ['top', 'topC', 'topC2', 'print'];
@@ -10403,7 +10443,7 @@ function kmGroup(key, label, items, cur, kind, shown) {
 }
 function kmPaint(fresh = true) {
   for (const b of document.querySelectorAll('#kmTabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === kmTab));
-  const box = $('#kmOpts'), y = box.scrollTop, k = kmDraft, S = KIN_SPECIES[k.species], fl = S.plan === 'float';
+  const box = $('#kmOpts'), y = box.scrollTop, xs = rowsAt(box), k = kmDraft, S = KIN_SPECIES[k.species], fl = S.plan === 'float';
   kmPics = [];
   const as = (o) => cleanKin({ ...k, ...o, id: k.id, name: k.name });
   let h = '';
@@ -10454,6 +10494,7 @@ function kmPaint(fresh = true) {
   for (const b of box.querySelectorAll('[data-pic]')) { const c = b.querySelector('canvas'); if (c) drawKinThumb(c, kmPics[+b.dataset.pic], 2); }
   const field = box.querySelector('#kmField');
   if (field) field.addEventListener('input', () => { kmDraft.name = field.value.replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, 16); $('#kmName').textContent = kmDraft.name || ' '; kmChanged(); });
+  rowsBack(box, xs, fresh);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } else box.scrollTop = y;
   kmYours(); kmFoot();
 }

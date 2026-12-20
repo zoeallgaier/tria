@@ -341,7 +341,12 @@ wrapped swatches at the profile colour sheet's size, 56px with its two ring pick
 color swatches the same size as profile color option menu"; then its shapes as a wrapping grid, the pick on a soft wash
 of your band). Sections keep GROUPS'
 labels and rules (`GROUP_OF`, `sectionsOf`). From 760px wide you stand on the left and the controls are on the right,
-chips wrapped. Don't bring back sideways option rows.
+chips wrapped. **Sideways option rows came back on 2026-12-20** (Zoe: "make all customizer options single rows
+that slide"): every group in both makers (pictures, swatches, Fits, Kin's Family and name Ideas) is one row that
+slides, its far edge faded (`MK_ROWS`). What broke them in 2026-12-03 was the rows' `touch-action: pan-x`, so neither
+the rows nor the pane name one axis now (`pan-x pan-y`) and iOS locks a swipe to the way it goes. A redraw after a
+pick keeps each row where it was slid (`rowsAt`, `rowsBack`, a row known by its first option); a fresh part, a new
+row, or a pick moved off its row (Shuffle, Undo) slides to the pick.
 
 **A pride pin wears every stripe of its flag (2026-12-16)** (Zoe: "make sure the trans flag mini city pin has the
 right colors need pink"): the pin (`PRIDE`, in `miniPixels`) was three rows picked out of the flag, so Trans's five
