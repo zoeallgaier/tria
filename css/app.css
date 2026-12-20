@@ -10615,10 +10615,12 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 .xt-orn { --brand-ink: #00735c; --mono-heart: #14171a; }
 .xt-orn .charm { --charm-ink: var(--brand-ink); }
 .xt-orn .charm[data-ink] { --charm-ink: var(--charm-lt, var(--brand-ink)); }
+/* yours wear a ring in your heart: a tap on one, then Take it down */
+.xt-orn.is-mine { box-shadow: 0 0 0 2px var(--heart), 0 1px 0 3px rgba(20, 23, 26, 0.45), 0 3px 6px rgba(0, 0, 0, 0.3); }
 .xt-orn.is-on { transform: scale(1.45); z-index: 1; }
 .xt-orn.is-pending { opacity: 0.6; }
 .xt-tree.is-placing .xt-orn { pointer-events: none; }
-.xt-line { margin: 0; max-width: 32ch; text-align: center; font-size: 0.92rem; line-height: 1.4; color: var(--muted); }
+.xt-line { min-height: 1.4em; margin: 0; max-width: 100%; text-align: center; font-size: 0.92rem; line-height: 1.4; color: var(--muted); }
 .xt-pick {
   width: 100%; display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.1rem 0.2rem 0.3rem;
   scrollbar-width: none; justify-content: safe center;

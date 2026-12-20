@@ -15,12 +15,20 @@ Tria's `openTreeSheet` lays it out a whole number of times its size (2x on a
 phone), `pixelated`, the second picture swapped in every 800ms (not under
 reduced motion), and hangs this season's charms on it by `x`, `y` (0 to 1 on
 that picture). **A change to the tree's shape or box moves every hung charm.**
-Hang a charm: a strip of what you hold (`treeHoldable`: `charmsHeld` and your
-stickers), then a tap on the branches (inked at the point and 3px round it,
-above the planter's line, y 0.86). Up to three a person a season (`TREE_MAX`,
-`slot` 0 to 2). A tap on a charm says who hung it; yours has Take it down. Line
-charms wear the hanger's heart (`charmSvg`'s `who`) with a pearl halo so they
-read on the fir. **Needs `supabase/tree-charms.sql`** (`Store.treeReady`, off
+Under the tree, out at once (no button, no empty tree line; Zoe, the same
+day: "no default tria charms just mini city and users charms, remove empty
+tree placeholder text and button to add"), the charms you can hang
+(`treeHoldable`: Mini City's animals you spotted and your own stickers and
+Mini, never Tria's firsts or free ones; tree-charms.sql refuses those too).
+Pick one, then tap the branches (inked at the point and 3px round it, above
+the planter's line, y 0.86, never within 26px of another). Up to three a
+person a season (`TREE_MAX`, `slot` 0 to 2). Yours wear a ring in your
+heart (`.is-mine`, Zoe: "allow people to remove their own charms too"); a tap
+on one says so and offers Take it down, on anyone else's who hung it. The
+line under the tree only speaks when there is something to say, and its room
+is always kept, so the tree never jumps under a finger. Each charm sits on a
+pearl bauble on a gold hook (`.xt-orn`, fixed colours, so it reads on the
+dark fir in light and dark mode). **Needs `supabase/tree-charms.sql`** (`Store.treeReady`, off
 a select of `tree_charms`): until it runs the close-up opens and nothing hangs.
 A season is the year the tree went up (`treeSeason`, Utah's clock, January the
 year before), so each year starts bare.

@@ -24646,9 +24646,11 @@
      Tria its two twinkles as pictures (the city's treeShot, `{cd: tree, a, b}`),
      and this sheet holds it up big: the city's own pixels a whole number of
      times their size, its bulbs swapping sets as they do in the city, and on it
-     every charm people hung this season. Hang a charm: one you hold (a first, a
-     free one, an animal you spotted, a sticker or your Mini), then a tap on the
-     branches where it goes. Up to three a person a season (TREE_MAX), in their
+     every charm people hung this season. Under it, out already (Zoe, the same
+     day: "no default tria charms just mini city and users charms, remove empty
+     tree placeholder text and button to add"), the charms you can hang: Mini
+     City's animals you spotted and your own (stickers, your Mini), never
+     Tria's firsts or free ones. Pick one, tap the branches where it goes. Up to three a person a season (TREE_MAX), in their
      heart's colour as on a face. A tap on a charm says who hung it; your own
      can be taken down. The charms need tree-charms.sql (Store.treeReady); until
      then the tree is only looked at. A season is the year the tree went up, so
@@ -24661,18 +24663,19 @@
       return m < 6 ? y - 1 : y;
     } catch { const d = new Date(); return d.getMonth() < 5 ? d.getFullYear() - 1 : d.getFullYear(); }
   }
-  // the charms you could hang: every one you hold, your stickers too
+  // the charms you could hang: Mini City's animals you spotted and your own
+  // (stickers, your Mini), never Tria's own firsts or the free ones
   function treeHoldable() {
     const me = Store.currentUser();
     if (!me) return [];
     return [...new Set([...charmsHeld(), ...stickerOrder(stickersSeen(me.id))])]
-      .filter(k => { const c = charmOf(k); return !!c && (c.custom || charmOffered(c)); });
+      .filter(k => { const c = charmOf(k); return !!c && (c.custom || (c.city && charmOffered(c))); });
   }
   function openTreeSheet(a, b) {
     if (sheetOpen) return;
     const season = treeSeason();
     const me = Store.currentUser();
-    let rows = [], picked = null, placing = false, held = [];
+    let rows = [], picked = null, armed = null, held = me ? treeHoldable() : [];
     const charmName = (k) => { const c = charmOf(k); return c && !c.custom ? c.name.toLowerCase() : 'charm'; };
     openSheet({
       title: 'The Christmas Tree',
@@ -24686,7 +24689,7 @@
               `<div class="xt-orns"></div>` +
             `</div>` +
           `</div>` +
-          `<p class="xt-line" aria-live="polite">Up on the great lawn until January 6.</p>` +
+          `<p class="xt-line" aria-live="polite"></p>` +
           `<div class="xt-pick" hidden></div>` +
           `<div class="xt-acts" hidden></div>` +
         `</div>`,
@@ -24694,8 +24697,10 @@
         const tree = scrim.querySelector('.xt-tree'), img = tree.querySelector('.xt-img');
         const orns = tree.querySelector('.xt-orns'), line = scrim.querySelector('.xt-line');
         const pick = scrim.querySelector('.xt-pick'), acts = scrim.querySelector('.xt-acts');
-        const said = (s) => { line.textContent = s; };
+        // a line only when there is something to say: who hung a charm, or why a tap didn't hang one
+        const said = (s) => { line.textContent = s || ''; };   // its room is kept, so the tree never moves under a finger
         const mine = () => rows.filter(r => r.user === Store.session());
+        const canHang = () => Store.treeReady() && !!me && mine().length < TREE_MAX;
         // a whole number of times the city's own pixels, as big as the sheet allows
         let ink = null;
         img.decode().then(() => {
@@ -24731,91 +24736,62 @@
           orns.innerHTML = rows.map(r => {
             const u = Store.user(r.user);
             const who = r.user === Store.session() ? 'Your' : `${displayNameOf(r.user)}’s`;
-            return `<button type="button" class="xt-orn${r.id === picked ? ' is-on' : ''}${r.pending ? ' is-pending' : ''}" data-id="${esc(r.id)}"` +
+            return `<button type="button" class="xt-orn${r.user === Store.session() ? ' is-mine' : ''}${r.id === picked ? ' is-on' : ''}${r.pending ? ' is-pending' : ''}" data-id="${esc(r.id)}"` +
               ` style="left:${(r.x * 100).toFixed(2)}%;top:${(r.y * 100).toFixed(2)}%" aria-label="${esc(`${who} ${charmName(r.charm)}`)}">` +
               charmSvg(r.charm, 'xt-charm', u) + `</button>`;
           }).join('');
         };
+        // your own, picked: Take it down
         const paintActs = () => {
-          if (!Store.treeReady() || !me) { acts.hidden = true; return; }
-          acts.hidden = false;
           const sel = rows.find(r => r.id === picked);
-          if (placing) {
-            acts.innerHTML = `<button type="button" class="pill-quiet" data-xt="cancel">Cancel</button>`;
-          } else if (sel && sel.user === Store.session()) {
-            acts.innerHTML = `<button type="button" class="pill-quiet" data-xt="down"${sel.pending ? ' disabled' : ''}>Take it down</button>`;
-          } else {
-            const full = mine().length >= TREE_MAX;
-            acts.innerHTML = `<button type="button" class="publish-fill" data-xt="hang"${full ? ' disabled' : ''}>Hang a charm</button>`;
-          }
+          acts.hidden = !(sel && sel.user === Store.session());
+          acts.innerHTML = acts.hidden ? '' : `<button type="button" class="pill-quiet" data-xt="down"${sel.pending ? ' disabled' : ''}>Take it down</button>`;
         };
-        const restLine = () => {
-          if (!Store.treeReady() || !me) return said('Up on the great lawn until January 6.');
-          const n = mine().length, all = rows.length;
-          if (n >= TREE_MAX) return said('You’ve hung three. Take one down to hang another.');
-          said(all ? `${all === 1 ? 'One charm' : `${all} charms`} on the tree so far. Hang one of yours.` : 'Nobody’s hung a charm yet. Go first?');
-        };
+        // the charms you can hang, out already: pick one, then tap the tree
         const paintPick = () => {
-          if (!placing) { pick.hidden = true; pick.innerHTML = ''; return; }
+          if (!Store.treeReady() || !me) { pick.hidden = true; return; }
+          if (armed && !canHang()) armed = null;
+          tree.classList.toggle('is-placing', !!armed);
           pick.hidden = false;
-          pick.innerHTML = held.length
-            ? held.map(k => `<button type="button" class="xt-pick-tile" data-k="${esc(k)}" aria-pressed="${k === placing}"` +
-                ` aria-label="${esc(charmOf(k).custom ? 'Your charm' : charmOf(k).name)}">${charmSvg(k, '', me)}</button>`).join('')
-            : `<p class="xt-none">You don’t hold a charm yet. Earn one by posting, or make one in Edit profile.</p>`;
+          pick.innerHTML = mine().length >= TREE_MAX
+            ? `<p class="xt-none">You’ve hung three. Take one down to hang another.</p>`
+            : held.length
+              ? held.map(k => `<button type="button" class="xt-pick-tile" data-k="${esc(k)}" aria-pressed="${k === armed}"` +
+                  ` aria-label="${esc(charmOf(k).custom ? 'Your charm' : charmOf(k).name)}">${charmSvg(k, '', me)}</button>`).join('')
+              : `<p class="xt-none">Spot an animal in Mini City, or add your own charm, to hang one here.</p>`;
         };
         const paint = () => { paintOrns(); paintActs(); paintPick(); };
-        const stopPlacing = () => { placing = false; tree.classList.remove('is-placing'); };
 
         acts.addEventListener('click', async (e) => {
-          const k = e.target.closest('[data-xt]')?.dataset.xt;
-          if (!k) return;
+          const btn = e.target.closest('[data-xt="down"]');
+          const r = btn && rows.find(x => x.id === picked);
+          if (!r) return;
           hapticPick();
-          if (k === 'hang') {
-            picked = null;
-            held = treeHoldable();
-            placing = held[0] || true;
-            if (held.length) { tree.classList.add('is-placing'); said('Pick a charm, then tap the tree where it goes.'); }
-            else said('Nothing to hang yet.');
-            paint();
-            // your stickers as Storage has them, a beat later
-            Store.myStickers().then((list) => {
-              if (!list || !placing || !scrim.isConnected) return;
-              const next = [...new Set([...held, ...stickerOrder(list)])].filter(x => charmOf(x));
-              if (next.join() !== held.join()) { held = next; if (placing === true) placing = held[0]; paintPick(); }
-            }, () => {});
-          } else if (k === 'cancel') {
-            stopPlacing(); restLine(); paint();
-          } else if (k === 'down') {
-            const r = rows.find(x => x.id === picked);
-            if (!r) return;
-            const btn = e.target.closest('button');
-            btn.disabled = true;
-            const res = await Store.takeDownTreeCharm(r.id);
-            if (!scrim.isConnected) return;
-            if (res.ok) { rows = rows.filter(x => x !== r); picked = null; restLine(); paint(); }
-            else { btn.disabled = false; toast('Couldn’t take it down, try again.'); }
-          }
+          btn.disabled = true;
+          const res = await Store.takeDownTreeCharm(r.id);
+          if (!scrim.isConnected) return;
+          if (res.ok) { rows = rows.filter(x => x !== r); picked = null; said(''); paint(); }
+          else { btn.disabled = false; toast('Couldn’t take it down, try again.'); }
         });
         pick.addEventListener('click', (e) => {
           const t = e.target.closest('[data-k]');
           if (!t) return;
           hapticPick();
-          placing = t.dataset.k;
-          tree.classList.add('is-placing');
-          pick.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === placing)));
-          said('Now tap the tree where it goes.');
+          armed = t.dataset.k === armed ? null : t.dataset.k;
+          picked = null;
+          said('');
+          paint();
         });
         tree.addEventListener('click', async (e) => {
           const o = e.target.closest('.xt-orn');
-          if (!placing || placing === true) {
+          if (!armed) {
             // a charm says who hung it; a tap off one lets it go
             if (o) {
               hapticPick();
               picked = o.dataset.id === picked ? null : o.dataset.id;
               const r = rows.find(x => x.id === picked);
-              if (r) said(r.user === Store.session() ? 'You hung this one.' : `Hung by ${displayNameOf(r.user)}.`);
-              else restLine();
-            } else if (picked) { picked = null; restLine(); }
+              said(r ? (r.user === Store.session() ? 'You hung this one.' : `Hung by ${displayNameOf(r.user)}.`) : '');
+            } else if (picked) { picked = null; said(''); }
             paintOrns(); paintActs();
             return;
           }
@@ -24826,18 +24802,17 @@
           if (rows.some(r => Math.hypot((r.x - x) * box.width, (r.y - y) * box.height) < 26)) { said('That spot’s taken. Try a little to the side.'); return; }
           const used = new Set(mine().map(r => r.slot));
           const slot = [0, 1, 2].find(s => !used.has(s));
-          if (slot === undefined) { stopPlacing(); restLine(); paint(); return; }
-          const r = { id: 'pending-' + Date.now(), user: Store.session(), slot, charm: placing, x: +x.toFixed(4), y: +y.toFixed(4), pending: true };
+          if (slot === undefined) { armed = null; paint(); return; }
+          const r = { id: 'pending-' + Date.now(), user: Store.session(), slot, charm: armed, x: +x.toFixed(4), y: +y.toFixed(4), pending: true };
           rows = [...rows, r];
-          stopPlacing();
-          said('Hung.');
+          armed = null;
+          said('');
           paint();
           hapticFeel('sparkle');
           const res = await Store.hangTreeCharm({ season, slot, charm: r.charm, x: r.x, y: r.y });
           if (!scrim.isConnected) return;
           if (res.ok) { r.id = res.id; r.pending = false; }
           else { rows = rows.filter(q => q !== r); toast(res.error || 'Couldn’t hang it, try again.'); }
-          restLine();
           paint();
         });
 
@@ -24846,8 +24821,13 @@
         Store.probeTree().then(() => Store.treeCharms(season)).then((list) => {
           if (!scrim.isConnected) return;
           if (list) rows = list.filter(r => !Blocks.has(r.user) && charmOf(r.charm)).concat(rows.filter(r => r.pending));
-          restLine();
           paint();
+        }, () => {});
+        // your stickers as Storage has them, a beat later
+        Store.myStickers().then((list) => {
+          if (!list || !scrim.isConnected) return;
+          const next = [...new Set([...held, ...stickerOrder(list)])].filter(x => charmOf(x));
+          if (next.join() !== held.join()) { held = next; paintPick(); }
         }, () => {});
       },
     });
