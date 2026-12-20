@@ -4437,6 +4437,34 @@ const CROSSINGS = [[AXIS, 18], [AVE_W, WALK_W / 2], [AVE_E, WALK_W / 2]];
 // what a walk's kerb is never drawn against: Main Street, the square, and the other walks
 const joinsWalk = (b, u, v) => inBox(HIGH, u, v, 1) || inBox(PLAZA, u, v, 1) || WALKS.some(c => c !== b && inBox(c, u, v, 1));
 const inFarm = (u, v) => FARMS.some(b => inBox(b, u, v));
+/* THE BEACH (2026-12-20, Zoe: "clean up and smoothen the beach transition on mini city. can be longer a bit").
+   It was bands with ruled edges: foam, wet sand cut off at 10, dry sand, then the lawn straight across at SHORE
+   with sage blots dropped along it, and in the wilds the lawn ran down to the foam. Now one shore the length of the
+   world: foam, wet sand drying into dry over a few units in a grain (never a line), then dune grass coming in as
+   tufts, thickening, and giving way to whatever the ground is inland (the lawn, a farm, the wilds' floor: a null
+   here falls through to it). `beachEdge` is where the sand gives out, wandering a little round SHORE; the dunes
+   run from 26 in front of it to 22 behind */
+const beachEdge = (u) => SHORE - 3 + (vnoise(u / 70, 0, 650) - 0.5) * 12 + (vnoise(u / 19, 0, 651) - 0.5) * 4;
+const BEACH_MAX = SHORE + 30;
+function beachAt(u, v, h) {
+  const hu = Math.floor(u), hv = Math.floor(v), foam = 3 + vnoise(u / 9, 0, 3) * 4;
+  if (v < foam) return h > 0.5 ? '#f4fbfa' : '#c4f4f2';
+  // the swash's last lace on the wet sand, then the wet drying out
+  if (v < foam + 2.5 && hash(hu, hv, 655) < 0.35 * (foam + 2.5 - v)) return '#f4fbfa';
+  const x = v - beachEdge(u) + (vnoise(u / 14, v / 10, 652) - 0.5) * 12;
+  if (x > 22) return null;
+  // the dunes: a tuft where the grain says so, sage first, the inland ground behind
+  const q = vnoise(u / 3.5, v / 2.5, 4) * 0.65 + h * 0.35;
+  if (q < smooth(-26, 4, x)) {
+    const q2 = vnoise(u / 6, v / 4, 653) * 0.6 + hash(hu, hv, 654) * 0.4;
+    if (q2 < smooth(-8, 22, x)) return null;
+    return h > 0.5 ? '#8aa676' : '#b4cc9a';
+  }
+  const dry = (v - foam - 2) / 10 + (vnoise(u / 6, v / 3, 656) - 0.5) * 0.5, g = bayer(hu, hv) * 0.6 + h * 0.4;
+  if (dry < g * 0.5) return '#cbbb92';
+  if (dry < g) return h > 0.7 ? '#cbbb92' : GC.sandD;
+  return h > 0.92 ? GC.sandD : h < 0.03 ? '#f6ecd6' : GC.sand;
+}
 function groundAt(u, v) {
   const hu = Math.floor(u), hv = Math.floor(v), h = hash(hu, hv, 22);
   // THE SEA past the north shore, and THE COUNTRYSIDE round the rest of the town
@@ -4447,6 +4475,8 @@ function groundAt(u, v) {
     const n = p / 60 + (bayer(hu, hv) - 0.5) * 0.35;
     return n < 0.25 ? '#5ccad8' : n < 0.7 ? GC.near : n < 1.6 ? GC.mid : GC.deep;
   }
+  // THE BEACH, the whole north shore's, the town's and the wilds' alike (the creek's mouth cutting it)
+  if (v < BEACH_MAX && creekAt(u, v) > 2 && !inFarm(u, v)) { const b = beachAt(u, v, h); if (b) return b; }
   // past the town: THE WILDS, out from a soft line (THE EDGE), not the world's rectangle
   if (wildAt(u, v)) return wildGround(u, v, h);
   if (u < 0 || u >= WORLD_W || v >= WORLD_H) return grassAt(u, v, h);
@@ -4454,13 +4484,6 @@ function groundAt(u, v) {
   for (const D of DOORS) if (Math.abs(u - D.u) < D.w && v > D.v && v < D.v + 14) {
     const e = Math.min(D.w - Math.abs(u - D.u), v - D.v, D.v + 14 - v);
     return e < 1.6 ? GC.teal : e < 3 ? '#e6f7f5' : mod(u - D.u + 40, 4) < 1 ? '#cfe8e6' : '#e6f4f2';
-  }
-  // THE BEACH on the north shore, the far sea's foam at its edge, dune grass behind it
-  if (v < SHORE) {
-    if (v < 3 + vnoise(u / 9, 0, 3) * 4) return h > 0.5 ? '#f4fbfa' : '#c4f4f2';
-    if (v < 10) return h > 0.8 ? GC.sandD : '#cbbb92';
-    if (v > SHORE - 12 && vnoise(u / 5, v / 4, 4) > 0.55) return h > 0.5 ? '#8aa676' : '#b4cc9a';
-    return h > 0.92 ? GC.sandD : h < 0.03 ? '#f6ecd6' : GC.sand;
   }
   // THE AIRPORT
   if (inBox(RUNWAY, u, v)) {
@@ -5010,7 +5033,7 @@ const outOf = (u, v) => Math.max(0, -u, u - WORLD_W, v - WORLD_H);
    wildflowers as it comes in to meet it, as a woodland edge does */
 const outBy = (u, v) => { const o = outOf(u, v); return o > 0 ? o : -Math.min(u, WORLD_W - u, WORLD_H - v); };
 const wildK = (u, v) => outBy(u, v) + 16 - 30 * vnoise(u / 52, v / 52, 642) - 12 * vnoise(u / 15, v / 15, 643);
-const wildAt = (u, v) => { if (v < SHORE - 10) return false; const o = outBy(u, v); return o > 60 || (o > -34 && wildK(u, v) + (vnoise(u / 7, v / 7, 644) - 0.5) * 16 > 0); };
+const wildAt = (u, v) => { if (v < 0) return false; const o = outBy(u, v); return o > 60 || (o > -34 && wildK(u, v) + (vnoise(u / 7, v / 7, 644) - 0.5) * 16 > 0); };
 const regionOf = (u, v) => u < 0 && -u > v - WORLD_H ? 'w' : u > WORLD_W && u - WORLD_W > v - WORLD_H ? 'e' : 's';
 // THE CREEK, down the western woods into the sea; THE TARN in the eastern ones
 const creekU = (v) => -300 + Math.sin(v / 210 + 0.6) * 80 + Math.sin(v / 71) * 22;
@@ -5060,7 +5083,7 @@ function wildKind(u, v, e, reg, r) {
   for (let v = 8; v < WORLD_H + WILD_OUT; v += WILD_CELL) for (let u = -WILD_OUT; u < WORLD_W + WILD_OUT; u += WILD_CELL) {
     if (outOf(u + WILD_CELL, v + WILD_CELL) === 0 && outOf(u, v) === 0 && u > 0 && v < WORLD_H - WILD_CELL) continue;
     const x = u + hash(u, v, 613) * WILD_CELL, y = v + hash(u, v, 614) * WILD_CELL, e = outOf(x, y), reg = regionOf(x, y);
-    if (wildK(x, y) < 8 || y < 30) continue;
+    if (wildK(x, y) < 8 || y < beachEdge(x) + 14) continue;    // never on the sand or in the dunes
     // THE EDGE: where the wilds come in to meet the town, a food forest's few fruit trees and berry bushes first,
     // then the woods proper, thinning in (a tree takes more of a cell's chance the further out it is)
     if (e < 70 && hash(u, v, 630) < 0.16 * (1 - e / 70) && clearOf(x, y, 12) && trailWild(x, y) > 16) { WILD.push([Math.round(x), Math.round(y), hash(u, v, 631) < 0.45 ? vary('fruit', x, y) : 'berry']); continue; }
@@ -6133,14 +6156,7 @@ const WG = {
 };
 function wildGround(u, v, h) {
   const hu = Math.floor(u), hv = Math.floor(v), e = outOf(u, v);
-  // the shore runs on past the town, beach and foam, the creek's mouth cutting it
-  const sh = 22 + vnoise(u / 30, 0, 620) * 10;
-  if (v < sh && creekAt(u, v) > 2) {
-    if (v < 3 + vnoise(u / 9, 0, 3) * 4) return h > 0.5 ? '#f4fbfa' : '#c4f4f2';
-    if (v < 10) return h > 0.8 ? GC.sandD : '#cbbb92';
-    if (v > sh - 6 && vnoise(u / 5, v / 4, 4) > 0.5) return h > 0.5 ? '#8aa676' : '#b4cc9a';
-    return h > 0.92 ? GC.sandD : h < 0.03 ? '#f6ecd6' : GC.sand;
-  }
+  // (the shore past the town is THE BEACH's, drawn before this, over this floor)
   // the creek and the tarn: deep in the middle, a pebbled edge, a sandy shore, rushes
   const wd = wildWater(u, v);
   if (wd > -4) {

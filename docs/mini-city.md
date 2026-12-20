@@ -6,6 +6,17 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE BEACH, ONE SHORE (2026-12-20)** (Zoe: "clean up and smoothen the beach transition on mini city. can be longer
+a bit"). It was ruled bands: foam, wet sand cut off at v 10, dry sand, the lawn straight across at `SHORE` with sage
+blots along it, and past the town's edge the lawn ran down to the foam (the `u < 0` grass fallback caught it before
+the beach; the wilds' own shore in `wildGround` was narrower and almost never reached). Now `beachAt`, drawn in
+`groundAt` before the wilds for the whole north shore (the creek's mouth still cuts it, farms win over it): foam,
+a lace of swash, wet sand drying into dry in a grain over about ten units, then the dunes, sage tufts coming in 26
+units in front of `beachEdge` (a line wandering round `SHORE - 3`) and the inland ground (lawn, farm or the wilds'
+floor, a `null` falls through to it) taking over by 22 behind it; about 46 units of change where it was 12. The
+wilds' floor now reaches the sea under it (`wildAt` from `v < 0`), and wild trees keep off the sand and dunes
+(`beachEdge + 14`). Same colours as before, so the seasons and the snow read it as they did.
+
 **THE GHOST CLICK AND A FINGER'S WIDTH (2026-12-20)** (Zoe: "going into places on mini city is OFTEN met with
 mistaps or registers as a double tap or something. major issue"). Three causes. (1) The board acts on `pointerup`,
 A on its `pointerdown`, and in Tria what they open (a place's feed, the daily, a neighbour, the Base) is a sheet in
