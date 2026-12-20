@@ -380,14 +380,29 @@ clear (`SEASON_TINT`), never grey; only the weather brings grey. The weather cal
 mountains' (`mtn`) further out, branches take snow only while it's cold, still water freezes from its shallows in
 (never the sea; the ducks leave). Ground tiles re-bake a tile a frame when `groundKey` moves (`tile.sk`).
 `?snow=0..1` lays snow for a look.
+**THE WHALES TRUE TO SHAPE, THE FOX POLISHED, THE ANIMALS' SMALL MOTIONS (2026-12-20)** (Zoe: "Redesign orcas and
+whales for better accuracy in shape. then, I want and audit and polish of all microanimations", then "fox needs polish
+too"). A whale's flukes lie flat, so side on they are a low wide wedge, tips swept back past a notch (`flukes`), never
+a fish's upright fork (dolphins too). `swimPixels` takes a `bend` (the spine's curvature): rolls and leaps arch, a
+spyhop or a breach is straight, the humpback's last dive humps high (`SWIM.arch`). THE ORCA (`orcaOf`, a cow 46, the
+bull 54, the calf 30): a round beakless head, deepest at the flippers, round paddle flippers, the eye patch sloping up
+and back, the white flank lobe behind the fin, the bull's fin a tall straight-edged triangle. THE HUMPBACK: stockier,
+a flat head with its knobs painted on (not spikes on the outline), knuckles behind a small fin on a hump, broad white
+flippers a third its length with a scalloped edge; its raised flukes a broad span with pointed tips and a ragged
+trailing edge. A breath now comes head up first with the blow, then the back and fin. THE FOX (`foxPixels`) redrawn
+slight and long legged: a deep chest and tucked belly, black stockings (a near leg's top of a piece with the body, so
+no seams), a fine muzzle, white jaw, throat and bib, the brush dark over the top. The animations, audited:
+the trot's stride lengthens with speed (no flicker when it flees); the pounce goes up nose first (`j`) and comes down
+nose first (`p`); asleep it breathes (`c`, `c2`); sitting, an ear flicks back (`se`) or the brush tip lifts (`tl`) now
+and then; gulls flap in short bursts between glides; the heron's beat slowed to 2.4 a second; a shadow narrows as its
+animal leaves the ground; a ripple breathes, with a fainter one beyond. Under Reduce Motion none of it moves.
 **EVERY ANIMAL REDRAWN; ORCAS, A HUMPBACK, FOXES AND THREE BIRDS (2026-12-20)** (Zoe: "redesign the other animals, add
 orcas and a humpback whale, add 2-4 bird species", then "add foxes too"). Every animal is now drawn as the reindeer and
 the Minis are, through one `painter` (regions, the Minis' light, `soft` regions that never darken a neighbour, `keep`
 colours never lit) and `pixCanvas`'s outline; `spriteSet` crops an animal's poses to one box so its anchor never jumps,
 `spriteOne` crops one round its middle. `pixSpr` is gone. One scale against a Mini (about 44 high): a reindeer bull's
 antlers at its head, a fox about a third, a rabbit's ears a quarter. **On the ground** (`faunaItems`, all `critter`
-items, a tap `startle`s any of them): red foxes (`foxPixels`: trot `t1` `t2`, sit `s`, nose down `n`, the mousing
-pounce `p`, curled asleep `c`), three, each its own ground at the woods' edge away from the herds, sitting up to watch
+items, a tap `startle`s any of them): red foxes (`foxPixels`: poses as above), three, each its own ground at the woods' edge away from the herds, sitting up to watch
 you within 120 and trotting off within 64; cottontails (`rabbitPixels`: `s`, `h` hop, `a` sitting up while you're
 within 100); BLACK-BILLED MAGPIES (`magpiePixels`), two pairs on open ground nearer town, hopping, pecking, fluttering
 off (`magGo`, `magFly`); mallards (`duckPixels`, floating `f` and bottoms up `u` now and then, drake and hen); a GREAT
@@ -397,8 +412,7 @@ over the water when you come within 90; it and the ducks are away while the tarn
 (`drawPodsGulls`, ground layer) every swimmer is `swimPixels`, a body along its spine (`prof`, `paint`, fins behind,
 of or over the body) tilted by its angle, built once on first look out to sea (`swimSprites`, `SWIM_A`), and drawn by
 `drawSwim` against the sea's face: above it drawn, under it a faint shadow fading with depth, foam where it breaks.
-The dolphins now roll (back and fin up and over) and leap; THE ORCAS (`ORCAS`, `orcaOf`: a bull with the tall blade,
-two cows, a calf) roll in turn with a puff of a blow, now and then a spyhop (straight up, head out) or a breach;
+The dolphins now roll (back and fin up and over) and leap; THE ORCAS (`ORCAS`, `orcaOf`: a bull, two cows, a calf) roll in turn with a puff of a blow, now and then a spyhop (straight up, head out) or a breach;
 THE HUMPBACK (`HUMP`, `HUMPBACK`, `flukePixels`), alone and furthest out on a 96 second round: three breaths (a tall
 misty `drawBlow`, the back with its little fin rolling over), an arch, the flukes up and down; in about a third of
 rounds it breaches first (`drawSplash`). **In the air** (`skyBird`: drawn for eight headings, `headOf`): the gulls
