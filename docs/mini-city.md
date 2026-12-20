@@ -444,11 +444,19 @@ seasons named in the readout ("Early winter · Overcast 43°", `SEASON_NAMES`, `
 calendar (`DECID`). All laid OVER the art, never in a model: a tree is recoloured from its kept sprite
 (`seasonal`, `seasonSprite`, kept on the sprite per state). **Never a dreary winter, and a cute one** (Zoe,
 2026-12-12: "the tight mix of black and white pixels isnt very pleasant. make something cuter", "evergreens are
-ok"): a broadleaf's crown keeps its shape and its own shading as a soft frosted puff, each leaf pixel taken to
-`SRAMP.frost` (white, lilac blue shade) at its own lit step, never a random fleck; buds in spring, the last
-autumn leaves clinging in two pixel patches. Until then a winter tree was its own bare sprite of one pixel twigs
-(`bareModel`, `queueBare`, `vBare`) under a scatter of frost outlined again in black; those sprites are gone,
-so a winter no longer traces anything. Evergreens are untouched. The town's lawns
+ok"): a broadleaf's crown keeps its shape and its own shading, each leaf pixel taken to its own lit step,
+never a random fleck; buds in spring, the last autumn leaves clinging in two pixel patches. **THE WINTER
+CROWN (2026-12-20)** (Zoe: "give the park trees the dusted snowy look like the forest or not instead of the ice
+cream cones if its cold out. redesign more thoughfully"): from 12-12 to 12-20 that step was `SRAMP.frost`, white
+with lilac shade, so every winter broadleaf stood as a white scoop on a brown cone, even on a green lawn at 52°.
+Now a winter crown is the forest's own deep green (`SRAMP.winter`, which is `RAMP.fir`, step for step), so the
+snow pass treats it as needles: dusted on the lit tops while it's cold (`treeSnow`), a light rime on a hard frost
+with no snow lying (below 31°F, `rime`, up to 0.3), plain green on a mild day. Bare twig crowns in each kind's
+winter colour (muted red maple, silver aspen, gold willow, opened in clumps so the ground showed through) were
+tried the same day: "ew they look dead!" **Never a bare crown.** Everywhere a broadleaf stands (park, plots, wilds), not just the Commons. Before
+12-12 a winter tree was its own bare sprite of one pixel twigs (`bareModel`, `queueBare`, `vBare`) under a
+scatter of frost outlined again in black; those sprites are gone, so a winter no longer traces anything.
+Evergreens are untouched. The town's lawns
 stay green (watered; `greenOf` turns the wilds a soft sage gold, the town barely), winter's light is crisp and
 clear (`SEASON_TINT`), never grey; only the weather brings grey. The weather call asks `snow_depth` too
 (`wxGoal.depth`, 5cm covers it): snow lies on grass, earth and sand, never the heated walks, the wilds hold the

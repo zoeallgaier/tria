@@ -7633,7 +7633,14 @@ const SRAMP = {
   straw: ['#383210', '#6a5e1c', '#9c8c2c', '#cdbb48', '#f0e48a'],
   gold: RAMP.gold,
   snow: ['#9fb2c4', '#c3d2de', '#dbe6ee', '#eef4f8', '#ffffff'],
-  frost: ['#8790bf', '#a5afd8', '#c5cfeb', '#e1e8f7', '#fbfdff'],
+  /* THE WINTER CROWN (2026-12-20, Zoe: "give the park trees the dusted snowy look like the forest or not instead of
+     the ice cream cones if its cold out. redesign more thoughfully", then of bare twig crowns, "ew they look
+     dead!"). From 2026-12-12 a leafless crown was taken whole to a white frost ramp, so every broadleaf in winter
+     stood as a white scoop on a brown cone, even on a green lawn at 52°. Now a winter crown keeps its shape and
+     its shading in the forest's own deep green (`fir`, step for step), so the snow does to it exactly what it
+     does to the forest's needles: dusted on the lit tops while it's cold (treeSnow), a light rime on a hard
+     frost, and plain green on a mild day. Never bare, never dead */
+  winter: RAMP.fir,
 };
 const BLOSSOM = [['#c88a98', '#e8a8b8', '#f6c6d2', '#ffe0e8', '#fff2f5'], ['#c8c4bc', '#e0dcd4', '#f0ece4', '#faf8f2', '#ffffff']];
 // a sprite's pixel back to its ramp and step: what is a leaf, what turns, what takes snow
@@ -7664,8 +7671,10 @@ function seasonNow() {
   if (wxGoal.snow > 0.05) cover = Math.max(cover, Math.min(1, 0.2 + wxGoal.snow * 0.6));
   if (look >= 0 && look <= 1) cover = look;
   const mtn = Math.max(cover, K.mtn), ice = K.ice * cold;
-  // snow stays on the branches only while it's cold, and longer up in the wilds
-  const treeSnow = cover * (temp == null || temp <= 34 ? 0.9 : 0.25), treeSnowW = Math.max(treeSnow, mtn * 0.55);
+  // snow stays on the branches only while it's cold, and longer up in the wilds; a hard frost (below freezing,
+  // no snow lying) leaves a light rime on the tops, so a cold clear morning still reads cold
+  const rime = temp == null ? 0 : smooth(31, 20, temp) * 0.3;
+  const treeSnow = Math.max(rime, cover * (temp == null || temp <= 34 ? 0.9 : 0.25)), treeSnowW = Math.max(treeSnow, mtn * 0.55);
   let ti = 0; while (ti < SEASON_TINT.length - 2 && doy >= SEASON_TINT[ti + 1][0]) ti++;
   const TA = SEASON_TINT[ti], TB = SEASON_TINT[ti + 1], tf = smooth(TA[0], TB[0], doy), tint = [1, 2, 3, 4].map(k => TA[k] + (TB[k] - TA[k]) * tf);
   // each broadleaf kind on its own calendar, and the name of its state for the sprites kept for it
@@ -7712,13 +7721,16 @@ function seasonSprite(s, k, P, snowAmt) {
     // its fruit only from July; out of season a fleck of fruit is a leaf
     if (D.bloom && !P.fruit && (r === 'blush' || r === 'gold')) { r = 'leaf'; idx = Math.min(idx, 3); }
     const tn = vnoise(x / 6, y / 6, seed), here = tn * 0.55 + hash(x >> 1, y >> 1, seed + 7) * 0.45;
-    // fallen (the first to turn are the first to go), or not out yet: frost where the leaves were, buds in spring.
-    // NEVER A DREARY WINTER (Zoe, 2026-12-04: "dont make winter depressing"), and a cute one (Zoe, 2026-12-12:
-    // "the tight mix of black and white pixels isnt very pleasant. make something cuter"): the crown keeps its
-    // shape and its own shading as a soft frosted puff, white with lilac blue shade, each pixel the leaf's own
-    // step and never a random fleck. (Until 2026-12-12 a bare sprite of one pixel twigs showed under a scatter of
-    // frost, outlined again in black: that salt and pepper is what was taken out, with the bare sprites.)
-    if (here < 1 - P.leaf) { put(i, (P.turn > 0.5 ? SRAMP.frost : SRAMP.spring)[idx]); continue; }
+    // fallen (the first to turn are the first to go), or not out yet: the winter crown where the leaves were, buds
+    // in spring. NEVER A DREARY WINTER (Zoe, 2026-12-04: "dont make winter depressing"), and a cute one (Zoe,
+    // 2026-12-12: "the tight mix of black and white pixels isnt very pleasant. make something cuter"): the crown
+    // keeps its shape and its own shading, each pixel the leaf's own step and never a random fleck, in the
+    // forest's green (THE WINTER CROWN); the snow pass below dusts it as it does the needles. (Until 2026-12-12 a
+    // bare sprite of one pixel twigs under a scatter of frost; until 2026-12-20 the whole crown white, the ice
+    // cream cone; bare twig crowns were tried that day and looked dead.)
+    if (here < 1 - P.leaf) {
+      put(i, (P.turn > 0.5 ? SRAMP.winter : SRAMP.spring)[idx]); continue;
+    }
     const turns = GREENS.has(r) || (kk === 'maple' && r === 'ember');
     let ramp = r;
     if (turns) {
