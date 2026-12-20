@@ -6064,6 +6064,11 @@ button.poll-option:disabled { cursor: default; }
 /* Mini Heights' 71 by 92 is drawn to stand over the Base's 98 by 72 */
 .np-place-art img { display: block; max-width: 96px; max-height: 100px; }
 .np-place-art img.np-place-px { max-width: none; max-height: none; image-rendering: pixelated; }
+/* CIRCLES (Zoe, 2026-12-20): the Explore circles card's Venn (.cxm-node),
+   92 wide like a face and centred in the 104 as a face is, not stood on the
+   foot line: three discs are a mark, not a building. */
+.np-place-art:has(> .np-place-venn) { align-items: center; padding-bottom: 0; }
+.np-place-venn { position: relative; display: block; isolation: isolate; }
 
 
 /* The Moments tip under the rail (a .tip, below). Cards here keep Discover's

@@ -4,6 +4,17 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Circles on the rail (2026-12-20)
+
+Zoe: "add circles to the moments bar with the tri circle thing we have on the
+current card." A third place after Mini City and CyberDefense, before Share a
+moment: **Circles**, the Explore circles card's own Venn (`vennDiscsHtml`, the
+card's three `.cxm-node` discs, pink, blue and Tria's teal, each on its slow
+float, lit by `inkVenn`), drawn at 6.2px a unit so it is 92 wide like a face,
+and centred in the 104 as a face is rather than stood on the foot line (it is a
+mark, not a building). A tap goes to `#/circles` (`goKept`, as the sidebar's
+row). Shown only while there are circles to explore, as the card.
+
 ## The places at the head of the rail (2026-12-19)
 
 Zoe: "where the Share a Moment sits on the top of the circle feed, lets add mini

@@ -8856,11 +8856,14 @@
       host.innerHTML = html;
       host.querySelector('[data-np="edit"]')?.addEventListener('click', () => goListening('#/'));
       host.querySelectorAll('[data-np="add"]').forEach(b => b.addEventListener('click', shareMoment));
-      // THE PLACES (railPlacesHtml): Mini City goes straight in, CyberDefense raises its sheet
+      // THE PLACES (railPlacesHtml): Mini City goes straight in, CyberDefense raises its sheet, Circles
+      // opens Explore circles
       host.querySelectorAll('.np-place').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.game === 'circles') { goKept('#/circles'); return; }
         const g = gameOf(b.dataset.game);
         if (g) g.city ? goKept(CITY_HOME) : openGameSheet(g);
       }));
+      inkVenn(host);
       host.querySelectorAll('.np-item--stack').forEach(item => {
         const open = item.querySelector('.np-open');
         open.addEventListener('click', (e) => openMoments(item.dataset.who, e.currentTarget));
@@ -17817,9 +17820,20 @@
       `</button>`;
     // Mini Heights is drawn at a phone's three device pixels a point (srcset's 3x sizes it); the Base is
     // the game's own pixels, three device pixels each, kept square (.np-place-px)
+    // CIRCLES (Zoe, 2026-12-20: "add circles to the moments bar with the tri circle thing we have on the
+    // current card"): the Explore circles card's own Venn, smaller, floating as it does there, and a tap goes
+    // to the field. Only while there are circles to explore, as the card.
+    const circles = Store.communitiesReady() && exploreList().length
+      ? place('circles', 'Circles', `<span class="np-place-venn" style="width:${RAIL_VENN_W}px;height:${RAIL_VENN_H}px">` +
+          `${vennDiscsHtml(RAIL_VENN_PX)}</span>`)
+      : '';
     return place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`) +
-      place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`);
+      place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`) +
+      circles;
   }
+  // The rail's Venn: 6.2px a unit draws it 92 wide, a face's width, and 87 tall
+  const RAIL_VENN_PX = 6.2;
+  const RAIL_VENN_W = Math.round(14.8 * RAIL_VENN_PX), RAIL_VENN_H = Math.round(14 * RAIL_VENN_PX);
 
   function statusRailEl() {
     const me = Store.session();
@@ -19347,17 +19361,22 @@
   ];
   const CARD_VENN_R = 4.4;
   const CARD_VENN_PX = 6.8;    // px to a unit of the mark
-  function circlesCardHtml() {
-    if (!Store.communitiesReady()) return '';
-    if (!exploreList().length) return '';
-    const u = CARD_VENN_PX, d = Math.round(CARD_VENN_R * 2 * u);
+  // The Venn's three discs at `u` px a unit, laid from the art's top left
+  // corner; the card's, and the Moments rail's Circles place (railPlacesHtml).
+  function vennDiscsHtml(u) {
+    const d = Math.round(CARD_VENN_R * 2 * u);
     const x0 = Math.min(...CARD_VENN.map(v => v.x)) - CARD_VENN_R;
     const y0 = Math.min(...CARD_VENN.map(v => v.y)) - CARD_VENN_R;
-    const art = CARD_VENN.map((v, i) =>
+    return CARD_VENN.map((v, i) =>
       `<span class="cxm-node" data-tone="${v.tone}" ` +
         `style="width:${d}px;height:${d}px;left:${Math.round((v.x - CARD_VENN_R - x0) * u)}px;` +
         `top:${Math.round((v.y - CARD_VENN_R - y0) * u)}px;` +
         `--float:${(7 + i * 1.3).toFixed(1)}s;--float-at:${(-i * 2.7).toFixed(1)}s"></span>`).join('');
+  }
+  function circlesCardHtml() {
+    if (!Store.communitiesReady()) return '';
+    if (!exploreList().length) return '';
+    const art = vennDiscsHtml(CARD_VENN_PX);
     // Its eyebrow, where the daily's says which day (Zoe, 2026-11-08: "a list
     // of the existing names (as added), separated by commas and shifting like
     // a song title would"): every circle's name as its host wrote it, newest
@@ -19389,6 +19408,9 @@
   // THE LIGHT), and the names set moving.
   function wireCirclesCard(root) {
     rollCircleNames(root);
+    inkVenn(root);
+  }
+  function inkVenn(root) {
     root.querySelectorAll('.cxm-node[data-tone]').forEach((el) => {
       const t = el.dataset.tone;
       const inks = toneInks(t === 'tria' ? 'tria' : accentCss(t));
