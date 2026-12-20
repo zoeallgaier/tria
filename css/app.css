@@ -5958,7 +5958,7 @@ button.poll-option:disabled { cursor: default; }
    (Zoe). 92px (Zoe, 2026-11-06: "a touch smaller", from 104), so with its
    ring it fills the 104 the bare face did. The rail's own taps only open: the like
    and the comment are the viewer's. */
-.np-item:is(.np-item--stack, .np-mine--empty) { width: 104px; align-items: center; text-align: center; }
+.np-item:is(.np-item--stack, .np-mine--empty) { width: 84px; align-items: center; text-align: center; }
 .np-item--stack .np-open { align-items: center; text-align: center; }
 .np-item:is(.np-item--stack, .np-mine--empty) :is(.np-song, .np-who) { max-width: 100%; }
 .np-item--stack { position: relative; isolation: isolate; cursor: pointer; }
@@ -5987,16 +5987,18 @@ button.poll-option:disabled { cursor: default; }
   user-select: none;
 }
 .np-art.np-avatar {
-  width: 92px;
-  height: 92px;
-  /* Room for the ring: 3px of paper, then 3px of band. */
-  margin: 6px;
+  /* 74 in an 84 since 2026-12-20 (Zoe: "lets drop the size of the height of
+     the row, that way more content is visible"); it was 92 in a 104. */
+  width: 74px;
+  height: 74px;
+  /* Room for the ring: 2px of paper, then 3px of band. */
+  margin: 5px;
   border-radius: 50%;
-  font-size: 2.5rem;
+  font-size: 2rem;
 }
 /* A face wearing charms: the box they sit on is the face's own (6px of room
    for the ring kept round it), above the ring. */
-.np-face { position: relative; z-index: 1; display: block; width: 92px; height: 92px; margin: 6px; }
+.np-face { position: relative; z-index: 1; display: block; width: 74px; height: 74px; margin: 5px; }
 .np-face > .np-art.np-avatar { margin: 0; }
 .np-face .charm--worn { z-index: 2; }
 .np-art.avatar { border: 0; background: var(--text); color: var(--bg); }
@@ -6009,9 +6011,9 @@ button.poll-option:disabled { cursor: default; }
   position: absolute;
   top: 0;
   left: 50%;
-  width: 104px;
-  height: 104px;
-  margin-left: -52px;
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
   z-index: 0;
   border-radius: 50%;
   background: var(--np-ring, transparent);
@@ -6022,16 +6024,25 @@ button.poll-option:disabled { cursor: default; }
   pointer-events: none;
 }
 .np-item.is-unseen.has-tone .np-ring { opacity: 1; }
+/* SEEN WEARS A GREY RING (Zoe, 2026-12-20: "lets use a greyed out bar to show
+   that its a moment thats been viewed like insta"): the same place, a thinner
+   line in the muted ink, where until then a seen ring faded to nothing. */
+.np-item--stack:not(.is-unseen) .np-ring {
+  opacity: 1;
+  background: color-mix(in srgb, var(--muted) 55%, transparent);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+}
 /* Your own face takes a + for another Moment, on its corner. It covers the
    four thirty charm, which is why yours wears only the first (Zoe, 2026-11-08:
    moving it to the top right was tried and undone, "its just my profile"). */
 .np-add {
   position: absolute;
-  top: 68px;
-  left: 68px;
+  top: 54px;
+  left: 54px;
   z-index: 2;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border-radius: 50%;
   display: grid;
@@ -6042,13 +6053,13 @@ button.poll-option:disabled { cursor: default; }
   -webkit-backdrop-filter: blur(var(--glass-blur-panel));
   backdrop-filter: blur(var(--glass-blur-panel));
 }
-.np-add svg { width: 14px; height: 14px; stroke-width: 2.4; }
+.np-add svg { width: 12px; height: 12px; stroke-width: 2.4; }
 
 /* THE PLACES (Zoe, 2026-12-19): Mini Heights and CyberDefense's Base before
    Share a moment, the games' own sprites (gen-rail-buildings.mjs), in a face's
    104 and named under it like a face. No disc and no ring: a building stands
    on the faces' foot line, so it reads as a place and never as a person. */
-.np-item.np-place { width: 104px; align-items: center; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.np-item.np-place { width: 84px; align-items: center; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 /* A hold takes a place off the rail (wireRailHold), so it must never raise the
    picture's callout or select its name. */
 .np-place { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -6058,16 +6069,17 @@ button.poll-option:disabled { cursor: default; }
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: 104px;
-  height: 104px;
-  padding-bottom: 4px;
+  width: 84px;
+  height: 84px;
+  padding-bottom: 3px;
   box-sizing: border-box;
   transition: transform 0.32s var(--spring);
 }
 .np-place:active .np-place-art { transform: scale(0.96); }
-/* Mini Heights' 71 by 92 is drawn to stand over the Base's 98 by 72 */
-.np-place-art img { display: block; max-width: 96px; max-height: 100px; }
-.np-place-art img.np-place-px { max-width: none; max-height: none; image-rendering: pixelated; }
+/* Mini Heights' 71 by 92 is drawn to stand over the Base's 98 by 72; in the
+   84 cell both are drawn at 0.8 of that, 57 by 74 over 78 by 58. */
+.np-place-art img { display: block; width: 57px; height: 74px; }
+.np-place-art img.np-place-px { width: 78px; height: 58px; image-rendering: pixelated; }
 /* CIRCLES (Zoe, 2026-12-20): the Explore circles card's Venn (.cxm-node),
    92 wide like a face and centred in the 104 as a face is, not stood on the
    foot line: three discs are a mark, not a building. */

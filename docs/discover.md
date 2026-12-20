@@ -4,6 +4,14 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The circles card back (2026-12-20)
+
+Zoe, later the same day: "remove circles from the bar, add the old circles card
+baxck to discover". **Discover leads with the Explore circles card again**
+(`circlesCardHtml`, `wireCirclesCard`, out of a search as before), over the
+daily alone; the Mini City card stays off. The section below is history where it
+speaks of the circles card.
+
 ## No circles card, no Mini City card (2026-12-20)
 
 Zoe: "remove mini city and circles from the discover page". Discover no longer

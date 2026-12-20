@@ -126,8 +126,8 @@ The bullets below are what to know before you open it.
 - A circle is a feed for an interest at `#/c/<slug>`; its posts are an audience
   (`'community'`). **No chat.** Public circles' posts are readable by anyone;
   invite-only ones are members only (`community_invites`). An invite is a DM.
-- **Explore circles** (`#/circles`, off Discover and the sidebar since 2026-12-20,
-  reached from the Moments rail's Circles) is a field of discs, area by members, a
+- **Explore circles** (`#/circles`, off the sidebar since 2026-12-20, reached
+  from Discover's card at the top) is a field of discs, area by members, a
   pinch to zoom, a lens, a tap lifts one into THE STANDARD SHEET, a pull up opens
   it. **Navigation from the field goes through `goKept`** (WebKit's back swipe
   skips entries made without user activation).
@@ -136,8 +136,9 @@ The bullets below are what to know before you open it.
 
 ### [docs/discover.md](docs/discover.md) — Discover
 
-- **No circles card and no Mini City card on Discover since 2026-12-20**: the
-  pair is the daily alone. Before: Explore circles' card, then **the pair**: the daily
+- **Explore circles' card leads Discover** (off and back the same day,
+  2026-12-20). **No Mini City card since 2026-12-20**: the pair is the daily
+  alone. Before: **the pair**: the daily
   and the Mini City card at half width, the city card the live city (`?watch`,
   your Mini walking by itself), made once a page outside the repainted body so
   its frame never reloads; its last still shows at once and the walk resumes
@@ -155,12 +156,12 @@ The bullets below are what to know before you open it.
   person, stacked; unseen wears the poster's ring. The viewer: tap to step,
   pull down to close, pull up to Reply (a DM), sideways a page drag. Nothing
   advances by itself. Photos and clips edge to edge with a folded caption.
-- **The rail holds three places** (2026-12-19): Mini Heights and the Base,
-  the games' own art (`node gen-rail-buildings.mjs` into `games/rail/`), then
-  Circles (2026-12-20, the Explore circles card's Venn). Mini Heights is seven
-  storeys, standing over the Base. **They come last** (2026-12-20): you, your
-  people, then the places; a hold takes one off, Edit profile's Places on
-  Moments puts it back (`railOff`, on the device).
+- **The rail holds two places** (2026-12-19): Mini Heights and the Base,
+  the games' own art (`node gen-rail-buildings.mjs` into `games/rail/`). Mini
+  Heights is seven storeys, standing over the Base. **They come first**
+  (2026-12-20): the places, then you (your face, or Share a moment),
+  then your people, in an 84 cell; seen wears a thin grey ring. A hold takes a
+  place off, Edit profile's Places on Moments puts it back (`railOff`).
 
 ### [docs/tab-bar-and-header.md](docs/tab-bar-and-header.md) — chrome and navigation
 

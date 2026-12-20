@@ -4,6 +4,38 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Circles off the rail, seen wears grey (2026-12-20)
+
+Zoe: "remove circles from the bar, add the old circles card baxck to discover."
+**The rail's places are Mini City and CyberDefense**; Circles, its Venn
+(`RAIL_VENN_*`) and its row in Places on Moments are gone, and Explore circles is
+Discover's card again. Below, every mention of the rail's Circles is history.
+
+Zoe: "lets use a greyed out bar to show that its a moment thats been viewed like
+insta." **Seen wears a grey ring**: the same place as the unseen ring, 1.5px in
+the muted ink at 55%, where a seen ring used to fade to nothing.
+
+## The places first again (2026-12-20)
+
+Zoe: "put moments after mini city and cyberdef on the bar on circle feed," then
+"oh circles too." **The rail is Mini City, CyberDefense and Circles, then you
+(your face or Share a moment), then your people** (`nowPlayingEl`,
+`railPlacesHtml()` ahead of the stacks). The "friends first" order below, every
+place at the end, is history; the hold and Places on Moments are as they were.
+
+Zoe, same day: "lets drop the size of the height of the row, that way more
+content is visible." **The rail's cell is 84, not 104**: a face 74 (was 92) with
+its 3px ring at 84, the + 26 at 54, Mini Heights 57 by 74 and the Base 78 by 58
+(0.8 of their art, so the Base's pixels are no longer a whole three device
+pixels each). The strip is about 108 tall, from
+about 128. The 2rem under the rail is unchanged.
+
+Zoe, same day: "remove my share a moment, we already have the + button below."
+The slot went, then Zoe, minutes later: "bring bad add a moment." **Share a
+moment is back** where it was, after the places, while you have nothing up; your
+face with its + on the corner takes its place when you do. With every place
+taken off and no slot or face to show there is no rail.
+
 ## Friends first, and a place can be taken off (2026-12-20)
 
 Zoe: "friends moments should also appear before the tria stuff." **The rail is
