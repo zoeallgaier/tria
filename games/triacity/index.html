@@ -2456,25 +2456,33 @@ const greenhouseO = (x, y, z) => {
   return null;
 };
 // THE PLANTING, by name: each kind, its model (still, `m`; swaying, `mk(sw)`) and its box (r across and back, z up).
-// A kind with seeds has VARIANTS, `kind_1` and on, the same tree grown from another seed
-const PLANTS_O = {};
+// A kind with seeds has VARIANTS, `kind_1` and on, the same tree grown from another seed. Each is grown twice: full
+// size, and THE PARK'S (Zoe, 2026-12-20: "make the parks trees smaller but not the xmas tree"), `kind_s` and
+// `kind_s_1` on, the same tree at PARK_G of its size, regrown rather than shrunk so its leaves keep their grain,
+// so the Commons reads as a park round its Christmas tree, not a forest over it
+const PLANTS_O = {}, PARK_G = 0.68;
+const grow = (o, g) => g === 1 ? o : { ...o, h: o.h * g, r: o.r && o.r * g, base: o.base && o.base * g, bare: o.bare && o.bare * g, fork: o.fork && o.fork * g, lean: (o.lean ?? 3) * g, trunk: Math.max(1.5, (o.trunk ?? (o.base ? 2.6 : 3)) * g) };
 const TREE_KINDS = {
-  cottonwood: { seeds: [501, 521, 531], make: (s, i) => broadleaf({ h: 96 - i * 6, r: 30 - i * 2, wide: 1.15, tall: 0.95, trunk: 5, n: 14, forks: 4, leaf: 'leaf', accent: 'gold', accentAt: 0.84, seed: s }) },
-  maple: { seeds: [502, 522, 532], make: (s, i) => broadleaf({ h: 74 - i * 4, r: 25, trunk: 3.4, n: 12, leaf: i === 1 ? 'leaf' : 'ember', accent: i === 1 ? 'ember' : 'gold', accentAt: i === 1 ? 0.6 : i === 2 ? 0.55 : 0.74, seed: s }) },
-  oak: { seeds: [503, 523, 533], make: (s, i) => broadleaf({ h: 54 + i * 4, r: 22, wide: 1.3, tall: 0.8, trunk: 3, n: 13, forks: 4, lean: 7, leaf: 'olive', accent: 'ember', accentAt: 0.84, seed: s }) },
-  aspen: { seeds: [504, 524, 534], make: (s, i) => broadleaf({ h: 94 - i * 8, r: 16, tall: 2, trunk: 2.1, bark: 'pearl', eyes: true, n: 16, forks: 3, fork: 30 - i * 3, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.76, holes: 0.38, seed: s }) },
-  aspen2: { seeds: [505], make: (s, i) => broadleaf({ h: 74, r: 14, tall: 1.9, trunk: 1.9, bark: 'pearl', eyes: true, n: 14, forks: 3, fork: 22, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.7, holes: 0.38, seed: s }) },
-  spruce: { seeds: [506, 526, 536], make: (s, i) => conifer({ h: 104 + (i - 1) * 8, base: 26 - i, tiers: 10 + i, bare: 7, seed: s, tips: i === 2 ? 'bark+' : null }) },
-  fir: { seeds: [541, 542], make: (s, i) => conifer({ h: 96 + i * 10, base: 15, shape: 0.8, tiers: 13, bare: 5, trunk: 2.2, seed: s }) },
-  pine: { seeds: [543, 544], make: (s, i) => broadleaf({ h: 104 + i * 8, r: 16, tall: 1.9, wide: 0.95, trunk: 2.6, bark: 'timber', n: 18, forks: 3, fork: 46, lean: 5, leaf: 'fir', holes: 0.42, seed: s }) },
-  juniper: { seeds: [507, 527], make: (s) => broadleaf({ h: 44, r: 16, wide: 1.2, tall: 0.75, trunk: 2.8, n: 12, forks: 4, fork: 9, lean: 8, leaf: 'juni', berries: 'lupin@4', berryP: 0.95, holes: 0.42, seed: s }) },
-  fruit: { seeds: [508, 528], make: (s, i) => broadleaf({ h: 50, r: 18, wide: 1.2, tall: 0.85, trunk: 3, n: 11, forks: 3, lean: 4, leaf: 'leaf', berries: i ? 'gold@4' : 'blush@3', berryP: 0.9, seed: s }) },
-  willow: { seeds: [509], make: (s) => weeping({ seed: s }) },
+  cottonwood: { seeds: [501, 521, 531], make: (s, i, g) => broadleaf(grow({ h: 96 - i * 6, r: 30 - i * 2, wide: 1.15, tall: 0.95, trunk: 5, n: 14, forks: 4, leaf: 'leaf', accent: 'gold', accentAt: 0.84, seed: s }, g)) },
+  maple: { seeds: [502, 522, 532], make: (s, i, g) => broadleaf(grow({ h: 74 - i * 4, r: 25, trunk: 3.4, n: 12, leaf: i === 1 ? 'leaf' : 'ember', accent: i === 1 ? 'ember' : 'gold', accentAt: i === 1 ? 0.6 : i === 2 ? 0.55 : 0.74, seed: s }, g)) },
+  oak: { seeds: [503, 523, 533], make: (s, i, g) => broadleaf(grow({ h: 54 + i * 4, r: 22, wide: 1.3, tall: 0.8, trunk: 3, n: 13, forks: 4, lean: 7, leaf: 'olive', accent: 'ember', accentAt: 0.84, seed: s }, g)) },
+  aspen: { seeds: [504, 524, 534], make: (s, i, g) => broadleaf(grow({ h: 94 - i * 8, r: 16, tall: 2, trunk: 2.1, bark: 'pearl', eyes: true, n: 16, forks: 3, fork: 30 - i * 3, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.76, holes: 0.38, seed: s }, g)) },
+  aspen2: { seeds: [505], make: (s, i, g) => broadleaf(grow({ h: 74, r: 14, tall: 1.9, trunk: 1.9, bark: 'pearl', eyes: true, n: 14, forks: 3, fork: 22, lean: 4, leaf: 'lime', accent: 'gold', accentAt: 0.7, holes: 0.38, seed: s }, g)) },
+  spruce: { seeds: [506, 526, 536], make: (s, i, g) => conifer(grow({ h: 104 + (i - 1) * 8, base: 26 - i, tiers: 10 + i, bare: 7, seed: s, tips: i === 2 ? 'bark+' : null }, g)) },
+  fir: { seeds: [541, 542], make: (s, i, g) => conifer(grow({ h: 96 + i * 10, base: 15, shape: 0.8, tiers: 13, bare: 5, trunk: 2.2, seed: s }, g)) },
+  pine: { seeds: [543, 544], make: (s, i, g) => broadleaf(grow({ h: 104 + i * 8, r: 16, tall: 1.9, wide: 0.95, trunk: 2.6, bark: 'timber', n: 18, forks: 3, fork: 46, lean: 5, leaf: 'fir', holes: 0.42, seed: s }, g)) },
+  juniper: { seeds: [507, 527], make: (s, i, g) => broadleaf(grow({ h: 44, r: 16, wide: 1.2, tall: 0.75, trunk: 2.8, n: 12, forks: 4, fork: 9, lean: 8, leaf: 'juni', berries: 'lupin@4', berryP: 0.95, holes: 0.42, seed: s }, g)) },
+  fruit: { seeds: [508, 528], make: (s, i, g) => broadleaf(grow({ h: 50, r: 18, wide: 1.2, tall: 0.85, trunk: 3, n: 11, forks: 3, lean: 4, leaf: 'leaf', berries: i ? 'gold@4' : 'blush@3', berryP: 0.9, seed: s }, g)) },
+  willow: { seeds: [509], make: (s, i, g) => weeping(grow({ h: 80, r: 34, seed: s }, g)) },
 };
 for (const [k, T] of Object.entries(TREE_KINDS)) T.seeds.forEach((s, i) => {
-  const mk = T.make(s, i);
-  PLANTS_O[i ? k + '_' + i : k] = { m: mk(0), mk, tree: true, r: Math.ceil(mk.r), z: Math.ceil(mk.z) };
+  for (const [name, g] of [[k, 1], [k + '_s', PARK_G]]) {
+    const mk = T.make(s, i, g);
+    PLANTS_O[i ? name + '_' + i : name] = { m: mk(0), mk, tree: true, r: Math.ceil(mk.r), z: Math.ceil(mk.z) };
+  }
 });
+// a tree of the park's size, of the same kind and variant
+const parkSize = (k) => { const [b, i] = k.split('_'); return TREE_KINDS[b] ? b + '_s' + (i ? '_' + i : '') : k; };
 Object.assign(PLANTS_O, {
   sage: { m: shrub({ r: 9, h: 9, seed: 551, leaf: 'sage' })(), r: 14, z: 13 },
   rabbit: { m: shrub({ r: 9, h: 10, seed: 552, leaf: 'sage', flower: 'gold@4', fp: 0.55 })(), r: 14, z: 14 },
@@ -4916,23 +4924,25 @@ const DECOR = [];
   }
   // the tower's back garden
   for (let u = PLAZA.u0 + 20; u < PLAZA.u1; u += 44) { const k = hash(u, 7, 150); put(u + (k - 0.5) * 12, SHORE + 50 + k * 36, k > 0.66 ? 'spruce' : k > 0.33 ? 'aspen' : 'maple'); }
-  // THE COMMONS. Round its edge a ring of trees, as a city park is walled in green, the gates left open
+  // THE COMMONS. Round its edge a ring of trees, as a city park is walled in green, the gates left open. Every
+  // tree in it is the park's size (parkSize), the Christmas tree standing over them
+  const park = (u, v, k) => DECOR.push([Math.round(u), Math.round(v), parkSize(vary(k, u, v))]);
   for (let u = COMMONS.u0 + 22; u < COMMONS.u1 - 10; u += 46) {
-    if (Math.abs(u - AXIS) > 46 && hash(u, 1, 150) > 0.35) put(u, COMMONS.v0 + 14, hash(u, 2, 150) > 0.5 ? 'bed' : 'rabbit');
-    if (Math.abs(u - AXIS) > 46) put(u + (hash(u, 3, 150) - 0.5) * 10, COMMONS.v1 - 14, hash(u, 4, 150) > 0.4 ? 'oak' : 'spruce');
+    if (Math.abs(u - AXIS) > 46 && hash(u, 1, 150) > 0.35) park(u, COMMONS.v0 + 14, hash(u, 2, 150) > 0.5 ? 'bed' : 'rabbit');
+    if (Math.abs(u - AXIS) > 46) park(u + (hash(u, 3, 150) - 0.5) * 10, COMMONS.v1 - 14, hash(u, 4, 150) > 0.4 ? 'oak' : 'spruce');
   }
   for (let v = COMMONS.v0 + 60; v < COMMONS.v1 - 30; v += 46) {
-    if (Math.abs(v - PC.cv) > 40) { put(COMMONS.u0 + 16, v + (hash(v, 1, 151) - 0.5) * 10, hash(v, 2, 151) > 0.5 ? 'spruce' : 'cottonwood'); put(COMMONS.u1 - 16, v + (hash(v, 3, 151) - 0.5) * 10, hash(v, 4, 151) > 0.5 ? 'maple' : 'spruce'); }
+    if (Math.abs(v - PC.cv) > 40) { park(COMMONS.u0 + 16, v + (hash(v, 1, 151) - 0.5) * 10, hash(v, 2, 151) > 0.5 ? 'spruce' : 'cottonwood'); park(COMMONS.u1 - 16, v + (hash(v, 3, 151) - 0.5) * 10, hash(v, 4, 151) > 0.5 ? 'maple' : 'spruce'); }
   }
   // by the lake, willows
-  for (const [x, y] of [[74, 42], [-128, -58], [132, -88], [-62, 22]]) put(POND[0][0] + x, POND[0][1] + y, 'willow');
+  for (const [x, y] of [[74, 42], [-128, -58], [132, -88], [-62, 22]]) park(POND[0][0] + x, POND[0][1] + y, 'willow');
   // the woods, where woodsAt says so, and low flora on the open ground, never on the great lawn
   const ok = (u, v, gap) => inBox(COMMONS, u, v, -34) && trailAt(u, v) > gap * 0.8 && pondAt(u, v) < -gap * 0.5 && clearingAt(u, v) > CLEARING + gap && lawnAt(u, v) > 1.08 && hyp(u - XMAS.u, v - XMAS.v) > XMAS.r + 96 && clear(u, v, gap);   // the tree's planter stands clear
   const KINDS = ['aspen', 'spruce', 'juniper', 'aspen2', 'oak', 'maple', 'cottonwood', 'aspen'];
   for (let v = COMMONS.v0 + 40; v < COMMONS.v1 - 30; v += 34) for (let u = COMMONS.u0 + 40; u < COMMONS.u1 - 30; u += 34) {
     const x = u + (hash(u, v, 142) - 0.5) * 18, y = v + (hash(u, v, 143) - 0.5) * 18;
     if (woodsAt(x, y) < 0.58 || !ok(x, y, 30)) continue;
-    put(x, y, KINDS[Math.floor(hash(u, v, 144) * KINDS.length)]);
+    park(x, y, KINDS[Math.floor(hash(u, v, 144) * KINDS.length)]);
   }
   // THE FARMS: solar glass over the greens, the orchard down the west side (no domes, Zoe, 2026-12-03: "remove all
   // the domes from the farms")
@@ -5405,7 +5415,7 @@ function bakeSolids() {
   for (const [u0, v0, u1, v1] of footprints()) solids.push({ box: [u0, v0 - 4, u1, v1 + 2] });
   for (const [u, v, k] of DECOR) {
     if (SOLID_BOX[k]) { const [w, b, f] = SOLID_BOX[k]; solids.push({ box: [u - w, v - b, u + w, v + f] }); }
-    else if (SOLID_R[kindOf(k)]) solids.push({ c: [u, v, SOLID_R[kindOf(k)]] });
+    else if (SOLID_R[kindOf(k)]) solids.push({ c: [u, v, Math.round(SOLID_R[kindOf(k)] * (k.includes('_s') ? PARK_G : 1))] });
   }
   solids.push({ c: [PLAZA.cu, PLAZA.cv, SUN_R + 2] }, { c: [FOUNTAIN.cu, FOUNTAIN.cv, 40] }, { c: [CTRL.u, CTRL.v, 22] });
   if (xmasOn()) solids.push({ c: [XMAS.u, XMAS.v, XMAS.r] });

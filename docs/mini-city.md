@@ -6,6 +6,15 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE PARK'S TREES (2026-12-20)** (Zoe: "make the parks trees smaller but not the xmas tree"). Every tree kind is
+grown twice: full size, and the park's, `kind_s` (`kind_s_1` and on for its variants), at `PARK_G` (0.68) of its
+size. `grow` scales a kind's height, crown, trunk (never under 1.5), fork, lean and a conifer's base and bare
+trunk, so it is REGROWN at the smaller size, its leaves keeping their grain, never a shrunk sprite. Everything the
+Commons plants (its ring, the willows by the lake, its woods) goes through `park`, which plants `parkSize` of the
+kind it picked; a small tree's trunk is a solid at `PARK_G` of its kind's. The Christmas tree, the square's
+aspens, the plots' entry trees and gardens, the tower's back garden and the wilds stay full size. Only the kinds
+the park plants are traced (a plant is only queued where something stands).
+
 **THE GRID (2026-12-20)** (Zoe: "clean up and redesign the map of mini city. For starters research solarpunk pixel
 art and pixel architecture. The land between the city and the wilderness should and can be smoother, mini city is
 integrated into the environment", "center the daily and park entrance and everything and make the walkway with the
