@@ -371,10 +371,18 @@ clear (`SEASON_TINT`), never grey; only the weather brings grey. The weather cal
 mountains' (`mtn`) further out, branches take snow only while it's cold, still water freezes from its shallows in
 (never the sea; the ducks leave). Ground tiles re-bake a tile a frame when `groundKey` moves (`tile.sk`).
 `?snow=0..1` lays snow for a look.
+**THE REINDEER (2026-12-20)** (Zoe: "make mini city's deer reindeer", then "make them a touch more detailed. next to
+minis they look like a different thing"): the wilds' mule deer are reindeer, drawn as the Minis are, not as the other
+critters (`reindeerPixels`): parts as regions, each lit (top up a step, underside and far side down), a part behind
+another darkened where they meet, the 1px K outline round the whole through `pixCanvas`. A dark barrel with a hump
+over the shoulders, a pale thick neck with a ragged mane off the throat, a white rump, short legs in white socks over
+broad hooves, a long dark face. Both sexes wear antlers (`buck` 1 the big rack with the shovel over the face, 0 a
+smaller one); a bull's antler tips stand about level with a Mini's head. Every pose is cropped alike so the anchor (the
+barrel's middle) never jumps. In code the herd is still `FAUNA.deer` and `FAUNA_SPR.deer<buck><pose>`. All year,
+not only in December.
 **THE WILDS' ANIMALS (2026-12-04)** (Zoe: "add dolphins, deer, birds, etc to the wilderness around mini city.
-subltle"): hand drawn pixel sprites (`pixSpr`, `FAUNA_SPR`; the deer by `deerRows`, about a Mini's shoulder high),
-never voxel models, never in WILD (so never kept, never in the shade mask) and never solids. `FAUNA` (found once off
-`faunaOk`: open wild ground, off water and trails, clear of trunks) holds mule deer in herds of two or three
+subltle"): hand drawn pixel sprites (`pixSpr`, `FAUNA_SPR`), never voxel models, never in WILD (so never kept, never in the shade mask) and never solids. `FAUNA` (found once off
+`faunaOk`: open wild ground, off water and trails, clear of trunks) holds reindeer in herds of two or three
 (graze, look, walk; heads up at you within 130 of the hedge), cottontails in the foothills (sit, hop, run off) and
 mallards circling the tarn, each a `critter` item sorted with the trees (`faunaItems`); a tap on a deer or rabbit
 `startle`s it. On the ground layer (the sea is behind everything) `drawPodsGulls`: two `PODS` swimming up and down

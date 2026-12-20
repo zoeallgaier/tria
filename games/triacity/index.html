@@ -5044,12 +5044,12 @@ function wildKind(u, v, e, reg, r) {
 }
 /* ════ THE WILDS' ANIMALS (Zoe, 2026-12-04: "add dolphins, deer, birds, etc to the wilderness around mini city.
    subtle") ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Few and small, hand drawn pixel sprites (no voxel models, nothing kept): mule deer in little herds in the
+   Few and small, hand drawn pixel sprites (no voxel models, nothing kept): reindeer in little herds in the
    clearings, grazing, looking up, ambling on, and looking your way when you come to the hedge; cottontails in the
    foothills, sitting and hopping; mallards drifting on the tarn; a pod of dolphins out at sea, a fin now and then
    and once in a while a leap; gulls wheeling over the shore; a flock of songbirds crossing the woods now and
-   then and a hawk soaring over the foothills. A tap on a deer or a rabbit startles it off. Birds keep to their
-   roosts after dark and in rain or a storm; under Reduce Motion the deer and rabbits stand still and nothing
+   then and a hawk soaring over the foothills. A tap on a reindeer or a rabbit startles it off. Birds keep to their
+   roosts after dark and in rain or a storm; under Reduce Motion the reindeer and rabbits stand still and nothing
    flies or leaps. Never solids, never in WILD (so never in the shade mask or the kept sprites) */
 const pixSpr = (rows, pal, ax) => {
   const W = Math.max(...rows.map(r => r.length)), H = rows.length, c = document.createElement('canvas'), g = c.getContext('2d');
@@ -5057,37 +5057,109 @@ const pixSpr = (rows, pal, ax) => {
   rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (pal[r[x]]) { g.fillStyle = pal[r[x]]; g.fillRect(x, y, 1, 1); c.alpha[y * W + x] = 1; } });
   c.ax = ax ?? W >> 1; c.ay = H - 1; return c;
 };
-// a mule deer, facing right, drawn into a grid of palette letters: its pose 's' standing, 'w' mid stride, 'g' head
-// down grazing; a buck wears his antlers. About a Mini's shoulder high, big mule deer ears, a white rump
-function deerRows(pose, buck) {
-  const W = 30, H = 28, G = Array.from({ length: H }, () => Array(W).fill('.'));
-  const put = (x, y, c) => { x = Math.round(x); y = Math.round(y) + 2; if (x >= 0 && y >= 0 && x < W && y < H) G[y][x] = c; };
-  const ell = (cx, cy, rx, ry, c) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(x, y, c); };
-  const line = (x0, y0, x1, y1, w, c) => { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2) + 1; for (let i = 0; i <= n; i++) { const q = i / n; for (let k = 0; k < w; k++) put(x0 + (x1 - x0) * q + k, y0 + (y1 - y0) * q, c); } };
-  // the legs first, so the body sits over their tops: [x at the hip, x at the hoof] each
-  const legs = pose === 'w' ? [[7, 4], [9, 12], [19, 16], [21, 24]] : [[7, 6], [9, 9], [19, 19], [21, 21]];
-  legs.forEach(([x0, x1], i) => { line(x0, 17, x1, 22, 2, i % 2 ? 'b' : 'B'); line(x1, 22, x1, 24, 1, 'd'); put(x1 + 1, 23, 'd'); put(x1, 25, 'k'); put(x1 + 1, 25, 'k'); });
-  ell(8, 16, 3.4, 2.6, 'b');                                      // the haunch
-  ell(13.5, 14, 9, 3.8, 'b');                                     // the body
-  for (let x = 6; x < 22; x++) { for (let y = 0; y < H; y++) if (G[y][x] === 'b') { G[y][x] = 'B'; break; } }   // the darker back
-  for (let x = 9; x < 20; x++) put(x, 17, 'l');                   // the belly
-  ell(5.2, 13.6, 1.8, 2.4, 'w'); put(4, 11, 'w'); put(3, 12, 'w'); put(3, 13, 'k');   // the rump, the tail's black tip
-  if (pose === 'g') {
-    line(19, 12, 24, 19, 3, 'b'); line(23, 13, 26, 19, 1, 'l');   // the neck, down
-    ell(26, 20.6, 2.4, 1.8, 'b'); line(26, 21, 28, 23, 2, 'b'); put(29, 23, 'k'); put(26, 20, 'k');
-    ell(23.4, 17.6, 1.2, 2, 'e'); ell(25.2, 17.2, 1.2, 2, 'E');
-    if (buck) { line(25, 17, 28, 15, 1, 'a'); put(28, 14, 'a'); put(26, 15, 'a'); }
-  } else {
-    line(19, 13, 22, 6, 3, 'b'); line(23, 8, 23, 12, 1, 'l');     // the neck, up
-    ell(23.5, 5, 2.6, 2, 'b'); line(25, 5, 28, 6, 2, 'b'); put(28, 5, 'k'); put(23, 4, 'k');
-    ell(20.4, 2, 1.3, 2.2, 'e'); ell(25.4, 1.8, 1.3, 2.2, 'E');
-    if (buck) { line(22, 2, 21, -2, 1, 'a'); line(24, 2, 26, -2, 1, 'a'); }
+// THE REINDEER (Zoe, 2026-12-20: "make mini city's deer reindeer", then "make them a touch more detailed. next to
+// minis they look like a different thing"). Drawn as the Minis are, not as the other critters: parts as regions,
+// each lit (its top a step up, its underside and far side down), a part behind another darkened where they meet,
+// and the 1px K outline round the whole (pixCanvas). Facing right, a little under a Mini's height to the antler
+// tips: a dark brown barrel with a hump over the shoulders, a pale thick neck with a ragged mane hanging off the
+// throat, a white rump and tail, short sturdy legs with white socks over broad hooves, a long dark face with a pale
+// lip. Both sexes wear antlers, as reindeer do: a bull the big rack sweeping back with a shovel over the face, a cow
+// a smaller one. Poses: 's' standing, 'w' mid stride, 'g' head down grazing (the rack tilts less than the head)
+function reindeerPixels(pose, buck) {
+  const W = 64, H = 64, GY = 58;
+  const col = Array(W * H).fill(null), reg = new Int8Array(W * H).fill(-1);
+  const put = (x, y, c, r) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) { col[y * W + x] = c; reg[y * W + x] = r; } };
+  const ell = (cx, cy, rx, ry, c, r) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) put(x, y, c, r); };
+  const line = (x0, y0, x1, y1, w, c, r) => { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2) + 1; for (let i = 0; i <= n; i++) { const q = i / n, x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q; for (let a = 0; a < w; a++) for (let b = 0; b < w; b++) put(x + a - (w >> 1), y + b - (w >> 1), c, r); } };
+  const path = (pts, w, c, r) => { for (let i = 1; i < pts.length; i++) line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], typeof w === 'function' ? w(i) : w, c, r); };
+  const P = { hide: '#7d6652', back: '#5f4c3d', flank: '#a08a73', belly: '#e3d9c6', rump: '#f1ebdf', neck: '#e6dcc9', mane: '#f3eddf', face: '#6a5646', muzzle: '#9a8670', nose: '#2b211b', eye: '#0a0a0a', leg: '#55443a', legF: '#45372e', sock: '#ece5d7', hoof: '#2b211b', ant: '#dcc9a2', antF: '#b7a27f' };
+  const R = { legF: 0, antF: 1, hide: 2, mane: 3, leg: 4, head: 5, ear: 6, ant: 7 };
+  // the head's frame: the poll (where the antlers rise) and its tilt, nose forward or down to the grass; the
+  // antlers tilt less than the head, so a grazing rack still stands
+  const graze = pose === 'g', root = graze ? [42, GY - 8] : [36, GY - 27], th = graze ? 1.2 : 0, ta = graze ? 0.55 : 0;
+  const rot = (t) => ([dx, dy]) => [root[0] + dx * Math.cos(t) - dy * Math.sin(t), root[1] + dx * Math.sin(t) + dy * Math.cos(t)];
+  const at = rot(th), hp = (pts) => pts.map(at);
+  const antler = (c, r, o) => {
+    const A = (pts) => pts.map(([x, y]) => [x + o, y - (o ? 1 : 0)]).map(rot(ta));
+    if (buck) {
+      path(A([[0, 0], [-2, -3]]), 2, c, r);
+      path(A([[-2, -3], [-4, -6], [-5, -10], [-4, -13], [-1, -15], [1, -15]]), 1, c, r);
+      path(A([[0, -1], [3, -2], [4, -1]]), 1, c, r);              // the brow tine, the shovel over the face
+      path(A([[-3, -5], [0, -7]]), 1, c, r);
+      path(A([[-5, -10], [-2, -11]]), 1, c, r);
+      path(A([[-4, -13], [-6, -16]]), 1, c, r);
+      path(A([[1, -15], [2, -17]]), 1, c, r);
+    } else {
+      path(A([[0, 0], [-1, -3], [-2, -6], [-1, -9], [1, -10]]), 1, c, r);
+      path(A([[-1, -4], [2, -5]]), 1, c, r);
+    }
+  };
+  // the legs: [hip x, hoof x, front?, far?] each, far ones first and darker
+  const st = pose === 'w' ? [[15, 12, 0, 1], [29, 32, 1, 1], [17, 20, 0, 0], [31, 28, 1, 0]] : [[15, 15, 0, 1], [29, 29, 1, 1], [17, 17, 0, 0], [31, 31, 1, 0]];
+  for (const [hx, fx, front, far] of st) {
+    const c = far ? P.legF : P.leg, r = far ? R.legF : R.leg, hy = GY - 11, kx = front ? (hx + fx) / 2 : hx - 2 + (fx - hx) / 3;
+    line(hx, hy, kx, GY - 6, 3, c, r); line(kx, GY - 6, fx, GY - 3, 2, c, r);
+    put(fx, GY - 3, P.sock, r); put(fx + 1, GY - 3, P.sock, r); put(fx, GY - 2, P.sock, r); put(fx + 1, GY - 2, P.sock, r);
+    for (let x = fx - 1; x <= fx + 2; x++) { put(x, GY, P.hoof, r); if (x > fx - 1) put(x, GY - 1, P.hoof, r); }
   }
-  return G.map(r => r.join(''));
+  // the far antler only shows as its beam behind the near one's
+  if (buck) path([[0, 0], [-2, -3], [-4, -6], [-5, -10], [-4, -13], [-1, -15]].map(([x, y]) => [x + 3, y - 1]).map(rot(ta)), 1, P.antF, R.antF);
+  // the body: the haunch, the barrel, the hump over the shoulders, the darker back, a pale flank line and belly,
+  // the white rump and its tail
+  ell(15, GY - 15, 5, 5, P.hide, R.hide);
+  ell(23, GY - 15.5, 10.5, 5, P.hide, R.hide);
+  ell(28, GY - 17.5, 4.5, 3.6, P.hide, R.hide);
+  for (let x = 0; x < W; x++) { let n = 0; for (let y = 0; y < GY; y++) if (reg[y * W + x] === R.hide) { if (n < 2) col[y * W + x] = P.back; n++; } }
+  for (let x = 0; x < W; x++) { let lo = -1; for (let y = 0; y < GY; y++) if (reg[y * W + x] === R.hide) lo = y; if (lo > 0 && x > 16 && x < 31) { col[lo * W + x] = P.belly; col[(lo - 1) * W + x] = P.flank; } }
+  ell(10.6, GY - 16, 1.6, 2.8, P.rump, R.hide); put(10, GY - 20, P.rump, R.hide); put(9, GY - 20, P.rump, R.hide); put(9, GY - 19, P.rump, R.hide);
+  // the neck, pale and thick, and the long mane hanging off the throat
+  const neck = graze ? [[30, GY - 17], [36, GY - 14], [41, GY - 9]] : [[30, GY - 17], [33, GY - 22], [35, GY - 25]];
+  path(neck, 5, P.neck, R.hide);
+  // the mane: a ragged edge down the front of the neck, then strands hanging under the throat over the chest
+  {
+    const rows = []; for (let y = 0; y < GY; y++) { let xr = -1; for (let x = 0; x < W; x++) if (reg[y * W + x] === R.hide && col[y * W + x] === P.neck) xr = x; if (xr > 0) rows.push([y, xr]); }
+    const lo = rows.length ? rows[rows.length - 1][0] : 0;
+    rows.forEach(([y, xr], i) => { if (y < lo - 9) return; put(xr + 1, y, i % 2 ? P.mane : P.neck, R.mane); if (i % 3 === 1 && y > lo - 6) put(xr + 2, y, P.mane, R.mane); });
+    const tips = graze ? [[36, 2], [37, 3], [38, 2], [39, 3], [40, 1]] : [[31, 3], [32, 4], [33, 2], [34, 5], [35, 3], [36, 1]];
+    for (const [x, n] of tips) { let b = -1; for (let y = 0; y < GY; y++) if (reg[y * W + x] === R.hide || reg[y * W + x] === R.mane) b = y; if (b > 0) for (let k = 1; k <= n; k++) put(x, b + k, k % 2 ? P.mane : P.neck, R.mane); }
+  }
+  // the head: the skull, a long muzzle, pale at the lip, the dark nose, the eye, a short ear laid back
+  path(hp([[0, 2], [3, 3]]), 4, P.face, R.head);
+  path(hp([[3, 3], [7, 4]]), 3, P.face, R.head);
+  for (const p of hp([[6, 5], [7, 5], [8, 5]])) put(p[0], p[1], P.muzzle, R.head);
+  for (const p of hp([[9, 4], [9, 3], [8, 3]])) put(p[0], p[1], P.nose, R.head);
+  { const p = at([2, 2]); put(p[0], p[1], P.eye, R.head); }
+  path(hp([[-1, 1], [-3, -1]]), 2, P.face, R.ear);
+  antler(P.ant, R.ant, 0);
+  // no pinholes: an empty pixel with ink on three sides takes its left neighbour's
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (reg[i] >= 0) continue; const n = [i - 1, i + 1, i - W, i + W].filter(j => reg[j] === R.hide || reg[j] === R.mane); if (n.length >= 3) { const j = n.includes(i - 1) ? i - 1 : n[0]; col[i] = col[j]; reg[i] = reg[j]; } }
+  // THE LIGHT, as the Minis': a part's top lit, its underside and its far side a step down, and a part behind
+  // another darkened where they meet
+  const out = col.slice(), id = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : reg[y * W + x];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const r = id(x, y); if (r < 0) continue; let c = col[y * W + x];
+    const up = id(x, y - 1), dn = id(x, y + 1), rt = id(x + 1, y);
+    if (c === P.eye || c === P.nose || c === P.hoof) continue;
+    if ([up, dn, rt, id(x - 1, y)].some(n => n > r && n !== R.mane && r !== R.mane)) c = tone(c, -0.3);
+    else if (up !== r && up < r) c = tone(c, 0.16);
+    else if (dn !== r && dn < r) c = tone(c, -0.16);
+    else if (rt !== r && rt < r) c = tone(c, -0.1);
+    out[y * W + x] = c;
+  }
+  return { W, H, GY, px: out };
 }
-const DEER_PAL = { b: '#94704c', B: '#7a5a3a', d: '#5e432b', l: '#d8c6a2', w: '#f2ebdc', k: '#2a2019', e: '#86664a', E: '#6e5038', a: '#d6c196' };
 const FAUNA_SPR = {};
-for (const buck of [0, 1]) for (const pose of ['s', 'w', 'g']) FAUNA_SPR['deer' + buck + pose] = pixSpr(deerRows(pose, buck), DEER_PAL, 14);
+// the herd's sprites, cropped alike so every pose stands on the same anchor (the barrel's middle)
+{
+  const all = [];
+  for (const buck of [0, 1]) for (const pose of ['s', 'w', 'g']) all.push(['deer' + buck + pose, reindeerPixels(pose, buck)]);
+  const { W, GY } = all[0][1]; let x0 = 1e9, x1 = -1, y0 = 1e9;
+  for (const [, p] of all) p.px.forEach((c, i) => { if (c) { const x = i % W, y = (i / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); } });
+  for (const [k, p] of all) {
+    const px = []; for (let y = y0; y <= GY; y++) for (let x = x0; x <= x1; x++) px.push(p.px[y * W + x]);
+    const c = pixCanvas({ W: x1 - x0 + 1, H: GY - y0 + 1, px }); c.ax = 24 - x0 + 1; FAUNA_SPR[k] = c;
+  }
+}
 {
   const RP = { b: '#a48c6c', e: '#8a7255', w: '#f5f0e6', l: '#dccfb6', k: '#2a2019' };
   FAUNA_SPR.rabS = pixSpr(['.....e..', '....ee..', '....bbb.', '.bbbbbbk', 'wbbbbbb.', '.bllbb..'], RP, 4);
@@ -5129,7 +5201,7 @@ const faunaOk = (u, v, e0, e1) => { const e = outOf(u, v); return e > e0 && e < 
   for (let i = 0; i < 4; i++) FAUNA.ducks.push({ r: 26 + i * 9, a0: i * 1.9, sp: (i % 2 ? -1 : 1) * (0.05 + i * 0.008), hen: i % 2 });
 }
 const faceOf = (du, dv, was) => du - dv > 0.01 ? 1 : du - dv < -0.01 ? -1 : was;
-// a deer's next spot: near its herd's home, open ground
+// a reindeer's next spot: near its herd's home, open ground
 function deerSpot(d, far) {
   for (let k = 0; k < 12; k++) {
     const a = Math.random() * 6.283, r = (far ? 40 : 10) + Math.random() * (far ? 30 : 26), u = (far ? d.u : d.hu) + Math.cos(a) * r, v = (far ? d.v : d.hv) + Math.sin(a) * r;
@@ -5179,12 +5251,12 @@ function stepFauna(dt) {
     r.du = Math.cos(a) * len; r.dv = Math.sin(a) * len; r.face = faceOf(r.du, r.dv, r.face); r.st = 'hop'; r.hop = 0;
   }
 }
-// the deer, rabbits and ducks, standing things on the board, sorted with the trees
+// the reindeer, rabbits and ducks, standing things on the board, sorted with the trees
 function faunaItems(add, vis) {
   FAUNA.deer.forEach((d, i) => {
     const pose = d.st === 'walk' ? (Math.floor(d.walked / 3) % 2 ? 'w' : 's') : d.st === 'graze' ? 'g' : 's';
     const s = FAUNA_SPR['deer' + d.buck + pose], u = Math.round(d.u), v = Math.round(d.v);
-    if (vis(u, v, s)) add({ kind: 'critter', c0: d, s, u, v, flip: d.face < 0, sh: 10, id: 'fd' + i }, fpAt(u, v, 4));
+    if (vis(u, v, s)) add({ kind: 'critter', c0: d, s, u, v, flip: d.face < 0, sh: 15, id: 'fd' + i }, fpAt(u, v, 6));
   });
   FAUNA.rabbits.forEach((r, i) => {
     const s = r.st === 'hop' ? FAUNA_SPR.rabH : FAUNA_SPR.rabS, u = Math.round(r.u), v = Math.round(r.v), z = r.st === 'hop' ? Math.round(Math.sin(r.hop * Math.PI) * 3) : 0;
@@ -6363,7 +6435,7 @@ function drawItem(it, L, beat, glows, glowing) {
     if (!reduce && it.b.wait <= 0) { ctx.fillStyle = 'rgba(220,250,255,0.75)'; for (let k = 0; k < 5; k++) { const q = mod(t * 1.6 + k / 5, 1); ctx.fillRect(Math.round(c.x + (hash(k, Math.floor(t * 1.6 + k / 5), 7) - 0.5) * 10), Math.round(c.y + q * (it.z - 2)), 1, 1); } }
   }
   if (it.kind === 'critter') {
-    // a deer's or a rabbit's shadow under it, a duck's ripple round it
+    // a reindeer's or a rabbit's shadow under it, a duck's ripple round it
     const g = it.z ? scr(it.u, it.v) : c;
     if (it.sh) { ctx.fillStyle = 'rgba(16,36,30,0.22)'; ctx.fillRect(g.x - it.sh, g.y - 1, it.sh * 2, 2); }
     if (it.wake) { ctx.fillStyle = 'rgba(244,251,250,0.45)'; ctx.fillRect(c.x - 5, c.y + 1, 11, 1); }
