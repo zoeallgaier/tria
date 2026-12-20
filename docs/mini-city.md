@@ -22,7 +22,10 @@ tree placeholder text and button to add"), the charms you can hang
 Mini, never Tria's firsts or free ones; tree-charms.sql refuses those too).
 In `treeOrder`'s order (Zoe: "list a users personal charms first and their
 applied ones first firts"): the ones on your photo as worn, then your own,
-then the animals.
+then the animals. Your own come from your sticker files (this device's
+list, then Storage's), never `charmsHeld`'s seen list, which keeps every
+sticker you ever wore: a redrawn Mini charm showed twice (Zoe: "dont
+duplicate applied charms", "applied on pfp").
 Pick one, then tap the branches (inked at the point and 3px round it, above
 the planter's line, y 0.86, never within 26px of another). Up to three a
 person a season (`TREE_MAX`, `slot` 0 to 2). Yours wear a ring in your

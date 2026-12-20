@@ -24665,10 +24665,16 @@
   }
   // the charms you could hang: Mini City's animals you spotted and your own
   // (stickers, your Mini), never Tria's own firsts or the free ones
-  function treeHoldable() {
+  // Your own are your sticker files (`stickers`, Storage's list once it
+  // answers, this device's last one till then), never what charmsHeld
+  // remembers: its seen list keeps every sticker you ever wore, so a Mini
+  // charm since redrawn showed twice (Zoe, 2026-12-20: "dont duplicate
+  // applied charms", "applied on pfp")
+  function treeHoldable(stickers) {
     const me = Store.currentUser();
     if (!me) return [];
-    return treeOrder([...charmsHeld(), ...stickerOrder(stickersSeen(me.id))]);
+    const own = new Set(stickers || stickerOrder([...stickersSeen(me.id), ...(me.charms || [])]));
+    return treeOrder([...(me.charms || []), ...own, ...charmsHeld()].filter(k => !isCustomCharm(k) || own.has(k)));
   }
   // the strip's order (Zoe, 2026-12-20: "list a users personal charms first and
   // their applied ones first firts"): the ones on your photo, as worn, then your
@@ -24835,7 +24841,7 @@
         // your stickers as Storage has them, a beat later
         Store.myStickers().then((list) => {
           if (!list || !scrim.isConnected) return;
-          const next = treeOrder([...held, ...stickerOrder(list)]);
+          const next = treeHoldable(stickerOrder(list));
           if (next.join() !== held.join()) { held = next; paintPick(); }
         }, () => {});
       },
