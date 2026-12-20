@@ -24668,8 +24668,17 @@
   function treeHoldable() {
     const me = Store.currentUser();
     if (!me) return [];
-    return [...new Set([...charmsHeld(), ...stickerOrder(stickersSeen(me.id))])]
-      .filter(k => { const c = charmOf(k); return !!c && (c.custom || (c.city && charmOffered(c))); });
+    return treeOrder([...charmsHeld(), ...stickerOrder(stickersSeen(me.id))]);
+  }
+  // the strip's order (Zoe, 2026-12-20: "list a users personal charms first and
+  // their applied ones first firts"): the ones on your photo, as worn, then your
+  // own (stickers, your Mini, oldest first), then Mini City's animals
+  function treeOrder(keys) {
+    const worn = (Store.currentUser() || {}).charms || [];
+    const rank = (k) => (worn.includes(k) ? worn.indexOf(k) : isCustomCharm(k) ? 10 : 20);
+    return [...new Set(keys)]
+      .filter(k => { const c = charmOf(k); return !!c && (c.custom || (c.city && charmOffered(c))); })
+      .map((k, i) => [k, rank(k), i]).sort((x, y) => x[1] - y[1] || x[2] - y[2]).map(x => x[0]);
   }
   function openTreeSheet(a, b) {
     if (sheetOpen) return;
@@ -24826,7 +24835,7 @@
         // your stickers as Storage has them, a beat later
         Store.myStickers().then((list) => {
           if (!list || !scrim.isConnected) return;
-          const next = [...new Set([...held, ...stickerOrder(list)])].filter(x => charmOf(x));
+          const next = treeOrder([...held, ...stickerOrder(list)]);
           if (next.join() !== held.join()) { held = next; paintPick(); }
         }, () => {});
       },
