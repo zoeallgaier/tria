@@ -275,9 +275,6 @@ html.face body{display:none}
 .km-new .opt-pic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;align-self:center}
 .km-acts{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 0}
 .km-acts .pill{min-height:44px;padding:0 16px;font-size:.92rem}
-.km-name{padding:0 14px}
-.km-field{width:100%;min-height:52px;padding:0 18px;border-radius:999px;border:0.5px solid var(--rule);background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font:400 16px/1.2 'Oxygen',system-ui,sans-serif}
-.km-field:focus{outline:2px solid color-mix(in srgb,var(--heart) 60%,transparent);outline-offset:1px}
 .km-ideas{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
 /* ONE ROW A GROUP: every option group (pictures, swatches, fits, Kin's families and name ideas) slides sideways,
    its far edge faded as the parts' strip is; `rowsAt`/`rowsBack` keep a row where it stood when the pane redraws */
@@ -290,6 +287,22 @@ html.face body{display:none}
 .mk-grid > .opt{width:84px}
 .mk-sws{gap:10px;padding:4px 14px}
 .mk-fits > .fit{width:100px}
+/* ...unless it has the pane to itself (Zoe, 2026-12-20: "extras dont needa be the single row since its only got one
+   subcategory (fix on all)", and "breeds subspecies etc dont need to be single row either"): a lone picture row
+   (`wrapLone`), and the Kin maker's Species tab, wrap into a grid that fills the width, nothing hidden off the edge */
+.mk-grid.wrap,.mk-fits.wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px;padding:0 10px;overflow:visible;-webkit-mask:none;mask:none}
+.mk-fits.wrap{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;padding:0 14px}
+.mk-grid.wrap > .opt,.mk-fits.wrap > .fit{width:auto}
+.km-fams.wrap{flex-wrap:wrap;overflow:visible;-webkit-mask:none;mask:none}
+.wrap > *:last-child{margin-right:0}
+/* the Kin's name is a tap away from editing, in place: the same serif, a 16px floor so iOS never zooms */
+.km-nm{border:0;background:transparent;color:inherit;padding:2px 10px;border-radius:10px;cursor:text}
+.km-nm:active{background:color-mix(in srgb,var(--text) 6%,transparent)}
+.km-nm-in{width:min(16ch,80vw);margin:0;padding:2px 10px;border:0;border-radius:10px;text-align:center;color:var(--text);
+  background:color-mix(in srgb,var(--text) 6%,transparent);font:italic 400 max(16px,1.4rem)/1.1 'Instrument Serif',Georgia,serif}
+.km-nm-in:focus{outline:2px solid color-mix(in srgb,var(--heart) 60%,transparent);outline-offset:1px}
+.km-ideas.on-stage{flex-wrap:wrap;justify-content:center;overflow:visible;-webkit-mask:none;mask:none;padding:6px 14px 0}
+.km-ideas.on-stage > *:last-child{margin-right:0}
 /* a short phone keeps the most room for the grid: you a size down, no line under your name */
 @media (max-height:760px){.mk-show{padding-bottom:4px}.mk-name{font-size:1.2rem}.mk-hint{display:none}}
 @media (min-width:760px){.mk-name{font-size:1.6rem}}
@@ -361,8 +374,8 @@ html.face body{display:none}
   <div class="mk-body">
     <div class="mk-show">
       <button class="mk-stage km-stage" id="kmStage" type="button" aria-label="Pet"><canvas id="kmCv" aria-hidden="true"></canvas></button>
-      <p class="mk-name" id="kmName">Biscuit</p>
-      <p class="mk-hint" id="kmHint">Tap to pet.</p>
+      <p class="mk-name" id="kmNameBox"><button class="km-nm" id="kmName" type="button" aria-label="Rename">Biscuit</button></p>
+      <div class="km-ideas on-stage" id="kmIdeas" hidden></div>
     </div>
     <div class="mk-ctl">
       <div class="mk-tabs" id="kmTabs" role="tablist" aria-label="Make your Kin"></div>
@@ -9169,7 +9182,7 @@ function paintOpts(fresh = true) {
       : '';
     box.innerHTML = (note ? `<p class="mk-note">${note}</p>` : '') + (p ? sectionsOf(p).map(groupHtml).join('') : '');
   }
-  paintThumbs();
+  paintThumbs(); wrapLone(box);
   rowsBack(box, xs, fresh);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   else box.scrollTop = y;
@@ -9178,6 +9191,8 @@ function paintOpts(fresh = true) {
 // back where it was slid to, even when a row comes or goes above it; a fresh part, or a row new to the pane, slides
 // to its pick, near the middle
 const MK_ROWS = '.mk-grid,.mk-sws,.mk-fits,.km-fams,.km-ideas';
+// a pane with one row of pictures (Fits, a Kin's Extras, a part with one shape row) wraps it instead: no slide
+const wrapLone = (box) => { const r = box.querySelectorAll('.mk-grid,.mk-fits'); if (r.length === 1) r[0].classList.add('wrap'); };
 function rowKey(r) {
   const b = r.firstElementChild, d = b ? b.dataset : {};
   return [d.k || d.kk || '', d.v || d.i || d.fit || d.name || ''].join(':');
@@ -10459,17 +10474,22 @@ function drawKinOver(it, y) {
 /* ════ THE KIN MAKER: the Mini maker's layout and rules (your Kin pinned at the top, the tabs, the pane the only
    scroll, colours as 56px swatches first, shapes as pictures of YOUR Kin, Shuffle that turns to Undo, Done, an X
    that asks first), with Kin's own tabs. YOURS holds every Kin you've saved (up to KIN_MAX), named, and Done takes
-   the one you're on out with you; Everyone stays home takes them all in. KIND is the species then its form, COAT
-   the colours and pattern, LOOK the eyes and the body (a three-legged dog, one on wheels, one eye, a grey muzzle;
-   never shuffled), WEAR what it wears (a swimmer's orb tint), NAME a 16px field and a few ideas. The bar's Mini
+   the one you're on out with you; Everyone stays home takes them all in. SPECIES is the family, the animal and its
+   form, BODY the colours, pattern and body (a three-legged dog, one on wheels; never shuffled), FACE the eyes and
+   the rest, EXTRAS what it wears and the Kin's own buttons; the NAME is tapped under the stage and edited there. The bar's Mini
    and the Mini maker's Kin switch between the two ════ */
 let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmRemove = false, kmUndo = null, kmUndoTimer = 0, kmNew = false;
 let kmRaf = 0, kmLast = 0, kmT = 0, kmSeq = null, kmBlinkAt = 2, kmWagAt = 5, kmShown = '', kmBurst = null, kmPics = [];
 // the tabs as the Mini maker's are (Zoe, 2026-12-20: "remove coat wear, etc in favor of more depthful
 // customizations like minis"): what it is, its body, its face, what it wears, its name. Your Kin are the strip up top
-const KM_TABS = [['kind', 'Kind'], ['body', 'Body'], ['face', 'Face'], ['extras', 'Extras'], ['name', 'Name']];
-// THE MENU: family, then animal, then breed (the families of docs/kin.md's list, so every Kin to come has a home)
-const KIN_FAMILIES = [['Dogs', ['Dog']], ['Cats', ['Cat']], ['Bears', ['Bear']], ['Small friends', ['Bunny', 'Red panda', 'Capybara', 'Fox']], ['By the water', ['Axolotl', 'Goldfish', 'Jellyfish', 'Pufferfish']]];
+// The name is no tab since 2026-12-20 (Zoe: "tap the name to edit it"): it is edited where it stands, under the
+// stage, and the Kin's own buttons (out, charm, remove) sit at the foot of Extras
+const KM_TABS = [['kind', 'Species'], ['body', 'Body'], ['face', 'Face'], ['extras', 'Extras']];
+// THE MENU: family, then animal, then breed. Families as a field guide has them (Zoe, 2026-12-20: "mammals, birds,
+// reptiles, amphibians, aquatic, aviary, dinosaurs ... that type of categorization"); a family shows once it has a
+// Kin in it, so Birds, Reptiles, Dinosaurs and Bugs wait for their body plans (docs/kin.md)
+const KIN_FAMILY_LIST = [['Mammals', ['Dog', 'Cat', 'Bear', 'Bunny', 'Red panda', 'Capybara', 'Fox']], ['Birds', []], ['Reptiles', []], ['Amphibians', ['Axolotl']], ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish']], ['Dinosaurs', []], ['Bugs', []]];
+const KIN_FAMILIES = KIN_FAMILY_LIST.filter(f => f[1].some(n => KIN_SPECIES[n]));
 const kinFamily = (sp) => (KIN_FAMILIES.find(f => f[1].includes(sp)) || KIN_FAMILIES[0]);
 const KM_BREED = { Dog: 'Breed', Cat: 'Breed', Bear: 'Kind', Bunny: 'Breed' };
 const kmKey = (k) => kinKey(k) + '|' + k.name;
@@ -10506,9 +10526,38 @@ function kmLoad(k) {
 }
 function kmHead() {
   $('#kmTitle').textContent = kmNew ? 'Meet your Kin' : 'Your Kin';
-  $('#kmName').textContent = kmDraft.name;
-  $('#kmHint').textContent = kinForm(kmDraft)[3] + '. Tap to pet.';
+  kmNameShow();
 }
+// THE NAME, in place: a tap turns it into a 16px+ field with name ideas under it; Return, a tap away or an idea ends it
+let kmNaming = false;
+function kmNameShow() {
+  kmNaming = false;
+  const box = $('#kmNameBox');
+  if (!box.querySelector('#kmName')) box.innerHTML = '<button class="km-nm" id="kmName" type="button" aria-label="Rename">Biscuit</button>';
+  $('#kmName').textContent = kmDraft.name || KIN_SPECIES[kmDraft.species].names[0];
+  $('#kmName').setAttribute('aria-label', `${kmDraft.name}, rename`);
+  $('#kmIdeas').hidden = true; $('#kmIdeas').innerHTML = '';
+}
+function kmNameEdit() {
+  const box = $('#kmNameBox'), S = KIN_SPECIES[kmDraft.species];
+  box.innerHTML = `<input class="km-nm-in" id="kmField" type="text" maxlength="16" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Kin’s name" placeholder="A name" value="${esc(kmDraft.name)}">`;
+  const ideas = $('#kmIdeas');
+  ideas.innerHTML = S.names.map(n => `<button class="part" type="button" data-name="${esc(n)}" aria-selected="${n === kmDraft.name}">${esc(n)}</button>`).join('');
+  ideas.hidden = false; kmNaming = true;
+  const f = $('#kmField');
+  f.addEventListener('input', () => { kmDraft.name = f.value.replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, 16); for (const b of ideas.children) b.setAttribute('aria-selected', String(b.dataset.name === kmDraft.name)); kmChanged(); });
+  f.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); f.blur(); } });
+  f.addEventListener('blur', () => { if (!kmNaming) return; if (!kmDraft.name.trim()) kmDraft.name = S.names[0]; kmDraft.name = kmDraft.name.trim(); kmNameShow(); kmChanged(); });
+  f.focus(); f.select();
+}
+$('#kmNameBox').addEventListener('click', (e) => { if (e.target.closest('#kmName')) { buzz('select'); kmNameEdit(); } });
+// an idea is pressed without taking the caret from the field, so the tap lands
+$('#kmIdeas').addEventListener('pointerdown', (e) => { if (e.target.closest('[data-name]')) e.preventDefault(); });
+$('#kmIdeas').addEventListener('click', (e) => {
+  const n = e.target.closest('[data-name]'); if (!n) return;
+  kmDraft.name = n.dataset.name; buzz('select'); kmChanged(); kmTry('name');
+  const f = $('#kmField'); if (f) f.blur(); else kmNameShow();
+});
 // a group of options: swatches (`sw`) or pictures of your Kin wearing each
 function kmGroup(key, label, items, cur, kind, shown) {
   const head = `<span class="mk-k" id="km-${esc(key)}-${kmPics.length}">${esc(label)} <b>${esc(shown != null ? shown : (items.find(x => x[0] === cur) || [0, ''])[1])}</b></span>`, hid = `km-${esc(key)}-${kmPics.length}`;
@@ -10528,7 +10577,7 @@ function kmPaint(fresh = true) {
   if (kmTab === 'kind') {
     // family, then animal, then breed
     const fam = kinFamily(k.species);
-    h += `<div class="mk-group"><span class="mk-k" id="km-family">Family</span><div class="km-fams" role="radiogroup" aria-labelledby="km-family">${KIN_FAMILIES.map(f => `<button class="part" type="button" role="radio" data-kk="family" data-v="${esc(f[0])}" aria-checked="${f === fam}" aria-selected="${f === fam}">${esc(f[0])}</button>`).join('')}</div></div>`;
+    h += `<div class="mk-group"><span class="mk-k" id="km-family">Family</span><div class="km-fams wrap" role="radiogroup" aria-labelledby="km-family">${KIN_FAMILIES.map(f => `<button class="part" type="button" role="radio" data-kk="family" data-v="${esc(f[0])}" aria-checked="${f === fam}" aria-selected="${f === fam}">${esc(f[0])}</button>`).join('')}</div></div>`;
     if (fam[1].length > 1) h += kmGroup('species', 'Animal', fam[1].map(n => [n, n, kinDefault(n)]), k.species, 'pic');
     h += kmGroup('form', KM_BREED[k.species] || 'Kind', S.forms.map(f => [f[0], f[0], as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, 'pic', kinForm(k)[3]);
     const st = kinStatus(k);
@@ -10558,9 +10607,6 @@ function kmPaint(fresh = true) {
     h += kmGroup('wear', fl ? 'Orb' : 'Wear', W.map(w => [w, w, as({ wear: w })]), k.wear, 'pic');
     if (!fl && k.wear !== 'None') h += kmGroup('wearC', 'Color', CLOTH.map(c => [c[1], c[1], c[0]]), k.wearC, 'sw');
     if (k.wear === 'Service vest') h += `<p class="mk-note">A service vest stays on through Shuffle.</p>`;
-  } else if (kmTab === 'name') {
-    h += `<div class="km-name"><input class="km-field" id="kmField" type="text" maxlength="16" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your Kin’s name" placeholder="A name" value="${esc(k.name)}"></div>`;
-    h += `<span class="mk-k">Ideas</span><div class="km-ideas">${S.names.map(n => `<button class="part" type="button" data-name="${esc(n)}" aria-selected="${n === k.name}">${esc(n)}</button>`).join('')}</div>`;
     const K = myKinHome(), acts = [];
     if (K.out) acts.push(`<button class="pill tight" type="button" data-km="home">Everyone stays home</button>`);
     if (!kmNew && inTria && me.username) acts.push(`<button class="pill tight" type="button" data-km="charm">Make it a charm</button>`);
@@ -10570,8 +10616,8 @@ function kmPaint(fresh = true) {
   }
   box.innerHTML = h;
   for (const b of box.querySelectorAll('[data-pic]')) { const c = b.querySelector('canvas'); if (c) drawKinThumb(c, kmPics[+b.dataset.pic], 2); }
-  const field = box.querySelector('#kmField');
-  if (field) field.addEventListener('input', () => { kmDraft.name = field.value.replace(/[\u0000-\u001f\u007f<>]/g, '').slice(0, 16); $('#kmName').textContent = kmDraft.name || ' '; kmChanged(); });
+  // Species wraps every row (a family, its animals, their breeds, all in view); elsewhere a lone picture row does
+  if (kmTab === 'kind') for (const r of box.querySelectorAll('.mk-grid')) r.classList.add('wrap'); else wrapLone(box);
   rowsBack(box, xs, fresh);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } else box.scrollTop = y;
   kmYours(); kmFoot();
@@ -10658,9 +10704,6 @@ $('#kmYours').addEventListener('click', (e) => {
   kmLeave(() => { const K = myKinHome(); kmLoad(id === 'new' ? null : K.list.find(x => x.id === id)); if (kmNew) kmTab = 'kind'; buzz('select'); kmTry('new'); kmPaint(); });
 });
 $('#kmOpts').addEventListener('click', (e) => {
-  const n = e.target.closest('[data-name]');
-  if (n) { kmDraft.name = n.dataset.name; $('#kmName').textContent = kmDraft.name; buzz('select'); kmChanged(); kmTry('name'); kmPaint(false); return; }
-  
   const a = e.target.closest('[data-km]');
   if (a) {
     const what = a.dataset.km;
@@ -10693,7 +10736,6 @@ function kmShuffle() {
   else if (kmTab === 'body') { const nat = S.coats; kmDraft = { ...k, coat: pick(nat)[1], coat2: pick(nat)[1], pattern: pick(S.patterns), claws: pick(KIN_CLAWS), clawC: pick(KIN_POLISH)[1] }; }   // never the body: a Kin's body is never guessed
   else if (kmTab === 'face') kmDraft = { ...k, eyes: pick(KIN_EYES), iris: pick(KIN_IRIS)[0], ears: pick(KIN_EARS), mouth: pick(KIN_MOUTH_), nose: pick(KIN_NOSE), cheeks: pick(KIN_CHEEKS) };
   else if (kmTab === 'extras') { if (!KIN_PROTECTED.includes(k.wear)) kmDraft = { ...k, wear: pick(KIN_WEAR[S.plan]), wearC: pick(CLOTH)[1] }; }
-  else if (kmTab === 'name') kmDraft = { ...k, name: pick(S.names.filter(n => n !== k.name)) || k.name };
   kmDraft = cleanKin(kmDraft);
   clearTimeout(kmUndoTimer); kmUndoTimer = setTimeout(() => { kmUndo = null; if (!$('#kinMaker').hidden) kmFoot(); }, 5000);
   buzz('place'); kmTry('new'); kmHead(); kmPaint(false);
@@ -10707,7 +10749,7 @@ $('#kmFoot').addEventListener('click', (e) => {
     const K = myKinHome(), gone = kmDraft.name;
     K.list = K.list.filter(x => x.id !== kmDraft.id); if (K.out === kmDraft.id) K.out = null;
     home.kin = K; keepHome(); setDock(); syncKins(); buzz('place');
-    kmLoad(K.list[0] || null); kmTab = K.list.length ? 'yours' : 'kind';
+    kmLoad(K.list[0] || null); kmTab = 'kind';
     toast(`${gone} went home for good.`);
     kmPaint();
   }

@@ -94,18 +94,19 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   Your Kin's card: Treat (it comes, your Mini tosses, it chews, crumbs), Play
   (zoomies round you), Edit. Someone else's: "Kin of @them".
 - **The Kin maker** (`#kinMaker`, `openKinMaker`, `kmPaint`, `KM_TABS`): the Mini
-  maker's layout and rules; your Kin a strip of faces up top, then Kind
+  maker's layout and rules; your Kin a strip of faces up top, its name under
+  the stage (tap it to rename, `kmNameEdit`), then Species
   (Family, Animal, Breed), Body (coat, Bright `KIN_FUN`, pattern, claws, and body:
   three legs, wheels, one eye, a grey muzzle, never shuffled), Face (eyes, eye
   colour, ears, mouth, nose, cheeks), Extras (`KIN_WEAR`; a swimmer's orb tint,
-  `KIN_ORB`; the service vest PROTECTED), Name (a 16px field, up to 16 characters, and idea
-  chips). Done takes the one you're on out. The Mini maker's corner has Kin and
+  `KIN_ORB`; the service vest PROTECTED; then Everyone stays home, Make it a charm
+  and Remove). Done takes the one you're on out. The Mini maker's corner has Kin and
   the Kin maker's has Mini. The dock is My Mini and My Kin (Meet a Kin before
   your first).
 - **The charm** (`kinCharmShot`, `{tria: kincharm}` in the `?face` frame; in
   Tria `makeKinCharm`, `refreshKinCharms`, `useKinAsCharm`,
   `tria:kin-charm:<uid>` keyed by the Kin's id): Make it a charm on your Kin's
-  card after Done and on Name in the maker. Each charm follows its own Kin; a name isn't
+  card after Done and at the foot of Extras in the maker. Each charm follows its own Kin; a name isn't
   drawn, so a rename redraws nothing. **Not built yet**: a My Kin tile in Edit
   profile's Charms, an earned sheet for the first Kin, hanging a Kin on the tree.
 - **On the account** (`supabase/kin.sql`, `Store.probeKin`, `Store.kinReady`):
@@ -295,6 +296,32 @@ joy in it, a lizard or cat lying in the sun on a sunny day. A Santa hat in Wear
 
 ## Making your Kin (the maker)
 
+**The cleanup (2026-12-20).** Zoe: "retitle 'Kind' to Species. For families lets
+just go with mammals, birds, reptiles, amphibians, aquatic, aviary, dinosaurs,
+add whatever else but it should be that type of categorization. tap the name to
+edit it. remove 'tap to pet' type eyebrow. extras dont needa be the single row
+since its only got one subcategory (fix on all)", and "breeds subspecies etc dont
+need to be single row either".
+
+- **Tabs: Species, Body, Face, Extras.** The tab's key is still `kind` in code.
+- **Families as a field guide has them** (`KIN_FAMILY_LIST`): Mammals, Birds,
+  Reptiles, Amphibians (the axolotl), Aquatic (goldfish, jellyfish, puffer),
+  Dinosaurs, Bugs (the `flutter` list's butterflies, bees, fireflies). Aviary was
+  folded into Birds, the same family. **A family shows once it holds a Kin**
+  (`KIN_FAMILIES` is the list filtered), so Birds, Reptiles, Dinosaurs and Bugs
+  appear with their body plans. A bat is a Mammal, a hummingbird a Bird, a
+  pterosaur goes under Dinosaurs with the card's note.
+- **The name is tapped where it stands** under the stage (`#kmNameBox`,
+  `kmNameShow`, `kmNameEdit`): it turns into a field in the same serif (16px or
+  more), with the species' name ideas as chips under it; Return, a tap away or an
+  idea ends it, and an empty name goes back to the first idea. No Name tab;
+  its buttons moved to the foot of Extras. No "Tap to pet" line under the name
+  (the stage is still a pet).
+- **Rows wrap when they have the room** (`wrapLone`, `.wrap`): a pane with one
+  row of pictures wraps it into a grid, in both makers (Kin's Extras, the Mini's
+  Fits, any part with one shape row), and the Species tab wraps every row
+  (families, animals, breeds). Swatch rows still slide.
+
 **The maker as it is (2026-12-20, the polish).** Zoe: "put yours up top with the
 icons for easier access", "animal Genus first, then Species? or Family species?",
 "remove coat wear, etc in favor of more depthful customizations like minis, I need
@@ -304,13 +331,10 @@ and painted claws and stuff".
 - **Your Kin are a strip of faces under the header** (`#kmYours`, `kmYours`): the
   one you're on ringed in `--heart`, the one out with you dotted, a + for a new one.
   There is no Yours tab. Everyone stays home, Make it a charm and Remove live at
-  the foot of Name.
-- **The menu is Family, then Animal, then Breed** (`KIN_FAMILIES`): Dogs, Cats,
-  Bears, Small friends (Bunny, Red panda, Capybara, Fox), By the water (the four
-  orbs). The families are this doc's species list's, so every Kin to come has a
-  home; a family of one animal skips straight to its breeds. Not genus: a fox and
-  a dog share a family in biology, nobody looks for a fox under Dogs.
-- **Tabs, as the Mini maker's**: Kind, Body, Face, Extras, Name. **Body** is the
+  the foot of Extras.
+- **The menu is Family, then Animal, then Breed** (`KIN_FAMILIES`), the families
+  as the cleanup above has them; a family of one animal skips straight to its breeds.
+- **Tabs, as the Mini maker's**: Species, Body, Face, Extras. **Body** is the
   coat (natural, Bright), pattern, second colour, Claws (None, Painted, Tips) with
   a Polish swatch (`KIN_POLISH`), and Body (three legs, wheels...). **Face** is
   Eyes (Dot, Sparkle, Big, Sleepy, Happy, Wink, Lashes), Eye color (`KIN_IRIS`,
