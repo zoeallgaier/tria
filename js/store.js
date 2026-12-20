@@ -240,7 +240,7 @@ const Store = (() => {
   // column that doesn't exist is omitted, an empty one is []. Until it is, no
   // charm shows anywhere (Store.charmsReady), the songsReady rule.
   let hasCharmsColumn = false;
-  const CHARM_KEYS = ['word', 'mutual', 'joined', 'founder', 'sunny', 'repeat', 'bat'];
+  const CHARM_KEYS = ['word', 'mutual', 'joined', 'founder', 'sunny', 'repeat', 'bat', 'santa'];
   // A sticker charm is 'i:' and the path of a PNG in the wearer's OWN media
   // folder (add-charms.sql checks the same), never a URL: a free URL would
   // have every viewer's device fetch from wherever its wearer liked.
@@ -447,6 +447,7 @@ const Store = (() => {
     probeCarouselMax();
     probeTakeKinds();
     probePostMix();
+    probeSantaCharm();
     probeCommentReplies();
     try {
       const { data: { session } } = await sb.auth.getSession();
@@ -1367,6 +1368,21 @@ const Store = (() => {
       .finally(() => { mixAsking = false; });
   }
   const postMixReady = () => postMix === true;
+
+  // Whether the Santa hat charm may be worn (santa-charm.sql, 2026-12-20).
+  // charms_valid is the database's own list of keys, so ask it of 'santa':
+  // false before the file, true after. Until then the app never offers it, so
+  // wearing it can't answer "Couldn't save your charms."
+  let santaCharm = null, santaAsking = false;
+  function probeSantaCharm() {
+    if (santaCharm !== null || santaAsking) return;
+    santaAsking = true;
+    sb.rpc('charms_valid', { c: ['santa'], uid: '00000000-0000-0000-0000-000000000000' })
+      .then(({ data, error }) => { if (!error) santaCharm = data === true; })
+      .catch(() => {})
+      .finally(() => { santaAsking = false; });
+  }
+  const santaCharmReady = () => santaCharm === true;
 
   // Discover: everything on Tria you're allowed to see that isn't yours, newest
   // first. This used to mean "public posts only", which was the right shape
@@ -4922,7 +4938,7 @@ const Store = (() => {
     createPost, deletePost, updatePost, uploadPhoto, dropUploads,
     // Reposts
     createRepost, undoRepost, originalOf, repostable, repostedByMe, myRepostOf,
-    canRepost, quoteAudience, repostRulesReady, probeCarouselMax, carouselMax, probeTakeKinds, placeTakesReady, postMixReady,
+    canRepost, quoteAudience, repostRulesReady, probeCarouselMax, carouselMax, probeTakeKinds, placeTakesReady, postMixReady, santaCharmReady,
     probeCommentEdit, commentEditReady, editComment, probeCommentReplies, commentRepliesReady,
     // Comments
     commentsFor, addComment, deleteComment,

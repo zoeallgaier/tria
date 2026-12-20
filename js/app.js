@@ -21634,7 +21634,15 @@
     // so they never raise an unlock or join the welcome.
     { key: 'bat', name: 'Bat', free: true, how: 'Happy Halloween.', got: 'Happy Halloween.',
       art: '<g transform="translate(8.4 9.2) scale(1.3)"><path class="cb" d="M12 8.6H11.6L10.6 7L10 10.2C8.5 8.6 5.5 7.8 2.5 9C4 10 4.6 11.6 4.3 13.4C5.8 12.8 7.2 13.2 8 14.4C9 13.6 10.4 13.9 11 15.6L12 17L13 15.6C13.6 13.9 15 13.6 16 14.4C16.8 13.2 18.2 12.8 19.7 13.4C19.4 11.6 20 10 21.5 9C18.5 7.8 15.5 8.6 14 10.2L13.4 7L12.4 8.6Z"/></g><g transform="translate(-2 2)"><path class="cf" d="M38.5 5.7C38.64 8.12 39.74 9.36 42.3 9.5C39.74 9.64 38.64 10.88 38.5 13.3C38.36 10.88 37.26 9.64 34.7 9.5C37.26 9.36 38.36 8.12 38.5 5.7Z"/><circle class="cf" cx="32.2" cy="5.6" r="1.1"/></g><g transform="translate(2 -2)"><circle class="cf" cx="9.5" cy="38.5" r="1.9"/><path class="cf" d="M15.4 40L16.03 41.53L17.68 41.66L16.43 42.73L16.81 44.34L15.4 43.48L13.99 44.34L14.37 42.73L13.12 41.66L14.77 41.53Z"/></g>' },
+    // Christmas's Santa hat (Zoe, 2026-12-20: "add a santa hat tria charm like our bat"), free as the
+    // bat is. The cap solid with its tip flopped over to the right onto a solid pom-pom, the fur band
+    // a line, so it reads white as the real one's is. Offered only once santa-charm.sql has run
+    // (`ready`, Store.santaCharmReady): the database's charms_valid refuses the key until then.
+    { key: 'santa', name: 'Santa hat', free: true, ready: () => Store.santaCharmReady(), how: 'Merry Christmas.', got: 'Merry Christmas.',
+      art: '<g transform="translate(7.3 8.4) scale(1.3)"><path class="cb" d="M5.4 13C5.8 9 7.6 5.4 11 3.8C14.6 2.2 18.6 4 20.8 9.6L19.2 10.2C18.2 8.4 17 7.2 15.4 6.8C15.2 9 15.4 11 15.6 13Z"/><circle class="cb" cx="20.4" cy="12.6" r="1.7"/><rect class="cl" x="3.6" y="15.6" width="13.8" height="3.6" rx="1.8"/></g><g transform="translate(-2 2)"><path class="cf" d="M38.5 5.7C38.64 8.12 39.74 9.36 42.3 9.5C39.74 9.64 38.64 10.88 38.5 13.3C38.36 10.88 37.26 9.64 34.7 9.5C37.26 9.36 38.36 8.12 38.5 5.7Z"/><circle class="cf" cx="32.2" cy="5.6" r="1.1"/></g><g transform="translate(2 -2)"><circle class="cf" cx="9.5" cy="38.5" r="1.9"/><path class="cf" d="M15.4 40L16.03 41.53L17.68 41.66L16.43 42.73L16.81 44.34L15.4 43.48L13.99 44.34L14.37 42.73L13.12 41.66L14.77 41.53Z"/></g>' },
   ];
+  // A charm the picker may offer: every one, but one whose SQL hasn't run (`ready`) stays out.
+  const charmOffered = (c) => !c.ready || c.ready();
   /* STICKER CHARMS (Zoe, 2026-10-25): one of your own iOS photo stickers,
      the cut-out you lifted from a photo in Photos or Messages, worn as a
      charm. No app can read the sticker library, so in the app the picker's
@@ -21828,7 +21836,7 @@
   // Earned now, celebrated here before, or worn: any of the three is held.
   function charmsHeld() {
     const u = Store.currentUser();
-    return [...new Set([...charmsEarned(), ...CHARMS.filter(c => c.free).map(c => c.key), ...(charmsSeen(Store.session()) || []), ...((u && u.charms) || [])])];
+    return [...new Set([...charmsEarned(), ...CHARMS.filter(c => c.free && charmOffered(c)).map(c => c.key), ...(charmsSeen(Store.session()) || []), ...((u && u.charms) || [])])];
   }
 
   /* WHEN TO LOOK. Only once the real world has landed (a kept launch paints
@@ -21973,7 +21981,7 @@
       dock: 'Done',
       head:
         `<p class="charm-pick-hint">Wear up to two on your photo.</p>` +
-        `<div class="charm-grid">${CHARMS.map(tile).join('')}` +
+        `<div class="charm-grid">${CHARMS.filter(charmOffered).map(tile).join('')}` +
           stickers.map(k => tile(charmOf(k))).join('') +
           `<button type="button" class="charm-tile charm-tile--mini">` +
             `<span class="charm-add-face is-drawing"></span>` +
@@ -30232,13 +30240,14 @@
     word: (n) => `${n} posted for the first time.`, mutual: (n) => `${n} shared Tria with a friend.`,
     joined: (n) => `${n} joined a circle.`, founder: (n) => `${n} started a circle.`,
     sunny: (n) => `${n} answered the daily.`, repeat: (n) => `${n} shared a song.`,
-    bat: () => 'Happy Halloween.',
+    bat: () => 'Happy Halloween.', santa: () => 'Merry Christmas.',
   };
   // The same, said by you in the message that carries it (shareCharm).
   const CHARM_SENT_LINE = {
     word: 'I posted for the first time.', mutual: 'I shared Tria with a friend.',
     joined: 'I joined a circle.', founder: 'I started a circle.',
     sunny: 'I answered the daily.', repeat: 'I shared a song.', bat: 'Happy Halloween.',
+    santa: 'Merry Christmas.',
   };
   const faceCharmLine = (k, u, self) => {
     const c = charmOf(k);

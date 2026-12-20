@@ -22,6 +22,7 @@ update this file (and the feature's doc) when you confirm one.
 | `supabase/moment-songs.sql` | a song as a Moment | |
 | `supabase/repost-audience.sql` | repost inherits, quote chooses | `Store.repostRulesReady` |
 | `supabase/circle-join-news.sql` | the host's push on a join | |
+| `supabase/santa-charm.sql` | the Santa hat charm (checked not run 2026-12-20: `rpc/charms_valid` with `['santa']` answers false) | `Store.santaCharmReady` |
 | `supabase/drop-circle-chats.sql` | deleting circles' old chats (REST can't verify) | client hides them anyway |
 
 Also not done: the `nudge` Edge Function's REV 2026-11-12b (Send me a test) is

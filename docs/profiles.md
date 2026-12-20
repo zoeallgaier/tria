@@ -4,6 +4,20 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The Santa hat charm (2026-12-20)
+
+Zoe: "add a santa hat tria charm like our bat". A line charm in `CHARMS`, key
+`santa`, named Santa hat, `free` as the bat is: held by everyone, so it never
+raises an unlock or joins the welcome, and its lines are "Merry Christmas." (the
+face held up, a share). Drawn in the charms' solid style in the same 48 box with
+the same four trims: the cap solid, its tip flopped over to the right onto a
+solid pom-pom, the fur band a line (hollow, so it reads white as a real one's
+is). **It needs `supabase/santa-charm.sql`**: the database's `charms_valid`
+allows only fixed keys, so until it runs the picker leaves the hat out
+(`ready` on the charm, `charmOffered`, `Store.santaCharmReady`, which asks
+`charms_valid(['santa'], <zero uuid>)`: false before the file, true after;
+checked false on 2026-12-20, so **not yet run**). Stays all year, as the bat does.
+
 ## Your Mini as a charm (2026-12-19)
 
 **Zoe: "make it so I can make my mini a charm"**, then (2026-12-20) "the full
