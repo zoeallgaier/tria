@@ -6,6 +6,22 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE MAKER, AUDITED (2026-12-19)** (Zoe: "audit mini city and check for any UXUI issues especially with the mini
+customization"). Driven headless in WebKit at 390, 375, 320 and 1024 wide, every tab and part. Fixed: an option's
+name takes two lines, never an ellipsis ("Prosthetic a…", "Running bla…", "Limb differe…"), the pictures of a row
+lined up at the top (`.opt` `flex-start`). A layer drew over every top's picture, so the tops looked alike: the Top
+part's pictures leave the layer off (`TOP_KEYS`) and say "Shown without your cardigan, which goes over it.", as hair
+under a hijab already did. A belt shows only when the top stops at the waist (`hemOf`, now one rule for the drawing
+and the maker; any layer over anything but a tee lengthens the top a row), so on a cami under a cardigan Belt, Brown
+belt and Studded changed nothing: the Belt part says "Your top covers your waist, so only a wallet chain shows."
+(Overalls: "Overalls have no belt, so only a wallet chain shows."), and a hidden belt no longer brings up Metal
+(`beltHidden`, `chainOnly`). Face's Marks part was headed "Skin" (Body's colour); it says Marks. A first Mini made and
+closed by the X was lost without a word: every close with changes asks (`savedKey` is the starter's on a first
+run). A pick made while it asks is keeping on editing, so Done comes back (`changed`). Escape is the X
+(`leaveMaker`). Left for Zoe: colours over shapes buries the shapes (Top's 24 swatches are four rows, Hair's 18 three;
+on an iPhone SE, Hair shows no style until you scroll), and wrist, pin and ear options are a few pixels on the torso
+and head crops.
+
 **THE EXTRAS, FIXED AND REDRAWN (2026-12-16)** (Zoe: "fix and redesign all mini extras"). Every option of the maker's
 Extras tab was drawn on three Minis, big and in the city, and gridded up close; what was wrong, and what each is now
 (all in `miniPixels`, the city's chibi in `tinyPixels`). **Headwear**: a cap's brim was flush with a crown wider than the

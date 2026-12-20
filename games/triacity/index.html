@@ -230,6 +230,10 @@ html.face body{display:none}
 .opt--full .opt-pic{height:104px}
 .opt canvas,.fit canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 .opt-nm,.fit span{max-width:100%;font-size:.78rem;font-weight:700;line-height:1.2;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* an option's name takes two lines rather than an ellipsis ("Prosthetic a…", "Limb differe…", 2026-12-19 audit),
+   and the pictures of a row line up at the top, so a long name never lifts its picture out of line */
+.opt{justify-content:flex-start}
+.opt-nm{white-space:normal;text-overflow:clip;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .fit span{font-size:.85rem}
 .mk-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 4px;padding:0 10px}
 /* a colour is Tria's own swatch, as the profile's colour sheet draws it (Zoe, 2026-12-03: "make color swatches the same
@@ -2690,6 +2694,10 @@ function look(m) {
   L.metalAt = (i) => METALS[L.metalN === 'Mixed' ? (i % 2 ? 'Gold' : 'Silver') : L.metalN];
   return L;
 }
+// the row a top's hem comes down to (a layer over anything but a tee lengthens it a row), and so whether a belt
+// at row 26 shows: one rule for the drawing and the maker's note
+const hemOf = (L) => L.top === 'Baby tee' ? 24 : L.top === 'Kurta' ? 31 : L.big && L.top !== 'Tee' ? 27 : 26;
+const beltHidden = (m) => { const L = look(m); return hemOf(L) > 26 || L.bottom === 'Overalls'; };
 
 /* —— THE HAIR'S SHAPES, in the big Mini's grid: the head centred between columns 11 and 12, the face from
    row 2 to 14. `back` is what falls behind the head and body, `front` what lies over the brow and the face.
@@ -3022,7 +3030,7 @@ function miniPixels(m, pose = 'stand') {
   /* 4, THE TOP */
   dy = UP;
   region('cloth');
-  const hem = L.top === 'Baby tee' ? 24 : L.top === 'Kurta' ? 31 : L.big && L.top !== 'Tee' ? 27 : 26;
+  const hem = hemOf(L);
   const stripe = lum(tc) < 0.4 ? tone(tc, 0.28) : tone(tc, -0.28), tc2 = L.tc2;
   const topCol = (x, y) => {
     const t = L.top, dx = Math.min(x, mir(x));
@@ -7298,7 +7306,7 @@ function setAct(word, ready) {
   actBtn.setAttribute('aria-label', word);
 }
 addEventListener('keydown', (e) => {
-  if (!$('#maker').hidden) return;
+  if (!$('#maker').hidden) { if (e.key === 'Escape') leaveMaker(); return; }   // the maker: Escape is its X
   if (e.target && e.target.closest && e.target.closest('input')) { if (e.key === 'Escape') closeCard(); return; }   // typing a town
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'w', 'a', 's', 'd', 'Shift'].includes(k)) { input.keys.add(k); if (player) player.goal = null; if (k.startsWith('Arrow')) e.preventDefault(); }
@@ -7716,14 +7724,16 @@ const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['fits', 'Fi
 const hairShows = (m) => !HIDES_HAIR.includes(optName('hat', m.hat));
 const lowShoes = ['Loafers', 'Mary Janes', 'Ballet flats', 'Slides', 'Clogs'];
 // the Metal swatches show once something worn is metal: every belt has a buckle (it showed only for Studded
-// and the chain, 2026-12-16), and a bindi, pearls, a bow, beads or a sweatband have none
-const wearsMetal = (m) => !!(m.ears || m.belt || (m.piercing && optName('piercing', m.piercing) !== 'Bindi')
+// and the chain, 2026-12-16) when it shows at all (beltHidden), and a bindi, pearls, a bow, beads or a
+// sweatband have none
+const chainOnly = (m) => optName('belt', m.belt) === 'Wallet chain';
+const wearsMetal = (m) => !!(m.ears || (m.belt && (chainOnly(m) || !beltHidden(m))) || (m.piercing && optName('piercing', m.piercing) !== 'Bindi')
   || (m.neck && !['Pearls', 'Bow'].includes(optName('neck', m.neck))) || (m.wrist && !['Beads', 'Sweatband'].includes(optName('wrist', m.wrist))));
 const GROUPS = {
   body: [['skin', 'Skin', 'sw'], ['build', 'Build', 'full'], ['height', 'Height', 'full'], ['mobility', 'Mobility', 'full'], ['limb', 'Limbs', 'full'],
     ['hearing', 'Hearing', 'head'], ['aidC', 'Aid color', 'sw', (m) => m.hearing !== 0], ['health', 'Health', 'torso']],
   face: [['eyes', 'Eyes', 'face'], ['eyeC', 'Eye color', 'sw'], ['brows', 'Brows', 'face'], ['nose', 'Nose', 'face'], ['mouth', 'Mouth', 'face'],
-    ['blush', 'Blush', 'face'], ['marks', 'Skin', 'face'], ['makeup', 'Makeup', 'face'], ['beard', 'Facial hair', 'face']],
+    ['blush', 'Blush', 'face'], ['marks', 'Marks', 'face'], ['makeup', 'Makeup', 'face'], ['beard', 'Facial hair', 'face']],
   hair: [['hair', 'Style', 'head'], ['hairC', 'Color', 'sw'], ['dye', 'Dye', 'head'], ['hairC2', 'Dye color', 'sw', (m) => m.dye !== 0]],
   clothes: [['top', 'Top', 'torso'], ['topC', 'Top color', 'sw'], ['topC2', 'Trim color', 'sw', (m) => ['Ringer tee', 'Layered tee', 'Rugby', 'Jersey', 'Sweater vest', 'Kurta'].includes(optName('top', m.top))],
     ['print', 'Print', 'torso', (m) => optName('top', m.top) === 'Graphic tee'], ['outer', 'Layer', 'torso'], ['outerC', 'Layer color', 'sw', (m) => m.outer !== 0],
@@ -7805,7 +7815,9 @@ function openMaker(first) {
   $('#toast').classList.remove('show');            // the city's hints never sit over the maker
   makerFirst = first;
   draft = { ...(home ? home.mini : starterMini(me.id)) };
-  savedKey = home ? miniKey(home.mini) : '';
+  // what a close is weighed against: your Mini, or the starter a first one began as, so a Mini made and then
+  // closed by the X asks first as an edit does (it was lost without a word, 2026-12-19 audit)
+  savedKey = miniKey(draft);
   makerTab = first ? 'body' : lastTab;
   undoDraft = null; asking = false;
   $('#mkTitle').textContent = first && !home ? 'Make your Mini' : 'Your Mini';
@@ -7847,14 +7859,22 @@ function paintOpts(fresh = true) {
       `<button class="fit" type="button" role="radio" data-fit="${i}" aria-checked="${wearing(draft, f)}"><canvas aria-hidden="true"></canvas><span>${esc(f.name)}</span></button>`).join('') + `</div>`;
   } else {
     const p = partNow();
-    const note = p && p[1].includes('hair') && !hairShows(draft) ? `<p class="mk-note">Shown without your ${esc(optName('hat', draft.hat).toLowerCase())}, which covers your hair.</p>` : '';
-    box.innerHTML = note + (p ? sectionsOf(p).map(groupHtml).join('') : '');
+    // a part whose pick would be hidden says so, and its pictures leave off what hides it (bareFor): hair under a
+    // hijab or a wrap, a top under a layer; a belt under a long top can't be shown at all (2026-12-19 audit: a
+    // layer drew over every top's picture, so they looked alike, and three belts changed nothing on a cami)
+    const note = !p ? ''
+      : p[1].includes('hair') && !hairShows(draft) ? `Shown without your ${esc(optName('hat', draft.hat).toLowerCase())}, which covers your hair.`
+      : p[1].includes('top') && draft.outer ? `Shown without your ${esc(optName('outer', draft.outer).toLowerCase())}, which goes over it.`
+      : p[1].includes('belt') && beltHidden(draft) ? (optName('bottom', draft.bottom) === 'Overalls' ? 'Overalls have no belt, so only a wallet chain shows.' : 'Your top covers your waist, so only a wallet chain shows.')
+      : '';
+    box.innerHTML = (note ? `<p class="mk-note">${note}</p>` : '') + (p ? sectionsOf(p).map(groupHtml).join('') : '');
   }
   paintThumbs();
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   else box.scrollTop = y;
 }
 // every thumbnail redrawn on the Mini as it stands now, and every pick marked
+const TOP_KEYS = ['top', 'topC', 'topC2', 'print'];
 function paintThumbs() {
   const bare = makerTab === 'hair' && !hairShows(draft) ? { hat: 0 } : null;
   for (const b of document.querySelectorAll('#mkOpts [data-fit]')) {
@@ -7866,7 +7886,7 @@ function paintThumbs() {
     const k = b.dataset.k, i = +b.dataset.i;
     b.setAttribute('aria-checked', String(draft[k] === i));
     const c = b.querySelector('canvas');
-    if (c) drawThumb(c, { ...draft, ...bare, [k]: i }, b.dataset.crop);
+    if (c) drawThumb(c, { ...draft, ...bare, ...(TOP_KEYS.includes(k) ? { outer: 0 } : null), [k]: i }, b.dataset.crop);
   }
   for (const s of document.querySelectorAll('#mkOpts .mk-k')) { const k = s.id.slice(3); const bb = s.querySelector('b'); if (bb && k in draft) bb.textContent = optName(k, draft[k]); }
 }
@@ -8002,7 +8022,11 @@ function paintMaker(force = false) {
   g.clearRect(0, 0, W, H); g.drawImage(s, PX, PT - mkUp);
   if (mkBurst) drawBurst(g, mkBurst, PX, PT);
 }
-function changed() { if (undoDraft) { undoDraft = null; clearTimeout(undoTimer); paintFoot(); } }
+// any change: Undo is spent, and a pick made while the X is asking means keep editing, so Done comes back
+function changed() {
+  if (undoDraft) { undoDraft = null; clearTimeout(undoTimer); paintFoot(); }
+  if (asking) { asking = false; paintFoot(); }
+}
 $('#mkTabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === makerTab) return;
   makerTab = lastTab = b.dataset.tab; buzz('select'); paintOpts();
@@ -8035,10 +8059,12 @@ function shuffleTab() {
   buzz('place'); tryOn('new'); paintFoot(); paintMaker(true); paintOpts(false);
 }
 const closeMaker = () => { $('#maker').hidden = true; mkLoop(false); asking = false; buzz('select'); };
-$('#mkX').addEventListener('click', () => {
-  if (home && isDirty() && !asking) { asking = true; buzz('pick'); paintFoot(); return; }
+const leaveMaker = () => {
+  if (mkSaving) return;
+  if (isDirty() && !asking) { asking = true; buzz('pick'); paintFoot(); return; }
   closeMaker();
-});
+};
+$('#mkX').addEventListener('click', leaveMaker);
 $('#mkFoot').addEventListener('click', (e) => {
   const b = e.target.closest('[data-foot]'); if (!b) return;
   const k = b.dataset.foot;
