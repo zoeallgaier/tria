@@ -8856,6 +8856,11 @@
       host.innerHTML = html;
       host.querySelector('[data-np="edit"]')?.addEventListener('click', () => goListening('#/'));
       host.querySelectorAll('[data-np="add"]').forEach(b => b.addEventListener('click', shareMoment));
+      // THE PLACES (railPlacesHtml): Mini City goes straight in, CyberDefense raises its sheet
+      host.querySelectorAll('.np-place').forEach(b => b.addEventListener('click', () => {
+        const g = gameOf(b.dataset.game);
+        if (g) g.city ? goKept(CITY_HOME) : openGameSheet(g);
+      }));
       host.querySelectorAll('.np-item--stack').forEach(item => {
         const open = item.querySelector('.np-open');
         open.addEventListener('click', (e) => openMoments(item.dataset.who, e.currentTarget));
@@ -17793,8 +17798,29 @@
     const hint = friends && Store.momentsReady() && Store.isAuthed() && !tipSeen('moments')
       ? tipHtml('moments') : '';
     return `<section class="nowplaying" aria-label="Moments and songs from your people">` +
-        `<div class="np-strip">${own}${stacks.map(item).join('')}</div>${hint}` +
+        `<div class="np-strip">${me ? railPlacesHtml() : ''}${own}${stacks.map(item).join('')}</div>${hint}` +
       `</section>`;
+  }
+
+  // THE PLACES (Zoe, 2026-12-19: "add mini but detailed and game accurate version of the buildings from
+  // mini city and cyberdefense before the share a moment button"): Mini Heights and CyberDefense's Base head
+  // the rail, each the game's own sprite (gen-rail-buildings.mjs draws them out of the games into
+  // games/rail), each a way in as the sidebar's rows are (paintOnRepeat). Mini Heights stands as tall as the
+  // city would draw it on this phone (cityInit's residents): a storey for every ten (the tower lot's `per`
+  // in the game), never under its `min`; past the tallest drawn (`top`, games/rail/rail.json), that one.
+  const RAIL_TOWER = { per: 10, min: 3, top: 12 };
+  function railPlacesHtml() {
+    const n = Store.users().filter(u => u && u.id && u.username && !Store.isBlocked(u.username)).length;
+    const floors = Math.min(RAIL_TOWER.top, Math.max(RAIL_TOWER.min, Math.ceil(n / RAIL_TOWER.per)));
+    const place = (slug, name, img) =>
+      `<button type="button" class="np-item np-place" data-game="${slug}" aria-label="${name}">` +
+        `<span class="np-place-art" aria-hidden="true">${img}</span>` +
+        `<span class="np-song">${name}</span>` +
+      `</button>`;
+    // Mini Heights is drawn at a phone's three device pixels a point (srcset's 3x sizes it); the Base is
+    // the game's own pixels, three device pixels each, kept square (.np-place-px)
+    return place('triacity', 'Mini City', `<img srcset="games/rail/minicity-${floors}.webp 3x" alt="" decoding="async">`) +
+      place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`);
   }
 
   function statusRailEl() {

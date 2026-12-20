@@ -6044,6 +6044,27 @@ button.poll-option:disabled { cursor: default; }
 }
 .np-add svg { width: 14px; height: 14px; stroke-width: 2.4; }
 
+/* THE PLACES (Zoe, 2026-12-19): Mini Heights and CyberDefense's Base before
+   Share a moment, the games' own sprites (gen-rail-buildings.mjs), in a face's
+   104 and named under it like a face. No disc and no ring: a building stands
+   on the faces' foot line, so it reads as a place and never as a person. */
+.np-item.np-place { width: 104px; align-items: center; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.np-place .np-song { max-width: 100%; }
+.np-place-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  padding-bottom: 4px;
+  box-sizing: border-box;
+  transition: transform 0.32s var(--spring);
+}
+.np-place:active .np-place-art { transform: scale(0.96); }
+.np-place-art img { display: block; max-width: 96px; max-height: 100px; }
+.np-place-art img.np-place-px { max-width: none; max-height: none; image-rendering: pixelated; }
+
+
 /* The Moments tip under the rail (a .tip, below). Cards here keep Discover's
    one gap (0.95rem): rail to tip, tip to a plan. */
 .nowplaying > .tip { margin-top: 0.95rem; }

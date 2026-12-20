@@ -4,6 +4,33 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The places at the head of the rail (2026-12-19)
+
+Zoe: "where the Share a Moment sits on the top of the circle feed, lets add mini
+but detailed and game accurate version of the buildings from mini city and
+cyberdefense before the share a moment button." The rail starts with **Mini
+City** (Mini Heights) and **CyberDefense** (the Base), then your place (Share a
+moment or your face), then everyone else (`railPlacesHtml`, `.np-place`). Each
+is a 104 cell like a face, the building standing on the faces' foot line with
+its name under it; no disc and no ring, so it reads as a place, not a person.
+A tap goes in as the sidebar's rows do: Mini City straight into the city
+(`CITY_HOME`), CyberDefense its sheet (`openGameSheet`). Signed in only, and
+only when the rail shows at all (no friends and nothing up is still no rail).
+**The art is the games' own, drawn out of them** by `node
+gen-rail-buildings.mjs` (a local server on 8765, Playwright) into
+`games/rail/`: the Base is `SPR.base[0]` untouched, drawn 1 point an art pixel
+(three device pixels, `pixelated`); Mini Heights is the city's own tower job
+(`towerModel` through `renderISteps`), fitted into 96 by 100 points at three
+device pixels a point, each pixel the area average of the art under it put back
+on the nearest colour the art uses (taking the commonest colour broke the arch).
+Lossless WebP, about 19KB each. **Mini Heights is as tall as the city draws it
+on that phone**: `max(3, ceil(residents / 10))` storeys, residents being
+`Store.users()` less blocks as in `cityInit`; drawn 3 to 12 (`RAIL_TOWER`,
+`rail.json`), taller shows 12. 63 people on 2026-12-19, so 7. **Rerun the
+script when either building's art changes** (or the tower's `per`, `min`,
+`TOWER_HW`), then bump and sync. Still, not animated: the Base's radar and
+beacon loop is left out.
+
 ## Moments (2026-11-04)
 
 **A Moment is an ordinary post that lasts a day** (Zoe: "24hr posts ... they can
