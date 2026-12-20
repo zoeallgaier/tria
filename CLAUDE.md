@@ -151,7 +151,7 @@ The bullets below are what to know before you open it.
   advances by itself. Photos and clips edge to edge with a folded caption.
 - **The rail starts with two places** (2026-12-19): Mini Heights and the Base,
   the games' own art (`node gen-rail-buildings.mjs` into `games/rail/`), then
-  Share a moment. Mini Heights is as tall as the city draws it.
+  Share a moment. Mini Heights is seven storeys, standing over the Base.
 
 ### [docs/tab-bar-and-header.md](docs/tab-bar-and-header.md) — chrome and navigation
 

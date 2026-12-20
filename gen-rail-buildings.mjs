@@ -5,9 +5,10 @@
 //
 // Opens each game headless (Playwright, Chromium) and takes its own sprite, so the rail's building is the
 // game's: CyberDefense's Base (SPR.base[0], the first frame of its loop, `?test`: window.__cd) and Mini City's
-// Mini Heights (towerModel through renderISteps, exactly the job the city runs, `?dev`: window.TC), once for
-// every storey count from the least the tower has (its lot's `min`) to TOP, since the tower rises a storey for
-// every ten residents and the rail draws the one the city would (placeArt in app.js).
+// Mini Heights (towerModel through renderISteps, exactly the job the city runs, `?dev`: window.TC), at
+// STOREYS: shorter than the twelve it first had, standing over the Base beside it but never towering (Zoe,
+// 2026-12-19: "make the tower a little shorter and resize for better size compared to the base", then of five
+// storeys at 80 points, "find a happy medium", "not that short").
 // The Base is the game's own pixels, untouched, drawn three device pixels an art pixel. Mini Heights is far
 // bigger than a face, so it is fitted into BOX at a phone's three device pixels a point, each pixel the area
 // average of the art under it put back on the nearest colour the art itself uses: the arch and the outline
@@ -22,8 +23,8 @@ try { ({ chromium } = require('playwright')); }
 catch { ({ chromium } = createRequire(process.env.PLAYWRIGHT_FROM || '/Users/ty/.npm/_npx/db89d7302a373f10/node_modules/')('playwright')); }
 
 const HOST = process.env.HOST || 'http://localhost:8765';
-const TOP = +(process.env.TOP || 12);   // the tallest Mini Heights drawn (120 residents); a taller city shows this one
-const BOX = [96, 100];                   // the building's box in the rail, in points (.np-place-art in css/app.css)
+const STOREYS = +(process.env.STOREYS || 7);                       // Mini Heights' storeys in the rail
+const BOX = (process.env.BOX || '92,92').split(',').map(Number);  // its box in the rail, in points: the Base is 98 by 72
 const b = await chromium.launch();
 const page = await b.newPage();
 page.on('pageerror', e => console.log('page error:', e.message));
@@ -74,7 +75,7 @@ const FIT = `(c, BW, BH) => {
 const bytes = (url) => Buffer.from(url.split(',')[1], 'base64');
 mkdirSync('games/rail', { recursive: true });
 for (const f of readdirSync('games/rail')) unlinkSync('games/rail/' + f);
-const out = { cyberdefense: null, minicity: {} };
+const out = { cyberdefense: null, minicity: null };
 
 // CYBERDEFENSE: the Base, the first frame of its loop
 await page.goto(`${HOST}/games/cyberdefense/index.html?test`);
@@ -83,22 +84,19 @@ const cd = await page.evaluate(`(${TRIM})(window.__cd.SPR.base[0])`);
 writeFileSync('games/rail/cyberdefense.webp', bytes(cd.webp));
 out.cyberdefense = [cd.w, cd.h];
 
-// MINI CITY: Mini Heights at every height, the city's own tower job (towerJob in the game)
+// MINI CITY: Mini Heights, the city's own tower job (towerJob in the game) at STOREYS
 const src = await (await fetch(`${HOST}/games/triacity/index.html`)).text();
 const HW = +src.match(/TOWER_HW = (\d+)/)[1];
 await page.goto(`${HOST}/games/triacity/index.html?dev`);
 await page.waitForFunction(() => window.TC && window.TC.towerModel);
-const MIN = await page.evaluate(() => window.TC.LOTS[0].min);
-for (let floors = MIN; floors <= TOP; floors++) {
-  const s = await page.evaluate(`(() => {
-    const TC = window.TC, T = TC.LOTS[0], floors = ${floors}, hw = ${HW}, H = TC.LOBBY + floors * TC.STOREY;
-    const it = TC.renderISteps(TC.towerModel(T, floors), { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: H + TC.CROWN_Z });
-    let r = it.next(); while (!r.done) r = it.next();
-    return (${FIT})(r.value, ${BOX[0] * 3}, ${BOX[1] * 3});
-  })()`);
-  writeFileSync(`games/rail/minicity-${floors}.webp`, bytes(s.webp));
-  out.minicity[floors] = [s.w, s.h];
-}
+const s = await page.evaluate(`(() => {
+  const TC = window.TC, T = TC.LOTS[0], floors = ${STOREYS}, hw = ${HW}, H = TC.LOBBY + floors * TC.STOREY;
+  const it = TC.renderISteps(TC.towerModel(T, floors), { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: H + TC.CROWN_Z });
+  let r = it.next(); while (!r.done) r = it.next();
+  return (${FIT})(r.value, ${BOX[0] * 3}, ${BOX[1] * 3});
+})()`);
+writeFileSync('games/rail/minicity.webp', bytes(s.webp));
+out.minicity = [s.w, s.h];
 await b.close();
-writeFileSync('games/rail/rail.json', JSON.stringify({ min: MIN, top: TOP, ...out }) + '\n');
-console.log(`games/rail: the Base ${cd.w}x${cd.h}; Mini Heights ${MIN} to ${TOP} storeys`, JSON.stringify(out.minicity));
+writeFileSync('games/rail/rail.json', JSON.stringify({ storeys: STOREYS, ...out }) + '\n');
+console.log(`games/rail: the Base ${cd.w}x${cd.h}; Mini Heights ${STOREYS} storeys, ${s.w}x${s.h} device pixels`);

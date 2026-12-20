@@ -6061,6 +6061,7 @@ button.poll-option:disabled { cursor: default; }
   transition: transform 0.32s var(--spring);
 }
 .np-place:active .np-place-art { transform: scale(0.96); }
+/* Mini Heights' 71 by 92 is drawn to stand over the Base's 98 by 72 */
 .np-place-art img { display: block; max-width: 96px; max-height: 100px; }
 .np-place-art img.np-place-px { max-width: none; max-height: none; image-rendering: pixelated; }
 

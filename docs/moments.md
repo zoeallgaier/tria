@@ -20,15 +20,18 @@ only when the rail shows at all (no friends and nothing up is still no rail).
 gen-rail-buildings.mjs` (a local server on 8765, Playwright) into
 `games/rail/`: the Base is `SPR.base[0]` untouched, drawn 1 point an art pixel
 (three device pixels, `pixelated`); Mini Heights is the city's own tower job
-(`towerModel` through `renderISteps`), fitted into 96 by 100 points at three
+(`towerModel` through `renderISteps`), fitted into 92 by 92 points at three
 device pixels a point, each pixel the area average of the art under it put back
 on the nearest colour the art uses (taking the commonest colour broke the arch).
-Lossless WebP, about 19KB each. **Mini Heights is as tall as the city draws it
-on that phone**: `max(3, ceil(residents / 10))` storeys, residents being
-`Store.users()` less blocks as in `cityInit`; drawn 3 to 12 (`RAIL_TOWER`,
-`rail.json`), taller shows 12. 63 people on 2026-12-19, so 7. **Rerun the
-script when either building's art changes** (or the tower's `per`, `min`,
-`TOWER_HW`), then bump and sync. Still, not animated: the Base's radar and
+Lossless WebP, about 19KB. **Mini Heights is seven storeys, always** (Zoe, same
+day: "make the tower a little shorter and resize for better size compared to
+the base", then "find a happy medium", "not that short"): 71 by 92 points over
+the Base's 98 by 72. It first followed the city's height (`max(3, ceil(residents
+/ 10))`, a file a storey count 3 to 12), which drew 12 storeys on a signed in
+phone and towered over the Base; then five storeys at 80 points, too short. Both
+are history.
+**Rerun the script when either building's art changes** (`STOREYS` and `BOX`
+are its dials), then bump and sync. Still, not animated: the Base's radar and
 beacon loop is left out.
 
 ## Moments (2026-11-04)
