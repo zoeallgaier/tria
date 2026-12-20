@@ -13,6 +13,44 @@ customiation outline and design ... for now make one base model and then we will
 create subspecies and customization. I just want an outline so the architecture is
 correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
 
+## The dinosaurs redrawn, and turned to you (2026-12-20)
+
+Zoe, with two pixel references (a dark theropod walking level, pale at the jaw
+and flecked at the shoulder, and a mottled green sauropod lit from above):
+"redesign dinosaurs to be more like this", then "front views need workkkkk".
+Out of the chibi, into real proportions. The pterosaur and Archaeopteryx stay
+on the bird rig.
+
+- **Theropods** (T. rex, both raptors, Allosaurus, Dilophosaurus, Carnotaurus,
+  Therizinosaurus, Parasaurolophus) are `fx: 'thero'` on `kinTheroSide`. The
+  body is level, the chest deep, and an S neck carries a long, low skull with
+  its jaw line. The tail is as long as the body, and the legs bend as a bird's
+  (drumstick, knee, a long foot, toes). Each form gives its proportions (`len`
+  `dep` `leg` `thigh` `sk` `skh` `neck` `nup` `tl` `tilt`) plus its `arm`
+  (tiny, arm, claw, hand), `crest`, `teeth` and `bill`. The whole sprite is
+  centred off the standing pose, so no pose ever jumps.
+- **The big four-legged ones** (Triceratops `cera`, Ankylosaurus `ankylo`,
+  Brachiosaurus `sauro`) are on `kinGiantSide`: pillar legs with pale nails, the
+  frill and horns, armour and a club, a neck up tall. The Brachiosaurus's first
+  form is Green with Forest spots now, the reference's mottling.
+- **The coat**, `kinDinoCoat`: light from above and the underside a shade down
+  (worked per column off `kinRunsOf`). Belly and Two tone put the second colour
+  under the throat, belly and tail. Stripes are bands down from the spine.
+  Spots are dapples and flecks. The near legs side on are the body's own
+  region, shaded and not outlined, as the references draw them.
+- **Facing you is three quarters, not face on.** Face on, a long, level animal
+  was a box with an L for a tail. Now `f-` poses run the side rig with `q`: the
+  body shortened, the far legs up and over, the tail sweeping low behind, and the
+  head turned to look at you (both eyes, the muzzle come round), from
+  `kinGiantHead` for the big ones. The Triceratops keeps its head in profile
+  (its frill and three horns face on were a jumble at this size). The
+  Stegosaurus's side rig turns the same way, so `kinStegoFront` is gone. Belly
+  is the side view rolled over, feet up.
+
+Checked headless in WebKit: every form of all 81 species in 21 poses with
+wear and body options (25,830 sprites, none threw), the dinosaur charm shots,
+and sheets of every dinosaur in every view.
+
 ## Redrawn off her references: tiger, stegosaurus, toucan, condor (2026-12-20)
 
 Zoe: "mini kin needs some visual work. here are some direct inspo for some
