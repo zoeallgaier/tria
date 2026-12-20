@@ -4253,6 +4253,8 @@ const lawnAt = (u, v) => hyp((u - LAWN.cu) / LAWN.rx, (v - LAWN.cv) / LAWN.ry); 
    25 to January 6 on Utah's clock (`xmasOn`, so `?day=` looks at another day), and only then traced, drawn,
    solid, shadowed, lit or tappable */
 const XMAS = { u: AXIS, v: LAWN.cv, r: 49 }, XMAS_PH = 2;          // r: solid out to its planter
+// (2026-12-20, Zoe: "off center from its base ... too high up") the tiers start at z 4, not 14: the tree stood
+// 14 up and read as floating at the back of its planter; the bottom tier's narrow hem still clears the presents
 const XMAS_AT = { name: 'The Christmas Tree', small: 'For the holidays', sub: 'Up on the great lawn until January 6. Come by after dark, it twinkles.' };
 const xmasOn = (() => {
   let at = -1e9, on = false;
@@ -4266,7 +4268,7 @@ const xmasOn = (() => {
 const xmasO = (() => {
   const BAUBLE = ['pearl', 'blush', 'aero', 'gold', 'tria', 'pearl'], BULB = ['gold', 'tria'];
   // base, height, radius; each tier's scallops and how far round it starts
-  const TIERS = [[14, 38, 40], [42, 34, 34], [68, 30, 28], [90, 26, 22], [108, 22, 16], [122, 20, 11]]
+  const TIERS = [[4, 38, 40], [32, 34, 34], [58, 30, 28], [80, 26, 22], [98, 22, 16], [112, 20, 11]]
     .map(([z, h, r], i) => ({ z, h, r, n: Math.max(5, Math.round(r / 5.2)), rot: i * 0.7 }));
   const hemOf = (T, i, a) => T.z - 3 * (0.5 + 0.5 * Math.cos(T.n * (a - T.rot) + i));
   const radiusOf = (T, i, a, z) => {
@@ -4296,7 +4298,7 @@ const xmasO = (() => {
     for (let c = Math.floor((b[1] - b[3]) / 6); c <= Math.floor((b[1] + b[3]) / 6); c++)
       for (let e = Math.floor((b[2] - b[3]) / 6); e <= Math.floor((b[2] + b[3]) / 6); e++) { const k = ck3(a, c, e); (CELL.get(k) || CELL.set(k, []).get(k)).push(b); }
   // the leader up out of the top tier, and the sparkle on it
-  const LEAD = [136, 152, 4], SPARK = 162, SR = 12;
+  const LEAD = [126, 142, 4], SPARK = 152, SR = 12;
   // the presents inside the planter, on the side you see: [u, v, wide, deep, tall, wrap, ribbon]
   const GIFTS = [[28, 26, 8, 8, 10, 'tria', 'pearl'], [6, 39, 9, 7, 7, 'blush', 'pearl'], [39, 4, 7, 7, 12, 'lupin', 'pearl'], [-19, 36, 7, 6, 6, 'gold', 'pearl'], [37, -19, 8, 6, 7, 'mint', 'pearl'], [20, 37, 5, 5, 5, 'pearl', 'tria']];
   const make = (ph) => {
@@ -4326,7 +4328,7 @@ const xmasO = (() => {
         if (z >= h && z < h + 2.6 && ((ax < 2.6 && ay < 0.9) || (ay < 2.6 && ax < 0.9)) && hyp(ax, ay) > 0.6) return rib + '@4';
       }
       if (z < 1.4 && d0 <= 46) return 'sprout';
-      if (d0 < 4.5 && z < 18) return 'bark~';
+      if (d0 < 4.5 && z < 8) return 'bark~';
       // the leader
       if (z >= LEAD[0] && z < LEAD[1] && d0 < LEAD[2] * (1 - (z - LEAD[0]) / (LEAD[1] - LEAD[0])) + 0.8) return 'fir~';
       // the tiers, the top one that holds this point
@@ -4348,7 +4350,7 @@ const xmasO = (() => {
       }
       return null;
     };
-    m.boxes = [[-51, 51, -51, 51, 0, 152], [-10, 10, -10, 10, 148, SPARK + SR + 1]];
+    m.boxes = [[-51, 51, -51, 51, 0, 142], [-10, 10, -10, 10, 138, SPARK + SR + 1]];
     m.box = { u0: -52, u1: 52, v0: -52, v1: 52, z1: SPARK + SR + 2 };
     return m;
   };
