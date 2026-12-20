@@ -7204,6 +7204,7 @@ function drawCity() {
   }
   // KIN, each with its Mini (a swimmer's orb floats, bobbing)
   for (const F of kinsNow()) {
+    F.hid = 0;
     if (!near(F.u, F.v)) continue;
     const s = kinSpr(F.k, F.pose, F.flip), z = (F.plan === 'float' ? KIN_FLOAT_Z + (reduce ? 0 : Math.round(Math.sin(t * 2.2 + F.seed) * 1)) : 0) + (F.up || 0);
     if (vis(F.u, F.v, s, z)) add({ kind: 'kin', F, s, u: F.u, v: F.v, z, id: 'k' + F.id }, fpAt(F.u, F.v));
@@ -7228,6 +7229,7 @@ function drawCity() {
   }
   drawList = [];
   const order = depthOrder(items), drawn = [];
+  kinCover(order, meIt);
   for (const it of order) {
     drawItem(it, L, beat, null, glowing);
     // a building gone see-through so you can see a Mini behind it lets that Mini through its light too: its
@@ -9795,13 +9797,6 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   // the head, the snout
   p.ell(hx, hy, f.hw, f.hh, C, KR.head);
   const snx = hx + f.hw - 1.2 + f.sn * 0.5, sny = hy + f.hh * 0.32;
-<<<<<<< /private/tmp/claude-503/s/001291026159/scratchpad/kin/theirs.html
-  if (f.sn > 0) p.ell(snx, sny, f.sn + 0.9, 1.7, C, KR.head);
-  // the near ear (with one flopped, the near one hangs and the far one stands)
-  const ec = f.ear === 'floppy' || f.ear === 'lop' || f.flop ? tone(C, -0.18) : C;
-  if (f.flop) p.ell(hx - f.hw * 0.25 + flick * 0.5, hy - f.hh * 0.05, 1.7 * es, 3.1 * es, ec, KR.ear, 0.28);
-  else if (f.ear === 'pointy') { p.poly([[e1x - 1.9 * es, e1y + 1.2], [e1x - 0.4 + flick, e1y - 3.6 * es], [e1x + 1.7 * es, e1y + 1]], C, KR.ear); if (es >= 1) p.put(e1x - 0.3, e1y - 1, KIN_PINK, KR.dot); }
-=======
   // a capybara's head is a block (Zoe's reference, 2026-12-20): the crown round at the back, the top sloping a
   // little to a blunt square nose, the end of it a darker brown with the nostril high in it
   const cTop = hy - f.hh * 0.82, cEnd = hx + f.hw + f.sn, cBot = hy + f.hh * 0.8;
@@ -9809,10 +9804,10 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
     p.poly([[hx - 0.5, cTop], [cEnd - 1, cTop + 1.4], [cEnd + 0.3, cTop + 2.4], [cEnd + 0.3, cBot - 1.2], [cEnd - 0.9, cBot], [hx - 0.5, cBot]], C, KR.head);
     kinTint(p, [KR.head], (x, y) => x >= cEnd - 2.6 && y > cTop + 1, tone(C, -0.26));
   } else if (f.sn > 0) p.ell(snx, sny, f.sn + 0.9, 1.7, C, KR.head);
-  // the near ear
-  const ec = f.ear === 'floppy' || f.ear === 'lop' ? tone(C, -0.18) : C;
-  if (f.ear === 'pointy') { p.poly([[e1x - 1.9 * es, e1y + 1.2], [e1x - 0.4 + flick, e1y - 3.6 * es], [e1x + 1.7 * es, e1y + 1]], C, KR.ear); if (es >= 1) p.put(e1x - 0.3, e1y - 1, KIN_PINK, KR.dot); }
->>>>>>> /private/tmp/claude-503/s/001291026159/scratchpad/kin/cur.html
+  // the near ear (with one flopped, the near one hangs and the far one stands)
+  const ec = f.ear === 'floppy' || f.ear === 'lop' || f.flop ? tone(C, -0.18) : C;
+  if (f.flop) p.ell(hx - f.hw * 0.25 + flick * 0.5, hy - f.hh * 0.05, 1.7 * es, 3.1 * es, ec, KR.ear, 0.28);
+  else if (f.ear === 'pointy') { p.poly([[e1x - 1.9 * es, e1y + 1.2], [e1x - 0.4 + flick, e1y - 3.6 * es], [e1x + 1.7 * es, e1y + 1]], C, KR.ear); if (es >= 1) p.put(e1x - 0.3, e1y - 1, KIN_PINK, KR.dot); }
   else if (f.ear === 'floppy') p.ell(hx - f.hw * 0.25 + flick * 0.5, hy - f.hh * 0.05, 1.7 * es, 3.1 * es, ec, KR.ear, 0.28);
   else if (f.ear === 'round') { p.ell(e1x, e1y - 0.3, 1.8 * es, 1.7 * es, C, KR.ear); p.put(e1x, e1y - 0.3, tone(C, -0.3), KR.ear); }
   else if (f.ear === 'long') { p.ell(e1x - 0.6 + flick * 0.5, e1y - 3.8 * es, 1.4, 4.2 * es, C, KR.ear, -0.18); for (let y = Math.round(e1y - 6); y <= Math.round(e1y - 2); y++) p.put(e1x - 0.6, y, KIN_PINK, KR.dot); }
@@ -10167,7 +10162,7 @@ function newKinF(k, u, v, owner, mine) {
   return { k, id: k.id, key: kinKey(k), plan: kinPlan(k), owner, mine, u, v, face: 'right', crumbs: [], step: 0, moving: false, run: false,
     still: 0, up: 0, pose: kinRest(k), flip: false, seq: null, pend: null, blink: 2 + hash(seed, 1) * 3, flavCd: 6 + hash(seed, 2) * 8,
     bubble: null, sayCd: 18 + hash(seed, 3) * 30, taps: [], loveCd: 0, meetCd: 6, zoom: null, treat: null, poof: -1, side: hash(seed, 4) < 0.5 ? 1 : -1,
-    seen: { wave: 0, fid: null }, walked: 0, wet: false, fx: [], swimT: 0, seed };
+    seen: { wave: 0, fid: null }, walked: 0, wet: false, fx: [], swimT: 0, seed, hid: 0, spot: -1, heel: false, lat: 0 };
 }
 const kinsNow = () => { const out = myKinF ? [myKinF] : []; for (const w of walkers) if (w.kinF) out.push(w.kinF); return out; };
 // who has which Kin out: yours off `home.kin`, a neighbour's off their home; a change makes a new follower where it was
@@ -10246,7 +10241,7 @@ function stepKinF(F, L, dt) {
       // to its Mini's side, a step forward (never across its feet), on the side it's already nearer
       if (!T.s) { const sx = (F.u - F.v) - (L.u - L.v); T.s = sx < -1 ? -1 : 1; if (blocked(L.u + 5 + 6 * T.s, L.v + 5 - 6 * T.s)) T.s = -T.s; }
       const gu = L.u + 5 + 6 * T.s, gv = L.v + 5 - 6 * T.s, ok = !blocked(gu, gv);
-      if ((ok ? kinMove(F, gu, gv, WALK * 1.4, dt) : true) || T.t > 2.2) { T.stage = 'toss'; T.t = 0; F.face = T.s > 0 ? 'left' : 'right'; F.side = T.s; F.settled = true; F.fx.push({ kind: 'treat', age: 0, d: 0.45, from: [L.u, L.v, 24], to: () => [F.u, F.v, F.plan === 'float' ? KIN_FLOAT_Z + 14 : 14] }); if (player && L === kinLeader.me) waveOf(player.act, 0.5, true); }
+      if ((ok ? kinMove(F, gu, gv, WALK * 1.4, dt) : true) || T.t > 2.2) { T.stage = 'toss'; T.t = 0; F.face = T.s > 0 ? 'left' : 'right'; F.side = T.s; F.settled = true; F.spot = 0; F.fx.push({ kind: 'treat', age: 0, d: 0.45, from: [L.u, L.v, 24], to: () => [F.u, F.v, F.plan === 'float' ? KIN_FLOAT_Z + 14 : 14] }); if (player && L === kinLeader.me) waveOf(player.act, 0.5, true); }
       F.still = 0; return kinPoseF(F, F.moving ? null : (F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'));
     }
     if (T.stage === 'toss') { if (T.t >= 0.45) { T.stage = 'eat'; T.t = 0; kinPlay(F, R.eat); for (let i = 0; i < 5; i++) F.fx.push({ kind: 'crumb', age: -0.4 - i * 0.12, d: 0.5, x: (Math.random() - 0.5) * 6, at: () => [F.u, F.v, F.plan === 'float' ? KIN_FLOAT_Z + 10 : 10] }); } return kinPoseF(F, F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'); }
@@ -10261,28 +10256,45 @@ function stepKinF(F, L, dt) {
       if (F.seq) { const b = Q2.seq[Q2.i]; F.up = b[2] || 0; if (b[3]) F.face = F.face === 'left' ? 'right' : 'left'; F.still = Math.max(F.still, 1); return kinPoseF(F, b[0]); }
     }
   }
+  // its Mini stopped near it: the trail is done with (kept, it pulled the Kin back behind its Mini off its side spot)
+  if (!L.moving && (L.still || 0) > 0.6 && far < KIN_GAP + 10) F.crumbs.length = 0;
   // FOLLOWING: down the crumbs while the trail ahead is longer than the gap
-  while (F.crumbs.length && hyp(F.crumbs[0].u - F.u, F.crumbs[0].v - F.v) < 1.2) F.crumbs.shift();
+  while (F.crumbs.length && hyp(F.crumbs[0].u - F.u, F.crumbs[0].v - F.v) < 1.2 + Math.abs(F.lat || 0)) F.crumbs.shift();
   let trail = 0, pu = F.u, pv = F.v;
   for (const c of F.crumbs) { trail += hyp(c.u - pu, c.v - pv); pu = c.u; pv = c.v; }
   trail += hyp(L.u - pu, L.v - pv);
   if (trail > KIN_GAP + 2 && F.crumbs.length) {
     const sp = trail > 44 ? RUN * 1.08 : trail > 22 ? WALK * 1.25 : WALK * 0.85;
     F.run = trail > 44;
-    kinMove(F, F.crumbs[0].u, F.crumbs[0].v, sp, dt);
+    // under its Mini (walking straight down the screen, it's right behind): heel out to one side of the trail
+    const c0 = F.crumbs[0], c1 = F.crumbs[1] || L, du = c1.u - c0.u, dv = c1.v - c0.v, dl = hyp(du, dv) || 1;
+    let pu = -dv / dl, pv = du / dl; if ((pu - pv) * F.side < 0) { pu = -pu; pv = -pv; }
+    if (F.hid > 0.3 && trail < 44) F.heel = true;
+    const want = F.heel && !blocked(c0.u + pu * 11, c0.v + pv * 11) ? 11 : 0;
+    F.lat += (want - F.lat) * Math.min(1, dt * 5);
+    kinMove(F, c0.u + pu * F.lat, c0.v + pv * F.lat, sp, dt);
     if (S.hop && !reduce) F.up = Math.floor(F.step / 5) % 2 ? 2 : 0;
     F.still = 0; F.walked += dt; F.settled = false; F.sideTries = 0;
     return kinPoseF(F);
   }
   F.run = false;
+  if (!L.moving) { F.heel = false; F.lat = 0; }
   // STILL: once its Mini has stopped a moment, it comes to its side (the side it's already nearer on screen, so
-  // it never walks through its Mini) and stays there; never in front of its Mini's feet
+  // it never walks through its Mini) and stays there; never in front of its Mini's feet. Any move of its Mini,
+  // even a step too short for the trail, has it settle again, and standing hidden behind its Mini sends it on to
+  // the next spot (KIN_SPOTS, own side then the other)
+  if (L.moving) { F.settled = false; F.spot = -1; }
+  else if (F.settled && F.hid > 0.35 && F.spot >= 0 && F.spot < KIN_SPOTS.length * 2 - 1) { F.settled = false; F.spot++; }
   if (!L.moving && (L.still || 0) > 0.6 && !F.settled) {
-    if (!F.sideTries) { const sx = (F.u - F.v) - (L.u - L.v); if (Math.abs(sx) > 1) F.side = sx > 0 ? 1 : -1; }
-    const s = F.side, gu = L.u + 3 + 7 * s, gv = L.v + 3 - 7 * s;
-    if (blocked(gu, gv)) { F.side = -s; if (++F.sideTries > 2) F.settled = true; }
-    else if (kinMove(F, gu, gv, WALK * 0.8, dt) === false) { F.sideTries = F.sideTries || 1; F.still = 0; return kinPoseF(F); }
-    else F.settled = true;
+    if (F.spot < 0) { const sx = (F.u - F.v) - (L.u - L.v); if (Math.abs(sx) > 1) F.side = sx > 0 ? 1 : -1; F.spot = 0; }
+    const goal = (i) => { const [a, b] = KIN_SPOTS[i >> 1], s = i & 1 ? -F.side : F.side; return [L.u + a + b * s, L.v + a - b * s]; };
+    while (F.spot < KIN_SPOTS.length * 2 && blocked(...goal(F.spot))) F.spot++;
+    if (F.spot >= KIN_SPOTS.length * 2) F.settled = true;   // nowhere clear beside it: it stays where it is
+    else {
+      const [gu, gv] = goal(F.spot);
+      if (kinMove(F, gu, gv, WALK * 0.8, dt) === false) { F.still = 0; return kinPoseF(F); }
+      F.settled = true;
+    }
   }
   // after rain, the first stop is a shake
   if (F.walked > 2 && wxShown.rain > 0.2 && F.plan === 'quad' && !reduce) { F.walked = 0; kinPlay(F, R.shake); return kinPoseF(F, R.shake[0][0]); }
@@ -10301,6 +10313,33 @@ function stepKinF(F, L, dt) {
   }
   return kinPoseF(F);
 }
+/* NEVER HIDDEN BEHIND ITS MINI (Zoe, 2026-12-20: "Kin often get stuck behind my mini as I walk around and stop"):
+   each frame the draw pass measures how much of a Kin's ink its own Mini, drawn over it, covers (`F.hid`, 0 to 1),
+   off the real pictures, so every body plan added later is judged by its own shape and size. Walking, a Kin that
+   goes under its Mini heels out to one side of the trail (`F.lat`); stopped, it re-settles at its Mini's side
+   after every move, however small, trying the spots in KIN_SPOTS on its own side then the other, and moves on to
+   the next one if it still stands hidden there */
+function kinCover(order, meIt) {
+  const at = new Map(order.map((it, i) => [it, i]));
+  for (let i = 0; i < order.length; i++) {
+    const k = order[i]; if (k.kind !== 'kin') continue;
+    const F = k.F, m = F.mine ? meIt : order.find(o => o.kind === 'mini' && o.w.kinF === F);
+    if (!m || !(at.get(m) > i)) continue;   // its Mini isn't drawn, or is drawn under it
+    const x0 = Math.max(k.x, m.x), x1 = Math.min(k.x + k.s.width, m.x + m.s.width);
+    const y0 = Math.max(k.y, m.y), y1 = Math.min(k.y + k.s.height, m.y + m.s.height);
+    if (x0 >= x1 || y0 >= y1) continue;
+    let ink = 0, under = 0;
+    for (let y = 0; y < k.s.height; y++) for (let x = 0; x < k.s.width; x++) {
+      if (!k.s.alpha[y * k.s.width + x]) continue;
+      ink++;
+      if (inkAt(m.s, k.x + x - m.x, k.y + y - m.y)) under++;
+    }
+    F.hid = ink ? under / ink : 0;
+  }
+}
+// where a Kin settles beside its stopped Mini: [ahead, sideways], u = a + b·side, v = a − b·side, so b is half its
+// screen offset and a half its depth; near and a touch in front, then wider, then beside and a touch behind
+const KIN_SPOTS = [[3, 7], [2, 11], [-3, 8]];
 // the pose from its state, or the one given
 function kinPoseF(F, given) {
   const fl = F.plan === 'float', blink = F.blink < 0 ? '+blink' : '';
@@ -10326,8 +10365,10 @@ function stepKins(dt) {
   syncKins();
   if (myKinF) {
     const L = kinLeader.me;
-    L.still = player.moving ? 0 : (L.still || 0) + dt;
-    Object.assign(L, { u: player.u, v: player.v, moving: player.moving || (WATCH && !reduce && L.still < 0.05), act: player.act });
+    // moving is going somewhere: a Mini pressed into a wall stands still, and its Kin comes to its side
+    const went = hyp(player.u - (L.u || 0), player.v - (L.v || 0)) > 0.001;
+    L.still = went ? 0 : (L.still || 0) + dt;
+    Object.assign(L, { u: player.u, v: player.v, moving: went || (WATCH && !reduce && L.still < 0.05), act: player.act });
     stepKinF(myKinF, L, dt);
   }
   for (const w of walkers) if (w.kinF) {

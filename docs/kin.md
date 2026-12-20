@@ -13,6 +13,43 @@ customiation outline and design ... for now make one base model and then we will
 create subspecies and customization. I just want an outline so the architecture is
 correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
 
+## Never hidden behind its Mini (2026-12-20)
+
+Zoe: "Kin often get stuck behind my mini as I walk around and stop. make sure
+thats fixed and accounted for as animals are added."
+
+Why it stuck: when the Mini stopped, the Kin set off for its side spot, but the
+trail's crumbs were still there and the following code walked it straight back
+onto them, right behind its Mini, where it jittered (the Bear and Bunny sat
+65 to 87% hidden). Also, once settled it never moved again for a step shorter
+than the trail gap, and a Mini pushing into a wall counted as walking.
+
+- **`F.hid`**, measured each frame in the draw pass (`kinCover`): how much of
+  the Kin's ink its own Mini, drawn over it, covers, 0 to 1. It is read off the
+  real sprites, so **a new species or body plan needs nothing extra**: a bird,
+  a crab or a big bear is judged by its own picture. Walkers' Kin too.
+- **Stopped**: once its Mini has been still 0.6s and the Kin is within
+  `KIN_GAP + 10`, the trail is dropped. It settles at a spot from `KIN_SPOTS`
+  (near and a touch in front, wider, beside and a touch behind), on its own
+  side and then the other, skipping a blocked one. Still more than 35% hidden
+  there, it tries the next. Any move of its Mini, however small, has it settle
+  again.
+- **Walking**: if it goes more than 30% under its Mini (straight down the screen
+  it's right behind), it heels out 11 to one side of the trail (`F.heel`,
+  `F.lat`) until its Mini stops, back onto the trail wherever the side is
+  blocked.
+- **Moving means going somewhere** (`stepKins`): your Mini's leader is moving
+  only when it actually changed position.
+- If a new plan's Kin floats or flies high over its Mini, `kinCover` still
+  measures it by its picture; a plan that should never settle beside its Mini
+  (a bird on its shoulder, say) needs its own branch before the STILL code in
+  `stepKinF`.
+
+Checked headless in WebKit at 390 by 844: Dog, Bear, Bunny, Fox, Capybara,
+Goldfish, Jellyfish, walking 40 to 90 down the screen, stopping, then steps of
+5 to 8. Every one ends at 0% hidden, the orb swimmers at 19 to 20% (under the
+threshold).
+
 ## Built (2026-12-20)
 
 Zoe, with the moodboard: "go crazy I love this!!!!! add water kin in the floating
