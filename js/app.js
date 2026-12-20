@@ -33319,8 +33319,8 @@
     if (me && me.accent === 'none') return ['#f1efea', '#d9d6cf'];
     return ['#33d4d6', '#00cc9e'];
   }
-  // `kind` 'charm' asks for the Mini as a charm instead (charmShot: head and
-  // shoulders on nothing, no `bg`), the same frame and the same bridge
+  // `kind` 'charm' asks for the Mini as a charm instead (charmShot: the whole
+  // Mini on nothing, no `bg`), the same frame and the same bridge
   function miniFace(mini, bg, kind = 'face') {
     const key = kind + faceKeyOf(mini, bg);
     if (miniFaces.has(key)) return miniFaces.get(key);
@@ -33418,8 +33418,8 @@
   }
 
   /* MY MINI AS A CHARM (2026-12-19, Zoe: "make it so I can make my mini a
-     charm"). Mini City draws it (charmShot: the head and shoulders on
-     nothing, through miniFace's frame) and it is uploaded as one of your
+     charm", then "the full mini"). Mini City draws it (charmShot: the whole
+     Mini standing on nothing, through miniFace's frame) and it is uploaded as one of your
      sticker charms, so it is worn, held, deleted and seen by everyone as any
      sticker is, with no new column. The charms picker's My Mini tile makes it
      (gone while you have one), and Mini City's Share sheet has Make it a
@@ -33428,6 +33428,10 @@
      the city draws it again, uploads the new one, swaps it where it was worn
      and deletes the old file (refreshMiniCharm). Deleting the sticker ends it. */
   const MINI_CHARM_KEY = (id) => 'tria:mini-charm:' + id;
+  // how it is drawn, kept with what it was drawn from, so a charm drawn the old
+  // way is drawn again at the next Mini saved (the whole Mini since 2026-12-20,
+  // Zoe: "the full mini"; it was the head and shoulders for an evening)
+  const MINI_CHARM_DRAWN = 'full';
   function miniCharmKept(id) {
     try {
       const k = JSON.parse(localStorage.getItem(MINI_CHARM_KEY(id)) || 'null');
@@ -33443,7 +33447,7 @@
   async function makeMiniCharm(mini, have) {
     const me = Store.currentUser();
     if (!me || !mini) return null;
-    const key = faceKeyOf(mini, null);
+    const key = faceKeyOf(mini, MINI_CHARM_DRAWN);
     const kept = miniCharmKept(me.id);
     const old = kept && have.includes(kept.k) ? kept.k : null;
     if (old && kept.key === key) return old;
@@ -33466,7 +33470,7 @@
   function refreshMiniCharm(mini) {
     const me = Store.currentUser();
     const kept = me && miniCharmKept(me.id);
-    if (!kept || !mini || typeof mini !== 'object' || kept.key === faceKeyOf(mini, null)) return;
+    if (!kept || !mini || typeof mini !== 'object' || kept.key === faceKeyOf(mini, MINI_CHARM_DRAWN)) return;
     Store.myStickers().then((list) => {
       if (!list) return;
       if (!list.includes(kept.k)) { keepMiniCharm(me.id, null); return; }   // deleted: it ends

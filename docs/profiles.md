@@ -6,8 +6,9 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Your Mini as a charm (2026-12-19)
 
-**Zoe: "make it so I can make my mini a charm".** It is a **sticker charm**: Mini
-City draws it (`charmShot`, the head and shoulders on nothing, through
+**Zoe: "make it so I can make my mini a charm"**, then (2026-12-20) "the full
+mini". It is a **sticker charm**: Mini City draws it (`charmShot`, the whole
+Mini standing on nothing, head to shoes, through
 `miniFace(mini, null, 'charm')`, the face's own frame), and it is uploaded with
 `Store.uploadSticker`, so it is worn, held to delete, counted in the fifty and
 seen by everyone as any sticker is. No SQL. `makeMiniCharm(mini, have)` draws
@@ -22,7 +23,9 @@ worn at once, "Your Mini is a charm now."). **It follows your Mini** on this
 phone: `tria:mini-charm:<id>` keeps the sticker key and what it was drawn from;
 a Mini saved in the city (`refreshMiniCharm`, next to `refreshMiniFace`) checks
 Storage still has it, draws the new one, uploads it, swaps it where worn and
-deletes the old file. Deleting the sticker ends it.
+deletes the old file. Deleting the sticker ends it. What it was drawn from
+includes how (`MINI_CHARM_DRAWN`, 'full'), so a head and shoulders charm from
+the first evening is redrawn whole at the next Mini saved.
 
 ## Your Mini as your photo (2026-12-15)
 

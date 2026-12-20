@@ -13,9 +13,11 @@ round the brow (white with a soft dither, a scalloped shadow under). The chibi h
 pompom over its right ear. It is in `L.covers`, so buns and knots don't poke through. Picking it in the maker sets
 `hatC` to Cherry (recolour after). Wearable all year, not gated by `xmasOn`.
 
-**YOUR MINI AS A CHARM (2026-12-19)** (Zoe: "make it so I can make my mini a charm"). `charmShot(m)`: the big Mini's
-raw pixels cut at body row 18 (plus the seat for a chair), the shoulders' last two rows rounded off, then `pixCanvas`
-outlines the cut edge like the rest; square, bust at the foot, 12 to the pixel, a transparent PNG. Asked over THE
+**YOUR MINI AS A CHARM (2026-12-19)** (Zoe: "make it so I can make my mini a charm", then on 2026-12-20 "the full
+mini"). `charmShot(m)`: the whole big Mini standing (`miniSpr`), head to shoes, in a square as tall as the sprite
+(the same for every Mini), centred with its soles (`soleRow`) on the foot, so every charm is one scale: a tall Mini
+stands taller, a chair sits. 7 to the pixel (357), a transparent PNG. For an evening it was the head and shoulders
+cut at body row 18; Tria's `MINI_CHARM_DRAWN` ('full') redraws a charm made then at the next Mini saved. Asked over THE
 BRIDGE as `{tria: charm, mini, id}` → `{cd: charm, src}`, in the same `?face` frame as `faceShot`. Tria's side is in
 [profiles.md](profiles.md).
 

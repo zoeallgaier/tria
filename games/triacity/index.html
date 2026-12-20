@@ -7943,29 +7943,17 @@ function faceShot(m, bg) {
   g.drawImage(s, 0, top, W, rows, (N - W) / 2 * k, lead * k, W * k, rows * k);
   return c.toDataURL('image/png');
 }
-/* YOUR MINI AS A CHARM (2026-12-19, Zoe: "make it so I can make my mini a charm"): the big Mini's head and
-   shoulders on nothing, a sticker. Cut at body row 18 (the seat moves it down for a chair, so every Mini is
-   the same bust), the shoulders' two corners rounded off, and the cut sprite outlined again by pixCanvas, so
-   the bottom has the same dark edge as the rest. Square, the bust at its foot and centred, so a tall hat or an
-   afro never shrinks the face beside someone else's; 12 to the pixel, a PNG (Tria uploads it as a sticker) */
+/* YOUR MINI AS A CHARM (2026-12-19, Zoe: "make it so I can make my mini a charm", then "the full mini"): the
+   whole big Mini standing on nothing, head to shoes, a sticker. A square as tall as the sprite (every Mini's
+   is the same height), the Mini centred with its soles on the foot, so every charm is drawn at one scale: a
+   tall Mini stands taller than a short one, a chair sits. 7 to the pixel (357), a PNG (Tria uploads it as a
+   sticker). It was the head and shoulders for an evening */
 function charmShot(m) {
-  const L = look(m), p = miniPixels(m, 'stand'), { W, H } = p, px = p.px.slice();
-  const last = 18 + MOY + (L.chair ? 8 : 0);
-  for (let y = last + 1; y < H; y++) for (let x = 0; x < W; x++) px[y * W + x] = null;
-  for (const [y, n] of [[last, 2], [last - 1, 1]]) {
-    let a = 0, b = W - 1;
-    while (a < W && !px[y * W + a]) a++;
-    while (b >= 0 && !px[y * W + b]) b--;
-    for (let i = 0; i < n && a + i <= b - i; i++) { px[y * W + a + i] = null; px[y * W + b - i] = null; }
-  }
-  const s = pixCanvas({ W, H, px }), SW = s.width;
-  let top = 0;
-  for (; top < s.height - 1; top++) { let hit = false; for (let x = 0; x < SW; x++) if (s.alpha[top * SW + x]) { hit = true; break; } if (hit) break; }
-  const rows = last + 2 - top + 1, N = Math.max(rows, SW), k = 12;
+  const s = miniSpr(m, 'stand', false, false), SW = s.width, N = s.height, sole = soleRow(s), k = 7;
   const c = document.createElement('canvas'); c.width = c.height = N * k;
   const g = c.getContext('2d');
   g.imageSmoothingEnabled = false;
-  g.drawImage(s, 0, top, SW, rows, (N - SW) / 2 * k, (N - rows) * k, SW * k, rows * k);
+  g.drawImage(s, 0, 0, SW, sole + 1, (N - SW) / 2 * k, (N - 1 - sole) * k, SW * k, (sole + 1) * k);
   return c.toDataURL('image/png');
 }
 const isDirty = () => miniKey(draft) !== savedKey;
