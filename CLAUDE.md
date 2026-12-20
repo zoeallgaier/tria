@@ -207,6 +207,8 @@ The bullets below are what to know before you open it.
 - Everyone lives in Mini Heights; a home's number is its resident's signup number,
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - A Santa hat (2026-12-19) is `HAT`'s last option; new options only go on the end.
+- **THE GRID** (2026-12-20): one module (`GRID`, 40) round one axis; each building
+  centred in its plot with a front lawn (`plotOf`); turbines at the airport; no hedge.
 - The Mini maker (fairness built in: a guessed Mini never guesses a disability
   or a faith, a fit never takes off what is someone's own). My Space is
   unreachable since 2026-12-12. The pad walks, one action button.

@@ -1155,6 +1155,11 @@ function podModel(S) {
   const { W, D, H } = S, hw = W / 2, P = S.look || LOOKS[S.id], kiosk = !!S.kiosk, G = S.G || (kiosk ? H - 14 : 58);
   const wall = P.wall, trim = P.trim || 'pearl@4', canopy = P.canopy || 'tria@3', rc = kiosk ? 14 : 12, dx = S.door || 0, seed = strHash(S.id) % 89;
   const word = lettering(S.sign || '', H - (kiosk ? 5 : 7)), wordHalf = word.w / 2 + 3;
+  // UPSTAIRS, a storey every UP (2026-12-20, bigger on THE GRID: a shop stands two or three floors over its ground
+  // floor now, not one): each floor a ribbon of glass, every other one behind slim solar fins, and a planted ledge
+  // along the front at every floor line, the way a solarpunk block terraces its green up its face
+  const UP = 32, nF = kiosk ? 0 : Math.max(1, Math.floor((H - G - 6) / UP));
+  const floorOf = (z) => { const f = Math.floor((z - G) / UP); return { f, zf: z - G - f * UP }; };
   const m = (x, y, z) => {
     if (x < -hw - 2 || x > hw + 2 || y < -D - 1 || y > 14) return null;
     if (P.own) { const o = P.own(x, y, z, S, G); if (o !== undefined) return o; }
@@ -1169,6 +1174,15 @@ function podModel(S) {
         if (y > 10 && y < 11.2 && ddx > 13 && strand(x, z, G - 7, seed)) return 'sprout~+';
       }
       if (!kiosk && Math.abs(ddx - 27) < 7 && ax < hw - 4 && y < 8 && z < 12) return bedAt(x, y, z, 11, 450 + seed + Math.sign(x - dx), P.box || 'pearl@3');
+      // a planted ledge along each floor line above the first, clear of a sign or a screen
+      if (!kiosk && z > G + 4 && z < H - 10 && ax < hw - 7 && y < 5 && !(P.clear && P.clear(x, z))) {
+        const { f, zf } = floorOf(z + 3);
+        if (f >= 1 && f < nF + 1 && zf < 7 && !(f === nF && z + 3 >= H - 8)) {
+          if (zf < 3) return y > 4 ? null : zf < 1.4 ? 'pearl@4' : 'pearl+';
+          if (y < 4.2 && zf < 4 + vnoise(x / 3, f * 3, 487 + seed) * 3) return leafAt(x, z + f * 9, 488 + seed);
+          if (y > 3.4 && y < 4.4 && ddx > 8 && strand(x, z, G + f * UP - 3, seed + f)) return 'sprout~+';
+        }
+      }
       // the roof's lip, a planter on it trailing down the upper face
       if (y < 3.4 && z >= H - 3 && z < H) return 'pearl@4';
       if (y > 0.4 && y < 3 && z >= H && z < H + 1.5 + vnoise(x / 3, 2, 473 + seed) * 3.5) return leafAt(x, z, 474 + seed);
@@ -1201,10 +1215,12 @@ function podModel(S) {
       }
       if (kiosk) return z < G + 1 ? trim : wall;
       if (back > 3 && back < 15) return livingAt(a, z, 479 + seed);
-      if (z >= G + 5 && z < G + 22) {
-        if (z < G + 6 || z > G + 20.5 || mod(a, 22) < 1.2) return trim;
-        return rec ? null : hash(Math.floor(a / 22), 3, seed) > 0.45 ? 'cream@3!' : glassAt(a, z, seed + 5);
-      }
+      { const { f, zf } = floorOf(z);
+        if (f < nF && zf >= 5 && zf < 22 && z < H - 8) {
+          if (zf < 6 || zf > 20.5 || mod(a, f % 2 ? 7 : 22) < (f % 2 ? 1.8 : 1.2)) return trim;
+          return rec ? null : hash(Math.floor(a / 22), 3 + f, seed) > 0.45 ? 'cream@3!' : glassAt(a, z, seed + 5 + f);
+        }
+        if (f >= 1 && f < nF && zf < 2.4) return trim; }
       return rec && mod(a, 5) > 1.6 && z > G + 24 && z < H - 7 ? null : wall;
     }
     if (y < -3.5) return wall;
@@ -1227,11 +1243,13 @@ function podModel(S) {
     if (kiosk) return y > -1 && z < G + 1 ? trim : wall;
     // UPSTAIRS: a living wall up one side, a ribbon of glass round the shell
     if (P.living && Math.abs(x - P.living * (hw - 10)) < 7 && ex > 1.5) return livingAt(x, z, 478 + seed);
-    if (z >= G + 5 && z < G + 22 && ex > 5) {
-      if (y > -1) return z < G + 6 || z > G + 20.5 || mod(x + hw, 22) < 1.2 ? trim : null;
-      if (y > -2.5) return null;
-      return P.lit && hash(Math.floor((x + hw) / 22), 2, seed) > 0.4 ? (mod(x + z, 11) < 1 ? 'gold@4!' : 'cream@3!') : glassAt(x, z, seed);
-    }
+    { const { f, zf } = floorOf(z);
+      if (f < nF && zf >= 5 && zf < 22 && ex > 5 && z < H - 8) {
+        // odd floors behind slim solar fins, even ones a ribbon between mullions
+        if (y > -1) return zf < 6 || zf > 20.5 ? trim : f % 2 ? (mod(x + hw, 7) < 1.8 ? 'solar@3' : null) : mod(x + hw, 22) < 1.2 ? trim : null;
+        if (y > -2.5) return null;
+        return P.lit && hash(Math.floor((x + hw) / 22), 2 + f, seed) > 0.4 ? (mod(x + z, 11) < 1 ? 'gold@4!' : 'cream@3!') : glassAt(x, z, seed + f);
+      } }
     return mod(z, 12) < 0.7 && y > -1 && P.lines ? P.lines : wall;
   };
   m.boxes = [[-hw - 1, hw + 1, -D - 1, 13.6, 0, H + 6], ...(P.boxes ? P.boxes(S, G) : [])];
@@ -1245,11 +1263,12 @@ const CLOTHES = ['blush@3', 'tria@3', 'gold@4', 'lupin@3', 'cream@4', 'solar@3',
 const SLEEVES = ['blush@4', 'gold@4', 'tria@4', 'lupin@4', 'mint@4', 'cream@4', 'ember@4', 'aero@4'];
 const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, q = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))); return hyp(px - ax - q * dx, py - ay - q * dy); };
 // THE CINEMA'S SCREEN, across its upper face, where a film plays after its marquee (drawAnim): its box
-const SCREEN = { x0: -40, x1: 40, z0: 66, z1: 94 };
+// (bigger with the cinema on THE GRID, 2026-12-20: it was 80 by 28)
+const SCREEN = { x0: -58, x1: 58, z0: 70, z1: 112 };
 const LOOKS = {
   // THE CINEMA: a deep red shell, the marquee's gold canopy chasing bulbs, a screen across its upper face that
   // plays (drawAnim), CINEMA up a blade at its corner, a living wall up the other, a solar roof
-  cinema: { wall: 'blush@2', trim: 'pearl@4', canopy: 'gold@3', ink: 'gold@4!', roof: 'solar', doorFrame: 'gold@3', living: 1, clear: (x) => Math.abs(x) < 46 || x < -55,
+  cinema: { wall: 'blush@2', trim: 'pearl@4', canopy: 'gold@3', ink: 'gold@4!', roof: 'solar', doorFrame: 'gold@3', living: 1, clear: (x) => Math.abs(x) < SCREEN.x1 + 6 || x < SCREEN.x0 - 22,
     goods: (x, z) => {
       const k = Math.floor((x + 70) / 20), a = mod(x + 70, 20);
       if (a < 3 || a > 17 || z < 14 || z > 42) return 'blush@1';
@@ -1386,7 +1405,8 @@ const BLADE = (() => { const s = new Set(); [...'CINEMA'].forEach((ch, k) => { c
    and the flag on top, green roof and solar glass either side —— */
 const HALL_DR = 30, HALL_DRUM = 22;
 function hallModel(S) {
-  const { W, D, H } = S, hw = W / 2, cy = -D / 2 - 4, word = lettering('TOWN HALL', 55), DZ = H + HALL_DRUM;
+  // (two storeys over the colonnade since THE GRID, 2026-12-20, a planted ledge along the floor line between: MID)
+  const { W, D, H } = S, hw = W / 2, cy = -D / 2 - 4, word = lettering('TOWN HALL', 55), DZ = H + HALL_DRUM, MID = Math.round((58 + H) / 2);
   const m = (x, y, z) => {
     const ax = Math.abs(x);
     if (ax > hw + 2 || y < -D - 1 || y > 24) return null;
@@ -1430,6 +1450,9 @@ function hallModel(S) {
       }
       if (y < yf - 1.5 && y > 2 && z >= 56 && z < 58 + vnoise(x / 3, 4, 482) * 4) return leafAt(x, z, 483);
       if (y > yf - 1.5 && y < yf && strand(x, z, 46, 484) && Math.abs(x) > 18) return 'sprout~+';
+      if (y < 4.4 && z >= MID - 2 && z < MID + 1 && ax < hw - 18) return z < MID - 1 ? 'pearl@4' : 'pearl+';
+      if (y < 3.8 && z >= MID + 1 && z < MID + 2.5 + vnoise(x / 3, 6, 486) * 3 && ax < hw - 20) return leafAt(x, z, 487);
+      if (y > 3 && y < 4.2 && Math.abs(x) > 18 && strand(x, z, MID - 2, 488)) return 'sprout~+';
       const cx = mod(x + 12, 24) - 12;
       if (hyp(cx, y - 7) < 2.2 && z < 46) return z > 43 ? 'pearl@4' : 'pearl~';
       return null;
@@ -1446,7 +1469,7 @@ function hallModel(S) {
         if (z > 43 || mod(a, 16) < 1.6) return 'pearl@4';
         return rec ? null : z > 32 && mod(a + 4, 16) < 4 ? 'gold@4!' : mod(a * 0.7 + z, 31) < 2.4 ? 'aero@4' : 'aero@2!';
       }
-      if (z < 50 || mod(a, 8) < 1.6) return 'pearl@4';
+      if (z < 50 || mod(a, 8) < 1.6 || Math.abs(z - MID) < 2) return 'pearl@4';
       return rec ? null : hash(Math.floor(a / 8), 7, 485) > 0.6 ? 'cream@3!' : glassAt(a, z, 8);
     }
     if (z < 4) return 'pearl@4';
@@ -1460,7 +1483,7 @@ function hallModel(S) {
       return z > 32 && mod(x + 4, 16) < 4 ? 'gold@4!' : mod(x * 0.7 + z, 31) < 2.4 ? 'aero@4' : 'aero@2!';
     }
     // upstairs, white fins with glass between
-    if (y > -1.5) return mod(x, 8) < 1.6 || z < 50 ? 'pearl@4' : null;
+    if (y > -1.5) return mod(x, 8) < 1.6 || z < 50 || Math.abs(z - MID) < 2 ? 'pearl@4' : null;
     if (y > -3) return null;
     return hash(Math.floor(x / 8), 6, 485) > 0.6 ? 'cream@3!' : glassAt(x, z, 8);
   };
@@ -1477,7 +1500,8 @@ const hallFlag = (S) => [0, -S.D / 2 - 4, S.H + HALL_DRUM + HALL_DR + 25];
    at the top; LIBRARY over the doors —— */
 function libraryModel(S) {
   const { W, D, H } = S, hw = W / 2, word = lettering('LIBRARY', 46);
-  const T = [[0, 0, 48, hw], [-18, 48, 80, hw - 16], [-36, 80, H, hw - 38]];       // [front y, z0, z1, half width]
+  // [front y, z0, z1, half width]: four tiers since THE GRID (2026-12-20), the top one a glass reading pavilion
+  const T = [[0, 0, 48, hw], [-22, 48, 86, hw - 16], [-44, 86, 120, hw - 34], [-70, 120, H, hw - 58]], LAST = T.length - 1;
   const m = (x, y, z) => {
     const ax = Math.abs(x);
     if (ax > hw + 2 || y < -D - 1 || y > 12) return null;
@@ -1488,18 +1512,18 @@ function libraryModel(S) {
       if (ax > 26 && ax < 50 && y < 8 && z < 12) return bedAt(x, y, z, 11, 486 + Math.sign(x), 'timber@2');
       return null;
     }
-    for (let k = 0; k < 3; k++) {
+    for (let k = 0; k <= LAST; k++) {
       const [fy, z0, z1, h] = T[k];
       if (z < z0 || ax > h || y < -D) continue;
       const s = rrIn(x, y + D / 2, 0, 0, h, D / 2, 10);
       // the terrace on top of this tier, in front of the next: a garden and its edge spilling
-      if (z >= z1 && k < 2) {
+      if (z >= z1 && k < LAST) {
         const [ny] = T[k + 1];
         if (y > fy || y < ny || s <= 0) continue;
         if (z < z1 + 2.5 && s < 2) return 'stone@4';
         if (z < z1 + 1) return lawn(x / 2, y / 2, 12 + k);
         if (y > fy - 3 && z < z1 + 3 + vnoise(x / 3, k, 487) * 4) return leafAt(x, z, 488 + k);
-        for (const tx of [-hw * 0.55, hw * 0.4]) { const t2 = puffTree(x, y, z - z1, tx * (k ? 0.7 : 1), (fy + ny) / 2, 22 - k * 4, 8 - k, 489 + k); if (t2) return t2; }
+        for (const tx of [-hw * 0.55, hw * 0.4]) { const t2 = puffTree(x, y, z - z1, tx * (1 - k * 0.22), (fy + ny) / 2, 22 - k * 4, 8 - k, 489 + k); if (t2) return t2; }
         continue;
       }
       if (z >= z1 || y > fy || s <= 0) continue;
@@ -1520,13 +1544,21 @@ function libraryModel(S) {
           if (mod(a, 6) < 2) return 'timber@2';
           return rec ? null : hash(Math.floor(a / 6), 10, 491) > 0.5 ? 'gold@4!' : glassAt(a, z, 6);
         }
+        if (k === LAST) return z < z0 + 3 || mod(a, 12) < 2 ? 'pearl@4' : rec ? null : glassAt(a, z, 17);
         if (a > D * 0.45) return livingAt(a, z, 505);
         if (mod(a, 10) < 2) return 'timber@2';
         return rec ? null : hash(Math.floor(a / 10), 12, 502) > 0.55 ? 'cream@3!' : glassAt(a, z, 13);
       }
       if (z < 2) return 'chrome';
       // strands off the terrace above, over this tier's face
-      if (k < 2 && yy > -1.2 && strand(x, z, z1, 490 + k) && ax > 30) return 'sprout~+';
+      if (k < LAST && yy > -1.2 && strand(x, z, z1, 490 + k) && ax > 30) return 'sprout~+';
+      // THE PAVILION on top: glass between white ribs, a teal line under its lip, the reading room lit within
+      if (k === LAST) {
+        if (z >= z1 - 6) return yy > -1 ? (z < z1 - 5 ? 'tria@3!' : 'pearl@4') : 'pearl@3';
+        if (yy > -1.5) return mod(x, 12) < 2 || z < z0 + 3 ? 'pearl@4' : null;
+        if (yy > -3) return null;
+        return z > z0 + 6 && z < z0 + 12 && hash(Math.floor(x / 12), 13, 506) > 0.45 ? 'gold@4!' : glassAt(x, z, 16);
+      }
       if (z >= z1 - 8) return yy > -1 ? (z < z1 - 7 ? 'tria@3' : 'stone@4') : 'stone@3';
       if (k === 0) {
         if (ax < 13 && z < 36) { if (yy > -3) return null; return ax > 12 || z > 35 ? 'timber@1' : ax < 0.8 ? 'timber@2' : glassAt(x, z, 4); }
@@ -1548,12 +1580,12 @@ function libraryModel(S) {
       return hash(Math.floor(x / 10), 11, 502) > 0.55 ? 'cream@3!' : glassAt(x, z, 13);
     }
     // the top: solar glass and a parapet
-    if (z >= H && ax < T[2][3] && y <= T[2][0] && y >= -D) {
-      const s = rrIn(x, y + D / 2, 0, 0, T[2][3], D / 2, 10);
+    if (z >= H && ax < T[LAST][3] && y <= T[LAST][0] && y >= -D) {
+      const s = rrIn(x, y + D / 2, 0, 0, T[LAST][3], D / 2, 10);
       if (s <= 0 || z > H + 4) return null;
       if (s < 2.4 && z < H + 3) return 'stone@4';
       if (z < H + 1) return lawn(x / 2, y / 2, 15);
-      if (y < -D * 0.62) return solar(x, y, z - H, { u0: -T[2][3] + 8, u1: T[2][3] - 8, v0: -D + 6, v1: -D * 0.62, z0: 1 });
+      if (y < -D * 0.7) return solar(x, y, z - H, { u0: -T[LAST][3] + 8, u1: T[LAST][3] - 8, v0: -D + 6, v1: -D * 0.7, z0: 1 });
       return z < H + 3 && vnoise(x / 4, y / 4, 503) > 0.55 ? leafAt(x, y, 504) : null;
     }
     return null;
@@ -1566,76 +1598,108 @@ function libraryModel(S) {
    like the frank lloyd wright one"): a white rotunda of four bands, each wider than the one under it, a ribbon of
    glass under each lip, a glass skylight on top and a garden round its rim spilling over; beside it a low
    white wing with GALLERY along its band, its glass ground floor and the doors, a roof garden on it —— */
-const GAL_RX = 34, GAL_RY = -46, galR = (k) => 38 + k * 7;
+// BIGGER ON THE GRID (2026-12-20, Zoe: "I want larger more detailed and futuristic buildings"): five bands, not
+// four, each wider than the last (it was 38 to 59 across, it's 40 to 70), the dome on a taller drum, and the wing two
+// storeys, its upper floor a band of white fins over a ribbon of glass, a glass bridge from its roof garden into the
+// rotunda's third band
+const GAL_RX = 40, GAL_RY = -64, GAL_BANDS = 5, GAL_BH = 21.5, galR = (k) => 40 + k * 7.5, GAL_RD = -GAL_RY + galR(GAL_BANDS - 1) + 2;
 function galleryModel(S) {
-  const { D } = S, word = lettering('GALLERY', 37), AX0 = -104, AX1 = -2, AD = 62, AH = 44, RZ = 96;
+  const TOP = GAL_BANDS - 1, RT = galR(TOP), word = lettering('GALLERY', 40), AX0 = -104, AX1 = -4, AD = 80, AH = 66, RZ = 10 + GAL_BANDS * GAL_BH;
+  const DR = 34, DQ = 32;                                     // the dome's drum, and the dome's radius
+  const BZ = 10 + 2 * GAL_BH + 3;                             // the bridge's floor, the rotunda's third band
   const m = (x, y, z) => {
     // (the rotunda runs on past the wing's depth, so its back is whole: until 2026-12-03 it was cut at −D)
-    if (x < AX0 - 2 || x > GAL_RX + galR(3) + 4 || y < GAL_RY - galR(3) - 3 || y > 18) return null;
+    if (x < AX0 - 2 || x > GAL_RX + RT + 4 || y < GAL_RY - RT - 3 || y > 18) return null;
     const dr = hyp(x - GAL_RX, y - GAL_RY), ang = Math.atan2(y - GAL_RY, x - GAL_RX);
     // THE ROTUNDA (2026-12-03, Zoe: "the gallery's dome is wack and it looks like the back is missing"): a glass
-    // drum at its foot, four white bands each wider than the one under it, a deep ribbon of glass under each lip
+    // drum at its foot, the white bands each wider than the one under it, a deep ribbon of glass under each lip
     // (the galleries inside, lit after dark), a slim parapet and a ring of planting round the rim, and on a
-    // little glass drum a ribbed dome, tall enough to read as one, with an oculus lantern at its crown
-    if (dr < galR(3) + 2) {
-      if (z < 10) { if (dr < 32) return dr > 30.5 ? (mod(ang * 9, 1) < 0.18 ? 'pearl~' : 'aero@2!') : 'pearl'; }
+    // glass drum a ribbed dome, tall enough to read as one, with an oculus lantern at its crown
+    if (dr < RT + 2) {
+      if (z < 10) { if (dr < galR(0) - 6) return dr > galR(0) - 7.5 ? (mod(ang * 9, 1) < 0.18 ? 'pearl~' : 'aero@2!') : 'pearl'; }
       else if (z < RZ) {
-        const k = Math.min(3, Math.floor((z - 10) / 21.5)), zz = z - 10 - k * 21.5, r = galR(k);
+        const k = Math.min(TOP, Math.floor((z - 10) / GAL_BH)), zz = z - 10 - k * GAL_BH, r = galR(k);
         if (zz > 14.5) return dr < r - 3.4 ? 'pearl' : null;
         if (dr < r) {
           if (dr < r - 2.4) return 'pearl';
           if (zz > 13.5) return 'pearl@4';
-          // the ribbon of glass round the band's face, set in
+          // the ribbon of glass round the band's face, set in, a teal line of light under its lip
           if (zz > 4 && zz < 10.5) {
             if (dr > r - 1.2) return null;
             return mod(ang * 12 / Math.PI, 1) < 0.1 ? 'pearl~' : hash(Math.floor(ang * 12 / Math.PI), k, 495) > 0.6 ? 'cream@3!' : 'aero~!';
           }
+          if (zz > 12 && zz <= 13.5 && dr > r - 1) return 'tria@3!';
           return 'pearl~';
         }
       } else {
-        const r = galR(3), q = hyp(dr, (z - RZ - 5) * 1.35);
+        const r = RT, q = hyp(dr, (z - RZ - 7) * 1.35);
         if (z < RZ + 1) return dr < r ? (dr > r - 2.2 ? 'pearl@4' : 'pearl@3') : null;
         // the parapet, a teal line of light along its top, and the planting inside it
         if (dr < r && dr > r - 2.2) return z < RZ + 3 ? 'pearl@4' : z < RZ + 3.8 ? 'tria@3!' : null;
-        if (dr < r - 2.2 && dr > r - 8 && z < RZ + 2.4 + vnoise(ang * 9, 1, 493) * 2.5) return leafAt(ang * 40, z, 494);
+        if (dr < r - 2.2 && dr > r - 10 && z < RZ + 2.4 + vnoise(ang * 9, 1, 493) * 3) return leafAt(ang * 40, z, 494);
         // the dome's drum, ribbed glass
-        if (z < RZ + 5) { if (dr < 27) return dr > 25.6 ? (mod(ang * 8 / Math.PI, 1) < 0.18 ? 'pearl@4' : 'aero@3!') : 'pearl'; if (dr < 28.5 && z < RZ + 2) return 'pearl@4'; return null; }
+        if (z < RZ + 7) { if (dr < DR) return dr > DR - 1.4 ? (mod(ang * 8 / Math.PI, 1) < 0.18 ? 'pearl@4' : 'aero@3!') : 'pearl'; if (dr < DR + 1.5 && z < RZ + 2) return 'pearl@4'; return null; }
         // the dome, its ribs and two rings, the oculus lantern on top
-        if (q < 26) {
-          if (q < 24.4) return dr < 4.5 ? 'pearl@4' : null;
-          const ring = Math.abs(z - RZ - 13) < 0.7 || Math.abs(z - RZ - 19) < 0.6;
+        if (q < DQ) {
+          if (q < DQ - 1.6) return dr < 5 ? 'pearl@4' : null;
+          const ring = Math.abs(z - RZ - 16) < 0.7 || Math.abs(z - RZ - 23) < 0.6;
           return mod(ang * 8 / Math.PI + 0.5, 1) < 0.14 || ring ? 'pearl~' : 'aero~';
         }
-        const top = RZ + 5 + 26 / 1.35;
-        if (dr < 4.5 && z < top + 3) return z > top + 1.6 ? 'pearl@4' : mod(ang * 3, 1) < 0.35 ? 'pearl~' : 'aero@3!';
-        if (dr < 0.9 && z < top + 8) return z > top + 6.6 ? 'tria@4!' : 'chrome+';
+        const top = RZ + 7 + DQ / 1.35;
+        if (dr < 5 && z < top + 3) return z > top + 1.6 ? 'pearl@4' : mod(ang * 3, 1) < 0.35 ? 'pearl~' : 'aero@3!';
+        if (dr < 0.9 && z < top + 9) return z > top + 7.6 ? 'tria@4!' : 'chrome+';
         return null;
       }
     }
-    // THE WING beside it
+    // THE BRIDGE: a glass tube from the wing's roof garden into the rotunda's third band, on a white sill
+    if (x > AX1 + 14 && x < GAL_RX && Math.abs(y + AD / 2) < 7 && z >= BZ && z < BZ + 16) {
+      const yy = Math.abs(y + AD / 2), zz = z - BZ;
+      if (zz < 2.4) return yy > 5.6 ? 'pearl@4' : 'pearl+';
+      if (zz > 13.6) return 'pearl@4';
+      if (yy > 5.6) return mod(x, 8) < 1.2 ? 'pearl@4' : yy > 6.2 ? null : 'aero@2!';
+      return null;
+    }
+    // THE WING beside it, two storeys
     if (x >= AX0 && x <= AX1 + 20) {
       if (y > 0) {
-        if (x > AX1 || z > 4) { if (y < 8 && z < 12 && x > AX0 + 6 && x < AX0 + 30) return bedAt(x, y, z, 11, 496, 'pearl@3'); return null; }
+        if (x > AX1 || z > 4) { if (y < 8 && z < 12 && x > AX0 + 6 && x < AX0 + 32) return bedAt(x, y, z, 11, 496, 'pearl@3'); return null; }
         return y < 1.5 && z < 2 ? 'chrome' : null;
       }
-      const s = rrIn(x, y + AD / 2, (AX0 + AX1 + 20) / 2, 0, (AX1 + 20 - AX0) / 2, AD / 2, 14);
+      const s = rrIn(x, y + AD / 2, (AX0 + AX1 + 20) / 2, 0, (AX1 + 20 - AX0) / 2, AD / 2, 16);
       if (s <= 0) return null;
       if (z >= AH) {
         if (z < AH + 3 && s < 2.4) return 'pearl@4';
-        if (z < AH + 1) return lawn(x / 2, y / 2, 13);
-        return puffTree(x, y, z - AH, -74, -34, 24, 10, 497) || puffTree(x, y, z - AH, -40, -40, 18, 7, 498) || (z < AH + 3 && vnoise(x / 4, y / 4, 499) > 0.6 ? leafAt(x, y, 500) : null);
+        if (z < AH + 1) return x > AX0 + 52 && y < -10 && y > -AD + 10 ? (mod(x, 9) < 1 || mod(y, 7) < 1 ? 'chrome@3' : 'solar@2') : lawn(x / 2, y / 2, 13);
+        return puffTree(x, y, z - AH, -86, -40, 26, 11, 497) || puffTree(x, y, z - AH, -60, -58, 18, 7, 498) || (z < AH + 3 && x < AX0 + 52 && vnoise(x / 4, y / 4, 499) > 0.6 ? leafAt(x, y, 500) : null);
+      }
+      // the east end the view shows: the floors carried round, glass between piers, a teal line under the lip
+      if (y < -3.5 && x > 0 && s < 3.6) {
+        const a = -y;
+        if (z < 2) return 'chrome';
+        if (z >= AH - 5 && z < AH - 4) return s < 1.3 ? 'tria@3!' : 'pearl@4';
+        if ((z >= 30 && z < 42) || mod(a, 14) < 1.6 || z < 4) return 'pearl@4';
+        return s < 1.3 ? null : hash(Math.floor(a / 14), z < 30 ? 1 : 2, 509) > 0.5 ? 'cream@3!' : glassAt(a, z, 14);
       }
       if (y < -3.5) return 'pearl';
       if (z < 2) return 'chrome';
-      if (z >= 28) { if (y > -1) return z < 30 ? 'tria@3' : word.on(x + 52, z) ? 'solar@1' : 'pearl@4'; return 'pearl@4'; }
+      // the band between the floors, GALLERY along it, a teal line under it
+      if (z >= 30 && z < 42) { if (y > -1) return z < 31.5 ? 'tria@3!' : word.on(x + 56, z) ? 'solar@1' : 'pearl@4'; return 'pearl@4'; }
       if (x < AX0 + 4) return 'pearl@4';
-      if (Math.abs(x + 52) < 11 && z < 26) { if (y > -3) return null; return Math.abs(x + 52) > 10 || z > 25 ? 'chrome@3' : Math.abs(x + 52) < 0.7 ? 'pearl@3' : glassAt(x, z, 11); }
+      // upstairs: white fins over a ribbon of glass, lit in places
+      if (z >= 42) {
+        if (z >= AH - 4) return 'pearl@4';
+        if (y > -1) return mod(x, 7) < 1.8 ? 'pearl@4' : null;
+        if (y > -3) return null;
+        return hash(Math.floor(x / 7), 4, 501) > 0.62 ? 'cream@3!' : glassAt(x, z, 15);
+      }
+      if (Math.abs(x + 56) < 12 && z < 28) { if (y > -3) return null; return Math.abs(x + 56) > 11 || z > 27 ? 'chrome@3' : Math.abs(x + 56) < 0.7 ? 'pearl@3' : glassAt(x, z, 11); }
       if (y > -2) return mod(x, 18) < 1.2 ? 'pearl@4' : null;
       return hash(Math.floor(x / 18), 3, 501) > 0.5 ? 'cream@3!' : glassAt(x, z, 12);
     }
     return null;
   };
-  m.boxes = [[GAL_RX - galR(3) - 2, GAL_RX + galR(3) + 2, GAL_RY - galR(3) - 2, GAL_RY + galR(3) + 2, 0, RZ + 34], [AX0 - 1, AX1 + 21, -AD - 1, 12, 0, AH + 26]];
+  m.boxes = [[GAL_RX - RT - 2, GAL_RX + RT + 2, GAL_RY - RT - 2, GAL_RY + RT + 2, 0, RZ + 7 + DQ / 1.35 + 12], [AX0 - 1, AX1 + 21, -AD - 1, 12, 0, AH + 30],
+    [AX1 + 14, GAL_RX, -AD / 2 - 8, -AD / 2 + 8, BZ, BZ + 17]];
   return m;
 }
 /* —— THE AIRPORT, where the ferry pier was (Zoe: "swap the peir for an airport"): a terminal with a wavy
@@ -3978,17 +4042,29 @@ function roomModel(u, v, z) {
    the pond"): the farms down both sides are gone, the frame stands 40 in from the edges, the park is 600 by 620
    (it was 800 by 874) with the lake, the loop and the great lawn drawn in together, and every gap tightened.
    Nothing's size changed. The world was 1840 by 1848.
-   Everything faces south, toward you. In the world's units: u east, v south, 0,0 the north west corner —— */
-const WORLD_W = 1260, LAND_V = 0, SHORE = 40;
-const AXIS = 630, EDGE = 40;                                                      // the frame's walks stop EDGE in
-const PLAZA = { u0: 250, u1: 1010, v0: 276, v1: 446, cu: AXIS, cv: 364 };       // the square
-const HIGH = { u0: EDGE, u1: WORLD_W - EDGE, v0: 446, v1: 506, mid: 476 };       // Main Street
-const COMMONS = { u0: 330, u1: 930, v0: HIGH.v1, v1: HIGH.v1 + 620 };
+   Everything faces south, toward you. In the world's units: u east, v south, 0,0 the north west corner.
+   THE GRID (2026-12-20, Zoe: "The city should operate on a grid system", "center the daily and park entrance and
+   everything and make the walkway with the sundial larger", "Move the windmills to the airport and use that space
+   to make the buildings bigger and fit the new grid system better", "flip the park so the christmas tree is closer
+   to mini city and the fountain is at the other end"). The town is laid on a module of WALK_W (40): across, an outer
+   walk, a 240 block, an avenue, the 600 park, an avenue, a 240 block, an outer walk; down, the square (240 deep), Main
+   Street, then the park beside two rows of 300 blocks. ONE AXIS runs down the middle of it all: Mini Heights' portal,
+   the sundial, the north gate, the great lawn and its tree, the lake, the fountain, the south gate, Airport Road and
+   the terminal's forecourt. The square spans the two avenues and the Café and the Newsstand stand on its front
+   corners, the same size, mirrored, each under one of the tower's turrets. The Wind Meadow is gone from the north
+   west: the turbines stand in a row along the airfield past the runway, and the north west and north east are
+   blocks now, the Town Hall's and the Library's, both on Main Street, robot farms behind them. The park frame is
+   two buildings a side, each bigger. The world was 1260 wide —— */
+const WALK_W = 40, GRID = WALK_W;
+const WORLD_W = 1320, LAND_V = 0, SHORE = 40;
+const AXIS = WORLD_W / 2, EDGE = 40, PARK_HW = 300;                               // the frame's walks stop EDGE in
+const PLAZA = { u0: AXIS - PARK_HW - WALK_W, u1: AXIS + PARK_HW + WALK_W, v0: 240, v1: 480, cu: AXIS, cv: 360 };   // the square
+const HIGH = { u0: EDGE, u1: WORLD_W - EDGE, v0: PLAZA.v1, v1: PLAZA.v1 + 60, mid: PLAZA.v1 + 30 };                 // Main Street
+const COMMONS = { u0: AXIS - PARK_HW, u1: AXIS + PARK_HW, v0: HIGH.v1, v1: HIGH.v1 + 640 };
 /* THE WALKS, one width everywhere (Zoe, 2026-12-03: "cleanup and redesign the walkways on mini city to be consistent
    and pretty. there are a lot of dead ends that need to be solved"): the avenues round the park, Park South, the
    OUTER WALKS down the town's two edges, and each framing building's walk between its outer walk and its avenue,
    so the frame is blocks and every walk meets another at both ends */
-const WALK_W = 40;
 const PARKS = { u0: EDGE, u1: WORLD_W - EDGE, v0: COMMONS.v1, v1: COMMONS.v1 + WALK_W };
 const PARKW = { u0: COMMONS.u0 - WALK_W, u1: COMMONS.u0, v0: HIGH.v1, v1: PARKS.v1 }, PARKE = { u0: COMMONS.u1, u1: COMMONS.u1 + WALK_W, v0: HIGH.v1, v1: PARKS.v1 };
 const OUTW = { u0: EDGE, u1: EDGE + WALK_W, v0: HIGH.v1, v1: PARKS.v0 }, OUTE = { u0: WORLD_W - EDGE - WALK_W, u1: WORLD_W - EDGE, v0: HIGH.v1, v1: PARKS.v0 };
@@ -3996,17 +4072,16 @@ const AVE_W = (PARKW.u0 + PARKW.u1) / 2, AVE_E = (PARKE.u0 + PARKE.u1) / 2;     
 const OUT_W = (OUTW.u0 + OUTW.u1) / 2, OUT_E = (OUTE.u0 + OUTE.u1) / 2;          // and the outer walks'
 // a frame building stands in the middle of its block, between its outer walk and its avenue
 const BLOCK_W = (OUTW.u1 + PARKW.u0) / 2, BLOCK_E = (PARKE.u1 + OUTE.u0) / 2;
-const PC = { cu: AXIS, cv: COMMONS.v0 + 385 }, LOOP_RX = 240, LOOP_RY = 190;
-const FOUNTAIN = { cu: AXIS, cv: COMMONS.v0 + 110 }, CLEARING = 54;
+// the park FLIPPED (2026-12-20, Zoe: "flip the park so the christmas tree is closer to mini city and the fountain is
+// at the other end"): the great lawn and its tree just inside the north gate off Main Street, the lake in the
+// middle, the fountain's terrace at the south end by a south gate onto Park South. Every shape is the old one
+// mirrored down the park (the lake's, the jetty's, the boat's, the willows')
+const PC = { cu: AXIS, cv: COMMONS.v0 + 260 }, LOOP_RX = 240, LOOP_RY = 190;
+const FOUNTAIN = { cu: AXIS, cv: COMMONS.v1 - 110 }, CLEARING = 54;
 const MEADOW_V = PARKS.v1 + 20;                                                   // the Airport, south of Park South
-// THE WIND MEADOW, north west behind the tower since 2026-12-03 (Zoe: "swap locations of the airport and the wind
-// turbines"): west of the square down to Main Street, and the strip north of the tower
-const WINDF = [{ u0: 0, u1: PLAZA.u0, v0: SHORE, v1: HIGH.v0 }, { u0: PLAZA.u0, u1: 810, v0: SHORE, v1: 196 }];
-const inWindF = (u, v) => WINDF.some(b => inBox(b, u, v));
-/* THE LANE between Mini Heights and the Town Hall, out of the square's north side to the meadow, and THE MOWN WAY:
-   up from Main Street through the west meadow, round between the turbines behind the tower and down the lane, so it
-   has a walk at both ends (it ran off into the woods one way and into a farm the other) */
-const LANE = { u0: 758, u1: 788, v0: 176, v1: PLAZA.v0 }, LANE_U = (LANE.u0 + LANE.u1) / 2, MOWN_U = 120;
+// the park frame's rows: the first row's buildings front a walk across the block at FRAME_V, the second's front Park
+// South itself, so each block is 240 by 300 with the building at its foot and its garden behind
+const FRAME_V = COMMONS.v0 + 300;
 // a smooth way through points: Catmull-Rom sampled into segments, with how far a point is from it
 function wayOf(pts, step = 6) {
   const seg = [];
@@ -4043,19 +4118,24 @@ function wayOf(pts, step = 6) {
   };
   return { pts, seg, dist };
 }
-const MOWN = wayOf([[MOWN_U, HIGH.v0], [MOWN_U - 4, 340], [MOWN_U + 6, 240], [180, 182], [300, 176], [450, 168], [600, 176], [710, 172], [LANE_U, LANE.v0 + 8]]);
 // THE AIRPORT across the town's foot (it was on the north shore that morning): the terminal and the hangar face
 // south onto the apron, the taxiway and the runway along the foot of the map. AIR_DX is how far east of where it
 // was in 2026-12-02's plan, which the flights keep; AY how far north of where it was before the town was made
-// compact (its v's are written as they were, plus AY)
-const AIR_DX = -847, AY = MEADOW_V - 1500;
-const WORLD_H = 1848 + AY;
-const RUNWAY = { u0: 40, u1: 1100, v0: 1772 + AY, v1: 1824 + AY };
-const TAXI = { u0: 60, u1: 500, v0: 1736 + AY, v1: 1752 + AY };
-const APRON = { u0: 290, u1: 600, v0: 1648 + AY, v1: 1736 + AY };
-const HANGAR_APRON = { u0: 70, u1: 250, v0: 1600 + AY, v1: 1736 + AY };
-const HANGAR = { u: 160, v: 1612 + AY };
-const AIRRD = { u0: 543, u1: 543 + WALK_W, v0: PARKS.v1, v1: 1650 + AY };
+// compact (its v's are written as they were, plus AY); AX how far east of where it stood before THE GRID, which
+// puts Airport Road on the axis, the terminal just west of it
+const AX = 97, AIR_DX = -847 + AX, AY = MEADOW_V - 1500;
+const RUNWAY = { u0: AXIS - 540, u1: AXIS + 540, v0: 1772 + AY, v1: 1824 + AY };
+const TAXI = { u0: 60 + AX, u1: 500 + AX, v0: 1736 + AY, v1: 1752 + AY };
+const APRON = { u0: 290 + AX, u1: 600 + AX, v0: 1648 + AY, v1: 1736 + AY };
+const HANGAR_APRON = { u0: 70 + AX, u1: 250 + AX, v0: 1600 + AY, v1: 1736 + AY };
+const HANGAR = { u: 160 + AX, v: 1612 + AY };
+const AIRRD = { u0: AXIS - WALK_W / 2, u1: AXIS + WALK_W / 2, v0: PARKS.v1, v1: 1650 + AY };
+/* THE WIND MEADOW, at the airport since 2026-12-20 (Zoe: "Move the windmills to the airport"; it was north west,
+   behind the tower, from 2026-12-03): the airfield's long grass past the runway, the six turbines in a row along a
+   mown service track, a pad under each. The town's foot is past them now */
+const WIND_V = RUNWAY.v1 + 130, WORLD_H = RUNWAY.v1 + 190;
+const WINDF = [{ u0: 0, u1: WORLD_W, v0: RUNWAY.v1 + 6, v1: WORLD_H }];
+const inWindF = (u, v) => WINDF.some(b => inBox(b, u, v));
 /* THE BASE, CyberDefense's, in the south east where the fields were (Zoe, 2026-12-03: "add the base from
    cyberdefense to the tria map, bottom right, replace some of the fields. this will be where users can play the
    game"): a 204 square (the game's 48 at BASE_S to one), with a walk all the way round it (Zoe: "put the walkway
@@ -4069,17 +4149,21 @@ const BASEW = { u0: BASEWALK.u0, u1: BASEWALK.u0 + WALK_W, v0: PARKS.v1, v1: BAS
 const BASERD = { u0: WORLD_W - EDGE - WALK_W, u1: WORLD_W - EDGE, v0: PARKS.v1, v1: BASEWALK.v1 };
 // the gate's own few pavers, over the lawn from the gate to the walk
 const BASEGATE = { u0: BASE.cu + BASE.door - 16, u1: BASE.cu + BASE.door + 16, v0: BASE.fv, v1: BASEWALK.v0 };
-// the farms: north east past the Town Hall, and south east past the apron as far as the Base, then past the
-// runway's end (none down the sides since 2026-12-03, Zoe: "remove the farms on the sides of the map")
-const FARMS = [{ u0: PLAZA.u1 + 20, u1: WORLD_W, v0: SHORE + 20, v1: HIGH.v0 }, { u0: 810, u1: PLAZA.u1 + 20, v0: SHORE + 20, v1: 176 },
-  { u0: 640, u1: BASEW.u0 - 14, v0: MEADOW_V, v1: RUNWAY.v0 - 14 }, { u0: RUNWAY.u1 + 10, u1: WORLD_W, v0: RUNWAY.v0 - 14, v1: WORLD_H }];
+// the farms: behind the Town Hall and behind the Library, the north west and north east blocks' back halves, and
+// south east past the apron as far as the Base (none down the sides since 2026-12-03, Zoe: "remove the farms on the
+// sides of the map"; on THE GRID, 2026-12-20, each is its block's own width)
+// the north blocks' plots start level with the square's top (NORTH_V), and their farms stop a row short of them
+const NORTH_V = PLAZA.v0;
+const FARMS = [{ u0: OUTW.u1, u1: PARKW.u0, v0: SHORE + 24, v1: NORTH_V - 20 }, { u0: PARKE.u1, u1: OUTE.u0, v0: SHORE + 24, v1: NORTH_V - 20 },
+  { u0: APRON.u1 + 14, u1: BASEW.u0 - 14, v0: MEADOW_V, v1: RUNWAY.v0 - 14 }];
 // past the town, the countryside it stands in: meadow to the east, west and south, the sea to the north
 const MARGIN = 220;
 const isoX = (u, v) => u - v, isoY = (u, v, z = 0) => (u + v) / 2 - z;
 // the residence: Tria Tower, everyone's, ten homes a storey, at least three storeys, risen one a time as people
 // move in, with no top (a list of one, so a home's place still names its tower)
 const LOTS = [
-  { id: 'tower', name: 'Mini Heights', sign: 'MINI HEIGHTS', cu: 502, fv: 270, per: 2 * WING, D: 72, min: 3 },
+  // on the axis since THE GRID (2026-12-20), its portal over the sundial; it stood 128 west of it
+  { id: 'tower', name: 'Mini Heights', sign: 'MINI HEIGHTS', cu: AXIS, fv: PLAZA.v0, per: 2 * WING, D: 72, min: 3 },
 ];
 /* THE PLACES (Zoe, 2026-11-29: "lets make locations on Tria city for features of Tria ... a movie theater for
    movie takes, record store for music takes, a thrift store for editing my mini, a furniture store for
@@ -4088,36 +4172,46 @@ const LOTS = [
    Discover narrowed at #/city/<to>) or the maker or your room here. `go` is [key, label] each: a CITY_LISTS key
    in Tria, or 'mini' and 'room'. `badge` is where its sign floats, in its own frame [x, y, z] */
 const PLACES = [
-  // each side of the park in v order (the walks' graph reads them so). Up the west side, 2026-12-12: the Library,
-  // the Gallery (swapped with the Town Hall, Zoe: "swap town hall and the gallery museum", then with the Library,
-  // "swap gallery and library"; its rotunda now on the park side) and the Thrift Store; the Furniture Store is gone (Zoe: "remove the furniture store, push the
-  // library and thrift store down and put the town hall where the library is currently")
-  { id: 'library', make: 'library', cu: BLOCK_W, fv: 676, W: 196, D: 84, H: 108, name: 'Library', small: 'Book takes', badge: [0, -60, 128],
-    sub: 'Takes on books people are reading.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book' },
-  { id: 'gallery', make: 'gallery', cu: BLOCK_W + 5, fv: 866, W: 204, D: 72, H: 106, door: -52, name: 'Gallery', small: 'Frames', badge: [GAL_RX, GAL_RY, 144],
-    sub: 'Photos people have posted.', go: [['frames', 'See frames']], ink: '#2a2b30', icon: 'frame' },
-  { id: 'thrift', make: 'shop', cu: BLOCK_W, fv: 1036, W: 124, D: 60, H: 96, sign: 'THRIFT', name: 'Thrift Store', small: 'Your Mini', badge: [0, -33, 140],
-    sub: 'Change your Mini’s outfit or look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger' },
-  { id: 'cafe', make: 'shop', kiosk: true, cu: 320, fv: 438, W: 88, D: 50, H: 64, sign: 'CAFÉ', name: 'Café', small: 'Notes', badge: [0, -25, 98],
-    sub: 'Notes people have written.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup' },
-  { id: 'news', make: 'shop', kiosk: true, cu: 944, fv: 438, W: 70, D: 44, H: 58, sign: 'NEWS', name: 'Newsstand', small: 'Finds', badge: [0, -22, 84],
-    sub: 'Links people have shared.', go: [['finds', 'See finds']], ink: '#00a884', icon: 'paper' },
+  // ON THE GRID (2026-12-20): the Town Hall heads the north west block and the Library the north east, each
+  // facing Main Street where the Wind Meadow and a farm were; round the park, two to a side, each at the foot of its
+  // 240 by 300 block: the Gallery then the Thrift Store up the west, the Cinema then the Record Store up the east.
+  // Every one is bigger than it was (the hall was 172 by 92, the library 196 by 84, the shops about 130 by 60), and
+  // the Café and the Newsstand are one size, mirrored on the square's front corners
   // the hall's steps and colonnade stand APRON out from its front (fv), so it sits that far back and its walk
-  // starts past the steps, level with the Library's across the park (Zoe: "fix the positioning of the town hall
-  // with the street"; its plinth and columns stood on its own walk)
-  { id: 'hall', make: 'hall', cu: BLOCK_E, fv: 652, apron: 24, W: 172, D: 92, H: 84, name: 'Town Hall', small: 'Polls and circles', badge: [-54, -48, 124],
+  // starts past the steps (Zoe, 2026-12-12: "fix the positioning of the town hall with the street")
+  { id: 'hall', make: 'hall', cu: BLOCK_W, plot: [0, 1], apron: 24, W: 216, D: 116, H: 116, name: 'Town Hall', small: 'Polls and circles', badge: [-66, -58, 158],
     sub: 'Vote in polls, or find a circle to join.', go: [['polls', 'Polls'], ['circles', 'Circles']], ink: '#00a3a6', icon: 'hall' },
-  { id: 'cinema', make: 'shop', cu: BLOCK_E, fv: 866, W: 150, D: 64, H: 100, sign: '', name: 'Cinema', small: 'Film and TV takes', badge: [0, -32, 128],
+  { id: 'library', make: 'library', cu: BLOCK_E, plot: [0, 0], W: 216, D: 124, H: 150, name: 'Library', small: 'Book takes', badge: [0, -96, 178],
+    sub: 'Takes on books people are reading.', go: [['books', 'See takes']], ink: '#24305a', icon: 'book' },
+  { id: 'cafe', make: 'shop', kiosk: true, cu: AXIS - CYL_X, fv: PLAZA.v1 - 6, W: 96, D: 58, H: 68, sign: 'CAFÉ', name: 'Café', small: 'Notes', badge: [0, -29, 104],
+    sub: 'Notes people have written.', go: [['notes', 'Read notes']], ink: '#00a3a6', icon: 'cup' },
+  { id: 'news', make: 'shop', kiosk: true, cu: AXIS + CYL_X, fv: PLAZA.v1 - 6, W: 96, D: 58, H: 68, sign: 'NEWS', name: 'Newsstand', small: 'Finds', badge: [0, -29, 96],
+    sub: 'Links people have shared.', go: [['finds', 'See finds']], ink: '#00a884', icon: 'paper' },
+  // each side of the park in v order (the walks' graph reads them so)
+  { id: 'gallery', make: 'gallery', cu: BLOCK_W - 6, plot: [1, 1], W: 214, D: 132, H: 132, door: -56, name: 'Gallery', small: 'Frames', badge: [GAL_RX, GAL_RY, 178],
+    sub: 'Photos people have posted.', go: [['frames', 'See frames']], ink: '#2a2b30', icon: 'frame' },
+  { id: 'thrift', make: 'shop', cu: BLOCK_W, plot: [2, 1], W: 180, D: 96, H: 122, sign: 'THRIFT', name: 'Thrift Store', small: 'Your Mini', badge: [0, -48, 170],
+    sub: 'Change your Mini’s outfit or look.', go: [['mini', 'Change my look']], ink: '#5c7450', icon: 'hanger' },
+  { id: 'cinema', make: 'shop', cu: BLOCK_E, plot: [1, 0], W: 200, D: 104, H: 132, sign: '', name: 'Cinema', small: 'Film and TV takes', badge: [0, -52, 162],
     sub: 'Takes on films and TV.', go: [['films', 'See takes']], ink: '#c8283c', icon: 'film' },
-  { id: 'records', make: 'shop', cu: BLOCK_E, fv: 1046, W: 124, D: 60, H: 98, sign: 'RECORDS', name: 'Record Store', small: 'Music and podcasts', badge: [-36, -30, 128],
+  { id: 'records', make: 'shop', cu: BLOCK_E, plot: [2, 0], W: 180, D: 100, H: 124, sign: 'RECORDS', name: 'Record Store', small: 'Music and podcasts', badge: [-48, -50, 170],
     sub: 'Songs and podcasts people have shared.', go: [['music', 'Music'], ['podcasts', 'Podcasts']], ink: '#5e4fb0', icon: 'vinyl' },
-  { id: 'airport', make: 'terminal', cu: 400, fv: 1612 + AY, W: 232, D: 92, H: 64, name: 'Airport', small: 'Place takes', badge: [0, -46, 104],
+  { id: 'airport', make: 'terminal', cu: AIRRD.u0 - 27 - 116, fv: 1612 + AY, W: 232, D: 92, H: 64, name: 'Airport', small: 'Place takes', badge: [0, -46, 104],
     sub: 'Takes on places people have been.', go: [['places', 'See places']], ink: '#3b6fd8', icon: 'plane' },
   // CyberDefense's Base: its card raises the game's own sheet in Tria (`cyberdefense`), Play, Play with a friend
   { id: 'base', make: 'base', cu: BASE.cu, fv: BASE.fv, W: BASE_W, D: BASE_W, H: 64, shade: 20, door: BASE.door, name: 'The Base', small: 'CyberDefense',
     badge: [-9 * BASE_S, -9 * BASE_S - BASE_W / 2, 108], sub: 'Defend against waves of bots. Play alone or with a friend.', go: [['cyberdefense', 'Play']], ink: '#6e4fd0', icon: 'shield' },
 ];
 for (const P of PLACES) P.door = P.door || 0;
+/* EACH IN THE MIDDLE OF ITS PLOT, A LAWN BEFORE IT (2026-12-20, Zoe: "id also like to see more front lawnish entrance
+   for reach building centered in its plot"). A plot is [row, west]: row 0 the north blocks (the square's depth,
+   NORTH_V to Main Street), 1 the park frame's first row (Main Street to FRAME_V's walk), 2 its second (that walk to
+   Park South). The building stands centred in it both ways, what it stands on (the hall's steps, the gallery's
+   rotunda) counted, so a lawn runs before it and a garden behind, and its ENTRY, a paved path, runs down the middle
+   of the front lawn from its door to the walk its plot fronts */
+const plotOf = ([row, west]) => ({ u0: west ? OUTW.u1 : PARKE.u1, u1: west ? PARKW.u0 : OUTE.u0, v0: [NORTH_V, HIGH.v1, FRAME_V + WALK_W][row], v1: [HIGH.v0, FRAME_V, PARKS.v0][row], row });
+const depthOf = (P) => P.make === 'gallery' ? GAL_RD : P.D;
+for (const P of PLACES) if (P.plot) { P.plot = plotOf(P.plot); P.fv = Math.round((P.plot.v0 + P.plot.v1) / 2 + (depthOf(P) - (P.apron || 0)) / 2); }
 // where a place's ground meets its walk: its front, or past its steps where it has an apron (the Town Hall)
 const frontV = (P) => P.fv + (P.apron || 0);
 const PLACE = Object.fromEntries(PLACES.map(P => [P.id, P]));
@@ -4137,10 +4231,10 @@ const BOT_AT = {
 
 // THE COMMONS' SHAPES: the lake, the trail, the woods, the great lawn
 // (drawn in close under the fountain since 2026-12-03, the great lawn right under it, so no dead ground between)
-const POND = [[PC.cu + 56, PC.cv - 100, 64], [PC.cu - 24, PC.cv - 68, 44], [PC.cu + 138, PC.cv - 50, 40]];
+const POND = [[PC.cu + 56, PC.cv + 100, 64], [PC.cu - 24, PC.cv + 68, 44], [PC.cu + 138, PC.cv + 50, 40]];
 const pondAt = (u, v) => Math.max(...POND.map(([cu, cv, r]) => r - hyp(u - cu, v - cv)));   // > 0 in the water
 const loopR = (a) => 1 + 0.05 * Math.sin(2 * a + 0.7) + 0.04 * Math.sin(3 * a - 1);
-const LAWN = { cu: AXIS, cv: PC.cv + 105, rx: 170, ry: 66 };
+const LAWN = { cu: AXIS, cv: PC.cv - 110, rx: 170, ry: 66 };
 const lawnAt = (u, v) => hyp((u - LAWN.cu) / LAWN.rx, (v - LAWN.cv) / LAWN.ry);          // < 1 on the great lawn
 /* THE CHRISTMAS TREE (2026-12-19, Zoe: "put a big cute christmas tree in the park lawn", then "not curved ... make
    it more mini city themed"): a tall, straight tree in the middle of the great lawn, in the town's own hand: the
@@ -4265,7 +4359,7 @@ const trailAt = (u, v) => {
   return d;
 };
 const woodsAt = (u, v) => lawnAt(u, v) < 1.25 || Math.abs(u - AXIS) < 70 ? 0 : vnoise(u / 60 + 5, v / 60 + 5, 141);
-const jettyAt = (u, v) => Math.abs(u - POND[0][0]) < 5 && v > POND[0][1] - 76 && v < POND[0][1] - 28;
+const jettyAt = (u, v) => Math.abs(u - POND[0][0]) < 5 && v > POND[0][1] + 28 && v < POND[0][1] + 76;
 const clearingAt = (u, v) => hyp(u - FOUNTAIN.cu, v - FOUNTAIN.cv);
 
 /* THE GROUND, baked once a city at a unit a pixel. Pearl pavers on the walks with a kerb where they meet the
@@ -4283,18 +4377,22 @@ const inBox = (b, u, v, p = 0) => u >= b.u0 - p && u < b.u1 + p && v >= b.v0 - p
 // every building's footprint, [u0, v0, u1, v1]
 const footprints = () => [
   ...lotsNow.map(l => { const w = towerW(l.L) / 2; return [l.L.cu - w, l.L.fv - l.L.D, l.L.cu + w, l.L.fv]; }),
-  ...PLACES.map(P => P.make === 'gallery' ? [P.cu - 106, P.fv - 104, P.cu + 94, P.fv] : [P.cu - P.W / 2, P.fv - P.D, P.cu + P.W / 2, P.fv + (P.make === 'hall' ? 10 : 0)]),   // the hall's colonnade is solid
+  ...PLACES.map(P => P.make === 'gallery' ? [P.cu - 106, P.fv - GAL_RD, P.cu + GAL_RX + galR(GAL_BANDS - 1), P.fv] : [P.cu - P.W / 2, P.fv - P.D, P.cu + P.W / 2, P.fv + (P.make === 'hall' ? 10 : 0)]),   // the hall's colonnade is solid
   [HANGAR.u - HANGAR_W, HANGAR.v - HANGAR_D, HANGAR.u + HANGAR_W, HANGAR.v],
 ];
 // the walks that aren't streets: the avenues round the park, Park South, the outer walks, each framing building's
 // walk from its outer walk to its avenue, the lane, Airport Road and the terminal's forecourt (from the hangar's
 // apron to Airport Road). The frame is the park's buildings only: the terminal was counted in it, which gave it a
 // walk to nowhere and sent walkers over the grass to it
-const FRAME = PLACES.filter(P => P.fv > HIGH.v1 && P.fv < PARKS.v0);
+// (on THE GRID the second row fronts Park South itself, so only the first row has a walk of its own: OWN_WALK; and
+// every plotted building has its ENTRY, the path down its front lawn)
+const FRAME = PLACES.filter(P => P.plot && P.plot.row > 0), OWN_WALK = FRAME.filter(P => P.plot.row === 1);
+const ENTRIES = PLACES.filter(P => P.plot).map(P => ({ u0: P.cu + P.door - 14, u1: P.cu + P.door + 14, v0: frontV(P) + 6, v1: P.plot.v1, P }));
 const FORECOURT = { u0: HANGAR_APRON.u1, u1: AIRRD.u1, v0: PLACE.airport.fv, v1: APRON.v0 };
 const WALKS = [
-  PARKW, PARKE, PARKS, OUTW, OUTE, LANE, AIRRD, FORECOURT, BASEW, BASERD, BASEWALK, BASEGATE,
-  ...FRAME.map(P => P.cu < AXIS ? { u0: OUTW.u1, u1: PARKW.u0, v0: frontV(P), v1: frontV(P) + WALK_W } : { u0: PARKE.u1, u1: OUTE.u0, v0: frontV(P), v1: frontV(P) + WALK_W }),
+  PARKW, PARKE, PARKS, OUTW, OUTE, AIRRD, FORECOURT, BASEW, BASERD, BASEWALK, BASEGATE,
+  ...OWN_WALK.map(P => P.cu < AXIS ? { u0: OUTW.u1, u1: PARKW.u0, v0: FRAME_V, v1: FRAME_V + WALK_W } : { u0: PARKE.u1, u1: OUTE.u0, v0: FRAME_V, v1: FRAME_V + WALK_W }),
+  ...ENTRIES,
 ];
 // where walks meet across Main Street, a crossing of pearl pavers over its setts: the square to the park's gate,
 // and the square to each avenue
@@ -4312,8 +4410,9 @@ function groundAt(u, v) {
     const n = p / 60 + (bayer(hu, hv) - 0.5) * 0.35;
     return n < 0.25 ? '#5ccad8' : n < 0.7 ? GC.near : n < 1.6 ? GC.mid : GC.deep;
   }
-  // past the town: THE WILDS
-  if (u < 0 || u >= WORLD_W || v >= WORLD_H) return wildGround(u, v, h);
+  // past the town: THE WILDS, out from a soft line (THE EDGE), not the world's rectangle
+  if (wildAt(u, v)) return wildGround(u, v, h);
+  if (u < 0 || u >= WORLD_W || v >= WORLD_H) return grassAt(u, v, h);
   // THE DOORSTEPS: a mat at every door, the town's teal round it, where A goes in
   for (const D of DOORS) if (Math.abs(u - D.u) < D.w && v > D.v && v < D.v + 14) {
     const e = Math.min(D.w - Math.abs(u - D.u), v - D.v, D.v + 14 - v);
@@ -4383,9 +4482,10 @@ function groundAt(u, v) {
   }
   // THE COMMONS
   if (inBox(COMMONS, u, v)) return parkGround(u, v, h);
-  // THE WIND MEADOW: long grass, flowers thick in drifts, a mown way along it and a pad under each turbine
+  // THE WIND MEADOW past the runway: long grass, flowers thick in drifts, a mown service track along the turbines
+  // and a pad under each
   if (inWindF(u, v)) {
-    if (MOWN.dist(u, v) + (vnoise(u / 5, v / 5, 33) - 0.5) * 2 < 6) return h > 0.6 ? '#a9cf6a' : '#98c25c';
+    if (Math.abs(v - WIND_V - 14) + (vnoise(u / 5, v / 5, 33) - 0.5) * 2 < 6 && u > WIND[0].u - 30 && u < WIND[WIND.length - 1].u + 30) return h > 0.6 ? '#a9cf6a' : '#98c25c';
     for (const T of WIND) if (hyp(u - T.u, (v - T.v) * 1.3) < 12) return mod(u, 6) < 1 ? GC.conJ : GC.con;
     const n = vnoise(u / 18, v / 9, 32) + (bayer(hu, hv) - 0.5) * 0.14;
     return n > 0.62 ? '#7cba3e' : n > 0.4 ? '#6aae38' : '#5c9e30';
@@ -4583,7 +4683,7 @@ function buildTowers() {
 const MODELS = { shop: podModel, hall: hallModel, library: libraryModel, gallery: galleryModel, terminal: terminalModel, base: baseModel };
 // each place's sprite: its box, wide enough for what stands out of it and tall enough for what's on its roof
 const placeBox = (P) => {
-  if (P.make === 'gallery') return { u0: -108, u1: 100, v0: -108, v1: 20, z1: 132 };
+  if (P.make === 'gallery') return { u0: -108, u1: GAL_RX + galR(GAL_BANDS - 1) + 4, v0: -GAL_RD - 2, v1: 20, z1: 10 + GAL_BANDS * GAL_BH + 7 + 32 / 1.35 + 12 };
   if (P.make === 'base') return { u0: -P.W / 2 - 2, u1: P.W / 2 + 2, v0: -P.D - 2, v1: 2, z1: 112 };
   const hw = Math.ceil(P.W / 2) + 6;
   const up = { shop: { records: 60, thrift: 42, cafe: 26, news: 16, cinema: 22 }[P.id] || 26, hall: HALL_DRUM + HALL_DR + 30, library: 10, terminal: 22 }[P.make];
@@ -4653,7 +4753,8 @@ function workJobs(ms) {
    so none has a name card of anyone, only what it is —— */
 // THE TURBINES: where each stands, how fast it turns (each its own, so they never turn in step)
 const WIND_H = 150, WIND_R = 56, WIND_HUB = 8;
-const WIND = [[60, 96], [270, 112], [480, 96], [690, 112], [60, 300], [180, 380]].map(([u, v], k) => ({ u, v, w: 1.3 + hash(k, 1, 160) * 0.9, ph: hash(k, 2, 160) * 3 }));
+// (at the airport since 2026-12-20: six in a row past the runway, a GRID apart, on the axis's grid)
+const WIND = [-5, -3, -1, 1, 3, 5].map((k) => [AXIS + k * 2.25 * GRID, WIND_V]).map(([u, v], k) => ({ u, v, w: 1.3 + hash(k, 1, 160) * 0.9, ph: hash(k, 2, 160) * 3 }));
 const turbineO = Object.assign((x, y, z) => {
   const d = hyp(x, y);
   if (z < 3) return d < 9 ? (z > 2 ? 'pearl@4' : 'pearl@3') : null;
@@ -4661,8 +4762,9 @@ const turbineO = Object.assign((x, y, z) => {
   if (hyp(x, y - Math.max(-12, Math.min(5, y)), z - WIND_H - 3) < 4) return Math.abs(y + 5) < 0.9 ? 'tria~' : 'pearl~';
   return null;
 }, { boxes: [[-10, 10, -10, 10, 0, WIND_H], [-5, 5, -17, 10, WIND_H - 2, WIND_H + 8]] });
-// THE NORTH GATE of the Commons, off Main Street: two white piers with lanterns, an arch of green over the way
-const GATE = { u: AXIS, v: COMMONS.v0 + 6 };
+// THE GATES of the Commons, on the axis: the north one off Main Street, onto the great lawn, and since the park was
+// flipped (2026-12-20) a south one onto Park South by the fountain. Two white piers with lanterns, an arch of green
+const GATES = [{ u: AXIS, v: COMMONS.v0 + 6 }, { u: AXIS, v: COMMONS.v1 - 6 }], GATE = GATES[0];
 const gateO = (x, y, z) => {
   const ax = Math.abs(x);
   if (Math.abs(y) < 4 && Math.abs(ax - 20) < 4) { if (z < 30) return z > 28 ? 'pearl@4' : mod(z, 10) < 0.8 ? 'pearl@3' : 'pearl+'; if (z < 36) return Math.abs(ax - 20) < 2.4 ? (z > 34 ? 'tria@3' : 'cream@4!') : null; }
@@ -4749,7 +4851,7 @@ const harvesterO = (fr) => (x, y, z) => {
   return null;
 };
 // THE ROWBOAT on the lake, drifting a slow loop round its middle, its oars dipping
-const BOAT = { cu: POND[0][0], cv: POND[0][1] + 16, r: 28 };
+const BOAT = { cu: POND[0][0], cv: POND[0][1] - 16, r: 28 };
 const boatO = (fr) => (x, y, z) => {
   const q = hyp(x / 13, y / 5.6);
   if (q < 1 && z < 5) { if (z < 1.4) return null; if (q > 0.82 || z < 2.4) return z > 4 ? 'pearl@4' : 'timber@2'; return z > 3.4 ? 'timber@4' : null; }
@@ -4758,7 +4860,7 @@ const boatO = (fr) => (x, y, z) => {
   return null;
 };
 // the airport's control tower stands at
-const CTRL = { u: 46, v: HANGAR.v };
+const CTRL = { u: 46 + AX, v: HANGAR.v };
 // THE HANGAR on its apron west of the terminal: a white barrel vault, solar glass down its back and a green ridge,
 // the front an arch framed in teal with its great door open on a lit bay, a ribbon of glass down its east side
 const HANGAR_W = 70, HANGAR_D = 76, HANGAR_H = 58;
@@ -4803,14 +4905,17 @@ const DECOR = [];
 {
   const put = (u, v, k) => DECOR.push([Math.round(u), Math.round(v), vary(k, u, v)]);
   const clear = (u, v, gap) => DECOR.every(([a, b]) => hyp(a - u, b - v) >= gap);
-  // THE SQUARE: a tree in a bed at each side
-  for (const s of [-1, 1]) put(AXIS + s * 220, PLAZA.v0 + 76, 'aspen2');
-  // between the framing buildings, their gardens
-  for (const P of FRAME) {
-    const next = FRAME.filter(Q => (Q.cu < AXIS) === (P.cu < AXIS) && Q.fv > P.fv).sort((a, b) => a.fv - b.fv)[0];
-    const v0 = frontV(P) + 54, v1 = next ? next.fv - next.D - 10 : PARKS.v0 - 10, mid = (v0 + v1) / 2, sx = P.cu < AXIS ? 1 : -1;
-    put(P.cu - 70 * sx, mid, v1 - v0 > 120 ? 'maple' : 'oak'); put(P.cu + 60 * sx, mid - 10, 'aspen'); put(P.cu + 84 * sx, mid + 16, 'aspen2');
+  // THE SQUARE: an aspen at each of its four inner corners, a grid in from its edges, clear of the walks
+  for (const s of [-1, 1]) for (const dv of [GRID * 1.5, PLAZA.v1 - PLAZA.v0 - GRID * 1.5]) put(AXIS + s * (PARK_HW - GRID * 0.5), PLAZA.v0 + dv, 'aspen2');
+  // EACH PLOT (2026-12-20): a slim aspen either side of its entry where the path meets the walk, and its garden
+  // behind, a few trees across the back between the building and the plot's far edge
+  for (const P of PLACES.filter(Q => Q.plot)) {
+    const Pl = P.plot, du = P.cu + P.door, back = P.fv - depthOf(P), mid = (Pl.v0 + back) / 2, sx = P.cu < AXIS ? 1 : -1;
+    for (const s of [-1, 1]) put(du + s * 52, Pl.v1 - 20, 'aspen2');          // wide enough to leave its name and door in view
+    if (back - Pl.v0 > 36) { put(P.cu - 78 * sx, mid - 6, 'maple'); put(P.cu + 2 * sx, mid + 4, Pl.row ? 'oak' : 'aspen'); put(P.cu + 80 * sx, mid - 4, 'aspen'); }
   }
+  // the tower's back garden
+  for (let u = PLAZA.u0 + 20; u < PLAZA.u1; u += 44) { const k = hash(u, 7, 150); put(u + (k - 0.5) * 12, SHORE + 50 + k * 36, k > 0.66 ? 'spruce' : k > 0.33 ? 'aspen' : 'maple'); }
   // THE COMMONS. Round its edge a ring of trees, as a city park is walled in green, the gates left open
   for (let u = COMMONS.u0 + 22; u < COMMONS.u1 - 10; u += 46) {
     if (Math.abs(u - AXIS) > 46 && hash(u, 1, 150) > 0.35) put(u, COMMONS.v0 + 14, hash(u, 2, 150) > 0.5 ? 'bed' : 'rabbit');
@@ -4820,9 +4925,9 @@ const DECOR = [];
     if (Math.abs(v - PC.cv) > 40) { put(COMMONS.u0 + 16, v + (hash(v, 1, 151) - 0.5) * 10, hash(v, 2, 151) > 0.5 ? 'spruce' : 'cottonwood'); put(COMMONS.u1 - 16, v + (hash(v, 3, 151) - 0.5) * 10, hash(v, 4, 151) > 0.5 ? 'maple' : 'spruce'); }
   }
   // by the lake, willows
-  for (const [x, y] of [[74, -42], [-128, 58], [132, 88], [-62, -22]]) put(POND[0][0] + x, POND[0][1] + y, 'willow');
+  for (const [x, y] of [[74, 42], [-128, -58], [132, -88], [-62, 22]]) put(POND[0][0] + x, POND[0][1] + y, 'willow');
   // the woods, where woodsAt says so, and low flora on the open ground, never on the great lawn
-  const ok = (u, v, gap) => inBox(COMMONS, u, v, -34) && trailAt(u, v) > gap * 0.8 && pondAt(u, v) < -gap * 0.5 && clearingAt(u, v) > CLEARING + gap && lawnAt(u, v) > 1.08 && clear(u, v, gap);
+  const ok = (u, v, gap) => inBox(COMMONS, u, v, -34) && trailAt(u, v) > gap * 0.8 && pondAt(u, v) < -gap * 0.5 && clearingAt(u, v) > CLEARING + gap && lawnAt(u, v) > 1.08 && hyp(u - XMAS.u, v - XMAS.v) > XMAS.r + 96 && clear(u, v, gap);   // the tree's planter stands clear
   const KINDS = ['aspen', 'spruce', 'juniper', 'aspen2', 'oak', 'maple', 'cottonwood', 'aspen'];
   for (let v = COMMONS.v0 + 40; v < COMMONS.v1 - 30; v += 34) for (let u = COMMONS.u0 + 40; u < COMMONS.u1 - 30; u += 34) {
     const x = u + (hash(u, v, 142) - 0.5) * 18, y = v + (hash(u, v, 143) - 0.5) * 18;
@@ -4838,8 +4943,6 @@ const DECOR = [];
     if (kind === 5) { for (let y = v0 + 22; y < v0 + 90; y += 40) for (let x = u0 + 20; x < u0 + 100; x += 44) put(x + (Math.floor(y / 40) % 2) * 16, y, 'fruit'); }
     else if (kind === 0 && k > 0.35) { for (let y = v0 + 26; y < v0 + 90; y += 34) put(cu, y, 'agri'); }
   }
-  // THE WIND MEADOW: aspens in its corners
-  for (const [u, v] of [[36, 410], [30, 220], [230, 64], [786, 70], [790, 150], [210, 420]]) put(u, v, hash(u, v, 3) > 0.5 ? 'aspen' : 'aspen2');
   // NO FLOURISH (Zoe, 2026-12-03: "remove all benches and flowers and lights and other uneeded flourish"): what
   // stands about is the trees, the orchard and the farms' solar glass, nothing else
   const KEEP = new Set([...TREES, 'agri']);
@@ -4859,6 +4962,16 @@ const DECOR = [];
 const WILD = [], WILD_CELL = 30, WILD_OUT = 640;
 // how far a point is out of the town (0 in it)
 const outOf = (u, v) => Math.max(0, -u, u - WORLD_W, v - WORLD_H);
+/* THE EDGE (2026-12-20, Zoe: "The land between the city and the wilderness should and can be smoother, mini city is
+   integrated into the environment"). It was a hedge drawn straight round the world's rectangle, the town's watered
+   green on one side and the wilds' floor (and their snow) on the other. Now the line wanders: `wildK` is how far a
+   point is past it, the town's own margin given back to the wilds in places and the town's meadow running out into
+   them in others, broken up in clumps so neither side ends in a ruled line. The wilds' floor, their snow and their
+   dormant colour all read it, so the seam is one soft line; the forest thins to scattered trees, berry bushes and
+   wildflowers as it comes in to meet it, as a woodland edge does */
+const outBy = (u, v) => { const o = outOf(u, v); return o > 0 ? o : -Math.min(u, WORLD_W - u, WORLD_H - v); };
+const wildK = (u, v) => outBy(u, v) + 16 - 30 * vnoise(u / 52, v / 52, 642) - 12 * vnoise(u / 15, v / 15, 643);
+const wildAt = (u, v) => { if (v < SHORE - 10) return false; const o = outBy(u, v); return o > 60 || (o > -34 && wildK(u, v) + (vnoise(u / 7, v / 7, 644) - 0.5) * 16 > 0); };
 const regionOf = (u, v) => u < 0 && -u > v - WORLD_H ? 'w' : u > WORLD_W && u - WORLD_W > v - WORLD_H ? 'e' : 's';
 // THE CREEK, down the western woods into the sea; THE TARN in the eastern ones
 const creekU = (v) => -300 + Math.sin(v / 210 + 0.6) * 80 + Math.sin(v / 71) * 22;
@@ -4887,7 +5000,7 @@ const trailInk = (tr, h) => h > 0.9 ? '#8a7a5a' : h < 0.05 ? '#5a4a34' : tr > 3.
 // how wooded a point is, 0 open to 1 deep in the trees
 const woodsWild = (u, v) => {
   const e = outOf(u, v);
-  let w = smooth(50, 170, e) * (0.4 + 0.75 * vnoise(u / 170, v / 170, 610));
+  let w = smooth(16, 170, e) * (0.4 + 0.75 * vnoise(u / 170, v / 170, 610));
   if (vnoise(u / 110 + 3, v / 110, 611) < 0.3) w *= 0.15;                    // a clearing
   if (regionOf(u, v) === 's') w *= 0.55 + 0.45 * smooth(120, 360, e);         // the foothills open, wooded higher up
   return Math.min(1, w);
@@ -4908,14 +5021,17 @@ function wildKind(u, v, e, reg, r) {
   for (let v = 8; v < WORLD_H + WILD_OUT; v += WILD_CELL) for (let u = -WILD_OUT; u < WORLD_W + WILD_OUT; u += WILD_CELL) {
     if (outOf(u + WILD_CELL, v + WILD_CELL) === 0 && outOf(u, v) === 0 && u > 0 && v < WORLD_H - WILD_CELL) continue;
     const x = u + hash(u, v, 613) * WILD_CELL, y = v + hash(u, v, 614) * WILD_CELL, e = outOf(x, y), reg = regionOf(x, y);
-    if (e < 14 || y < 30) continue;
+    if (wildK(x, y) < 8 || y < 30) continue;
+    // THE EDGE: where the wilds come in to meet the town, a food forest's few fruit trees and berry bushes first,
+    // then the woods proper, thinning in (a tree takes more of a cell's chance the further out it is)
+    if (e < 70 && hash(u, v, 630) < 0.16 * (1 - e / 70) && clearOf(x, y, 12) && trailWild(x, y) > 16) { WILD.push([Math.round(x), Math.round(y), hash(u, v, 631) < 0.45 ? vary('fruit', x, y) : 'berry']); continue; }
     const w = woodsWild(x, y), r = hash(u, v, 615), water = wildWater(x, y);
     // at the water: willows, reeds and cottonwoods on the banks
     if (water > -30 && water < -6) { if (r < 0.5) WILD.push([Math.round(x), Math.round(y), r < 0.18 ? vary('willow', x, y) : 'reeds']); continue; }
-    if (e > 46 && hash(u, v, 616) < w && clearOf(x, y, 12)) { WILD.push([Math.round(x), Math.round(y), vary(wildKind(x, y, e, reg, r), x, y)]); continue; }
+    if (e > 20 && wildK(x, y) > 22 && hash(u, v, 616) < w && clearOf(x, y, 12)) { WILD.push([Math.round(x), Math.round(y), vary(wildKind(x, y, e, reg, r), x, y)]); continue; }
     // under and between the trees, or out in the open
     const x2 = u + hash(u, v, 617) * WILD_CELL, y2 = v + hash(u, v, 618) * WILD_CELL, q = hash(u, v, 619);
-    if (outOf(x2, y2) < 18 || !clearOf(x2, y2, 8)) continue;
+    if (wildK(x2, y2) < 4 || !clearOf(x2, y2, 8)) continue;
     let k = null;
     if (w > 0.45) k = q < 0.16 ? 'fern' : q < 0.24 ? 'fern_1' : q < 0.3 ? 'berry' : q < 0.33 ? 'log' : q < 0.355 ? 'stump' : q < 0.38 ? 'boulder' : null;
     else if (reg === 's') k = q < 0.16 ? 'sage' : q < 0.24 ? 'rabbit' : q < 0.3 ? 'boulder' : q < 0.33 ? 'boulder_1' : q < 0.36 ? 'berry_1' : null;
@@ -5176,8 +5292,6 @@ function wildGround(u, v, h) {
     if (v > sh - 6 && vnoise(u / 5, v / 4, 4) > 0.5) return h > 0.5 ? '#8aa676' : '#b4cc9a';
     return h > 0.92 ? GC.sandD : h < 0.03 ? '#f6ecd6' : GC.sand;
   }
-  // a hedge where the town's land ends
-  if (e < 5 && trailWild(u, v) > 7) return h > 0.5 ? GC.grassD : '#447f26';
   // the creek and the tarn: deep in the middle, a pebbled edge, a sandy shore, rushes
   const wd = wildWater(u, v);
   if (wd > -4) {
@@ -5224,7 +5338,7 @@ function bakeSolids() {
   solids.push({ c: [PLAZA.cu, PLAZA.cv, SUN_R + 2] }, { c: [FOUNTAIN.cu, FOUNTAIN.cv, 40] }, { c: [CTRL.u, CTRL.v, 22] });
   if (xmasOn()) solids.push({ c: [XMAS.u, XMAS.v, XMAS.r] });
   for (const T of WIND) solids.push({ c: [T.u, T.v, 6] });
-  for (const s of [-1, 1]) solids.push({ c: [GATE.u + s * 20, GATE.v, 4] });
+  for (const G of GATES) for (const s of [-1, 1]) solids.push({ c: [G.u + s * 20, G.v, 4] });
   // the parked plane
   solids.push({ box: [PLANE_AT.u - 52, PLANE_AT.v - 7, PLANE_AT.u + 52, PLANE_AT.v + 7] });
   for (const s of [-1, 1]) solids.push({ box: [PLANE_AT.u + FAN_X0, PLANE_AT.v + s * FANS - 4, PLANE_AT.u + FAN_X1, PLANE_AT.v + s * FANS + 4] });
@@ -5262,7 +5376,7 @@ function bakeTile(tx, ty) {
   const fresh = !groundTiles.has(tileKey(tx, ty)), sk = seasonNow().groundKey;   // a re-bake for THE SEASONS adds no sparkle twice
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const X = X0 + x + 0.5, Y = Y0 + y + 0.5, u = Y + X / 2, v = Y - X / 2;
-    const hex = seasonGround(groundAt(u, v), u, v, v >= 0 && (u < 0 || u >= WORLD_W || v >= WORLD_H)), rgb = col[hex] || (col[hex] = hexRgb(hex)), k = (y * w + x) * 4;
+    const hex = seasonGround(groundAt(u, v), u, v, v >= 0 && wildAt(u, v)), rgb = col[hex] || (col[hex] = hexRgb(hex)), k = (y * w + x) * 4;
     d[k] = rgb[0]; d[k + 1] = rgb[1]; d[k + 2] = rgb[2]; d[k + 3] = 255;
     if (fresh && !(SEAS.ice > 0.15 && v >= 0) && (v < 6 || wet(u, v) || ((u < 0 || u > WORLD_W || v > WORLD_H) && wildWater(u, v) > 2)) && hash(Math.floor(u), Math.floor(v), 1) > 0.985 && x % 2 === 0) groundWet.push(u, v);
   }
@@ -5295,37 +5409,39 @@ function bakeShadows() {
 const ROUTES = [];
 {
   const MS = HIGH.v0 + 18, SQ = PLAZA.v0 + 18, PS = PS_MID, FC = (FORECOURT.v0 + FORECOURT.v1) / 2, BFC = (BASEWALK.v0 + BASEWALK.v1) / 2, BW = (BASEW.u0 + BASEW.u1) / 2, F = FOUNTAIN.cv, T = LOTS[0];
-  const cafe = PLACE.cafe.cu, news = PLACE.news.cu, sw = PLAZA.u0 + 46, se = PLAZA.u1 - 14, AR = (AIRRD.u0 + AIRRD.u1) / 2;
+  const cafe = PLACE.cafe.cu, news = PLACE.news.cu, hall = PLACE.hall.cu + PLACE.hall.door, lib = PLACE.library.cu + PLACE.library.door, AR = (AIRRD.u0 + AIRRD.u1) / 2;
   const across = (v, us) => [...new Set(us)].sort((a, b) => a - b).map(u => [u, v]);
-  const side = (u, west) => [[u, MS], ...FRAME.filter(P => (P.cu < AXIS) === west).map(P => [u, frontV(P) + WALK_W / 2]), [u, PS]];
+  const side = (u, west) => [[u, MS], ...(OWN_WALK.some(P => (P.cu < AXIS) === west) ? [[u, FRAME_V + WALK_W / 2]] : []), [u, PS]];
   ROUTES.push(
-    // Main Street, from one outer walk to the other
-    across(MS, [OUT_W, MOWN_U, PLACE.cafe.cu, AXIS, PLACE.news.cu, AVE_W, AVE_E, T.cu, LANE_U, OUT_E]),
-    // the square: along the tower's front, round the sundial, down to Main Street
-    across(SQ, [sw, T.cu, AXIS - 72, AXIS + 72, LANE_U, se]),
-    // the lane up between the tower and the hall, and the mown way through the meadow down to Main Street
-    [[LANE_U, SQ], ...MOWN.pts.slice().reverse(), [MOWN_U, MS]],
+    // Main Street, from one outer walk to the other, past the hall's and the library's steps and both kiosks
+    across(MS, [OUT_W, hall, AVE_W, cafe, AXIS, news, AVE_E, lib, OUT_E]),
+    // the square (on THE GRID, 2026-12-20): along the tower's front past its portal, round the sundial, down its
+    // two sides (each the line of an avenue) and down the axis to Main Street
+    across(SQ, [AVE_W, AXIS - 72, T.cu, AXIS + 72, AVE_E]),
     [[AXIS - 72, SQ], [AXIS - 88, PLAZA.cv], [AXIS - 52, PLAZA.cv + 64], [AXIS, PLAZA.cv + 76], [AXIS + 52, PLAZA.cv + 64], [AXIS + 88, PLAZA.cv], [AXIS + 72, SQ]],
-    [[sw, SQ], [sw, PLAZA.cv + 16], [cafe, MS]], [[se, SQ], [se, PLAZA.cv + 16], [news, MS]], [[AXIS, PLAZA.cv + 76], [AXIS, MS]],
-    // the airport: Airport Road down from Park South and the terminal's forecourt
+    [[AVE_W, SQ], [AVE_W, MS]], [[AVE_E, SQ], [AVE_E, MS]], [[AXIS, PLAZA.cv + 76], [AXIS, MS]],
+    // the airport: Airport Road down the axis from Park South, and the terminal's forecourt
     [[AR, PS], [AR, FC]], [[PLACE.airport.cu, FC], [AR, FC]],
     // the Base: down both its sides from Park South, across its front past the gate, and in to the gate
     [[BW, PS], [BW, BFC]], [[OUT_E, PS], [OUT_E, BFC]], across(BFC, [BW, BASE.cu + BASE.door, OUT_E]),
-    // the avenues round the park, the outer walks, and Park South from corner to corner
+    // the avenues round the park, the outer walks, and Park South from corner to corner past the second row's doors
     [...side(AVE_W, true), [AVE_W, PC.cv]].sort((a, b) => a[1] - b[1]),
     [...side(AVE_E, false), [AVE_E, PC.cv]].sort((a, b) => a[1] - b[1]),
     side(OUT_W, true), side(OUT_E, false),
-    across(PS, [OUT_W, AVE_W, AR, AXIS, AVE_E, BW, OUT_E]),
-    // each framing building's walk, outer walk to avenue past its door, and in to the door
-    ...FRAME.map(P => { const v = frontV(P) + WALK_W / 2, w = P.cu < AXIS; return across(v, [w ? OUT_W : OUT_E, P.cu + P.door, w ? AVE_W : AVE_E]); }),
-    // into the Commons: the north gate down to the fountain's terrace, round it, and on to the loop; in from
-    // each avenue to the loop's sides, and from Park South to its foot
-    [[AXIS, MS], [AXIS, COMMONS.v0 + 20], [AXIS, F - 62]],
-    [[AXIS, F - 62], [AXIS + 42, F - 44], [AXIS + 62, F], [AXIS + 42, F + 44], [AXIS, F + 62], [AXIS - 42, F + 44], [AXIS - 62, F], [AXIS - 42, F - 44], [AXIS, F - 62]],
+    across(PS, [OUT_W, ...FRAME.filter(P => !OWN_WALK.includes(P)).map(P => P.cu + P.door), AVE_W, AR, AVE_E, BW, OUT_E]),
+    // each first row building's walk, outer walk to avenue past its door
+    ...OWN_WALK.map(P => { const v = FRAME_V + WALK_W / 2, w = P.cu < AXIS; return across(v, [w ? OUT_W : OUT_E, P.cu + P.door, w ? AVE_W : AVE_E]); }),
+    // and up each ENTRY, from the walk its plot fronts to the door
+    ...ENTRIES.map(({ P }) => [[P.cu + P.door, [MS, FRAME_V + WALK_W / 2, PS][P.plot.row]], [P.cu + P.door, frontV(P) + 12]]),
   );
+  // into the Commons (flipped, 2026-12-20): the north gate down to the loop's head by the great lawn; the loop; in
+  // from each avenue to its sides; from its foot to the fountain's terrace, round it, and out the south gate
   const loop = []; for (let k = 0; k <= 16; k++) { const a = -Math.PI / 2 + k * Math.PI * 2 / 16; loop.push([Math.round(PC.cu + Math.cos(a) * LOOP_RX * loopR(a)), Math.round(PC.cv + Math.sin(a) * LOOP_RY * loopR(a))]); }
   loop[16] = loop[0];
-  ROUTES.push(loop, [[AXIS, F + 62], loop[0]], [[AVE_W, PC.cv], loop[12]], [[AVE_E, PC.cv], loop[4]], [[AXIS, PS], loop[8]]);
+  ROUTES.push(loop, [[AXIS, MS], [AXIS, COMMONS.v0 + 20], loop[0]], [[AVE_W, PC.cv], loop[12]], [[AVE_E, PC.cv], loop[4]],
+    [loop[8], [AXIS, F - 62]],
+    [[AXIS, F - 62], [AXIS + 42, F - 44], [AXIS + 62, F], [AXIS + 42, F + 44], [AXIS, F + 62], [AXIS - 42, F + 44], [AXIS - 62, F], [AXIS - 42, F - 44], [AXIS, F - 62]],
+    [[AXIS, F + 62], [AXIS, COMMONS.v1 - 20], [AXIS, PS]]);
 }
 const NODES = [], NODE_AT = new Map(), EDGES = [];
 for (const r of ROUTES) {
@@ -5831,14 +5947,16 @@ function paintFilm() {
   const g = FILM.getContext('2d'), W = FILM.width, H = FILM.height, T = reduce ? 0 : t, scene = Math.floor(T / 6) % 3, q = mod(T, 6) / 6;
   const row = (y, hex) => { g.fillStyle = hex; g.fillRect(0, y, W, 1); };
   if (scene === 0) {
-    ['#2b1b4a', '#4a2a6a', '#7a3a7a', '#c4527a', '#ec7a62', '#f6a85a', '#ffd27a'].forEach((hex, k) => { g.fillStyle = hex; g.fillRect(0, k * 3, W, 3); });
-    g.fillStyle = '#ffe9a0'; const sx = 14 + q * 46, sy = 6 + q * 12; g.beginPath(); g.arc(sx, sy, 4, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#3a2a5a'; for (let x = 0; x < W; x++) { const h = 8 + Math.round(Math.abs(Math.sin(x / 9) * 6 + Math.sin(x / 4) * 2)); g.fillRect(x, H - h, 1, h); }
+    const bh = Math.ceil(H / 7);
+    ['#2b1b4a', '#4a2a6a', '#7a3a7a', '#c4527a', '#ec7a62', '#f6a85a', '#ffd27a'].forEach((hex, k) => { g.fillStyle = hex; g.fillRect(0, k * bh, W, bh); });
+    g.fillStyle = '#ffe9a0'; const sx = 14 + q * (W - 34), sy = 6 + q * H * 0.45; g.beginPath(); g.arc(sx, sy, 4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#3a2a5a'; for (let x = 0; x < W; x++) { const h = Math.round(H * 0.28) + Math.round(Math.abs(Math.sin(x / 9) * 6 + Math.sin(x / 4) * 2)); g.fillRect(x, H - h, 1, h); }
   } else if (scene === 1) {
-    for (let y = 0; y < H; y++) row(y, y < 10 ? (y < 5 ? '#9cd8f0' : '#c4ecf8') : y < 14 ? '#2696ae' : '#15627a');
+    const hz = Math.round(H * 0.4);
+    for (let y = 0; y < H; y++) row(y, y < hz ? (y < hz / 2 ? '#9cd8f0' : '#c4ecf8') : y < hz + 4 ? '#2696ae' : '#15627a');
     g.fillStyle = '#ffffff';
-    for (let y = 14; y < H; y += 4) for (let x = 0; x < W; x++) if (mod(x - T * 14 * (1 + (y - 14) / 10), 16) < 3) g.fillRect(x, y, 1, 1);
-    g.fillStyle = '#ffe08a'; g.fillRect(56, 3, 4, 4);
+    for (let y = hz + 4; y < H; y += 4) for (let x = 0; x < W; x++) if (mod(x - T * 14 * (1 + (y - hz - 4) / 10), 16) < 3) g.fillRect(x, y, 1, 1);
+    g.fillStyle = '#ffe08a'; g.fillRect(W - 24, 4, 5, 5);
   } else {
     g.fillStyle = '#0b1430'; g.fillRect(0, 0, W, H);
     for (let k = 0; k < 26; k++) { const x = Math.floor(hash(k, 1, 600) * W), y = Math.floor(hash(k, 2, 600) * H); if (mod(T * 3 + k, 5) > 0.6) { g.fillStyle = k % 3 ? '#ffffff' : '#a6fff6'; g.fillRect(x, y, 1, 1); } }
@@ -6116,7 +6234,7 @@ function drawCity() {
   // rowboat on the lake
   if (SPR.turbine) for (const T of WIND) if (vis(T.u, T.v, { ax: WIND_R + 4, ay: WIND_H + WIND_R + 4, width: 2 * WIND_R + 8, height: WIND_H + WIND_R + 40 }))
     add({ kind: 'turbine', T, P: MEADOW_AT, s: SPR.turbine, u: T.u, v: T.v, id: 'w' + T.u }, fpAt(T.u, T.v));
-  if (SPR.gate && vis(GATE.u, GATE.v, SPR.gate)) add({ kind: 'gate', P: COMMONS_AT, s: SPR.gate, u: GATE.u, v: GATE.v }, fpAt(GATE.u, GATE.v));
+  for (const [k, G] of GATES.entries()) if (SPR.gate && vis(G.u, G.v, SPR.gate)) add({ kind: 'gate', P: COMMONS_AT, s: SPR.gate, u: G.u, v: G.v, id: 'gate' + k }, fpAt(G.u, G.v));
   for (const b of BOTS) {
     const moving = b.wait <= 0 && !reduce;
     let key, z = 0;
@@ -7466,7 +7584,7 @@ function findTarget() {
   for (const P of PLACES) T.push({ key: 'place:' + P.id, u: P.cu + P.door, v: frontV(P) + 12, r: 38, name: P.name, verb: 'Go in', go: enter(P) });
   T.push({ key: 'sundial', u: PLAZA.cu, v: PLAZA.cv, r: SUN_R + 30, name: SUNDIAL.name, verb: 'Go', go: enter(SUNDIAL) });
   T.push({ key: 'commons', u: FOUNTAIN.cu, v: FOUNTAIN.cv, r: 66, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
-  T.push({ key: 'commons', u: GATE.u, v: GATE.v + 10, r: 30, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
+  for (const G of GATES) T.push({ key: 'commons', u: G.u, v: G.v + 10, r: 30, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   for (const W of WIND) T.push({ u: W.u, v: W.v + 8, r: 30, name: MEADOW_AT.name, verb: 'Look', go: () => showPlace(MEADOW_AT) });
   if (xmasOn()) T.push({ u: XMAS.u, v: XMAS.v + XMAS.r + 10, r: 34, name: XMAS_AT.name, verb: 'Look', go: () => showPlace(XMAS_AT) });
   for (const b of BOTS) T.push({ u: b.u, v: b.v + 6, r: 26, name: BOT_AT[b.kind].name, verb: 'Look', go: () => showPlace(BOT_AT[b.kind]) });

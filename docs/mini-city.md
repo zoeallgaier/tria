@@ -6,6 +6,50 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE GRID (2026-12-20)** (Zoe: "clean up and redesign the map of mini city. For starters research solarpunk pixel
+art and pixel architecture. The land between the city and the wilderness should and can be smoother, mini city is
+integrated into the environment", "center the daily and park entrance and everything and make the walkway with the
+sundial larger. make sure newstand and coffee shop are aligned properly too. The city should operate on a grid
+system", "I want larger more detailed and futuristic buildings. Move the windmills to the airport and use that space
+to make the buildings bigger", "flip the park so the christmas tree is closer to mini city and the fountain is at the
+other end", "Do a sweep and fix any visual oddities as well", then "id also like to see more front lawnish entrance
+for reach building centered in its plot"). Written at THE GRID in THE TOWN PLAN. Everything below about where
+things stand (the Wind Meadow north west, THE LANE, THE MOWN WAY, the hedge, the farm by the beach, the plan's
+numbers) is **history**.
+- **One module, one axis.** `GRID` is `WALK_W` (40): every walk, plot edge and building front lands on it. The world
+  is 1320 wide, `AXIS` 660. On the axis, north to south: Mini Heights' portal, the sundial, the Commons' north gate,
+  the great lawn and the Christmas tree, the lake, the fountain, the south gate, Airport Road (`AIRRD`, now on the
+  axis) and the terminal's forecourt.
+- **The square** (`PLAZA`) is 680 by 240 (was 760 by 170 but shallow), the sundial ringed in its middle; the Café
+  and the Newsstand are one size (96 by 58) and mirror each other across the axis at `AXIS ∓ CYL_X`, under the
+  tower's two turrets. An aspen stands at each of the square's four inner corners.
+- **Plots** (`plot: [row, west]`, `plotOf`): two columns of blocks either side of the Commons, three rows: Main
+  Street's (the Town Hall north west, the Library north east, where the wind meadow and a farm were), the frame's
+  (Gallery, Cinema) and Park South's (Thrift Store, Record Store). Each building stands in the middle of its plot
+  (`P.fv` worked out from the plot and its depth, `depthOf`), with **a front lawn and an entry path** (`ENTRIES`, a
+  walk 28 wide from the door to the plot's walk, with a spur in `ROUTES`), a slim aspen either side where the path
+  meets the walk (52 out, clear of the name and the door), and a back garden of three trees when there's room.
+- **Bigger, more detailed, more future.** Town Hall 216 by 116 by 116 with a planted mid floor ledge; Library four
+  tiers to 150, its top a glass reading pavilion; the Gallery five stepped glass bands with light lines under each lip,
+  a dome, and a glass bridge to a two storey wing; the Cinema's screen 116 by 42; every pod building (`podModel`) gets
+  storeys every 32, solar fins on odd floors and planted ledges. Mini Heights is unchanged (the rail's art draws it).
+- **The windmills are at the airport**: six turbines on the axis' grid in a meadow south of the runway (`WIND_V`,
+  `WINDF`, a mown service track under them), the airfield shifted east by `AX` (97), the control tower with it.
+- **The park is flipped**: the great lawn and the Christmas tree by the north gate, nearest the town; the lake
+  (`PC`), its jetty and rowboat mirrored; the fountain by the south gate. Two gates, both on the axis (`GATES`). No
+  woodland tree stands within 145 of the Christmas tree, so its planter reads clear.
+- **THE EDGE**: no hedge and no straight line. `wildAt` is a ragged noise edge (`outBy`, `wildK`) the woods fade in
+  over 16 to 170, with a fringe of food forest (fruit trees and berries) where town meets wild, as solarpunk's
+  ecotones and greenbelts do. Farms: north west and north east of the square by the shore, and one between the
+  apron and the Base.
+- **The sweep**: shot headless in WebKit at 390 by 844 at every place, by day and at 21:00. The walk graph is one
+  piece (72 points, all reachable; the ends are doors).
+- **Research**: Architizer's "Solarpunk Architecture and the Built Future", My Modern Met's "What Is Solarpunk",
+  Dialogue Earth's "Solarpunk visions", the UN Decade on Restoration (terraced planted floors, solar, biophilic
+  fronts, food forests at the edges); Slynyrd's Pixelblog 41 (isometric) and 14 (cityscapes), Envato Tuts+'s
+  isometric apartment and office building tutorials (build to a module, floor height matched to the figure, true
+  2:1 lines, reuse with variation).
+
 **THE SANTA HAT (2026-12-19)** (Zoe: "add a santa hat for christmas"). `HAT`'s last option, `'Santa'` (a Mini keeps
 indices, so a new option only ever goes on the end). On the big Mini: the beanie's crown in `hatC`, lit on the left,
 its tip rising right and flopping over the side (`SANTA_TIP`) to a fur pompom by the temple, and a three row fur cuff
