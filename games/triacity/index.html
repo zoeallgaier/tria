@@ -5053,22 +5053,435 @@ function wildKind(u, v, e, reg, r) {
     for (let k = 0; k < 6; k++) { const a = hash(k, cu, 620) * 6.283, d = 12 + hash(k, cv, 621) * 34; WILD.push([Math.round(cu + Math.cos(a) * d), Math.round(cv + Math.sin(a) * d), k % 2 ? 'boulder_1' : 'boulder']); }
 }
 /* ════ THE WILDS' ANIMALS (Zoe, 2026-12-04: "add dolphins, deer, birds, etc to the wilderness around mini city.
-   subtle") ═══════════════════════════════════════════════════════════════════════════════════════════════
-   Few and small, hand drawn pixel sprites (no voxel models, nothing kept): reindeer in little herds in the
-   clearings, grazing, looking up, ambling on, and looking your way when you come to the hedge; cottontails in the
-   foothills, sitting and hopping; mallards drifting on the tarn; a pod of dolphins out at sea, a fin now and then
-   and once in a while a leap; gulls wheeling over the shore; a flock of songbirds crossing the woods now and
-   then and a hawk soaring over the foothills. A tap on a reindeer or a rabbit startles it off. Birds keep to their
-   roosts after dark and in rain or a storm; under Reduce Motion the reindeer and rabbits stand still and nothing
-   flies or leaps. Never solids, never in WILD (so never in the shade mask or the kept sprites) */
-const pixSpr = (rows, pal, ax) => {
-  const W = Math.max(...rows.map(r => r.length)), H = rows.length, c = document.createElement('canvas'), g = c.getContext('2d');
-  c.width = W; c.height = H; c.alpha = new Uint8Array(W * H);
-  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (pal[r[x]]) { g.fillStyle = pal[r[x]]; g.fillRect(x, y, 1, 1); c.alpha[y * W + x] = 1; } });
-  c.ax = ax ?? W >> 1; c.ay = H - 1; return c;
+   subtle"; 2026-12-20: "redesign the other animals, add orcas and a humpback whale, add 2-4 bird species", then
+   "add foxes too") ════════════════════════════════════════════════════════════════════════════════════════
+   Few, hand drawn pixel sprites (no voxel models, nothing kept), every one drawn as the Minis are since 2026-12-20
+   (painter: parts lit, the 1px outline round the whole): reindeer in little herds in the clearings, grazing,
+   looking up, ambling on, and looking your way when you come near; red foxes at the woods' edge, trotting,
+   sitting, nose down listening and now and then the mousing pounce, curled asleep a while; cottontails in the
+   foothills, sitting, sitting up to watch you, hopping; magpies in pairs on the open ground, hopping, pecking,
+   fluttering off; mallards round the tarn, bottoms up now and then, and a great blue heron wading its edge,
+   stalking and striking, flying off low over the water when you come; out at sea a pod of dolphins rolling and
+   leaping, a family of orcas and a humpback (see THE POD); gulls wheeling over the shore; starlings crossing the
+   woods now and then, a red-tailed hawk soaring over the foothills and a V of Canada geese going over. A tap on
+   anything on the ground startles it off. Birds keep to their roosts after dark and in rain or a storm; the
+   tarn's birds are away while it's frozen; under Reduce Motion everything on the ground stands still and nothing
+   swims, flies or leaps. Never solids, never in WILD (so never in the shade mask or the kept sprites) */
+// THE CRITTER PAINTER: what the reindeer are drawn with, for every animal: parts as regions on a grid, each lit
+// as the Minis' are (its top a step up, its underside and far side down), a part behind another darkened where they
+// meet, then the 1px K outline round the whole (pixCanvas). `soft` regions never darken a neighbour (a mane, a
+// patch), `keep` colours are never lit (eyes, noses)
+function painter(W, H) {
+  const col = Array(W * H).fill(null), reg = new Int8Array(W * H).fill(-1);
+  const put = (x, y, c, r) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && y >= 0 && x < W && y < H) { col[y * W + x] = c; reg[y * W + x] = r; } };
+  const ell = (cx, cy, rx, ry, c, r, a = 0) => {
+    const R = Math.max(rx, ry) + 1, ca = Math.cos(a), sa = Math.sin(a);
+    for (let y = Math.floor(cy - R); y <= cy + R; y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) {
+      const dx = x - cx, dy = y - cy, p = dx * ca + dy * sa, q = -dx * sa + dy * ca;
+      if ((p / rx) ** 2 + (q / ry) ** 2 <= 1) put(x, y, c, r);
+    }
+  };
+  const line = (x0, y0, x1, y1, w, c, r) => { const n = Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2) + 1; for (let i = 0; i <= n; i++) { const q = i / n, x = x0 + (x1 - x0) * q, y = y0 + (y1 - y0) * q; for (let a = 0; a < w; a++) for (let b = 0; b < w; b++) put(x + a - (w >> 1), y + b - (w >> 1), c, r); } };
+  const path = (pts, w, c, r) => { for (let i = 1; i < pts.length; i++) line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], typeof w === 'function' ? w(i) : w, c, r); };
+  const inPoly = (pts, x, y) => { let k = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) k = !k; } return k; };
+  const poly = (pts, c, r) => {
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    for (let y = Math.floor(Math.min(...ys)); y <= Math.ceil(Math.max(...ys)); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.ceil(Math.max(...xs)); x++) if (inPoly(pts, x, y)) put(x, y, c, r);
+  };
+  // recolour what's drawn: fn(x, y, colour, region) gives a colour or nothing
+  const tint = (fn) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (reg[i] < 0) continue; const c = fn(x, y, col[i], reg[i]); if (c) col[i] = c; } };
+  const done = (soft = [], keep = []) => {
+    const out = col.slice(), id = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? -1 : reg[y * W + x];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const r = id(x, y); if (r < 0) continue; let c = col[y * W + x];
+      if (keep.includes(c)) continue;
+      const up = id(x, y - 1), dn = id(x, y + 1), rt = id(x + 1, y);
+      if (!soft.includes(r) && [up, dn, rt, id(x - 1, y)].some(n => n > r && !soft.includes(n))) c = tone(c, -0.3);
+      else if (up < r) c = tone(c, 0.16);
+      else if (dn < r) c = tone(c, -0.16);
+      else if (rt < r) c = tone(c, -0.1);
+      out[y * W + x] = c;
+    }
+    return { W, H, px: out };
+  };
+  return { W, H, col, reg, put, ell, line, path, poly, inPoly, tint, done };
+}
+// an animal's poses cropped to one box, so its anchor never jumps between them: [[key, pixels]], the anchor (ax,
+// ay) in the uncropped grid (for a standing thing the ground row's x and the row under it)
+function spriteSet(into, list, ax, ay) {
+  const { W } = list[0][1]; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+  for (const [, p] of list) p.px.forEach((c, i) => { if (c) { const x = i % W, y = (i / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
+  y1 = Math.max(y1, ay - 1);
+  for (const [k, p] of list) {
+    const px = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) px.push(p.px[y * W + x]);
+    const c = pixCanvas({ W: x1 - x0 + 1, H: y1 - y0 + 1, px }); c.ax = ax - x0 + 1; c.ay = ay - y0 + 1; into[k] = c;
+  }
+}
+// one sprite cropped to itself, its anchor kept (a swimmer's middle, a bird's)
+function spriteOne(p, ax, ay) {
+  const { W, H } = p; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+  p.px.forEach((c, i) => { if (c) { const x = i % W, y = (i / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } });
+  const px = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) px.push(p.px[y * W + x]);
+  const c = pixCanvas({ W: x1 - x0 + 1, H: y1 - y0 + 1, px }); c.ax = ax - x0 + 1; c.ay = ay - y0 + 1; return c;
+}
+
+// THE RED FOX, facing right: rust over a darker back, a white throat and cheek and a white tip to a brush as long as
+// its body, black stockings and black backs to its ears. 't1' 't2' the trot, 's' sitting with its brush round its
+// feet, 'n' nose down in the grass, listening, 'p' the mousing pounce (diving nose first), 'c' curled asleep
+function foxPixels(pose) {
+  const W = 44, H = 30, GY = 26, P = painter(W, H);
+  const C = { fur: '#c5602a', back: '#9e4a20', pale: '#f3e9da', belly: '#e7cfae', leg: '#2b201b', legF: '#1f1714', ear: '#2b201b', nose: '#151010', eye: '#0a0a0a', tip: '#f6f1e8' };
+  const R = { legF: 0, tail: 1, hide: 2, leg: 3, head: 4, ear: 5, tailF: 6 };
+  // a frame that tilts the whole fox about its middle (the pounce dives nose first)
+  const a = pose === 'p' ? 0.62 : 0, o = [18, GY - 9], T = ([x, y]) => [o[0] + (x - o[0]) * Math.cos(a) - (y - o[1]) * Math.sin(a), o[1] + (x - o[0]) * Math.sin(a) + (y - o[1]) * Math.cos(a)];
+  const L = (pts, w, c, r) => P.path(pts.map(T), w, c, r), E = (x, y, rx, ry, c, r, b = 0) => { const p = T([x, y]); P.ell(p[0], p[1], rx, ry, c, r, a + b); };
+  const leg = (hx, hy, fx, fy, far) => { const c = far ? C.legF : C.leg, r = far ? R.legF : R.leg, m = [(hx + fx) / 2, (hy + fy) / 2]; L([[hx, hy], m], 2, far ? C.back : C.fur, r); L([m, [fx, fy]], 2, c, r); };
+  const head = (hx, hy, down) => {
+    // the skull, a long fine snout, the white cheek and jaw, two tall ears black at the back
+    if (down) {
+      E(hx, hy, 3, 2.6, C.fur, R.head); L([[hx + 1, hy + 1], [hx + 3, hy + 4]], 2, C.fur, R.head); P.put(...T([hx + 3, hy + 5]), C.nose, R.head);
+      L([[hx - 2, hy - 1], [hx - 2, hy - 5]], 2, C.ear, R.ear); L([[hx, hy - 2], [hx + 1, hy - 5]], 2, C.fur, R.ear); P.put(...T([hx + 1, hy - 5]), C.ear, R.ear);
+      P.put(...T([hx + 1, hy - 1]), C.eye, R.head);
+      return;
+    }
+    E(hx, hy, 3.2, 2.6, C.fur, R.head);
+    L([[hx + 2, hy], [hx + 6, hy + 1]], 2, C.fur, R.head);
+    P.put(...T([hx + 7, hy + 1]), C.nose, R.head);
+    for (const [x, y] of [[hx - 1, hy + 2], [hx, hy + 2], [hx + 1, hy + 2], [hx + 2, hy + 2], [hx + 3, hy + 2], [hx + 4, hy + 2], [hx + 2, hy + 1]]) P.put(...T([x, y]), C.pale, R.head);
+    P.put(...T([hx + 1, hy - 1]), C.eye, R.head);
+    P.poly([[hx - 3, hy - 1.5], [hx - 0.5, hy - 1.5], [hx - 2.2, hy - 6.5]].map(T), C.ear, R.ear);
+    P.poly([[hx - 0.5, hy - 1.5], [hx + 2, hy - 1.5], [hx + 0.5, hy - 6]].map(T), C.fur, R.ear);
+    P.put(...T([hx + 0.5, hy - 5]), C.ear, R.ear);
+  };
+  const brush = (pts, r) => { L(pts, (i) => i === 1 ? 4 : i === pts.length - 1 ? 3 : 5, C.fur, r); const e = pts[pts.length - 1], f = pts[pts.length - 2]; L([[e[0] + (f[0] - e[0]) * 0.25, e[1] + (f[1] - e[1]) * 0.25], e], 3, C.tip, r); };
+  if (pose === 'c') {
+    // curled asleep: a ball, the head tucked, the brush round over the nose
+    E(16, GY - 4.5, 8, 4.5, C.fur, R.hide);
+    E(24, GY - 5, 3.2, 2.6, C.fur, R.head); L([[26, GY - 4], [28, GY - 3]], 2, C.fur, R.head); P.put(29, GY - 3, C.nose, R.head);
+    P.put(24, GY - 5, C.leg, R.head); P.put(25, GY - 5, C.leg, R.head);
+    P.poly([[20.5, GY - 6.5], [24, GY - 6.5], [21.5, GY - 11.5]], C.ear, R.ear); P.poly([[23.5, GY - 6.5], [26, GY - 6.5], [24.5, GY - 10]], C.fur, R.ear);
+    brush([[9, GY - 2], [14, GY - 1], [20, GY - 1], [26, GY - 1], [30, GY - 2]], R.tailF);
+  } else if (pose === 's') {
+    // sitting: the haunch down, the chest up, front legs straight, the brush round the feet
+    E(14, GY - 5, 6, 4.5, C.fur, R.hide);
+    E(19, GY - 10, 4, 5.5, C.fur, R.hide);
+    leg(19, GY - 7, 19, GY, 1); leg(21, GY - 7, 21, GY, 0);
+    head(22, GY - 17, false);
+    brush([[9, GY - 3], [12, GY - 1], [18, GY - 1], [24, GY - 1]], R.tailF);
+  } else {
+    // standing on four: the barrel, the chest, the legs (trot: diagonal pairs reaching), the brush out behind
+    const tr = pose === 't1' ? 1 : pose === 't2' ? -1 : 0, hy = GY - 8;
+    E(17, GY - 10, 8.5, 3.6, C.fur, R.hide);
+    E(25, GY - 11, 3.8, 3.8, C.fur, R.hide);
+    leg(13, hy, 13 - 3 * tr, GY, 1); leg(24, hy, 24 + 3 * tr, GY, 1);
+    leg(11, hy, 11 + 3 * tr, GY, 0); leg(26, hy, 26 - 3 * tr, GY, 0);
+    if (pose === 'n') {
+      L([[25, GY - 12], [30, GY - 7]], 4, C.fur, R.hide);
+      E(31.5, GY - 5, 3, 2.4, C.fur, R.head, 0.7); L([[32.5, GY - 4], [34.5, GY - 1]], 2, C.fur, R.head); P.put(35, GY - 1, C.nose, R.head);
+      P.put(32, GY - 3, C.pale, R.head); P.put(33, GY - 2, C.pale, R.head); P.put(32, GY - 6, C.eye, R.head);
+      P.poly([[28.5, GY - 6.5], [31.5, GY - 7.5], [29.5, GY - 12]], C.ear, R.ear); P.poly([[31, GY - 7.5], [34, GY - 7], [33.5, GY - 11.5]], C.fur, R.ear); P.put(33, GY - 10, C.ear, R.ear); P.put(33, GY - 11, C.ear, R.ear);
+    }
+    else head(29, GY - 14, false);
+    brush(pose === 'p' ? [[10, GY - 11], [6, GY - 12], [2, GY - 14], [0, GY - 16]] : [[10, GY - 11], [6, GY - 11], [2, GY - 10], [0, GY - 9]], R.tail);
+  }
+  // the back a shade darker, the throat and the belly pale
+  P.tint((x, y, c, r) => {
+    if (r !== R.hide) return;
+    let up = 0; for (let k = 1; k <= 2; k++) if (y - k >= 0 && P.reg[(y - k) * W + x] === R.hide) up++;
+    if (up < 1 && c === C.fur) return C.back;
+    const dn = y + 1 < H && P.reg[(y + 1) * W + x] < 0;
+    if (pose !== 'c' && dn && c === C.fur) return pose === 's' && x > 17 ? C.pale : C.belly;
+    if (pose !== 'c' && pose !== 'n' && x >= (pose === 's' ? 21 : 26) && y > (pose === 's' ? GY - 13 : GY - 12)) return C.pale;
+  });
+  return P.done([], [C.eye, C.nose]);
+}
+
+// THE COTTONTAIL: grey brown, a darker back, pale under, the white scut, long ears with a darker rim. 's' sitting,
+// hunched; 'h' mid hop, stretched out; 'a' sitting up, ears up, watching you
+function rabbitPixels(pose) {
+  const W = 22, H = 18, GY = 15, P = painter(W, H);
+  const C = { fur: '#9b8467', back: '#7c6950', belly: '#e8decd', scut: '#f8f4ec', ear: '#8c7659', rim: '#5f4f3c', eye: '#0a0a0a', foot: '#7c6950' };
+  const R = { earF: 0, hide: 1, foot: 2, head: 3, ear: 4, scut: 5 };
+  if (pose === 'h') {
+    P.line(6, GY - 4, 2, GY - 1, 2, C.foot, R.foot);
+    P.ell(10, GY - 5, 6, 3, C.fur, R.hide, -0.12);
+    P.line(14, GY - 4, 17, GY - 1, 1, C.foot, R.foot);
+    P.ell(16, GY - 7, 2.6, 2.2, C.fur, R.head);
+    P.line(14, GY - 9, 10, GY - 11, 2, C.ear, R.earF); P.line(15, GY - 9, 12, GY - 12, 2, C.ear, R.ear);
+    P.ell(4, GY - 6, 1.6, 1.6, C.scut, R.scut);
+    P.put(17, GY - 8, C.eye, R.head);
+  } else {
+    const up = pose === 'a';
+    P.ell(8, GY - 3, 4, 3, C.fur, R.hide);
+    P.ell(10, up ? GY - 6 : GY - 4, up ? 3.6 : 4.4, up ? 4.6 : 3.4, C.fur, R.hide);
+    P.line(5, GY, 10, GY, 1, C.foot, R.foot); P.put(13, GY, C.foot, R.foot); P.put(13, GY - 1, C.foot, R.foot);
+    const hx = up ? 12.5 : 13.5, hy = up ? GY - 10.5 : GY - 6.5;
+    P.ell(hx, hy, 2.6, 2.3, C.fur, R.head);
+    P.line(hx - 1.5, hy - 2, hx - 2.5, hy - 7, 2, C.ear, R.earF); P.line(hx - 0.5, hy - 2, hx, hy - 7.5, 2, C.ear, R.ear);
+    P.ell(4, GY - 4, 1.6, 1.6, C.scut, R.scut);
+    P.put(Math.round(hx + 1), Math.round(hy - 1), C.eye, R.head);
+  }
+  P.tint((x, y, c, r) => {
+    if (r === R.ear && (y + 1 >= H || P.reg[(y + 1) * W + x] !== R.ear) && P.reg[y * W + x + 1] !== R.ear) return;
+    if (r === R.ear && P.reg[y * W + x - 1] !== R.ear) return C.rim;
+    if (r !== R.hide) return;
+    if (y > 0 && P.reg[(y - 1) * W + x] !== R.hide) return C.back;
+    if (y + 1 < H && P.reg[(y + 1) * W + x] !== R.hide && x > 8) return C.belly;
+  });
+  return P.done([R.scut], [C.eye]);
+}
+
+// THE MALLARDS on the tarn, floating (the waterline the bottom row) and now and then bottoms up: the drake's bottle
+// green head, white collar, chestnut breast, grey flanks, black stern and its curl; the hen mottled brown; both with
+// the blue speculum on the wing. 'f' floating, 'u' upended
+function duckPixels(pose, hen) {
+  const W = 22, H = 16, WL = 13, P = painter(W, H);
+  const C = hen ? { head: '#7d5f40', crown: '#4e3a27', neck: '#8c6c4a', breast: '#86664a', flank: '#9a7a58', wing: '#6e5338', stern: '#7a5c3e', bill: '#d0883a', spec: '#3d58b4', tail: '#b7a088' }
+    : { head: '#2d6f3f', crown: '#1f5432', neck: '#f2f0ea', breast: '#7c3e25', flank: '#b4b0a7', wing: '#8d877c', stern: '#1d1d22', bill: '#e3c13c', spec: '#3d58b4', tail: '#e9e6df' };
+  const R = { body: 0, wing: 1, head: 2, bill: 3, tail: 4 };
+  const clip = () => { for (let y = WL + 1; y < H; y++) for (let x = 0; x < W; x++) { P.col[y * W + x] = null; P.reg[y * W + x] = -1; } };
+  if (pose === 'u') {
+    // bottoms up: the stern in the air, the tail a point, orange feet paddling
+    P.ell(10, WL - 1.5, 5, 2.5, C.flank, R.body);
+    P.poly([[6, WL - 2], [14, WL - 2], [11.5, WL - 8], [9.5, WL - 8]], C.stern, R.wing);
+    P.line(10.5, WL - 8, 10.5, WL - 10, 2, C.tail, R.tail);
+    P.line(6, WL - 4, 4, WL - 6, 1, '#e07a2c', R.tail); P.line(14, WL - 4, 16, WL - 6, 1, '#e07a2c', R.tail);
+    P.put(8, WL - 2, C.spec, R.wing); P.put(9, WL - 2, C.spec, R.wing);
+    clip(); return P.done([], ['#e07a2c']);
+  }
+  P.ell(9, WL - 2, 7, 3, C.flank, R.body);
+  P.ell(14, WL - 3, 3, 2.8, C.breast, R.body);
+  P.ell(8, WL - 3, 4.5, 1.8, C.wing, R.wing);
+  P.put(7, WL - 3, C.spec, R.wing); P.put(8, WL - 3, C.spec, R.wing); P.put(9, WL - 3, C.spec, R.wing);
+  P.ell(3, WL - 3, 2, 2, C.stern, R.body);
+  if (!hen) { P.put(3, WL - 6, C.stern, R.tail); P.put(4, WL - 6, C.stern, R.tail); P.put(4, WL - 5, C.stern, R.tail); }
+  P.put(1, WL - 3, C.tail, R.tail); P.put(1, WL - 4, C.tail, R.tail);
+  P.line(15, WL - 5, 16, WL - 7, 2, C.head, R.head);
+  P.ell(16.5, WL - 8, 2.4, 2.1, C.head, R.head);
+  P.line(18.5, WL - 8, 20.5, WL - 7, 1, C.bill, R.bill); P.put(19, WL - 7, C.bill, R.bill);
+  P.put(17, WL - 9, '#0a0a0a', R.head);
+  if (!hen) { P.put(15, WL - 5, C.neck, R.head); P.put(16, WL - 5, C.neck, R.head); P.put(17, WL - 5, C.neck, R.head); }
+  P.tint((x, y, c, r) => {
+    if (r === R.head && y <= WL - 10) return C.crown;
+    if (hen && (r === R.body || r === R.wing) && ((x * 7 + y * 13) % 5 === 0)) return tone(c, -0.22);
+  });
+  clip();
+  return P.done([], ['#0a0a0a']);
+}
+
+// THE GREAT BLUE HERON at the tarn's edge: slate blue, a pale neck streaked down its front, a white face with the
+// black crown stripe and its plume, a long dagger of a yellow bill, long dark legs. 'st' standing, neck in its S;
+// 'hu' hunched, the neck sunk into the shoulders; 'rc' reaching, stalking low; 'sk' the strike, bill in the water
+function heronPixels(pose) {
+  const W = 34, H = 40, GY = 37, P = painter(W, H);
+  const C = { body: '#6e8399', back: '#56697d', neck: '#c3c8cd', streak: '#3a4048', face: '#f4f4f0', crown: '#151619', bill: '#e0a83a', leg: '#4a4639', legF: '#3a372d', thigh: '#8a5a3e', plume: '#d8dce0', eye: '#e8c24a' };
+  const R = { legF: 0, body: 1, leg: 2, neck: 3, head: 4, bill: 5 };
+  const low = pose === 'rc' || pose === 'sk';
+  P.line(12, GY, 12, GY - 12, 1, C.legF, R.legF); P.put(11, GY, C.legF, R.legF); P.put(13, GY, C.legF, R.legF);
+  P.line(14, GY, low ? 15 : 14, GY - 12, 1, C.leg, R.leg); P.put(15, GY, C.leg, R.leg); P.put(13, GY, C.leg, R.leg);
+  P.ell(12.5, GY - 16, 6, 3.4, C.body, R.body, low ? -0.15 : -0.5);
+  P.line(8, GY - 13, 4, GY - 11, 2, C.back, R.body);
+  P.put(13, GY - 13, C.thigh, R.body); P.put(14, GY - 13, C.thigh, R.body);
+  let neck, hd, bill;
+  if (pose === 'hu') { neck = [[15, GY - 18], [16, GY - 21]]; hd = [16.5, GY - 22.5]; bill = [[18, GY - 22], [24, GY - 20]]; }
+  else if (pose === 'rc') { neck = [[16, GY - 17], [19, GY - 20], [22, GY - 21]]; hd = [23.5, GY - 21.5]; bill = [[25, GY - 21], [31, GY - 19]]; }
+  else if (pose === 'sk') { neck = [[16, GY - 16], [20, GY - 12], [23, GY - 7]]; hd = [24, GY - 5.5]; bill = [[25, GY - 4], [28, GY + 0.5]]; }
+  else { neck = [[15, GY - 18], [17, GY - 22], [15, GY - 26], [16, GY - 30]]; hd = [17, GY - 31.5]; bill = [[18.5, GY - 31], [25, GY - 29.5]]; }
+  P.path(neck, (i) => i === 1 ? 3 : 2, C.neck, R.neck);
+  // the shaggy plumes off the base of the neck
+  const nb = neck[0]; for (let k = 0; k < 3; k++) P.put(nb[0] + 1 + k, nb[1] + 2 + (k % 2), C.plume, R.neck);
+  // the streak down the front of the neck
+  for (let i = 1; i < neck.length; i++) { const [x0, y0] = neck[i - 1], [x1, y1] = neck[i]; for (let q = 0.2; q < 1; q += 0.34) P.put(x0 + (x1 - x0) * q + 1, y0 + (y1 - y0) * q, C.streak, R.neck); }
+  P.ell(hd[0], hd[1], 2.2, 1.7, C.face, R.head);
+  P.line(hd[0] - 2, hd[1] - 1, hd[0] + 1, hd[1] - 1, 1, C.crown, R.head);
+  P.line(hd[0] - 2, hd[1] - 1, hd[0] - 6, hd[1], 1, C.crown, R.head);
+  P.put(hd[0] + 1, hd[1], C.eye, R.head);
+  P.path([bill[0], bill[1]], 1, C.bill, R.bill); P.put(bill[0][0], bill[0][1] + 1, C.bill, R.bill);
+  return P.done([], [C.eye, C.crown]);
+}
+// the heron in flight, side on: neck folded back into the shoulders, legs trailing, the great slow wings
+function heronFlyPixels(up) {
+  const W = 40, H = 34, P = painter(W, H), cy = 18;
+  const C = { body: '#6e8399', wing: '#5b6f84', tip: '#2c333c', neck: '#c3c8cd', face: '#f4f4f0', crown: '#151619', bill: '#e0a83a', leg: '#4a4639' };
+  const R = { wingF: 0, leg: 1, body: 2, neck: 3, head: 4, wing: 5 };
+  P.line(9, cy + 1, 1, cy + 2, 1, C.leg, R.leg);
+  P.ell(17, cy, 7, 2.8, C.body, R.body);
+  P.path([[23, cy - 1], [26, cy - 3], [25, cy - 1]], 3, C.neck, R.neck);
+  P.ell(27, cy - 2.5, 2, 1.6, C.face, R.head); P.put(26, cy - 3.5, C.crown, R.head); P.put(27, cy - 3.5, C.crown, R.head);
+  P.line(29, cy - 2, 35, cy - 1, 1, C.bill, R.head);
+  const wing = (dy, far) => { const r = far ? R.wingF : R.wing, c = far ? tone(C.wing, -0.15) : C.wing; P.poly([[13, cy - 1], [21, cy - 1], [17, cy + dy], [8, cy + dy * 1.15]], c, r); P.line(8, cy + dy * 1.15, 13, cy + dy * 1.05, 2, C.tip, r); };
+  if (up) { wing(-15, true); wing(-13, false); } else { wing(12, true); wing(11, false); }
+  return P.done([], [C.crown]);
+}
+
+// THE MAGPIE (black-billed): black head and breast, a white belly and white shoulder, wings and a long tail that
+// shine blue and green. 'st' standing, tail cocked; 'pk' pecking; 'f1' 'f2' a flutter, wings up and down
+function magpiePixels(pose) {
+  const W = 26, H = 20, GY = 16, P = painter(W, H);
+  const C = { blk: '#16181d', white: '#f2f2ee', wing: '#24406e', tail: '#1f5552', bill: '#0e0f12', leg: '#1a1a1e' };
+  const R = { legF: 0, tail: 1, body: 2, wing: 3, head: 4, leg: 5 };
+  const fly = pose === 'f1' || pose === 'f2', pk = pose === 'pk';
+  if (!fly) { P.line(12, GY, 12, GY - 2, 1, C.leg, R.leg); P.put(13, GY, C.leg, R.leg); }
+  const by = fly ? GY - 6 : GY - 5;
+  P.line(10, by + 1, 2, by - (pk ? 6 : fly ? 1 : 1), 2, C.tail, R.tail);
+  P.ell(12.5, by, 3.8, 2.6, C.blk, R.body, pk ? 0.35 : fly ? -0.1 : -0.55);
+  P.ell(13, by + 1.2, 2.2, 1.4, C.white, R.body, fly ? 0 : -0.5);
+  if (pk) { P.ell(16, GY - 2, 2, 1.8, C.blk, R.head); P.line(17, GY - 1, 18, GY, 1, C.bill, R.head); }
+  else { const hy = fly ? by - 2 : by - 4; P.ell(15.5, hy, 2, 1.8, C.blk, R.head); P.line(17, hy, 18.5, hy, 1, C.bill, R.head); }
+  if (fly) {
+    const dy = pose === 'f1' ? -7 : 6;
+    P.poly([[9, by - 1], [14, by - 1], [12, by + dy], [7, by + dy * 1.1]], C.wing, R.wing);
+    P.line(7, by + dy * 1.1, 10, by + dy * 0.95, 2, C.white, R.wing);
+  } else {
+    P.ell(11.5, by - 0.5, 3.2, 1.4, C.wing, R.wing, pk ? 0.35 : -0.55);
+    P.put(13, by - 2, C.white, R.wing); P.put(14, by - 3, C.white, R.wing);
+  }
+  return P.done([], []);
+}
+
+// birds seen from above as they fly, drawn for eight headings (0 up the screen, then clockwise): f(bx, by) maps a
+// bird's own frame (bx out along the right wing, by forward) to the grid
+function skyBird(draw, S) {
+  const out = [];
+  for (let h = 0; h < 8; h++) {
+    const th = h * Math.PI / 4, c = (S - 1) / 2, ct = Math.cos(th), st = Math.sin(th), P = painter(S, S);
+    const f = ([bx, by]) => [c + bx * ct + by * st, c + bx * st - by * ct];
+    const E = (bx, by, rx, ry, col, r) => { const p = f([bx, by]); P.ell(p[0], p[1], rx, ry, col, r, th); };
+    const L = (pts, w, col, r) => P.path(pts.map(f), w, col, r);
+    const keep = draw(P, f, E, L) || [];
+    out.push(spriteOne(P.done([], keep), c, c));
+  }
+  return out;
+}
+const mirror = (pts) => pts.map(([x, y]) => [-x, y]);
+// the gull (the California gull, Utah's own): white, a grey mantle and black wingtips; gliding or mid flap
+const gullDraw = (flap) => (P, f, E, L) => {
+  const wing = flap ? [[-1, 0], [-2.5, 0.8], [-4.8, 0.2]] : [[-1, 0], [-3.5, 1], [-7.5, -1]];
+  for (const w of [wing, mirror(wing)]) { L(w, 2, '#a9b3ba', 1); const e = w[2], m = w[1]; L([[e[0] + (m[0] - e[0]) * 0.3, e[1] + (m[1] - e[1]) * 0.3], e], 2, '#1d2024', 1); }
+  E(0, 0, 1.1, 2.8, '#f5f6f4', 2); E(0, 2.5, 1.1, 1.1, '#f5f6f4', 2); P.put(...f([0, 4]), '#e8c33c', 3);
+  return ['#e8c33c'];
 };
+// the hawk (a red-tail), soaring: broad brown wings, fingered at the tips, the brick red tail fanned
+const hawkDraw = (P, f, E, L) => {
+  const wing = [[-1, 0.5], [-4, 1.2], [-8, 0.6], [-9.5, -0.4]];
+  for (const w of [wing, mirror(wing)]) { L(w, 3, '#6b4a30', 1); L(w.slice(2), 1, '#2c1f16', 1); }
+  P.poly([[-1.8, -2], [1.8, -2], [2.8, -6], [-2.8, -6]].map(f), '#b5532f', 1);
+  E(0, 0, 1.4, 3, '#7b5638', 2); E(0, 2.8, 1.2, 1.2, '#9a7454', 2);
+};
+// the Canada goose: grey brown wings, the long black neck, the white chin strap, a white band over a black tail
+const gooseDraw = (up) => (P, f, E, L) => {
+  const wing = up ? [[-1, 0.5], [-3, 1], [-4.6, 0.6]] : [[-1, 0.5], [-4, 1], [-7, 0]];
+  for (const w of [wing, mirror(wing)]) { L(w, 2, '#7a6f62', 1); L([w[w.length - 1]], 1, '#3a3530', 1); }
+  E(0, 0, 1.3, 2.6, '#8c8173', 2); L([[0, 2], [0, 4.5]], 1, '#141417', 3); E(0, 5.2, 0.9, 1, '#141417', 3);
+  P.put(...f([1, 5]), '#f2f2ee', 3); P.put(...f([-1, 5]), '#f2f2ee', 3);
+  P.put(...f([0, -2.5]), '#f2f2ee', 3); P.put(...f([0, -3.5]), '#141417', 3);
+  return ['#f2f2ee'];
+};
+// the songbirds crossing the woods: small dark starlings, wings up or out
+const songDraw = (up) => (P, f, E, L) => {
+  const wing = up ? [[-0.5, 0], [-2, 0.5]] : [[-0.5, 0], [-3, -0.5]];
+  for (const w of [wing, mirror(wing)]) L(w, 1, '#3a3640', 1);
+  E(0, 0, 0.9, 1.6, '#2e2b33', 2);
+};
+
+// SWIMMERS, side on and facing right, tilted a (nose up when positive), for drawing half out of the water: prof(d)
+// gives [over, under] the spine d px back from the nose, paint(d, n, part) the colour d back and n above the spine;
+// fins are [part, polygon in (d, n)], part 'back' behind the body, 'body' of it, 'front' over it
+function swimPixels({ L, prof, paint, fins }, a) {
+  const S = Math.ceil(L * 1.3 + 16) | 1, P = painter(S, S), c = (S - 1) / 2;
+  const ex = Math.cos(a), ey = -Math.sin(a), nx = -Math.sin(a), ny = -Math.cos(a);
+  const RG = { back: 0, body: 1, front: 2 };
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const rx = x - c, ry = y - c, d = L / 2 - (rx * ex + ry * ey), n = rx * nx + ry * ny;
+    let part = null;
+    for (const [pt, pg] of fins) if ((part === null || RG[pt] > RG[part]) && P.inPoly(pg, d, n)) part = pt;
+    if (d >= 0 && d <= L && part !== 'front') { const [ov, un] = prof(d); if (n <= ov && n >= -un) part = 'body'; }
+    if (part) P.put(x, y, paint(d, n, part), RG[part]);
+  }
+  return spriteOne(P.done([], ['#0c0f12', '#0a0a0a']), c, c);
+}
+const lerpP = (pts) => (t) => { for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [t0, v0] = pts[i - 1], [t1, v1] = pts[i]; return v0 + (v1 - v0) * (t - t0) / (t1 - t0); } return pts[pts.length - 1][1]; };
+// the bottlenose dolphin: grey, darker over the back, pale under, a beak and a melon, a hooked fin
+const DOLPHIN = (() => {
+  const L = 28, ov = lerpP([[0, 0.8], [0.08, 1], [0.16, 2.2], [0.3, 4], [0.55, 4], [0.85, 1.6], [1, 0.8]]), un = lerpP([[0, 0.6], [0.08, 0.8], [0.3, 3.4], [0.55, 3.2], [0.85, 1.2], [1, 0.6]]);
+  return {
+    L, prof: (d) => [ov(d / L), un(d / L)],
+    paint: (d, n, part) => {
+      if (part === 'front') return '#6f8395';
+      if (Math.abs(d - 0.18 * L) < 0.7 && Math.abs(n - 0.6) < 0.7) return '#0c0f12';
+      if (part === 'back' || n > ov(d / L) * 0.2 || d > L) return '#596c7e';
+      return n > -un(d / L) * 0.35 ? '#8c9eae' : '#dfe7ec';
+    },
+    fins: [['body', [[0.42 * L, 3], [0.56 * L, 3], [0.62 * L, 9], [0.57 * L, 8.4], [0.5 * L, 6]]], ['front', [[0.24 * L, -2], [0.33 * L, -2], [0.39 * L, -5.5], [0.34 * L, -5.5]]],
+      ['body', [[L - 1.5, 0.6], [L + 5, 3.4], [L + 3.8, 0], [L + 5, -3.4], [L - 1.5, -0.6]]]],
+  };
+})();
+// the orca: black, the white eye patch, the white chin and belly flaring up the flank behind, the grey saddle; a
+// bull's fin a tall straight blade, a cow's or a calf's hooked
+const orcaOf = (bull, L = 48) => {
+  const ov = lerpP([[0, 2], [0.06, 3.2], [0.25, 7.6], [0.55, 7.8], [0.85, 2.6], [1, 1.1]]), un = lerpP([[0, 1.8], [0.06, 2.8], [0.25, 6.6], [0.5, 7], [0.85, 2], [1, 1]]);
+  const k = L / 48;
+  return {
+    L, prof: (d) => [ov(d / L) * k, un(d / L) * k],
+    paint: (d, n, part) => {
+      const t = d / L, o = ov(t) * k, u = un(t) * k;
+      if (part === 'front') return '#232930';
+      if (part === 'body' && d <= L) {
+        if (((d - 0.17 * L) / (0.075 * L)) ** 2 + ((n - 2.6 * k) / (1.5 * k)) ** 2 <= 1) return '#f1f3f1';
+        if (t > 0.02 && t < 0.46 && n < -u * 0.3) return '#f1f3f1';
+        if (((d - 0.62 * L) / (0.1 * L)) ** 2 + ((n + 1.2 * k) / (2.4 * k)) ** 2 <= 1 && n < 0.6 * k) return '#f1f3f1';
+        if (t > 0.46 && t < 0.62 && n < -u * 0.55) return '#f1f3f1';
+        if (t > 0.5 && t < 0.64 && n > o - 2.2 * k) return '#8f989f';
+      }
+      return '#1b2026';
+    },
+    fins: [['body', bull ? [[0.37 * L, 6.5 * k], [0.5 * L, 6.5 * k], [0.47 * L, 22 * k], [0.45 * L, 22 * k]] : [[0.38 * L, 6.5 * k], [0.5 * L, 6.5 * k], [0.54 * L, 15 * k], [0.49 * L, 14.4 * k], [0.44 * L, 10 * k]]],
+      ['front', [[0.2 * L, -4.5 * k], [0.29 * L, -4.5 * k], [0.33 * L, -10 * k], [0.26 * L, -11 * k]]],
+      ['body', [[L - 1.5, 1 * k], [L + 8 * k, 5.5 * k], [L + 6.5 * k, 0], [L + 8 * k, -5.5 * k], [L - 1.5, -1 * k]]]],
+  };
+};
+// the humpback: slate black over, the throat pleated white, knobs on the head, a small hump of a fin set far back
+// with knuckles behind it, and the great white flippers a third of its length
+const HUMPBACK = (() => {
+  const L = 100;
+  const ov = lerpP([[0, 2.4], [0.04, 3.2], [0.2, 9.6], [0.4, 11], [0.58, 10.6], [0.8, 4.2], [0.92, 2.2], [1, 1.2]]);
+  const un = lerpP([[0, 2], [0.04, 3.4], [0.3, 12.5], [0.45, 12.4], [0.7, 5], [0.9, 1.8], [1, 1]]);
+  const knob = (d) => { const t = d / L; return t > 0.72 && t < 0.88 && Math.sin((t - 0.72) * 120) > 0.5 ? 1 : 0; };
+  return {
+    L, prof: (d) => [ov(d / L) + knob(d), un(d / L)],
+    paint: (d, n, part) => {
+      const t = d / L, h = hash(Math.round(d), Math.round(n), 760);
+      if (part === 'front') return d < 0.34 * L || h < 0.12 ? '#47525c' : h < 0.3 ? '#cfd6d9' : '#e7ecee';
+      if (part === 'body' && d <= L) {
+        if (Math.abs(d - 0.22 * L) < 0.8 && Math.abs(n + 1) < 0.8) return '#0a0a0a';
+        if (t < 0.52 && n < -un(t) * 0.25) return Math.round(n) % 2 ? '#dde2e4' : '#a8b2b8';
+        if (t < 0.2 && n > ov(t) - 2.2 && h < 0.25) return '#59656f';
+        if (h < 0.06) return '#3c4650';
+      }
+      return n > 0 ? '#262d34' : '#323b44';
+    },
+    fins: [['body', [[0.63 * L, 9.5], [0.71 * L, 7.5], [0.69 * L, 13], [0.665 * L, 13]]],
+      ['front', [[0.25 * L, -5], [0.33 * L, -5], [0.63 * L, -16], [0.62 * L, -19.5], [0.56 * L, -18]]],
+      ['body', [[L - 2, 1.4], [L + 16, 9], [L + 13, 0.5], [L + 16, -9], [L - 2, -1.4]]]],
+  };
+})();
+// the humpback's flukes as it dives, up out of the water, the white underside to you, every whale's own blotches
+function flukePixels() {
+  const W = 52, H = 30, P = painter(W, H), cx = 25.5, B = 29;
+  P.poly([[cx - 3.5, B + 1], [cx - 2, B - 14], [cx + 2, B - 14], [cx + 3.5, B + 1]], '#262d34', 0);
+  const half = (s) => P.poly([[cx, B - 13], [cx + s * 5, B - 18], [cx + s * 13, B - 20], [cx + s * 22, B - 17], [cx + s * 24, B - 13], [cx + s * 20, B - 12], [cx + s * 14, B - 13], [cx + s * 8, B - 11], [cx + s * 2, B - 12]], '#e9edee', 1);
+  half(-1); half(1);
+  P.tint((x, y, c, r) => {
+    if (r !== 1) return;
+    const lo = y + 1 < H && P.reg[(y + 1) * W + x] !== 1, h = hash(x >> 1, y >> 1, 761);
+    if (lo) return x % 2 ? '#1c2228' : '#2c343b';
+    if (h < 0.28 || Math.abs(x - cx) < 3) return '#2a3138';
+  });
+  return spriteOne(P.done([], []), Math.round(cx), B);
+}
+
 // THE REINDEER (Zoe, 2026-12-20: "make mini city's deer reindeer", then "make them a touch more detailed. next to
-// minis they look like a different thing"). Drawn as the Minis are, not as the other critters: parts as regions,
+// minis they look like a different thing"). Drawn as the Minis are (and since, every animal, through painter): parts as regions,
 // each lit (its top a step up, its underside and far side down), a part behind another darkened where they meet,
 // and the 1px K outline round the whole (pixCanvas). Facing right, a little under a Mini's height to the antler
 // tips: a dark brown barrel with a hump over the shoulders, a pale thick neck with a ragged mane hanging off the
@@ -5170,20 +5583,22 @@ const FAUNA_SPR = {};
     const c = pixCanvas({ W: x1 - x0 + 1, H: GY - y0 + 1, px }); c.ax = 24 - x0 + 1; FAUNA_SPR[k] = c;
   }
 }
+// every other animal's sprites (the swimmers' wait for the sea: swimSprites)
 {
-  const RP = { b: '#a48c6c', e: '#8a7255', w: '#f5f0e6', l: '#dccfb6', k: '#2a2019' };
-  FAUNA_SPR.rabS = pixSpr(['.....e..', '....ee..', '....bbb.', '.bbbbbbk', 'wbbbbbb.', '.bllbb..'], RP, 4);
-  FAUNA_SPR.rabH = pixSpr(['......e.', '.....ee.', '.bbbbbbb', 'wbbbbbbk', '..b...b.', '.b.....b'], RP, 4);
-  FAUNA_SPR.duck = pixSpr(['.....gg.', '.....ggy', '.kbbbbr.', '..bbbbb.'], { g: '#2f6b3a', y: '#e0b23a', b: '#9a948a', r: '#7a4a32', k: '#3a3a36' }, 4);
-  FAUNA_SPR.hen = pixSpr(['.....bb.', '.....bby', '.kbbbbb.', '..bbbbb.'], { b: '#8a6e4e', y: '#d09a3a', k: '#5a4632' }, 4);
-  // the dolphin, flat, then sheared nose up (out of the water) and nose down (back in)
-  const DOL = ['.......G.......', '......GG.......', 'G..GGGGGGGGGG..', '.ggggggggggggkg', 'G..llllllllgg..', '.......l.......'], DP = { G: '#4b5f72', g: '#60778b', l: '#c5d3dd', k: '#1c2630' };
-  const shear = (s) => { const H = DOL.length + 7, out = Array.from({ length: H }, () => Array(15).fill('.')); DOL.forEach((r, y) => [...r].forEach((ch, x) => { const yy = y + 3 + Math.round((x - 7) * s); if (ch !== '.' && yy >= 0 && yy < H) out[yy][x] = ch; })); return out.map(r => r.join('')); };
-  FAUNA_SPR.dolUp = pixSpr(shear(-0.42), DP, 7); FAUNA_SPR.dol = pixSpr(shear(0), DP, 7); FAUNA_SPR.dolDn = pixSpr(shear(0.42), DP, 7);
-  FAUNA_SPR.fin = pixSpr(['..G.', '.GG.', 'GGGG'], DP, 2);
+  const S = FAUNA_SPR;
+  spriteSet(S, ['t1', 't2', 's', 'n', 'p', 'c'].map(k => ['fox' + k, foxPixels(k)]), 18, 27);
+  spriteSet(S, ['s', 'h', 'a'].map(k => ['rab' + k, rabbitPixels(k)]), 9, 16);
+  spriteSet(S, [['duckf', duckPixels('f', 0)], ['ducku', duckPixels('u', 0)], ['henf', duckPixels('f', 1)], ['henu', duckPixels('u', 1)]], 10, 14);
+  spriteSet(S, ['st', 'hu', 'rc', 'sk'].map(k => ['her' + k, heronPixels(k)]), 13, 38);
+  S.herf = [spriteOne(heronFlyPixels(1), 17, 18), spriteOne(heronFlyPixels(0), 17, 18)];
+  spriteSet(S, ['st', 'pk', 'f1', 'f2'].map(k => ['mag' + k, magpiePixels(k)]), 12, 17);
+  S.gull = [skyBird(gullDraw(0), 21), skyBird(gullDraw(1), 21)];
+  S.hawk = skyBird(hawkDraw, 25);
+  S.goose = [skyBird(gooseDraw(0), 19), skyBird(gooseDraw(1), 19)];
+  S.song = [skyBird(songDraw(0), 11), skyBird(songDraw(1), 11)];
 }
 // where they live, found once: open ground in the wilds a little way out, off the water and the trails, clear of trunks
-const FAUNA = { deer: [], rabbits: [], ducks: [] };
+const FAUNA = { deer: [], rabbits: [], ducks: [], foxes: [], magpies: [], herons: [] }, HERON_AT = [];
 const wildTreeNear = (u, v, r) => WILD.some(([a, b, k]) => TREES.has(k) && Math.abs(a - u) < r && Math.abs(b - v) < r);
 const faunaOk = (u, v, e0, e1) => { const e = outOf(u, v); return e > e0 && e < e1 && v > 50 && wildWater(u, v) < -16 && trailWild(u, v) > 14 && !wildTreeNear(u, v, 10); };
 {
@@ -5209,12 +5624,35 @@ const faunaOk = (u, v, e0, e1) => { const e = outOf(u, v); return e > e0 && e < 
     FAUNA.rabbits.push({ hu: u, hv: v, u, v, st: 'sit', tm: 1 + hash(k, 3, 710) * 5, face: hash(k, 4, 710) > 0.5 ? 1 : -1, hop: 0, run: 0, du: 0, dv: 0 });
   }
   for (let i = 0; i < 4; i++) FAUNA.ducks.push({ r: 26 + i * 9, a0: i * 1.9, sp: (i % 2 ? -1 : 1) * (0.05 + i * 0.008), hen: i % 2 });
+  // the foxes, three, each its own ground at the woods' edge, apart from each other and from the herds
+  const dens = [];
+  for (let k = 0; k < 900 && dens.length < 3; k++) {
+    const u = -240 + hash(k, 1, 740) * (WORLD_W + 480), v = 80 + hash(k, 2, 740) * (WORLD_H + 260);
+    if (!faunaOk(u, v, 40, 220) || dens.some(h => hyp(h[0] - u, h[1] - v) < 420) || FAUNA.deer.some(d => hyp(d.hu - u, d.hv - v) < 120)) continue;
+    dens.push([u, v]);
+    FAUNA.foxes.push({ fox: 1, hu: u, hv: v, u, v, st: 'sit', tm: 2 + hash(k, 3, 740) * 6, face: hash(k, 4, 740) > 0.5 ? 1 : -1, walked: 0, to: null, sp: 12, z: 0 });
+  }
+  // the magpies, two pairs, on the open ground nearer town
+  const roosts = [];
+  for (let k = 0; k < 900 && roosts.length < 2; k++) {
+    const u = -160 + hash(k, 1, 745) * (WORLD_W + 320), v = 60 + hash(k, 2, 745) * (WORLD_H + 120);
+    if (!faunaOk(u, v, 16, 140) || roosts.some(h => hyp(h[0] - u, h[1] - v) < 500)) continue;
+    roosts.push([u, v]);
+    for (let i = 0; i < 2; i++) FAUNA.magpies.push({ mag: 1, hu: u, hv: v, u: u + i * 7, v: v + i * 3, st: 'st', tm: hash(k, i, 746) * 3, face: i ? -1 : 1, hop: 0, du: 0, dv: 0, z: 0 });
+  }
+  // the heron's fishing spots, just into the water along the tarn's town side (the side the view reaches), in
+  // order round it; it starts at one
+  for (let k = 0; k < 24; k++) {
+    const a = Math.PI * (0.55 + k / 23 * 0.9);
+    for (let r = 30; r < 220; r++) { const u = TARN.u + Math.cos(a) * r, v = TARN.v + Math.sin(a) * r; if (tarnAt(u, v) < 3) { if (!wildTreeNear(u, v, 8)) HERON_AT.push({ u, v }); break; } }
+  }
+  if (HERON_AT.length) { const s = HERON_AT[Math.floor(HERON_AT.length * 0.6)]; FAUNA.herons.push({ heron: 1, at: Math.floor(HERON_AT.length * 0.6), u: s.u, v: s.v, st: 'st', tm: 4, face: -1, z: 0 }); }
 }
 const faceOf = (du, dv, was) => du - dv > 0.01 ? 1 : du - dv < -0.01 ? -1 : was;
-// a reindeer's next spot: near its herd's home, open ground
-function deerSpot(d, far) {
+// a reindeer's next spot (or a fox's, k times as far): near its herd's home, open ground
+function deerSpot(d, far, k0 = 1) {
   for (let k = 0; k < 12; k++) {
-    const a = Math.random() * 6.283, r = (far ? 40 : 10) + Math.random() * (far ? 30 : 26), u = (far ? d.u : d.hu) + Math.cos(a) * r, v = (far ? d.v : d.hv) + Math.sin(a) * r;
+    const a = Math.random() * 6.283, r = ((far ? 40 : 10) + Math.random() * (far ? 30 : 26)) * k0, u = (far ? d.u : d.hu) + Math.cos(a) * r, v = (far ? d.v : d.hv) + Math.sin(a) * r;
     if (faunaOk(u, v, 36, 280) && (!far || !player || hyp(u - player.u, v - player.v) > hyp(d.u - player.u, d.v - player.v))) return { u, v };
   }
   return null;
@@ -5222,7 +5660,25 @@ function deerSpot(d, far) {
 function startle(c) {
   if (c.st === undefined) return;
   if ('buck' in c) { const s = deerSpot(c, true); if (s) { c.to = s; c.st = 'walk'; c.sp = 26; c.spooked = 6; } }
+  else if (c.fox) { const s = deerSpot(c, true, 1.6); if (s) { c.to = s; c.st = 'trot'; c.sp = 38; c.z = 0; c.spooked = 6; } }
+  else if (c.mag) magFly(c, true);
+  else if (c.heron) {
+    // off low over the water to the far side, away from you
+    let best = c.at, bd = -1; HERON_AT.forEach((s, k) => { const d = player ? hyp(s.u - player.u, s.v - player.v) : hyp(s.u - c.u, s.v - c.v); if (d > bd) { bd = d; best = k; } });
+    const s = HERON_AT[best]; c.at = best;
+    Object.assign(c, { st: 'fly', q: 0, fu: c.u, fv: c.v, tu: s.u, tv: s.v, dur: Math.max(2, hyp(s.u - c.u, s.v - c.v) / 34), hz: 24, spooked: 10 }); c.face = faceOf(s.u - c.u, s.v - c.v, c.face);
+  }
   else { c.run = 4; c.tm = 0; c.spooked = 5; }
+}
+// a magpie going somewhere: a hop (short and low) or a flight (up and over)
+function magGo(m, tu, tv, dur, hz) { Object.assign(m, { st: dur > 0.5 ? 'fly' : 'hop', q: 0, fu: m.u, fv: m.v, tu, tv, dur, hz }); m.face = faceOf(tu - m.u, tv - m.v, m.face); }
+function magFly(m, away) {
+  for (let k = 0; k < 12; k++) {
+    let a = Math.random() * 6.283; if (away && player) a = Math.atan2(m.v - player.v, m.u - player.u) + (Math.random() - 0.5) * 1.4;
+    const r = 30 + Math.random() * 40, tu = m.u + Math.cos(a) * r, tv = m.v + Math.sin(a) * r;
+    if (faunaOk(tu, tv, 10, 220) && (away || hyp(tu - m.hu, tv - m.hv) < 90)) { magGo(m, tu, tv, r / 45, 8 + r * 0.12); if (away) m.spooked = 5; return; }
+  }
+  m.tm = 1;
 }
 function stepFauna(dt) {
   if (reduce) return;
@@ -5260,84 +5716,281 @@ function stepFauna(dt) {
     const len = r.run ? 11 : 6;
     r.du = Math.cos(a) * len; r.dv = Math.sin(a) * len; r.face = faceOf(r.du, r.dv, r.face); r.st = 'hop'; r.hop = 0;
   }
+  for (const f of FAUNA.foxes) {
+    f.tm -= dt; if (f.spooked) f.spooked = Math.max(0, f.spooked - dt);
+    const pd = player ? hyp(player.u - f.u, player.v - f.v) : 1e9;
+    if (f.st === 'trot') {
+      const du = f.to.u - f.u, dv = f.to.v - f.v, L = hyp(du, dv), s = Math.min(L, f.sp * dt);
+      if (L < 0.5) { f.st = f.sp > 20 || Math.random() < 0.4 ? 'sit' : 'sniff'; f.tm = 2 + Math.random() * 5; f.sp = 12; continue; }
+      f.u += du / L * s; f.v += dv / L * s; f.walked += s; f.face = faceOf(du, dv, f.face);
+      continue;
+    }
+    if (f.st === 'pounce') {
+      // up and over, nose first into the grass, and a while with its nose in it
+      f.q += dt / 0.7; const q = Math.min(1, f.q);
+      f.u = f.pu + f.du * q; f.v = f.pv + f.dv * q; f.z = Math.sin(q * Math.PI) * 8;
+      if (q >= 1) { f.st = 'sniff'; f.z = 0; f.tm = 1.5 + Math.random() * 2; }
+      continue;
+    }
+    // you coming near: a sleeping fox wakes and sits up to watch you; nearer, it's off
+    if (pd < 120 && !f.spooked) {
+      if (f.st !== 'sit') { f.st = 'sit'; f.tm = 2; }
+      f.face = faceOf(player.u - f.u, player.v - f.v, f.face);
+      if (pd < 64) startle(f);
+      continue;
+    }
+    if (f.tm > 0) continue;
+    const r = Math.random();
+    // listening, nose down, and now and then the pounce, on a mouse only it can hear
+    if (f.st === 'sniff' && r < 0.45) {
+      const du = f.face * 5, dv = -f.face * 5;
+      if (faunaOk(f.u + du, f.v + dv, 20, 260)) { f.st = 'pounce'; f.q = 0; f.pu = f.u; f.pv = f.v; f.du = du; f.dv = dv; continue; }
+    }
+    if (r < 0.6) { f.st = 'sniff'; f.tm = 2 + Math.random() * 4; }
+    else if (r < 0.68 && f.st !== 'rest') { f.st = 'rest'; f.tm = 15 + Math.random() * 20; }
+    else { const s = deerSpot(f, false, 2); if (s) { f.to = s; f.st = 'trot'; } else { f.st = 'sit'; f.tm = 3; } }
+  }
+  for (const m of FAUNA.magpies) {
+    m.tm -= dt; if (m.spooked) m.spooked = Math.max(0, m.spooked - dt);
+    const pd = player ? hyp(player.u - m.u, player.v - m.v) : 1e9;
+    if (m.st === 'fly' || m.st === 'hop') {
+      m.q += dt / m.dur; const q = Math.min(1, m.q);
+      m.u = m.fu + (m.tu - m.fu) * q; m.v = m.fv + (m.tv - m.fv) * q; m.z = Math.sin(q * Math.PI) * m.hz;
+      if (q >= 1) { m.st = 'st'; m.z = 0; m.tm = m.dur > 0.5 ? 1 + Math.random() * 3 : 0.2 + Math.random() * 1.4; }
+      continue;
+    }
+    if (pd < 56 && !m.spooked) { startle(m); continue; }
+    if (m.tm > 0) continue;
+    const r = Math.random();
+    if (r < 0.38) { m.st = 'pk'; m.tm = 0.4 + Math.random() * 1; }
+    else if (r < 0.9) {
+      // a hop or two about the pair's ground
+      let a = Math.random() * 6.283; if (hyp(m.u - m.hu, m.v - m.hv) > 26) a = Math.atan2(m.hv - m.v, m.hu - m.u);
+      const tu = m.u + Math.cos(a) * 4, tv = m.v + Math.sin(a) * 4;
+      if (faunaOk(tu, tv, 10, 220)) magGo(m, tu, tv, 0.2, 1.5);
+      else m.tm = 0.5;
+    } else magFly(m, false);
+  }
+  const iced = seasonNow().ice >= 0.6;
+  for (const h of FAUNA.herons) {
+    if (iced) continue;
+    h.tm -= dt; if (h.spooked) h.spooked = Math.max(0, h.spooked - dt);
+    const pd = player ? hyp(player.u - h.u, player.v - h.v) : 1e9;
+    if (h.st === 'fly' || h.st === 'wade') {
+      h.q += dt / h.dur; const q = Math.min(1, h.q);
+      h.u = h.fu + (h.tu - h.fu) * q; h.v = h.fv + (h.tv - h.fv) * q; h.z = h.st === 'fly' ? Math.sin(q * Math.PI) * h.hz : 0;
+      if (q >= 1) { h.st = h.st === 'fly' ? 'st' : 'rc'; h.z = 0; h.tm = 3 + Math.random() * 4; }
+      continue;
+    }
+    if (pd < 90 && !h.spooked) { startle(h); continue; }
+    if (h.tm > 0) continue;
+    const r = Math.random();
+    if (h.st === 'rc' && r < 0.5) { h.st = 'sk'; h.tm = 0.5; }
+    else if (h.st === 'st' && r < 0.3) { h.st = 'hu'; h.tm = 8 + Math.random() * 14; }
+    else if (h.st === 'st' && r < 0.55) {
+      // a slow step or two along the edge to the next spot, stalking
+      h.at = Math.max(0, Math.min(HERON_AT.length - 1, h.at + (Math.random() < 0.5 ? 1 : -1))); const s = HERON_AT[h.at];
+      Object.assign(h, { st: 'wade', q: 0, fu: h.u, fv: h.v, tu: s.u, tv: s.v, dur: Math.max(1, hyp(s.u - h.u, s.v - h.v) / 2.5) }); h.face = faceOf(s.u - h.u, s.v - h.v, h.face);
+    }
+    else if (h.st === 'st' && r < 0.8) { h.st = 'rc'; h.tm = 3 + Math.random() * 4; }
+    else { h.st = 'st'; h.tm = 4 + Math.random() * 8; }
+  }
 }
-// the reindeer, rabbits and ducks, standing things on the board, sorted with the trees
+// the animals on the ground, standing things on the board, sorted with the trees
 function faunaItems(add, vis) {
+  const S = FAUNA_SPR, near = (c, r) => player && hyp(player.u - c.u, player.v - c.v) < r;
   FAUNA.deer.forEach((d, i) => {
     const pose = d.st === 'walk' ? (Math.floor(d.walked / 3) % 2 ? 'w' : 's') : d.st === 'graze' ? 'g' : 's';
-    const s = FAUNA_SPR['deer' + d.buck + pose], u = Math.round(d.u), v = Math.round(d.v);
+    const s = S['deer' + d.buck + pose], u = Math.round(d.u), v = Math.round(d.v);
     if (vis(u, v, s)) add({ kind: 'critter', c0: d, s, u, v, flip: d.face < 0, sh: 15, id: 'fd' + i }, fpAt(u, v, 6));
   });
+  FAUNA.foxes.forEach((f, i) => {
+    const pose = f.st === 'trot' ? (Math.floor(f.walked / 2.5) % 2 ? 't1' : 't2') : f.st === 'pounce' ? (f.q < 0.8 ? 'p' : 'n') : f.st === 'sniff' ? 'n' : f.st === 'rest' ? 'c' : 's';
+    const s = S['fox' + pose], u = Math.round(f.u), v = Math.round(f.v), z = Math.round(f.z || 0);
+    if (vis(u, v, s, z)) add({ kind: 'critter', c0: f, s, u, v, z, flip: f.face < 0, sh: 9, id: 'fx' + i }, fpAt(u, v, 4));
+  });
   FAUNA.rabbits.forEach((r, i) => {
-    const s = r.st === 'hop' ? FAUNA_SPR.rabH : FAUNA_SPR.rabS, u = Math.round(r.u), v = Math.round(r.v), z = r.st === 'hop' ? Math.round(Math.sin(r.hop * Math.PI) * 3) : 0;
-    if (vis(u, v, s, z)) add({ kind: 'critter', c0: r, s, u, v, z, flip: r.face < 0, sh: 3, id: 'fr' + i }, fpAt(u, v));
+    const s = r.st === 'hop' ? S.rabh : near(r, 100) ? S.raba : S.rabs, u = Math.round(r.u), v = Math.round(r.v), z = r.st === 'hop' ? Math.round(Math.sin(r.hop * Math.PI) * 3) : 0;
+    if (vis(u, v, s, z)) add({ kind: 'critter', c0: r, s, u, v, z, flip: r.face < 0, sh: 5, id: 'fr' + i }, fpAt(u, v));
   });
-  if (seasonNow().ice < 0.6) FAUNA.ducks.forEach((k, i) => {
-    const a = k.a0 + (reduce ? 0 : t * k.sp), u = Math.round(TARN.u + Math.cos(a) * k.r), v = Math.round(TARN.v + Math.sin(a) * k.r * 0.8);
-    const s = k.hen ? FAUNA_SPR.hen : FAUNA_SPR.duck;
-    if (vis(u, v, s)) add({ kind: 'critter', s, u, v, flip: faceOf(-Math.sin(a) * k.sp, Math.cos(a) * k.sp * 0.8, 1) < 0, wake: 1, id: 'fk' + i }, fpAt(u, v));
+  FAUNA.magpies.forEach((m, i) => {
+    const s = m.st === 'fly' ? (Math.floor(t * 10 + i) % 2 ? S.magf1 : S.magf2) : m.st === 'pk' ? S.magpk : S.magst, u = Math.round(m.u), v = Math.round(m.v), z = Math.round(m.z || 0);
+    if (vis(u, v, s, z)) add({ kind: 'critter', c0: m, s, u, v, z, flip: m.face < 0, sh: 3, id: 'fm' + i }, fpAt(u, v));
   });
+  if (seasonNow().ice < 0.6) {
+    // the mallards, round and round, now and then one bottoms up
+    FAUNA.ducks.forEach((k, i) => {
+      const a = k.a0 + (reduce ? 0 : t * k.sp), u = Math.round(TARN.u + Math.cos(a) * k.r), v = Math.round(TARN.v + Math.sin(a) * k.r * 0.8);
+      const up = !reduce && mod(t + i * 7.3, 17 + i * 3) < 2.6, s = S[(k.hen ? 'hen' : 'duck') + (up ? 'u' : 'f')];
+      if (vis(u, v, s)) add({ kind: 'critter', s, u, v, flip: faceOf(-Math.sin(a) * k.sp, Math.cos(a) * k.sp * 0.8, 1) < 0, wake: 7, id: 'fk' + i }, fpAt(u, v));
+    });
+    // the heron, ankle deep at the edge, or over the water on its slow wings
+    FAUNA.herons.forEach((h, i) => {
+      const fl = h.st === 'fly', s = fl ? S.herf[Math.floor(t * 3.5) % 2] : S['her' + (h.st === 'wade' ? 'rc' : h.st)], u = Math.round(h.u), v = Math.round(h.v), z = Math.round(h.z || 0) + (fl ? 14 : 0);
+      if (vis(u, v, s, z)) add({ kind: 'critter', c0: h, s, u, v, z, flip: h.face < 0, sh: fl ? 6 : 4, wake: fl ? 0 : 4, id: 'fh' + i }, fpAt(u, v));
+    });
+  }
 }
-// out at sea, on the ground layer (nothing stands behind the sea): THE POD, two of them, a fin now and then and
-// once in a while a leap; and GULLS wheeling over the shore. Both are drawn before the town, which stands in front
+// out at sea, on the ground layer (nothing stands behind the sea), all drawn half out of the water (drawSwim):
+// THE POD of dolphins, two of them, rolling up to breathe and once in a while a leap; THE ORCAS, a family further
+// out, the bull, two cows and a calf, rolling up in turn with a puff of a blow, now and then one standing up to
+// look about (a spyhop) or breaching; THE HUMPBACK, alone and furthest out, on a long round: three breaths, the
+// back rolling up and over, then the flukes up and down it goes, and once in a while it comes up all at once out
+// of the sea and falls back in a burst of white. And GULLS wheeling over the shore. Drawn before the town
 const PODS = [{ cu: 420, R: 380, v: -84, w: 0.011, n: 3 }, { cu: 900, R: 340, v: -138, w: -0.009, n: 2 }];
+const ORCAS = { cu: 640, R: 460, v: -196, w: 0.006, who: ['bull', 'cow', 'calf', 'cow'] };
+const HUMP = { cu: 320, R: 340, v: -268, w: 0.004, per: 96 };
 const GULLS = [[260, -36, 38], [860, -64, 46], [-160, -30, 30], [WORLD_W + 120, -44, 34]];
 const flying = (L) => !reduce && L.dark < 0.55 && wxShown.rain < 0.5 && wxShown.storm < 0.2 && wxShown.snow < 0.6;
+// the swimmers' sprites by tilt, built the first time anyone looks out to sea
+const SWIM_A = [-0.6, -0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45, 0.6];
+let SWIM = null;
+function swimSprites() {
+  if (SWIM) return SWIM;
+  const set = (M, as) => as.map(a => [a, swimPixels(M, a)]);
+  SWIM = { dol: set(DOLPHIN, SWIM_A), bull: set(orcaOf(1), [...SWIM_A, 1.45]), cow: set(orcaOf(0), [...SWIM_A, 1.45]), calf: set(orcaOf(0, 32), SWIM_A),
+    hump: set(HUMPBACK, [-0.3, -0.15, 0, 0.15, 0.3, 0.6, 0.9, 1.15]), fluke: flukePixels() };
+  return SWIM;
+}
+const swimAt = (set, a) => set.reduce((b, f) => Math.abs(f[0] - a) < Math.abs(b[0] - a) ? f : b)[1];
+// a swimmer with its middle at (x, cy) and the sea's face at wy: what's above the water drawn, what's under it a
+// shadow in the water (fading as it goes deeper), and a line of foam where it breaks the surface
+function drawSwim(s, x, wy, cy, flip) {
+  const top = cy - s.ay, cut = Math.max(0, Math.min(s.height, wy - top));
+  if (x + s.width < -4 || x - s.width > BW + 4 || top > BH || top + s.height < 0) return;
+  ctx.save(); if (flip) { ctx.translate(x, 0); ctx.scale(-1, 1); x = 0; }
+  const dx = x - s.ax;
+  if (cut > 0) ctx.drawImage(s, 0, 0, s.width, cut, dx, top, s.width, cut);
+  const deep = 0.16 * Math.max(0, Math.min(1, 1 - (cy - wy) / (s.height * 0.6)));
+  if (cut < s.height && deep > 0.01) { ctx.globalAlpha = deep; ctx.drawImage(s, 0, cut, s.width, s.height - cut, dx, top + cut, s.width, s.height - cut); ctx.globalAlpha = 1; }
+  if (cut > 0 && cut < s.height) {
+    let a = -1, b = -1; const row = cut * s.width; for (let i = 0; i < s.width; i++) if (s.alpha[row + i]) { if (a < 0) a = i; b = i; }
+    if (a >= 0) { ctx.fillStyle = 'rgba(244,251,250,0.8)'; ctx.fillRect(dx + a - 1, wy, b - a + 3, 1); ctx.fillStyle = 'rgba(244,251,250,0.4)'; ctx.fillRect(dx + a - 3, wy + 1, b - a + 7, 1); }
+  }
+  ctx.restore();
+}
+// a blow, a column of mist off the water that spreads and fades (a whale's tall, an orca's a puff)
+function drawBlow(x, wy, q, big) {
+  const N = big ? 22 : 8, H = Math.round(N * Math.min(1, q * 4)), A = 0.85 * (1 - q) ** 0.7, f = Math.floor(t * 8);
+  for (let j = 0; j < H; j++) {
+    const w = Math.round(1 + (j / N) ** 1.4 * (big ? 9 : 3)), y = wy - 1 - j - Math.round(q * (big ? 5 : 2)), x0 = Math.round(x - w / 2);
+    for (let i = 0; i < w; i++) {
+      // a mist, not a column: each droplet there or not, thinner toward the edges and the top
+      const e = Math.abs(i - (w - 1) / 2) / (w / 2 + 0.5), h = hash(i + x0, j, 771 + f);
+      if (h > 0.97 - e * 0.45 - (j / N) * 0.2) continue;
+      ctx.fillStyle = 'rgba(240,248,250,' + (A * (0.6 + 0.4 * h)).toFixed(2) + ')'; ctx.fillRect(x0 + i, y, 1, 1);
+    }
+  }
+}
+// white water thrown up where something big goes in: q from 0 (the moment) to 1 (gone)
+function drawSplash(x, wy, q, r) {
+  if (q < 0 || q > 1) return;
+  ctx.fillStyle = 'rgba(244,251,250,' + (0.9 * (1 - q)).toFixed(2) + ')';
+  ctx.fillRect(Math.round(x - r * (0.6 + q)), wy, Math.round(r * 2 * (0.6 + q)), 1);
+  for (let k = 0; k < r; k++) { const a = hash(k, r, 772) * 2 - 1, h = Math.sin(Math.min(1, q * 1.6) * Math.PI) * r * (0.5 + hash(k, r, 773)); ctx.fillRect(Math.round(x + a * r * (0.4 + q * 0.6)), Math.round(wy - 1 - h), 1, 1 + (k % 2)); }
+}
+// which of the eight ways a flying thing heads, on the screen, from its way on the ground
+const headOf = (du, dv) => mod(Math.round(Math.atan2(du - dv, -(du + dv) / 2) / (Math.PI / 4)), 8);
 function drawPodsGulls(L) {
   if (reduce) return;
+  const S = swimSprites();
   for (const [pi, P] of PODS.entries()) for (let k = 0; k < P.n; k++) {
     // each pod swims slowly up and down the coast, turning at either end
     const ph = t * P.w + pi * 2, dirP = Math.cos(ph) * Math.sign(P.w) >= 0 ? 1 : -1;
     const per = 11 + k * 3 + pi * 2, p = mod(t + k * 3.7 + pi * 5, per) / per;
-    const base = P.cu + Math.sin(ph) * P.R - dirP * k * 16, v = P.v + k * 9 + Math.sin(t * 0.2 + k) * 4;
+    const base = P.cu + Math.sin(ph) * P.R - dirP * k * 18, v = P.v + k * 9 + Math.sin(t * 0.2 + k) * 4, wy = scr(base, v).y;
     const leaping = p < 0.11 && hash(k + pi * 7, Math.floor((t + k * 3.7 + pi * 5) / per), 720) < 0.45;
     if (leaping) {
-      const q = p / 0.11, u = base + dirP * q * 26, z = Math.round(Math.sin(q * Math.PI) * 12), s = q < 0.36 ? FAUNA_SPR.dolUp : q < 0.64 ? FAUNA_SPR.dol : FAUNA_SPR.dolDn, c = scr(u, v, z);
-      if (c.x < -20 || c.x > BW + 20 || c.y < -30 || c.y > BH + 10) continue;
-      if (dirP < 0) { ctx.save(); ctx.translate(c.x, 0); ctx.scale(-1, 1); ctx.drawImage(s, -s.ax, c.y - s.ay + 3); ctx.restore(); } else ctx.drawImage(s, c.x - s.ax, c.y - s.ay + 3);
-      // the splash, going out and coming back in
-      for (const [e, at] of [[q, base], [1 - q, base + dirP * 26]]) if (e < 0.25) { const g = scr(at, v); ctx.fillStyle = 'rgba(244,251,250,' + (0.9 - e * 3) + ')'; ctx.fillRect(g.x - 3, g.y, 7, 1); ctx.fillRect(g.x - 1, g.y - 1 - Math.round((0.25 - e) * 8), 1, 1); ctx.fillRect(g.x + 2, g.y - 2 - Math.round((0.25 - e) * 6), 1, 1); }
+      const q = p / 0.11, u = base + dirP * q * 28, z = Math.sin(q * Math.PI) * 13, c = scr(u, v);
+      drawSwim(swimAt(S.dol, 0.6 - 1.2 * q), c.x, c.y, Math.round(c.y - z + 2), dirP < 0);
+      drawSplash(scr(base, v).x, wy, q * 3, 5); drawSplash(scr(base + dirP * 28, v).x, wy, q * 3 - 2, 5);
     } else if (p > 0.16 && p < 0.42) {
-      // the fin, gliding, a thin wake off it
-      const u = base + dirP * (p - 0.16) * 30, c = scr(u, v), s = FAUNA_SPR.fin;
-      if (c.x < -10 || c.x > BW + 10 || c.y < -10 || c.y > BH + 10) continue;
-      ctx.drawImage(s, c.x - s.ax, c.y - s.ay);
-      ctx.fillStyle = 'rgba(244,251,250,0.55)'; ctx.fillRect(c.x - (dirP > 0 ? 6 : -3), c.y + 1, 4, 1);
+      // a roll: up, the blowhole and the fin over, and down again
+      const q = (p - 0.16) / 0.26, u = base + dirP * q * 30, c = scr(u, v);
+      drawSwim(swimAt(S.dol, 0.32 * (1 - 2 * q)), c.x, c.y, Math.round(c.y + 2 + (1 - Math.sin(q * Math.PI)) * 9), dirP < 0);
+    }
+  }
+  {
+    const O = ORCAS, ph = t * O.w, dir = Math.cos(ph) * Math.sign(O.w) >= 0 ? 1 : -1;
+    O.who.forEach((w, k) => {
+      const per = 10 + k * 1.7, cyc = Math.floor((t + k * 2.3) / per), p = mod(t + k * 2.3, per) / per;
+      const base = O.cu + Math.sin(ph) * O.R - dir * k * 24, v = O.v + (k % 2 ? 11 : -4) + Math.sin(t * 0.15 + k) * 3;
+      const set = w === 'bull' ? S.bull : w === 'calf' ? S.calf : S.cow, L0 = w === 'calf' ? 32 : 48, roll = w === 'calf' ? 1 : hash(k, cyc, 770);
+      if (roll < 0.08 && p < 0.34) {
+        // the spyhop: straight up, head and shoulders out, a look round, and back down
+        const q = p / 0.34, c = scr(base, v), up = Math.min(1, Math.sin(q * Math.PI) * 1.7);
+        drawSwim(swimAt(set, 1.45), c.x, c.y, Math.round(c.y + 10 + (1 - up) * 32), dir < 0);
+      } else if (roll < 0.16 && p < 0.14) {
+        const q = p / 0.14, u = base + dir * q * 38, z = Math.sin(q * Math.PI) * 18, c = scr(u, v);
+        drawSwim(swimAt(set, 0.6 - 1.2 * q), c.x, c.y, Math.round(c.y - z + 4), dir < 0);
+        drawSplash(scr(base, v).x, c.y, q * 3, 8); drawSplash(scr(base + dir * 38, v).x, c.y, q * 2.4 - 1.4, 10);
+      } else if (p < 0.3) {
+        const q = p / 0.3, u = base + dir * q * 32, c = scr(u, v);
+        drawSwim(swimAt(set, 0.26 * (1 - 2 * q)), c.x, c.y, Math.round(c.y + 2.5 + (1 - Math.sin(q * Math.PI)) * 15), dir < 0);
+        if (q > 0.3 && q < 0.65) drawBlow(c.x + dir * L0 * 0.25, c.y, (q - 0.3) / 0.35, false);
+      }
+    });
+  }
+  {
+    const H = HUMP, ph = t * H.w, dir = Math.cos(ph) * Math.sign(H.w) >= 0 ? 1 : -1, cyc = Math.floor(t / H.per), s = mod(t, H.per);
+    const base = H.cu + Math.sin(ph) * H.R, v = H.v, c = scr(base, v), wy = c.y, fl = dir < 0;
+    if (s < 5 && hash(cyc, 1, 775) < 0.35) {
+      // the breach: up out of the sea nose first, over onto its side, and down in a burst of white
+      const q = s / 5, up = q < 0.4, a = up ? 1.15 : 1.15 - (q - 0.4) / 0.6 * 0.95, dep = up ? 44 - q / 0.4 * 76 : -32 + (q - 0.4) / 0.6 * 60, x = c.x + dir * Math.round(q * 24);
+      drawSwim(swimAt(S.hump, a), x, wy, Math.round(wy + dep), fl);
+      drawSplash(c.x, wy, q * 2.5, 12); drawSplash(x + dir * 20, wy, (q - 0.72) * 3, 22);
+    }
+    for (const at of [8, 17, 26]) if (s > at && s < at + 6) {
+      // a breath: the back rolls up and over, the blow first
+      const q = (s - at) / 6, x = c.x + dir * Math.round(q * 20);
+      drawSwim(swimAt(S.hump, 0.14 * (1 - 2 * q)), x, wy, Math.round(wy + 6 + (1 - Math.sin(q * Math.PI)) * 20), fl);
+      if (q > 0.22 && q < 0.7) drawBlow(x + dir * 30, wy, (q - 0.22) / 0.48, true);
+    }
+    if (s > 35 && s < 39) { const q = (s - 35) / 4, x = c.x + dir * Math.round(q * 16); drawSwim(swimAt(S.hump, -0.3 * q), x, wy, Math.round(wy + 5 + (1 - Math.sin(q * Math.PI)) * 18), fl); }
+    if (s > 38 && s < 45) {
+      // the flukes, up, a moment, and down, dripping
+      const q = (s - 38) / 7, r = q < 0.3 ? q / 0.3 : q < 0.55 ? 1 : 1 - (q - 0.55) / 0.45, x = c.x + dir * 22;
+      drawSwim(S.fluke, x, wy, Math.round(wy + 2 + (1 - r) * 30), false);
+      if (q > 0.55 && q < 0.95) { ctx.fillStyle = 'rgba(244,251,250,0.7)'; for (let k = 0; k < 6; k++) { const dx = Math.round((hash(k, 3, 776) - 0.5) * 40), dy = Math.round(mod(t * 30 + k * 7, 20)); ctx.fillRect(x + dx, wy - 22 + Math.round((1 - r) * 30) + dy, 1, 1); } }
     }
   }
   if (!flying(L)) return;
   GULLS.forEach(([cu, cv, r], k) => {
-    const a = t * (0.3 + k * 0.04) * (k % 2 ? -1 : 1) + k * 2, u = cu + Math.cos(a) * r, v = cv + Math.sin(a) * r * 0.7, c = scr(u, v, 44 + Math.sin(t * 0.5 + k) * 6);
-    if (c.x < -6 || c.x > BW + 6 || c.y < -6 || c.y > BH + 6) return;
-    drawBird(c.x, c.y, Math.floor(t * 3 + k) % 5 === 0, '#f4f6f6', '#8a959c');
+    const w = (0.3 + k * 0.04) * (k % 2 ? -1 : 1), a = t * w + k * 2, u = cu + Math.cos(a) * r, v = cv + Math.sin(a) * r * 0.7, c = scr(u, v, 44 + Math.sin(t * 0.5 + k) * 6);
+    if (c.x < -12 || c.x > BW + 12 || c.y < -12 || c.y > BH + 12) return;
+    const s = FAUNA_SPR.gull[Math.floor(t * 3 + k) % 5 === 0 ? 1 : 0][headOf(-Math.sin(a) * w, Math.cos(a) * w * 0.7)];
+    ctx.drawImage(s, c.x - s.ax, c.y - s.ay);
   });
 }
-// a bird a few pixels across: wings level gliding, or up mid flap
-function drawBird(x, y, up, body, tip) {
-  ctx.fillStyle = body;
-  if (up) { ctx.fillRect(x - 2, y - 2, 1, 1); ctx.fillRect(x - 1, y - 1, 1, 1); ctx.fillRect(x + 1, y - 1, 1, 1); ctx.fillRect(x + 2, y - 2, 1, 1); }
-  else { ctx.fillRect(x - 2, y - 1, 2, 1); ctx.fillRect(x + 1, y - 1, 2, 1); }
-  ctx.fillRect(x, y, 1, 1);
-  if (tip) { ctx.fillStyle = tip; ctx.fillRect(x - 3, up ? y - 3 : y, 1, 1); ctx.fillRect(x + 3, up ? y - 3 : y, 1, 1); }
-}
-// over everything, high up: A FLOCK crossing the woods now and then, and A HAWK soaring over the foothills
+// over everything, high up: A FLOCK of starlings crossing the woods now and then, A HAWK (a red-tail) soaring over
+// the foothills, and a V of CANADA GEESE going over, high, every few minutes
 const FLOCKS = [{ a: [-330, WORLD_H + 120], b: [-170, -40], per: 70, go: 34, n: 7 }, { a: [WORLD_W + 120, -30], b: [WORLD_W + 340, WORLD_H + 160], per: 85, go: 40, n: 5 },
   { a: [-160, WORLD_H + 300], b: [WORLD_W + 160, WORLD_H + 220], per: 110, go: 48, n: 6 }];
+const GEESE = [{ a: [WORLD_W + 420, WORLD_H + 520], b: [-520, -320], per: 170, go: 64, n: 9, z: 190, off: 0 }, { a: [-420, WORLD_H + 260], b: [WORLD_W + 520, -240], per: 230, go: 72, n: 7, z: 210, off: 95 }];
 function drawSkyBirds(L) {
   if (!flying(L)) return;
+  const on = (c, m) => c.x > -m && c.x < BW + m && c.y > -m && c.y < BH + m;
   FLOCKS.forEach((F, f) => {
     const q = mod(t + f * 23, F.per) / F.go; if (q > 1) return;
-    const u = F.a[0] + (F.b[0] - F.a[0]) * q, v = F.a[1] + (F.b[1] - F.a[1]) * q;
+    const u = F.a[0] + (F.b[0] - F.a[0]) * q, v = F.a[1] + (F.b[1] - F.a[1]) * q, h = headOf(F.b[0] - F.a[0], F.b[1] - F.a[1]);
     for (let k = 0; k < F.n; k++) {
       const ou = (hash(k, f, 730) - 0.5) * 40 + Math.sin(t * 0.9 + k) * 3, ov = (hash(k, f, 731) - 0.5) * 40, c = scr(u + ou, v + ov, 120 + hash(k, f, 732) * 30);
-      if (c.x < -4 || c.x > BW + 4 || c.y < -4 || c.y > BH + 4) continue;
-      drawBird(c.x, c.y, Math.floor(t * 7 + k * 1.3) % 2 === 0, '#3c3a3e');
+      if (!on(c, 6)) continue;
+      const s = FAUNA_SPR.song[Math.floor(t * 7 + k * 1.3) % 2][h]; ctx.drawImage(s, c.x - s.ax, c.y - s.ay);
+    }
+  });
+  GEESE.forEach((G) => {
+    const q = mod(t + G.off, G.per) / G.go; if (q > 1) return;
+    const du = G.b[0] - G.a[0], dv = G.b[1] - G.a[1], n = hyp(du, dv), fu = du / n, fv = dv / n, h = headOf(du, dv), u = G.a[0] + du * q, v = G.a[1] + dv * q;
+    for (let k = 0; k < G.n; k++) {
+      // the V: each one back along the way and out to a side of the one ahead
+      const row = Math.ceil(k / 2), side = k === 0 ? 0 : k % 2 ? -1 : 1, c = scr(u - fu * row * 10 - fv * side * row * 9, v - fv * row * 10 + fu * side * row * 9, G.z + Math.sin(t * 0.6 + k) * 1.5);
+      if (!on(c, 12)) continue;
+      const s = FAUNA_SPR.goose[Math.floor(t * 3.2 + k * 0.7) % 2][h]; ctx.drawImage(s, c.x - s.ax, c.y - s.ay);
     }
   });
   const a = t * 0.12, c = scr(520 + Math.cos(a) * 90, WORLD_H + 260 + Math.sin(a) * 60, 170);
-  if (c.x > -6 && c.x < BW + 6 && c.y > -6 && c.y < BH + 6) {
-    ctx.fillStyle = '#4a3a2c'; ctx.fillRect(c.x - 4, c.y, 9, 1); ctx.fillRect(c.x - 1, c.y - 1, 3, 1); ctx.fillStyle = '#6a5440'; ctx.fillRect(c.x - 5, c.y + 1, 1, 1); ctx.fillRect(c.x + 5, c.y + 1, 1, 1); ctx.fillRect(c.x, c.y + 1, 1, 1);
-  }
+  if (on(c, 14)) { const s = FAUNA_SPR.hawk[headOf(-Math.sin(a) * 90, Math.cos(a) * 60)]; ctx.drawImage(s, c.x - s.ax, c.y - s.ay); }
 }
 // the shade the wilds' crowns throw on their own ground, baked once at half a unit's resolution as the ground
 // needs it: an alpha mask over the wilds' extent, read by wildGround
@@ -6445,10 +7098,10 @@ function drawItem(it, L, beat, glows, glowing) {
     if (!reduce && it.b.wait <= 0) { ctx.fillStyle = 'rgba(220,250,255,0.75)'; for (let k = 0; k < 5; k++) { const q = mod(t * 1.6 + k / 5, 1); ctx.fillRect(Math.round(c.x + (hash(k, Math.floor(t * 1.6 + k / 5), 7) - 0.5) * 10), Math.round(c.y + q * (it.z - 2)), 1, 1); } }
   }
   if (it.kind === 'critter') {
-    // a reindeer's or a rabbit's shadow under it, a duck's ripple round it
+    // an animal's shadow under it (on the ground under it when it's up), a swimmer's or a wader's ripple round it
     const g = it.z ? scr(it.u, it.v) : c;
     if (it.sh) { ctx.fillStyle = 'rgba(16,36,30,0.22)'; ctx.fillRect(g.x - it.sh, g.y - 1, it.sh * 2, 2); }
-    if (it.wake) { ctx.fillStyle = 'rgba(244,251,250,0.45)'; ctx.fillRect(c.x - 5, c.y + 1, 11, 1); }
+    if (it.wake) { ctx.fillStyle = 'rgba(244,251,250,0.45)'; ctx.fillRect(c.x - it.wake, c.y + 1, it.wake * 2 + 1, 1); }
   }
   if (it.kind === 'mini' || it.kind === 'me') {
     // a soft shadow at the feet, an ellipse on the ground as everything's is; yours ringed in Tria teal. A short

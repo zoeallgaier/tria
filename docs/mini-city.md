@@ -380,9 +380,33 @@ clear (`SEASON_TINT`), never grey; only the weather brings grey. The weather cal
 mountains' (`mtn`) further out, branches take snow only while it's cold, still water freezes from its shallows in
 (never the sea; the ducks leave). Ground tiles re-bake a tile a frame when `groundKey` moves (`tile.sk`).
 `?snow=0..1` lays snow for a look.
+**EVERY ANIMAL REDRAWN; ORCAS, A HUMPBACK, FOXES AND THREE BIRDS (2026-12-20)** (Zoe: "redesign the other animals, add
+orcas and a humpback whale, add 2-4 bird species", then "add foxes too"). Every animal is now drawn as the reindeer and
+the Minis are, through one `painter` (regions, the Minis' light, `soft` regions that never darken a neighbour, `keep`
+colours never lit) and `pixCanvas`'s outline; `spriteSet` crops an animal's poses to one box so its anchor never jumps,
+`spriteOne` crops one round its middle. `pixSpr` is gone. One scale against a Mini (about 44 high): a reindeer bull's
+antlers at its head, a fox about a third, a rabbit's ears a quarter. **On the ground** (`faunaItems`, all `critter`
+items, a tap `startle`s any of them): red foxes (`foxPixels`: trot `t1` `t2`, sit `s`, nose down `n`, the mousing
+pounce `p`, curled asleep `c`), three, each its own ground at the woods' edge away from the herds, sitting up to watch
+you within 120 and trotting off within 64; cottontails (`rabbitPixels`: `s`, `h` hop, `a` sitting up while you're
+within 100); BLACK-BILLED MAGPIES (`magpiePixels`), two pairs on open ground nearer town, hopping, pecking, fluttering
+off (`magGo`, `magFly`); mallards (`duckPixels`, floating `f` and bottoms up `u` now and then, drake and hen); a GREAT
+BLUE HERON (`heronPixels`: `st`, `hu` hunched, `rc` stalking, `sk` the strike; `heronFlyPixels`) wading `HERON_AT`,
+spots just into the tarn on its town side (the only side the view reaches, and only zoomed out), flying off low
+over the water when you come within 90; it and the ducks are away while the tarn is frozen. **At sea**
+(`drawPodsGulls`, ground layer) every swimmer is `swimPixels`, a body along its spine (`prof`, `paint`, fins behind,
+of or over the body) tilted by its angle, built once on first look out to sea (`swimSprites`, `SWIM_A`), and drawn by
+`drawSwim` against the sea's face: above it drawn, under it a faint shadow fading with depth, foam where it breaks.
+The dolphins now roll (back and fin up and over) and leap; THE ORCAS (`ORCAS`, `orcaOf`: a bull with the tall blade,
+two cows, a calf) roll in turn with a puff of a blow, now and then a spyhop (straight up, head out) or a breach;
+THE HUMPBACK (`HUMP`, `HUMPBACK`, `flukePixels`), alone and furthest out on a 96 second round: three breaths (a tall
+misty `drawBlow`, the back with its little fin rolling over), an arch, the flukes up and down; in about a third of
+rounds it breaches first (`drawSplash`). **In the air** (`skyBird`: drawn for eight headings, `headOf`): the gulls
+(California gulls) glide and flap, the FLOCK are starlings, the hawk a red-tail, and a V of CANADA GEESE (`GEESE`)
+goes over every few minutes. Checked by staging them beside a Mini (the wilds are mostly off the edge of the view).
 **THE REINDEER (2026-12-20)** (Zoe: "make mini city's deer reindeer", then "make them a touch more detailed. next to
-minis they look like a different thing"): the wilds' mule deer are reindeer, drawn as the Minis are, not as the other
-critters (`reindeerPixels`): parts as regions, each lit (top up a step, underside and far side down), a part behind
+minis they look like a different thing"): the wilds' mule deer are reindeer, drawn as the Minis are, the first of the
+animals to be (`reindeerPixels`): parts as regions, each lit (top up a step, underside and far side down), a part behind
 another darkened where they meet, the 1px K outline round the whole through `pixCanvas`. A dark barrel with a hump
 over the shoulders, a pale thick neck with a ragged mane off the throat, a white rump, short legs in white socks over
 broad hooves, a long dark face. Both sexes wear antlers (`buck` 1 the big rack with the shovel over the face, 0 a
@@ -390,12 +414,12 @@ smaller one); a bull's antler tips stand about level with a Mini's head. Every p
 barrel's middle) never jumps. In code the herd is still `FAUNA.deer` and `FAUNA_SPR.deer<buck><pose>`. All year,
 not only in December.
 **THE WILDS' ANIMALS (2026-12-04)** (Zoe: "add dolphins, deer, birds, etc to the wilderness around mini city.
-subltle"): hand drawn pixel sprites (`pixSpr`, `FAUNA_SPR`), never voxel models, never in WILD (so never kept, never in the shade mask) and never solids. `FAUNA` (found once off
+subltle"): hand drawn pixel sprites (`FAUNA_SPR`; flat `pixSpr` rows until 2026-12-20, `painter` since), never voxel models, never in WILD (so never kept, never in the shade mask) and never solids. `FAUNA` (found once off
 `faunaOk`: open wild ground, off water and trails, clear of trunks) holds reindeer in herds of two or three
 (graze, look, walk; heads up at you within 130 of the hedge), cottontails in the foothills (sit, hop, run off) and
 mallards circling the tarn, each a `critter` item sorted with the trees (`faunaItems`); a tap on a deer or rabbit
 `startle`s it. On the ground layer (the sea is behind everything) `drawPodsGulls`: two `PODS` swimming up and down
-the coast, a fin a while and now and then a leap with its splash, and `GULLS` wheeling over the shore. Over the
+the coast, rolling up to breathe (a fin gliding, until 2026-12-20) and now and then a leap with its splash, and `GULLS` wheeling over the shore. Over the
 items `drawSkyBirds`: `FLOCKS` crossing the woods now and then and a hawk over the foothills. Birds only while
 `flying(L)` (day, no rain, storm or heavy snow); Reduce Motion stills the deer and rabbits and draws no birds or
 dolphins. **Name trap:** My Space already has a `drawSea`; a second one silently replaced it.
