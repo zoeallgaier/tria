@@ -6,6 +6,19 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## Mini City (was Tria City), the Minis and their homes (2026-11-28)
 
+**THE UNDERSTORY, REDRAWN (2026-12-20)** (Zoe, over shots of a winter berry bush and a winter fern: "these need
+to go ... audit and redesign smaller bushes and stuff. trees are good as is"). What was wrong: a shrub was one lumpy
+dome on the ground (`shrub`), so at its few pixels it read as a pebble; a berry bush and a fern were `keep` in
+`DECID`, so in winter the bush was one crimson lump and the fern a rust brown spider (which read as a stump). Now
+the sagebrush, rabbitbrush and berry bushes are `bushO`: a few small clumps on a ring round a top one, each on its
+own stem out of one root, shaded by the light and dark where a clump turns from the camera, so a line of shade
+parts them; `fruit` hangs on the sunny sides (`berry` red, `ember@3`; `berry_1` a serviceberry's dark blue,
+`lupin@1`), `tuft` is rabbitbrush's gold tips. All smaller (box r 9 to 10, was 14 to 18). `berry` left `DECID`:
+evergreen, its berries on it through the snow. `fern` has no `keep`: it turns rust in autumn and dies back over
+winter (a fern stands only while `hash(u, v, 911)` is under its own `leaf`), and its fronds are fewer with narrower
+leaflets further apart. **The stump is gone** (`stumpO` deleted; its share of a clearing is a boulder's); the logs
+stay. The boulders are smaller (r 8 and 11, were 12 and 17). Trees untouched. `shrub` stays for My Space's lot.
+
 **THE PARK'S TREES (2026-12-20)** (Zoe: "make the parks trees smaller but not the xmas tree"). Every tree kind is
 grown twice: full size, and the park's, `kind_s` (`kind_s_1` and on for its variants), at `PARK_G` (0.68) of its
 size. `grow` scales a kind's height, crown, trunk (never under 1.5), fork, lean and a conifer's base and bare

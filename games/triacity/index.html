@@ -2287,16 +2287,51 @@ const shrub = ({ r, h, seed, leaf = 'leaf', flower = null, fp = 0.72, n = 5 }) =
     return null;
   };
 };
+// THE UNDERSTORY'S BUSHES (2026-12-20, Zoe: "these need to go ... audit and redesign smaller bushes and stuff.
+// trees are good as is"): a shrub was one lumpy dome on the ground, so at a few pixels it read as a pebble, and
+// in winter a berry bush kept its leaves as one crimson lump. Now a bush is a few small clumps of leaves on a
+// ring, each up on its own short stem out of one root, a gap of shade between them and the woody stems showing
+// under, so it reads as a plant at its size; `fruit` hangs in pairs on the clumps' sunny sides, `tuft` is a
+// flowering tip over each clump (rabbitbrush's gold)
+const bushO = ({ r, h, seed, leaf = 'leaf', fruit = null, fp = 0.86, tuft = null, n = 4 }) => {
+  const cr = r * 0.42, C = [[0, 0, h - cr * 0.95, cr * 1.05]];
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * 6.283 + hash(k, 1, seed) * 0.9, s = r - cr * (0.9 + hash(k, 2, seed) * 0.2);
+    C.push([Math.cos(a) * s, Math.sin(a) * s, cr + 1.2 + hash(k, 3, seed) * Math.max(0, h - cr * 3), cr * (0.85 + hash(k, 4, seed) * 0.2)]);
+  }
+  return (sw = 0) => (x, y, z) => {
+    if (z < 0 || z > h + 2) return null;
+    const X = x - sw * z / h, Y = y + sw * z / h;
+    for (let j = 0; j < C.length; j++) {
+      const c = C[j], du = X - c[0], dv = Y - c[1], dz = z - c[2], q = hyp(du, dv, dz) / c[3];
+      if (q >= 0.92 + vnoise3(X / 1.6, Y / 1.6, z / 1.6, seed + j) * 0.12) continue;
+      if (q < 0.6) return leaf + '@1';
+      // how far this bit of the clump turns toward the camera: its rim, turned away, is the line between clumps
+      const see = (du + dv + dz) / (1.732 * (hyp(du, dv, dz) || 1)), lit = facing(du, dv, dz), hh = hash(Math.floor(X), Math.floor(Y) + Math.floor(z) * 7, seed + 6);
+      if (tuft && dz > c[3] * 0.3 && hh > 0.35) return lit > 0.5 ? tuft : tuft.replace(/@\d/, '@3');
+      if (see < 0.33) return leaf + '@1';
+      if (fruit && see > 0.36 && hash(Math.floor(X / 1.5), Math.floor(Y / 1.5) + Math.floor(z / 1.5) * 7, seed + 5) > fp) return fruit;
+      return lit > 0.8 ? leaf + '@4' : lit > 0.35 ? (hh > 0.9 ? leaf + '@4' : leaf + '@3') : leaf + '@2';
+    }
+    // the stems: out of one root, up and out to each clump
+    for (let j = 1; j < C.length; j++) {
+      const c = C[j], f = Math.min(1, z / c[2]);
+      if (z < c[2] && hyp(X - c[0] * f, Y - c[1] * f) < 0.8) return 'bark';
+    }
+    return null;
+  };
+};
 // a fern: fronds arching out of its crown, leaflets along them
 const fernO = ({ r = 13, h = 9, seed }) => (sw = 0) => (x, y, z) => {
   if (z < 0 || z > h + 1) return null;
-  for (let k = 0; k < 9; k++) {
-    const a = (k / 9) * Math.PI * 2 + hash(k, 1, seed) * 0.5, L = r * (0.7 + hash(k, 2, seed) * 0.3), ca = Math.cos(a), sa = Math.sin(a);
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2 + hash(k, 1, seed) * 0.6, L = r * (0.7 + hash(k, 2, seed) * 0.3), ca = Math.cos(a), sa = Math.sin(a);
     const s = x * ca + y * sa, w = -x * sa + y * ca; if (s < 0 || s > L) continue;
     const zc = h * Math.sin(Math.PI * Math.min(1, s / L) * 0.85) * (1 - s / L * 0.4) + sw * s / L;
-    if (Math.abs(z - zc) > 1.2) continue;
-    const half = (1 - s / L) * 3 + 0.6;
-    if (Math.abs(w) < 0.6 || (Math.abs(w) < half && mod(s, 2) < 1.1)) return Math.abs(w) < 0.6 ? 'leaf@2' : s > L * 0.7 ? 'lime~+' : 'lime~';
+    if (Math.abs(z - zc) > 1) continue;
+    // (2026-12-20) leaflets narrower and further apart, so a fern is fronds, not a green star of a blob
+    const half = (1 - s / L) * 2.2 + 0.5;
+    if (Math.abs(w) < 0.5 || (Math.abs(w) < half && mod(s, 2.4) < 1)) return Math.abs(w) < 0.5 ? 'leaf@2' : s > L * 0.7 ? 'lime~+' : 'lime~';
   }
   return null;
 };
@@ -2309,13 +2344,6 @@ const logO = ({ L = 26, r = 4.6, seed }) => (x, y, z) => {
   if (z > r * 1.45 && vnoise(x / 4, y / 2, seed) > 0.42) return 'leaf~+';
   if (Math.abs(y) > r * 0.8 && Math.abs(z - r) < 1.2 && hash(Math.floor(x / 3), y > 0 ? 1 : 2, seed) > 0.86) return 'cream@4';
   return hash(Math.floor(x / 2), Math.floor(Math.atan2(y, z - r) * 3), seed) > 0.7 ? 'bark-' : 'bark';
-};
-// a stump, its rings on top, moss down one side
-const stumpO = (x, y, z) => {
-  const d = hyp(x, y), r = 6 + Math.max(0, 2 - z) * 0.8;
-  if (z < 0 || z > 7 || d >= r) return null;
-  if (z > 6) return mod(d, 1.8) < 0.6 ? 'timber@2' : 'timber@4';
-  return x < -2 && vnoise(y / 2, z / 2, 515) > 0.45 ? 'leaf~' : hash(Math.floor(Math.atan2(y, x) * 4), Math.floor(z / 2), 516) > 0.6 ? 'bark-' : 'bark';
 };
 // a boulder, grey granite with lichen and moss on its back
 const boulderO = ({ r = 12, seed }) => (x, y, z) => {
@@ -2484,16 +2512,15 @@ for (const [k, T] of Object.entries(TREE_KINDS)) T.seeds.forEach((s, i) => {
 // a tree of the park's size, of the same kind and variant
 const parkSize = (k) => { const [b, i] = k.split('_'); return TREE_KINDS[b] ? b + '_s' + (i ? '_' + i : '') : k; };
 Object.assign(PLANTS_O, {
-  sage: { m: shrub({ r: 9, h: 9, seed: 551, leaf: 'sage' })(), r: 14, z: 13 },
-  rabbit: { m: shrub({ r: 9, h: 10, seed: 552, leaf: 'sage', flower: 'gold@4', fp: 0.55 })(), r: 14, z: 14 },
-  berry: { m: shrub({ r: 12, h: 14, seed: 553, leaf: 'leaf', flower: 'pearl@4', fp: 0.84, n: 6 })(), r: 18, z: 18 },
-  berry_1: { m: shrub({ r: 10, h: 11, seed: 554, leaf: 'olive', flower: 'blush@3', fp: 0.9, n: 6 })(), r: 16, z: 15 },
-  fern: { m: fernO({ seed: 555 })(), r: 15, z: 11 },
-  fern_1: { m: fernO({ r: 11, h: 7, seed: 556 })(), r: 13, z: 9 },
+  sage: { m: bushO({ r: 6, h: 9, seed: 551, leaf: 'sage', n: 4 })(), r: 9, z: 12 },
+  rabbit: { m: bushO({ r: 5.5, h: 9, seed: 552, leaf: 'sage', tuft: 'gold@4', n: 4 })(), r: 9, z: 12 },
+  berry: { m: bushO({ r: 6.5, h: 10, seed: 553, leaf: 'leaf', fruit: 'ember@3', fp: 0.76, n: 5 })(), r: 10, z: 13 },
+  berry_1: { m: bushO({ r: 6, h: 9, seed: 554, leaf: 'olive', fruit: 'lupin@1', fp: 0.78, n: 4 })(), r: 9, z: 12 },
+  fern: { m: fernO({ r: 10, h: 6, seed: 555 })(), r: 11, z: 8 },
+  fern_1: { m: fernO({ r: 8, h: 5, seed: 556 })(), r: 9, z: 7 },
   log: { m: logO({ seed: 557 }), r: 28, z: 11 },
-  stump: { m: stumpO, r: 8, z: 8 },
-  boulder: { m: boulderO({ seed: 558 }), r: 16, z: 14 },
-  boulder_1: { m: boulderO({ r: 17, seed: 559 }), r: 21, z: 18 },
+  boulder: { m: boulderO({ r: 8, seed: 558 }), r: 11, z: 10 },
+  boulder_1: { m: boulderO({ r: 11, seed: 559 }), r: 14, z: 12 },
   lupine: { m: bloomO({ seed: 561, ink: 'lupin' }), r: 11, z: 17 },
   paint: { m: bloomO({ seed: 562, ink: 'ember', n: 6 }), r: 11, z: 17 },
   reeds: { m: reedsO, r: 10, z: 28 },
@@ -4966,7 +4993,7 @@ const DECOR = [];
    subalpine fir and lodgepole pine with aspen in clonal groves, a CREEK winding down through it out of the hills
    to the sea; to the EAST an aspen and bigtooth maple slope round a mountain TARN, cottonwoods at its shore; to
    the SOUTH the foothills, Gambel oak and juniper scrub over grass gone gold, granite boulders, then conifers
-   further up. Clearings open here and there in wildflowers, ferns, berry bushes, fallen logs and stumps under the
+   further up. Clearings open here and there in wildflowers, ferns, berry bushes, fallen logs under the
    trees, willows and reeds at the water, and a dirt TRAIL out of each end of Main Street and Park South's west
    end into it. Scenery only: a Mini still walks the town (blocked keeps it in), so nothing here is a solid,
    and it is laid out once, from a jittered grid, the same every visit. The ground under it (wildGround) is
@@ -5045,7 +5072,7 @@ function wildKind(u, v, e, reg, r) {
     const x2 = u + hash(u, v, 617) * WILD_CELL, y2 = v + hash(u, v, 618) * WILD_CELL, q = hash(u, v, 619);
     if (wildK(x2, y2) < 4 || !clearOf(x2, y2, 8)) continue;
     let k = null;
-    if (w > 0.45) k = q < 0.16 ? 'fern' : q < 0.24 ? 'fern_1' : q < 0.3 ? 'berry' : q < 0.33 ? 'log' : q < 0.355 ? 'stump' : q < 0.38 ? 'boulder' : null;
+    if (w > 0.45) k = q < 0.16 ? 'fern' : q < 0.24 ? 'fern_1' : q < 0.3 ? 'berry' : q < 0.33 ? 'log' : q < 0.36 ? 'boulder' : null;
     else if (reg === 's') k = q < 0.16 ? 'sage' : q < 0.24 ? 'rabbit' : q < 0.3 ? 'boulder' : q < 0.33 ? 'boulder_1' : q < 0.36 ? 'berry_1' : null;
     else k = q < 0.1 ? 'lupine' : q < 0.17 ? 'paint' : q < 0.23 ? 'berry' : q < 0.27 ? 'sage' : q < 0.29 ? 'boulder' : null;
     if (k) WILD.push([Math.round(x2), Math.round(y2), k]);
@@ -7016,6 +7043,8 @@ function drawCity() {
   const near = (u, v) => { const x = u - v - cx, y = (u + v) / 2 - cy; return x > -R.x && x < BW + R.x && y > -R.down && y < BH + R.up; };
   for (const [u, v, k] of WILD) {
     if (!near(u, v) || ((k === 'lupine' || k === 'paint') && hash(u, v, 909) > SEA.flowers)) continue;
+    // a fern dies back over the winter and comes up again in spring, never a brown spider on the snow
+    if (k[0] === 'f' && k[1] === 'e' && hash(u, v, 911) > SEA.kinds.fern.P.leaf) continue;
     const s = treeSpr(k, true); if (s && vis(u, v, s)) add({ kind: TREES.has(k) ? 'tree' : 'decor', s, u, v, k, id: 'x' + u + ',' + v }, fpAt(u, v));
   }
   for (const [u, v, k] of DECOR) {
@@ -7519,12 +7548,14 @@ function seasonKeys(doy) {
   return o;
 }
 // a broadleaf's own calendar: its autumn `a` days after the town's (before, if less than 0), its spring `s` days
-// after, what its leaves turn to; `keep` holds its leaves all winter, gone brown (ferns, berry scrub); `bloom` a
+// after, what its leaves turn to; `keep` holds its leaves all winter, gone brown (nothing since 2026-12-20, Zoe:
+// "these need to go": a fern dies back over winter, and a berry bush is evergreen, its berries on it through the
+// snow, where both had turned to a rust and a crimson lump); `bloom` a
 // fruit tree's blossom, white or pink by variant
 const DECID = {
   cottonwood: { a: 6, s: 3, turn: 'amber' }, maple: { a: -6, s: 0, turn: 'crimson' }, oak: { a: 2, s: 7, turn: 'rust' },
   aspen: { a: -12, s: -2, turn: 'gold' }, aspen2: { a: -12, s: -2, turn: 'gold' }, fruit: { a: 4, s: -6, turn: 'amber', bloom: true },
-  willow: { a: 10, s: -8, turn: 'straw' }, fern: { a: 0, s: 8, turn: 'rust', keep: true }, berry: { a: -4, s: 2, turn: 'crimson', keep: true },
+  willow: { a: 10, s: -8, turn: 'straw' }, fern: { a: 0, s: 8, turn: 'rust' },
 };
 // the year's own colours, for what a sprite turns to (indexed as RAMP's, so a lit leaf stays lit)
 const SRAMP = {
