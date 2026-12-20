@@ -13,6 +13,60 @@ customiation outline and design ... for now make one base model and then we will
 create subspecies and customization. I just want an outline so the architecture is
 correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
 
+## Every species on the list (2026-12-20)
+
+Zoe, with the species list selected: "lets add the rest of these animals pretty
+please! I love love love these so far", adding therizinosaurus, Dilophosaurus,
+Carnotaurus, shoebill, chickens, ducks, macaws, toucans, archaeopteryx, "dragon
+(ghibli style)" and, in the orb, ammonite, mosasaurus, plesiosaurus, dolphin and
+orca. Her pixel references: theropods walk level with a long tail, the T. rex
+stands up with tiny arms and a pale belly, the Triceratops is round under a big
+frill, every outline thick and dark.
+
+**81 species, about 200 forms**, every one in the maker's field-guide families
+(`KIN_FAMILY_LIST`): Mammals, Birds, Reptiles, Amphibians, Aquatic (the orb's
+swimmers and the crab), Dinosaurs (with the prehistoric sea: plesiosaur,
+mosasaur, ammonite), Bugs, and Mini City's own (the Farmbot and the Dragon). A
+family shows once it has a Kin, so the list stays the one place to add one.
+
+- **A rig a body** (`kinRigOf(k)`: a form's `plan` over its species'):
+  - `quad` grew parts (`kinQuadPart`, stages back, body, head and coat): plates,
+    antlers (`kinAntler`: branch, nub, palm), mane, frill, big ears, spines,
+    armour, wool, trunk, snouts, horns, hooves, whiskers and more; tails
+    (`kinQuadTail`: tuft, piggy, horse, otter, scaly, dino, spiky, club, pom) and
+    coats (`kinQuadCoat`: stripes, rosettes, fawn spots, a crescent, tricolour,
+    a blaze, brindle, a bandit mask). Big cats, deer, elephants, farm animals,
+    the small friends, Triceratops, Stegosaurus, Ankylosaurus, Brachiosaurus.
+  - `biped` (`kinBipedSide`, `kinBipedFront`, with bills by `kinBeakSide`):
+    monkeys and apes sit upright; chickens, ducks, penguins and the shoebill
+    waddle; **theropods lean level** (`f.lean`) with the tail out behind and the
+    legs out under the hips, the T. rex upright with its tail on the ground.
+  - `bird` (`kinBirdSide`, `kinWing`, `kinBirdFront`): parrots, macaws, toucans,
+    owls, songbirds, the condor, Pteranodon and Archaeopteryx, and the Dragon (an
+    original chibi sky dragon: swept horns, whiskers, a mane, membrane wings).
+    **Birds fly to catch up**: following past 20, `F.wantUp` lifts them 7 and
+    the pose is `s-fly0`/`s-fly1`; stopped they land.
+  - `low` (`kinLowSide`, `kinLowFront`): geckos, the bearded dragon, the
+    chameleon, tortoises, frogs.
+  - `crab` (`kinCrab`): four crabs, the hermit in its shell.
+  - `flutter` (`kinFlutter`), always in the air at your shoulder on the orb's
+    life: butterflies, moths, bees, dragonflies, the firefly (it glows at night
+    in its second colour, `drawKinOver`), hummingbirds, bats, the Farmbot.
+  - `float` added the seahorse, octopus (and dumbo), sea turtle, dolphin and
+    orca, plesiosaur, mosasaur and ammonite to the orb.
+  - `KIN_LIFE` maps a rig to a life: flutter lives as float, the rest as quad.
+- **The maker follows the rig**: Wear is the rig's (`kinWearOf`, `KIN_WEAR`),
+  labelled Orb only for an orb; claws only for clawed rigs (`KIN_CLAWED`); body,
+  ears, mouth and nose only on `quad`; the Breed row hides with one form.
+- Faces and wear are shared across rigs (`kinFaceSide`, `kinFaceFront`,
+  `kinWearAt`), so a new rig gets the eyes, cheeks, blush and every hat free.
+- **Statuses** are on the forms (a fifth field, its sentence on the card),
+  written from memory: check each against the IUCN Red List.
+
+Checked headless in WebKit: a sheet a family of every form in every pose (no
+throw, no species in two families), the city with a T. rex, toucan, dolphin and
+firefly out, and every maker tab on three of them.
+
 ## Never hidden behind its Mini (2026-12-20)
 
 Zoe: "Kin often get stuck behind my mini as I walk around and stop. make sure
@@ -113,10 +167,10 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   a `kin jsonb` on `city_homes`, at most 6000 bytes. Until it runs, Kin stay on
   each phone and no one else's Kin show; `saveHome` names the column only once
   the probe answers.
-- **Not built yet**: the `low`, `biped`, `bird`/Avian, `flutter` and `crab` plans
-  (dinosaurs, birds, butterflies, crabs), a back view, riding (the Mini's
-  anchors), the action button saying Pet, holding a small Kin, Kin in
-  Discover's `?watch`.
+- **Not built yet**: a back view, riding (the Mini's anchors), perching and
+  landing on the Mini, the action button saying Pet, holding a small Kin, Kin in
+  Discover's `?watch`. (The other body plans came the same day: see **Every
+  species on the list**.)
 
 ## The words
 
@@ -186,6 +240,10 @@ Minis' light, `soft` and `keep`, the dark outline from `pixCanvas`), the way
 redrawn per frame. A species gives numbers (body length and depth, leg length,
 neck, head size, snout, ear shape, tail) and part functions. A pose gives joint
 angles.
+
+The table is the plan as written; where each species landed is in **Every
+species on the list** (as built, `bird` is Avian, the bat and the hummingbird
+are `flutter`, the sea turtle floats, the axolotl is in the orb).
 
 | Plan | Who | Moves by | Can |
 |---|---|---|---|

@@ -231,13 +231,14 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
-- **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): dogs,
-  cats, bunnies, red panda, capybara, fox, bears on `quad`, and water Kin in a
-  floating orb on `float`. Never "pet". **A Kin needs nothing** (no meter, no
+- **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): every
+  species on the list, 81, on seven rigs (`kinRigOf`: `quad`, `biped`, `bird`,
+  `low`, `crab`, `flutter`, and water Kin in a floating orb on `float`), in
+  field-guide families (`KIN_FAMILY_LIST`). Never "pet". **A Kin needs nothing** (no meter, no
   decay, no count), is never guessed, kept by NAME. Up to twelve saved and named,
   one out (`home.kin` `{v, out, list}`); the Kin maker (`openKinMaker`), a Kin
-  charm (`useKinAsCharm`). Body plans are parametric rigs on the city's
-  `painter`; `biped`, birds, `flutter`, `crab` are next. Needs `kin.sql`
+  charm (`useKinAsCharm`). Rigs are parametric on the city's `painter`, faces
+  and wear shared (`kinFaceSide`, `kinWearAt`); birds fly to catch up. Needs `kin.sql`
   (`Store.kinReady`) to sync and be seen; `saveHome` names `kin` only once ready.
 - **A Kin is never hidden behind its Mini** (2026-12-20): `kinCover` measures it
   off the sprites each frame (`F.hid`), so a new body plan is covered for free;
