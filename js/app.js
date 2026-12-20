@@ -7921,9 +7921,22 @@
           }
           const row = e.target.closest('.feed-side-row');
           if (!row) return;
+          // A circle or a person is a way to their page, not a pick (Zoe,
+          // 2026-12-20: "tapping a circle or user in the leftsidemnu should just
+          // go to that page instead of filter the feed"). Friends is still the
+          // whole feed. goKept: close's callback runs with no user activation.
+          const key = row.dataset.filter;
+          if (key.startsWith('c:')) {
+            const c = Store.community(key.slice(2)) ||
+              Store.communities().find(x => String(x.id) === key.slice(2));
+            return close(() => { if (c) goKept(communityRoute(c)); });
+          }
+          if (key.startsWith('u:')) {
+            return close(() => goKept(`#/u/${encodeURIComponent(key.slice(2))}`));
+          }
           scrim.querySelector('.feed-side-row.is-on')?.classList.remove('is-on');
           row.classList.add('is-on');
-          close(() => pickFeed(row.dataset.filter));
+          close(() => pickFeed(key));
         });
       },
     });

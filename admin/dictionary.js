@@ -53,7 +53,7 @@ window.TRIA_DICTIONARY = [
       { name: 'Updates', code: '#/updates', where: 'Tab 4', say: 'Likes, comments, friend requests, joins. A dot, never a count.' },
       { name: 'Profile', code: '#/profile, #/u/<handle>', where: 'Tab 5', say: 'You or someone else: identity, pins, then their posts with type tabs.' },
       { name: 'Chats', code: '#/chats, chatsBtnEl', where: 'Bar button on My Circle and Discover', say: 'Messages, one to one and groups. Not a tab since 2026-11-05.' },
-      { name: 'The sidebar', code: 'openFeedSide', where: 'My Circle, swipe from the left edge', say: 'Pick one thing to read: Friends, Favorites, your circles, People. Reddit like. Picks only: Explore circles, Mini City and CyberDefense left it 2026-12-20 (the Moments rail\'s places are their way in).' },
+      { name: 'The sidebar', code: 'openFeedSide', where: 'My Circle, swipe from the left edge', say: 'Friends, Favorites, your circles, People. Reddit like. Friends is the whole feed; a circle or a person goes to their page (2026-12-20, it used to narrow the feed to them). Explore circles, Mini City and CyberDefense left it 2026-12-20 (the Moments rail\'s places are their way in).' },
       { name: 'About', code: '#/about', where: 'Profile •••', say: 'What Tria is, the plans, the business page.' },
     ],
   },

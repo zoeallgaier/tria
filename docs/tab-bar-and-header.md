@@ -99,6 +99,13 @@ when Updates first left the tab bar.
 
 ## My Circle's sidebar (2026-11-01)
 
+**A circle or a person is a way to their page, not a pick** (2026-12-20, Zoe:
+"tapping a circle or user in the leftsidemnu should just go to that page instead
+of filter the feed"): a circle row goes to `#/c/<slug>`, a person's to
+`#/u/<username>`, through `goKept` (close's callback has no user activation).
+Friends still picks the whole feed. The `c:`/`u:` filter machinery below
+(`feedMatches`, `feedPool`) stays but nothing sets it now.
+
 **The uneven hamburger on the bar's LEFT slides a tall panel in off the screen's
 left edge**, on My Circle and Discover (the right, My Circle only, until
 2026-11-05, when the bell took the bar back; a pick from Discover goes to My
