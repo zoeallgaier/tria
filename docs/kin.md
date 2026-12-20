@@ -278,7 +278,8 @@ and painted claws and stuff".
   a Polish swatch (`KIN_POLISH`), and Body (three legs, wheels...). **Face** is
   Eyes (Dot, Sparkle, Big, Sleepy, Happy, Wink, Lashes), Eye color (`KIN_IRIS`,
   the low half of the eye), Ears (Natural is the breed's own; Pointy, Floppy,
-  Round, Long, Lop, Tiny override it), Mouth (Smile, Blep, Tongue out, Grin,
+  Round, Long, Lop, Tiny override it; One flop, "lemme just flop one ear", stands one as the breed
+  has it, pointy for a breed whose ears hang, and folds the other over), Mouth (Smile, Blep, Tongue out, Grin,
   Fang), Nose (Natural, Pink, Dark, Heart) and Cheeks (Blush, Big blush,
   Freckles, None). Swimmers get eyes, eye colour and cheeks. **Extras** is what
   it wears (a swimmer's orb).

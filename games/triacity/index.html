@@ -9498,13 +9498,13 @@ const KIN_SPECIES = {
       ['Himalayan', KQ({ ear: 'round', es: 1.1, tail: 'ringed', sn: 0.8 }), ['Rust', 'Dark', 'socks'], 'Red panda', 'Red pandas are endangered in the wild.'],
       ['Chinese', KQ({ ear: 'round', es: 1.15, tail: 'ringed', sn: 0.8 }), ['Deep rust', 'Dark', 'socks'], 'Chinese red panda', 'Red pandas are endangered in the wild.'],
     ] },
-  Capybara: { plan: 'quad', sound: 'note', treat: 'leaf', flav: ['yawn', 'sniff', 'ear'], line: 'The calmest Kin in Mini City.', fx: 'capy',
+  Capybara: { plan: 'quad', sound: 'note', treat: 'leaf', flav: ['yawn', 'sniff', 'ear'], line: 'The calmest Kin in Mini City.',
     coats: [['#a77b52', 'Brown'], ['#8a6342', 'Dark brown'], ['#c49a6c', 'Light']],
     patterns: ['solid', 'muzzle'],
     names: ['Yuzu', 'Pebble', 'Kombu', 'Tater', 'Mocha', 'Spud'],
     forms: [
-      ['Capybara', KQ({ ear: 'tiny', tail: 'none', sn: 2.6, hw: 4.6, hh: 4.4, bw: 7.6, bh: 5, leg: 2.4 }), ['Brown', 'Dark brown', 'solid'], 'Capybara'],
-      ['Yuzu', KQ({ ear: 'tiny', tail: 'none', sn: 2.6, hw: 4.6, hh: 4.4, bw: 7.6, bh: 5, leg: 2.4, fx: 'yuzu' }), ['Brown', 'Dark brown', 'solid'], 'Capybara with a yuzu'],
+      ['Capybara', KQ({ ear: 'tiny', tail: 'none', sn: 2.2, hw: 5.2, hh: 4.6, bw: 6.8, bh: 4.5, leg: 2 }), ['Brown', 'Dark brown', 'solid'], 'Capybara'],
+      ['Yuzu', KQ({ ear: 'tiny', tail: 'none', sn: 2.2, hw: 5.2, hh: 4.6, bw: 6.8, bh: 4.5, leg: 2, fx: 'yuzu' }), ['Brown', 'Dark brown', 'solid'], 'Capybara with a yuzu'],
     ] },
   Fox: { plan: 'quad', sound: 'paw', treat: 'berry', flav: ['wag', 'sniff', 'ear', 'bow', 'yawn'], line: 'Quick, curious, and very fluffy.',
     coats: [['#d46a2c', 'Red'], ['#f6f2ea', 'White'], ['#f2f0ea', 'Snow'], ['#d8d4cc', 'Silver'], ['#e8cc9a', 'Sand'], ['#3a3236', 'Black']],
@@ -9573,7 +9573,9 @@ const KIN_PATTERN_NAME = { solid: 'Solid', twotone: 'Two tone', patches: 'Patche
 // ears and a silly lil tongue sticking out and painted claws and stuff"). 'Natural' is the form's own
 const KIN_EYES = ['Dot', 'Sparkle', 'Big', 'Sleepy', 'Happy', 'Wink', 'Lashes'];
 const KIN_IRIS = [['Natural', '#21140f'], ['Brown', '#7a4526'], ['Blue', '#3a78c8'], ['Green', '#3d9a5a'], ['Gold', '#d9a42a'], ['Violet', '#7a52b8'], ['Pink', '#e0609a']];
-const KIN_EARS = ['Natural', 'Pointy', 'Floppy', 'Round', 'Long', 'Lop', 'Tiny'];
+// One flop (Zoe, 2026-12-20: "lemme just flop one ear"): one ear up as the breed has it (pointy for a breed whose
+// ears already hang), the other folded over
+const KIN_EARS = ['Natural', 'Pointy', 'Floppy', 'One flop', 'Round', 'Long', 'Lop', 'Tiny'];
 const KIN_MOUTH_ = ['Smile', 'Blep', 'Tongue out', 'Grin', 'Fang'];
 const KIN_NOSE = ['Natural', 'Pink', 'Dark', 'Heart'];
 const KIN_CHEEKS = ['Blush', 'Big blush', 'Freckles', 'None'];
@@ -9697,10 +9699,8 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   const W = 32, H = 32, GY = 30, p = painter(W, H);
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0;
   const leg = base === 'hop' ? Math.max(1, f.leg - 1.5) : f.leg;
-  // a capybara's head sits low and forward on its barrel, the crown just over the line of its back, no neck
-  const capy = S.fx === 'capy';
   let bx = 12 + sh, by = GY - leg - f.bh + 1.5, ba = 0;
-  let hx = bx + f.bw - (capy ? 1.6 : 0.8), hy = capy ? by + f.bh * 0.2 - f.hh * 0.78 : by - f.bh - f.hh * 0.25;
+  let hx = bx + f.bw - 0.8, hy = by - f.bh - f.hh * 0.25;
   const lying = base === 'lie' || base === 'sleep';
   if (base === 'sit') { by += 1.2; ba = -0.42; hy -= 0.6; hx -= 1.2; }
   if (lying) { by = GY - f.bh + 0.8; hy = GY - f.hh - 1.2 + (base === 'sleep' ? 0.8 : 0); hx = bx + f.bw + 0.2; }
@@ -9731,8 +9731,6 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   else if (f.tail === 'ringed') { p.path([[tx, ty], [tx - 2.2, ty - 1.4], [tx - 3, ty - 4.2 + wag * 0.5]], 3, C, KR.tail); kinTint(p, [KR.tail], (x, y) => y % 3 === 0, C2); }
   // the body, and a cart under it for a Kin on wheels
   p.ell(bx, by, f.bw, f.bh, C, KR.body, ba);
-  // a capybara is a barrel: a flat back and a flat belly between the round ends
-  if (capy && !ba) p.poly([[bx - f.bw * 0.62, by - f.bh + 0.2], [bx + f.bw * 0.62, by - f.bh + 0.2], [bx + f.bw * 0.62, by + f.bh - 0.3], [bx - f.bw * 0.62, by + f.bh - 0.3]], C, KR.body);
   if (wheels && !lying) {
     p.line(rx - 1.5, by, rx + 1, by + 1, 1, '#c4ccd1', KR.near);
     p.ell(rx - 0.8, GY - 1.6, 1.9, 1.9, '#3a3a40', KR.near); p.put(rx - 0.8, GY - 1.6, '#c4ccd1', KR.dot); keepC.push('#c4ccd1');
@@ -9752,21 +9750,16 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   // the head, the snout
   p.ell(hx, hy, f.hw, f.hh, C, KR.head);
   const snx = hx + f.hw - 1.2 + f.sn * 0.5, sny = hy + f.hh * 0.32;
-  // a capybara's head is a block (Zoe's reference, 2026-12-20): the crown round at the back, the top sloping a
-  // little to a blunt square nose, the end of it a darker brown with the nostril high in it
-  const cTop = hy - f.hh * 0.82, cEnd = hx + f.hw + f.sn, cBot = hy + f.hh * 0.8;
-  if (capy) {
-    p.poly([[hx - 0.5, cTop], [cEnd - 1, cTop + 1.4], [cEnd + 0.3, cTop + 2.4], [cEnd + 0.3, cBot - 1.2], [cEnd - 0.9, cBot], [hx - 0.5, cBot]], C, KR.head);
-    kinTint(p, [KR.head], (x, y) => x >= cEnd - 2.6 && y > cTop + 1, tone(C, -0.26));
-  } else if (f.sn > 0) p.ell(snx, sny, f.sn + 0.9, 1.7, C, KR.head);
-  // the near ear
-  const ec = f.ear === 'floppy' || f.ear === 'lop' ? tone(C, -0.18) : C;
-  if (f.ear === 'pointy') { p.poly([[e1x - 1.9 * es, e1y + 1.2], [e1x - 0.4 + flick, e1y - 3.6 * es], [e1x + 1.7 * es, e1y + 1]], C, KR.ear); if (es >= 1) p.put(e1x - 0.3, e1y - 1, KIN_PINK, KR.dot); }
+  if (f.sn > 0) p.ell(snx, sny, f.sn + 0.9, 1.7, C, KR.head);
+  // the near ear (with one flopped, the near one hangs and the far one stands)
+  const ec = f.ear === 'floppy' || f.ear === 'lop' || f.flop ? tone(C, -0.18) : C;
+  if (f.flop) p.ell(hx - f.hw * 0.25 + flick * 0.5, hy - f.hh * 0.05, 1.7 * es, 3.1 * es, ec, KR.ear, 0.28);
+  else if (f.ear === 'pointy') { p.poly([[e1x - 1.9 * es, e1y + 1.2], [e1x - 0.4 + flick, e1y - 3.6 * es], [e1x + 1.7 * es, e1y + 1]], C, KR.ear); if (es >= 1) p.put(e1x - 0.3, e1y - 1, KIN_PINK, KR.dot); }
   else if (f.ear === 'floppy') p.ell(hx - f.hw * 0.25 + flick * 0.5, hy - f.hh * 0.05, 1.7 * es, 3.1 * es, ec, KR.ear, 0.28);
   else if (f.ear === 'round') { p.ell(e1x, e1y - 0.3, 1.8 * es, 1.7 * es, C, KR.ear); p.put(e1x, e1y - 0.3, tone(C, -0.3), KR.ear); }
   else if (f.ear === 'long') { p.ell(e1x - 0.6 + flick * 0.5, e1y - 3.8 * es, 1.4, 4.2 * es, C, KR.ear, -0.18); for (let y = Math.round(e1y - 6); y <= Math.round(e1y - 2); y++) p.put(e1x - 0.6, y, KIN_PINK, KR.dot); }
   else if (f.ear === 'lop') p.ell(hx - f.hw * 0.3, hy + 0.6, 1.5, 4.1, ec, KR.ear, 0.22);
-  else if (f.ear === 'tiny') { p.ell(e1x, e1y + 0.6, 1.1, 1.1, C, KR.ear); if (capy) p.put(e1x, e1y + 0.6, tone(C, -0.3), KR.ear); }
+  else if (f.ear === 'tiny') p.ell(e1x, e1y + 0.6, 1.1, 1.1, C, KR.ear);
   // the coat's pattern
   const isLeg = (r) => r === KR.far || r === KR.near, muzzle = (x, y) => x > hx + f.hw * 0.25 && y > hy + 0.2;
   const P = k.pattern;
@@ -9786,7 +9779,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   if (S.fx === 'redpanda') { kinTint(p, [KR.head], muzzle, '#f4eee4'); }
   if (k.body === 'Grey muzzle') kinTint(p, [KR.head], muzzle, (x, y, c) => mix(c, '#dcd9d2', 0.6));
   // the face: an eye, its blush, the nose, the mouth
-  const ex = Math.round(hx + f.hw * (capy ? 0.5 : 0.36)), ey = Math.round(hy - (capy ? 1.4 : 0.8));
+  const ex = Math.round(hx + f.hw * 0.36), ey = Math.round(hy - 0.8);
   if (P === 'panda') { kinTint(p, [KR.head], (x, y) => inE(x, y, ex - 0.3, ey + 0.6, 1.6, 1.5), C2); }
   const bgEye = p.col[ey * W + ex] || C, eyeC = kinEyeOn(bgEye, S);
   kinEye(p, ex, ey, k, k.body === 'One eye' ? (m) => m === 'blink' || has(m) : has, bgEye, eyeC);
@@ -9794,13 +9787,12 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   if (k.cheeks === 'Blush' || !k.cheeks) { p.put(ex + 1, ey + 2, KIN_BLUSH, KR.dot); if (f.hw > 5.4) p.put(ex + 2, ey + 2, KIN_BLUSH, KR.dot); }
   else kinCheek(p, ex + 1, ey + 2, k, 1);
   const nose = kinNoseHex(k, S);
-  const nx = capy ? Math.round(cEnd - 1) : f.sn > 0 ? Math.round(snx + f.sn + 0.6) : Math.round(hx + f.hw - 0.4), ny = capy ? Math.round(cTop + 2.6) : f.sn > 0 ? Math.round(sny - 0.9) : Math.round(hy + 0.6);
+  const nx = f.sn > 0 ? Math.round(snx + f.sn + 0.6) : Math.round(hx + f.hw - 0.4), ny = f.sn > 0 ? Math.round(sny - 0.9) : Math.round(hy + 0.6);
   p.put(nx, ny, nose, KR.dot);
   const busy = has('open') || has('yawn') || has('chomp') || has('tongue');
   if (has('open') || has('yawn') || has('chomp')) { p.put(nx - 1, ny + 2, KIN_MOUTH, KR.dot); if (!has('chomp')) p.put(nx - 2, ny + 2, KIN_MOUTH, KR.dot); }
   if (has('tongue')) { p.put(nx - 1, ny + 2, KIN_PINK, KR.dot); p.put(nx - 1, ny + 3, KIN_PINK, KR.dot); }
   if (!busy) kinMouthSide(p, nx, ny, k);
-  if (capy && !lying) kinTint(p, [KR.near, KR.far], (x, y) => y >= GY - 1, (x, y, c) => tone(c, -0.24));
   if (!lying) kinClaws(p, W, H, [KR.near, KR.far], k, false, wheels ? Math.round(bx) : -1);
   // what it wears
   const WC = (CLOTH.find(c => c[1] === k.wearC) || CLOTH[16])[0], nkx = hx - f.hw * 0.45, nky = hy + f.hh * 0.75;
@@ -9825,7 +9817,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
 
 // THE QUAD, FACING YOU, sitting: sit, beg (paws up), belly (on its back, paws in the air)
 function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
-  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), wag = has('wag') ? 1 : 0, es = f.es, capy = S.fx === 'capy';
+  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), wag = has('wag') ? 1 : 0, es = f.es;
   const belly = base === 'belly', three = k.body === 'Three legs', wheels = k.body === 'Wheels';
   const byF = belly ? GY - 3.2 : GY - f.bh - 1.2, hyF = belly ? GY - 3 - f.hh - 1.2 : byF - (f.bh + 1.4) - f.hh + 2.4;
   const dk = tone(C, -0.12), mir = (pts) => pts.map(([x, y]) => [2 * cx - x, y]);
@@ -9845,12 +9837,14 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
     if (f.ear === 'pointy') { const a = [[cx - f.hw - 0.2, hyF - f.hh * 0.2], [cx - f.hw + 0.6 - (has('ear') ? 1 : 0), top - 3.2 * es], [cx - f.hw * 0.15, top + 0.8]]; p.poly(a, c, r); p.poly(mir(a), c, r); }
     else if (f.ear === 'round') { p.ell(cx - f.hw * 0.75, top + 0.6, 1.9 * es, 1.9 * es, c, r); p.ell(cx + f.hw * 0.75, top + 0.6, 1.9 * es, 1.9 * es, c, r); }
     else if (f.ear === 'long') { p.ell(cx - 2.2 - (has('ear') ? 0.6 : 0), top - 3.4 * es + 1, 1.5, 4.4 * es, c, r, -0.12); p.ell(cx + 2.2, top - 3.4 * es + 1, 1.5, 4.4 * es, c, r, 0.12); }
-    else if (f.ear === 'tiny') { const er = capy ? 1.5 : 1.1, ex = f.hw * (capy ? 0.85 : 0.7); p.ell(cx - ex, top + 0.9, er, er, c, r); p.ell(cx + ex, top + 0.9, er, er, c, r); }
+    else if (f.ear === 'tiny') { p.ell(cx - f.hw * 0.7, top + 0.9, 1.1, 1.1, c, r); p.ell(cx + f.hw * 0.7, top + 0.9, 1.1, 1.1, c, r); }
     else if (f.ear === 'floppy') { p.ell(cx - f.hw - 0.4, hyF + 0.4, 1.7 * es, 3.2 * es, c, r, 0.25); p.ell(cx + f.hw + 0.4, hyF + 0.4, 1.7 * es, 3.2 * es, c, r, -0.25); }
     else if (f.ear === 'lop') { p.ell(cx - f.hw - 0.2, hyF + 1.4, 1.5, 4.1, c, r, 0.12); p.ell(cx + f.hw + 0.2, hyF + 1.4, 1.5, 4.1, c, r, -0.12); }
     return L;
   };
   if (behind) ears(C, KR.tail);
+  // one flopped: the left ear that stood comes away, and hangs over the head below
+  if (f.flop) for (let y = 0; y < Math.min(H, Math.ceil(hyF)); y++) for (let x = 0; x < cx; x++) { const i = y * W + x; if (p.reg[i] === KR.tail) { p.reg[i] = -1; p.col[i] = null; } }
   // the body (a lighter belly when it's on its back), the paws
   p.ell(cx, byF, belly ? f.bw + 1.2 : f.bw * 0.82, belly ? f.bh - 0.2 : f.bh + 1.4, C, KR.body);
   if (belly) {
@@ -9861,13 +9855,9 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (!belly && f.tail === 'long') p.path([[cx + 3.5, GY - 0.5], [cx + 6.5, GY - 0.8], [cx + 7.5, GY - 3 - wag]], 2, C, KR.near);
   // the head, its snout, the ears that hang
   p.ell(cx, hyF, f.hw + 0.9, f.hh, C, KR.head);
-  // a capybara's face is long: a broad square snout below the eyes, the lower half of it a darker brown
-  const sw = f.hw * 0.62, sBot = hyF + f.hh + 1.6;
-  if (capy) {
-    p.poly([[cx - sw, hyF], [cx + sw, hyF], [cx + sw, sBot - 1], [cx + sw - 1, sBot], [cx - sw + 1, sBot], [cx - sw, sBot - 1]], C, KR.head);
-    kinTint(p, [KR.head], (x, y) => y >= hyF + f.hh * 0.45 && Math.abs(x - cx) <= sw + 0.4, tone(C, -0.26));
-  } else if (f.sn > 0.5) p.ell(cx, hyF + 1.9, 1.8 + f.sn * 0.35, 1.4, C, KR.head);
+  if (f.sn > 0.5) p.ell(cx, hyF + 1.9, 1.8 + f.sn * 0.35, 1.4, C, KR.head);
   if (!behind) ears(tone(C, -0.18), KR.ear);
+  if (f.flop) p.ell(cx - f.hw - 0.4, hyF + 0.4, 1.7 * es, 3.2 * es, tone(C, -0.18), KR.ear, 0.25);
   // the pattern
   const P = k.pattern, muzzle = (x, y) => y >= hyF + 0.6 && Math.abs(x - cx) <= f.hw * 0.55, chest = (x) => Math.abs(x - cx) <= f.bw * 0.45;
   const earPx = (r, y) => (behind ? r === KR.tail && y < hyF - f.hh + 2.5 : r === KR.ear);
@@ -9887,23 +9877,21 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (S.fx === 'redpanda') kinTint(p, [KR.head], muzzle, '#f4eee4');
   if (k.body === 'Grey muzzle') kinTint(p, [KR.head], muzzle, (x, y, c) => mix(c, '#dcd9d2', 0.6));
   // the face
-  const exL = cx - Math.round(f.hw * (capy ? 0.72 : 0.48)), exR = cx + Math.round(f.hw * (capy ? 0.72 : 0.48)), ey = Math.round(hyF - (capy ? 1.4 : 0.4));
+  const exL = cx - Math.round(f.hw * 0.48), exR = cx + Math.round(f.hw * 0.48), ey = Math.round(hyF - 0.4);
   if (P === 'panda') for (const x of [exL, exR]) kinTint(p, [KR.head], (X, Y) => inE(X, Y, x, ey + 0.6, 1.6, 1.5), C2);
   const bgEye = p.col[ey * W + exL] || C, eyeC = kinEyeOn(bgEye, S), happy = has('happy') || belly ? (m) => m === 'happy' || has(m) : has;
   kinEye(p, exL, ey, k, happy, bgEye, eyeC);
   kinEye(p, exR, ey, k, k.body === 'One eye' ? (m) => m === 'blink' : happy, bgEye, eyeC, k.eyes === 'Wink');
   if (S.fx === 'redpanda') { p.put(exL, ey - 2, '#f4eee4', KR.dot); p.put(exR, ey - 2, '#f4eee4', KR.dot); }
   kinCheek(p, exL - 1, ey + 2, k, -1); kinCheek(p, exR + 1, ey + 2, k, 1);
-  const nose = kinNoseHex(k, S), ny = Math.round(capy ? hyF + f.hh * 0.55 : hyF + 1.2);
-  if (capy) { p.put(cx - 1, ny, nose, KR.dot); p.put(cx + 1, ny, nose, KR.dot); }
-  else p.put(cx, ny, nose, KR.dot);
+  const nose = kinNoseHex(k, S), ny = Math.round(hyF + 1.2);
+  p.put(cx, ny, nose, KR.dot);
   if (k.nose === 'Heart') { p.put(cx - 1, ny - 1, nose, KR.dot); p.put(cx + 1, ny - 1, nose, KR.dot); }
   if (has('yawn')) { p.ell(cx, ny + 2, 1.2, 1.4, KIN_MOUTH, KR.dot); p.put(cx, ny + 3, KIN_PINK, KR.dot); }
   else if (has('open') || has('chomp')) { p.put(cx, ny + 1, KIN_MOUTH, KR.dot); if (has('open')) p.put(cx, ny + 2, KIN_MOUTH, KR.dot); }
   else if (k.mouth === 'Grin' && !has('tongue')) { for (const x of [cx - 1, cx, cx + 1]) p.put(x, ny + 1, KIN_MOUTH, KR.dot); p.put(cx, ny + 2, KIN_PINK, KR.dot); }
   else {
-    if (capy) p.put(cx, ny + 2, KIN_EYE, KR.dot);
-    else { p.put(cx - 1, ny + 1, KIN_EYE, KR.dot); p.put(cx + 1, ny + 1, KIN_EYE, KR.dot); }
+    p.put(cx - 1, ny + 1, KIN_EYE, KR.dot); p.put(cx + 1, ny + 1, KIN_EYE, KR.dot);
     // the silly lil tongue: a blep is its tip, Tongue out hangs to one side
     if (has('tongue') || k.mouth === 'Blep') { p.put(cx, ny + 2, KIN_PINK, KR.dot); p.put(cx, ny + 1, KIN_MOUTH, KR.dot); }
     else if (k.mouth === 'Tongue out') { p.put(cx, ny + 1, KIN_MOUTH, KR.dot); p.put(cx, ny + 2, KIN_PINK, KR.dot); p.put(cx + 1, ny + 2, KIN_PINK, KR.dot); p.put(cx + 1, ny + 3, '#e07f98', KR.dot); }
@@ -10013,7 +10001,9 @@ function kinPixels(k, pose) {
   if (S.plan === 'float') p = kinFloat(k, S, f, base === 'swim1' || base === 'sleep' ? base : 'swim0', has, C, C2, keepC);
   else {
     // your ears over the form's own (a Natural ear is the breed's)
-    const q = k.ears && k.ears !== 'Natural' ? { ...f[1], ear: k.ears.toLowerCase(), es: Math.max(0.95, Math.min(1.25, f[1].es)) } : f[1];
+    const own = f[1].ear, hangs = own === 'floppy' || own === 'lop';
+    const q = k.ears === 'One flop' ? { ...f[1], ear: hangs ? 'pointy' : own, flop: true, es: hangs ? 1 : f[1].es }
+      : k.ears && k.ears !== 'Natural' ? { ...f[1], ear: k.ears.toLowerCase(), es: Math.max(0.95, Math.min(1.25, f[1].es)) } : f[1];
     p = view === 'f' ? kinQuadFront(k, S, q, base, has, C, C2, keepC) : kinQuadSide(k, S, q, base, has, C, C2, keepC);
   }
   return p.done([KR.dot], keepC);
