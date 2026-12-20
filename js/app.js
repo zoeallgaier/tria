@@ -7895,23 +7895,9 @@
       side: true,
       scrimClass: 'sheet-scrim--side',
       head: feedSideRowHtml(friends) +
-        // Explore circles, under Friends (Zoe): a way to the field, not a pick.
-        `<button class="feed-side-row feed-side-explore" type="button">` +
-          `<span class="feed-side-all">${svgIcon('circle')}</span>` +
-          `<span class="feed-side-name">Explore circles</span>` +
-        `</button>` +
-        // The games, after it, each its own row (Zoe, 2026-12-02: "remove the mini games page,
-        // add Mini City and CyberDefense to the sidebar menu instead"): ways out, not picks.
-        // Mini City goes straight in; CyberDefense raises its sheet (Play, Play with a friend,
-        // a room code), since two players start there.
-        `<button class="feed-side-row feed-side-game" type="button" data-game="triacity">` +
-          `<span class="feed-side-all">${svgIcon('city')}</span>` +
-          `<span class="feed-side-name">Mini City</span>` +
-        `</button>` +
-        `<button class="feed-side-row feed-side-game" type="button" data-game="cyberdefense">` +
-          `<span class="feed-side-all">${svgIcon('games')}</span>` +
-          `<span class="feed-side-name">CyberDefense</span>` +
-        `</button>` +
+        // No Explore circles row and no game rows (Zoe, 2026-12-20: "remove mini city and cyberdef
+        // from the leftsidemenu", "remove circles from sidebar menu too"): only picks are left; the
+        // Moments rail's places are the way to the field and the games.
         section('Favorites', rows.filter(r => r.fav), true) +
         section('Circles', rows.filter(r => r.key.startsWith('c:') && !r.fav), true) +
         section('People', rows.filter(r => r.key.startsWith('u:')), activeFilter.startsWith('u:')) +
@@ -7919,13 +7905,6 @@
       wire: (scrim, close) => {
         scrim.querySelector('.sheet-items').addEventListener('click', (e) => {
           if (e.target.closest('.feed-side-find')) return close(() => go('#/discover'));
-          if (e.target.closest('.feed-side-explore')) return close(() => goKept('#/circles'));
-          const game = e.target.closest('.feed-side-game');
-          if (game) {
-            const g = gameOf(game.dataset.game);
-            if (!g) return;
-            return close(() => (g.city ? goKept(CITY_HOME) : openGameSheet(g)));
-          }
           const fav = e.target.closest('.feed-side-fav');
           if (fav) {
             const c = Store.community(fav.dataset.circle) ||
@@ -22676,19 +22655,18 @@
     const bodyEl = view.querySelector('#discover-body');
     const squareEl = view.querySelector('#discover-square');
     const pairEl = view.querySelector('#discover-pair');
-    /* THE PAIR (Zoe, 2026-12-12): today's daily and the Mini City card side by side. The daily is redrawn
-       with the page; the city card is made once and never touched, so its frame never loads twice. With no
-       daily today the city card has the row to itself */
-    let cityCard = null;
+    /* THE PAIR (Zoe, 2026-12-12) was today's daily and the Mini City card side by side. The daily is
+       redrawn with the page. */
+    // The Mini City card is gone from the pair (Zoe, 2026-12-20: "remove mini city and circles from
+    // the discover page"): the daily has the row to itself, and no daily, no row.
     function paintPair(searching, occ, answers) {
-      const show = !searching && !place;
+      const show = !searching && !place && !!occ;
       pairEl.hidden = !show;
       if (!show) return;
       pairEl.querySelector(':scope > .daily-card[data-slug]')?.remove();
-      if (occ) pairEl.insertAdjacentHTML('afterbegin', dailyCardEl(occ, answers));
+      pairEl.insertAdjacentHTML('afterbegin', dailyCardEl(occ, answers));
       pairEl.querySelector('.daily-card[data-slug] .daily-answer')?.addEventListener('click', () => answerDaily(occ));
-      if (!cityCard) { cityCard = cityCardEl(); pairEl.appendChild(cityCard); }
-      pairEl.classList.toggle('is-single', !occ);
+      pairEl.classList.add('is-single');
     }
     const squareFeed = view.querySelector('#square-feed');
     const squareFoot = view.querySelector('#square-foot');
@@ -23024,9 +23002,8 @@
         : byTag ? postsTagged(q, type) : postsMatching(q, type);
       // The markup is the description of what changed, so it signs the paint;
       // a person's row carries a tie, so their friendStatus is in it too.
-      // The circles' field, its card at the very top (Zoe, 2026-11-07), out of
-      // a search as the daily is.
-      const fieldCard = searching ? '' : circlesCardHtml();
+      // No circles card at the top (Zoe, 2026-12-20: "remove mini city and circles from the
+      // discover page"); the square's circle cards and the Moments rail's Circles stay.
       // SIGNED OUT, A CARD, not a sentence with a link in it (2026-11-08,
       // the sweep: "change oddly placed cta links into cards or buttons"):
       // the two doors as the circles card's two even pills, under it.
@@ -23039,7 +23016,7 @@
               `<a class="daily-answer pill-quiet" href="#/signin">Log in</a>` +
             `</div></div>` +
           `</section>`;
-      const sig = JSON.stringify([q, type, roomsHtml, fieldCard, guestCard, occ && [occ.slug, answers.length],
+      const sig = JSON.stringify([q, type, roomsHtml, guestCard, occ && [occ.slug, answers.length],
         people.map(u => [u.username, u.name, u.bio || '', u.avatar || '',
           isLocked(u.username), Store.friendStatus(u.username)]),
         morePeople, found.map(p => p.id)]);
@@ -23080,7 +23057,7 @@
       // under it is the rest of the page.
       bodyEl.innerHTML = searching
         ? peopleHtml + roomsHtml + postsHtml + none
-        : fieldCard + guestCard;
+        : guestCard;
       paintPair(searching, occ, answers);
       if (!bodyEl.dataset.risen) {
         const risers = [...bodyEl.querySelectorAll('.daily-card'), ...pairEl.querySelectorAll('.daily-card')];
@@ -23096,7 +23073,6 @@
 
       // The daily's own invitation is wired by paintPair, where the daily lives now.
       wireCommunityJoins(bodyEl);
-      wireCirclesCard(bodyEl);
       // The Add on a person's row. It binds to the BODY, once (it refuses a
       // second binding), which is what lets it survive every repaint.
       bodyEl.querySelectorAll('.person-card[data-user]').forEach(washPersonCard);

@@ -32,6 +32,15 @@ them out (an invite-only one only while you're in it). **Not on the lifted
 sheet on Explore circles** (Zoe: "save does not need to be on the circles
 sheets"; it was there for an hour).
 
+## Explore circles off Discover and the sidebar (2026-12-20)
+
+Zoe: "remove mini city and circles from the discover page", then "remove circles
+from sidebar menu too". Discover's Explore circles card and the sidebar's
+Explore circles row (`.feed-side-explore`) are gone. The way to `#/circles` is
+the Moments rail's Circles place (shown only while there are circles to
+explore). The sidebar's Favorites and Circles sections, your circles as picks,
+stay. Below, "Discover leads with the Explore circles card" is history.
+
 ## Explore circles is a field of discs (2026-11-07)
 
 **Discover leads with the Explore circles card** (Zoe: "a new card akin to

@@ -124,7 +124,8 @@ The bullets below are what to know before you open it.
 - A circle is a feed for an interest at `#/c/<slug>`; its posts are an audience
   (`'community'`). **No chat.** Public circles' posts are readable by anyone;
   invite-only ones are members only (`community_invites`). An invite is a DM.
-- **Explore circles** (`#/circles`) is a field of discs, area by members, a
+- **Explore circles** (`#/circles`, off Discover and the sidebar since 2026-12-20,
+  reached from the Moments rail's Circles) is a field of discs, area by members, a
   pinch to zoom, a lens, a tap lifts one into THE STANDARD SHEET, a pull up opens
   it. **Navigation from the field goes through `goKept`** (WebKit's back swipe
   skips entries made without user activation).
@@ -133,7 +134,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/discover.md](docs/discover.md) — Discover
 
-- Discover is Explore circles' card, then **the pair** (2026-12-12): the daily
+- **No circles card and no Mini City card on Discover since 2026-12-20**: the
+  pair is the daily alone. Before: Explore circles' card, then **the pair**: the daily
   and the Mini City card at half width, the city card the live city (`?watch`,
   your Mini walking by itself), made once a page outside the repainted body so
   its frame never reloads; its last still shows at once and the walk resumes
@@ -191,7 +193,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/games.md](docs/games.md) — CyberDefense and Triassic Park
 
-- The sidebar has a row per game (no Mini Games page). CyberDefense is solo or
+- No Mini Games page, and no game rows in the sidebar since 2026-12-20 (the
+  Moments rail's places are the way in). CyberDefense is solo or
   two players in a Supabase Realtime room under THE LOCKSTEP; **determinism is
   load-bearing** (every gameplay roll is `SR()`). Triassic Park is a verbatim
   copy pulled by `./pull-triassicpark.sh`: **never hand edit the copy.**

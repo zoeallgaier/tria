@@ -4,6 +4,16 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## No circles card, no Mini City card (2026-12-20)
+
+Zoe: "remove mini city and circles from the discover page". Discover no longer
+leads with the Explore circles card (`circlesCardHtml` is no longer called) and
+the pair no longer holds the Mini City card (`cityCardEl` is no longer called):
+`#discover-pair` is the daily alone (`.is-single`), hidden on a day with no
+daily. The functions and their CSS are kept, unused. The square's circle cards
+and the Moments rail's Circles place are untouched. **The sections below are
+history where they speak of either card.**
+
 ## The pair: the daily and the Mini City card at half width (2026-12-12)
 
 Zoe: "add a new discover card for mini city, have it follow a persons mini as

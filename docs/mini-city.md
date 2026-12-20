@@ -811,8 +811,8 @@ guessed). **The bridge**: on `ready` Tria posts `{tria: init, city: {me,
 residents, home}}` (`cityInit`: at once when the phone keeps a home, `{tria: homes}`
 behind it carrying yours if the account's is newer; with none it waits up to 1s for
 `cityHomes`, so a home made elsewhere isn't met by the maker); the game posts `{cd: home}` on every save
-(`Store.saveHome`), `haptic` and `exit`. It is the sidebar's Mini City row
-since 2026-12-02 (its menu plot went with the Mini Games page; `TC.plotFrames`
+(`Store.saveHome`), `haptic` and `exit`. It was the sidebar's Mini City row
+from 2026-12-02 to 2026-12-20 (now the Moments rail's place) (its menu plot went with the Mini Games page; `TC.plotFrames`
 under `?dev` is left over from it). `?demo` on the game adds 41 sample residents.
 **Its interface is TRIA'S, not the suite's** (Zoe, the same day: "use Tria
 styles, not CyberDefense styles. Same idea and function and placement"): it

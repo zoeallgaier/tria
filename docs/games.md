@@ -4,6 +4,13 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## No game rows in the sidebar (2026-12-20)
+
+Zoe: "remove mini city and cyberdef from the leftsidemenu". The sidebar's
+`.feed-side-game` rows and their click handling are gone; the Moments rail's
+places (Mini City, CyberDefense) are the way in. `openGameSheet` stays, raised
+from the rail. The sidebar paragraph in the 2026-11-28 section below is history.
+
 ## CyberDefense: Share your run (2026-12-15)
 
 Zoe: "We also need to add a way to cleanly post high scores on cyberdefense". In
