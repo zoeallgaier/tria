@@ -8818,6 +8818,13 @@ const showPlace = (P) => {
   // and the Thrift Store is the Mini maker at once, in Tria or not (Zoe, 2026-12-12: "thrift store should open
   // immediately too")
   if (P.go && P.go[0] && P.go[0][0] === 'mini') { closeCard(); if (player) player.goal = null; return follow('go:mini'); }
+  // and the Christmas tree in Tria is its close-up, the charms people hung on it (Zoe, 2026-12-20: "Make a closer
+  // up detail view for tapping the christmas tree ... allow people to add their own charms to it"): Tria's sheet
+  // (openTreeSheet) is handed the tree's two twinkles (treeShot). Alone, its card as before
+  if (P === XMAS_AT && inTria) {
+    const box = inkBox(SPR.xmas[0]), a = treeShot(SPR.xmas[0], box), b = treeShot(SPR.xmas[1], box);
+    if (a) { buzz('pick'); closeCard(); if (player) player.goal = null; keepPos(); say({ cd: 'tree', a, b }); return; }
+  }
   if (!feedOf(P)) return showCard(P.name, P.small, esc(P.sub), P.go);
   buzz('pick'); closeCard(); if (player) player.goal = null; keepPos();
   // the sheet's line is Tria's (CITY_LISTS' `line`), a few words for what the feed is
@@ -9320,6 +9327,24 @@ function miniShot(m) {
   if (x1 < 0) { x0 = y0 = 0; x1 = W - 1; y1 = H - 1; }
   const c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
   c.getContext('2d').drawImage(s, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png');
+}
+/* THE TREE, CLOSE UP: one of its kept sprites at 1x with its lit bulbs laid on (the glow canvas holds what shines,
+   in its own colours), a PNG cut to the first twinkle's ink (`inkBox`, about 142 by 202), the second cut to the
+   same box so the two lie exactly over each other. Tria lays it out a whole number of times its size and hangs
+   the charms on it by where they sit on this picture (0 to 1 across and down), so the picture must hold still: a
+   change to the tree's shape moves every hung charm */
+function inkBox(s) {
+  if (!s || !s.width) return null;
+  const W = s.width, H = s.height;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (s.alpha[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return x1 < 0 ? { x: 0, y: 0, w: W, h: H } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+function treeShot(s, box) {
+  if (!s || !s.width || !box || s.width !== SPR.xmas[0].width || s.height !== SPR.xmas[0].height) return '';
+  const c = document.createElement('canvas'); c.width = box.w; c.height = box.h;
+  const g = c.getContext('2d'); g.drawImage(s, -box.x, -box.y); if (s.glow) g.drawImage(s.glow, -box.x, -box.y);
   return c.toDataURL('image/png');
 }
 function shareMini() {

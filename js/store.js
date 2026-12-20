@@ -4841,6 +4841,47 @@ const Store = (() => {
     if (error) { console.warn('[tria] city home not saved:', error.message); return { ok: false }; }
     return { ok: true };
   }
+  /* CHARMS ON THE CHRISTMAS TREE (tree-charms.sql): up to three a person a
+     season, hung where they tapped on the tree's picture. `treeReady` is false
+     until the table answers; the close-up opens either way. */
+  let treeLive = null;
+  async function probeTree() {
+    if (!state.session) return false;
+    if (treeLive !== null) return treeLive;
+    const { error } = await sb.from('tree_charms').select('id').limit(1);
+    treeLive = !error;
+    if (error && error.code !== 'PGRST205' && error.code !== '42P01') treeLive = null;   // a blip: ask again later
+    return !!treeLive;
+  }
+  const treeReady = () => treeLive === true && !!state.session;
+  // this season's charms: [{ id, user, slot, charm, x, y, at }] (user a username), oldest first, or null
+  async function treeCharms(season) {
+    if (!(await probeTree())) return null;
+    const { data, error } = await sb.from('tree_charms').select('id, user_id, slot, charm, x, y, created_at')
+      .eq('season', season).order('created_at', { ascending: true }).limit(2000);
+    if (error) return null;
+    const names = new Map(state.users.map(u => [u.id, u.username]));
+    return (data || []).filter(r => names.has(r.user_id)).map(r => ({
+      id: r.id, user: names.get(r.user_id), slot: r.slot, charm: r.charm, x: +r.x, y: +r.y, at: Date.parse(r.created_at) || 0,
+    }));
+  }
+  async function hangTreeCharm({ season, slot, charm, x, y }) {
+    const me = currentUser();
+    if (!me || !(await probeTree())) return { ok: false, error: 'Couldn’t hang it, try again.' };
+    const { data, error } = await sb.from('tree_charms')
+      .insert({ user_id: me.id, season, slot, charm, x, y }).select('id, created_at').single();
+    if (error) {
+      console.warn('[tria] tree charm not hung:', error.message);
+      return { ok: false, error: error.code === '23505' ? 'That spot of yours is taken, try again.' : 'Couldn’t hang it, try again.' };
+    }
+    return { ok: true, id: data.id, at: Date.parse(data.created_at) || Date.now() };
+  }
+  async function takeDownTreeCharm(id) {
+    if (!state.session || !id) return { ok: false };
+    const { error } = await sb.from('tree_charms').delete().eq('id', id);
+    if (error) { console.warn('[tria] tree charm not taken down:', error.message); return { ok: false }; }
+    return { ok: true };
+  }
 
   const ROOM_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   const ROOM_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/;
@@ -4936,7 +4977,7 @@ const Store = (() => {
   return {
     noteOpen,
     // Minigames
-    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
+    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeTree, treeReady, treeCharms, hangTreeCharm, takeDownTreeCharm, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
     init, refresh, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth

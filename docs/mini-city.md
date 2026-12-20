@@ -4,6 +4,27 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The Christmas tree, close up, and its charms (2026-12-20)
+
+Zoe: "Make a closer up detail view for tapping the christmas tree in mini city,
+allow people to add their own charms to it". In Tria a tap on the tree (or A at
+its front) no longer shows `XMAS_AT`'s card: `showPlace` says `{cd: tree, a, b}`,
+the two twinkles (`SPR.xmas`) with their glow laid on, cut to the first one's
+ink (`inkBox`, 142 by 202) as PNGs (`treeShot`). Alone, the card as before.
+Tria's `openTreeSheet` lays it out a whole number of times its size (2x on a
+phone), `pixelated`, the second picture swapped in every 800ms (not under
+reduced motion), and hangs this season's charms on it by `x`, `y` (0 to 1 on
+that picture). **A change to the tree's shape or box moves every hung charm.**
+Hang a charm: a strip of what you hold (`treeHoldable`: `charmsHeld` and your
+stickers), then a tap on the branches (inked at the point and 3px round it,
+above the planter's line, y 0.86). Up to three a person a season (`TREE_MAX`,
+`slot` 0 to 2). A tap on a charm says who hung it; yours has Take it down. Line
+charms wear the hanger's heart (`charmSvg`'s `who`) with a pearl halo so they
+read on the fir. **Needs `supabase/tree-charms.sql`** (`Store.treeReady`, off
+a select of `tree_charms`): until it runs the close-up opens and nothing hangs.
+A season is the year the tree went up (`treeSeason`, Utah's clock, January the
+year before), so each year starts bare.
+
 ## Spotting an animal (2026-12-20)
 
 Every animal is tappable and a tap spots it (`spot`, `{cd: found, kind}`;

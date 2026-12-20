@@ -10581,6 +10581,64 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 .sheet-scrim--place .sheet-items { flex: 1 1 auto; overscroll-behavior: contain; padding-inline: 1rem; }
 .pl-head { padding: 0 0.25rem 0.5rem; text-align: center; }
 .pl-sub { margin: 0; font-size: 0.92rem; line-height: 1.4; color: var(--muted); }
+
+/* THE CHRISTMAS TREE, CLOSE UP (openTreeSheet): the city's own pixels, whole
+   multiples, its twinkles laid exactly over each other, the charms hung on it
+   by where they sit on the picture. */
+.sheet-scrim--tree .sheet-items { padding-inline: 1rem; }
+.xt { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; padding-bottom: 0.6rem; }
+.xt-stage { width: 100%; display: flex; justify-content: center; padding: 0.4rem 0 0.2rem; }
+.xt-tree { position: relative; width: 284px; height: 404px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.xt-img { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.xt-img--b { opacity: 0; }
+.xt-tree.is-b .xt-img--b { opacity: 1; }
+.xt-tree.is-placing { cursor: crosshair; }
+.xt-orns { position: absolute; inset: 0; }
+/* each one a bauble: a pearl ball (the tree's own pearl) on a gold hook, the
+   charm on its face, so a charm in any heart reads on the dark fir. Fixed
+   colours: the tree is pixels in its own palette, in light and dark alike */
+.xt-orn {
+  position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 3px;
+  border: 0; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 30%, #f3ecdf 75%, #e2d6c2 100%);
+  box-shadow: 0 1px 0 1px rgba(20, 23, 26, 0.55), 0 3px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 160ms ease;
+}
+.xt-orn::before {
+  content: ''; position: absolute; left: 50%; top: -6px; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 2px 2px 1px 1px; background: #d9a640; box-shadow: 0 0 0 1px rgba(20, 23, 26, 0.55);
+}
+.xt-orn .charm { width: 100%; height: 100%; }
+/* on pearl, always the ink a light page wears (--charm-lt), in dark mode too.
+   A Tria or None heart's ink is a var(), so the bauble pins their light values
+   (tokens.css's light --brand-ink and a near black, kept equal by hand) */
+.xt-orn { --brand-ink: #00735c; --mono-heart: #14171a; }
+.xt-orn .charm { --charm-ink: var(--brand-ink); }
+.xt-orn .charm[data-ink] { --charm-ink: var(--charm-lt, var(--brand-ink)); }
+.xt-orn.is-on { transform: scale(1.45); z-index: 1; }
+.xt-orn.is-pending { opacity: 0.6; }
+.xt-tree.is-placing .xt-orn { pointer-events: none; }
+.xt-line { margin: 0; max-width: 32ch; text-align: center; font-size: 0.92rem; line-height: 1.4; color: var(--muted); }
+.xt-pick {
+  width: 100%; display: flex; gap: 0.4rem; overflow-x: auto; padding: 0.1rem 0.2rem 0.3rem;
+  scrollbar-width: none; justify-content: safe center;
+}
+.xt-pick::-webkit-scrollbar { display: none; }
+.xt-pick-tile {
+  flex: 0 0 auto; width: 52px; height: 52px; padding: 6px; border: 0; border-radius: 14px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+.xt-pick-tile .charm { width: 100%; height: 100%; }
+.xt-pick-tile[aria-pressed="true"] { background: color-mix(in srgb, var(--heart) 18%, transparent); box-shadow: inset 0 0 0 2px var(--heart); }
+.xt-none { margin: 0 auto; max-width: 30ch; text-align: center; font-size: 0.86rem; color: var(--muted); }
+.xt-acts { display: flex; justify-content: center; }
+.xt-acts button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0.4rem 1.3rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.95rem; line-height: 1;
+}
+.xt-acts[hidden], .xt-pick[hidden] { display: none; }
 .pl-lists { display: flex; justify-content: center; gap: 0.5rem; margin-top: 0.75rem; }
 /* the pill's geometry (the quiet pill is its material only): the one you're on in ink */
 .pl-list, .pl-foot .pill-quiet {

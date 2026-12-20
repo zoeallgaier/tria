@@ -24640,6 +24640,219 @@
     });
   }
 
+  /* THE CHRISTMAS TREE, CLOSE UP (2026-12-20, Zoe: "Make a closer up detail
+     view for tapping the christmas tree in mini city, allow people to add their
+     own charms to it"). A tap on the tree in Mini City (or A at its front) hands
+     Tria its two twinkles as pictures (the city's treeShot, `{cd: tree, a, b}`),
+     and this sheet holds it up big: the city's own pixels a whole number of
+     times their size, its bulbs swapping sets as they do in the city, and on it
+     every charm people hung this season. Hang a charm: one you hold (a first, a
+     free one, an animal you spotted, a sticker or your Mini), then a tap on the
+     branches where it goes. Up to three a person a season (TREE_MAX), in their
+     heart's colour as on a face. A tap on a charm says who hung it; your own
+     can be taken down. The charms need tree-charms.sql (Store.treeReady); until
+     then the tree is only looked at. A season is the year the tree went up, so
+     a new one starts bare. */
+  const TREE_MAX = 3;
+  function treeSeason() {
+    try {
+      const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', year: 'numeric', month: 'numeric' }).formatToParts(new Date());
+      const y = +p.find(x => x.type === 'year').value, m = +p.find(x => x.type === 'month').value;
+      return m < 6 ? y - 1 : y;
+    } catch { const d = new Date(); return d.getMonth() < 5 ? d.getFullYear() - 1 : d.getFullYear(); }
+  }
+  // the charms you could hang: every one you hold, your stickers too
+  function treeHoldable() {
+    const me = Store.currentUser();
+    if (!me) return [];
+    return [...new Set([...charmsHeld(), ...stickerOrder(stickersSeen(me.id))])]
+      .filter(k => { const c = charmOf(k); return !!c && (c.custom || charmOffered(c)); });
+  }
+  function openTreeSheet(a, b) {
+    if (sheetOpen) return;
+    const season = treeSeason();
+    const me = Store.currentUser();
+    let rows = [], picked = null, placing = false, held = [];
+    const charmName = (k) => { const c = charmOf(k); return c && !c.custom ? c.name.toLowerCase() : 'charm'; };
+    openSheet({
+      title: 'The Christmas Tree',
+      scrimClass: 'sheet-scrim--tree',
+      head:
+        `<div class="xt">` +
+          `<div class="xt-stage">` +
+            `<div class="xt-tree" role="img" aria-label="The Christmas tree, close up">` +
+              `<img class="xt-img" src="${a}" alt="" draggable="false">` +
+              (b ? `<img class="xt-img xt-img--b" src="${b}" alt="" draggable="false">` : '') +
+              `<div class="xt-orns"></div>` +
+            `</div>` +
+          `</div>` +
+          `<p class="xt-line" aria-live="polite">Up on the great lawn until January 6.</p>` +
+          `<div class="xt-pick" hidden></div>` +
+          `<div class="xt-acts" hidden></div>` +
+        `</div>`,
+      wire: (scrim) => {
+        const tree = scrim.querySelector('.xt-tree'), img = tree.querySelector('.xt-img');
+        const orns = tree.querySelector('.xt-orns'), line = scrim.querySelector('.xt-line');
+        const pick = scrim.querySelector('.xt-pick'), acts = scrim.querySelector('.xt-acts');
+        const said = (s) => { line.textContent = s; };
+        const mine = () => rows.filter(r => r.user === Store.session());
+        // a whole number of times the city's own pixels, as big as the sheet allows
+        let ink = null;
+        img.decode().then(() => {
+          if (!scrim.isConnected) return;
+          const w = img.naturalWidth, h = img.naturalHeight;
+          const room = scrim.querySelector('.xt-stage').clientWidth || 320;
+          const k = Math.max(1, Math.floor(Math.min(room / w, Math.min(innerHeight * 0.5, 460) / h)));
+          tree.style.width = `${w * k}px`;
+          tree.style.height = `${h * k}px`;
+          const cv = document.createElement('canvas');
+          cv.width = w; cv.height = h;
+          const g = cv.getContext('2d', { willReadFrequently: true });
+          g.drawImage(img, 0, 0);
+          ink = { w, h, d: g.getImageData(0, 0, w, h).data };
+        }, () => {});
+        // on the branches: inked here and most of a charm's width round, above the planter
+        const onTree = (x, y) => {
+          if (!ink || y > 0.86) return false;
+          const at = (dx, dy) => {
+            const px = Math.round(x * ink.w + dx), py = Math.round(y * ink.h + dy);
+            return px >= 0 && py >= 0 && px < ink.w && py < ink.h && ink.d[(py * ink.w + px) * 4 + 3] > 0;
+          };
+          return at(0, 0) && at(-3, 0) && at(3, 0) && at(0, -3) && at(0, 3);
+        };
+        // the bulbs swap sets, as they do in the city
+        if (b && !prefersReduced()) {
+          const blink = setInterval(() => {
+            if (!scrim.isConnected) { clearInterval(blink); return; }
+            tree.classList.toggle('is-b');
+          }, 800);
+        }
+        const paintOrns = () => {
+          orns.innerHTML = rows.map(r => {
+            const u = Store.user(r.user);
+            const who = r.user === Store.session() ? 'Your' : `${displayNameOf(r.user)}’s`;
+            return `<button type="button" class="xt-orn${r.id === picked ? ' is-on' : ''}${r.pending ? ' is-pending' : ''}" data-id="${esc(r.id)}"` +
+              ` style="left:${(r.x * 100).toFixed(2)}%;top:${(r.y * 100).toFixed(2)}%" aria-label="${esc(`${who} ${charmName(r.charm)}`)}">` +
+              charmSvg(r.charm, 'xt-charm', u) + `</button>`;
+          }).join('');
+        };
+        const paintActs = () => {
+          if (!Store.treeReady() || !me) { acts.hidden = true; return; }
+          acts.hidden = false;
+          const sel = rows.find(r => r.id === picked);
+          if (placing) {
+            acts.innerHTML = `<button type="button" class="pill-quiet" data-xt="cancel">Cancel</button>`;
+          } else if (sel && sel.user === Store.session()) {
+            acts.innerHTML = `<button type="button" class="pill-quiet" data-xt="down"${sel.pending ? ' disabled' : ''}>Take it down</button>`;
+          } else {
+            const full = mine().length >= TREE_MAX;
+            acts.innerHTML = `<button type="button" class="publish-fill" data-xt="hang"${full ? ' disabled' : ''}>Hang a charm</button>`;
+          }
+        };
+        const restLine = () => {
+          if (!Store.treeReady() || !me) return said('Up on the great lawn until January 6.');
+          const n = mine().length, all = rows.length;
+          if (n >= TREE_MAX) return said('You’ve hung three. Take one down to hang another.');
+          said(all ? `${all === 1 ? 'One charm' : `${all} charms`} on the tree so far. Hang one of yours.` : 'Nobody’s hung a charm yet. Go first?');
+        };
+        const paintPick = () => {
+          if (!placing) { pick.hidden = true; pick.innerHTML = ''; return; }
+          pick.hidden = false;
+          pick.innerHTML = held.length
+            ? held.map(k => `<button type="button" class="xt-pick-tile" data-k="${esc(k)}" aria-pressed="${k === placing}"` +
+                ` aria-label="${esc(charmOf(k).custom ? 'Your charm' : charmOf(k).name)}">${charmSvg(k, '', me)}</button>`).join('')
+            : `<p class="xt-none">You don’t hold a charm yet. Earn one by posting, or make one in Edit profile.</p>`;
+        };
+        const paint = () => { paintOrns(); paintActs(); paintPick(); };
+        const stopPlacing = () => { placing = false; tree.classList.remove('is-placing'); };
+
+        acts.addEventListener('click', async (e) => {
+          const k = e.target.closest('[data-xt]')?.dataset.xt;
+          if (!k) return;
+          hapticPick();
+          if (k === 'hang') {
+            picked = null;
+            held = treeHoldable();
+            placing = held[0] || true;
+            if (held.length) { tree.classList.add('is-placing'); said('Pick a charm, then tap the tree where it goes.'); }
+            else said('Nothing to hang yet.');
+            paint();
+            // your stickers as Storage has them, a beat later
+            Store.myStickers().then((list) => {
+              if (!list || !placing || !scrim.isConnected) return;
+              const next = [...new Set([...held, ...stickerOrder(list)])].filter(x => charmOf(x));
+              if (next.join() !== held.join()) { held = next; if (placing === true) placing = held[0]; paintPick(); }
+            }, () => {});
+          } else if (k === 'cancel') {
+            stopPlacing(); restLine(); paint();
+          } else if (k === 'down') {
+            const r = rows.find(x => x.id === picked);
+            if (!r) return;
+            const btn = e.target.closest('button');
+            btn.disabled = true;
+            const res = await Store.takeDownTreeCharm(r.id);
+            if (!scrim.isConnected) return;
+            if (res.ok) { rows = rows.filter(x => x !== r); picked = null; restLine(); paint(); }
+            else { btn.disabled = false; toast('Couldn’t take it down, try again.'); }
+          }
+        });
+        pick.addEventListener('click', (e) => {
+          const t = e.target.closest('[data-k]');
+          if (!t) return;
+          hapticPick();
+          placing = t.dataset.k;
+          tree.classList.add('is-placing');
+          pick.querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === placing)));
+          said('Now tap the tree where it goes.');
+        });
+        tree.addEventListener('click', async (e) => {
+          const o = e.target.closest('.xt-orn');
+          if (!placing || placing === true) {
+            // a charm says who hung it; a tap off one lets it go
+            if (o) {
+              hapticPick();
+              picked = o.dataset.id === picked ? null : o.dataset.id;
+              const r = rows.find(x => x.id === picked);
+              if (r) said(r.user === Store.session() ? 'You hung this one.' : `Hung by ${displayNameOf(r.user)}.`);
+              else restLine();
+            } else if (picked) { picked = null; restLine(); }
+            paintOrns(); paintActs();
+            return;
+          }
+          const box = tree.getBoundingClientRect();
+          const x = (e.clientX - box.left) / box.width, y = (e.clientY - box.top) / box.height;
+          if (!onTree(x, y)) { said('Right on the branches. Try a little further in.'); return; }
+          // never over another bauble (26px apart, a bauble's 34 less its edge)
+          if (rows.some(r => Math.hypot((r.x - x) * box.width, (r.y - y) * box.height) < 26)) { said('That spot’s taken. Try a little to the side.'); return; }
+          const used = new Set(mine().map(r => r.slot));
+          const slot = [0, 1, 2].find(s => !used.has(s));
+          if (slot === undefined) { stopPlacing(); restLine(); paint(); return; }
+          const r = { id: 'pending-' + Date.now(), user: Store.session(), slot, charm: placing, x: +x.toFixed(4), y: +y.toFixed(4), pending: true };
+          rows = [...rows, r];
+          stopPlacing();
+          said('Hung.');
+          paint();
+          hapticFeel('sparkle');
+          const res = await Store.hangTreeCharm({ season, slot, charm: r.charm, x: r.x, y: r.y });
+          if (!scrim.isConnected) return;
+          if (res.ok) { r.id = res.id; r.pending = false; }
+          else { rows = rows.filter(q => q !== r); toast(res.error || 'Couldn’t hang it, try again.'); }
+          restLine();
+          paint();
+        });
+
+        paint();
+        if (!me) return;
+        Store.probeTree().then(() => Store.treeCharms(season)).then((list) => {
+          if (!scrim.isConnected) return;
+          if (list) rows = list.filter(r => !Blocks.has(r.user) && charmOf(r.charm)).concat(rows.filter(r => r.pending));
+          restLine();
+          paint();
+        }, () => {});
+      },
+    });
+  }
+
   /* A CIRCLE'S LINK IN A MESSAGE IS THE CIRCLE. An invite (openCommunityInvite)
      is a DM carrying triaonline.com/c/<slug>, and so is any link to a circle
      somebody pastes. The address comes out of the words and the room is drawn
@@ -34068,6 +34281,10 @@
         // a place that holds posts: its feed in a sheet over the city (openPlaceSheet)
         const goes = Array.isArray(m.go) ? m.go.filter(x => Array.isArray(x) && typeof x[0] === 'string' && typeof x[1] === 'string') : [];
         if (typeof m.name === 'string' && goes.length) openPlaceSheet(m.name.slice(0, 60), goes);
+      } else if (m.cd === 'tree' && g.city) {
+        // the Christmas tree, close up, with the charms people hung on it (openTreeSheet)
+        const pic = (s) => typeof s === 'string' && s.startsWith('data:image/png') && s.length < 400e3 ? s : '';
+        if (pic(m.a)) openTreeSheet(pic(m.a), pic(m.b));
       } else if (m.cd === 'person' && g.city) {
         // a Mini's card (Zoe, 2026-12-03: "options to message or view profiles when I tap on another mini"):
         // their profile or your DM with them, the city one step back. canMessage is asked again here
