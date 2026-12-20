@@ -5920,9 +5920,11 @@ function faunaItems(add, vis) {
 // back rolling up and over, then the flukes up and down it goes, and once in a while it comes up all at once out
 // of the sea and falls back in a burst of white. And GULLS wheeling over the shore. Drawn before the town
 const PODS = [{ cu: 420, R: 380, v: -84, w: 0.011, n: 3 }, { cu: 900, R: 340, v: -138, w: -0.009, n: 2 }];
-const ORCAS = { cu: 640, R: 460, v: -196, w: 0.006, who: ['bull', 'cow', 'calf', 'cow'] };
+// the orcas keep to the sea off the top left of Mini Heights as you see it (Zoe, 2026-12-20: "orcas top left side of
+// mini heights and keep the whale and dolphins as is"; they ranged the whole coast further out until then)
+const ORCAS = { cu: -40, R: 60, v: -175, w: 0.012, who: ['bull', 'cow', 'calf', 'cow'] };
 const HUMP = { cu: 320, R: 340, v: -268, w: 0.004, per: 96 };
-const GULLS = [[260, -36, 38], [860, -64, 46], [-160, -30, 30], [WORLD_W + 120, -44, 34]];
+const GULLS = [[60, -30, 36], [860, -64, 46], [-160, -30, 30], [WORLD_W + 120, -44, 34]];
 const flying = (L) => !reduce && L.dark < 0.55 && wxShown.rain < 0.5 && wxShown.storm < 0.2 && wxShown.snow < 0.6;
 // the swimmers' sprites by tilt, built the first time anyone looks out to sea
 const SWIM_A = [-0.6, -0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45, 0.6];
@@ -5975,6 +5977,21 @@ function drawSplash(x, wy, q, r) {
 }
 // which of the eight ways a flying thing heads, on the screen, from its way on the ground
 const headOf = (du, dv) => mod(Math.round(Math.atan2(du - dv, -(du + dv) / 2) / (Math.PI / 4)), 8);
+// THE SEA MINI HEIGHTS HIDES (Zoe, 2026-12-20: "make sure no sealife is getting stuck behind min heights"): the tower
+// stands in front of a stretch of the sea on the screen from wherever you look (the view only slides), so nothing
+// comes up there. A swimmer about to surface where the tower would cover it comes up along the coast instead (it
+// moved underwater, where nobody saw): the du for a surfacing at (u, v), showing ox along the screen from there, hw
+// either side and rising r, the same for the whole of it (asked with where it was when it began)
+function seaUp(u, v, ox, hw, r) {
+  const T = []; lotsNow.forEach((l, i) => { const S = SPR.towers[i]; if (S) T.push([l.L.cu - l.L.fv, (l.L.cu + l.L.fv) / 2, S.s]); });
+  if (!T.length) return 0;
+  // hidden when any of the tower (its arch over the sea too) covers more than a touch of where it shows, most of
+  // which is just over the water
+  const at = []; for (let i = 0; i <= 6; i++) for (const f of [0, 0.15, 0.35, 0.65, 1]) at.push([ox - hw + hw * i / 3, -1 - (r - 1) * f]);
+  const hid = (u) => T.some(([X, Y, s]) => { const x = u - v - X + s.ax, y = (u + v) / 2 - Y + s.ay; return at.filter(([dx, dy]) => inkAt(s, x + dx, y + dy)).length >= 2; });
+  for (let d = 0; d < 800; d += 10) { if (!hid(u + d)) return d; if (d && !hid(u - d)) return -d; }
+  return 0;
+}
 function drawPodsGulls(L) {
   if (reduce) return;
   const S = swimSprites();
@@ -5982,8 +5999,10 @@ function drawPodsGulls(L) {
     // each pod swims slowly up and down the coast, turning at either end
     const ph = t * P.w + pi * 2, dirP = Math.cos(ph) * Math.sign(P.w) >= 0 ? 1 : -1;
     const per = 11 + k * 3 + pi * 2, p = mod(t + k * 3.7 + pi * 5, per) / per;
-    const base = P.cu + Math.sin(ph) * P.R - dirP * k * 18, v = P.v + k * 9 + Math.sin(t * 0.2 + k) * 4, wy = scr(base, v).y;
+    if (p >= 0.42) continue;
+    const at = (tt) => [P.cu + Math.sin(tt * P.w + pi * 2) * P.R - dirP * k * 18, P.v + k * 9 + Math.sin(tt * 0.2 + k) * 4];
     const leaping = p < 0.11 && hash(k + pi * 7, Math.floor((t + k * 3.7 + pi * 5) / per), 720) < 0.45;
+    const [b0, v0] = at(t - p * per), [b, v] = at(t), base = b + seaUp(b0, v0, dirP * 14, 30, leaping ? 22 : 8), wy = scr(base, v).y;
     if (leaping) {
       const q = p / 0.11, u = base + dirP * q * 28, z = Math.sin(q * Math.PI) * 13, c = scr(u, v);
       drawSwim(swimAt(S.dol, 0.6 - 1.2 * q), c.x, c.y, Math.round(c.y - z + 2), dirP < 0);
@@ -5998,8 +6017,10 @@ function drawPodsGulls(L) {
     const O = ORCAS, ph = t * O.w, dir = Math.cos(ph) * Math.sign(O.w) >= 0 ? 1 : -1;
     O.who.forEach((w, k) => {
       const per = 10 + k * 1.7, cyc = Math.floor((t + k * 2.3) / per), p = mod(t + k * 2.3, per) / per;
-      const base = O.cu + Math.sin(ph) * O.R - dir * k * 24, v = O.v + (k % 2 ? 11 : -4) + Math.sin(t * 0.15 + k) * 3;
+      if (p >= 0.34) return;
+      const at = (tt) => [O.cu + Math.sin(tt * O.w) * O.R - dir * k * 24, O.v + (k % 2 ? 11 : -4) + Math.sin(tt * 0.15 + k) * 3];
       const set = w === 'bull' ? S.bull : w === 'calf' ? S.calf : S.cow, L0 = w === 'calf' ? 30 : w === 'bull' ? 54 : 46, roll = w === 'calf' ? 1 : hash(k, cyc, 770);
+      const [b0, v0] = at(t - p * per), [b, v] = at(t), base = b + seaUp(b0, v0, dir * 16, 46, roll < 0.16 ? 40 : 12);
       if (roll < 0.08 && p < 0.34) {
         // the spyhop: straight up, head and shoulders out, a look round, and back down
         const q = p / 0.34, c = scr(base, v), up = Math.min(1, Math.sin(q * Math.PI) * 1.7);
@@ -6017,8 +6038,12 @@ function drawPodsGulls(L) {
   }
   {
     const H = HUMP, ph = t * H.w, dir = Math.cos(ph) * Math.sign(H.w) >= 0 ? 1 : -1, cyc = Math.floor(t / H.per), s = mod(t, H.per);
-    const base = H.cu + Math.sin(ph) * H.R, v = H.v, c = scr(base, v), wy = c.y, fl = dir < 0;
+    const hu = (tt) => H.cu + Math.sin(tt * H.w) * H.R, v = H.v, fl = dir < 0;
+    // where it is for a surfacing that began s0 into the round, clear of the tower for all of it (mid, hw: where on
+    // the water it shows, from its middle then, the way it's going)
+    const spot = (s0, mid, hw, r) => { const base = hu(t) + seaUp(hu(t - s + s0), v, dir * mid, hw, r), c = scr(base, v); return [c, c.y]; };
     if (s < 5 && hash(cyc, 1, 775) < 0.35) {
+      const [c, wy] = spot(0, 12, 58, 80);
       // the breach: up out of the sea nose first, over onto its side, and down in a burst of white
       const q = s / 5, up = q < 0.4, a = up ? 1.15 : 1.15 - (q - 0.4) / 0.6 * 0.95, dep = up ? 44 - q / 0.4 * 76 : -32 + (q - 0.4) / 0.6 * 60, x = c.x + dir * Math.round(q * 24);
       drawSwim(swimAt(S.hump, a), x, wy, Math.round(wy + dep), fl);
@@ -6026,17 +6051,20 @@ function drawPodsGulls(L) {
     }
     for (const at of [8, 17, 26]) if (s > at && s < at + 6) {
       // a breath: the head up first and the blow, then the back rolling up and over, the fin, and down
-      const q = (s - at) / 6, x = c.x + dir * Math.round(q * 20);
+      const [c, wy] = spot(at, 20, 56, 12), q = (s - at) / 6, x = c.x + dir * Math.round(q * 20);
       drawSwim(swimAt(S.hump, 0.3 * (1 - 2 * q)), x, wy, Math.round(wy + 4 + (1 - Math.sin(q * Math.PI)) * 16), fl);
       if (q > 0.14 && q < 0.6) drawBlow(x + dir * 27, wy, (q - 0.14) / 0.46, true);
     }
-    // the last dive: the back humped high, the knuckles and the stock rising as the head goes down
-    if (s > 35 && s < 39.5) { const q = (s - 35) / 4.5, x = c.x + dir * Math.round(q * 16); drawSwim(swimAt(S.arch, -0.45 * q), x, wy, Math.round(wy + 3 + (1 - Math.sin(q * Math.PI)) * 18), fl); }
-    if (s > 38 && s < 45) {
-      // the flukes, up, a moment, and down, dripping
-      const q = (s - 38) / 7, r = q < 0.3 ? q / 0.3 : q < 0.55 ? 1 : 1 - (q - 0.55) / 0.45, x = c.x + dir * 22;
-      drawSwim(S.fluke, x, wy, Math.round(wy + 2 + (1 - r) * 30), false);
-      if (q > 0.55 && q < 0.95) { ctx.fillStyle = 'rgba(244,251,250,0.7)'; for (let k = 0; k < 6; k++) { const dx = Math.round((hash(k, 3, 776) - 0.5) * 40), dy = Math.round(mod(t * 30 + k * 7, 20)); ctx.fillRect(x + dx, wy - 22 + Math.round((1 - r) * 30) + dy, 1, 1); } }
+    if (s > 35 && s < 45) {
+      // the last dive: the back humped high, the knuckles and the stock rising as the head goes down; then the
+      // flukes, up, a moment, and down, dripping (one surfacing)
+      const [c, wy] = spot(35, 12, 64, 22);
+      if (s < 39.5) { const q = (s - 35) / 4.5, x = c.x + dir * Math.round(q * 16); drawSwim(swimAt(S.arch, -0.45 * q), x, wy, Math.round(wy + 3 + (1 - Math.sin(q * Math.PI)) * 18), fl); }
+      if (s > 38) {
+        const q = (s - 38) / 7, r = q < 0.3 ? q / 0.3 : q < 0.55 ? 1 : 1 - (q - 0.55) / 0.45, x = c.x + dir * 22;
+        drawSwim(S.fluke, x, wy, Math.round(wy + 2 + (1 - r) * 30), false);
+        if (q > 0.55 && q < 0.95) { ctx.fillStyle = 'rgba(244,251,250,0.7)'; for (let k = 0; k < 6; k++) { const dx = Math.round((hash(k, 3, 776) - 0.5) * 40), dy = Math.round(mod(t * 30 + k * 7, 20)); ctx.fillRect(x + dx, wy - 22 + Math.round((1 - r) * 30) + dy, 1, 1); } }
+      }
     }
   }
   if (!flying(L)) return;

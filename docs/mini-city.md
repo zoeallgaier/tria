@@ -393,6 +393,19 @@ clear (`SEASON_TINT`), never grey; only the weather brings grey. The weather cal
 mountains' (`mtn`) further out, branches take snow only while it's cold, still water freezes from its shallows in
 (never the sea; the ducks leave). Ground tiles re-bake a tile a frame when `groundKey` moves (`tile.sk`).
 `?snow=0..1` lays snow for a look.
+**THE ORCAS BY MINI HEIGHTS, NOTHING SURFACING BEHIND IT (2026-12-20)** (Zoe: "I still have yet to actually see the
+whale...", "make sure no sealife is getting stuck behind min heights", then "orcas top left side of mini heights and
+keep the whale and dolphins as is"). From where you start no sea shows at all; it's there from the beach, the
+humpback's line (v -268) only along the top under the bar. Mini Heights stands on the waterfront and, on the screen,
+in front of a long stretch of the sea at roof height (its two wings and the arch between them). `seaUp` asks the
+tower's own pixels (`inkAt` on `SPR.towers`) whether a surfacing would be covered, over a window just above the water
+sized to what shows (a breath low, a spyhop or a breach tall, the window set sideways on the screen the way it's
+going), and if so moves it along the coast to the nearest clear water, once for the whole surfacing (it moved
+underwater, so nobody sees it). The dolphins and the humpback keep their lanes; THE ORCAS now keep to the water off
+the top left of Mini Heights (`ORCAS` u -100 to 20 at v -175: to the left of the left wing's rooftop cylinder, in
+view from the beach west of the tower). The gull that circled behind it circles west of it. Checked over forty
+simulated minutes against the tower's pixels: no orca and no gull covered; a dolphin or the humpback brushes the
+tower's edge for a moment in about one surfacing in two hundred.
 **THE WHALES TRUE TO SHAPE, THE FOX POLISHED, THE ANIMALS' SMALL MOTIONS (2026-12-20)** (Zoe: "Redesign orcas and
 whales for better accuracy in shape. then, I want and audit and polish of all microanimations", then "fox needs polish
 too"). A whale's flukes lie flat, so side on they are a low wide wedge, tips swept back past a notch (`flukes`), never
