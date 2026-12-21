@@ -243,6 +243,8 @@ The bullets below are what to know before you open it.
 - **A Kin is never hidden behind its Mini** (2026-12-20): `kinCover` measures it
   off the sprites each frame (`F.hid`), so a new body plan is covered for free;
   stopped it settles at `KIN_SPOTS`, walking it heels out (`F.heel`).
+- **Mythical** (2026-12-20, was "Mini City's own"): Dragon, Xeno (`kinXenoSide`),
+  Farmbot, Tidybot (its own `bot` plan, `kinBotSide`).
 
 ### Elsewhere
 

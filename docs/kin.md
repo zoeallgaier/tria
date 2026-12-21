@@ -25,6 +25,31 @@ new form keys in `kinTheroSide`, read only where a form gives them, so the
 other theropods are as they were. When their turn comes, they get the same
 two keys.
 
+## Mythical, the Xeno and the Tidybot (2026-12-20)
+
+Zoe: "rename mini kin mini citys own to mythical. add a xenomorph and a
+minicitystyle walle esque robot". The family is **Mythical** (`KIN_FAMILY_LIST`):
+Dragon, Xeno, Farmbot, Tidybot.
+
+- **Xeno** (`fx: 'xeno'` on the biped's life, `kinXenoSide`, `kinXenoFront`): a
+  glossy alien crouched on digitigrade legs, a long dome of a head swept back
+  (a turned ellipse, `inR`) with a shine along it, chibi eyes, a silver grin,
+  three tubes off its back, a segmented whip of a tail with a blade
+  (`kinBlade`). Pattern Ribs puts the second colour across the body and neck.
+  Open or a yawn shows the inner jaw. Two forms: Drone, and Queen with a crest
+  like a crown. Claws paint its toes; wear is the biped's.
+- **Tidybot** (its own plan `bot`, living as a quad: `KIN_LIFE.bot`,
+  `KIN_WEAR.bot`, not in `KIN_CLAWED`; `kinBotSide`, `kinBotFront`): a box on
+  treads whose grip moves as it rolls, binoculars on a neck (the near lens wears
+  the eye; facing you an eye in each), clamp hands, a charge gauge. It eats by
+  opening its hatch; lying down and asleep it folds into a cube, head on top
+  (the gauge dims asleep); its belly rub is the cube, happy. Patterns
+  Weathered, Hazard (a striped band) and Solid, the second colour the Trim.
+
+Checked headless in WebKit: every form of all 85 species in 18 poses with a
+Santa hat (none threw), and sheets of both new Kin in every pose, pattern,
+coat and wear.
+
 ## The dinosaurs redrawn, and turned to you (2026-12-20)
 
 Zoe, with two pixel references (a dark theropod walking level, pale at the jaw
@@ -118,7 +143,7 @@ frill, every outline thick and dark.
 **81 species, about 200 forms**, every one in the maker's field-guide families
 (`KIN_FAMILY_LIST`): Mammals, Birds, Reptiles, Amphibians, Aquatic (the orb's
 swimmers and the crab), Dinosaurs (with the prehistoric sea: plesiosaur,
-mosasaur, ammonite), Bugs, and Mini City's own (the Farmbot and the Dragon). A
+mosasaur, ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Farmbot, the Dragon, the Xeno, the Tidybot). A
 family shows once it has a Kin, so the list stays the one place to add one.
 
 - **A rig a body** (`kinRigOf(k)`: a form's `plan` over its species'):
@@ -644,7 +669,7 @@ Bumblebee, Dragonfly, Firefly (glows at night), Hummingbird, Bat (`bird`).
 T. rex, Velociraptor (feathered), Triceratops, Stegosaurus (found in Utah),
 Ankylosaurus, Brachiosaurus, Parasaurolophus, and Pteranodon (`bird`; a flying
 reptile, not a dinosaur, and the card says so).
-**Mini City's own**: a little farmbot (`bird` plan, hovering), the friendly
+**Mythical** (Mini City's own until 2026-12-20): a little farmbot (`bird` plan, hovering), the friendly
 machines that already tend the farms, with an eye and no face.
 
 Why these additions: Utah's own (the prairie dog, the black-footed ferret, the

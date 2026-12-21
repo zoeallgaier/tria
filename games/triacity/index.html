@@ -10065,7 +10065,7 @@ const KIN_SPECIES = {
   Plesiosaurus: kinDino('float', ['Plesiosaurus', { kind: 'plesio' }, 'Plesiosaurus'], ['Blue', 'Cream', 'solid'], 'A long neck for looking around.', 'A sea reptile, not a dinosaur.'),
   Mosasaurus: kinDino('float', ['Mosasaurus', { kind: 'mosa' }, 'Mosasaurus'], ['Forest', 'Cream', 'solid'], 'A toothy grin, a gentle swim.', 'A sea lizard, not a dinosaur.'),
   Ammonite: kinDino('float', ['Ammonite', { kind: 'ammonite' }, 'Ammonite'], ['Sand', 'Brown', 'solid'], 'Spins slowly in its spiral shell.', 'A shelled cousin of the octopus, not a dinosaur.'),
-  // MINI CITY'S OWN
+  // MYTHICAL (it was Mini City's own until 2026-12-20, Zoe: "rename ... mini citys own to mythical")
   Farmbot: { plan: 'flutter', sound: 'sparkle', treat: 'bolt', line: 'One of the farm’s helpers, off duty.',
     coats: [['#f2f4f2', 'White'], ['#2ab0a8', 'Teal'], ['#f2c94a', 'Sun'], ['#7ac45a', 'Leaf'], ['#8ac4ea', 'Sky']],
     patterns: ['bands'], names: ['Sprout', 'Bolt', 'Pip', 'Dewdrop', 'Gizmo', 'Sunny'],
@@ -10085,11 +10085,25 @@ const KIN_SPECIES = {
       ['Wyvern', KA({ kind: 'wyvern' }), ['Ember', 'Gold', 'belly'], 'Wyvern'],
       ['Sea', KF({ kind: 'sea' }), ['Deep', 'Mint', 'belly'], 'Sea dragon'],
     ] },
+  // the Xeno and the Tidybot (2026-12-20, Zoe: "add a xenomorph and a minicitystyle walle esque robot"): kinXenoSide,
+  // kinBotSide
+  Xeno: { plan: 'biped', sound: 'note', treat: 'bug', flav: ['groom', 'sniff', 'bow', 'yawn'], line: 'Acid for blood, a heart of gold.',
+    coats: [['#262833', 'Black'], ['#3e4352', 'Graphite'], ['#46584e', 'Moss'], ['#54465f', 'Violet'], ['#7c838c', 'Chrome'], ['#d8d2c4', 'Bone'], ['#4a2c2c', 'Oxblood'], ['#5c6a7e', 'Steel']],
+    patterns: ['ribs', 'solid'], names: ['Nyx', 'Inky', 'Sable', 'Gloop', 'Vex', 'Echo', 'Drool', 'Obsidian'],
+    forms: [
+      ['Drone', KB({ fx: 'xeno' }), ['Black', 'Steel', 'ribs'], 'Xeno drone'],
+      ['Queen', KB({ fx: 'xeno', kind: 'queen' }), ['Black', 'Graphite', 'ribs'], 'Xeno queen'],
+    ] },
+  Tidybot: { plan: 'bot', sound: 'sparkle', treat: 'bolt', flav: ['wag', 'sniff', 'bow'], line: 'Tidies up the town, one little cube at a time.',
+    coats: [['#d8a03a', 'Rust'], ['#e8c34a', 'Sun'], ['#c8ccd0', 'Steel'], ['#6aa0c0', 'Sky'], ['#7ab85a', 'Leaf'], ['#e07a5a', 'Brick'], ['#f2f0ea', 'White'], ['#8a5a3a', 'Rusty'], ['#3a3c42', 'Coal']],
+    patterns: ['worn', 'hazard', 'solid'], names: ['Sprocket', 'Rusty', 'Widget', 'Cog', 'Tinker', 'Scrap', 'Bolt', 'Dusty'],
+    forms: [['Tidybot', {}, ['Rust', 'Rusty', 'worn'], 'Tidybot']] },
 };
 const KIN_NAMES = Object.keys(KIN_SPECIES);
 const KIN_PATTERN_NAME = { solid: 'Solid', twotone: 'Two tone', patches: 'Patches', spots: 'Spots', mask: 'Mask', tabby: 'Tabby', tuxedo: 'Tuxedo', calico: 'Calico', points: 'Points', socks: 'Socks', muzzle: 'Muzzle', panda: 'Panda',
   stripes: 'Stripes', rosettes: 'Rosettes', fawn: 'Fawn spots', crescent: 'Crescent', tricolor: 'Tricolor', blaze: 'Blaze', bandit: 'Bandit', brindle: 'Brindle', mane: 'Mane', spines: 'Spines',
-  belly: 'Belly', hood: 'Hood', ringed: 'Ringed', cap: 'Cap', breast: 'Breast', bands: 'Bands', shell: 'Shell', veins: 'Veins', border: 'Border', eyespots: 'Eyespots', glow: 'Glow', throat: 'Throat', wings: 'Wings', scales: 'Scales' };
+  belly: 'Belly', hood: 'Hood', ringed: 'Ringed', cap: 'Cap', breast: 'Breast', bands: 'Bands', shell: 'Shell', veins: 'Veins', border: 'Border', eyespots: 'Eyespots', glow: 'Glow', throat: 'Throat', wings: 'Wings', scales: 'Scales',
+  ribs: 'Ribs', worn: 'Weathered', hazard: 'Hazard' };
 // THE FACE AND THE PAWS, as deep as a Mini's (Zoe, 2026-12-20: "I need to be able to customize eyes and floppy
 // ears and a silly lil tongue sticking out and painted claws and stuff"). 'Natural' is the form's own
 const KIN_EYES = ['Dot', 'Sparkle', 'Big', 'Sleepy', 'Happy', 'Wink', 'Lashes'];
@@ -10105,7 +10119,7 @@ const KIN_POLISH = [['#e0445a', 'Cherry'], ['#f49ab8', 'Pink'], ['#b7a4ea', 'Lil
 const KIN_BODY = ['None', 'Three legs', 'Wheels', 'One eye', 'Grey muzzle'];
 const KIN_WEAR = { quad: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], float: ['Clear', 'Sea glass', 'Tria', 'Rose', 'Lilac', 'Sunset'],
   biped: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], bird: ['None', 'Collar', 'Bell', 'Bow', 'Scarf', 'Flower', 'Santa hat'],
-  low: ['None', 'Collar', 'Bow', 'Scarf', 'Flower', 'Santa hat'], crab: ['None', 'Bow', 'Flower', 'Santa hat'], flutter: ['None', 'Bow', 'Flower', 'Santa hat'] };
+  low: ['None', 'Collar', 'Bow', 'Scarf', 'Flower', 'Santa hat'], bot: ['None', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat'], crab: ['None', 'Bow', 'Flower', 'Santa hat'], flutter: ['None', 'Bow', 'Flower', 'Santa hat'] };
 // the plans with feet a polish can go on
 const KIN_CLAWED = ['quad', 'biped', 'low'];
 // a service vest is someone's own: Shuffle never takes it off (as a Mini's PROTECTED)
@@ -10119,7 +10133,7 @@ const newKinId = () => 'k' + Date.now().toString(36) + Math.floor(Math.random() 
 // a Kin's rig is its form's plan, else its species'; its LIFE is how it moves through the city: everything that
 // walks lives as a quad does (the same poses, each rig drawing its own), everything always aloft as a swimmer does
 const kinRigOf = (k) => kinForm(k)[1].plan || KIN_SPECIES[k.species].plan;
-const KIN_LIFE = { quad: 'quad', biped: 'quad', bird: 'quad', low: 'quad', crab: 'quad', float: 'float', flutter: 'float' };
+const KIN_LIFE = { quad: 'quad', biped: 'quad', bot: 'quad', bird: 'quad', low: 'quad', crab: 'quad', float: 'float', flutter: 'float' };
 const kinPlan = (k) => KIN_LIFE[kinRigOf(k)] || 'quad';
 const kinWearOf = (k) => KIN_WEAR[kinRigOf(k)];
 // a Kin as kept, checked: names in; an unknown name its form's own; an unknown species no Kin at all
@@ -12335,6 +12349,209 @@ function kinGiantSide(k, S, f, base, has, C, C2, keepC, q = false) {
   keepC.push(ml, KIN_HORN, tone(C, -0.3), tone(C, -0.18), KIN_WHITE, KIN_POLISH_HEX(k));
   return p;
 }
+/* ════ THE XENO and THE TIDYBOT (2026-12-20, Zoe: "add a xenomorph and a minicitystyle walle esque robot"), in the
+   Mythical family. THE XENO (`fx: 'xeno'`, the biped's life): a glossy alien on digitigrade legs, a long smooth dome
+   of a head swept back with a shine along it, a silver grin, tubes off its back, a ribbed body and neck in the
+   second colour, a long segmented whip of a tail ending in a blade; when it opens wide its inner jaw peeks out. The
+   Queen wears a crest like a crown. THE TIDYBOT (its own `bot` plan, lives as a quad): one of the town's little
+   helpers, a box on treads, binoculars for a head on a neck, clamp hands, a charge gauge on its side; it eats by
+   opening its hatch, and lying down it folds up into a cube, its head tucked on top ════ */
+// a point in an ellipse turned by `a`
+const inR = (x, y, cx, cy, rx, ry, a) => { const dx = x - cx, dy = y - cy, ca = Math.cos(a), sa = Math.sin(a), u = dx * ca + dy * sa, v = -dx * sa + dy * ca; return (u / rx) ** 2 + (v / ry) ** 2 <= 1; };
+// a blade at the end of a tail, pointing on from b through a
+const kinBlade = (p, a, b, c, r) => { const L = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, ux = (a[0] - b[0]) / L, uy = (a[1] - b[1]) / L; p.poly([[a[0] + ux * 2.8, a[1] + uy * 2.8], [a[0] - uy * 1.4 - ux * 0.4, a[1] + ux * 1.4 - uy * 0.4], [a[0] + uy * 1.4 - ux * 0.4, a[1] - ux * 1.4 - uy * 0.4]], c, r); };
+// THE XENO side on, facing right
+function kinXenoSide(k, S, f, base, has, C, C2, keepC) {
+  const W = 34, H = 32, GY = 30, p = painter(W, H), P = k.pattern, queen = f.kind === 'queen';
+  const lying = base === 'lie' || base === 'sleep', d = base === 'walk0' ? 1 : base === 'walk1' ? -1 : 0;
+  const wag = has('wag') ? 1 : 0, sh = has('shake') ? 1 : has('shake2') ? -1 : 0, up = base === 'hop' ? 2 : 0, G = GY - up;
+  const DK = tone(C, -0.22), HL = tone(C, 0.36), claw = tone(C2, 0.18);
+  // the spine: hips, chest, neck, the face
+  let Hp = [12.6 + sh, G - 10.4], Ch = [17 + sh, G - 14.4], Nk = [19.4 + sh, G - 17.2], Hd = [22 + sh, G - 19];
+  if (base === 'bow') { Ch = [17.4, G - 12.4]; Nk = [20.4, G - 11]; Hd = [23.4, G - 9.2]; }
+  if (base === 'sniff') { Ch = [17.6, G - 12.8]; Nk = [20.8, G - 9.6]; Hd = [23.2, G - 5.6]; }
+  if (lying) { Hp = [11.6, GY - 3.4]; Ch = [17, GY - 3.6]; Nk = [19.6, GY - 4.2]; Hd = [22.4, base === 'sleep' ? GY - 3.4 : GY - 6]; }
+  const spine = [Hp, Ch, Nk], sl = Math.atan2(Ch[1] - Hp[1], Ch[0] - Hp[0]);
+  // the far leg and arm, behind it all
+  const leg = (dd, c, r, dx) => {
+    if (lying) { p.ell(Hp[0] + 1 + dx, Hp[1] + 0.4, 2.4, 2, c, r); p.line(Hp[0] + 2 + dx, GY - 0.5, Hp[0] + 5 + dx, GY - 0.5, 1, c, r); return; }
+    const K = [Hp[0] + 2.6 + dd + dx, Hp[1] + 3.6], A = [Hp[0] - 0.4 + dd * 0.6 + dx, G - 2.6], T = [Hp[0] + 2.6 + dd * 1.4 + dx, G - 0.5];
+    if (up) { K[0] += 1; K[1] -= 1; A[0] += 1; A[1] -= 1; T[1] -= 1; }
+    kinTube(p, Hp, K, 1.7, 1.1, c, r); p.line(K[0], K[1], A[0], A[1], 1, c, r); p.line(A[0], A[1], T[0], T[1], 1, c, r); p.put(T[0] + 1, T[1], c, r);
+  };
+  const arm = (c, r, dx) => {
+    const s = [Ch[0] + 0.6 + dx, Ch[1] + 1.2];
+    const e = base === 'bow' ? [s[0] + 1.6, s[1] + 3.2] : lying ? [s[0] + 2, GY - 1] : [s[0] + 0.6, s[1] + 3.4];
+    const h = base === 'bow' ? [s[0] + 3.4, G - 0.5] : lying ? [s[0] + 4.6, GY - 0.6] : [e[0] + 2.4, e[1] + 0.6];
+    p.path([s, e, h], 1, c, r); p.line(h[0], h[1], h[0] + 1.4, h[1] + 1, 1, claw, r); p.put(h[0] + 1.2, h[1] - 0.2, claw, r);
+  };
+  leg(-d, DK, KR.far, -1.4); arm(DK, KR.far, -1.2);
+  // the tubes off its back
+  for (const q of [0.5, 0.9, 1.25]) {
+    const x = Hp[0] + (Ch[0] - Hp[0]) * q, y = Hp[1] + (Ch[1] - Hp[1]) * q - 2;
+    const e = lying ? [x - 3.6, y - 1.6] : [x - 2.4, y - 3.6];
+    p.line(x, y, e[0], e[1], 1, DK, KR.far); p.put(e[0], e[1], HL, KR.far);
+  }
+  // the queen's crest, a crown behind the head
+  if (queen) {
+    const cr = [[Hd[0] - 2, Hd[1] - 2.4], [Hd[0] - 5.4, Hd[1] - 9], [Hd[0] - 8.4, Hd[1] - 9.6], [Hd[0] - 11, Hd[1] - 6.6], [Hd[0] - 10.4, Hd[1] - 3.4], [Hd[0] - 5, Hd[1] - 0.4]];
+    p.poly(cr, DK, KR.tail);
+    for (const e of [cr[1], cr[2], cr[3]]) p.line(Hd[0] - 4, Hd[1] - 2.4, e[0], e[1], 1, tone(DK, -0.18), KR.tail);
+  }
+  // the tail, a segmented whip with a blade on the end
+  const tl = lying ? [Hp, [Hp[0] - 4, GY - 1.2], [Hp[0] - 8, GY - 1.4], [Hp[0] - 10.2, GY - 3.6 - wag], [Hp[0] - 9.6, GY - 6.6 - wag]]
+    : [Hp, [Hp[0] - 3.6, Hp[1] + 2], [Hp[0] - 7.2, Hp[1] + 1.4], [Hp[0] - 9.8, Hp[1] - 1.8 - wag], [Hp[0] - 10.4, Hp[1] - 5.6 - wag * 1.4]];
+  p.path(tl, (i) => (i < 3 ? 2 : 1), C, KR.tail);
+  kinTint(p, [KR.tail], (x, y) => x % 2 === 0, DK);
+  kinBlade(p, tl[tl.length - 1], tl[tl.length - 2], HL, KR.tail);
+  // the body and the neck, ribbed
+  kinTube(p, Hp, Ch, lying ? 2.8 : 3, 2.6, C, KR.body);
+  kinTube(p, Ch, Nk, 1.6, 1.4, C, KR.body);
+  if (P === 'ribs') kinTint(p, [KR.body], (x, y) => Math.round((x - Hp[0]) * Math.cos(sl) + (y - Hp[1]) * Math.sin(sl)) % 2 === 0 && kinFrontOf(spine, x, y) > -1.2, C2);
+  leg(d, C, KR.near, 0);
+  // the head: the long dome swept back, the face, a long jaw
+  const D = [Hd[0] - 3.4, Hd[1] - 2.4], da = 0.6;
+  kinRows(p, (x, y) => { if (inR(x, y, D[0], D[1], 5.8, 2.9, da)) p.put(x, y, C, KR.head); });
+  p.ell(Hd[0] + 0.4, Hd[1] + 0.4, 3.1, 2.6, C, KR.head);
+  p.ell(Hd[0] + 2.8, Hd[1] + 1.3, 1.9, 1.4, C, KR.head);
+  kinTint(p, [KR.head], (x, y) => inR(x, y, D[0] + 0.3, D[1] - 1.2, 3.6, 0.8, da), HL);
+  arm(C, KR.near, 0);
+  const open = has('open') || has('yawn');
+  if (open) {
+    // the inner jaw, out for a look
+    p.line(Hd[0] + 1.6, Hd[1] + 2, Hd[0] + 3.8, Hd[1] + 2, 1, KIN_MOUTH, KR.dot);
+    p.line(Hd[0] + 3.6, Hd[1] + 2, Hd[0] + 5.4, Hd[1] + 2, 1, tone(C, 0.2), KR.dot); p.put(Hd[0] + 6, Hd[1] + 2, KIN_WHITE, KR.dot);
+  } else for (let x = 1; x <= 4; x++) p.put(Hd[0] + x, Hd[1] + 1.8, x % 2 ? KIN_WHITE : '#c8ccd0', KR.dot);
+  kinFaceSide(p, k, S, has, Hd[0] + 0.6, Hd[1] - 1, C, keepC, has('chomp') ? [Hd[0] + 3, Hd[1] + 2] : null);
+  kinClaws(p, W, H, [KR.near, KR.far], k, false);
+  kinWearAt(p, k, { neck: [Nk[0] - 1.2, Nk[1] - 0.6, Nk[0] + 1.2, Nk[1] + 0.8], top: [Hd[0] - 1, Hd[1] - 3, 2.8], ear: [Hd[0] - 3, Hd[1] - 3.4],
+    vest: (x, y) => kinFrontOf(spine, x, y) < 2.6 && x < Ch[0] + 1, vdot: [Math.round((Hp[0] + Ch[0]) / 2), Math.round((Hp[1] + Ch[1]) / 2 - 1.6)] }, keepC);
+  keepC.push(KIN_WHITE, '#c8ccd0', HL, claw, tone(C, 0.2), KIN_POLISH_HEX(k));
+  return p;
+}
+// THE XENO facing you: sit (crouched), beg (claws up), belly (on its back, feet up)
+function kinXenoFront(k, S, f, base, has, C, C2, keepC) {
+  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), P = k.pattern, queen = f.kind === 'queen';
+  const belly = base === 'belly', beg = base === 'beg', wag = has('wag') ? 1 : 0;
+  const DK = tone(C, -0.22), HL = tone(C, 0.36), claw = tone(C2, 0.18), hy = belly ? 21 : 14, by = belly ? GY - 3.4 : 21.6;
+  if (queen) { p.poly([[cx - 2, hy - 3], [cx - 9.4, hy - 9], [cx - 7, hy - 12.6], [cx, hy - 10.4], [cx + 7, hy - 12.6], [cx + 9.4, hy - 9], [cx + 2, hy - 3]], DK, KR.far); for (const dd of [-1, 1]) p.line(cx, hy - 4, cx + dd * 7.4, hy - 11.4, 1, tone(DK, -0.18), KR.far); }
+  // the tubes behind its shoulders, the tail out to one side
+  if (!belly) for (const dd of [-1, 1]) for (const [x0, y0, x1, y1] of [[2.6, by - 3.2, 6.4, by - 8.4], [3.2, by - 1.8, 7.6, by - 5.4]]) { p.line(cx + dd * x0, y0, cx + dd * x1, y1, 1, DK, KR.far); p.put(cx + dd * x1, y1, HL, KR.far); }
+  const tl = belly ? [[cx + 3, GY - 2], [cx + 7, GY - 1], [cx + 10.4, GY - 2.4 - wag], [cx + 11.4, GY - 5.4 - wag]] : [[cx + 2, GY - 1.6], [cx + 6.6, GY - 0.8], [cx + 10.4, GY - 2.8 - wag], [cx + 11, GY - 6.6 - wag]];
+  p.path(tl, (i) => (i < 2 ? 2 : 1), C, KR.tail);
+  kinTint(p, [KR.tail], (x, y) => x % 2 === 0, DK);
+  kinBlade(p, tl[3], tl[2], HL, KR.tail);
+  // the legs: haunches out wide, long shins, long feet (up in the air on its back)
+  for (const dd of [-1, 1]) {
+    if (belly) { p.line(cx + dd * 3, by - 1, cx + dd * 4.6, by - 6.4, 2, C, KR.near); p.line(cx + dd * 4.6, by - 6.4, cx + dd * 6, by - 7, 1, C, KR.near); continue; }
+    p.ell(cx + dd * 4.2, 25.4, 2, 2.6, C, KR.near);
+    p.line(cx + dd * 5, 27, cx + dd * 4.6, GY - 0.5, 1, C, KR.near); p.line(cx + dd * 3, GY - 0.5, cx + dd * 6.2, GY - 0.5, 1, C, KR.near);
+  }
+  // the body and neck, ribbed
+  p.ell(cx, by, belly ? 4.6 : 3.4, belly ? 3 : 4.6, C, KR.body);
+  if (!belly) p.ell(cx, 17.8, 1.6, 1.6, C, KR.body);
+  if (P === 'ribs') kinTint(p, [KR.body], (x, y) => y % 2 === 0 && Math.abs(x - cx) < 2.8, C2);
+  // the arms, long and thin, a claw of fingers
+  for (const dd of [-1, 1]) {
+    const s = [cx + dd * 3, by - 3], e = beg ? [cx + dd * 5, by - 5.6] : belly ? [cx + dd * 5.4, by - 2.4] : [cx + dd * 4.4, by + 0.2], h = beg ? [cx + dd * 4.2, by - 8.4] : belly ? [cx + dd * 6.8, by - 4.6] : [cx + dd * 3, by + 2.6];
+    p.path([s, e, h], 1, C, KR.near);
+    p.put(h[0] - dd, h[1] + (beg ? -1 : 1), claw, KR.near); p.put(h[0], h[1] + (beg ? -1 : 1), claw, KR.near);
+  }
+  // the head: the dome rising behind, a shine down it, the face, the jaw
+  p.ell(cx, hy - 4.6, 3.6, 5, C, KR.head);
+  p.ell(cx, hy, 4, 3.2, C, KR.head);
+  p.ell(cx, hy + 2.4, 2.8, 1.2, C, KR.head);
+  kinTint(p, [KR.head], (x, y) => x === cx - 1 && y > hy - 8.4 && y < hy - 3, HL);
+  kinTint(p, [KR.head], (x, y) => x === cx - 2 && y > hy - 7 && y < hy - 5, HL);
+  const open = has('open') || has('yawn') || has('chomp');
+  if (open) { p.ell(cx, hy + 2.4, 1.6, 1, KIN_MOUTH, KR.dot); if (!has('chomp')) { p.put(cx, hy + 2.4, tone(C, 0.2), KR.dot); p.put(cx, hy + 3, KIN_WHITE, KR.dot); } }
+  else for (let x = -2; x <= 2; x++) p.put(cx + x, hy + 2, x % 2 ? '#c8ccd0' : KIN_WHITE, KR.dot);
+  kinFaceFront(p, k, S, belly ? (m) => m === 'happy' || has(m) : has, cx, hy - 1, 2, C, keepC, null);
+  kinClaws(p, W, H, [KR.near], k, belly);
+  if (!belly) kinWearAt(p, k, { front: true, neck: [cx - 2, 18.4, cx + 2, 18.4], top: [cx, hy - 7.6, 3.4], ear: [cx - 2.6, hy - 7], vest: (x, y) => y > 18.4, vdot: [cx, by - 1] }, keepC);
+  else kinWearAt(p, k, { front: true, top: [cx, hy - 7.6, 3.4], ear: [cx - 2.6, hy - 7] }, keepC);
+  keepC.push(KIN_WHITE, '#c8ccd0', HL, claw, tone(C, 0.2), KIN_POLISH_HEX(k));
+  return p;
+}
+const BOT_METAL = '#8c949c', BOT_DARK = '#5a6168', BOT_TREAD = '#36383c', BOT_LENS = '#232a33', BOT_GAUGE = '#f2c94a';
+// a box's pattern: weathered patches of the second colour, or a hazard band of it across the top
+function kinBotCoat(p, P, C2, x0, x1, y0) {
+  if (P === 'worn') kinTint(p, [KR.body], (x, y) => hash(x >> 1, y >> 1, 41) < 0.22, C2);
+  else if (P === 'hazard') kinTint(p, [KR.body], (x, y) => x >= x0 && x <= x1 && y >= y0 + 1 && y <= y0 + 2, (x, y) => ((x + y) % 4 < 2 ? C2 : '#2a2a2e'));
+}
+// THE TIDYBOT side on, facing right
+function kinBotSide(k, S, f, base, has, C, C2, keepC) {
+  const W = 30, H = 32, GY = 30, p = painter(W, H), P = k.pattern;
+  const folded = base === 'lie' || base === 'sleep', ph = base === 'walk1' ? 1 : 0;
+  const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0, up = base === 'hop' ? 2 : 0, G = GY - up, x0 = 9 + sh;
+  const top = folded ? GY - 11 : G - 15, bot = folded ? GY - 1 : G - 5;
+  // the treads: the far one peeks over the near one; wheels; the grip moving as it rolls
+  if (!folded) {
+    const tread = (dx, dy, c, r) => p.poly([[x0 + 1 + dx, G - 5 + dy], [x0 + 11 + dx, G - 5 + dy], [x0 + 13 + dx, G - 2.5 + dy], [x0 + 11.4 + dx, G + dy], [x0 + 0.6 + dx, G + dy], [x0 - 1 + dx, G - 2.5 + dy]], c, r);
+    tread(-1, -1, tone(BOT_TREAD, -0.1), KR.far); tread(0, 0, BOT_TREAD, KR.near);
+    for (const w of [2.4, 6, 9.6]) { p.ell(x0 + w, G - 2.5, 1.3, 1.3, BOT_DARK, KR.near); p.put(x0 + w, G - 2.5, BOT_METAL, KR.near); }
+    kinTint(p, [KR.near], (x, y) => (y === G - 5 || y === G) && (x + ph) % 2 === 0, tone(BOT_TREAD, 0.3));
+  } else p.line(x0, GY - 0.5, x0 + 12, GY - 0.5, 1, BOT_TREAD, KR.near);
+  // the box: its front face a shade down, a seam, the charge gauge, the hatch open to eat
+  p.poly([[x0, top], [x0 + 12, top], [x0 + 12, bot], [x0, bot]], C, KR.body);
+  kinTint(p, [KR.body], (x) => x >= x0 + 10, tone(C, -0.12));
+  kinBotCoat(p, P, C2, x0, x0 + 12, top);
+  p.line(x0, bot - 4, x0 + 9.4, bot - 4, 1, tone(C, -0.28), KR.body);
+  for (let i = 0; i < 3; i++) p.put(x0 + 2 + i, top + 3, base === 'sleep' && i > 0 ? tone(BOT_GAUGE, -0.5) : BOT_GAUGE, KR.dot);
+  const eat = has('open') || has('yawn') || has('chomp');
+  if (eat) p.poly([[x0 + 10, bot - 6 + (has('chomp') ? 2 : 0)], [x0 + 12, bot - 6 + (has('chomp') ? 2 : 0)], [x0 + 12, bot - 1], [x0 + 10, bot - 1]], '#2a2224', KR.dot);
+  // the neck and the head: a pair of binoculars, the near lens wearing its eye; folded, it sits right on the box
+  let Hd = [x0 + 8.6, folded ? top - 2 : top - 4.6 - (has('happy') ? 1 : 0) - wag];
+  if (base === 'bow') Hd = [x0 + 12.4, top - 0.6];
+  if (base === 'sniff') Hd = [x0 + 14.6, G - 6.4];
+  if (!folded) { p.line(x0 + 7.4, top, Hd[0] - 1, Hd[1] + 1.6, 1, BOT_DARK, KR.far); p.line(x0 + 7.4, top, x0 + 7.4, top - 1, 1, BOT_DARK, KR.far); }
+  const pod = (dx, dy, c, r) => p.poly([[Hd[0] - 2.6 + dx, Hd[1] - 1.8 + dy], [Hd[0] + 2 + dx, Hd[1] - 2.2 + dy], [Hd[0] + 2.4 + dx, Hd[1] + 1.8 + dy], [Hd[0] - 2.6 + dx, Hd[1] + 2 + dy]], c, r);
+  pod(-1.4, -0.8, tone(BOT_METAL, -0.2), KR.far);
+  pod(0, 0, BOT_METAL, KR.head);
+  p.ell(Hd[0] + 1.6, Hd[1], 1.4, 1.8, BOT_LENS, KR.ear);
+  // the arm and its clamp hand
+  if (!folded) {
+    const s = [x0 + 9, bot - 5], h = base === 'bow' ? [x0 + 14.6, G - 1.6] : has('happy') || base === 'hop' ? [x0 + 14, top - 1] : [x0 + 13.6, bot - 4];
+    p.line(s[0], s[1], h[0], h[1], 1, BOT_METAL, KR.near);
+    p.put(h[0] + 1, h[1] - 1, BOT_DARK, KR.near); p.put(h[0] + 1, h[1] + 1, BOT_DARK, KR.near); p.put(h[0] + 1.6, h[1] - 1, BOT_DARK, KR.near); p.put(h[0] + 1.6, h[1] + 1, BOT_DARK, KR.near);
+  }
+  kinFaceSide(p, k, S, has, Hd[0] + 1.4, Hd[1] - 0.6, BOT_LENS, keepC, null);
+  kinWearAt(p, k, { neck: folded ? null : [x0 + 6.6, top - 1, x0 + 8.4, top - 1], top: [Hd[0] - 0.4, Hd[1] - 2.2, 2.6], ear: [Hd[0] - 1.4, Hd[1] - 2.6] }, keepC);
+  keepC.push(BOT_GAUGE, tone(BOT_GAUGE, -0.5), BOT_LENS, '#2a2224', tone(BOT_TREAD, 0.3));
+  return p;
+}
+// THE TIDYBOT facing you: sit, beg (arms up), belly (folded into its cube, happy)
+function kinBotFront(k, S, f, base, has, C, C2, keepC) {
+  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), P = k.pattern, beg = base === 'beg', folded = base === 'belly';
+  const wag = has('wag') ? 1 : 0, top = folded ? GY - 11 : GY - 15, bot = folded ? GY - 0 : GY - 4;
+  // the treads either side, their grip
+  if (!folded) {
+    for (const dd of [-1, 1]) p.poly([[cx + dd * 5, GY - 7], [cx + dd * 7.6, GY - 7], [cx + dd * 7.6, GY], [cx + dd * 5, GY]], BOT_TREAD, KR.near);
+    kinTint(p, [KR.near], (x, y) => y % 2 === 0, tone(BOT_TREAD, 0.3));
+  }
+  // the box, its hatch (open to eat), the gauge, the pattern
+  p.poly([[cx - 5, top], [cx + 5, top], [cx + 5, bot], [cx - 5, bot]], C, KR.body);
+  kinBotCoat(p, P, C2, cx - 5, cx + 5, top);
+  const eat = has('open') || has('yawn') || has('chomp');
+  p.poly([[cx - 3.4, top + 4], [cx + 3.4, top + 4], [cx + 3.4, bot - 2], [cx - 3.4, bot - 2]], eat ? '#2a2224' : tone(C, -0.1), eat ? KR.dot : KR.body);
+  if (!eat) p.line(cx - 3.4, top + 4, cx + 3.4, top + 4, 1, tone(C, -0.28), KR.body);
+  for (let i = 0; i < 3; i++) p.put(cx - 4 + i, top + 2, BOT_GAUGE, KR.dot);
+  // the arms
+  if (!folded) for (const dd of [-1, 1]) {
+    const s = [cx + dd * 5, top + 6], h = beg ? [cx + dd * 7.4, top - 2] : [cx + dd * 7, top + 9 - wag * dd];
+    p.line(s[0], s[1], h[0], h[1], 1, BOT_METAL, KR.wear);
+    p.put(h[0] - 1, h[1] + (beg ? -1 : 1), BOT_DARK, KR.wear); p.put(h[0] + 1, h[1] + (beg ? -1 : 1), BOT_DARK, KR.wear);
+  }
+  // the neck and the binoculars, an eye in each lens
+  const hy = folded ? top - 2.2 : top - 5 - (has('happy') ? 1 : 0);
+  if (!folded) p.line(cx, top, cx, hy + 2, 1, BOT_DARK, KR.far);
+  p.line(cx - 1, hy, cx + 1, hy, 1, BOT_DARK, KR.far);
+  for (const dd of [-1, 1]) { p.ell(cx + dd * 2.8, hy, 2.5, 2.2, BOT_METAL, KR.head); p.ell(cx + dd * 2.8, hy + 0.2, 1.5, 1.5, BOT_LENS, KR.ear); }
+  kinFaceFront(p, k, S, folded ? (m) => m === 'happy' || has(m) : has, cx, hy - 0.4, 2.8, BOT_LENS, keepC, null);
+  kinWearAt(p, k, { front: true, neck: folded ? null : [cx - 1.6, top - 1, cx + 1.6, top - 1], top: [cx, hy - 2, 4.8], ear: [cx - 2.8, hy - 2.4] }, keepC);
+  keepC.push(BOT_GAUGE, BOT_LENS, '#2a2224', tone(BOT_TREAD, 0.3));
+  return p;
+}
 const KIN_RIG = { biped: [kinBipedSide, kinBipedFront], bird: [kinBirdSide, kinBirdFront], low: [kinLowSide, kinLowFront], crab: [kinCrab, kinCrab] };
 
 // the pixels of a Kin in a pose: `view-base+mod+mod` ('s-walk0+wag', 'f-sit+happy', 's-swim1+happy')
@@ -12346,6 +12563,8 @@ function kinPixels(k, pose) {
   if (rig === 'float') p = kinFloat(k, S, f, base === 'swim1' || base === 'sleep' ? base : 'swim0', has, C, C2, keepC);
   else if (rig === 'flutter') p = kinFlutter(k, S, f[1], base === 'swim1' || base === 'sleep' ? base : 'swim0', has, C, C2, keepC);
   else if (f[1].fx === 'stego') p = kinStegoSide(k, S, f[1], base, has, C, C2, keepC, view === 'f');
+  else if (f[1].fx === 'xeno') p = (view === 'f' ? kinXenoFront : kinXenoSide)(k, S, f[1], base, has, C, C2, keepC);
+  else if (rig === 'bot') p = (view === 'f' ? kinBotFront : kinBotSide)(k, S, f[1], base, has, C, C2, keepC);
   else if (f[1].fx === 'thero') p = (view === 'f' ? kinTheroFront : kinTheroSide)(k, S, f[1], base, has, C, C2, keepC);
   else if (f[1].fx === 'cera' || f[1].fx === 'ankylo' || f[1].fx === 'sauro') p = kinGiantSide(k, S, f[1], base, has, C, C2, keepC, view === 'f');
   else if (KIN_RIG[rig]) p = KIN_RIG[rig][view === 'f' ? 1 : 0](k, S, f[1], base, has, C, C2, keepC);
@@ -12780,7 +12999,7 @@ const KIN_FAMILY_LIST = [
   ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog']],
   ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish', 'Seahorse', 'Octopus', 'Dolphin', 'Orca', 'Crab']],
   ['Dinosaurs', ['T. rex', 'Raptor', 'Allosaurus', 'Dilophosaurus', 'Carnotaurus', 'Therizinosaurus', 'Parasaurolophus', 'Triceratops', 'Stegosaurus', 'Ankylosaurus', 'Brachiosaurus', 'Pteranodon', 'Archaeopteryx', 'Plesiosaurus', 'Mosasaurus', 'Ammonite']],
-  ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly']], ['Mini City’s own', ['Farmbot', 'Dragon']]];
+  ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly']], ['Mythical', ['Dragon', 'Xeno', 'Farmbot', 'Tidybot']]];
 const KIN_FAMILIES = KIN_FAMILY_LIST.filter(f => f[1].some(n => KIN_SPECIES[n]));
 const kinFamily = (sp) => (KIN_FAMILIES.find(f => f[1].includes(sp)) || KIN_FAMILIES[0]);
 const KM_BREED = { Dog: 'Breed', Cat: 'Breed', Bear: 'Kind', Bunny: 'Breed', Pig: 'Breed', Sheep: 'Breed', Goat: 'Breed', Cow: 'Breed', Horse: 'Breed', Alpaca: 'Breed', 'Guinea pig': 'Breed', Chicken: 'Kind', Duck: 'Kind', Dragon: 'Type' };
@@ -12788,7 +13007,7 @@ const kmKey = (k) => kinKey(k) + '|' + k.name;
 const kmDirty = () => !!kmDraft && kmKey(kmDraft) !== kmSaved;
 const myKinHome = () => cleanKinHome(home && home.kin);
 const kinDefault = (sp) => { const S = KIN_SPECIES[sp], f = S.forms[0]; return cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] }); };
-const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Stegosaurus: 'Plates', Farmbot: 'Band', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Bee: 'Bands', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Triceratops: 'Frill', Crab: 'Spots' };
+const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Stegosaurus: 'Plates', Farmbot: 'Band', Xeno: 'Ribs', Tidybot: 'Trim', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Bee: 'Bands', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Triceratops: 'Frill', Crab: 'Spots' };
 function openKinMaker(id) {
   if (!home) { openMaker(true); return; }
   closeCard(); $('#toast').classList.remove('show');
