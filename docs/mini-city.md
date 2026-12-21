@@ -596,7 +596,8 @@ county weather"): THE WEATHER in the game, after `lightNow`. Open-Meteo's `curre
 (keyless, CORS `*`, only the town's point is sent), every 15 minutes and on a foreground when stale, kept in
 `triacity.wx` (3 hours) and `triacity.wxWet` (when it last fell, for the rainbow). `wxOfCode` reads WMO's
 code; `wxShown` eases after `wxGoal` (`wxStep`, invalidating the light twice a second while it moves).
-`lightNow` greys and darkens the bands, tints the wash, and raises `night` by the gloom (so a storm lights
+`lightNow` greys and darkens the bands, tints the wash (the cloud's grey sinks to the night's blue after
+dark, never a pale slate film over the town, 2026-12-20), and raises `night` by the gloom (so a storm lights
 the windows early) while `dark` keeps the sun's own night for stars, the moon's earthshine and the
 rainbow; `starsA`, `bodyA` hide what cloud covers. Over the scene, `drawWeather` (rain, splashes, snow, fog
 banks off `noiseTile`, the storm's flash, none under Reduce Motion), `drawBolt` and `drawRainbow` in My Space's sky (opposite the sun, licence: looking south it would
@@ -856,7 +857,11 @@ dropped the same day too: "go back to the original towers design").
 time zone"): `sunAt` works out the sun's height and bearing over Provo from the moment
 itself, so it keeps Mountain time and daylight saving; `lightNow` blends five skies by it
 (`SKIES`: night, blue hour, sunset, golden hour, day) and a wash laid over the land and sea
-(the city draws onto `off`, washed `source-atop`, then over the sky); stars and a moon after
+(the city draws onto `off`, washed by `washLayer`, then over the sky). **The wash multiplies**
+(2026-12-20, Zoe: "night and overcast on mini city need more contrast or something it looks washed out"):
+`WASH_MUL` of it multiplies through a mask in the layer's shape (`washCv`, so the sky is never painted),
+and only `WASH_VEIL` (a quarter) lies over it as a flat veil; when it was all a flat `source-atop` veil it
+lifted every black to navy at night. Stars and a moon after
 dark; a material key ending in `!` shines after dark (`paint` keeps it on the sprite's
 `glow` canvas, drawn at the night's strength, `EMIT` its colour by ramp): lived-in windows
 warm, yours teal, the lobbies, lamps, the halo and turbine beacons, the ferry's cabin.

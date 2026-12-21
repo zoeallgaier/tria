@@ -7478,7 +7478,9 @@ function lightNow() {
     return mix(h, W.fog > 0.3 ? mix(tone, '#d8dee2', W.fog * 0.45 * (1 - night0)) : tone, grey * (0.55 + 0.1 * k));
   });
   if (g > 0.01 || W.snow > 0.01) {
-    const tint = W.snow > 0.3 ? [196, 210, 236] : [60, 74, 92];
+    // the cloud's grey is the day's: after dark it sinks to the night's own blue, never a pale slate over the town
+    // (Zoe, 2026-12-20: "night and overcast on mini city need more contrast ... it looks washed out")
+    const tint = (W.snow > 0.3 ? [196, 210, 236] : [60, 74, 92]).map((x, k) => x + ([10, 16, 40][k] - x) * night0 * 0.9);
     wash = [0, 1, 2].map(k => wash[k] + (tint[k] - wash[k]) * Math.min(1, g * 1.4 + W.snow * 0.5)).concat(Math.min(0.7, wash[3] + g * 0.42 * (1 - night0 * 0.6) + W.snow * 0.06));
   }
   // THE SEASONS' lean on the day's light: a cool winter, a fresh spring, a warm summer, a golden autumn
@@ -8245,10 +8247,24 @@ function drawHomeMark(x, foot, t) {
     }
   }
 }
-// the hour's light over whatever is on the offscreen layer
+// the hour's light over whatever is on the offscreen layer: most of it MULTIPLIES (darker, bluer, greyer, but the
+// art's own darks stay dark and its colours keep their saturation), a thin veil of the same colour for the air.
+// A flat veil alone (until 2026-12-20) lifted every black to navy at night and to slate under cloud, so the town
+// read washed out (Zoe: "night and overcast on mini city need more contrast"). The multiply goes through a mask
+// in the layer's own shape (`washCv`), so the sky behind the layer's holes is never painted
+const WASH_MUL = 1, WASH_VEIL = 0.25;
+const washCv = document.createElement('canvas'), wctx = washCv.getContext('2d');
 function washLayer(L) {
   const [wr, wg, wb, wa] = L.wash;
-  if (wa > 0.005) { octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = `rgba(${wr | 0},${wg | 0},${wb | 0},${wa})`; octx.fillRect(0, 0, BW, BH); octx.globalCompositeOperation = 'source-over'; }
+  if (wa <= 0.005) return;
+  const m = WASH_MUL * wa, mul = [wr, wg, wb].map(x => Math.round(255 - m * (255 - x)));
+  if (washCv.width !== BW || washCv.height !== BH) { washCv.width = BW; washCv.height = BH; }
+  wctx.globalCompositeOperation = 'copy'; wctx.drawImage(off, 0, 0);
+  wctx.globalCompositeOperation = 'source-in'; wctx.fillStyle = `rgb(${mul[0]},${mul[1]},${mul[2]})`; wctx.fillRect(0, 0, BW, BH);
+  wctx.globalCompositeOperation = 'source-over';
+  octx.globalCompositeOperation = 'multiply'; octx.drawImage(washCv, 0, 0);
+  octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = `rgba(${wr | 0},${wg | 0},${wb | 0},${wa * WASH_VEIL})`; octx.fillRect(0, 0, BW, BH);
+  octx.globalCompositeOperation = 'source-over';
 }
 // a body's light broken up on the far sea under it: dashes that widen toward the shore, never on land
 function glitter(x0, horizon, bottom, hex, a, beat, skip) {
