@@ -10068,10 +10068,12 @@ const KIN_SPECIES = {
       ['Velociraptor', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 4.4, dep: 2.8, leg: 6.6, thigh: 1.8, sk: 4.4, skh: 3, neck: 2.8, nup: 1, tl: 10, tilt: 0.04, arm: 'arm', crest: 'feather' }), ['Brown', 'Cream', 'belly'], 'Velociraptor hatchling'],
     ] },
   Allosaurus: kinDino('biped', ['Allosaurus', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 5.8, dep: 3.8, leg: 8, thigh: 2.2, sk: 6, skh: 4, neck: 2.6, nup: 0.85, tl: 11.5, tilt: 0, arm: 'arm', crest: 'brow', teeth: true }), 'Allosaurus hatchling'], ['Orange', 'Cream', 'stripes'], 'Big grin, bigger heart.', 'Utah’s state fossil.'),
-  Dilophosaurus: kinDino('biped', ['Dilophosaurus', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 5.2, dep: 3.2, leg: 7.6, thigh: 2, sk: 5.4, skh: 3.4, neck: 3.2, nup: 0.95, tl: 11.5, tilt: 0.02, arm: 'arm', crest: 'double' }), 'Dilophosaurus hatchling'], ['Yellow', 'Red', 'stripes'], 'Two little crests, one big personality.'),
   Carnotaurus: kinDino('biped', ['Carnotaurus', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 5.4, dep: 3.6, leg: 8, thigh: 2.2, sk: 4.2, skh: 3.8, neck: 2.6, nup: 0.85, tl: 11, tilt: 0.02, arm: 'tiny', crest: 'horns', teeth: true, wide: 1.1 }), 'Carnotaurus hatchling'], ['Red', 'Brown', 'spots'], 'Little horns, tiny arms, all zoom.'),
   Therizinosaurus: kinDino('biped', ['Therizinosaurus', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 4.8, dep: 3.5, leg: 7.6, thigh: 2.2, sk: 3.2, skh: 2.8, neck: 5, nup: 1.3, tl: 6.5, tilt: -0.36, arm: 'claw', crest: 'fluff', fluff: true }), 'Therizinosaurus hatchling'], ['Cream', 'Brown', 'solid'], 'Long claws, only ever for leaves.'),
   Parasaurolophus: kinDino('biped', ['Parasaurolophus', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 5.8, dep: 4, leg: 7.4, thigh: 2.4, sk: 5, skh: 3.6, neck: 3, nup: 0.7, tl: 11, tilt: 0.1, arm: 'hand', crest: 'tube', bill: true }), 'Parasaurolophus hatchling'], ['Pink', 'Red', 'belly'], 'Honks a happy tune through its crest.'),
+  // a hadrosaur, a duck's bill and a little solid crest over the eyes (2026-12-20, Zoe: "remove dilophosaurus and add a
+  // maiasaurus"; it took the Dilophosaurus's place, KIN_RENAMED)
+  Maiasaura: kinDino('biped', ['Maiasaura', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 5.6, dep: 4, leg: 7.2, thigh: 2.4, sk: 5.2, skh: 3.4, neck: 3, nup: 0.7, tl: 10.5, tilt: 0.1, arm: 'hand', crest: 'knob', bill: true }), 'Maiasaura hatchling'], ['Green', 'Cream', 'belly'], 'A good mother lizard, it tucks you in.', 'Montana’s state fossil.'),
   Triceratops: kinDino('quad', ['Triceratops', KQ({ plan: 'quad', ear: 'none', tail: 'dino', fx: 'cera', len: 6.4, dep: 4.6, legF: 4.6, legB: 5.4, lw: 1.5, tl: 7, tdrop: 1.6, hl: 7, hh: 4.8, fr: 5.8, reach: 9.8 }), 'Triceratops hatchling'], ['Blue', 'Cream', 'twotone'], 'Three horns, zero grumps.'),
   Stegosaurus: kinDino('quad', ['Stegosaurus', KQ({ plan: 'quad', fx: 'stego', ear: 'none', sn: 1.4, hw: 4.6, hh: 4, bw: 7, bh: 4.6, leg: 2.8, tail: 'spiky', parts: ['plates'], dep: 4, legF: 4.4, lw: 1.5 }), 'Stegosaurus hatchling'], ['Green', 'Orange', 'spots'], 'Plates on its back, spikes on its tail.', 'Found right here in Utah.'),
   Ankylosaurus: kinDino('quad', ['Ankylosaurus', KQ({ plan: 'quad', ear: 'none', tail: 'dino', fx: 'ankylo', len: 6.4, dep: 4, legF: 3.4, legB: 4, lw: 1.5, tl: 9, hl: 4.6, hh: 3.4, reach: 7.4 }), 'Ankylosaurus hatchling'], ['Sand', 'Brown', 'solid'], 'Built like a tank, soft as a pillow.'),
@@ -10153,8 +10155,8 @@ const KIN_LIFE = { quad: 'quad', biped: 'quad', bot: 'quad', bird: 'quad', low: 
 const kinPlan = (k) => KIN_LIFE[kinRigOf(k)] || 'quad';
 const kinWearOf = (k) => KIN_WEAR[kinRigOf(k)];
 // a species renamed: a Kin kept under the old name comes back as the new one (its coat its form's own when the old
-// one is gone). The Tidybot became the Sproutbot, 2026-12-20
-const KIN_RENAMED = { Tidybot: 'Sproutbot' };
+// one is gone). The Tidybot became the Sproutbot, 2026-12-20; the Dilophosaurus left for the Maiasaura the same day
+const KIN_RENAMED = { Tidybot: 'Sproutbot', Dilophosaurus: 'Maiasaura' };
 // a Kin as kept, checked: names in; an unknown name its form's own; an unknown species no Kin at all
 function cleanKin(k) {
   if (!k || typeof k !== 'object') return null;
@@ -12153,7 +12155,7 @@ function kinTheroSide(k, S, f, base, has, C, C2, keepC, q = false) {
     const tp = hy - h * 0.52;
     if (ec === 'feather') { p.line(hx - 0.4, tp + 0.6, hx - 1.4, tp - 1.6, 1, C2, KR.ear); p.line(hx + 0.6, tp + 0.4, hx + 0.4, tp - 1.8, 1, C2, KR.ear); }
     else if (ec === 'brow') for (const s of [-1, 1]) p.poly([[hx + s * h * 0.3 - 0.6, tp + 1], [hx + s * h * 0.42, tp - 0.8], [hx + s * h * 0.42 + 0.8, tp + 1]], tone(C2, -0.1), KR.ear);
-    else if (ec === 'double') for (const s of [-1, 1]) p.poly([[hx + s * 0.6, tp + 1], [hx + s * 0.6 + 0.8, tp - 2.6], [hx + s * 0.6 + 2.4, tp - 1.6], [hx + s * 0.6 + 2.6, tp + 1.2]], s < 0 ? tone(C2, -0.2) : C2, KR.ear);
+    else if (ec === 'knob') p.poly([[hx + 0.6, tp + 1], [hx + 1.4, tp - 1.2], [hx + 2.4, tp + 1]], tone(C, -0.18), KR.ear);
     else if (ec === 'horns') for (const s of [-1, 1]) p.path([[hx + s * h * 0.35, tp + 1], [hx + s * h * 0.55, tp - 0.6], [hx + s * h * 0.8, tp - 1]], 1, KIN_HORN, KR.ear);
     else if (ec === 'tube') p.path([[hx + 0.6, tp + 1], [hx - 1.4, tp - 1.4], [hx - 4, tp - 2.4]], 2, C2, KR.ear);
     else if (ec === 'fluff') { p.path([[hx, tp + 0.6], [hx - 1, tp - 1.4]], 1, C2, KR.ear); }
@@ -12161,7 +12163,8 @@ function kinTheroSide(k, S, f, base, has, C, C2, keepC, q = false) {
   else if (ec === 'feather') { p.path([hd(0.2, -h * 0.45), hd(-1.6, -h * 0.9), hd(-3, -h * 0.7)], 1, C2, KR.ear); p.path([hd(-0.8, -h * 0.2), hd(-2.6, -h * 0.3)], 1, C2, KR.ear);
     const tp = tail[6]; p.poly([[tp[0] + 2, tp[1] - 0.8], [tp[0] - 1.2, tp[1] - 0.6], [tp[0] - 1, tp[1] + 0.8], [tp[0] + 2, tp[1] + 0.8]], tone(C2, -0.1), KR.ear); }
   else if (ec === 'brow') p.poly([hd(sk * 0.12, -h * 0.5), hd(sk * 0.3, -h * 0.95), hd(sk * 0.42, -h * 0.5)], tone(C2, -0.1), KR.ear);
-  else if (ec === 'double') for (const o of [0, -0.7]) p.poly([hd(sk * 0.05, -h * 0.5 + o * 0.3), hd(sk * 0.25, -h * 1.25 + o), hd(sk * 0.55, -h * 1.05 + o), hd(sk * 0.75, -h * 0.4)], o ? tone(C2, -0.22) : C2, o ? KR.far : KR.ear);
+  // a Maiasaura's crest, a low solid knob just ahead of the eyes
+  else if (ec === 'knob') p.poly([hd(sk * 0.26, -h * 0.48), hd(sk * 0.34, -h * 0.92), hd(sk * 0.46, -h * 0.98), hd(sk * 0.58, -h * 0.46)], tone(C, -0.18), KR.ear);
   else if (ec === 'horns') p.path([hd(sk * 0.1, -h * 0.5), hd(sk * 0.05, -h * 0.95), hd(-0.6, -h * 1.05)], 1, KIN_HORN, KR.ear);
   else if (ec === 'tube') p.path([hd(sk * 0.5, -h * 0.5), hd(-1, -h * 0.95), hd(-4.4, -h * 1.15)], 2, C2, KR.ear);
   else if (ec === 'fluff') { p.path([hd(-0.4, -h * 0.45), hd(-1.8, -h * 1.05)], 1, C2, KR.ear); }
@@ -13068,7 +13071,7 @@ const KIN_FAMILY_LIST = [
   ['Birds', ['Chicken', 'Duck', 'Parrot', 'Songbird', 'Owl', 'Toucan', 'Penguin', 'Condor', 'Shoebill', 'Hummingbird']],
   ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog']],
   ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish', 'Seahorse', 'Octopus', 'Dolphin', 'Orca', 'Crab']],
-  ['Dinosaurs', ['T. rex', 'Raptor', 'Allosaurus', 'Dilophosaurus', 'Carnotaurus', 'Therizinosaurus', 'Parasaurolophus', 'Triceratops', 'Stegosaurus', 'Ankylosaurus', 'Brachiosaurus', 'Pteranodon', 'Archaeopteryx', 'Plesiosaurus', 'Mosasaurus', 'Ammonite']],
+  ['Dinosaurs', ['T. rex', 'Raptor', 'Allosaurus', 'Carnotaurus', 'Therizinosaurus', 'Parasaurolophus', 'Maiasaura', 'Triceratops', 'Stegosaurus', 'Ankylosaurus', 'Brachiosaurus', 'Pteranodon', 'Archaeopteryx', 'Plesiosaurus', 'Mosasaurus', 'Ammonite']],
   ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly']], ['Mythical', ['Dragon', 'Xeno', 'Farmbot', 'Sproutbot']]];
 const KIN_FAMILIES = KIN_FAMILY_LIST.filter(f => f[1].some(n => KIN_SPECIES[n]));
 const kinFamily = (sp) => (KIN_FAMILIES.find(f => f[1].includes(sp)) || KIN_FAMILIES[0]);
