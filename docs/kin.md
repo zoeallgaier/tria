@@ -13,6 +13,18 @@ customiation outline and design ... for now make one base model and then we will
 create subspecies and customization. I just want an outline so the architecture is
 correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
 
+## The T. rex's neck (2026-12-20)
+
+Zoe, with a pixel raptor whose neck rises in an S off its chest: "the
+dinosaurs (therapods) have no neck. fix. Only do Trex for now". The T. rex's
+neck sat short and fat on its shoulders, under the chest. Its form now has
+its own neck: `neck` 6.4 up at `nup` 1.2, slimmer (`nr`, the neck's radii at
+the root, the bend and the head, [2.6, 1.5, 1.9]) and bowed back (`ns` 1.6),
+so there is a notch at the nape and the head is held up. `nr` and `ns` are
+new form keys in `kinTheroSide`, read only where a form gives them, so the
+other theropods are as they were. When their turn comes, they get the same
+two keys.
+
 ## The dinosaurs redrawn, and turned to you (2026-12-20)
 
 Zoe, with two pixel references (a dark theropod walking level, pale at the jaw
