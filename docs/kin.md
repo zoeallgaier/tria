@@ -1,5 +1,14 @@
 # Kin, your Mini's companion
 
+**No muzzles** (2026-12-20, Zoe: "remove muzzles from all kin"). No Kin wears a
+pale (or dark) patch round its nose: the Muzzle pattern is gone from every list
+(Bear, Capybara, Pangolin, Otter; a saved one comes back Solid through
+`cleanKin`), and Two tone, Tuxedo, Crescent, Blaze, Tricolor, Brindle, Bandit,
+the red panda and the big cats' `pale` keep their chest, legs and blaze without
+one. The capybara's nose end is its coat now. The snout's shape stays, and so do
+the pig's and cow's snouts (they are the nose) and **Grey muzzle**, the elderly
+body option someone picks.
+
 An outline written 2026-12-20, then built the same day (see **Built**, next).
 The outline's sections below stay as the plan for what isn't built yet; a built
 piece's section names the code as it landed.
