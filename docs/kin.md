@@ -235,11 +235,35 @@ form gives them, so the other theropods are as they were. When their turn
 comes, they get the same two keys (the T. rex's numbers are in the section
 above, the neck's first take was `neck` 6.4 up at `nup` 1.2).
 
+## The Microduck takes the Sproutbot's place (2026-12-21)
+
+Zoe: "make sprout bot a mini city style microduck". **The Sproutbot is now the
+Microduck**, Mini City's own little robot duck, still the `bot` plan
+(`kinBotSide`, `kinBotFront`, living as a quad), in the farm robots' look (the
+rover and the drone: a pearl shell banded in teal, a dark visor, a leaf on the
+antenna). A shell in the coat (`kinDuckShell`, lit on top, shaded under), a
+cocked tail, a dome of a head with a dark visor (`kinDuckHead`) whose eyes glow
+in `S.glow`, an orange bill that drops open to eat, yawn or chomp, two chrome
+legs on webbed feet that swap as it waddles, wings that are panels with a tip in
+the Trim (`kinDuckWing`, up with a wag, happy or a hop), and the Sproutbot's
+sprout kept on a stalk on top (`kinBotSprout`). Lying down it settles on its
+belly, feet tucked; asleep its head sinks and the visor goes dark. Facing you:
+wings up to beg, and its belly rub is sat flat, feet out, wings up, happy.
+Patterns **Band** (two rows round its middle), Dots, Solid; the second colour is
+the Trim. Coats Pearl, Teal, Butter, Sage, Sky, Blush, Plum, Chrome, Terracotta,
+Coal; it starts Pearl banded Teal. **A kept Sproutbot or Tidybot comes back as a
+Microduck** (`KIN_RENAMED`), name kept, a coat still on the list kept, the rest
+its form's own. Still clear of WALL-E: no treads, no binocular eyes, no box.
+
+Checked headless in WebKit: 22 poses in six looks (the patterns, a Santa hat, a
+bandana, a renamed Sproutbot), none threw.
+
 ## Mythical, the Xeno and the Sproutbot (2026-12-20)
 
 Zoe: "rename mini kin mini citys own to mythical. add a xenomorph and a
 minicitystyle walle esque robot". The family is **Mythical** (`KIN_FAMILY_LIST`):
-Dragon, Xeno, Farmbot, Sproutbot.
+Dragon, Xeno, Farmbot, Sproutbot (the Microduck since 2026-12-21, see
+above).
 
 - **Xeno** (`fx: 'xeno'` on the biped's life, `kinXenoSide`, `kinXenoFront`): a
   glossy alien crouched on digitigrade legs, a long dome of a head swept back
@@ -363,7 +387,7 @@ frill, every outline thick and dark.
 **81 species, about 200 forms**, every one in the maker's field-guide families
 (`KIN_FAMILY_LIST`): Mammals, Birds, Reptiles, Amphibians, Aquatic (the orb's
 swimmers and the crab), Dinosaurs (with the prehistoric sea: plesiosaur,
-mosasaur, ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Farmbot, the Dragon, the Xeno, the Sproutbot). A
+mosasaur, ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Farmbot, the Dragon, the Xeno, the Microduck). A
 family shows once it has a Kin, so the list stays the one place to add one.
 
 - **A rig a body** (`kinRigOf(k)`: a form's `plan` over its species'):

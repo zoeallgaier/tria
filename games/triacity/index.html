@@ -10331,8 +10331,8 @@ const KIN_SPECIES = {
       ['Wyvern', KA({ kind: 'wyvern' }), ['Ember', 'Gold', 'belly'], 'Wyvern'],
       ['Sea', KF({ kind: 'sea' }), ['Deep', 'Mint', 'belly'], 'Sea dragon'],
     ] },
-  // the Xeno (2026-12-20, Zoe: "add a xenomorph"): kinXenoSide. The Sproutbot (the same day, Mini City's own garden
-  // helper, redrawn off the Tidybot so it owes nobody: kinBotSide; a kept Tidybot comes back as one, KIN_RENAMED)
+  // the Xeno (2026-12-20, Zoe: "add a xenomorph"): kinXenoSide. The Microduck (2026-12-21, Mini City's own robot
+  // duck in the farm robots' look: kinBotSide; it was the Sproutbot, and the Tidybot before that, KIN_RENAMED)
   Xeno: { plan: 'biped', sound: 'note', treat: 'bug', flav: ['groom', 'sniff', 'bow', 'yawn'], line: 'Acid for blood, a heart of gold.',
     coats: [['#262833', 'Black'], ['#3e4352', 'Graphite'], ['#46584e', 'Moss'], ['#54465f', 'Violet'], ['#7c838c', 'Chrome'], ['#d8d2c4', 'Bone'], ['#4a2c2c', 'Oxblood'], ['#5c6a7e', 'Steel']],
     patterns: ['ribs', 'solid'], names: ['Nyx', 'Inky', 'Sable', 'Gloop', 'Vex', 'Echo', 'Drool', 'Obsidian'],
@@ -10340,16 +10340,16 @@ const KIN_SPECIES = {
       ['Drone', KB({ fx: 'xeno' }), ['Black', 'Steel', 'ribs'], 'Xeno drone'],
       ['Queen', KB({ fx: 'xeno', kind: 'queen' }), ['Black', 'Graphite', 'ribs'], 'Xeno queen'],
     ] },
-  Sproutbot: { plan: 'bot', sound: 'sparkle', treat: 'seed', glow: '#6ff0e6', flav: ['wag', 'sniff', 'bow'], line: 'Waters the window boxes of Mini Heights, a sip at a time.',
-    coats: [['#c96f4a', 'Terracotta'], ['#8fae8a', 'Sage'], ['#ece2cc', 'Cream'], ['#7fb2d6', 'Sky'], ['#ecc95a', 'Butter'], ['#e8a0a8', 'Blush'], ['#8a6a9e', 'Plum'], ['#f6f4ee', 'White'], ['#3a3c42', 'Coal']],
-    patterns: ['rim', 'dots', 'solid'], names: ['Sprout', 'Pip', 'Fern', 'Clover', 'Basil', 'Pebble', 'Moss', 'Bloop'],
-    forms: [['Sproutbot', {}, ['Terracotta', 'Cream', 'rim'], 'Sproutbot']] },
+  Microduck: { plan: 'bot', sound: 'sparkle', treat: 'seed', glow: '#6ff0e6', flav: ['wag', 'sniff', 'bow'], line: 'Paddles laps of the plaza fountain, and beeps at the real ducks.',
+    coats: [['#f3f1ea', 'Pearl'], ['#3fc6c0', 'Teal'], ['#ecc95a', 'Butter'], ['#8fae8a', 'Sage'], ['#7fb2d6', 'Sky'], ['#e8a0a8', 'Blush'], ['#8a6a9e', 'Plum'], ['#b4bcc2', 'Chrome'], ['#c96f4a', 'Terracotta'], ['#3a3c42', 'Coal']],
+    patterns: ['band', 'dots', 'solid'], names: ['Pip', 'Quack', 'Sprocket', 'Puddle', 'Nugget', 'Bolt', 'Waddles', 'Bloop'],
+    forms: [['Microduck', {}, ['Pearl', 'Teal', 'band'], 'Microduck']] },
 };
 const KIN_NAMES = Object.keys(KIN_SPECIES);
 const KIN_PATTERN_NAME = { solid: 'Solid', twotone: 'Two tone', patches: 'Patches', spots: 'Spots', mask: 'Mask', tabby: 'Tabby', tuxedo: 'Tuxedo', calico: 'Calico', points: 'Points', socks: 'Socks', muzzle: 'Muzzle', panda: 'Panda',
   stripes: 'Stripes', rosettes: 'Rosettes', fawn: 'Fawn spots', crescent: 'Crescent', tricolor: 'Tricolor', blaze: 'Blaze', bandit: 'Bandit', brindle: 'Brindle', mane: 'Mane', spines: 'Spines',
   belly: 'Belly', hood: 'Hood', ringed: 'Ringed', cap: 'Cap', breast: 'Breast', bands: 'Bands', shell: 'Shell', veins: 'Veins', border: 'Border', eyespots: 'Eyespots', glow: 'Glow', throat: 'Throat', wings: 'Wings', scales: 'Scales',
-  ribs: 'Ribs', rim: 'Rim', dots: 'Dots' };
+  ribs: 'Ribs', band: 'Band', dots: 'Dots' };
 // THE FACE AND THE PAWS, as deep as a Mini's (Zoe, 2026-12-20: "I need to be able to customize eyes and floppy
 // ears and a silly lil tongue sticking out and painted claws and stuff"). 'Natural' is the form's own
 const KIN_EYES = ['Dot', 'Sparkle', 'Big', 'Sleepy', 'Happy', 'Wink', 'Lashes'];
@@ -10383,8 +10383,9 @@ const KIN_LIFE = { quad: 'quad', biped: 'quad', bot: 'quad', bird: 'quad', low: 
 const kinPlan = (k) => KIN_LIFE[kinRigOf(k)] || 'quad';
 const kinWearOf = (k) => KIN_WEAR[kinRigOf(k)];
 // a species renamed: a Kin kept under the old name comes back as the new one (its coat its form's own when the old
-// one is gone). The Tidybot became the Sproutbot, 2026-12-20; the Dilophosaurus left for the Maiasaura the same day
-const KIN_RENAMED = { Tidybot: 'Sproutbot', Dilophosaurus: 'Maiasaura' };
+// one is gone). The Tidybot became the Sproutbot, 2026-12-20, and the Sproutbot the Microduck, 2026-12-21; the
+// Dilophosaurus left for the Maiasaura on the 20th
+const KIN_RENAMED = { Tidybot: 'Microduck', Sproutbot: 'Microduck', Dilophosaurus: 'Maiasaura' };
 // a Kin as kept, checked: names in; an unknown name its form's own; an unknown species no Kin at all
 function cleanKin(k) {
   if (!k || typeof k !== 'object') return null;
@@ -12731,122 +12732,129 @@ function kinXenoFront(k, S, f, base, has, C, C2, keepC) {
   keepC.push(KIN_WHITE, '#c8ccd0', HL, claw, tone(C, 0.2), KIN_POLISH_HEX(k));
   return p;
 }
-/* ════ THE SPROUTBOT (2026-12-20, Zoe: "redesign the mini city walle robot so I dont get sued by disney. come up with
-   a tria mini city robot that uses similar mechanics"; it was the Tidybot, a box on treads with binoculars). Mini
-   City's own garden helper, its own `bot` plan, living as a quad: a little flowerpot of a body balanced on two
-   wheels whose spokes turn as it rolls, a springy coil of a neck, a rounded head whose face is a dark screen (the
-   eyes, the smile and the blush show on it, the eyes glowing in `S.glow`), and a sprout growing out of the top that
-   wiggles with a wag, perks up happy and droops asleep. It eats from a seed drawer that slides out of the pot, and
-   lying down it sinks into its pot, wheels tucked, only its screen peeking over the rim (dimmed asleep). The second
-   colour is the Trim: the rim (pattern Rim), polka dots (Dots), and always its mittens ════ */
-const BOT_METAL = '#8c949c', BOT_DARK = '#5a6168', BOT_TYRE = '#36383c', BOT_SCREEN = '#22343b', BOT_SLEEP = '#141b1f',
-  BOT_LEAF = '#79c95e', BOT_LEAF_DK = '#4c9a48', BOT_SEED = '#f2c94a', BOT_SOIL = '#4a3226';
-// the pot: wider at the rim, a lip round the top (a shade up, or the Trim), a shadow under it, the pattern
-function kinBotPot(p, P, C, C2, x0, x1, top, bot, inset) {
-  p.poly([[x0, top], [x1, top], [x1 - inset, bot], [x0 + inset, bot]], C, KR.body);
-  p.poly([[x0 - 0.6, top - 0.4], [x1 + 0.6, top - 0.4], [x1 + 0.6, top + 1.6], [x0 - 0.6, top + 1.6]], C, KR.body);
-  const rim = P === 'rim' ? C2 : tone(C, 0.14);
-  kinTint(p, [KR.body], (x, y) => y <= top + 1, rim);
-  kinTint(p, [KR.body], (x, y) => y === top + 2, tone(C, -0.18));
-  if (P === 'dots') kinTint(p, [KR.body], (x, y) => y > top + 3 && y < bot - 0.5 && ((x % 4 === 1 && y % 4 === 1) || (x % 4 === 3 && y % 4 === 3)), C2);
+/* ════ THE MICRODUCK (2026-12-21, Zoe: "make sprout bot a mini city style microduck"). Mini City's own little robot
+   duck, in the look of the farm's robots (the rover, the drone): a shell in the coat, banded in the second colour as
+   theirs are in teal, a dome of a head with a dark visor whose eyes glow in `S.glow` (read by `kinEyeOn`), an orange
+   bill, two webbed feet that paddle as it waddles, wings that are panels with a tip in the Trim, a tail that cocks up,
+   and on top a sprout on a stalk (the rover's leaf on its antenna, and the Sproutbot it was): it wiggles with a wag,
+   perks up happy and droops asleep. It eats with its bill. Lying down it settles on its belly, feet tucked; asleep
+   its head sinks and the visor goes dark. Its belly rub is sitting flat, feet out, wings up. Patterns Band, Dots
+   and Solid. Still its own `bot` plan, living as a quad. It was the Sproutbot (a flowerpot on wheels) and before that
+   the Tidybot: a kept one of either comes back as a Microduck (KIN_RENAMED). Keep it clear of WALL-E: no treads, no
+   binocular eyes, no box ════ */
+const BOT_METAL = '#8c949c', BOT_DARK = '#5a6168', BOT_SCREEN = '#22343b', BOT_SLEEP = '#141b1f',
+  BOT_LEAF = '#79c95e', BOT_LEAF_DK = '#4c9a48', BOT_BILL = '#f2a43a', BOT_MOUTH = '#5a2e1e';
+// the shell, drawn: lit along its top, a shade under, then the band (two rows round its middle) or the dots
+function kinDuckShell(p, P, C, C2, cy, ry) {
+  kinTint(p, [KR.body], (x, y) => y < cy - ry + 1.5, tone(C, 0.1));
+  kinTint(p, [KR.body], (x, y) => y > cy + ry - 1.5, tone(C, -0.16));
+  const b = Math.round(cy);
+  if (P === 'band') kinTint(p, [KR.body], (x, y) => y === b || y === b + 1, C2);
+  if (P === 'dots') kinTint(p, [KR.body], (x, y) => y < cy + ry - 1.5 && ((x % 4 === 1 && y % 4 === 1) || (x % 4 === 3 && y % 4 === 3)), C2);
 }
-// the head: a rounded casing, the screen (dimmed asleep), a glint in its corner
-function kinBotHead(p, hx, hy, sx0, sx1, C, asleep) {
-  p.poly([[hx - 4.6, hy - 2.2], [hx - 3.6, hy - 3.2], [hx + 3.6, hy - 3.2], [hx + 4.6, hy - 2.2], [hx + 4.6, hy + 2.2], [hx + 3.6, hy + 3.2], [hx - 3.6, hy + 3.2], [hx - 4.6, hy + 2.2]], tone(C, 0.1), KR.head);
-  p.poly([[sx0, hy - 2.2], [sx1, hy - 2.2], [sx1, hy + 2.2], [sx0, hy + 2.2]], asleep ? BOT_SLEEP : BOT_SCREEN, KR.ear);
-  if (!asleep) p.put(sx1 - 0.6, hy - 1.8, tone(BOT_SCREEN, 0.34), KR.dot);
+// the head: a dome, a visor across its front (dark asleep, a glint in its corner)
+function kinDuckHead(p, hx, hy, rx, ry, sx0, sx1, C, asleep) {
+  p.ell(hx, hy, rx, ry, tone(C, 0.06), KR.head);
+  p.poly([[sx0, hy - 2.2], [sx1, hy - 2.2], [sx1, hy + 1], [sx0, hy + 1]], asleep ? BOT_SLEEP : BOT_SCREEN, KR.ear);
+  if (!asleep) p.put(sx1 - 0.4, hy - 1.6, tone(BOT_SCREEN, 0.34), KR.dot);
 }
-// the sprout: a stem and two leaves, a wiggle with a wag, taller happy, drooping asleep
+// the sprout on its stalk: a stem and two leaves, a wiggle with a wag, taller happy, drooping asleep
 function kinBotSprout(p, x, y, has, asleep) {
   x = Math.round(x); y = Math.round(y);
   const tall = asleep ? 1 : has('happy') ? 3 : 2, w = has('wag') ? 1 : 0, t = y - tall;
-  for (let i = 0; i < tall; i++) p.put(x, y - 1 - i, BOT_LEAF_DK, KR.wear);
+  for (let i = 0; i < tall; i++) p.put(x, y - 1 - i, i ? BOT_LEAF_DK : BOT_METAL, KR.wear);
   if (asleep) { p.put(x - 1, t, BOT_LEAF, KR.wear); p.put(x - 2, t + 1, BOT_LEAF, KR.wear); p.put(x + 1, t, BOT_LEAF_DK, KR.wear); p.put(x + 2, t + 1, BOT_LEAF_DK, KR.wear); return; }
   for (const [dx, dy] of [[-1, 0], [-1, -1], [-2, -1], [-2, -2]]) p.put(x + dx, t + dy - w, BOT_LEAF, KR.wear);
   for (const [dx, dy] of [[1, 0], [1, -1], [2, -1], [2, -2]]) p.put(x + dx, t + dy + w, BOT_LEAF_DK, KR.wear);
 }
-// a coil of a neck, from a to b: rings of metal and shadow
-function kinBotCoil(p, a, b) {
-  const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])));
-  for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n, c = i % 2 ? BOT_DARK : BOT_METAL; p.put(x - 0.5, y, c, KR.far); p.put(x + 0.5, y, c, KR.far); }
+// a wing, a panel: its tip in the Trim, a rivet; up and out (`up`) with a wag, happy or a hop
+function kinDuckWing(p, x, y, up, flip, C, C2) {
+  const a = up ? -0.75 * flip : -0.2 * flip, wc = tone(C, -0.1);
+  p.ell(x, y, 3.6, 2, wc, KR.near, a);
+  const tx = x - Math.cos(a) * 3 * flip, ty = y - Math.sin(a) * 3 * flip;
+  p.ell(tx, ty, 1.2, 1, C2, KR.near);
+  p.put(x + flip, y - (up ? 1 : 0), BOT_METAL, KR.dot);
 }
-// THE SPROUTBOT side on, facing right
+// THE MICRODUCK side on, facing right: stand, sit, walk0/walk1 (the feet paddle), hop, bow, sniff, lie, sleep
 function kinBotSide(k, S, f, base, has, C, C2, keepC) {
   const W = 30, H = 32, GY = 30, p = painter(W, H), P = k.pattern;
-  const folded = base === 'lie' || base === 'sleep', asleep = base === 'sleep', ph = base === 'walk1' ? 1 : 0;
-  const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, up = base === 'hop' ? 2 : 0, G = GY - up, x0 = 9 + sh;
-  const top = folded ? GY - 9 : G - 14, bot = folded ? GY : G - 5.5;
-  // the wheels: the far one just behind the near; spokes a plus, then a cross, as it rolls
-  if (!folded) {
-    const wx = x0 + 6, wy = G - 3;
-    p.ell(wx - 1.4, wy - 0.4, 3, 3, tone(BOT_TYRE, -0.1), KR.far);
-    p.ell(wx, wy, 3, 3, BOT_TYRE, KR.near); p.ell(wx, wy, 2, 2, BOT_METAL, KR.near);
-    for (const [dx, dy] of ph ? [[-1, -1], [1, 1], [-1, 1], [1, -1]] : [[-1, 0], [1, 0], [0, -1], [0, 1]]) p.put(wx + dx, wy + dy, BOT_DARK, KR.near);
-    p.put(wx, wy, BOT_DARK, KR.near);
-  }
-  // the head: up on its coil; bowed forward; down at the ground for a sniff; sunk into the pot lying down
-  let Hd = [x0 + 6.6, folded ? top - 2 : top - 5.4 - (has('happy') ? 1 : 0)];
-  if (base === 'bow') Hd = [x0 + 12, top - 2.6];
-  if (base === 'sniff') Hd = [x0 + 14.6, G - 5.4];
-  const head = () => {
-    kinBotHead(p, Hd[0], Hd[1], Hd[0] - 1.6, Hd[0] + 3.6, C, asleep);
-    kinBotSprout(p, Hd[0] - 0.6, Hd[1] - 3.2, has, asleep);
+  const folded = base === 'lie' || base === 'sleep', asleep = base === 'sleep', walk = base === 'walk0' || base === 'walk1', ph = base === 'walk1' ? 1 : 0;
+  const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, up = base === 'hop' ? 2 : 0, G = GY - up, x0 = 7 + sh;
+  const cx = x0 + 7.6, cy = folded ? GY - 4.6 : G - 9, rx = 7, ry = folded ? 4.2 : 4.4;
+  const lift = up || has('happy');
+  // the tail, cocked up behind
+  p.poly([[x0 + 2.6, cy - 2.4], [x0 - 1.4, cy - 5 - (has('wag') ? 1 : 0)], [x0 + 0.6, cy + 0.8]], tone(C, -0.04), KR.tail);
+  // the feet: a chrome leg and an orange paddle each, the far one a shade down; they swap as it waddles
+  const foot = (fx, raise, near) => {
+    const r = near ? KR.near : KR.far, c = near ? BOT_BILL : tone(BOT_BILL, -0.2);
+    p.line(fx, cy + ry - 0.6, fx, G - 1.6 - raise, 1, near ? BOT_METAL : BOT_DARK, r);
+    p.poly([[fx - 1, G - 1.4 - raise], [fx + 2.4, G - 1.4 - raise], [fx + 2.8, G - raise], [fx - 1, G - raise]], c, r);
   };
-  if (folded) head();
-  // the pot, its seed drawer (out to eat), a mitten on a short arm
-  kinBotPot(p, P, C, C2, x0, x0 + 12, top, bot, 2);
-  kinTint(p, [KR.body], (x, y) => x >= x0 + 10 && y > top + 1, (x, y, c) => tone(c, -0.1));
-  const eat = has('open') || has('yawn') || has('chomp'), dx = has('chomp') ? 1.6 : 3.4;
-  if (eat) {
-    p.poly([[x0 + 10, bot - 4.4], [x0 + 10 + dx, bot - 4.4], [x0 + 10 + dx, bot - 2], [x0 + 10, bot - 2]], tone(C2, -0.06), KR.near);
-    p.line(x0 + 10.4, bot - 4.4, x0 + 9.6 + dx, bot - 4.4, 1, BOT_SOIL, KR.dot); p.put(x0 + 10 + dx - 1, bot - 4.4, BOT_SEED, KR.dot);
-  } else p.line(x0 + 4, bot - 3, x0 + 9, bot - 3, 1, tone(C, -0.24), KR.body);
   if (!folded) {
-    kinBotCoil(p, [x0 + 6, top - 0.6], [Hd[0] - 0.6, Hd[1] + 3]);
-    const s = [x0 + 10.4, top + 4], h = base === 'bow' ? [x0 + 14, G - 2] : has('happy') || base === 'hop' ? [x0 + 14, top - 1.4] : [x0 + 13.4, top + 6.4];
-    p.line(s[0], s[1], h[0], h[1], 1, BOT_METAL, KR.near);
-    p.ell(h[0] + 0.4, h[1], 1.1, 1.1, C2, KR.near);
-    head();
+    if (walk) { foot(x0 + (ph ? 8.6 : 5.4), ph ? 1 : 0, false); }
+    else foot(x0 + 6, up ? 1 : 0, false);
   }
-  // the face on the screen: an eye, a blush, a little smile under it (in the eye's own glow)
-  const eyeC = kinFaceSide(p, k, S, has, Hd[0] + 1.6, Hd[1] - 1.2, BOT_SCREEN, keepC, null), ex = Math.round(Hd[0] + 1.6), ey = Math.round(Hd[1] - 1.2);
-  if (!asleep && !folded) { p.put(ex - 1, ey + 2, eyeC, KR.dot); p.put(ex, ey + 3, eyeC, KR.dot); }
-  kinWearAt(p, k, { neck: folded ? null : [x0 + 5, top - 1, x0 + 7, top - 1], top: [Hd[0] - 0.4, Hd[1] - 3.4, 2.6], ear: [Hd[0] - 2.2, Hd[1] - 3.2] }, keepC);
-  keepC.push(BOT_SEED, BOT_SCREEN, BOT_SLEEP, tone(BOT_SCREEN, 0.34), BOT_SOIL);
+  // the shell
+  p.ell(cx, cy, rx, ry, C, KR.body);
+  kinDuckShell(p, P, C, C2, cy, ry);
+  if (!folded) {
+    if (walk) foot(x0 + (ph ? 5.4 : 8.6), ph ? 0 : 1, true);
+    else foot(x0 + 8.6, up ? 1 : 0, true);
+  }
+  // the head: up on a short neck; bowed forward; down at the ground for a sniff; low on its chest lying down
+  let hx = x0 + 12.6, hy = cy - 7 - (has('happy') ? 1 : 0);
+  if (folded) { hx = x0 + 12.4; hy = cy - (asleep ? 4.6 : 6); }
+  if (base === 'bow') { hx = x0 + 14; hy = cy - 3; }
+  if (base === 'sniff') { hx = x0 + 14; hy = G - 5; }
+  const nb = [x0 + 11.4, cy - 2.6], nt = [hx - 0.6, hy + 2.4], n = 4;
+  for (let i = 0; i <= n; i++) p.ell(nb[0] + (nt[0] - nb[0]) * i / n, nb[1] + (nt[1] - nb[1]) * i / n, 1.8, 1.8, C, KR.near);
+  kinDuckWing(p, x0 + 6.2, cy - 0.6, !folded && (has('wag') || lift), 1, C, C2);
+  kinDuckHead(p, hx, hy, 3.8, 3.4, hx - 1.4, hx + 3.4, C, asleep);
+  // the bill: the upper, the lower under it (dropped open to eat or yawn, half to chomp)
+  const open = has('open') || has('yawn') ? 2 : has('chomp') ? 1 : 0, by = hy + 1.8;
+  if (open) p.poly([[hx + 2.4, by + 0.4], [hx + 5.6, by + 0.6 + open], [hx + 5.4, by + 1.6 + open], [hx + 2.4, by + 1.6]], tone(BOT_BILL, -0.18), KR.ear);
+  else p.line(hx + 2.6, by + 1, hx + 5.4, by + 1, 1, tone(BOT_BILL, -0.18), KR.ear);
+  p.poly([[hx + 2.2, by - 1], [hx + 6.2, by - 0.6], [hx + 6.6, by + 0.4], [hx + 2.2, by + 0.6]], BOT_BILL, KR.ear);
+  if (open) p.line(hx + 2.8, by + 1, hx + 4.4, by + 1 + open * 0.5, 1, BOT_MOUTH, KR.dot);
+  kinBotSprout(p, hx - 0.6, hy - 3.2, has, asleep);
+  // the face on the visor: an eye in its own glow, and the blush
+  kinFaceSide(p, k, S, has, hx + 1.6, hy - 1, BOT_SCREEN, keepC, null);
+  const nm = [(nb[0] + nt[0]) / 2, (nb[1] + nt[1]) / 2];
+  kinWearAt(p, k, { neck: folded ? null : [nm[0] - 1.6, nm[1], nm[0] + 1.4, nm[1] + 0.4], top: [hx - 0.4, hy - 3.2, 2.6], ear: [hx - 2.4, hy - 2.6] }, keepC);
+  keepC.push(BOT_BILL, BOT_SCREEN, BOT_SLEEP, tone(BOT_SCREEN, 0.34), BOT_MOUTH);
   return p;
 }
-// THE SPROUTBOT facing you: sit, beg (mittens up), belly (sunk into its pot, happy)
+// THE MICRODUCK facing you: sit, stand, beg (wings up), belly (sat flat, feet out, wings up, happy)
 function kinBotFront(k, S, f, base, has, C, C2, keepC) {
   const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), P = k.pattern, beg = base === 'beg', folded = base === 'belly';
-  const wag = has('wag') ? 1 : 0, top = folded ? GY - 9 : GY - 14, bot = folded ? GY : GY - 5.5;
-  // the wheels either side on their axle, round tyres and a hub (no tread: it isn't a tank)
-  if (!folded) {
-    p.line(cx - 5, GY - 3, cx + 5, GY - 3, 1, BOT_DARK, KR.far);
-    for (const dd of [-1, 1]) { p.ell(cx + dd * 5.6, GY - 2.8, 1.8, 2.8, BOT_TYRE, KR.near); p.put(cx + dd * 5.6, GY - 3, BOT_METAL, KR.near); p.put(cx + dd * 5.6, GY - 2, BOT_METAL, KR.near); }
+  const wag = has('wag') ? 1 : 0, happy = folded ? (m) => m === 'happy' || has(m) : has;
+  const cy = folded ? GY - 4.8 : GY - 8.6, rx = 6.2, ry = 4.6, hy = cy - 7.4 - (!folded && has('happy') ? 1 : 0);
+  // the feet under it, or out in front sat flat
+  if (!folded) for (const dd of [-1, 1]) { p.line(cx + dd * 2.4, cy + ry - 0.6, cx + dd * 2.4, GY - 1.4, 1, BOT_METAL, KR.far); p.ell(cx + dd * 2.8, GY - 0.8, 1.9, 0.9, BOT_BILL, KR.far); }
+  // the tail peeking up behind
+  p.poly([[cx + 1.4, cy - ry + 1], [cx + 4.6, cy - ry - 2.4 - wag], [cx + 4.4, cy - ry + 1.4]], tone(C, -0.1), KR.far);
+  // the shell, the wings either side (one up with a wag, both up begging or rubbed)
+  p.ell(cx, cy, rx, ry, C, KR.body);
+  kinDuckShell(p, P, C, C2, cy, ry);
+  for (const dd of [-1, 1]) {
+    const upW = beg || folded || (wag && dd === 1);
+    const wx = cx + dd * (upW ? 7 : 5.8), wy = upW ? cy - 3.4 : cy + 0.4;
+    p.ell(wx, wy, 1.6, 3, tone(C, -0.1), KR.near, upW ? -dd * 0.6 : dd * 0.15);
+    p.ell(wx + (upW ? dd * 1.2 : 0), upW ? wy - 2.2 : wy + 2, 1, 1, C2, KR.near);
   }
-  const hy = folded ? top - 2.4 : top - 5.4 - (has('happy') ? 1 : 0), happy = folded ? (m) => m === 'happy' || has(m) : has;
-  const head = () => { kinBotHead(p, cx, hy, cx - 3.6, cx + 3.6, C, false); kinBotSprout(p, cx, hy - 3.2, happy, false); };
-  if (folded) head();
-  // the pot, its seed drawer (open to eat), the arms and mittens
-  kinBotPot(p, P, C, C2, cx - 6, cx + 6, top, bot, 2);
-  const eat = has('open') || has('yawn') || has('chomp');
-  if (eat) {
-    p.poly([[cx - 2.4, bot - 4], [cx + 2.4, bot - 4], [cx + 2.4, bot - 1.6], [cx - 2.4, bot - 1.6]], tone(C2, -0.06), KR.near);
-    p.line(cx - 1.6, bot - 4, cx + 1.6, bot - 4, 1, BOT_SOIL, KR.dot); p.put(cx + 1, bot - 4, BOT_SEED, KR.dot); p.put(cx - 1, bot - 4, BOT_SEED, KR.dot);
-  } else { p.line(cx - 2.4, bot - 3.6, cx + 2.4, bot - 3.6, 1, tone(C, -0.24), KR.body); p.put(cx, bot - 2.6, BOT_DARK, KR.dot); }
-  if (!folded) {
-    kinBotCoil(p, [cx, top - 0.6], [cx, hy + 3]);
-    for (const dd of [-1, 1]) {
-      const s = [cx + dd * 5.4, top + 4], h = beg ? [cx + dd * 7.8, top - 2] : [cx + dd * 7.6, top + 7 - wag * dd];
-      p.line(s[0], s[1], h[0], h[1], 1, BOT_METAL, KR.wear);
-      p.ell(h[0], h[1], 1.1, 1.1, C2, KR.wear);
-    }
-    head();
-  }
-  // the face on the screen: two glowing eyes, the cheeks, the smile
-  kinFaceFront(p, k, S, happy, cx, hy - 1, 2, BOT_SCREEN, keepC, folded ? null : hy + 1);
-  kinWearAt(p, k, { front: true, neck: folded ? null : [cx - 1.6, top - 1, cx + 1.6, top - 1], top: [cx, hy - 3.4, 5], ear: [cx - 3, hy - 3.2] }, keepC);
-  keepC.push(BOT_SEED, BOT_SCREEN, tone(BOT_SCREEN, 0.34), BOT_SOIL);
+  if (folded) for (const dd of [-1, 1]) p.ell(cx + dd * 3.2, GY - 1, 1.8, 1, BOT_BILL, KR.near);
+  // the neck, the head and its visor, the bill, the sprout
+  p.ell(cx, cy - ry - 0.4, 2.2, 2, C, KR.body);
+  kinDuckHead(p, cx, hy, 4.4, 3.8, cx - 3.4, cx + 3.4, C, false);
+  kinFaceFront(p, k, S, happy, cx, hy - 0.6, 2, BOT_SCREEN, keepC, null);
+  const open = has('open') || has('yawn') ? 2 : has('chomp') ? 1 : 0, by = hy + 2.4;
+  if (open) p.ell(cx, by + 1 + open * 0.6, 2, 1, tone(BOT_BILL, -0.18), KR.ear);
+  p.ell(cx, by, 2.6, 1, BOT_BILL, KR.ear);
+  if (open) p.line(cx - 1, by + 1, cx + 1, by + 1, 1, BOT_MOUTH, KR.dot);
+  else p.line(cx - 1.6, by + 1, cx + 1.6, by + 1, 1, tone(BOT_BILL, -0.18), KR.ear);
+  kinBotSprout(p, cx, hy - 3.6, happy, false);
+  kinWearAt(p, k, { front: true, neck: folded ? null : [cx - 2, cy - ry - 0.2, cx + 2, cy - ry - 0.2], top: [cx, hy - 3.6, 4.4], ear: [cx - 3.4, hy - 3.2] }, keepC);
+  keepC.push(BOT_BILL, BOT_SCREEN, tone(BOT_SCREEN, 0.34), BOT_MOUTH);
   return p;
 }
 const KIN_RIG = { biped: [kinBipedSide, kinBipedFront], bird: [kinBirdSide, kinBirdFront], low: [kinLowSide, kinLowFront], crab: [kinCrab, kinCrab] };
@@ -13310,7 +13318,7 @@ const KIN_FAMILY_LIST = [
   ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog']],
   ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish', 'Seahorse', 'Octopus', 'Dolphin', 'Orca', 'Crab']],
   ['Dinosaurs', ['T. rex', 'Raptor', 'Allosaurus', 'Carnotaurus', 'Therizinosaurus', 'Parasaurolophus', 'Maiasaura', 'Triceratops', 'Stegosaurus', 'Ankylosaurus', 'Brachiosaurus', 'Pteranodon', 'Archaeopteryx', 'Plesiosaurus', 'Mosasaurus', 'Ammonite']],
-  ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly']], ['Mythical', ['Dragon', 'Xeno', 'Farmbot', 'Sproutbot']]];
+  ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly']], ['Mythical', ['Dragon', 'Xeno', 'Farmbot', 'Microduck']]];
 const KIN_FAMILIES = KIN_FAMILY_LIST.filter(f => f[1].some(n => KIN_SPECIES[n]));
 const kinFamily = (sp) => (KIN_FAMILIES.find(f => f[1].includes(sp)) || KIN_FAMILIES[0]);
 // a glyph a family, Tria's line icons (24 grid, round ends): a paw, a songbird, a tortoise, a frog, a fish, a
@@ -13333,7 +13341,7 @@ const kmKey = (k) => kinKey(k) + '|' + k.name;
 const kmDirty = () => !!kmDraft && kmKey(kmDraft) !== kmSaved;
 const myKinHome = () => cleanKinHome(home && home.kin);
 const kinDefault = (sp) => { const S = KIN_SPECIES[sp], f = S.forms[0]; return cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] }); };
-const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Stegosaurus: 'Plates', Farmbot: 'Band', Xeno: 'Ribs', Sproutbot: 'Trim', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Bee: 'Bands', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Triceratops: 'Frill', Crab: 'Spots' };
+const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Stegosaurus: 'Plates', Farmbot: 'Band', Xeno: 'Ribs', Microduck: 'Trim', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Bee: 'Bands', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Triceratops: 'Frill', Crab: 'Spots' };
 function openKinMaker(id) {
   if (!home) { openMaker(true); return; }
   closeCard(); $('#toast').classList.remove('show');
