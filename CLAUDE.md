@@ -252,8 +252,8 @@ The bullets below are what to know before you open it.
   off the sprites each frame (`F.hid`), so a new body plan is covered for free;
   stopped it settles at `KIN_SPOTS`, walking it heels out (`F.heel`).
 - **Mythical** (2026-12-20, was "Mini City's own"): Dragon, Xeno (`kinXenoSide`),
-  Farmbot, Microduck (2026-12-21, a robot duck in the farm robots' look, its own
-  `bot` plan, `kinBotSide`; it was the Sproutbot, and the Tidybot redrawn off
+  Farmbot, Microduck (2026-12-21, a walking robot duck after Pollen Robotics'
+  Microduck, its own `bot` plan, `kinBotSide`; it was the Sproutbot, and the Tidybot redrawn off
   WALL-E, so keep it clear of treads and binoculars; both rename to it).
 
 ### Elsewhere

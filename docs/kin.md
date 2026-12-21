@@ -237,26 +237,43 @@ above, the neck's first take was `neck` 6.4 up at `nup` 1.2).
 
 ## The Microduck takes the Sproutbot's place (2026-12-21)
 
-Zoe: "make sprout bot a mini city style microduck". **The Sproutbot is now the
-Microduck**, Mini City's own little robot duck, still the `bot` plan
-(`kinBotSide`, `kinBotFront`, living as a quad), in the farm robots' look (the
-rover and the drone: a pearl shell banded in teal, a dark visor, a leaf on the
-antenna). A shell in the coat (`kinDuckShell`, lit on top, shaded under), a
-cocked tail, a dome of a head with a dark visor (`kinDuckHead`) whose eyes glow
-in `S.glow`, an orange bill that drops open to eat, yawn or chomp, two chrome
-legs on webbed feet that swap as it waddles, wings that are panels with a tip in
-the Trim (`kinDuckWing`, up with a wag, happy or a hop), and the Sproutbot's
-sprout kept on a stalk on top (`kinBotSprout`). Lying down it settles on its
-belly, feet tucked; asleep its head sinks and the visor goes dark. Facing you:
-wings up to beg, and its belly rub is sat flat, feet out, wings up, happy.
-Patterns **Band** (two rows round its middle), Dots, Solid; the second colour is
-the Trim. Coats Pearl, Teal, Butter, Sage, Sky, Blush, Plum, Chrome, Terracotta,
-Coal; it starts Pearl banded Teal. **A kept Sproutbot or Tidybot comes back as a
-Microduck** (`KIN_RENAMED`), name kept, a coat still on the list kept, the rest
-its form's own. Still clear of WALL-E: no treads, no binocular eyes, no box.
+Zoe: "make sprout bot a mini city style microduck", then, sending Pollen
+Robotics' Microduck (pollen-robotics.com/microduck), "more like this". **The
+Sproutbot is now the Microduck**, a little walking robot duck, still the `bot`
+plan (`kinBotSide`, `kinBotFront`, living as a quad). The first take that
+morning was a round duck in the farm robots' look (a banded shell, a visor);
+the second follows the real one:
 
-Checked headless in WebKit: 22 poses in six looks (the patterns, a Santa hat, a
-bandana, a renamed Sproutbot), none threw.
+- **A loaf of a head**, rounded on top and flat under, with a grey face panel
+  and **one camera eye** in a yellow ring (`kinDuckEye`, a 5 by 5 ring round a
+  3 by 3 lens). The Kin's own eye is drawn in the lens, glowing in `S.glow`, so
+  blinks, winks, happy and Big eyes still read. A red REC light; facing you a
+  sensor slot beside the eye.
+- **The bill is a strip in the Trim** along the head's flat underside; it drops
+  open at the front to eat, yawn or chomp (the mouth shows in the gap).
+- A thin neck of stacked dark motors with a bracket, a small box of a body
+  (`kinDuckBody`), dark hips, **crouched legs** (`kinDuckLeg`: a shell panel
+  over each thigh, a motor for a shin) on chunky feet in the Trim with yellow
+  soles, swapping as it waddles.
+- Poses: a wag tilts the head, happy lifts it, a bow tips it forward, a sniff
+  dips the bill to the ground (the real one grabs that way), beg stands on one
+  foot (a flamingo), lying it sits with its feet out in front, asleep its head
+  droops. Belly is sat down, feet out to you, happy.
+- Coats are the real colourways first (Cream, Graphite, Lavender, Sky), then
+  White, Orange, Yellow, Sage, Blush, Teal. It starts Cream with Orange trim.
+  Patterns Solid, **Stickers** (a heart on the head, a star on the body, as the
+  real ones wear) and Band. No sprout any more.
+
+**A kept Sproutbot or Tidybot comes back as a Microduck** (`KIN_RENAMED`), name
+kept, a coat still on the list kept, the rest its form's own. Still clear of
+WALL-E: no treads, no binocular eyes.
+
+**The name and look are Pollen Robotics' product**, so this one is a homage
+by request; if it ever needs to owe nobody (as the Sproutbot was redrawn for
+Disney's sake), rename it and add the old name to `KIN_RENAMED`.
+
+Checked headless in WebKit: 22 poses in six looks (each pattern, Big eyes, a
+Santa hat, a bandana, a renamed Sproutbot), none threw.
 
 ## Mythical, the Xeno and the Sproutbot (2026-12-20)
 
