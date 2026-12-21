@@ -1,5 +1,12 @@
 # Kin, your Mini's companion
 
+**A dinosaur stands for you** (2026-12-20, Zoe: "make default view standing not
+sitting"). Where any other Kin sits (an `f-sit` pose: the maker's stage, the
+thumbnails, the charm, the eat and wag reactions, a still Kin in the city
+before it lies down) a dinosaur on its legs (`DINO_COATS` and a form `fx`, so
+not the Pteranodon, Archaeopteryx or the sea ones) stands: `kinPixels` reads it
+as `stand`. An `s-sit` still sits, and lying and sleeping are as they were.
+
 **The Maiasaura for the Dilophosaurus** (2026-12-20, Zoe: "remove
 dilophosaurus and add a maiasaurus"). The Dilophosaurus is gone; the Maiasaura
 (its real spelling, the "good mother lizard", Montana's state fossil) is a

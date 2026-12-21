@@ -12629,7 +12629,10 @@ const KIN_RIG = { biped: [kinBipedSide, kinBipedFront], bird: [kinBirdSide, kinB
 // their 'f-' names so the animations read as before; the *Front rigs are no longer called.
 function kinPixels(k, pose) {
   const S = KIN_SPECIES[k.species], f = kinForm(k), P = kinParse(pose), view = 's', has = P.has, keepC = [];
-  const base = P.view === 'f' ? (P.base === 'beg' ? 'sit' : P.base === 'belly' ? 'lie' : P.base) : P.base;
+  let base = P.view === 'f' ? (P.base === 'beg' ? 'sit' : P.base === 'belly' ? 'lie' : P.base) : P.base;
+  // a dinosaur on its legs stands for you where anyone else sits (2026-12-20, Zoe: "make default view standing not
+  // sitting"): the maker's stage, the thumbnails, the charm, and a still Kin in the city before it lies down
+  if (P.view === 'f' && base === 'sit' && S.coats === DINO_COATS && f[1].fx) base = 'stand';
   const C = kinHex(S, k.coat), C2 = kinHex(S, k.coat2);
   let p;
   const rig = kinRigOf(k);
