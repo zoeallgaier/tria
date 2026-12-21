@@ -37,6 +37,87 @@ to the heel and the long foot forward under the chest, the toes past the belly,
 on `KR.near` with a rim a shade down (`tone(c, -0.24)`), since inside the
 body's shape it gets no outline of its own. The four-legged dinosaurs were fine.
 
+## The makers, one grammar (2026-12-20)
+
+Zoe: "Mini and Kin customization is messy and convuluted. Deep research clean
+ways to design LOTS of customization options and find solutions. Audit and
+fully redesign the selectors and UI and everything for a cleaner more seamless
+beautiful experience for creating a mini and a kin. use the filter species
+element and others, invent new elements. find any uxui flaws bugs or quirks and
+make sure everything is clear and accessible".
+
+**The research, in short.** Sideways rows hide what is in them: people expect
+to scroll down, not across, and miss later items even with a cue (NN/g on
+horizontal scrolling and mobile carousels), and our rows held 14 to 26 options
+with four or five in view. The creators that cope with many options (Mii,
+Memoji, the Sims' Create a Sim) keep you in view, go one part at a time, and
+treat a colour as an attribute of a shape, not a list that competes with it.
+
+**The audit found** (driven in WebKit at 390, 320 and 1024 wide, light and
+dark): the two makers had two grammars (the Mini's part chips, the Kin's
+stacked groups: Face was six rows long); colour rows sat over the shapes and
+slid off the edge (on Hair, 18 colours over 26 styles), and a part of only
+colours (Skin) slid one row across an empty pane; the Kin's breeds sat under
+all 33 mammals; Coat and Bright were two rows of one choice, and Bright's label
+went blank on a natural coat; every Kin face picture was the whole Kin at twice
+its size, so Dot, Sparkle and Big read the same; the Kin's stage was a fixed
+40 by 42 box, a small animal under a tall empty sky; a first Kin wore a lone
+ringed + in an empty strip; the bar's switch was an unlabelled dog or person
+disc; the city's "Drag the pad to walk" toast could land over the maker; part
+chips were 38 tall; nothing drew a keyboard focus ring.
+
+What each maker is now (`games/triacity/index.html`):
+
+- **One grammar.** The bar is a switch, **Mini | Kin** (`#mkSeg`, `#kmSeg`; a
+  first Mini keeps its title, there is no Kin before you move in). Then you on
+  the stage, the tabs, the part chips, and a pane of one part. The Kin's parts
+  are `KM_PARTS` (Species: Animal, Breed; Body: Coat, Claws, Body; Face: Eyes,
+  Ears, Mouth, Nose, Cheeks; Extras: Wear or Orb), each tab remembering its part
+  (`kmPartOf`). A chip strip shows only when a tab has two or more parts.
+- **The colour pill and its sheet** (`pickHtml`, `sheetHtml`, `mkSheet`,
+  `kmSheet`). In a part that has pictures, a colour is a full-width pill, the
+  Family filter's pill made general: its swatch, the label small over the
+  colour's name, a chevron. Two pills share a row. A tap raises the confirmation
+  sheet's material over a **clear** dim with every swatch named under it
+  (`.sw-n`, colour is never the only cue); a pick lands at once and the sheet
+  stays, so you flick and watch yourself change. The dim or Escape closes it.
+  A Kin's coat sheet is Natural, then Bright (`kmSwatchSets`). A part with no
+  pictures (Skin, Metal, a Kin's coat with one pattern) lays its named swatches
+  open in the pane.
+- **Every grid wraps.** No group slides sideways now (this undoes "make all
+  customizer options single rows that slide" of the same day: with one part a
+  pane and colours in pills, each pane is one grid, and a grid shows all of it).
+  `rowsAt`/`rowsBack` and `wrapLone` are left in place and do nothing harmful.
+- **The crop that changes** (`kmCrop`, `kmDrawGroups`): a Kin group's pictures
+  are drawn on one canvas each, lined up as the stage stands them, and the box
+  round every pixel that differs from the first is the crop for them all
+  (padded, near square, at least 16 by 15, eight clear columns either side so a
+  snout can sit centred). Eyes show the eyes and Mouth the mouth, on any body
+  plan, with nothing written per species. Nothing differs, or the box is most
+  of the Kin: the whole Kin. Animals, breeds, Body and orbs are never cut.
+- **Find an animal** (`kmFind`, `kmFindHits`): a search disc beside the Family
+  filter turns the row into a 16px field; it finds a Kin in every family by the
+  animal's name or a breed's ("corgi" is the Dog's Corgi), and a pick takes that
+  animal and that breed (`kmSet('find', …)`, `KM_SEP`). Typing redraws only the
+  results, so the caret stays.
+- **Hold to see before** (`holdStage`, `mkCompare`, `kmCompare`): once you've
+  changed something, the line under the name says so ("Hold yourself to see how
+  you were.", "Hold your Kin to see how it was."); holding the stage 320ms shows
+  what is saved, "Before" over it, until you let go. A tap still waves or pets.
+- **The Kin's stage is cut to the Kin** (`kmStage`, `kmInkTop`): the canvas is
+  its resting sprite's ink plus 12 rows of headroom taken back off the layout.
+  The strip of your Kin shows only once you have one.
+- **Accessible**: a focus ring for every control (`:focus-visible`), part chips
+  40 tall with a 48 hit, swatches named, Escape closes a sheet before the maker,
+  then a Find before the maker. The city's first toast waits for the makers to
+  be shut.
+
+Checked headless in WebKit: both makers' every tab and part at 390, 320 and
+1024 wide, light and dark; the colour sheet (pick, stays, Escape, the dim),
+hold to see before, the switch asking before it discards; Find; and every form
+of every species through every Kin part and colour sheet (1,766 panes), no
+error.
+
 **No front view** (2026-12-20, undone the same day, above) (Zoe: "drop the front view from mini city kin,
 they all look bad but the side views look great"). Every Kin is drawn side on,
 always: `kinPixels` reads an `'f-'` pose as its side twin (sit sits, `beg`

@@ -4,6 +4,16 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The makers, one grammar (2026-12-20)
+
+The Mini maker and the Kin maker were redesigned as one (Zoe: "Mini and Kin
+customization is messy and convuluted ... fully redesign the selectors"): the
+bar's Mini | Kin switch, colours as a pill that raises a named colour sheet,
+every grid wrapped (no sideways rows), hold to see before. The research, the
+audit and the names are in [kin.md](kin.md), **The makers, one grammar**. The
+Mini maker's sections below are history where they speak of sideways rows,
+colours over shapes and the bar's Kin disc.
+
 ## Kin, your Mini's companion (2026-12-20)
 
 Kin walk with their Minis in the city: they are items of kind `'kin'` in
