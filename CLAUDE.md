@@ -243,8 +243,11 @@ The bullets below are what to know before you open it.
   charm (`useKinAsCharm`). Rigs are parametric on the city's `painter`, faces
   and wear shared (`kinFaceSide`, `kinWearAt`); birds fly to catch up. Needs `kin.sql`
   (`Store.kinReady`) to sync and be seen; `saveHome` names `kin` only once ready.
-- **Side on by default** (2026-12-20): a Kin at rest is `s-sit` (`kinRest`);
-  the front view (`'f-'`, the `*Front` rigs) is back for the turns to you only.
+- **Front by default** (2026-12-20, side on for an evening): a Kin at rest is
+  `f-sit` (`kinRest`), it walks side on.
+- **The Kin maker is five steps** (2026-12-20): Species, Breed, Body, Face,
+  Extras (`KM_TABS`), a new Kin says Next through them (`kmNext`); one grid,
+  four columns on the 14px gutter (`#kinMaker` `--km-cols`). Colours are one list.
 - **A Kin is never hidden behind its Mini** (2026-12-20): `kinCover` measures it
   off the sprites each frame (`F.hid`), so a new body plan is covered for free;
   stopped it settles at `KIN_SPOTS`, walking it heels out (`F.heel`).

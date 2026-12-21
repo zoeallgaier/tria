@@ -1,5 +1,49 @@
 # Kin, your Mini's companion
 
+**The Kin maker, five steps on one grid** (2026-12-20, Zoe: "combine all colors
+instead of natural and bright", "bright screen flashes when I switch from mini to
+kin", "go back to front view as default for kin again", "audit and redesign this
+again, I want a grid system and I want a clear heirarchy and user flow for
+creation from species to breed to body to face to extras etc").
+
+The audit: four levels stacked (tabs, part chips, the Family filter, then an
+"Animal Dog" line saying what the washed tile already said); Breed hidden as a
+chip under Species; a "Body" chip inside the Body tab; every block on its own
+gutter (10, 14, 2) and pictures at whatever scale came out, small animals
+swimming in big boxes; Natural and Bright two lists of one choice.
+
+- **The steps** are the tabs, in the order a Kin is made: Species, Breed, Body,
+  Face, Extras (`KM_TABS`). Breed is its own step (`KM_PARTS.breed`), dimmed
+  (`aria-disabled`, `kmTabOn`) for an animal with one form. A NEW Kin's primary
+  button is `Next: <step>` (`kmNext`, `data-foot="next"`) until Extras, then
+  Done; a saved Kin always says Done. Shuffle on Breed picks a breed.
+- **The levels never repeat**: step, part chip (only where a step has more than
+  one), section line (grey, what's picked), cells. Species has no section line
+  (the family pill names the set); the "More in Breed, up top" note is gone.
+  The Body tab's Body chip is **Traits** (same `body` key).
+- **THE GRID** (`#kinMaker` CSS): `--km-g` (Tria's `--gutter`, 14) each side,
+  `--km-gap` 8 between cells, `--km-cols` 4 on a phone and 6 at 760 and up.
+  Picture cells are 72 tall; swatches five a row; picker pills two columns;
+  sections 24 apart, a section's line 8 over its cells. A whole-Kin group draws
+  at ONE scale (`kmDrawGroups`, the biggest filling `KM_PIC` 68, half steps), so
+  an elephant reads bigger than a hamster and nothing floats. Scoped to
+  `#kinMaker`: the Mini maker is untouched.
+- **Colours are one list** (`kmSwatchSets`): the animal's own, then `KIN_FUN`
+  less any it already has. Shuffle still picks from the animal's own.
+- **The flash**: every `.maker` fades in from clear, and switching hid one maker
+  at once while the other faded in over the bright city. A maker opened within
+  250ms of the other closing (`makerGone`) wears `.instant` (no fade). From the
+  city it still fades.
+- **Front by default again**: `kinRest` is `f-sit` (the stage, thumbnails,
+  charm, a still Kin in the city), the maker's blink, spin and shake end facing
+  you, and a dinosaur on its legs stands for you (`view === 'f'`). Side on was
+  the rest pose for one evening (below).
+
+Checked headless in WebKit at 390 by 844: every step, the colour sheet, a new
+Kin's Next through all five steps, Breed dimmed and dead for a one-form animal,
+Mini to Kin and back with no fade (and a fade from the city), all 81 species in
+13 poses (2,704 sprites, none threw), and the Mini maker unchanged.
+
 **Side on by default, the front view back** (2026-12-20, Zoe: "bring back the
 front views for kin", then "but make side views the standard default"). The
 `*Front` rigs draw the `'f-'` poses again, and those are only the moments a Kin
