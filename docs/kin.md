@@ -13,17 +13,39 @@ customiation outline and design ... for now make one base model and then we will
 create subspecies and customization. I just want an outline so the architecture is
 correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
 
+## The T. rex's face, tail and posture (2026-12-20)
+
+Zoe: "now fix the trexs face and tail please. therapods have lips no teeth
+showing unless mouth open. the posture should be that of an accurate trex".
+
+- **Lips, for every theropod**: `teeth` now show only with the mouth open
+  (a yawn or a chomp), two along the upper jaw side on, two in the mouth
+  turned to you. Shut, the lips cover them. This is true of every theropod, so
+  it holds for the Allosaurus and the Carnotaurus too.
+- **The T. rex's posture**: the body level (`tilt` -0.02, was -0.18 front up),
+  the tail straight out behind as the back's own line, long and thick, never
+  turning up. Zoe, on the first take: "tails too short and skinny ans going
+  up". `tl` 13.2 (was 11), `tr0` 1.1 (the tail's root radius over `dep`, 0.78
+  for the rest), `tp` 0.8 (how fast it tapers, 1.05 for the rest: under 1
+  keeps it thick further out), `tc` 0 (the tip's lift, 0.9 for the rest). The
+  sprite is 34 wide, so the tail and the head share it: a longer tail needs a
+  shorter skull or body. Its legs stand under its hips, the body balanced
+  over them (`lx` 2, how far a form's legs set back; Zoe: "legs are too far
+  forward now").
+- **The T. rex's face**: a big deep boxy skull (`sk` 6.8, `skh` 5.4, were 6.2,
+  4.6), held forward off a shorter thick S neck (`neck` 5 at `nup` 0.85, `nr`
+  [3, 2, 2.5], `ns` 1.2). The nape's notch stays.
+
 ## The T. rex's neck (2026-12-20)
 
 Zoe, with a pixel raptor whose neck rises in an S off its chest: "the
 dinosaurs (therapods) have no neck. fix. Only do Trex for now". The T. rex's
-neck sat short and fat on its shoulders, under the chest. Its form now has
-its own neck: `neck` 6.4 up at `nup` 1.2, slimmer (`nr`, the neck's radii at
-the root, the bend and the head, [2.6, 1.5, 1.9]) and bowed back (`ns` 1.6),
-so there is a notch at the nape and the head is held up. `nr` and `ns` are
-new form keys in `kinTheroSide`, read only where a form gives them, so the
-other theropods are as they were. When their turn comes, they get the same
-two keys.
+neck sat short and fat on its shoulders, under the chest. Its form got its own
+neck: `nr`, the neck's radii at the root, the bend and the head, and `ns`, how
+far the S bows back. These are form keys in `kinTheroSide`, read only where a
+form gives them, so the other theropods are as they were. When their turn
+comes, they get the same two keys (the T. rex's numbers are in the section
+above, the neck's first take was `neck` 6.4 up at `nup` 1.2).
 
 ## Mythical, the Xeno and the Tidybot (2026-12-20)
 

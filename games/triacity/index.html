@@ -10045,7 +10045,7 @@ const KIN_SPECIES = {
       ['Little brown', KF({ kind: 'bat' }), ['Brown', 'Dark', 'wings'], 'Little brown bat', 'Little brown bats are endangered in the wild.'],
     ] },
   // DINOSAURS, hatchlings, feathered where they were (and the sea and sky reptiles of their time, who say so)
-  'T. rex': kinDino('biped', ['T. rex', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 6, dep: 4.2, leg: 8, thigh: 2.4, sk: 6.2, skh: 4.6, neck: 6.4, nup: 1.2, nr: [2.6, 1.5, 1.9], ns: 1.6, tl: 11, tilt: -0.18, arm: 'tiny', teeth: true, wide: 1.25 }), 'T. rex hatchling'], ['Green', 'Yellow', 'belly'], 'Tiny arms, enormous hugs.'),
+  'T. rex': kinDino('biped', ['T. rex', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 6, dep: 4.2, leg: 8, thigh: 2.4, sk: 6.8, skh: 5.4, neck: 5, nup: 0.85, nr: [3, 2, 2.5], ns: 1.2, tl: 13.2, tr0: 1.1, tp: 0.8, tc: 0, lx: 2, tilt: -0.02, arm: 'tiny', teeth: true, wide: 1.25 }), 'T. rex hatchling'], ['Green', 'Yellow', 'belly'], 'Tiny arms, enormous hugs.'),
   Raptor: { ...kinDino('biped', ['Utahraptor', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 5.2, dep: 3.2, leg: 7.6, thigh: 2, sk: 5, skh: 3.4, neck: 3, nup: 0.95, tl: 11.5, tilt: 0.04, arm: 'arm', crest: 'feather' }), 'Utahraptor hatchling'], ['Sand', 'Red', 'stripes'], 'Feathered, fast and loyal.', 'Utah’s state dinosaur.'),
     forms: [
       ['Utahraptor', KB({ fx: 'thero', lean: 1, tail: 'dino', len: 5.2, dep: 3.2, leg: 7.6, thigh: 2, sk: 5, skh: 3.4, neck: 3, nup: 0.95, tl: 11.5, tilt: 0.04, arm: 'arm', crest: 'feather' }), ['Sand', 'Red', 'stripes'], 'Utahraptor hatchling', 'Utah’s state dinosaur.'],
@@ -12035,6 +12035,8 @@ function kinTheroSide(k, S, f, base, has, C, C2, keepC, q = false) {
   const hd = (u, v, ang = ha) => kinRot(nb, u, v, ang);
   // a leg: the drumstick, the knee forward, the shin back to the ankle, the long foot forward to its toes
   const legAt = (x0, dd, c, r, gy = GY) => {
+    // `lx` sets a form's legs back under its hips (a T. rex's, 2026-12-20, Zoe: "legs are too far forward now")
+    x0 -= f.lx || 0;
     if (belly) {
       // on its back, the leg up in the air, the toes curled
       p.ell(x0 + 0.6, hipY - 0.6, f.thigh * 0.9, f.thigh, c, r, -0.4);
@@ -12079,10 +12081,10 @@ function kinTheroSide(k, S, f, base, has, C, C2, keepC, q = false) {
   else legAt(hipX + (q ? 1.4 : -1.2), -d, dk, KR.far, q ? GY - 1 : GY);
   armAt(q ? 1 : -0.8, dk, KR.far);
   // the tail, out level from the hips, a little up at the tip, along the ground sitting or lying
-  const t0 = kinRot(ctr, -L * 0.78, -D * 0.12, a), r0 = D * 0.78, tail = [], tr = [];
+  const t0 = kinRot(ctr, -L * 0.78, -D * 0.12, a), r0 = D * (f.tr0 || 0.78), tail = [], tr = [];
   for (let i = 0; i <= 6; i++) {
-    const t = i / 6, r = r0 * (1 - t) ** 1.05 + 0.45 * (1 - t);
-    let x = t0[0] - TL * t, y = t0[1] + Math.sin(a) * TL * t * 0.45 - t * t * (0.9 + wag * 1.6) + (f.tdrop || 0) * Math.sin(Math.PI * t) + (q ? Math.sin(Math.PI * t) * 1.6 - t ** 3 * 2.4 : 0);
+    const t = i / 6, r = r0 * (1 - t) ** (f.tp || 1.05) + 0.45 * (1 - t);
+    let x = t0[0] - TL * t, y = t0[1] + Math.sin(a) * TL * t * 0.45 - t * t * ((f.tc ?? 0.9) + wag * 1.6) + (f.tdrop || 0) * Math.sin(Math.PI * t) + (q ? Math.sin(Math.PI * t) * 1.6 - t ** 3 * 2.4 : 0);
     if (low && !q && t > 0.25) y = y + (GY - r - 0.5 - y) * Math.min(1, (t - 0.25) * 2.2);
     tail.push([x, Math.min(y, GY - r - 0.4)]); tr.push(r);
   }
@@ -12142,10 +12144,9 @@ function kinTheroSide(k, S, f, base, has, C, C2, keepC, q = false) {
   if (q) {
     const tipx = hx + h * 0.4 + sk * 0.32, my = Math.round(hy + h * 0.36), ey = hy - h * 0.18;
     p.put(Math.round(tipx) - 1, Math.round(hy - h * 0.02), ml, KR.dot); p.put(Math.round(tipx) + 1, Math.round(hy + h * 0.02), ml, KR.dot);
-    if (open) p.poly([[hx - h * 0.2, my - 0.4], [tipx + 0.6, my - 0.2], [tipx - 0.4, my + 1.6], [hx, my + 1.2]], KIN_MOUTH, KR.dot);
+    if (open) { p.poly([[hx - h * 0.2, my - 0.4], [tipx + 0.6, my - 0.2], [tipx - 0.4, my + 1.6], [hx, my + 1.2]], KIN_MOUTH, KR.dot); if (f.teeth) for (const x of [hx + h * 0.2, tipx - 0.8]) p.put(x, my, KIN_WHITE, KR.dot); }
     else {
       p.line(hx - h * 0.25, my - 1, tipx + 0.4, my, 1, ml, KR.dot);
-      if (f.teeth) for (const x of [hx + h * 0.4, tipx - 0.6]) p.put(x, my + 1, KIN_WHITE, KR.dot);
       if (has('tongue') || k.mouth === 'Blep' || k.mouth === 'Tongue out') p.put(tipx - 1, my + 1, KIN_PINK, KR.dot);
     }
     kinFaceFront(p, k, S, belly ? (m) => m === 'happy' || has(m) : has, hx + 0.2, ey, Math.max(1, Math.round(h * 0.38 * (f.wide || 1))), C, keepC, null);
@@ -12157,7 +12158,9 @@ function kinTheroSide(k, S, f, base, has, C, C2, keepC, q = false) {
   }
   const mo = hd(sk * 0.22, h * 0.06), mt = hd(sk * 0.96, h * 0.12);
   if (!open) { p.line(mo[0], mo[1], mt[0], mt[1], 1, ml, KR.dot); const mc = hd(sk * 0.12, -h * 0.04); p.put(mc[0], mc[1], ml, KR.dot); }
-  if (f.teeth && !f.bill) for (const u of [0.8]) { const q = open ? hd(sk * u, h * 0.22) : hd(sk * u, h * 0.28); p.put(q[0], q[1], KIN_WHITE, KR.dot); }
+  // lips over the teeth, as a theropod's were: they show only with the mouth open (2026-12-20, Zoe, "therapods have lips
+  // no teeth showing unless mouth open")
+  if (f.teeth && !f.bill && open) for (const u of [0.45, 0.8]) { const q = hd(sk * u, h * 0.24); p.put(q[0], q[1], KIN_WHITE, KR.dot); }
   const nos = hd(sk * 0.9, -h * 0.18); p.put(nos[0], nos[1], ml, KR.dot);
   const eye = hd(sk * 0.16, -h * 0.3);
   kinFaceSide(p, k, S, belly ? (m) => m === 'happy' || has(m) : has, eye[0], eye[1], C, keepC, mo);
