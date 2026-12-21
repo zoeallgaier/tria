@@ -1,5 +1,17 @@
 # Kin, your Mini's companion
 
+**Side on by default, the front view back** (2026-12-20, Zoe: "bring back the
+front views for kin", then "but make side views the standard default"). The
+`*Front` rigs draw the `'f-'` poses again, and those are only the moments a Kin
+turns to you: pet, love, hello, eat, yawn, pant, groom, and the middle beat of
+the maker's spin. Everything at rest is side on: `kinRest` is `s-sit` (the
+maker's stage, the thumbnails, the charm), a still Kin in the city sits `s-sit`
+before it lies down, the maker's blink and the end of its spin and shake are
+`s-sit`. The dinosaur's stand (below) now reads `s-sit` as `stand`, so a
+dinosaur at rest still stands, side on, and turns three quarters to you for the
+animations. Checked headless in WebKit: all 81 species in 13 poses (2,704
+sprites, none threw), and a sheet of each at rest and facing you.
+
 **A dinosaur stands for you** (2026-12-20, Zoe: "make default view standing not
 sitting"). Where any other Kin sits (an `f-sit` pose: the maker's stage, the
 thumbnails, the charm, the eat and wag reactions, a still Kin in the city
@@ -25,7 +37,7 @@ to the heel and the long foot forward under the chest, the toes past the belly,
 on `KR.near` with a rim a shade down (`tone(c, -0.24)`), since inside the
 body's shape it gets no outline of its own. The four-legged dinosaurs were fine.
 
-**No front view** (2026-12-20, Zoe: "drop the front view from mini city kin,
+**No front view** (2026-12-20, undone the same day, above) (Zoe: "drop the front view from mini city kin,
 they all look bad but the side views look great"). Every Kin is drawn side on,
 always: `kinPixels` reads an `'f-'` pose as its side twin (sit sits, `beg`
 sits, `belly` lies down), so the animations (pet, love, hello, eat, yawn, the

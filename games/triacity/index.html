@@ -12624,15 +12624,15 @@ function kinBotFront(k, S, f, base, has, C, C2, keepC) {
 const KIN_RIG = { biped: [kinBipedSide, kinBipedFront], bird: [kinBirdSide, kinBirdFront], low: [kinLowSide, kinLowFront], crab: [kinCrab, kinCrab] };
 
 // the pixels of a Kin in a pose: `view-base+mod+mod` ('s-walk0+wag', 'f-sit+happy', 's-swim1+happy')
-// NO FRONT VIEW (2026-12-20, Zoe: "drop the front view from mini city kin, they all look bad but the side views
-// look great"). An 'f-' pose is drawn side on: sitting sits, begging sits up, on its back lies down. The poses keep
-// their 'f-' names so the animations read as before; the *Front rigs are no longer called.
+// SIDE ON BY DEFAULT, FRONT FOR A MOMENT (2026-12-20, Zoe: "bring back the front views for kin, but make side
+// views the standard default"). A Kin at rest is 's-sit' (kinRest, the city's still Kin, the maker's stage); an
+// 'f-' pose is the *Front rigs again, played only by the animations that turn to you (pet, love, hello, eat, yawn).
 function kinPixels(k, pose) {
-  const S = KIN_SPECIES[k.species], f = kinForm(k), P = kinParse(pose), view = 's', has = P.has, keepC = [];
-  let base = P.view === 'f' ? (P.base === 'beg' ? 'sit' : P.base === 'belly' ? 'lie' : P.base) : P.base;
-  // a dinosaur on its legs stands for you where anyone else sits (2026-12-20, Zoe: "make default view standing not
+  const S = KIN_SPECIES[k.species], f = kinForm(k), { view, has } = kinParse(pose), keepC = [];
+  let { base } = kinParse(pose);
+  // a dinosaur on its legs stands where anyone else sits (2026-12-20, Zoe: "make default view standing not
   // sitting"): the maker's stage, the thumbnails, the charm, and a still Kin in the city before it lies down
-  if (P.view === 'f' && base === 'sit' && S.coats === DINO_COATS && f[1].fx) base = 'stand';
+  if (view === 's' && base === 'sit' && S.coats === DINO_COATS && f[1].fx) base = 'stand';
   const C = kinHex(S, k.coat), C2 = kinHex(S, k.coat2);
   let p;
   const rig = kinRigOf(k);
@@ -12661,7 +12661,7 @@ function kinSpr(k, pose, flip) {
   return s;
 }
 // the pose a Kin is shown in, sitting for you: a quad faces you, a swimmer swims
-const kinRest = (k) => (kinPlan(k) === 'float' ? 's-swim0' : 'f-sit');
+const kinRest = (k) => (kinPlan(k) === 'float' ? 's-swim0' : 's-sit');
 // YOUR KIN AS A CHARM: the whole Kin facing you (a chibi is all head, so the face reads at a byline's size), on
 // nothing, square, the Kin at its foot, 12 to the pixel, a PNG, as charmShot draws the Mini's
 function kinCharmShot(k) {
@@ -12942,7 +12942,7 @@ function kinPoseF(F, given) {
     } else if (F.moving) pose = reduce ? 's-stand' : KIN_SPECIES[F.k.species].hop ? (F.up ? 's-hop' : 's-stand') : 's-walk' + (Math.floor(F.step / (F.run ? 6 : 5)) % 2);
     else {
       const night = kinNight(), lie = night ? 8 : 24, sleep = night ? 22 : 60;
-      pose = F.still < 0.5 ? 's-stand' + blink : reduce || F.still < lie ? 'f-sit' + blink : F.still < sleep ? 's-lie' + blink : 's-sleep+sleep';
+      pose = F.still < 0.5 ? 's-stand' + blink : reduce || F.still < lie ? 's-sit' + blink : F.still < sleep ? 's-lie' + blink : 's-sleep+sleep';
     }
   }
   F.pose = pose;
@@ -13221,13 +13221,13 @@ function kmChanged() {
 }
 // THE STAGE: your Kin sitting for you, a blink, a wag now and then; a pick plays its reaction (a spin for a new
 // kind, a shake for a coat, a wag for wear), a tap is a pet. Never under Reduce Motion: the new look, still
-const KM_SPIN = { quad: [['s-stand', 0.07, 2], ['s-stand', 0.08, 3, 1], ['f-sit+happy', 0.08, 2], ['f-sit+happy+wag', 0.45, 0]], float: [['s-swim0', 0.08, 2, 1], ['s-swim1', 0.08, 3], ['s-swim0+happy', 0.45, 0]] };
-const KM_BLINK = { quad: [['f-sit+blink', 0.1, 0], ['f-sit', 0.12, 0], ['f-sit+blink', 0.1, 0], ['f-sit+happy', 0.4, 0]], float: [['s-swim0+blink', 0.1, 0], ['s-swim0', 0.12, 0], ['s-swim0+happy', 0.4, 0]] };
+const KM_SPIN = { quad: [['s-stand', 0.07, 2], ['s-stand', 0.08, 3, 1], ['f-sit+happy', 0.12, 2], ['s-sit+happy+wag', 0.45, 0]], float: [['s-swim0', 0.08, 2, 1], ['s-swim1', 0.08, 3], ['s-swim0+happy', 0.45, 0]] };
+const KM_BLINK = { quad: [['s-sit+blink', 0.1, 0], ['s-sit', 0.12, 0], ['s-sit+blink', 0.1, 0], ['s-sit+happy', 0.4, 0]], float: [['s-swim0+blink', 0.1, 0], ['s-swim0', 0.12, 0], ['s-swim0+happy', 0.4, 0]] };
 function kmTry(key) {
   kmBurst = { age: 0 };
   if (reduce) return;
   const P = kinPlan(kmDraft), R = KIN_REACT[P];
-  const seq = key === 'species' || key === 'form' || key === 'new' ? KM_SPIN[P] : key === 'coat' || key === 'coat2' || key === 'pattern' ? (P === 'quad' ? [...R.shake, ['f-sit+happy', 0.4, 0]] : KM_SPIN[P])
+  const seq = key === 'species' || key === 'form' || key === 'new' ? KM_SPIN[P] : key === 'coat' || key === 'coat2' || key === 'pattern' ? (P === 'quad' ? [...R.shake, ['s-sit+happy', 0.4, 0]] : KM_SPIN[P])
     : ['eyes', 'iris', 'ears', 'mouth', 'nose', 'cheeks', 'body', 'claws', 'clawC'].includes(key) ? KM_BLINK[P] : key === 'pet' ? (P === 'quad' ? R.pet : R.pet) : R.hello;
   kmSeq = { seq, i: 0, left: seq[0][1] };
 }
@@ -13245,7 +13245,7 @@ function kmTick(dt) {
     if (!reduce && kmT >= kmWagAt) { kmWagAt = kmT + 4 + Math.random() * 4; if (P === 'quad') kmSeq = { seq: KIN_FLAV.wag, i: 0, left: KIN_FLAV.wag[0][1] }; }
     let blink = '';
     if (!reduce && kmT >= kmBlinkAt) { blink = '+blink'; if (kmT >= kmBlinkAt + 0.13) kmBlinkAt = kmT + 2.4 + Math.random() * 2.6; }
-    pose = P === 'float' ? 's-swim' + (reduce ? 0 : Math.floor(kmT * 2) % 2) + blink : 'f-sit' + blink;
+    pose = P === 'float' ? 's-swim' + (reduce ? 0 : Math.floor(kmT * 2) % 2) + blink : 's-sit' + blink;
   }
   kmStage(pose, up, flip);
 }
