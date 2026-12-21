@@ -252,9 +252,13 @@ the second follows the real one:
 - **The bill is a strip in the Trim** along the head's flat underside; it drops
   open at the front to eat, yawn or chomp (the mouth shows in the gap).
 - A thin neck of stacked dark motors with a bracket, a small box of a body
-  (`kinDuckBody`), dark hips, **crouched legs** (`kinDuckLeg`: a shell panel
-  over each thigh, a motor for a shin) on chunky feet in the Trim with yellow
-  soles, swapping as it waddles.
+  (`kinDuckBody`), and **the legs hung right off the hips** (`kinDuckLeg`) on
+  chunky feet in the Trim with yellow soles, swapping as it waddles. Zoe, the
+  same day: "the legs need to be higher up attached to the hips". So a band of
+  dark hip motors sits right under the body; side on a shell plate runs from the
+  hip down to a knee bent back like a bird's, a motor for a shin; facing you the
+  shells hang off the outside of the hips, splayed, the shins coming back in to
+  the feet, as in the photos. The neck is longer (the head a step higher).
 - Poses: a wag tilts the head, happy lifts it, a bow tips it forward, a sniff
   dips the bill to the ground (the real one grabs that way), beg stands on one
   foot (a flamingo), lying it sits with its feet out in front, asleep its head

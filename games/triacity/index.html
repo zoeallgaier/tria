@@ -12766,12 +12766,12 @@ function kinDuckHeadSide(p, k, S, has, ox, oy, a, C, C2, P, open, keepC) {
 function kinDuckEye(p, ex, ey) {
   for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (Math.abs(x) + Math.abs(y) < 4) p.put(ex + x, ey + y, Math.abs(x) < 2 && Math.abs(y) < 2 ? BOT_SCREEN : BOT_RING, Math.abs(x) < 2 && Math.abs(y) < 2 ? KR.dot : KR.ear);
 }
-// a leg side on: a shell panel over the thigh, a motor for a shin, a foot in the Trim with a yellow sole
+// a leg side on, hung right off the hip: a shell plate over the thigh down to a knee bent back like a bird's, a motor for a shin, a foot in the Trim with a yellow sole
 function kinDuckLeg(p, hip, knee, ank, G, C, C2, near) {
   const r = near ? KR.near : KR.far, sh = near ? 0 : -0.2;
   p.line(knee[0], knee[1], ank[0], ank[1], 2, tone(BOT_SERVO, sh / 2), r);
-  p.poly([[hip[0] - 1.4, hip[1] - 0.4], [hip[0] + 1.8, hip[1] - 0.4], [knee[0] + 1, knee[1] + 0.4], [knee[0] - 0.6, knee[1] + 0.8]], tone(C, sh - 0.04), r);
-  p.put(hip[0] + 0.2, hip[1] + 0.6, tone(BOT_BRACKET, sh), KR.dot);
+  p.poly([[hip[0] - 1.8, hip[1] - 0.4], [hip[0] + 1.8, hip[1] - 0.4], [hip[0] + 1.4, hip[1] + 1.2], [knee[0] + 1, knee[1] + 0.8], [knee[0] - 0.6, knee[1] + 0.6], [knee[0] - 1, knee[1] - 0.6]], tone(C, sh - 0.04), r);
+  p.put((hip[0] + knee[0]) / 2 + 0.4, (hip[1] + knee[1]) / 2, tone(C, sh - 0.22), KR.dot);
   const fy = ank[1] + 0.4;
   p.poly([[ank[0] - 1.6, fy], [ank[0] + 2.4, fy], [ank[0] + 2.8, fy + 1.6], [ank[0] - 1.6, fy + 1.6]], tone(C2, sh), r);
   p.line(ank[0] - 1.6, fy + 2, ank[0] + 2.8, fy + 2, 1, tone(BOT_SOLE, sh), r);
@@ -12790,24 +12790,25 @@ function kinBotSide(k, S, f, base, has, C, C2, keepC) {
   const folded = base === 'lie' || base === 'sleep', asleep = base === 'sleep', walk = base === 'walk0' || base === 'walk1', ph = base === 'walk1' ? 1 : 0;
   const hs = (m) => (m === 'sleep' && asleep) || has(m);
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, up = base === 'hop' ? 2 : 0, G = GY - up, x0 = 5 + sh;
-  const bx = x0 + 8, by = folded ? GY - 1 : G - 10;
+  const bx = x0 + 8, by = folded ? GY - 1 : G - 9;
   // the legs: crouched, swapping as it waddles; straighter in a hop; folded out in front sitting down
   const legs = (near) => {
     if (folded) { const d = near ? 0 : -1.2; kinDuckLeg(p, [bx + 1 + d, by - 1], [bx + 4 + d, by - 4], [bx + 6.4 + d, GY - 2.4], GY, C, C2, near); return; }
-    const hip = [bx + (near ? 0.6 : -0.6), by + 1];
+    const hip = [bx + (near ? 0.4 : -0.8), by + 1.6];
     let fwd = 0, lift = 0;
     if (walk) { const out = near ? ph === 0 : ph === 1; fwd = out ? 1.8 : -1.8; lift = out ? 0 : 1; }
-    const kneeY = up ? by + 5 : G - 5.6, knee = [hip[0] + (up ? 0.8 : 2) + fwd * 0.6, kneeY - lift], ank = [hip[0] + fwd, G - 2.4 - lift];
+    const knee = up ? [hip[0] - 1.2, by + 4.4] : [hip[0] - 1.6 + fwd * 0.4, G - 5 - lift], ank = [hip[0] + 0.6 + fwd, G - 2.4 - lift];
     kinDuckLeg(p, hip, knee, ank, G, C, C2, near);
   };
   legs(false);
   // the head's place: up on its neck, a tilt with a wag; bowed; the bill down to the ground; low, sat down
-  let ox = x0 + 11.4, oy = by - 8 - (has('happy') ? 1 : 0), a = has('wag') ? -0.16 : 0;
+  let ox = x0 + 11.4, oy = by - 8.6 - (has('happy') ? 1 : 0), a = has('wag') ? -0.16 : 0;
   if (folded) { ox = x0 + 11; oy = by - 7.4; a = asleep ? 0.28 : 0; if (asleep) oy += 1; }
-  if (base === 'bow') { ox = x0 + 13.4; oy = by - 4.8; a = 0.36; }
+  if (base === 'bow') { ox = x0 + 13.4; oy = by - 4.4; a = 0.36; }
   if (base === 'sniff') { ox = x0 + 14.6; oy = G - 7.2; a = 0.62; }
   // the hips, the body, the near leg, the neck
-  p.ell(bx, by + 0.8, 3, 1.3, BOT_SERVO, KR.far);
+  if (!folded) p.poly([[bx - 2.8, by - 0.4], [bx + 2.6, by - 0.4], [bx + 2.6, by + 1.4], [bx - 2.8, by + 1.4]], BOT_SERVO, KR.far);
+  else p.ell(bx - 0.2, by + 0.4, 2.8, 1.2, BOT_SERVO, KR.far);
   kinDuckBody(p, bx, by, 3.4, P, C, C2);
   legs(true);
   const nb = [bx + 1.4, by - 3.6], nt = [ox - 0.4, oy + 0.4];
@@ -12825,17 +12826,22 @@ function kinBotSide(k, S, f, base, has, C, C2, keepC) {
 function kinBotFront(k, S, f, base, has, C, C2, keepC) {
   const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), P = k.pattern, beg = base === 'beg', folded = base === 'belly';
   const happy = folded ? (m) => m === 'happy' || has(m) : has;
-  const by = folded ? GY - 3 : GY - 10, hy = by - 8 - (!folded && has('happy') ? 1 : 0), a = has('wag') ? 0.12 : 0;
-  // the legs either side: a shell panel on the outside of each thigh, a motor shin, the foot (one up to beg)
-  if (!folded) for (const dd of [-1, 1]) {
-    const lift = beg && dd === 1 ? 3 : 0, kx = cx + dd * 3.4, ky = GY - 5.6 - lift, ax = cx + dd * 2.8, ay = GY - 2.4 - lift;
-    p.line(kx, ky, ax, ay, 2, BOT_SERVO, KR.far);
-    p.poly([[cx + dd * 1.2, by + 0.6], [cx + dd * 3.8, by + 0.6], [cx + dd * 4.4, ky + 0.4], [cx + dd * 2.8, ky + 1]], tone(C, -0.06), KR.near);
-    p.poly([[ax - 2.2, ay + 0.4], [ax + 2.2, ay + 0.4], [ax + 2.2, ay + 2], [ax - 2.2, ay + 2]], C2, KR.near);
-    p.line(ax - 2.2, ay + 2.4, ax + 2.2, ay + 2.4, 1, BOT_SOLE, KR.near);
-  }
-  p.ell(cx, by + 0.8, 2.8, 1.3, BOT_SERVO, KR.far);
-  kinDuckBody(p, cx, by, 3.6, P, C, C2);
+  const by = folded ? GY - 3 : GY - 9, hy = by - 9 - (!folded && has('happy') ? 1 : 0), a = has('wag') ? 0.12 : 0;
+  // the legs hung right off the hips, splayed: the hip motors under the body, a shell plate on the outside of each
+  // thigh down to the knee, a motor shin back in to the foot (one up to beg)
+  if (!folded) {
+    p.poly([[cx - 2.8, by - 0.4], [cx + 2.8, by - 0.4], [cx + 2.8, by + 1.8], [cx - 2.8, by + 1.8]], BOT_SERVO, KR.far);
+    for (const dd of [-1, 1]) {
+      const lift = beg && dd === 1 ? 3 : 0, kx = cx + dd * 3.6, ky = by + 4.2 - lift * 0.5, ax = cx + dd * 3, ay = GY - 2.4 - lift;
+      p.line(kx, ky, ax, ay, 2, BOT_SERVO, KR.far);
+      p.line(cx + dd * 2, by + 1, cx + dd * 3.4, by + 1, 1, BOT_BRACKET, KR.far);
+      p.poly([[cx + dd * 2.6, by - 0.2], [cx + dd * 4.6, by - 0.2], [cx + dd * 4.9, by + 3], [cx + dd * 4, ky + 0.8], [cx + dd * 2.8, by + 2.8]], tone(C, -0.06), KR.near);
+      p.put(cx + dd * 3.9, by + 1.2, tone(C, -0.24), KR.dot);
+      p.poly([[ax - 2.2, ay + 0.4], [ax + 2.2, ay + 0.4], [ax + 2.2, ay + 2], [ax - 2.2, ay + 2]], C2, KR.near);
+      p.line(ax - 2.2, ay + 2.4, ax + 2.2, ay + 2.4, 1, BOT_SOLE, KR.near);
+    }
+  } else p.ell(cx, by + 0.8, 2.8, 1.3, BOT_SERVO, KR.far);
+  kinDuckBody(p, cx, by, 3.4, P, C, C2);
   if (folded) for (const dd of [-1, 1]) {
     const ax = cx + dd * 3.4;
     p.poly([[ax - 2.2, GY - 2], [ax + 2.2, GY - 2], [ax + 2.2, GY - 0.4], [ax - 2.2, GY - 0.4]], C2, KR.near);
