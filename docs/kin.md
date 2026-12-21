@@ -1,5 +1,13 @@
 # Kin, your Mini's companion
 
+**No front view** (2026-12-20, Zoe: "drop the front view from mini city kin,
+they all look bad but the side views look great"). Every Kin is drawn side on,
+always: `kinPixels` reads an `'f-'` pose as its side twin (sit sits, `beg`
+sits, `belly` lies down), so the animations (pet, love, hello, eat, yawn, the
+maker's spin) keep their pose names and play side on. The `*Front` rigs
+(`kinQuadFront`, `kinBipedFront`, `kinTheroFront` and the rest) are no longer
+called; the three-quarter sections below are history.
+
 **No muzzles** (2026-12-20, Zoe: "remove muzzles from all kin"). No Kin wears a
 pale (or dark) patch round its nose: the Muzzle pattern is gone from every list
 (Bear, Capybara, Pangolin, Otter; a saved one comes back Solid through

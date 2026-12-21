@@ -12590,8 +12590,12 @@ function kinBotFront(k, S, f, base, has, C, C2, keepC) {
 const KIN_RIG = { biped: [kinBipedSide, kinBipedFront], bird: [kinBirdSide, kinBirdFront], low: [kinLowSide, kinLowFront], crab: [kinCrab, kinCrab] };
 
 // the pixels of a Kin in a pose: `view-base+mod+mod` ('s-walk0+wag', 'f-sit+happy', 's-swim1+happy')
+// NO FRONT VIEW (2026-12-20, Zoe: "drop the front view from mini city kin, they all look bad but the side views
+// look great"). An 'f-' pose is drawn side on: sitting sits, begging sits up, on its back lies down. The poses keep
+// their 'f-' names so the animations read as before; the *Front rigs are no longer called.
 function kinPixels(k, pose) {
-  const S = KIN_SPECIES[k.species], f = kinForm(k), { view, base, has } = kinParse(pose), keepC = [];
+  const S = KIN_SPECIES[k.species], f = kinForm(k), P = kinParse(pose), view = 's', has = P.has, keepC = [];
+  const base = P.view === 'f' ? (P.base === 'beg' ? 'sit' : P.base === 'belly' ? 'lie' : P.base) : P.base;
   const C = kinHex(S, k.coat), C2 = kinHex(S, k.coat2);
   let p;
   const rig = kinRigOf(k);
