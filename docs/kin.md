@@ -56,11 +56,11 @@ form gives them, so the other theropods are as they were. When their turn
 comes, they get the same two keys (the T. rex's numbers are in the section
 above, the neck's first take was `neck` 6.4 up at `nup` 1.2).
 
-## Mythical, the Xeno and the Tidybot (2026-12-20)
+## Mythical, the Xeno and the Sproutbot (2026-12-20)
 
 Zoe: "rename mini kin mini citys own to mythical. add a xenomorph and a
 minicitystyle walle esque robot". The family is **Mythical** (`KIN_FAMILY_LIST`):
-Dragon, Xeno, Farmbot, Tidybot.
+Dragon, Xeno, Farmbot, Sproutbot.
 
 - **Xeno** (`fx: 'xeno'` on the biped's life, `kinXenoSide`, `kinXenoFront`): a
   glossy alien crouched on digitigrade legs, a long dome of a head swept back
@@ -69,13 +69,23 @@ Dragon, Xeno, Farmbot, Tidybot.
   (`kinBlade`). Pattern Ribs puts the second colour across the body and neck.
   Open or a yawn shows the inner jaw. Two forms: Drone, and Queen with a crest
   like a crown. Claws paint its toes; wear is the biped's.
-- **Tidybot** (its own plan `bot`, living as a quad: `KIN_LIFE.bot`,
-  `KIN_WEAR.bot`, not in `KIN_CLAWED`; `kinBotSide`, `kinBotFront`): a box on
-  treads whose grip moves as it rolls, binoculars on a neck (the near lens wears
-  the eye; facing you an eye in each), clamp hands, a charge gauge. It eats by
-  opening its hatch; lying down and asleep it folds into a cube, head on top
-  (the gauge dims asleep); its belly rub is the cube, happy. Patterns
-  Weathered, Hazard (a striped band) and Solid, the second colour the Trim.
+- **Sproutbot** (its own plan `bot`, living as a quad: `KIN_LIFE.bot`,
+  `KIN_WEAR.bot`, not in `KIN_CLAWED`; `kinBotSide`, `kinBotFront`). It was the
+  Tidybot, a box on treads with binoculars for a head, until Zoe the same day:
+  "redesign the mini city walle robot so I dont get sued by disney. come up
+  with a tria mini city robot that uses similar mechanics". **Keep it clear of
+  WALL-E: no treads, no binocular eyes, no box, no compacting into a cube.**
+  Now Mini City's garden helper: a flowerpot of a body (`kinBotPot`, a lip
+  round the rim) on two wheels whose spokes turn a plus, then a cross, as it
+  rolls; a coil of a neck (`kinBotCoil`); a rounded head whose face is a dark
+  screen (`kinBotHead`), the eyes and smile glowing in `S.glow` (read by
+  `kinEyeOn`); a sprout on top (`kinBotSprout`) that wiggles with a wag, grows
+  happy and droops asleep; mittens in the second colour. It eats from a seed
+  drawer that slides out of the pot; lying down it sinks into its pot, wheels
+  tucked, its screen peeking over the rim (dimmed asleep); its belly rub is
+  that, happy. Patterns Rim, Dots and Solid, the second colour the Trim. **A
+  kept Tidybot comes back as a Sproutbot** (`KIN_RENAMED` in `cleanKin`, its
+  coat its form's own), so nobody's saved one vanishes.
 
 Checked headless in WebKit: every form of all 85 species in 18 poses with a
 Santa hat (none threw), and sheets of both new Kin in every pose, pattern,
@@ -174,7 +184,7 @@ frill, every outline thick and dark.
 **81 species, about 200 forms**, every one in the maker's field-guide families
 (`KIN_FAMILY_LIST`): Mammals, Birds, Reptiles, Amphibians, Aquatic (the orb's
 swimmers and the crab), Dinosaurs (with the prehistoric sea: plesiosaur,
-mosasaur, ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Farmbot, the Dragon, the Xeno, the Tidybot). A
+mosasaur, ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Farmbot, the Dragon, the Xeno, the Sproutbot). A
 family shows once it has a Kin, so the list stays the one place to add one.
 
 - **A rig a body** (`kinRigOf(k)`: a form's `plan` over its species'):

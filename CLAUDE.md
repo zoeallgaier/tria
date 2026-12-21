@@ -244,7 +244,8 @@ The bullets below are what to know before you open it.
   off the sprites each frame (`F.hid`), so a new body plan is covered for free;
   stopped it settles at `KIN_SPOTS`, walking it heels out (`F.heel`).
 - **Mythical** (2026-12-20, was "Mini City's own"): Dragon, Xeno (`kinXenoSide`),
-  Farmbot, Tidybot (its own `bot` plan, `kinBotSide`).
+  Farmbot, Sproutbot (its own `bot` plan, `kinBotSide`; it was the Tidybot,
+  redrawn off WALL-E 2026-12-20, so keep it clear of treads and binoculars).
 
 ### Elsewhere
 
