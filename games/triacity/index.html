@@ -12060,8 +12060,18 @@ function kinTheroSide(k, S, f, base, has, C, C2, keepC, q = false) {
       return;
     }
     if (low) {
-      p.ell(x0 + 0.6, hipY + 0.4, f.thigh * 0.9, f.thigh, c, r, 0.5);
-      if (sit) p.line(x0 - 0.4, GY - 0.5, x0 + 3.6, GY - 0.5, 2, c, r);
+      // folded under it as a bird sits: the drumstick, the shin back down to the heel, the long foot forward on the
+      // ground (2026-12-20, Zoe: "the default dinosaur kin view is missing legs"; it was a thigh the body's own colour
+      // and a foot lost under the tail, so sitting, the default pose, had no legs)
+      // inside the body's shape it has no outline of its own, so a rim a shade down draws it, and the toes reach out
+      // past the belly to the chest
+      const hx = x0 - 1.2, fy = GY - 0.5, tx = x0 + 4 + f.thigh * 1.2, rim = tone(c, -0.24), T = f.thigh;
+      kinLimb(p, [[x0 + 1, hipY + 1.2], [hx, fy - 0.6], [tx, fy]], [T * 0.6 + 0.7, 1.6, 1.4], rim, r);
+      p.ell(x0 + 0.5, hipY + 0.4, T * 0.85 + 0.8, T * 1.05 + 0.8, rim, r, 0.4);
+      p.ell(x0 + 0.5, hipY + 0.4, T * 0.85, T * 1.05, c, r, 0.4);
+      kinLimb(p, [[x0 + 1, hipY + 1.2], [hx + 0.4, fy - 1.2]], [T * 0.6, 0.8], c, r);
+      p.line(hx + 0.6, fy - 1, tx - 0.6, fy - 1, 1, c, r);
+      for (const o of [0, 1.4]) p.put(Math.round(tx - o), Math.round(fy), tone(c, -0.4), r);
       return;
     }
     const kx = x0 + 1.6 + dd * 0.9, ky = hipY + leg * 0.42 + (hop ? 0.6 : 0), ax = x0 - 0.6 + dd * 1.5 - (hop ? 0.6 : 0), ay = gy - leg * 0.32 + (hop ? 0.8 : 0);
@@ -12131,7 +12141,8 @@ function kinTheroSide(k, S, f, base, has, C, C2, keepC, q = false) {
   kinDinoCoat(p, [KR.body], P, C, C2, belly ? (x, y) => y > hipY - D * 0.2 : undefined);
   if (belly && (P === 'belly' || P === 'twotone')) kinTint(p, [KR.body], (x, y) => inE(x, y, ctr[0] + L * 0.2, ctr[1] - D * 0.55, L * 0.7, D * 0.45), C2);
   // the near leg side on is the body's own (the references shade it off the body, no line round it)
-  const nr = q ? KR.near : KR.body, lc = q ? C : tone(C, -0.06);
+  // folded under it (sitting, lying) the near leg is inside the body's shape, so it takes its own line round it
+  const nr = q || low ? KR.near : KR.body, lc = q ? C : tone(C, -0.06);
   if (belly) legAt(hipX, -1, lc, nr);
   else if (!lying) legAt(hipX, d, lc, nr);
   else legAt(hipX + 0.4, 0, lc, nr);

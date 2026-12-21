@@ -1,5 +1,14 @@
 # Kin, your Mini's companion
 
+**A theropod sits on its legs** (2026-12-20, Zoe: "the default dinosaur kin
+view is missing legs"). The default pose is `f-sit` (`kinRest`), which since
+the front view went draws side on sitting, and sitting (or lying) `legAt` drew
+only a thigh in the body's own colour on the body's layer, its foot lost under
+the tail: no legs. Folded now, as a bird sits: the drumstick, the shin back
+to the heel and the long foot forward under the chest, the toes past the belly,
+on `KR.near` with a rim a shade down (`tone(c, -0.24)`), since inside the
+body's shape it gets no outline of its own. The four-legged dinosaurs were fine.
+
 **No front view** (2026-12-20, Zoe: "drop the front view from mini city kin,
 they all look bad but the side views look great"). Every Kin is drawn side on,
 always: `kinPixels` reads an `'f-'` pose as its side twin (sit sits, `beg`
