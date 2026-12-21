@@ -12020,14 +12020,18 @@ function kinDinoCoat(p, rs, P, C, C2, ok = () => true, under = true) {
    length and lift, `tl` the tail, `tilt` the body (a T. rex's front up, a Therizinosaurus nearly upright), `arm`
    tiny, arm, claw or hand, `crest`, `teeth`, `bill` (a hadrosaur's), `fluff` (feathered all over) */
 function kinTheroSide(k, S, f, base, has, C, C2, keepC, q = false) {
-  const W = 34, H = 32, GY = 30, p = painter(W, H), sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0;
+  // 36 wide (was 34), room for the bigger head (2026-12-20)
+  const W = 36, H = 32, GY = 30, p = painter(W, H), sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0;
   // turned three quarters to you ('f-'): stood for you, begging (arms up), or on its back
   const belly = q && base === 'belly', begs = q && base === 'beg';
   if (q) base = belly ? 'lie' : 'stand';
   if (belly) q = false;
   const lying = base === 'lie' || base === 'sleep', sit = base === 'sit', hop = base === 'hop', low = lying || sit;
   const d = base === 'walk0' ? 1 : base === 'walk1' ? -1 : 0, open = has('open') || has('yawn') || has('chomp');
-  const L = f.len * (q ? 0.74 : 1), D = f.dep, leg = f.leg, h = f.skh, sk = f.sk, P = k.pattern, dk = tone(C, -0.22), TL = f.tl * (q ? 0.62 : 1);
+  // a theropod's head a size up on its form's skull (2026-12-20, Zoe, "make therapod heads a bit larger"); a hadrosaur
+  // (a bill) only borrows the rig and keeps its own
+  const HS = f.bill ? 1 : 1.18;
+  const L = f.len * (q ? 0.74 : 1), D = f.dep, leg = f.leg, h = f.skh * HS, sk = f.sk * HS, P = k.pattern, dk = tone(C, -0.22), TL = f.tl * (q ? 0.62 : 1);
   // the same hip for every pose, so the Kin never jumps: the whole of it centred on the canvas standing
   const tR = 0.35 * L + TL + 0.6, hR = 1.2 * L + f.neck * Math.cos(f.nup) + (q ? h * 0.9 + sk * 0.5 : sk) + 0.6;
   const hipX = (W - tR - hR) / 2 + tR + sh;

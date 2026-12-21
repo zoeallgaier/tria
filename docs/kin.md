@@ -30,6 +30,15 @@ customiation outline and design ... for now make one base model and then we will
 create subspecies and customization. I just want an outline so the architecture is
 correct before anything." The word replaces "pet" (Zoe: "pet is degrading").
 
+## Theropod heads a size up (2026-12-20)
+
+Zoe: "make therapod heads a bit larger mini city kin". `kinTheroSide` draws
+every theropod's skull at `HS` 1.18 times its form's `sk` and `skh` (the
+crests, eye and jaw follow, since they hang off those). A form with a `bill`
+(the Parasaurolophus, which only borrows the rig) keeps its own. The sprite is
+36 wide now (was 34) to hold it; the T. rex's head still meets the right edge
+lying down, bowing and sniffing, as it did before.
+
 ## The T. rex's face, tail and posture (2026-12-20)
 
 Zoe: "now fix the trexs face and tail please. therapods have lips no teeth
