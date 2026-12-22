@@ -1,5 +1,15 @@
 # Kin, your Mini's companion
 
+**Small mammals true to size** (2026-12-21, Zoe: "bunny headehog hamster guinea
+etc and other small mammals should be more true to size"). The Bunny, Hedgehog,
+Hamster, Guinea pig, Ferret and Prairie dog were nearly a cat's size (a sitting
+hamster 19 high to the cat's 21). Their own body, head and leg numbers came down,
+not a pixel scale, so the face and the 1px outline stay as fine as ever; front on
+the haunches tuck in with them (`hs` in a `KQ` form, 1 for everyone else). Side
+on a hamster is 10 high to the cat's 18, a hedgehog 11, a guinea pig 11, a lop
+bunny 12 (a Dutch 18 with its ears up), ferret and prairie dog 11. Front on
+they're about two thirds of a cat (14), since the face needs its rows.
+
 **Grown, no young** (2026-12-21, Zoe: "kin have ages right?", then "no hatchlings
 or anything. They can be as big as minis", then "go 1.5x"). No Kin is a baby:
 every label lost hatchling, cub, calf, fawn, foal, piglet, lamb, kid, kit, pup,
