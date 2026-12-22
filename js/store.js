@@ -4821,13 +4821,34 @@ const Store = (() => {
     return !!kinLive;
   }
   const kinReady = () => kinLive === true && !!state.session;
-  // every home you can read: [{ id, mini, room, kin, at }] (at in ms), or null without the table
+  /* OUTFITS (outfits.sql): your Mini's saved outfits, the hanger's rack, an
+     array in `city_homes.outfits`. Only yours is ever read (no one browses
+     another's rack). Until the column answers each phone keeps its own, and
+     saveHome never names it. */
+  let outfitsLive = null;
+  async function probeOutfits() {
+    if (!(await probeCity())) return false;
+    if (outfitsLive !== null) return outfitsLive;
+    const { error } = await sb.from('city_homes').select('outfits').limit(1);
+    outfitsLive = !error;
+    if (error && error.code !== '42703' && error.code !== 'PGRST204') outfitsLive = null;   // a blip: ask again later
+    return !!outfitsLive;
+  }
+  const outfitsReady = () => outfitsLive === true && !!state.session;
+  // every home you can read: [{ id, mini, room, kin, at }] (at in ms), or null without the table; yours
+  // carries its outfits once outfits.sql has run
   async function cityHomes() {
     if (!(await probeCity())) return null;
-    const kin = await probeKin();
-    const { data, error } = await sb.from('city_homes').select('user_id, mini, room, updated_at' + (kin ? ', kin' : '')).limit(5000);
-    if (error) return null;
-    return (data || []).map(r => ({ id: r.user_id, mini: r.mini, room: r.room, kin: r.kin && typeof r.kin === 'object' ? r.kin : null, at: Date.parse(r.updated_at) || 0 }));
+    const me = currentUser();
+    const [kin, outfits] = await Promise.all([probeKin(), me ? probeOutfits() : false]);
+    const [all, mine] = await Promise.all([
+      sb.from('city_homes').select('user_id, mini, room, updated_at' + (kin ? ', kin' : '')).limit(5000),
+      outfits ? sb.from('city_homes').select('outfits').eq('user_id', me.id).maybeSingle() : null,
+    ]);
+    if (all.error) return null;
+    const rack = mine && !mine.error && mine.data && Array.isArray(mine.data.outfits) ? mine.data.outfits : undefined;
+    return (all.data || []).map(r => ({ id: r.user_id, mini: r.mini, room: r.room, kin: r.kin && typeof r.kin === 'object' ? r.kin : null,
+      outfits: me && r.user_id === me.id ? rack : undefined, at: Date.parse(r.updated_at) || 0 }));
   }
   /* MINI CITY'S LIGHTS (city-lights.sql): a Set of the ids who opened Tria
      today or yesterday, or null until the function answers. Otherwise a window
@@ -4849,12 +4870,13 @@ const Store = (() => {
     for (const l of state.likes) note(l.user, l._ts);
     return seen;
   }
-  // `kin` goes only once kin.sql has run (probeKin), and only when it's handed in
-  async function saveHome({ mini, room, kin }) {
+  // `kin` and `outfits` go only once their SQL has run (probeKin, probeOutfits), and only when handed in
+  async function saveHome({ mini, room, kin, outfits }) {
     const me = currentUser();
     if (!me || !mini || typeof mini !== 'object' || !(await probeCity())) return { ok: false };
     const row = { user_id: me.id, mini, room: room || null, updated_at: new Date().toISOString() };
     if (kin !== undefined && (await probeKin())) row.kin = kin && typeof kin === 'object' ? kin : null;
+    if (outfits !== undefined && (await probeOutfits())) row.outfits = Array.isArray(outfits) ? outfits : null;
     const { error } = await sb.from('city_homes').upsert(row, { onConflict: 'user_id' });
     if (error) { console.warn('[tria] city home not saved:', error.message); return { ok: false }; }
     return { ok: true };
@@ -4995,7 +5017,7 @@ const Store = (() => {
   return {
     noteOpen,
     // Minigames
-    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeTree, treeReady, treeCharms, hangTreeCharm, takeDownTreeCharm, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
+    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeOutfits, outfitsReady, probeTree, treeReady, treeCharms, hangTreeCharm, takeDownTreeCharm, newRoomCode, roomCode, openRoom, seatOf, startGameInbox, stopGameInbox, inviteToGame,
     init, refresh, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth

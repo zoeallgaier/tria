@@ -777,10 +777,12 @@ create table if not exists public.city_homes (
   mini       jsonb not null,
   room       jsonb,
   kin        jsonb,
+  outfits    jsonb,
   updated_at timestamptz not null default now(),
   constraint city_homes_mini check (jsonb_typeof(mini) = 'object' and octet_length(mini::text) <= 2000),
   constraint city_homes_room check (room is null or (jsonb_typeof(room) = 'object' and octet_length(room::text) <= 20000)),
-  constraint city_homes_kin check (kin is null or (jsonb_typeof(kin) = 'object' and octet_length(kin::text) <= 6000))
+  constraint city_homes_kin check (kin is null or (jsonb_typeof(kin) = 'object' and octet_length(kin::text) <= 6000)),
+  constraint city_homes_outfits check (outfits is null or (jsonb_typeof(outfits) = 'array' and octet_length(outfits::text) <= 6000))
 );
 
 alter table public.city_homes enable row level security;

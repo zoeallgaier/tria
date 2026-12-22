@@ -34294,7 +34294,7 @@
         const by = new Map(homes.map(h => [h.id, h]));
         for (const r of residents) { const h = by.get(r.id); if (h) { r.mini = h.mini; if (h.kin) r.kin = h.kin; } }
         const mine = meU && by.get(meU.id);
-        if (mine) city.home = { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, at: mine.at };
+        if (mine) city.home = { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, outfits: mine.outfits, at: mine.at };
       }
       post({ tria: 'init', city });
     };
@@ -34309,7 +34309,7 @@
       if (!sent) send(homes);
       else if (homes) {
         const mine = meU && homes.find(h => h.id === meU.id);
-        post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini, kin: h.kin || undefined })), home: mine ? { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, at: mine.at } : undefined });
+        post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini, kin: h.kin || undefined })), home: mine ? { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, outfits: mine.outfits, at: mine.at } : undefined });
       }
     }, () => { clearTimeout(later); send(null); });
   }
@@ -34342,7 +34342,8 @@
         if (m.home && typeof m.home === 'object') {
           // (one too big to keep is left out, so the account's stays as it was)
           const kin = !m.home.kin ? null : typeof m.home.kin === 'object' && JSON.stringify(m.home.kin).length <= 6000 ? m.home.kin : undefined;
-          Store.saveHome({ mini: m.home.mini, room: m.home.room, kin });
+          const outfits = Array.isArray(m.home.outfits) && JSON.stringify(m.home.outfits).length <= 6000 ? m.home.outfits : undefined;
+          Store.saveHome({ mini: m.home.mini, room: m.home.room, kin, outfits });
           refreshMiniFace(m.home.mini);   // a face that is your Mini follows it
           refreshMiniCharm(m.home.mini);  // and so does a charm that is
           earnMiniCharm(m.home.mini);     // and the first one saved earns it

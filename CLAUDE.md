@@ -219,6 +219,9 @@ The bullets below are what to know before you open it.
 - Everyone lives in Mini Heights; a home's number is its resident's signup number,
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - A Santa hat (2026-12-19) is `HAT`'s last option; new options only go on the end.
+- **Outfits** (2026-12-22): the Mini maker's hanger, up to twelve saved outfits on
+  your home (`home.outfits`, `rackHtml`); needs `outfits.sql` (`Store.outfitsReady`).
+  No Shuffle in either maker since the same day.
 - **The Christmas tree close up** (2026-12-20): a tap opens it big in Tria
   (`treeShot`, `openTreeSheet`); people hang up to three charms on it a season.
   Needs `tree-charms.sql` (`Store.treeReady`).

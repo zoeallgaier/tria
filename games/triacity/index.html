@@ -250,6 +250,7 @@ html.face body{display:none}
 .opt{justify-content:flex-start}
 .opt-nm{white-space:normal;text-overflow:clip;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .fit span{font-size:.85rem}
+.fit-ico{width:28px;height:28px;margin:30px 0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .mk-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 4px;padding:0 10px}
 /* a colour is Tria's own swatch, as the profile's colour sheet draws it (Zoe, 2026-12-03: "make color swatches the same
    size as profile color option menu"): a 56px disc, and the pick ringed twice, ink outside and pale inside, so the ring
@@ -387,10 +388,9 @@ html.face body{display:none}
 .mk-cs-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 10px}
 .mk-cs-list .mk-sws{padding:2px 4px}
 .ask-sheet.still{animation:none}
-/* THE SWITCH: Mini | Kin, the two icons in the bar's corner beside Shuffle (a .disc), the city's own corner pill (.tops: glass, 52 tall, 44px
+/* THE SWITCH: Mini | Kin, the two icons in the bar's corner, the city's own corner pill (.tops: glass, 52 tall, 44px
    round buttons). The thumb is one ::before that slides only on a switch (.maker.instant), from the side you left. */
-.mk-corner{grid-column:3;justify-self:end;display:flex;align-items:center;gap:8px}
-.mk-seg{position:relative;display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
+.mk-seg{grid-column:3;justify-self:end;position:relative;display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
 .mk-seg::before{content:"";position:absolute;left:4px;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent)}
 #kmSeg::before{transform:translateX(46px)}
 .mk-seg button{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;
@@ -500,7 +500,7 @@ html.face body{display:none}
   <header class="bar">
     <button class="disc" id="mkX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2></div>
-    <div class="mk-corner"><button class="disc" id="mkShuf" type="button" aria-label="Shuffle"></button><div class="mk-seg" id="mkSeg" role="tablist" aria-label="Make" hidden><button type="button" role="tab" aria-selected="true" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="kin" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div></div>
+    <div class="mk-seg" id="mkSeg" role="tablist" aria-label="Make" hidden><button type="button" role="tab" aria-selected="true" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="kin" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div>
   </header>
   <div class="mk-body">
     <div class="mk-show">
@@ -520,7 +520,7 @@ html.face body{display:none}
   <header class="bar">
     <button class="disc" id="kmX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2></div>
-    <div class="mk-corner"><button class="disc" id="kmShuf" type="button" aria-label="Shuffle"></button><div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div></div>
+    <div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div>
   </header>
   <div class="mk-body">
     <div class="mk-show km-show">
@@ -2897,6 +2897,16 @@ const FITS = [
 const keeps = (m, k) => PROTECTED[k] && PROTECTED[k].includes(optName(k, m[k]));
 function applyFit(m, f) { for (const k of FIT_KEYS) if (!keeps(m, k)) m[k] = f.set[k]; return m; }
 const wearing = (m, f) => FIT_KEYS.every(k => keeps(m, k) || m[k] === f.set[k]);
+/* THE RACK (2026-12-22, Zoe: "use a hanger to allow for saved outfits for minis"): up to twelve of your own outfits,
+   each its FIT_KEYS as a fit's set is, on your home (`home.outfits`, outfits.sql) and worn as a fit is (applyFit) */
+const RACK_MAX = 12;
+const outfitOf = (m) => ({ set: Object.fromEntries(FIT_KEYS.map(k => [k, m[k]])) });
+function cleanOutfits(list) {
+  if (!Array.isArray(list)) return [];
+  return list.filter(o => o && typeof o === 'object').slice(0, RACK_MAX)
+    .map(o => ({ set: Object.fromEntries(FIT_KEYS.map(k => [k, Number.isInteger(o[k]) && o[k] >= 0 && o[k] < MINI_OPTS[k] ? o[k] : 0])) }));
+}
+const rackJson = (rack) => rack.map(f => f.set);
 
 // a Mini out of any seed (a resident who hasn't made theirs yet still walks the city, drawn from their id):
 // a face, hair and body at random, dressed in a starter fit. It never guesses a disability or a faith
@@ -4846,13 +4856,13 @@ let residents = [];
 let home = null;                           // { v, mini, room, at } once you've moved in
 const homeKey = () => `triacity.home.${me.id || 'local'}`;
 function readHome() {
-  try { const h = JSON.parse(localStorage.getItem(homeKey()) || 'null'); if (h && h.mini) return { v: 1, mini: cleanMini(h.mini, me.id), room: h.room || blankRoom(), kin: h.kin ? cleanKinHome(h.kin) : null, at: +h.at || 0 }; } catch { /* none */ }
+  try { const h = JSON.parse(localStorage.getItem(homeKey()) || 'null'); if (h && h.mini) return { v: 1, mini: cleanMini(h.mini, me.id), room: h.room || blankRoom(), kin: h.kin ? cleanKinHome(h.kin) : null, outfits: cleanOutfits(h.outfits), at: +h.at || 0 }; } catch { /* none */ }
   return null;
 }
 function keepHome() {
   home.at = Date.now();
-  try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ }
-  say({ cd: 'home', home: { mini: home.mini, room: home.room, kin: home.kin || null } });
+  try { localStorage.setItem(homeKey(), JSON.stringify({ ...home, outfits: rackJson(home.outfits || []) })); } catch { /* full */ }
+  say({ cd: 'home', home: { mini: home.mini, room: home.room, kin: home.kin || null, outfits: rackJson(home.outfits || []) } });
 }
 // everyone's place in Tria Tower: storey (1 up) and slot across the front, in the order people moved in. A
 // home's number is its resident's number on Tria (Zoe, 2026-11-29: "the user's number in the order of people
@@ -8733,7 +8743,7 @@ function setAct(word, ready) {
 }
 addEventListener('keydown', (e) => {
   // the maker: Escape closes its colour sheet, else it is the X
-  if (!$('#maker').hidden) { if (e.key === 'Escape') { if (mkSheet) { mkSheet = null; paintFoot(); } else leaveMaker(); } return; }
+  if (!$('#maker').hidden) { if (e.key === 'Escape') { if (mkSheet || mkRack) { mkSheet = null; mkRack = false; paintFoot(); } else leaveMaker(); } return; }
   if (!$('#kinMaker').hidden) {
     if (e.key !== 'Escape') return;
     if (kmSheet || kmFams || kmMine) { kmSheet = null; kmFams = false; kmMine = false; kmFoot(); }
@@ -9042,8 +9052,6 @@ async function wxFind(q, hits) {
 }
 // the pad's two secondary buttons and the makers' switch wear the same two marks: a person (your Mini), a dog (your Kin)
 const ICON_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg>';
-const ICON_SHUFFLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3.5c2 0 3.2.9 4.3 2.6l2.4 4.8c1.1 1.7 2.3 2.6 4.3 2.6H21"/><path d="M3 17h3.5c1.6 0 2.7-.6 3.6-1.7M13.9 8.7c.9-1.1 2-1.7 3.6-1.7H21"/><path d="M18.5 4.5 21 7l-2.5 2.5M18.5 14.5 21 17l-2.5 2.5"/></svg>';
-const ICON_UNDO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-4"/></svg>';
 const ICON_DOG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7.4C6 5.6 3.8 5.8 3.3 7.8l-.6 3.9c-.2 1.3 1.3 1.9 2.1.8l1.7-2.3"/><path d="M16.8 7.4c1.2-1.8 3.4-1.6 3.9.4l.6 3.9c.2 1.3-1.3 1.9-2.1.8l-1.7-2.3"/><path d="M6.5 10.5C6.5 7.8 9 6.2 12 6.2s5.5 1.6 5.5 4.3v3c0 3.4-2.5 5.8-5.5 5.8s-5.5-2.4-5.5-5.8z"/><path d="M9.6 12.1h.01M14.4 12.1h.01"/><path d="M11 15.2h2l-1 1.1z"/></svg>';
 // THE ASK is Tria's confirmation sheet (openSheet's, as Delete post asks): on the floor of the screen, a grab
 // handle, the question as the serif title, one red row with its glyph, and no Cancel: a tap on the dim keeps
@@ -9199,10 +9207,9 @@ function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); cam.free
        Mini starts on Body (who you are, then what you wear); editing opens where you left off.
      - ONLY WHAT MEANS SOMETHING: a print shows for a graphic tee, a dye colour with a dye, a trim colour
        on a top that has trim, socks where they'd show, a metal once there's jewelry.
-     - TWO DOORS: Shuffle (this tab only, so a new outfit never costs you your face, and it turns to Undo
-       for a few seconds) and Done or Move in. The bar's X closes; with changes it asks first, in place
+     - ONE DOOR: Done or Move in (Shuffle, and its Undo, were taken out 2026-12-22). The bar's X closes; with changes it asks first, in place
        (Tria's confirmation sheet, one red Discard changes row, a tap on the dim keeps editing), never losing a Mini to a stray tap. Cancel, which was the X again, is gone. */
-let draft = null, savedKey = '', makerFirst = false, makerTab = 'body', lastTab = 'fits', undoDraft = null, undoTimer = 0, asking = false;
+let draft = null, savedKey = '', makerFirst = false, makerTab = 'body', lastTab = 'fits', asking = false, mkRack = false;
 const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['fits', 'Fits'], ['clothes', 'Clothes'], ['extras', 'Extras']];
 const hairShows = (m) => !HIDES_HAIR.includes(optName('hat', m.hat));
 const lowShoes = ['Loafers', 'Mary Janes', 'Ballet flats', 'Slides', 'Clogs'];
@@ -9241,10 +9248,6 @@ const sectionsOf = (part) => part[1].map(k => GROUP_OF[k]).filter(g => !g[3] || 
 const partsNow = () => (PARTS[makerTab] || []).filter(p => sectionsOf(p).length);
 const partOf = {};
 const partNow = () => { const ps = partsNow(); return ps.find(p => p[0] === partOf[makerTab]) || ps[0]; };
-const SHUFFLE = {
-  body: ['skin', 'build', 'height'], face: ['eyes', 'eyeC', 'brows', 'nose', 'mouth', 'blush', 'marks', 'makeup', 'beard'],
-  hair: ['hair', 'hairC', 'dye', 'hairC2'], extras: ['hat', 'hatC', 'glasses', 'ears', 'piercing', 'neck', 'wrist', 'pin', 'metal', 'belt', 'carry'],
-};
 // where each kind of thumbnail looks, in the big Mini's own pixels (its sprite has a 1px outline, so a
 // grid column is a sprite column less one and a row is a sprite row less MOY + 1)
 function cropOf(kind, m) {
@@ -9331,7 +9334,7 @@ function openMaker(first) {
   // closed by the X asks first as an edit does (it was lost without a word, 2026-12-19 audit)
   savedKey = miniKey(draft);
   makerTab = first ? 'body' : lastTab;
-  undoDraft = null; asking = false;
+  asking = false;
   // THE SWITCH (2026-12-20): once you live here the bar is Mini | Kin, one place with two sides; a first Mini
   // keeps its title, since there is no Kin to make before you move in
   $('#mkTitle').textContent = first && !home ? 'Make your Mini' : 'Your Mini';
@@ -9340,7 +9343,7 @@ function openMaker(first) {
   $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}">${label}</button>`).join('');
   $('#maker').classList.toggle('instant', performance.now() - makerGone < 250);
   $('#maker').hidden = false;
-  mkThen = null; mkSheet = null; mkSheetUp = false;
+  mkThen = null; mkSheet = null; mkSheetUp = false; mkRack = false;
   mkHintNow(); paintFoot(); paintOpts(); mkLoop(true);
 }
 // the line under your name: a first Mini says what this is; an edit, once changed, says you can hold to compare
@@ -9360,19 +9363,24 @@ function sheetHtml(title, body, still) {
   return `<div class="ask-scrim clear" data-foot="sheetx"></div><div class="ask-sheet mk-cs${still ? ' still' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">` +
     `<span class="ask-grab" aria-hidden="true"></span><p class="ask-title">${esc(title)}</p><div class="mk-cs-list">${body}</div></div>`;
 }
-// Shuffle sits in the bar's corner beside the switch, and is Undo for a moment after a shuffle
-function paintShuf(b, undo) { b.ariaLabel = undo ? 'Undo' : 'Shuffle'; b.innerHTML = undo ? ICON_UNDO : ICON_SHUFFLE; }
-$('#mkShuf').addEventListener('click', () => {
-  if (!undoDraft) { shuffleTab(); return; }
-  draft = undoDraft; undoDraft = null; clearTimeout(undoTimer); buzz('select'); tryOn('back'); paintFoot(); paintMaker(true); paintOpts(false); mkHintNow();
-});
+const ICON_HANGER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V10"/><path d="M12 10 3.4 16.2c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8z"/></svg>';
+// the rack's sheet: what you have on, to save or take off the rack, then each outfit drawn on you
+function rackHtml() {
+  const rack = home.outfits || [], on = rack.findIndex(f => wearing(draft, f));
+  const first = on >= 0 ? ['drop', 'Take off rack', 'M6 12h12'] : rack.length < RACK_MAX ? ['save', 'Save this', 'M12 6v12M6 12h12'] : null;
+  return `<div class="mk-fits wrap" role="radiogroup" aria-label="Outfits">` +
+    (first ? `<button class="fit" type="button" data-rack="${first[0]}"><svg class="fit-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${first[2]}"/></svg><span>${first[1]}</span></button>` : '') +
+    rack.map((f, i) => `<button class="fit" type="button" role="radio" data-rack="${i}" aria-checked="${i === on}" aria-label="Outfit ${i + 1}"><canvas aria-hidden="true"></canvas></button>`).join('') + `</div>`;
+}
 function paintFoot() {
   const g = mkSheet && GROUP_OF[mkSheet];
-  const sheet = g ? sheetHtml(g[1], `<div class="mk-sws" role="radiogroup" aria-label="${esc(g[1])}">${swatchesHtml(g[0], LISTS[g[0]], (i) => draft[g[0]] === i, (i) => `data-k="${g[0]}" data-i="${i}"`)}</div>`, mkSheetUp) : '';
-  mkSheetUp = !!g;
+  const sheet = g ? sheetHtml(g[1], `<div class="mk-sws" role="radiogroup" aria-label="${esc(g[1])}">${swatchesHtml(g[0], LISTS[g[0]], (i) => draft[g[0]] === i, (i) => `data-k="${g[0]}" data-i="${i}"`)}</div>`, mkSheetUp)
+    : mkRack ? sheetHtml('Outfits', rackHtml(), mkSheetUp) : '';
+  mkSheetUp = !!(g || mkRack);
   $('#mkFoot').innerHTML = sheet + (asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
+    (home ? `<button class="pill tight ic" type="button" data-foot="rack" aria-label="Outfits">${ICON_HANGER}</button>` : '') +
     `<button class="pill go" type="button" data-foot="done">${makerFirst && !home ? 'Move in' : 'Done'}</button>`;
-  paintShuf($('#mkShuf'), undoDraft);
+  if (mkRack) for (const b of document.querySelectorAll('#mkFoot canvas')) drawThumb(b, applyFit({ ...draft }, home.outfits[+b.parentNode.dataset.rack]), 'full');
   if (g) { const on = $('#mkFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 }
 // a colour as a picker pill: its swatch, its label small over its pick, a chevron
@@ -9600,9 +9608,8 @@ function paintMaker(force = false) {
   g.clearRect(0, 0, W, H); g.drawImage(s, PX, PT - mkUp);
   if (mkBurst) drawBurst(g, mkBurst, PX, PT);
 }
-// any change: Undo is spent, and a pick made while the X is asking means keep editing, so Done comes back
+// any change made while the X is asking means keep editing, so Done comes back
 function changed() {
-  if (undoDraft) { undoDraft = null; clearTimeout(undoTimer); paintFoot(); }
   if (asking) { asking = false; paintFoot(); }
 }
 $('#mkTabs').addEventListener('click', (e) => {
@@ -9617,7 +9624,7 @@ $('#mkOpts').addEventListener('click', (e) => {
   const f = e.target.closest('[data-fit]');
   if (f) { applyFit(draft, FITS[+f.dataset.fit]); buzz('place'); changed(); tryOn('fit'); paintMaker(true); paintThumbs(); mkHintNow(); return; }
   const s = e.target.closest('[data-sheet]');
-  if (s) { mkSheet = s.dataset.sheet; mkSheetUp = false; buzz('select'); paintFoot(); return; }
+  if (s) { mkSheet = s.dataset.sheet; mkSheetUp = false; mkRack = false; buzz('select'); paintFoot(); return; }
   const b = e.target.closest('[data-k]'); if (b) mkPick(b.dataset.k, +b.dataset.i);
 });
 // a pick, from the pane or the colour sheet
@@ -9645,16 +9652,6 @@ function holdStage(el, can, on) {
 holdStage($('#mkStage'), () => !!home && isDirty() && !mkSaving, (on) => { mkCompare = on; paintMaker(true); });
 $('#mkStage').addEventListener('click', () => { if (mkHeld) { mkHeld = false; return; } if (mkSaving || !mkAct) return; mkReact = null; waveOf(mkAct, 1.2, true); buzz('pick'); });
 // the switch: over to the Kin maker, as the bar's old Kin disc did
-function shuffleTab() {
-  undoDraft = { ...draft };
-  const r = seededMini(Math.random());
-  if (makerTab === 'fits' || makerTab === 'clothes') {
-    applyFit(draft, FITS[Math.floor(Math.random() * FITS.length)]);
-    if (makerTab === 'clothes') for (const k of ['topC', 'topC2', 'outerC', 'botC', 'shoeC']) draft[k] = r[k];
-  } else for (const k of SHUFFLE[makerTab]) if (!keeps(draft, k)) draft[k] = r[k];
-  clearTimeout(undoTimer); undoTimer = setTimeout(() => { undoDraft = null; if (!$('#maker').hidden) paintFoot(); }, 5000);
-  buzz('place'); tryOn('new'); paintFoot(); paintMaker(true); paintOpts(false); mkHintNow();
-}
 const closeMaker = () => { $('#maker').hidden = true; makerGone = performance.now(); mkLoop(false); asking = false; mkSheet = null; mkCompare = false; $('#mkStage').classList.remove('before'); buzz('select'); };
 const leaveMaker = () => {
   if (mkSaving) return;
@@ -9671,9 +9668,18 @@ $('#mkSeg').addEventListener('click', (e) => {
 });
 $('#mkFoot').addEventListener('click', (e) => {
   const w = e.target.closest('.mk-cs [data-k]'); if (w) { mkPick(w.dataset.k, +w.dataset.i); return; }
+  const r = e.target.closest('[data-rack]');
+  if (r) {
+    const v = r.dataset.rack, rack = home.outfits = home.outfits || [];
+    if (v === 'save') { rack.push(outfitOf(draft)); keepHome(); buzz('place'); toast('Saved to your outfits.'); }
+    else if (v === 'drop') { home.outfits = rack.filter(f => !wearing(draft, f)); keepHome(); buzz('select'); }
+    else { applyFit(draft, rack[+v]); buzz('place'); changed(); tryOn('fit'); paintMaker(true); paintThumbs(); mkHintNow(); }
+    paintFoot(); return;
+  }
   const b = e.target.closest('[data-foot]'); if (!b) return;
   const k = b.dataset.foot;
-  if (k === 'sheetx') { mkSheet = null; buzz('select'); paintFoot(); }
+  if (k === 'sheetx') { mkSheet = null; mkRack = false; buzz('select'); paintFoot(); }
+  else if (k === 'rack') { mkRack = true; mkSheet = null; asking = false; buzz('select'); paintFoot(); }
   else if (k === 'keep') { asking = false; mkThen = null; buzz('select'); paintFoot(); }
   else if (k === 'discard') { const th = mkThen; mkThen = null; closeMaker(); if (th) th(); }
   else if (k === 'done') {
@@ -13372,7 +13378,7 @@ function drawKinOver(it, y) {
    form, BODY the colours, pattern and body (a three-legged dog, one on wheels; never shuffled), FACE the eyes and
    the rest, EXTRAS what it wears and the Kin's own buttons; the NAME is tapped under the stage and edited there. The bar's Mini
    and the Mini maker's Kin switch between the two ════ */
-let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmRemove = false, kmUndo = null, kmUndoTimer = 0, kmNew = false, kmFams = false, kmMine = false;
+let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmRemove = false, kmNew = false, kmFams = false, kmMine = false;
 let kmRaf = 0, kmLast = 0, kmT = 0, kmSeq = null, kmBlinkAt = 2, kmWagAt = 5, kmShown = '', kmBurst = null, kmPics = [];
 // the tabs as the Mini maker's are (Zoe, 2026-12-20: "remove coat wear, etc in favor of more depthful
 // customizations like minis"): what it is, its body, its face, what it wears, its name. Your Kin are the strip up top
@@ -13448,7 +13454,7 @@ function kmLoad(k) {
   kmNew = !k;
   kmDraft = k ? { ...k } : freshKin(KIN_NAMES[0]);
   kmSaved = k ? kmKey(kmDraft) : '';
-  kmAsking = false; kmRemove = false; kmFams = false; kmMine = false; kmThen = null; kmUndo = null; clearTimeout(kmUndoTimer);
+  kmAsking = false; kmRemove = false; kmFams = false; kmMine = false; kmThen = null;
   kmSheet = null; kmSheetUp = false; kmFind = null; kmCompare = false;
   kmHead();
 }
@@ -13649,7 +13655,7 @@ function kmPaint(fresh = true) {
     h += kmGroup('claws', 'Claws', KIN_CLAWS.map(c => [c, c, as({ claws: c, clawC: k.clawC })]), k.claws);
   } else if (p.id === 'body') {
     h += kmGroup('body', 'Body', KIN_BODY.map(b => [b, b === 'None' ? 'Typical' : b, as({ body: b })]), k.body, null, false);
-    h += `<p class="mk-note">A Kin in any body. Shuffle never changes this.</p>`;
+    h += `<p class="mk-note">A Kin in any body.</p>`;
   } else if (p.id === 'eyes') {
     h += `<div class="mk-picks">${kmPickHtml('iris')}</div>` + kmGroup('eyes', 'Eyes', KIN_EYES.map(e => [e, e, as({ eyes: e })]), k.eyes);
   } else if (p.id === 'ears') h += kmGroup('ears', 'Ears', KIN_EARS.map(e => [e, e, as({ ears: e })]), k.ears);
@@ -13660,7 +13666,6 @@ function kmPaint(fresh = true) {
     const W = kinWearOf(k);
     if (!orb && k.wear !== 'None') h += `<div class="mk-picks">${kmPickHtml('wearC')}</div>`;
     h += kmGroup('wear', orb ? 'Orb' : 'Wear', W.map(w => [w, w, as({ wear: w })]), k.wear, null, !orb);
-    if (k.wear === 'Service vest') h += `<p class="mk-note">A service vest stays on through Shuffle.</p>`;
     const K = myKinHome(), acts = [];
     if (K.out) acts.push(`<button class="pill tight" type="button" data-km="home">Everyone stays home</button>`);
     if (!kmNew && inTria && me.username) acts.push(`<button class="pill tight" type="button" data-km="charm">Make it a charm</button>`);
@@ -13703,12 +13708,10 @@ function kmFoot() {
       `</div></div>`
     : kmRemove ? askMenu(`Remove ${esc(kmDraft.name)}? This can’t be undone.`, 'remove', `Remove ${esc(kmDraft.name)}`)
     : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + (myKinHome().list.length ? `<button class="pill tight ic" type="button" data-foot="mine" aria-label="Your Kin"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH.Mammals}</svg></button>` : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
-  paintShuf($('#kmShuf'), kmUndo);
   if (kmMine) kmYoursDraw(f);
   if (kmSheet || kmMine) { const on = $('#kmFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 }
 function kmChanged() {
-  if (kmUndo) { kmUndo = null; clearTimeout(kmUndoTimer); kmFoot(); }
   if (kmAsking) { kmAsking = false; kmThen = null; kmFoot(); }
   kmHintNow();
 }
@@ -13831,22 +13834,6 @@ function kmSet(key, v) {
   buzz('select'); kmChanged(); kmTry(key); kmHead();
   kmPaint(false);
 }
-function kmShuffle() {
-  kmUndo = { ...kmDraft };
-  const k = kmDraft, S = KIN_SPECIES[k.species], pick = (a) => a[Math.floor(Math.random() * a.length)];
-  if (kmTab === 'kind') { const sp = pick(KIN_NAMES), f = pick(KIN_SPECIES[sp].forms); kmDraft = { ...k, species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], body: KIN_SPECIES[sp].plan === 'quad' ? k.body : 'None', name: KIN_SPECIES[k.species].names.includes(k.name) ? pick(KIN_SPECIES[sp].names) : k.name }; }
-  else if (kmTab === 'breed') { const f = pick(S.forms); kmDraft = { ...k, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] }; }
-  else if (kmTab === 'body') { const nat = S.coats; kmDraft = { ...k, coat: pick(nat)[1], coat2: pick(nat)[1], pattern: pick(S.patterns), claws: pick(KIN_CLAWS), clawC: pick(KIN_POLISH)[1] }; }   // never the body: a Kin's body is never guessed
-  else if (kmTab === 'face') kmDraft = { ...k, eyes: pick(KIN_EYES), iris: pick(KIN_IRIS)[0], ears: pick(KIN_EARS), mouth: pick(KIN_MOUTH_), nose: pick(KIN_NOSE), cheeks: pick(KIN_CHEEKS) };
-  else if (kmTab === 'extras') { if (!KIN_PROTECTED.includes(k.wear)) kmDraft = { ...k, wear: pick(kinWearOf(k)), wearC: pick(CLOTH)[1] }; }
-  kmDraft = cleanKin(kmDraft);
-  clearTimeout(kmUndoTimer); kmUndoTimer = setTimeout(() => { kmUndo = null; if (!$('#kinMaker').hidden) kmFoot(); }, 5000);
-  buzz('place'); kmTry('new'); kmHead(); kmPaint(false);
-}
-$('#kmShuf').addEventListener('click', () => {
-  if (!kmUndo) { kmShuffle(); return; }
-  kmDraft = kmUndo; kmUndo = null; clearTimeout(kmUndoTimer); buzz('select'); kmTry('new'); kmHead(); kmPaint(false);
-});
 $('#kmFoot').addEventListener('click', (e) => {
   const w = e.target.closest('.mk-cs [data-kk]'); if (w) { kmSet(w.dataset.kk, w.dataset.v); return; }
   const y = e.target.closest('[data-kin]');
@@ -13939,7 +13926,7 @@ async function start(city) {
   if (DEMO) for (let k = 0; k < 61; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null, kin: k % 3 === 1 ? (() => { const sp = KIN_NAMES[k % KIN_NAMES.length], x = freshKin(sp); return { v: 1, out: x.id, list: [x] }; })() : null, on: hash(k, 5, 190) > 0.45, ink: DEMO_INKS[k % DEMO_INKS.length] });
   home = readHome();
   const theirs = city && city.home;
-  if (theirs && theirs.mini && (!home || (+theirs.at || 0) > home.at)) { home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), kin: theirs.kin ? cleanKinHome(theirs.kin) : (home && home.kin) || null, at: +theirs.at || 0 }; try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } }
+  if (theirs && theirs.mini && (!home || (+theirs.at || 0) > home.at)) { home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), kin: theirs.kin ? cleanKinHome(theirs.kin) : (home && home.kin) || null, outfits: theirs.outfits ? cleanOutfits(theirs.outfits) : (home && home.outfits) || [], at: +theirs.at || 0 }; try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } }
   settle(); bakeSolids();
   if (!player) placePlayer();
   if (!started) { started = true; layout(); building = buildCity(); }   // laid out first, so it knows the first screen
@@ -13984,7 +13971,7 @@ window.addEventListener('message', (e) => {
     // keeps a home, so the account's comes after)
     const theirs = m.home;
     if (theirs && theirs.mini && home && (+theirs.at || 0) > home.at) {
-      home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), kin: theirs.kin ? cleanKinHome(theirs.kin) : home.kin || null, at: +theirs.at || 0 };
+      home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), kin: theirs.kin ? cleanKinHome(theirs.kin) : home.kin || null, outfits: theirs.outfits ? cleanOutfits(theirs.outfits) : home.outfits || [], at: +theirs.at || 0 };
       try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ }
       setDock();
     }

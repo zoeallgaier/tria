@@ -1,6 +1,6 @@
 # Kin, your Mini's companion
 
-## The switch is the two icons, in the corner (2026-12-22)
+## The makers' bar and foot (2026-12-22)
 
 Zoe: "create a switcher version of the two icons and use that", then "put it in
 the corner like the buttons and size it the same as the buttons on mini city".
@@ -12,10 +12,21 @@ its `aria-label`, in the bar's right corner wearing the city's own corner pill
 thumb is one `.mk-seg::before`, sliding over from the side you left only on a
 switch (`.maker.instant`), `--dur-quick` on `--ease`, none under reduced motion.
 
-**Shuffle sits beside it** (2026-12-22, Zoe: "put shuffle next to it"): a
-`.disc` in the same corner (`.mk-corner`, `#mkShuf`, `#kmShuf`), Undo for five
-seconds after a shuffle as before (`paintShuf`, painted by `paintFoot` and
-`kmFoot`).
+**Shuffle is gone** (2026-12-22, Zoe: "remove shuffle"), from both makers, and
+its Undo with it (`shuffleTab`, `kmShuffle`, `undoDraft`, `kmUndo`, `SHUFFLE`).
+For an afternoon it sat as a disc beside the switch.
+
+**Outfits, the hanger** (2026-12-22, Zoe: "use a hanger to allow for saved
+outfits for minis"): once you live here the Mini maker's foot leads with a
+hanger (`data-foot="rack"`, `ICON_HANGER`), which raises Outfits in the colour
+sheet's material (`mkRack`, `rackHtml`): Save this, or Take off rack when what
+you have on is saved, then each outfit drawn on you. An outfit is the Mini's
+`FIT_KEYS`, as a fit's set (`outfitOf`), up to twelve (`RACK_MAX`), on your
+home (`home.outfits`, `cleanOutfits`), and a tap puts it on as a fit does
+(`applyFit`, so what is someone's own stays); the sheet stays, Done keeps it.
+The rack keeps at once (`keepHome`), not on Done. It follows you to another
+phone once `outfits.sql` has run (`Store.outfitsReady`, `city_homes.outfits`,
+only your own row read); until then each phone keeps its own.
 
 **Your saved Kin sit where Shuffle was** (2026-12-22, Zoe: "put my saved kin
 where shuffle was", "with an icon"): the strip under the bar (`#kmYours`) is
