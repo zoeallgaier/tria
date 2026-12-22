@@ -2,6 +2,12 @@
 
 ## The Species tab wears its family; the families are its chips (2026-12-22)
 
+**The chips are words** (later the same day, Zoe: "replace the types icons with
+words"): each family is a plain `.part` chip by its name (Mammals, Birds...),
+as the Mini's Skin and Build are, and Find is a chip that says Find. The glyphs
+are only the Species tab's now; `.km-fp` and `KM_FIND_ICO` are gone. What
+follows is how it stood before that.
+
 Zoe, 2026-12-22: "the kin editor needs to be more consistent with the mini
 editor. lets make the species type its own icon in the main customizer bar".
 

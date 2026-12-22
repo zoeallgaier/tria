@@ -468,15 +468,6 @@ html.face body{display:none}
 #kinMaker .mk-sws{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .mk-cs-list .mk-sws{padding:0 calc(var(--km-g) - 6px)}
 #kinMaker .km-find-row{gap:var(--km-gap);padding:0 var(--km-g)}
-/* THE FAMILIES (2026-12-22): every family a part chip with its glyph, the live one washed as a chosen chip is;
-   Find closes the row. Circles (Zoe: "make em circles"), 44 round ("they need to meet hig ie 44px"). Nine 44s
-   don't fit a phone, and two rows of them read as a grid ("looks like ass"), so it is ONE row that slides as the
-   part chips' strip does (.mk-parts), its far edge faded, the live one scrolled into view. Since the same day they
-   ARE that strip: Species' part chips in the dock, where the Mini's Skin, Build, Height sit */
-.km-fp{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
-.km-fp::after{inset:0}
-.km-fp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.km-fp[data-km="find"] svg{width:20px;height:20px;stroke-width:2}
 #kinMaker .km-acts{gap:var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .mk-parts{padding:0 var(--km-g) 8px}
 /* a step with nothing in it for this animal (Breed, for one that comes in one kind) is there but dimmed */
@@ -14151,7 +14142,6 @@ function kmFindGrid() {
     return [sp + KM_SEP + (fm || ''), l, cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] })];
   }), k.species + KM_SEP + (hits.some(h => h[0] === k.species && h[1] === k.form) ? k.form : ''), '', false);
 }
-const KM_FIND_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>';
 function kmPaint(fresh = true) {
   if (!kmTabOn(kmTab)) kmTab = 'kind';
   for (const b of document.querySelectorAll('#kmTabs [data-tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === kmTab)); b.setAttribute('aria-disabled', String(!kmTabOn(b.dataset.tab))); }
@@ -14164,11 +14154,12 @@ function kmPaint(fresh = true) {
   // THE SPECIES TAB WEARS ITS FAMILY (2026-12-22, Zoe: "the kin editor needs to be more consistent with the mini
   // editor. lets make the species type its own icon in the main customizer bar"): its glyph is the family your Kin is
   // in, a paw on a dog, a fish on a goldfish, and the families are the tab's part chips in the dock, as the Mini's
-  // Skin, Build, Height are, Find the strip's last; only the animals lie in the pane
+  // Skin, Build, Height are, Find the strip's last; only the animals lie in the pane. The chips are words, as the
+  // Mini's are (Zoe, 2026-12-22: "replace the types icons with words"), the glyphs only the tab's
   const kt = document.querySelector('#kmTabs [data-tab="kind"]');
   if (kt && kt.dataset.fam !== fam[0]) { kt.dataset.fam = fam[0]; kt.firstElementChild.innerHTML = KIN_FAMILY_GLYPH[fam[0]] || KM_TAB_ICO.kind; kt.setAttribute('aria-label', `Species, ${fam[0]}`); }
-  pb.innerHTML = kmTab === 'kind' ? KIN_FAMILIES.map(x => `<button class="part km-fp" type="button" role="tab" data-km="fam" data-v="${esc(x[0])}" aria-selected="${kmFind == null && x === fam}" aria-label="${esc(x[0])}"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH[x[0]] || KIN_FAMILY_GLYPH.Mythical}</svg></button>`).join('') +
-      `<button class="part km-fp" type="button" role="tab" data-km="find" aria-selected="${kmFind != null}" aria-label="Find an animal">${KM_FIND_ICO}</button>`
+  pb.innerHTML = kmTab === 'kind' ? KIN_FAMILIES.map(x => `<button class="part" type="button" role="tab" data-km="fam" data-v="${esc(x[0])}" aria-selected="${kmFind == null && x === fam}">${esc(x[0])}</button>`).join('') +
+      `<button class="part" type="button" role="tab" data-km="find" aria-selected="${kmFind != null}" aria-label="Find an animal">Find</button>`
     : ps.length > 1 ? ps.map(x => `<button class="part" type="button" role="tab" data-part="${esc(x.id)}" aria-selected="${x.id === p.id}">${esc(x.label)}</button>`).join('') : '';
   const on = pb.querySelector('[aria-selected="true"]'); if (on && fresh) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const st = kinStatus(k), stNote = st ? `<p class="mk-note">${esc(st)}</p>` : '';
