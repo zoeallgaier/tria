@@ -282,8 +282,9 @@ html.face body{display:none}
    out with you; its name is a 16px field (every field is 16px or more, or iOS zooms the page) */
 .km-stage{width:auto;min-width:180px}
 /* your Kin, up top as faces (Zoe, 2026-12-20: "put yours up top with the icons for easier access") */
-.km-yours{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 14px 6px;-webkit-overflow-scrolling:touch}
-.km-yours::-webkit-scrollbar{display:none}
+.km-yours{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:4px 6px}
+.mk-foot .pill.ic{flex:0 0 auto;min-width:64px;padding:0 18px}
+.mk-foot .pill.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .km-y{flex:none;position:relative;width:52px;height:52px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--text);
   background:color-mix(in srgb,var(--text) 5%,transparent)}
 .km-y[aria-checked="true"]{background:color-mix(in srgb,var(--heart) 16%,transparent);box-shadow:inset 0 0 0 2px var(--heart)}
@@ -462,7 +463,6 @@ html.face body{display:none}
 #kinMaker .km-find-row{gap:var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .km-acts{gap:var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .mk-parts{padding:8px var(--km-g) 0}
-#kinMaker .km-yours{padding:4px var(--km-g) 4px;gap:var(--km-gap)}
 /* a step with nothing in it for this animal (Breed, for one that comes in one kind) is there but dimmed */
 #kinMaker .tab[aria-disabled="true"]{color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:default}
 
@@ -522,7 +522,6 @@ html.face body{display:none}
     <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2></div>
     <div class="mk-corner"><button class="disc" id="kmShuf" type="button" aria-label="Shuffle"></button><div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div></div>
   </header>
-  <div class="km-yours" id="kmYours" role="radiogroup" aria-label="Your Kin"></div>
   <div class="mk-body">
     <div class="mk-show km-show">
       <button class="mk-stage km-stage" id="kmStage" type="button" aria-label="Pet"><canvas id="kmCv" aria-hidden="true"></canvas></button>
@@ -8737,7 +8736,7 @@ addEventListener('keydown', (e) => {
   if (!$('#maker').hidden) { if (e.key === 'Escape') { if (mkSheet) { mkSheet = null; paintFoot(); } else leaveMaker(); } return; }
   if (!$('#kinMaker').hidden) {
     if (e.key !== 'Escape') return;
-    if (kmSheet || kmFams) { kmSheet = null; kmFams = false; kmFoot(); }
+    if (kmSheet || kmFams || kmMine) { kmSheet = null; kmFams = false; kmMine = false; kmFoot(); }
     else if (e.target && e.target.closest && e.target.closest('input')) { if (kmFind != null) { kmFind = null; kmPaint(false); } }
     else kmLeave(null);
     return;
@@ -13373,7 +13372,7 @@ function drawKinOver(it, y) {
    form, BODY the colours, pattern and body (a three-legged dog, one on wheels; never shuffled), FACE the eyes and
    the rest, EXTRAS what it wears and the Kin's own buttons; the NAME is tapped under the stage and edited there. The bar's Mini
    and the Mini maker's Kin switch between the two ════ */
-let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmRemove = false, kmUndo = null, kmUndoTimer = 0, kmNew = false, kmFams = false;
+let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmRemove = false, kmUndo = null, kmUndoTimer = 0, kmNew = false, kmFams = false, kmMine = false;
 let kmRaf = 0, kmLast = 0, kmT = 0, kmSeq = null, kmBlinkAt = 2, kmWagAt = 5, kmShown = '', kmBurst = null, kmPics = [];
 // the tabs as the Mini maker's are (Zoe, 2026-12-20: "remove coat wear, etc in favor of more depthful
 // customizations like minis"): what it is, its body, its face, what it wears, its name. Your Kin are the strip up top
@@ -13435,20 +13434,21 @@ function openKinMaker(id) {
   kmPaint(); kmLoop(true);
 }
 // your Kin as faces under the header, the one you're on ringed, the one out with you dotted, a + for a new one
-function kmYours() {
-  const K = myKinHome(), box = $('#kmYours');
-  // a first Kin has no strip: there is nothing yet to switch between
-  box.hidden = !K.list.length;
-  box.innerHTML = K.list.map(x => `<button class="km-y" type="button" role="radio" data-kin="${esc(x.id)}" aria-checked="${x.id === kmDraft.id && !kmNew}" aria-label="${esc(x.name)}${x.id === K.out ? ', out with you' : ''}"><canvas aria-hidden="true"></canvas>${x.id === K.out ? '<i class="km-dot" aria-hidden="true"></i>' : ''}</button>`).join('')
-    + (K.list.length < KIN_MAX ? `<button class="km-y" type="button" role="radio" data-kin="new" aria-checked="${kmNew}" aria-label="New Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>` : '');
+// YOUR KIN (2026-12-22): the faces sit in a sheet raised by the foot's paw, where Shuffle was
+function kmYoursHtml() {
+  const K = myKinHome();
+  return `<div class="km-yours" role="radiogroup" aria-label="Your Kin">` + K.list.map(x => `<button class="km-y" type="button" role="radio" data-kin="${esc(x.id)}" aria-checked="${x.id === kmDraft.id && !kmNew}" aria-label="${esc(x.name)}${x.id === K.out ? ', out with you' : ''}"><canvas aria-hidden="true"></canvas>${x.id === K.out ? '<i class="km-dot" aria-hidden="true"></i>' : ''}</button>`).join('')
+    + (K.list.length < KIN_MAX ? `<button class="km-y" type="button" role="radio" data-kin="new" aria-checked="${kmNew}" aria-label="New Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>` : '') + '</div>';
+}
+function kmYoursDraw(box) {
+  const K = myKinHome();
   box.querySelectorAll('[data-kin]').forEach(b => { const c = b.querySelector('canvas'), x = K.list.find(y => y.id === b.dataset.kin); if (c && x) drawKinThumb(c, x, 1); });
-  const on = box.querySelector('[aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function kmLoad(k) {
   kmNew = !k;
   kmDraft = k ? { ...k } : freshKin(KIN_NAMES[0]);
   kmSaved = k ? kmKey(kmDraft) : '';
-  kmAsking = false; kmRemove = false; kmFams = false; kmThen = null; kmUndo = null; clearTimeout(kmUndoTimer);
+  kmAsking = false; kmRemove = false; kmFams = false; kmMine = false; kmThen = null; kmUndo = null; clearTimeout(kmUndoTimer);
   kmSheet = null; kmSheetUp = false; kmFind = null; kmCompare = false;
   kmHead();
 }
@@ -13672,7 +13672,7 @@ function kmPaint(fresh = true) {
   kmDrawGroups(box);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } else box.scrollTop = y;
   const fi = $('#kmFindIn'); if (fi && kmFindFocus) { kmFindFocus = false; fi.focus(); }
-  kmYours(); kmFoot(); kmHintNow();
+  kmFoot(); kmHintNow();
 }
 let kmFindFocus = false;
 // typing in Find redraws only what it found, so the field keeps its caret
@@ -13694,17 +13694,18 @@ function kmHintNow() {
 function kmFoot() {
   const f = $('#kmFoot');
   const fam = kinFamily(kmDraft.species);
-  const sheet = kmSheet ? sheetHtml(kmSwatchLabel(kmSheet), kmSwatchesHtml(kmSheet), kmSheetUp) : '';
-  kmSheetUp = !!kmSheet;
-  f.innerHTML = (kmSheet ? sheet : kmFams ? `<div class="ask-scrim" data-foot="keep"></div><div class="ask-sheet km-fams-sheet" role="dialog" aria-modal="true" aria-label="Family">` +
+  const sheet = kmSheet ? sheetHtml(kmSwatchLabel(kmSheet), kmSwatchesHtml(kmSheet), kmSheetUp) : kmMine ? sheetHtml('Your Kin', kmYoursHtml(), kmSheetUp) : '';
+  kmSheetUp = !!(kmSheet || kmMine);
+  f.innerHTML = (sheet ? sheet : kmFams ? `<div class="ask-scrim" data-foot="keep"></div><div class="ask-sheet km-fams-sheet" role="dialog" aria-modal="true" aria-label="Family">` +
       `<span class="ask-grab" aria-hidden="true"></span><p class="ask-title">Family</p><div class="km-fams-list" role="menu">` +
       KIN_FAMILIES.map(x => `<button class="km-fam-row" type="button" role="menuitemradio" aria-checked="${x === fam}" data-foot="fam" data-v="${esc(x[0])}">${kinFamilyIco(x)}` +
         `<span class="km-fam-t">${esc(x[0])}<small>${esc(kinFamilyLine(x))}</small></span><svg class="km-fam-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('') +
       `</div></div>`
     : kmRemove ? askMenu(`Remove ${esc(kmDraft.name)}? This can’t be undone.`, 'remove', `Remove ${esc(kmDraft.name)}`)
-    : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
+    : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + (myKinHome().list.length ? `<button class="pill tight ic" type="button" data-foot="mine" aria-label="Your Kin"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH.Mammals}</svg></button>` : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
   paintShuf($('#kmShuf'), kmUndo);
-  if (kmSheet) { const on = $('#kmFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+  if (kmMine) kmYoursDraw(f);
+  if (kmSheet || kmMine) { const on = $('#kmFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 }
 function kmChanged() {
   if (kmUndo) { kmUndo = null; clearTimeout(kmUndoTimer); kmFoot(); }
@@ -13772,7 +13773,7 @@ function kmLoop(on) {
   };
   kmStage(kinRest(kmDraft), 0, false, true); kmRaf = requestAnimationFrame(step);
 }
-const closeKinMaker = (quiet) => { $('#kinMaker').hidden = true; makerGone = performance.now(); kmLoop(false); kmAsking = false; kmRemove = false; kmSheet = null; kmFams = false; kmCompare = false; $('#kmStage').classList.remove('before'); if (!quiet) buzz('select'); };
+const closeKinMaker = (quiet) => { $('#kinMaker').hidden = true; makerGone = performance.now(); kmLoop(false); kmAsking = false; kmRemove = false; kmSheet = null; kmFams = false; kmMine = false; kmCompare = false; $('#kmStage').classList.remove('before'); if (!quiet) buzz('select'); };
 // leaving with changes asks first; `then` is where you were going (the X, the Mini, another of your Kin)
 function kmLeave(then) {
   if (kmDirty()) { kmAsking = true; kmRemove = false; kmThen = then || null; buzz('pick'); kmFoot(); return; }
@@ -13789,11 +13790,6 @@ let kmCompare = false;
 const kmSavedKin = () => { const K = myKinHome(); return K.list.find(x => x.id === kmDraft.id) || null; };
 holdStage($('#kmStage'), () => !kmNew && kmDirty() && !!kmSavedKin(), (on) => { kmCompare = on; kmShown = ''; kmTick(0); });
 $('#kmStage').addEventListener('click', () => { if (mkHeld) { mkHeld = false; return; } kmTry('pet'); buzz('pick'); });
-$('#kmYours').addEventListener('click', (e) => {
-  const y = e.target.closest('[data-kin]'); if (!y) return;
-  const id = y.dataset.kin; if ((id === 'new' && kmNew) || (id === kmDraft.id && !kmNew)) return;
-  kmLeave(() => { const K = myKinHome(); kmLoad(id === 'new' ? null : K.list.find(x => x.id === id)); if (kmNew) kmTab = 'kind'; buzz('select'); kmTry('new'); kmPaint(); });
-});
 $('#kmOpts').addEventListener('click', (e) => {
   const a = e.target.closest('[data-km]');
   if (a) {
@@ -13853,9 +13849,17 @@ $('#kmShuf').addEventListener('click', () => {
 });
 $('#kmFoot').addEventListener('click', (e) => {
   const w = e.target.closest('.mk-cs [data-kk]'); if (w) { kmSet(w.dataset.kk, w.dataset.v); return; }
+  const y = e.target.closest('[data-kin]');
+  if (y) {
+    const id = y.dataset.kin; kmMine = false;
+    if ((id === 'new' && kmNew) || (id === kmDraft.id && !kmNew)) { buzz('select'); kmFoot(); return; }
+    kmLeave(() => { const K = myKinHome(); kmLoad(id === 'new' ? null : K.list.find(x => x.id === id)); if (kmNew) kmTab = 'kind'; buzz('select'); kmTry('new'); kmPaint(); });
+    return;
+  }
   const b = e.target.closest('[data-foot]'); if (!b) return;
   const what = b.dataset.foot;
-  if (what === 'sheetx') { kmSheet = null; buzz('select'); kmFoot(); }
+  if (what === 'sheetx') { kmSheet = null; kmMine = false; buzz('select'); kmFoot(); }
+  else if (what === 'mine') { kmMine = true; kmSheet = null; kmFams = false; kmAsking = false; kmRemove = false; buzz('select'); kmFoot(); }
   else if (what === 'keep') { kmAsking = false; kmRemove = false; kmFams = false; kmThen = null; buzz('select'); kmFoot(); }
   else if (what === 'fam') { kmFams = false; const fam = KIN_FAMILIES.find(f => f[0] === b.dataset.v); if (fam && !fam[1].includes(kmDraft.species)) kmSet('family', fam[0]); else { buzz('select'); kmFoot(); } }
   else if (what === 'discard') { const th = kmThen; kmThen = null; kmAsking = false; kmSaved = kmDraft ? kmKey(kmDraft) : ''; if (th) th(); else closeKinMaker(); }

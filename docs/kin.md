@@ -15,7 +15,15 @@ switch (`.maker.instant`), `--dur-quick` on `--ease`, none under reduced motion.
 **Shuffle sits beside it** (2026-12-22, Zoe: "put shuffle next to it"): a
 `.disc` in the same corner (`.mk-corner`, `#mkShuf`, `#kmShuf`), Undo for five
 seconds after a shuffle as before (`paintShuf`, painted by `paintFoot` and
-`kmFoot`). The foot is only Done, or Next through a new Kin.
+`kmFoot`).
+
+**Your saved Kin sit where Shuffle was** (2026-12-22, Zoe: "put my saved kin
+where shuffle was", "with an icon"): the strip under the bar (`#kmYours`) is
+gone. Once you have a Kin the foot leads with a paw (`data-foot="mine"`, the
+Mammals glyph), which raises the colour sheet's material titled Your Kin
+(`kmMine`, `kmYoursHtml`, `kmYoursDraw`): your faces and a + wrapping, the
+one out wearing its dot. A pick closes it and loads that Kin, asking first if
+you have changes; the dim or Escape closes it.
 
 ## Eyes on a dark coat, lit from inside (2026-12-21)
 
