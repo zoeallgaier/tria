@@ -209,6 +209,24 @@ html.face body{display:none}
 .mk-dock::before{content:"";position:absolute;top:0;left:50%;width:100vw;margin-left:-50vw;border-top:0.5px solid var(--rule)}
 .mk-dock + .mk-foot{border-top:0;padding-top:8px}
 .mk-tabs{display:flex;gap:4px;padding:0 14px;box-sizing:border-box}
+/* THE COLOURS, A ROW THAT SLIDES (2026-12-22, Zoe: "colors too, make colors a slider row instead of the dropdown
+   everywhere"): a part's colour (Top color, Coat, Eye color...) is no longer a pill raising a sheet. Each is a row in
+   the dock over the chips: its label small over the pick's name, held at the start, then every swatch, sliding,
+   the far edge faded; a pick lands at once. A part that is only colours (Skin, Metal) keeps its open grid in the pane */
+.mk-cols:empty{display:none}
+.mk-cr{display:flex;align-items:center;gap:6px;padding:0 0 6px 14px}
+.mk-cr-k{flex:none;width:88px;display:flex;flex-direction:column;line-height:1.2}
+.mk-cr-k small{font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-cr-k b{font-size:.86rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-cr-row{flex:1 1 auto;min-width:0;position:relative;display:flex;gap:2px;overflow-x:auto;padding:2px 22px 2px 2px;scrollbar-width:none;overscroll-behavior-x:contain;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 28px),transparent)}
+.mk-cr-row::-webkit-scrollbar{display:none}
+.cr-sw{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transition:transform .12s var(--ease)}
+.cr-sw.gap{margin-left:10px}
+.cr-sw:active{transform:scale(.9)}
+.cr-sw i{display:block;width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 15%,transparent)}
+.cr-sw[aria-checked="true"] i{box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff 72%,transparent),0 0 0 2px var(--text)}
+#kinMaker .mk-cr{padding-left:var(--km-g)}
 .tab{flex:1 1 0;min-width:0;min-height:44px;border:0;padding:0;background:transparent;cursor:pointer;position:relative;isolation:isolate;display:grid;place-items:center;
   color:var(--muted);transition:color var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
 .tab:active{transform:scale(.92)}
@@ -372,16 +390,6 @@ html.face body{display:none}
 .sw-n[aria-checked="true"]{color:var(--text)}
 .sw-n[aria-checked="true"] .sw i{box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff 72%,transparent),0 0 0 2px var(--text)}
 .sw-n:active .sw{transform:scale(.94)}
-/* THE PICKER PILL: a quiet pill, a swatch disc at its start, the label small over the pick */
-.mk-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding:0 14px}
-.mk-pick{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:0 14px 0 6px;border-radius:999px;cursor:pointer;color:var(--text);
-  background:transparent;border:var(--pill-edge);font:inherit;text-align:left;transition:transform var(--dur-quick) var(--ease)}
-.mk-pick:active{transform:scale(.97)}
-.mk-pick > i{flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 15%,transparent)}
-.mk-pick > span{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;font-weight:700;font-size:.95rem;line-height:1.2}
-.mk-pick > span small{font-weight:400;font-size:.76rem;color:var(--muted)}
-.mk-pick > span b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk-pick > svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* the sheet of colours: the confirmation sheet's material, over a CLEAR dim (you stay in view, changing) */
 .ask-scrim.clear{background:transparent;animation:none}
 .mk-cs{max-height:min(62%,520px)}
@@ -424,7 +432,7 @@ html.face body{display:none}
   background:color-mix(in srgb,var(--text) 5%,transparent);border:var(--pill-edge);outline:none;-webkit-appearance:none;appearance:none}
 .km-find-in:focus{border-color:color-mix(in srgb,var(--heart) 60%,transparent)}
 /* focus you can see, from a keyboard (a finger never draws it) */
-.maker :is(.tab,.part,.opt,.fit,.sw,.sw-n,.mk-pick,.km-find-b,.pk-i,.pill,.disc,.mk-seg button,.km-nm,.mk-stage):focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.maker :is(.tab,.cr-sw,.part,.opt,.fit,.sw,.sw-n,.km-find-b,.pk-i,.pill,.disc,.mk-seg button,.km-nm,.mk-stage):focus-visible{outline:2px solid var(--text);outline-offset:2px}
 /* a short phone keeps the most room for the grid: you a size down, no line under your name */
 @media (max-height:760px){.mk-show{padding-bottom:4px}.mk-name{font-size:1.2rem}.mk-hint{display:none}}
 @media (min-width:760px){.mk-name{font-size:1.6rem}}
@@ -459,21 +467,14 @@ html.face body{display:none}
 #kinMaker .opt[aria-checked="true"]::before{opacity:.18;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 70%,transparent)}
 #kinMaker .mk-sws{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .mk-cs-list .mk-sws{padding:0 calc(var(--km-g) - 6px)}
-#kinMaker .mk-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--km-gap);padding:0 var(--km-g)}
-#kinMaker .mk-picks > :only-child{grid-column:1 / -1}
 #kinMaker .km-find-row{gap:var(--km-gap);padding:0 var(--km-g)}
 /* THE FAMILIES (2026-12-22): every family a part chip with its glyph, the live one washed as a chosen chip is;
    Find closes the row. Circles (Zoe: "make em circles"), 44 round ("they need to meet hig ie 44px"). Nine 44s
    don't fit a phone, and two rows of them read as a grid ("looks like ass"), so it is ONE row that slides as the
-   part chips' strip does (.mk-parts), its far edge faded, the live one scrolled into view */
-.km-fam-pills{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px var(--km-g);scrollbar-width:none;overscroll-behavior-x:contain;
-  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-.km-fam-pills::-webkit-scrollbar{display:none}
-.km-fam-pills > :last-child{margin-right:22px}
+   part chips' strip does (.mk-parts), its far edge faded, the live one scrolled into view. Since the same day they
+   ARE that strip: Species' part chips in the dock, where the Mini's Skin, Build, Height sit */
 .km-fp{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
 .km-fp::after{inset:0}
-.km-fp[aria-checked="true"]{color:var(--text)}
-.km-fp[aria-checked="true"]::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
 .km-fp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .km-fp[data-km="find"] svg{width:20px;height:20px;stroke-width:2}
 #kinMaker .km-acts{gap:var(--km-gap);padding:0 var(--km-g)}
@@ -527,7 +528,7 @@ html.face body{display:none}
       <div class="mk-pane" id="mkOpts"></div>
     </div>
   </div>
-  <div class="mk-dock"><div class="mk-parts" id="mkParts" role="tablist" aria-label="Parts"></div>
+  <div class="mk-dock"><div class="mk-cols" id="mkCols"></div><div class="mk-parts" id="mkParts" role="tablist" aria-label="Parts"></div>
   <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div></div>
   <div class="mk-foot" id="mkFoot"></div>
 </section>
@@ -548,7 +549,7 @@ html.face body{display:none}
       <div class="mk-pane" id="kmOpts"></div>
     </div>
   </div>
-  <div class="mk-dock"><div class="mk-parts" id="kmParts" role="tablist" aria-label="Parts"></div>
+  <div class="mk-dock"><div class="mk-cols" id="kmCols"></div><div class="mk-parts" id="kmParts" role="tablist" aria-label="Parts"></div>
   <div class="mk-tabs" id="kmTabs" role="tablist" aria-label="Make your Kin"></div></div>
   <div class="mk-foot" id="kmFoot"></div>
 </section>
@@ -9392,14 +9393,19 @@ function mkHintNow() {
   const h = $('#mkHint'), s = makerFirst && !home ? 'Make a little you, then move into your home in Mini City.' : home && isDirty() ? 'Hold yourself to see how you were.' : '';
   h.textContent = s; h.hidden = !s;
 }
-/* THE COLOUR SHEET (2026-12-20): a part's colour is a picker pill (`pickHtml`) that raises this sheet, every swatch
-   named, over a clear dim. A pick lands at once and the sheet stays, so you can flick colours and watch yourself
-   change; the dim, Escape or the pill's own key closes it. `mkSheet` is the key it shows, `mkSheetUp` whether it
-   was already up (a redraw doesn't slide it in again) */
+/* THE FOOT'S SHEETS: Outfits (and Your Kin) rise over a clear dim; `mkSheetUp` says whether one was already up (a
+   redraw doesn't slide it in again). A colour raised one too from 2026-12-20, a picker pill; since 2026-12-22 a
+   colour is a row in the dock (`crHtml`), so `mkSheet` stays null */
 let mkSheet = null, mkSheetUp = false;
 function swatchesHtml(k, list, cur, attr) {
   return list.map((o, i) => `<button class="sw-n" type="button" role="radio" ${attr(i, o)} aria-checked="${cur(i, o)}" aria-label="${esc(o[1])}"><span class="sw" aria-hidden="true" style="--c:${o[0]}"><i></i></span><span aria-hidden="true">${esc(o[1])}</span></button>`).join('');
 }
+// a colour as a row that slides, for the dock: items {attr, on, hex, name, gap}; `gap` opens a set (Kin's coats)
+const crHtml = (label, name, items) => `<div class="mk-cr"><span class="mk-cr-k" aria-hidden="true"><small>${esc(label)}</small><b>${esc(name)}</b></span>` +
+  `<div class="mk-cr-row" role="radiogroup" aria-label="${esc(label)}, ${esc(name)}">` + items.map(it =>
+    `<button class="cr-sw${it.gap ? ' gap' : ''}" type="button" role="radio" ${it.attr} aria-checked="${it.on}" aria-label="${esc(it.name)}"><i aria-hidden="true" style="--c:${it.hex}"></i></button>`).join('') + '</div></div>';
+// the dock's colour rows redrawn, each kept where it was slid to (a fresh part slides each to its pick)
+function paintCols(box, html, fresh) { const xs = rowsAt(box); box.innerHTML = html; rowsBack(box, xs, fresh); }
 function sheetHtml(title, body, still) {
   return `<div class="ask-scrim clear" data-foot="sheetx"></div><div class="ask-sheet mk-cs${still ? ' still' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">` +
     `<span class="ask-grab" aria-hidden="true"></span><p class="ask-title">${esc(title)}</p><div class="mk-cs-list">${body}</div></div>`;
@@ -9459,32 +9465,29 @@ function rackHtml() {
   return pickerHtml('Outfits', [...(first ? [first] : []), ...rack.map((f, i) => ({ attr: `data-rack="${i}"`, on: i === on, pic: '<canvas aria-hidden="true"></canvas>', name: `Outfit ${i + 1}` }))]);
 }
 function paintFoot() {
-  const g = mkSheet && GROUP_OF[mkSheet];
-  const sheet = g ? sheetHtml(g[1], `<div class="mk-sws" role="radiogroup" aria-label="${esc(g[1])}">${swatchesHtml(g[0], LISTS[g[0]], (i) => draft[g[0]] === i, (i) => `data-k="${g[0]}" data-i="${i}"`)}</div>`, mkSheetUp)
-    : mkRack ? sheetHtml('Outfits', rackHtml(), mkSheetUp) : '';
-  mkSheetUp = !!(g || mkRack);
+  const sheet = mkRack ? sheetHtml('Outfits', rackHtml(), mkSheetUp) : '';
+  mkSheetUp = mkRack;
   $('#mkFoot').innerHTML = sheet + (asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
     (home ? `<button class="pill tight ic" type="button" data-foot="rack" aria-label="Outfits">${ICON_HANGER}</button>` : '') +
     `<button class="pill go" type="button" data-foot="done">${makerFirst && !home ? 'Move in' : 'Done'}</button>`;
   if (mkRack) for (const c of document.querySelectorAll('#mkFoot .pk canvas')) drawMini1(c, applyFit({ ...draft }, home.outfits[+c.closest('[data-rack]').dataset.rack]));
-  if (g) { const on = $('#mkFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 }
-// a colour as a picker pill: its swatch, its label small over its pick, a chevron
-const pickHtml = (key, label, hex, name) => `<button class="mk-pick" type="button" data-sheet="${esc(key)}" aria-haspopup="dialog" aria-label="${esc(label)}, ${esc(name)}"><i aria-hidden="true" style="--c:${hex}"></i><span aria-hidden="true"><small>${esc(label)}</small><b>${esc(name)}</b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`;
-// a group: pictures of you wearing each, or (a colour) a picker pill when the part has pictures, else its swatches
-function groupHtml([k, label, kind], asPill) {
+// a group: pictures of you wearing each, or (a colour in a part with no pictures) its swatches, named
+function groupHtml([k, label, kind]) {
   const list = LISTS[k], cur = draft[k];
-  if (kind === 'sw' && asPill) return pickHtml(k, label, list[cur][0], list[cur][1]);
   const head = `<span class="mk-k" id="mk-${k}">${label} <b>${esc(optName(k, cur))}</b></span>`;
   const items = kind === 'sw' ? swatchesHtml(k, list, (i) => cur === i, (i) => `data-k="${k}" data-i="${i}"`)
     : list.map((o, i) => `<button class="opt${kind === 'full' ? ' opt--full' : ''}" type="button" role="radio" data-k="${k}" data-i="${i}" data-crop="${kind}" aria-checked="${cur === i}" aria-label="${esc(o)}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(o)}</span></button>`).join('');
   return `<div class="mk-group">${head}<div class="${kind === 'sw' ? 'mk-sws' : 'mk-grid'}" role="radiogroup" aria-labelledby="mk-${k}">${items}</div></div>`;
 }
-// a part's groups: its colours first as pills side by side (when it has pictures), then its pictures
+// a part's groups: its colours go to the dock as rows (when it has pictures; `dockSws`), the rest lie in the pane
+const dockSws = (secs) => secs.some(g => g[2] !== 'sw') ? secs.filter(g => g[2] === 'sw') : [];
 function partHtml(secs) {
-  const pics = secs.some(g => g[2] !== 'sw'), sws = pics ? secs.filter(g => g[2] === 'sw') : [];
-  return (sws.length ? `<div class="mk-picks">${sws.map(g => groupHtml(g, true)).join('')}</div>` : '') + secs.filter(g => !sws.includes(g)).map(g => groupHtml(g, false)).join('');
+  const sws = dockSws(secs);
+  return secs.filter(g => !sws.includes(g)).map(g => groupHtml(g)).join('');
 }
+const mkColsHtml = () => { const p = makerTab === 'fits' ? null : partNow(); return p ? dockSws(sectionsOf(p)).map(([k, label]) => crHtml(label, LISTS[k][draft[k]][1],
+  LISTS[k].map((o, i) => ({ attr: `data-k="${k}" data-i="${i}"`, on: draft[k] === i, hex: o[0], name: o[1] })))).join('') : ''; };
 // the chips over the pane, one a part (none on Fits, which is one grid)
 function paintParts() {
   const ps = makerTab === 'fits' ? [] : partsNow(), cur = partNow();
@@ -9514,14 +9517,14 @@ function paintOpts(fresh = true) {
     box.innerHTML = (note ? `<p class="mk-note">${note}</p>` : '') + (p ? partHtml(sectionsOf(p)) : '');
   }
   paintThumbs(); wrapLone(box);
-  rowsBack(box, xs, fresh);
+  rowsBack(box, xs, fresh); paintCols($('#mkCols'), mkColsHtml(), fresh);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); }
   else box.scrollTop = y;
 }
 // ONE ROW A GROUP: a row is known by its first option (its key and value), so a redraw after a pick puts every row
 // back where it was slid to, even when a row comes or goes above it; a fresh part, or a row new to the pane, slides
 // to its pick, near the middle
-const MK_ROWS = '.mk-grid,.mk-sws,.mk-fits,.km-fams,.km-ideas';
+const MK_ROWS = '.mk-grid,.mk-sws,.mk-fits,.km-fams,.km-ideas,.mk-cr-row';
 // a pane with one row of pictures (Fits, a Kin's Extras, a part with one shape row) wraps it instead: no slide
 const wrapLone = (box) => { const r = box.querySelectorAll('.mk-grid,.mk-fits'); if (r.length === 1) r[0].classList.add('wrap'); };
 function rowKey(r) {
@@ -9710,11 +9713,10 @@ $('#mkParts').addEventListener('click', (e) => {
   const b = e.target.closest('[data-part]'); if (!b || b.getAttribute('aria-selected') === 'true') return;
   partOf[makerTab] = b.dataset.part; buzz('select'); paintOpts();
 });
+$('#mkCols').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) mkPick(b.dataset.k, +b.dataset.i); });
 $('#mkOpts').addEventListener('click', (e) => {
   const f = e.target.closest('[data-fit]');
   if (f) { applyFit(draft, FITS[+f.dataset.fit]); buzz('place'); changed(); tryOn('fit'); paintMaker(true); paintThumbs(); mkHintNow(); return; }
-  const s = e.target.closest('[data-sheet]');
-  if (s) { mkSheet = s.dataset.sheet; mkSheetUp = false; mkRack = false; buzz('select'); paintFoot(); return; }
   const b = e.target.closest('[data-k]'); if (b) mkPick(b.dataset.k, +b.dataset.i);
 });
 // a pick, from the pane or the colour sheet
@@ -14062,9 +14064,10 @@ function kmSwatchesHtml(key) {
   return sets.map(([h, list]) => (many ? `<p class="mk-cs-k">${esc(h)}</p>` : '') + `<div class="mk-sws" role="radiogroup" aria-label="${esc(h || kmSwatchLabel(key))}">` +
     list.map(([v, l, x]) => `<button class="sw-n" type="button" role="radio" data-kk="${esc(key)}" data-v="${esc(v)}" aria-checked="${v === cur}" aria-label="${esc(l)}"><span class="sw" aria-hidden="true" style="--c:${x}"><i></i></span><span aria-hidden="true">${esc(l)}</span></button>`).join('') + '</div>').join('');
 }
-function kmPickHtml(key) {
-  const c = kmSwatchSets(key).flatMap(s => s[1]).find(x => x[0] === kmDraft[key]) || ['', kmDraft[key], '#888'];
-  return pickHtml(key, kmSwatchLabel(key), c[2], c[1]);
+// a Kin colour as a row for the dock (was a picker pill); its sets run on in one row, a gap between
+function kmColHtml(key) {
+  const sets = kmSwatchSets(key), cur = kmDraft[key], c = sets.flatMap(s => s[1]).find(x => x[0] === cur);
+  return crHtml(kmSwatchLabel(key), c ? c[1] : cur, sets.flatMap(([, list], si) => list.map(([v, l, x], i) => ({ attr: `data-kk="${esc(key)}" data-v="${esc(v)}"`, on: v === cur, hex: x, name: l, gap: si > 0 && i === 0 }))));
 }
 // a group of pictures of your Kin wearing each; `crop` cuts them all to where they differ
 function kmGroup(key, label, items, cur, shown, crop = true, aria = '') {
@@ -14157,19 +14160,22 @@ function kmPaint(fresh = true) {
   const as = (o) => cleanKin({ ...k, ...o, id: k.id, name: k.name });
   const ps = kmPartsNow(), p = kmPartNow();
   // the chips, one a part, only when a tab has more than one
-  const pb = $('#kmParts');
-  pb.innerHTML = ps.length > 1 ? ps.map(x => `<button class="part" type="button" role="tab" data-part="${esc(x.id)}" aria-selected="${x.id === p.id}">${esc(x.label)}</button>`).join('') : '';
+  const pb = $('#kmParts'), fam = kinFamily(k.species);
+  // THE SPECIES TAB WEARS ITS FAMILY (2026-12-22, Zoe: "the kin editor needs to be more consistent with the mini
+  // editor. lets make the species type its own icon in the main customizer bar"): its glyph is the family your Kin is
+  // in, a paw on a dog, a fish on a goldfish, and the families are the tab's part chips in the dock, as the Mini's
+  // Skin, Build, Height are, Find the strip's last; only the animals lie in the pane
+  const kt = document.querySelector('#kmTabs [data-tab="kind"]');
+  if (kt && kt.dataset.fam !== fam[0]) { kt.dataset.fam = fam[0]; kt.firstElementChild.innerHTML = KIN_FAMILY_GLYPH[fam[0]] || KM_TAB_ICO.kind; kt.setAttribute('aria-label', `Species, ${fam[0]}`); }
+  pb.innerHTML = kmTab === 'kind' ? KIN_FAMILIES.map(x => `<button class="part km-fp" type="button" role="tab" data-km="fam" data-v="${esc(x[0])}" aria-selected="${kmFind == null && x === fam}" aria-label="${esc(x[0])}"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH[x[0]] || KIN_FAMILY_GLYPH.Mythical}</svg></button>`).join('') +
+      `<button class="part km-fp" type="button" role="tab" data-km="find" aria-selected="${kmFind != null}" aria-label="Find an animal">${KM_FIND_ICO}</button>`
+    : ps.length > 1 ? ps.map(x => `<button class="part" type="button" role="tab" data-part="${esc(x.id)}" aria-selected="${x.id === p.id}">${esc(x.label)}</button>`).join('') : '';
   const on = pb.querySelector('[aria-selected="true"]'); if (on && fresh) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const st = kinStatus(k), stNote = st ? `<p class="mk-note">${esc(st)}</p>` : '';
-  let h = '';
+  let h = '', cols = '';
   if (p.id === 'animal') {
-    const fam = kinFamily(k.species);
     if (kmFind == null) {
-      // THE FAMILIES, a row of icon pills (2026-12-22, Zoe: "instead of a dropdown switcher for kin species use a row
-      // of all the icons like the existing pills"): every family's glyph at once, the live one washed as a part chip
-      // is, Find the row's last; the family's name heads the grid under it
-      h += `<div class="km-fam-pills" role="radiogroup" aria-label="Family">` + KIN_FAMILIES.map(x => `<button class="part km-fp" type="button" role="radio" data-km="fam" data-v="${esc(x[0])}" aria-checked="${x === fam}" aria-label="${esc(x[0])}"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH[x[0]] || KIN_FAMILY_GLYPH.Mythical}</svg></button>`).join('') +
-        `<button class="part km-fp" type="button" data-km="find" aria-label="Find an animal">${KM_FIND_ICO}</button></div>`;
+      // the families are the dock's chips (above); the family's name heads its animals
       h += kmGroup('species', fam[0], fam[1].filter(n => KIN_SPECIES[n]).map(n => [n, n, kinDefault(n)]), k.species, null, false, fam[0]);
     } else {
       h += `<div class="km-find-row"><input class="km-find-in" id="kmFindIn" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Find an animal or breed" aria-label="Find an animal or breed" value="${esc(kmFind)}">` +
@@ -14181,7 +14187,7 @@ function kmPaint(fresh = true) {
   } else if (p.id === 'coat') {
     const pat = S.patterns.length > 1, second = k.pattern !== 'solid' || fl;
     if (pat) {
-      h += `<div class="mk-picks">${kmPickHtml('coat')}${second ? kmPickHtml('coat2') : ''}</div>`;
+      cols = kmColHtml('coat') + (second ? kmColHtml('coat2') : '');
       h += kmGroup('pattern', 'Pattern', S.patterns.map(x => [x, KIN_PATTERN_NAME[x], as({ pattern: x })]), k.pattern);
     } else {
       // no pictures in this part: its colours lie open in the pane
@@ -14190,20 +14196,20 @@ function kmPaint(fresh = true) {
       if (second) h += `<div class="mk-group">${lab('coat2')}${kmSwatchesHtml('coat2')}</div>`;
     }
   } else if (p.id === 'claws') {
-    if (k.claws !== 'None') h += `<div class="mk-picks">${kmPickHtml('clawC')}</div>`;
+    if (k.claws !== 'None') cols = kmColHtml('clawC');
     h += kmGroup('claws', 'Claws', KIN_CLAWS.map(c => [c, c, as({ claws: c, clawC: k.clawC })]), k.claws);
   } else if (p.id === 'body') {
     h += kmGroup('body', 'Body', KIN_BODY.map(b => [b, b === 'None' ? 'Typical' : b, as({ body: b })]), k.body, null, false);
     h += `<p class="mk-note">A Kin in any body.</p>`;
   } else if (p.id === 'eyes') {
-    h += `<div class="mk-picks">${kmPickHtml('iris')}</div>` + kmGroup('eyes', 'Eyes', KIN_EYES.map(e => [e, e, as({ eyes: e })]), k.eyes);
+    cols = kmColHtml('iris'); h += kmGroup('eyes', 'Eyes', KIN_EYES.map(e => [e, e, as({ eyes: e })]), k.eyes);
   } else if (p.id === 'ears') h += kmGroup('ears', 'Ears', KIN_EARS.map(e => [e, e, as({ ears: e })]), k.ears);
   else if (p.id === 'mouth') h += kmGroup('mouth', 'Mouth', KIN_MOUTH_.map(m => [m, m, as({ mouth: m })]), k.mouth);
   else if (p.id === 'nose') h += kmGroup('nose', 'Nose', KIN_NOSE.map(n => [n, n, as({ nose: n })]), k.nose);
   else if (p.id === 'cheeks') h += kmGroup('cheeks', 'Cheeks', KIN_CHEEKS.map(c => [c, c, as({ cheeks: c })]), k.cheeks);
   else if (p.id === 'wear') {
     const W = kinWearOf(k);
-    if (!orb && k.wear !== 'None') h += `<div class="mk-picks">${kmPickHtml('wearC')}</div>`;
+    if (!orb && k.wear !== 'None') cols = kmColHtml('wearC');
     h += kmGroup('wear', orb ? 'Orb' : 'Wear', W.map(w => [w, w, as({ wear: w })]), k.wear, null, !orb);
     const K = myKinHome(), acts = [];
     if (K.out) acts.push(`<button class="pill tight" type="button" data-km="home">Everyone stays home</button>`);
@@ -14212,11 +14218,8 @@ function kmPaint(fresh = true) {
     h += `<p class="mk-note">${K.list.length ? `Up to ${KIN_MAX} Kin, one out with you at a time: Done takes this one out.` : 'Meet your first Kin. Done takes it out with you.'}</p>`;
     if (acts.length) h += `<div class="km-acts">${acts.join('')}</div>`;
   }
-  box.innerHTML = h;
+  box.innerHTML = h; paintCols($('#kmCols'), cols, fresh);
   kmDrawGroups(box);
-  // the families' row slides: the live one stays in view (a later family's pick would otherwise land back at the start)
-  const fr = box.querySelector('.km-fam-pills'), fo = fr && fr.querySelector('[aria-checked="true"]');
-  if (fo) fr.scrollLeft = Math.max(0, fo.offsetLeft + fo.offsetWidth / 2 - fr.clientWidth / 2);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } else box.scrollTop = y;
   const fi = $('#kmFindIn'); if (fi && kmFindFocus) { kmFindFocus = false; fi.focus(); }
   kmFoot(); kmHintNow();
@@ -14230,6 +14233,16 @@ $('#kmOpts').addEventListener('input', (e) => {
 });
 $('#kmOpts').addEventListener('keydown', (e) => { if (e.target.id === 'kmFindIn' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 $('#kmParts').addEventListener('click', (e) => {
+  // Species' chips are the families and Find: a family leaves Find, and moves your Kin into it if it's elsewhere
+  const f = e.target.closest('[data-km]');
+  if (f) {
+    if (f.getAttribute('aria-selected') === 'true') return;
+    if (f.dataset.km === 'find') { kmFind = ''; kmFindFocus = true; buzz('select'); kmPaint(false); return; }
+    const fam = KIN_FAMILIES.find(x => x[0] === f.dataset.v); if (!fam) return;
+    const was = kmFind != null; kmFind = null;
+    if (!fam[1].includes(kmDraft.species)) kmSet('family', fam[0]); else if (was) { buzz('select'); kmPaint(false); }
+    return;
+  }
   const b = e.target.closest('[data-part]'); if (!b || b.getAttribute('aria-selected') === 'true') return;
   kmPartOf[kmTab] = b.dataset.part; buzz('select'); kmPaint();
 });
@@ -14240,8 +14253,8 @@ function kmHintNow() {
 }
 function kmFoot() {
   const f = $('#kmFoot');
-  const sheet = kmSheet ? sheetHtml(kmSwatchLabel(kmSheet), kmSwatchesHtml(kmSheet), kmSheetUp) : kmMine ? sheetHtml('Your Kin', kmYoursHtml(), kmSheetUp) : '';
-  kmSheetUp = !!(kmSheet || kmMine);
+  const sheet = kmMine ? sheetHtml('Your Kin', kmYoursHtml(), kmSheetUp) : '';
+  kmSheetUp = kmMine;
   f.innerHTML = (sheet ? sheet : kmRemove ? askMenu(`Remove ${esc(kmDraft.name)}? This can’t be undone.`, 'remove', `Remove ${esc(kmDraft.name)}`)
     : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + (myKinHome().list.length ? `<button class="pill tight ic" type="button" data-foot="mine" aria-label="Your Kin"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH.Mammals}</svg></button>` : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
   if (kmMine) kmYoursDraw(f);
@@ -14331,6 +14344,7 @@ let kmCompare = false;
 const kmSavedKin = () => { const K = myKinHome(); return K.list.find(x => x.id === kmDraft.id) || null; };
 holdStage($('#kmStage'), () => !kmNew && kmDirty() && !!kmSavedKin(), (on) => { kmCompare = on; kmShown = ''; kmTick(0); });
 $('#kmStage').addEventListener('click', () => { if (mkHeld) { mkHeld = false; return; } kmTry('pet'); buzz('pick'); });
+$('#kmCols').addEventListener('click', (e) => { const b = e.target.closest('[data-kk]'); if (b) kmSet(b.dataset.kk, b.dataset.v); });
 $('#kmOpts').addEventListener('click', (e) => {
   const a = e.target.closest('[data-km]');
   if (a) {
@@ -14343,8 +14357,6 @@ $('#kmOpts').addEventListener('click', (e) => {
     else if (what === 'fam') { const fam = KIN_FAMILIES.find(f => f[0] === a.dataset.v); if (fam && !fam[1].includes(kmDraft.species)) kmSet('family', fam[0]); }
     return;
   }
-  const sh = e.target.closest('[data-sheet]');
-  if (sh) { kmSheet = sh.dataset.sheet; kmSheetUp = false; kmAsking = false; kmRemove = false; buzz('select'); kmFoot(); return; }
   const b = e.target.closest('[data-kk]'); if (!b) return;
   kmSet(b.dataset.kk, b.dataset.v);
 });

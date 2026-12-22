@@ -20,6 +20,17 @@ tabs, the two in one `.mk-dock` over the buttons, one rule above it all. The
 pane is all that scrolls. Mini tabs run Body, Face, Hair, Clothes, Fits, Extras
 (Zoe: "put fits after clothes").
 
+**The colours are rows that slide, in the dock too** (2026-12-22, Zoe: "colors
+too, make colors a slider row instead of the dropdown everywhere"): every colour
+that was a picker pill raising the colour sheet (Top color, Hair color, a Kin's
+Coat, Eye color, Polish, Wear color) is a row at the dock's top (`crHtml`,
+`mkColsHtml`, `kmColHtml`, `#mkCols`, `#kmCols`): the label small over the
+pick's name at its start, then 44px swatches sliding, the far edge faded, each
+row kept where it was slid to across a pick (`paintCols`, `rowsAt`). A Kin's
+sets run on in one row with a gap. A part that is only colours (Skin, Metal, a
+one-pattern coat) keeps its open grid in the pane. The colour sheet and
+`pickHtml` are gone; Outfits and Your Kin still rise as sheets.
+
 - Mini (`TAB_ICO`): Body a bust, Face a face, Hair long hair, Fits a mirror (a
   look tried on; the hanger is Outfits beside it), Clothes a tee, Extras a sparkle.
 - Kin (`KM_TAB_ICO`): Species a field guide, Breed a rosette, Body a sitting
@@ -29,7 +40,8 @@ pane is all that scrolls. Mini tabs run Body, Face, Hair, Clothes, Fits, Extras
 
 The Mini maker and the Kin maker were redesigned as one (Zoe: "Mini and Kin
 customization is messy and convuluted ... fully redesign the selectors"): the
-bar's Mini | Kin switch, colours as a pill that raises a named colour sheet,
+bar's Mini | Kin switch, colours as a pill that raises a named colour sheet (a
+sliding row in the dock since 2026-12-22),
 every grid wrapped (no sideways rows), hold to see before. The research, the
 audit and the names are in [kin.md](kin.md), **The makers, one grammar**. The
 Mini maker's sections below are history where they speak of sideways rows,

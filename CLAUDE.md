@@ -246,8 +246,11 @@ The bullets below are what to know before you open it.
 - **Dinosaurs in the round** (2026-12-21): one 3D model each (`kinDinoPixels`,
   `DINO_SHAPE`, `dinoCam`), turned for the front view; grown ones modelled at
   their size, never scaled up after (`p.fine`).
+- **The dock** (2026-12-22): both makers' colour rows (`crHtml`), part chips and
+  tab icons (`TAB_ICO`, `KM_TAB_ICO`) sit in the foot over Done; only the pane scrolls.
 - **The makers, one grammar** (2026-12-20): Mini | Kin switch in the bar, part
-  chips, a colour is a pill raising a named colour sheet, every grid wraps,
+  chips, a colour is a row of swatches that slides (2026-12-22, was a pill raising a
+  sheet), every grid wraps,
   Kin pictures cut to what changes (`kmCrop`), Find an animal, hold to see before.
 - **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): every
   species on the list, 74, on seven rigs (`kinRigOf`: `quad`, `biped`, `bird`,
