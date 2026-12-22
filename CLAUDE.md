@@ -234,6 +234,9 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The big cats' coats, redrawn** (2026-12-22): each breed its own marks on the
+  grown pixels (`kinCatCoat`, `KIN_ROSE`, `KIN_DOT`); the lion's mane is lobed
+  locks (`kinCatMane`). No mark on the muzzle, belly, eyes, feet or mane.
 - **The big animals in detail** (2026-12-22): big cats, bears, deer, elephants,
   cows and horses are drawn at their size (`kinFine`), not doubled by `kinGrown`:
   fine edges, a one-pixel face, their own marks (`KIN_FINE`, `kinFineCoat`).

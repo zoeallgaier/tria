@@ -1,5 +1,46 @@
 # Kin, your Mini's companion
 
+## The big cats' coats, redrawn (2026-12-22)
+
+Zoe: "redesign the spots stripes manes etc of big cats of kin min city".
+
+Each breed now wears its own marks, stamped on the grown pixels (`kinCatCoat`,
+called first by `kinFineCoat` for a Big cat; any other species is untouched,
+checked against HEAD: 9,313 other sprites identical, 431 big cat ones changed).
+A mark is a stamp (`KIN_ROSE`, `KIN_DOT`, rows of X for the ink and o for a
+darker middle) laid on a staggered grid (`scatter`), a few of a big ring's
+pixels left out so it reads drawn. **No mark falls on the muzzle, the pale belly
+or chest, round the eyes, the feet's last two rows, or a lion's mane.** The coat
+runs before the rig places the eyes, so `kinCatCoat` works out where they will go
+itself.
+
+- **Tiger** (stripes): measured down from each column's top of the back, so it
+  holds in every pose; leaning, two wide at the top tapering to one, long and
+  short in turn, every third forked at its foot. Facing you, slanting down and
+  out either side of the chest. Three strokes over the brow (a line down the
+  middle, a stroke curving over each eye, facing you), two stripes sweeping back
+  on each cheek, bands on the outside of the upper legs, rings to a dark tail tip.
+  This replaced the cheek "=" dashes and the block bars.
+- **Leopard** (rosettes): small 4x4 rings round a darker middle, unbroken;
+  **jaguar** bigger 5x5 rings with a dot inside; **snow leopard** big open ones,
+  far apart, a softer grey middle; **Amur leopard** wide apart with thick rims.
+  All of them: single dots along the spine side on, solid dots on the legs
+  (smaller to the paws) and tail, one-pixel dots on the crown and cheeks. A black
+  jaguar's rosettes are ink on black, there if you look.
+- **Cheetah** (spots): small solid spots, close and even, 2x2 with some single
+  pixels, never a ring; one-pixel dots on the legs and head; rings to a dark tail
+  tip. **King cheetah** (patches): blotches, and three stripes run together down
+  the spine side on.
+- **Lion** (the mane, `kinCatMane`, `kinCatManeE`): a ruff of lobed locks round
+  the face, every other lock a shade darker, the ones under the chin hanging
+  longer, a tuft on the crown between the ears. Side on it wraps the back of the
+  head and the neck, with three locks down the chest. On the grown pixels the
+  mane is lighter where it meets the face and has strands toward its edge
+  (`KIN_FINE['Big cat']`). This replaced the flat ellipse with a spiky fringe.
+
+Not changed: a big cat bowing draws dark lines across its front leg (it does at
+HEAD too, every big cat, from the paw detail), left for its own fix.
+
 ## The big animals in detail (2026-12-22)
 
 Zoe: "big cats, bears, deer, elephant, cow, horse need to be more dtailed kin
@@ -26,8 +67,8 @@ still use `kinGrown`.
 **Their own detail** (`KIN_FINE`, by species, at the rig's 'coat' stage under
 the face and 'face' over it, `kinQuadFine`):
 - **Big cat**: a pale muzzle and chin (whisker pads facing you), whisker dots in
-  rows, a pale mark over each eye, a bigger nose warmed pink, the mane in locks
-  (alternate wedges a shade darker), toes split on each paw.
+  rows, a pale mark over each eye, a bigger nose warmed pink, toes split on each
+  paw. The mane and the coats are their own since the redraw above.
 - **Bear**: the shoulder hump (filled in behind the line of the back), fur tufts
   over the back and head (`kinFur`), a lighter muzzle on a dark coat (not a
   panda's), dark inner ears, a bigger nose, pale claws at the toes when the claws
@@ -41,10 +82,8 @@ the face and 'face' over it, `kinQuadFine`):
 - **Horse**: the mane and tail in strands (lighter strands on a black mane), a
   soft dark muzzle, the line of the jaw side on, darker inner ears, a lit hoof.
 
-**The coats at the grown size** (`kinFineCoat`): stripes lean and taper (two
-wide at the back, one at the foot, alternately short), rosettes are broken rings
-on a staggered grid a shade darker inside (small dots on the head, off the
-face), spots are round and some small, patches are soft blots off value noise so
+**The coats at the grown size** (`kinFineCoat`, a big cat's in `kinCatCoat`
+since the redraw above): patches are soft blots off value noise so
 a Holstein's edges curve, fawn dots run in loose rows. A tear mark runs longer on
 a grown cheetah. The Highland's fringe counts real pixels.
 
