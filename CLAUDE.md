@@ -234,6 +234,9 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The big animals in detail** (2026-12-22): big cats, bears, deer, elephants,
+  cows and horses are drawn at their size (`kinFine`), not doubled by `kinGrown`:
+  fine edges, a one-pixel face, their own marks (`KIN_FINE`, `kinFineCoat`).
 - **The eyes, redrawn** (2026-12-21): one `kinEye` for every rig; its `dir` is
   out (-1 left or side on, 1 right) for lashes; two glints. A near-black coat
   (`KIN_DARK`) gets the same eye lit from inside (honey, gold for `kinGoldEyed`).
@@ -253,7 +256,7 @@ The bullets below are what to know before you open it.
   and wear shared (`kinFaceSide`, `kinWearAt`); birds fly to catch up. Needs `kin.sql`
   (`Store.kinReady`) to sync and be seen; `saveHome` names `kin` only once ready.
 - **Grown, no young** (2026-12-21): no hatchlings, cubs or calves; the big animals
-  draw at 1.5x (`KIN_GROWN`, `KIN_GROW_BY`), scaled before they're lit.
+  draw at 1.5x (`KIN_GROWN`, `KIN_GROW_BY`); only the primates are still scaled.
 - **Front by default** (2026-12-20, side on for an evening): a Kin at rest is
   `f-sit` (`kinRest`), it walks side on.
 - **The Kin maker is five steps** (2026-12-20): Species, Breed, Body, Face,

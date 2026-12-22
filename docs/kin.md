@@ -1,5 +1,57 @@
 # Kin, your Mini's companion
 
+## The big animals in detail (2026-12-22)
+
+Zoe: "big cats, bears, deer, elephant, cow, horse need to be more dtailed kin
+since they are now bigger than the smaller standard pet sized kin".
+
+**The audit.** These six are the quad rig (`kinQuadSide`, `kinQuadFront`) drawn
+at pet size and then scaled 1.5x by `kinGrown`, so every pixel was doubled: the
+eye a 2x3 block, the blush a 2x2, every edge a staircase, nothing more to see.
+
+**Now a grown quad is drawn at its size** (`kinFine`, as the dinosaurs are with
+`p.fine`). The rig still works in its own units, but onto a painter
+`KIN_GROW_BY` as big: every ellipse, line and polygon is laid out at the bigger
+size, so its edge, the light and the 1px outline are fine. A line of width 1
+stays 1 (antlers are spindly now), wider ones scale. What is one pixel stays one:
+the face (eyes, nose, mouth, blush, cheeks), claws, a collar's tag, a vest's
+patch go straight on the real painter (`px`) at `at()`, so a grown face is as
+fine as a small one's. A tint is asked in the rig's units, so its geometry holds;
+a texture counts real pixels (`fi`). A half pixel rounds to even (`kinRound`), so
+a face on the middle column still mirrors. At 1 the painter is itself: **every
+other Kin is unchanged, pixel for pixel** (checked against HEAD, 39,900 sprites
+identical). The pony is small and untouched; the orangutan and gorilla (biped)
+still use `kinGrown`.
+
+**Their own detail** (`KIN_FINE`, by species, at the rig's 'coat' stage under
+the face and 'face' over it, `kinQuadFine`):
+- **Big cat**: a pale muzzle and chin (whisker pads facing you), whisker dots in
+  rows, a pale mark over each eye, a bigger nose warmed pink, the mane in locks
+  (alternate wedges a shade darker), toes split on each paw.
+- **Bear**: the shoulder hump (filled in behind the line of the back), fur tufts
+  over the back and head (`kinFur`), a lighter muzzle on a dark coat (not a
+  panda's), dark inner ears, a bigger nose, pale claws at the toes when the claws
+  aren't painted.
+- **Deer**: a white throat, a dark nose with a pale band behind it, a white rump
+  and tail, pale pink inner ears, cloven hooves (`kinHooves`: a notch facing
+  you, a dewclaw side on, a light on each hoof).
+- **Elephant**: folds down the trunk, flecks of wrinkled skin, a crease over the
+  feet, toenails, tusks on the African ones (none on the Asian).
+- **Cow**: pink inner ears, cloven hooves, the Highland's shaggy coat.
+- **Horse**: the mane and tail in strands (lighter strands on a black mane), a
+  soft dark muzzle, the line of the jaw side on, darker inner ears, a lit hoof.
+
+**The coats at the grown size** (`kinFineCoat`): stripes lean and taper (two
+wide at the back, one at the foot, alternately short), rosettes are broken rings
+on a staggered grid a shade darker inside (small dots on the head, off the
+face), spots are round and some small, patches are soft blots off value noise so
+a Holstein's edges curve, fawn dots run in loose rows. A tear mark runs longer on
+a grown cheetah. The Highland's fringe counts real pixels.
+
+Checked headless in WebKit: every species, form and pattern with ten sets of
+options (wear, wheels, three legs, one eye, one flop, painted claws, long ears)
+in 19 poses, 47,595 sprites, none threw; only the six species differ from HEAD.
+
 ## The makers' bar and foot (2026-12-22)
 
 Zoe: "create a switcher version of the two icons and use that", then "put it in
@@ -213,7 +265,8 @@ The Brachiosaurus is about a Mini's height (41 to the Mini's 44), the reindeer
 picked 1.5x. A grown Kin stands further off (`F.g`: the gap, its spots, the
 heel, the zoomies' ring, the treat, its shadow) and goes see-through in front of
 your Mini as a building does. Ages are not a setting; Grey muzzle is still the
-old one's look. Rule 7 and Scale below are history.
+old one's look. Rule 7 and Scale below are history. Since 2026-12-22 the six quads (big cats, bears, deer,
+elephants, cows, horses) are drawn at their size instead (`kinFine`, above).
 
 **Big cat and Primate, one species each, the animals their breeds**
 (2026-12-21, Zoe: "lion tiger leopards etc can be under big cats and breeds
