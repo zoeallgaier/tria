@@ -4,14 +4,20 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
-## The Mini maker's tabs are icons (2026-12-22)
+## The makers' tabs are icons, in the foot (2026-12-22)
 
-Zoe: "use tastefull on brand icons for these on the mini customizaer". Body,
-Face, Hair, Fits, Clothes and Extras are line glyphs now (`TAB_ICO`, `.tab-ico`):
-a person, a face, long hair, a hanger, a tee, a sparkle, 22px on Tria's 24 grid
-with round ends, muted until current, the short line under the one you're on as
-before. Each tab keeps its name as its `aria-label`. The Kin maker's tabs are
-still words.
+Zoe: "use tastefull on brand icons for these on the mini customizaer", then "put
+it in the footer with the other buttons. give kin that treatment too". Both
+makers' tabs are a row of line glyphs in the foot, over Done (and Outfits or
+Your Kin), on the foot's paper with one rule above the two (`.mk-tabs` sits
+just before `.mk-foot`, out of the scroll). The one you're on is in ink on a
+pill washed in your band, as a part chip is; no underline. Each keeps its name
+as its `aria-label`, and Kin's "Next: Breed" still reads the names.
+
+- Mini (`TAB_ICO`): Body a bust, Face a face, Hair long hair, Fits a mirror (a
+  look tried on; the hanger is Outfits beside it), Clothes a tee, Extras a sparkle.
+- Kin (`KM_TAB_ICO`): Species a field guide, Breed a rosette, Body a sitting
+  cat, Face and Extras the Mini's. The paw stays Your Kin's.
 
 ## The makers, one grammar (2026-12-20)
 

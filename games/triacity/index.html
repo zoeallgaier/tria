@@ -200,13 +200,18 @@ html.face body{display:none}
    taps go through it to the stage */
 .mk-stage canvas{position:relative;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .mk-ctl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-/* the maker's tabs, as a profile's are: even columns, the one you're on in ink with a short line under it */
-.mk-tabs{flex:none;display:flex;padding:0 6px;border-bottom:0.5px solid var(--rule)}
-.tab{flex:1 1 0;min-width:0;min-height:44px;border:0;padding:0 2px;background:transparent;cursor:pointer;position:relative;font-weight:700;font-size:.86rem;color:var(--muted);transition:color var(--dur-quick) var(--ease)}
+/* THE TABS, IN THE FOOT (2026-12-22, Zoe: "put it in the footer with the other buttons"): a row of icons on the foot's
+   paper, over its buttons, one rule above the two; even columns, the one you're on in ink on a pill washed in your
+   band, as a part chip is */
+.mk-tabs{flex:none;display:flex;gap:4px;width:100%;max-width:560px;margin-inline:auto;padding:8px 14px 0;box-sizing:border-box;background:var(--bg);position:relative}
+.mk-tabs::before{content:"";position:absolute;top:0;left:50%;width:100vw;margin-left:-50vw;border-top:0.5px solid var(--rule)}
+.mk-tabs + .mk-foot{border-top:0;padding-top:8px}
+.tab{flex:1 1 0;min-width:0;min-height:44px;border:0;padding:0;background:transparent;cursor:pointer;position:relative;isolation:isolate;display:grid;place-items:center;
+  color:var(--muted);transition:color var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
+.tab:active{transform:scale(.92)}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected="true"]{color:var(--text)}
-.tab-ico{display:grid;place-items:center}
-.tab-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-0.5px;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--text)}
+.tab[aria-selected="true"]::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:min(100%,56px);transform:translateX(-50%);z-index:-1;border-radius:999px;background:var(--pill-band);opacity:var(--pill-wash)}
 .mk-name{margin:0;font:italic 400 1.4rem/1.1 'Instrument Serif',Georgia,serif}
 .mk-hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
 /* THE PARTS: one quiet chip a part, the one you're on washed in your band. A sideways strip (the options under it
@@ -420,7 +425,7 @@ html.face body{display:none}
 /* a short phone keeps the most room for the grid: you a size down, no line under your name */
 @media (max-height:760px){.mk-show{padding-bottom:4px}.mk-name{font-size:1.2rem}.mk-hint{display:none}}
 @media (min-width:760px){.mk-name{font-size:1.6rem}}
-@media (max-width:360px){.tab{font-size:.78rem}.mk-tabs{padding:0 2px}}
+@media (max-width:360px){.mk-tabs{gap:2px;padding-inline:8px}}
 /* a wide screen, Mii's own: you on the left, the controls on the right */
 @media (min-width:760px){
   .mk-body{flex-direction:row;max-width:1000px}
@@ -516,11 +521,11 @@ html.face body{display:none}
       <p class="mk-hint" id="mkHint">This is you in Mini City.</p>
     </div>
     <div class="mk-ctl">
-      <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div>
       <div class="mk-parts" id="mkParts" role="tablist" aria-label="Parts"></div>
       <div class="mk-pane" id="mkOpts"></div>
     </div>
   </div>
+  <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div>
   <div class="mk-foot" id="mkFoot"></div>
 </section>
 <section class="maker" id="kinMaker" hidden aria-label="Your Kin">
@@ -537,11 +542,11 @@ html.face body{display:none}
       <p class="mk-hint" id="kmHint" hidden></p>
     </div>
     <div class="mk-ctl">
-      <div class="mk-tabs" id="kmTabs" role="tablist" aria-label="Make your Kin"></div>
       <div class="mk-parts" id="kmParts" role="tablist" aria-label="Parts"></div>
       <div class="mk-pane" id="kmOpts"></div>
     </div>
   </div>
+  <div class="mk-tabs" id="kmTabs" role="tablist" aria-label="Make your Kin"></div>
   <div class="mk-foot" id="kmFoot"></div>
 </section>
 <div class="loading" id="loading" role="status" aria-label="Loading Mini City"><div class="ld-word" aria-hidden="true"></div></div>
@@ -9234,13 +9239,13 @@ function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); cam.free
 let draft = null, savedKey = '', makerFirst = false, makerTab = 'body', lastTab = 'fits', asking = false, mkRack = false;
 const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['fits', 'Fits'], ['clothes', 'Clothes'], ['extras', 'Extras']];
 // THE TABS ARE ICONS (2026-12-22, Zoe: "use tastefull on brand icons for these on the mini customizaer"): Tria's line
-// glyphs, 24 grid, round ends, the name kept as each tab's aria-label. A person, a face, long hair, a hanger (a fit is
-// a whole outfit), a tee, a sparkle
+// glyphs, 24 grid, round ends, the name kept as each tab's aria-label. A person, a face, long hair, a mirror (a fit is
+// a whole look, tried on; the hanger is Outfits, in the foot beside them), a tee, a sparkle
 const TAB_ICO = {
   body: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5v-.8A5.7 5.7 0 0 1 10.7 14h2.6a5.7 5.7 0 0 1 5.7 5.7v.8"/>',
   face: '<circle cx="12" cy="12" r="8.5"/><path d="M9 10.2v.6M15 10.2v.6M8.9 14.4a4 4 0 0 0 6.2 0"/>',
   hair: '<path d="M5 20c1.2-2 1-5 1-9a6 6 0 0 1 12 0c0 4-.2 7 1 9"/><path d="M8.6 11.2v1.6a3.4 3.4 0 0 0 6.8 0v-1.6"/><path d="M8.6 11.2c2.6 0 4.6-1.2 5.6-3.2.3 1.4.6 2.4 1.2 3.2"/>',
-  fits: '<path d="M9.9 6.5a2.1 2.1 0 1 1 2.1 2.1v1.1"/><path d="M12 9.7 3.6 15.9a1.3 1.3 0 0 0 .8 2.4h15.2a1.3 1.3 0 0 0 .8-2.4Z"/>',
+  fits: '<path d="M7.5 20V9a4.5 4.5 0 0 1 9 0v11Z"/><path d="M5.5 20h13M10.2 10.8l2.4-2.4M10.2 13.8l3.8-3.8"/>',
   clothes: '<path d="M9 4 4.2 6.1a1.4 1.4 0 0 0-.8 1.6l.7 2.8a1 1 0 0 0 1.2.7L6.5 11v8.2A1.3 1.3 0 0 0 7.8 20.5h8.4a1.3 1.3 0 0 0 1.3-1.3V11l1.2.2a1 1 0 0 0 1.2-.7l.7-2.8a1.4 1.4 0 0 0-.8-1.6L15 4a3 3 0 0 1-6 0Z"/>',
   extras: '<path d="M11 4c.6 4.1 1.9 5.4 6 6-4.1.6-5.4 1.9-6 6-.6-4.1-1.9-5.4-6-6 4.1-.6 5.4-1.9 6-6Z"/><path d="M18.5 15.5v4M16.5 17.5h4"/>',
 };
@@ -9373,7 +9378,7 @@ function openMaker(first) {
   $('#mkTitle').textContent = first && !home ? 'Make your Mini' : 'Your Mini';
   $('#mkTitle').classList.toggle('sr-only', !!home); $('#mkSeg').hidden = !home;
   $('#mkName').textContent = me.name || 'You';
-  $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab tab-ico" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICO[k]}</svg></button>`).join('');
+  $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICO[k]}</svg></button>`).join('');
   $('#maker').classList.toggle('instant', performance.now() - makerGone < 250);
   $('#maker').hidden = false;
   mkThen = null; mkSheet = null; mkSheetUp = false; mkRack = false;
@@ -13911,6 +13916,14 @@ let kmRaf = 0, kmLast = 0, kmT = 0, kmSeq = null, kmBlinkAt = 2, kmWagAt = 5, km
 // breed to body to face to extras"): Breed is a step of its own, not a chip under Species, dimmed for an animal that
 // comes in one kind. A new Kin's foot says Next through them (kmNext); any step is a tap away all the same
 const KM_TABS = [['kind', 'Species'], ['breed', 'Breed'], ['body', 'Body'], ['face', 'Face'], ['extras', 'Extras']];
+// the Kin maker's tabs are icons too, in the foot as the Mini's (2026-12-22): a field guide, a rosette, a sitting cat,
+// and the Mini's own face and sparkle
+const KM_TAB_ICO = {
+  kind: '<path d="M12 6.5C10.3 5 7.8 4.6 4 4.8v13.4c3.8-.2 6.3.2 8 1.8 1.7-1.6 4.2-2 8-1.8V4.8c-3.8-.2-6.3.2-8 1.7ZM12 6.5V20"/>',
+  breed: '<circle cx="12" cy="9" r="5.2"/><circle cx="12" cy="9" r="2"/><path d="M9.2 13.4 8 21l4-1.9 4 1.9-1.2-7.6"/>',
+  body: '<path d="M7.4 20.5c-1.3-2.4-1.6-5-.6-8L8 8.8 7.6 3.8l3.1 2.6h2.6l3.1-2.6-.4 5 1.2 3.7c1 3 .7 5.6-.6 8Z"/><path d="M10.2 11.2v.4M13.8 11.2v.4"/>',
+  face: TAB_ICO.face, extras: TAB_ICO.extras,
+};
 const kmHasBreed = (k) => KIN_SPECIES[k.species].forms.length > 1;
 const kmTabOn = (t) => t !== 'breed' || kmHasBreed(kmDraft);
 // the step after this one that has something in it, or null on the last
@@ -13955,7 +13968,7 @@ function openKinMaker(id) {
   if (kmNew) kmTab = 'kind';
   $('#kinMaker').classList.toggle('instant', performance.now() - makerGone < 250);
   $('#kinMaker').hidden = false;
-  $('#kmTabs').innerHTML = KM_TABS.map(([key, label]) => `<button class="tab" type="button" role="tab" data-tab="${key}" aria-selected="${key === kmTab}">${label}</button>`).join('');
+  $('#kmTabs').innerHTML = KM_TABS.map(([key, label]) => `<button class="tab" type="button" role="tab" data-tab="${key}" aria-selected="${key === kmTab}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${KM_TAB_ICO[key]}</svg></button>`).join('');
   if (!KM_TABS.some(t => t[0] === kmTab)) kmTab = 'kind';
   kmPaint(); kmLoop(true);
 }
