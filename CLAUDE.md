@@ -235,7 +235,7 @@ The bullets below are what to know before you open it.
   chips, a colour is a pill raising a named colour sheet, every grid wraps,
   Kin pictures cut to what changes (`kmCrop`), Find an animal, hold to see before.
 - **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): every
-  species on the list, 81, on seven rigs (`kinRigOf`: `quad`, `biped`, `bird`,
+  species on the list, 74, on seven rigs (`kinRigOf`: `quad`, `biped`, `bird`,
   `low`, `crab`, `flutter`, and water Kin in a floating orb on `float`), in
   field-guide families (`KIN_FAMILY_LIST`). Never "pet". **A Kin needs nothing** (no meter, no
   decay, no count), is never guessed, kept by NAME. Up to twelve saved and named,

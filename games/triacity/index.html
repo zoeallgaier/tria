@@ -9913,46 +9913,28 @@ const KIN_SPECIES = {
     ] },
   // ── THE REST OF THE LIST (2026-12-20, Zoe: "lets add the rest of these animals pretty please!") ──
   // BIG CATS, cubs: a pale chest (no muzzle, Zoe 2026-12-20), a long tail
-  Lion: { plan: 'quad', sound: 'paw', treat: 'bone', flav: ['wag', 'yawn', 'groom', 'ear', 'sniff'], line: 'A cub with a fluffy little mane.', status: 'Lions are vulnerable in the wild.',
-    coats: [['#d9a95a', 'Gold'], ['#c48a48', 'Tawny'], ['#e9cf9a', 'Sand'], ['#f3ead8', 'White'], ['#8a4f28', 'Brown'], ['#5c3420', 'Dark']],
-    patterns: ['mane'], names: ['Leo', 'Sol', 'Marigold', 'Butterscotch', 'Rory', 'Saffron'],
+  // one species, its breeds the cats (2026-12-21, Zoe: "lion tiger leopards etc can be under big cats and breeds
+  // thereof"); Lion, Tiger, Snow leopard, Cheetah, Leopard and Jaguar were species until then (KIN_MERGED)
+  'Big cat': { plan: 'quad', sound: 'paw', treat: 'bone', flav: ['wag', 'yawn', 'groom', 'ear', 'bow', 'sniff'], line: 'Big paws, a bigger purr.',
+    coats: [['#d9a95a', 'Gold'], ['#c48a48', 'Tawny'], ['#e9cf9a', 'Sand'], ['#e6c58e', 'Pale'], ['#ece4d2', 'Cream'], ['#f3ead8', 'White'],
+      ['#e2873a', 'Orange'], ['#cf6f2a', 'Amber'], ['#d8d6cf', 'Smoke'], ['#bfc2c4', 'Silver'], ['#8a4f28', 'Brown'], ['#5c3420', 'Dark'],
+      ['#4a4548', 'Charcoal'], ['#2b2420', 'Black'], ['#191719', 'Ink']],
+    patterns: ['mane', 'stripes', 'rosettes', 'spots', 'patches', 'solid'],
+    names: ['Leo', 'Mango', 'Misty', 'Dash', 'Spot', 'Onca', 'Saffron', 'Ember', 'Frost', 'Zuri', 'Tansy', 'Rio'],
     forms: [
-      ['African', KQ({ ...BIGCAT, tail: 'tuft', parts: ['mane'] }), ['Gold', 'Brown', 'mane'], 'Lion cub'],
-      ['Asiatic', KQ({ ...BIGCAT, tail: 'tuft', parts: ['mane'] }), ['Tawny', 'Dark', 'mane'], 'Asiatic lion cub', 'Asiatic lions are endangered, found only in India’s Gir forest.'],
-      ['White', KQ({ ...BIGCAT, tail: 'tuft', parts: ['mane'] }), ['White', 'Sand', 'mane'], 'White lion cub'],
-    ] },
-  Tiger: { plan: 'quad', sound: 'paw', treat: 'bone', flav: ['wag', 'yawn', 'groom', 'bow', 'sniff'], line: 'Stripes all the way to the tail.', status: 'Tigers are endangered in the wild.',
-    coats: [['#e2873a', 'Orange'], ['#cf6f2a', 'Amber'], ['#e8b25c', 'Gold'], ['#f4efe6', 'White'], ['#2b2420', 'Black'], ['#5a3a28', 'Brown']],
-    patterns: ['stripes', 'solid'], names: ['Mango', 'Raja', 'Ember', 'Stripes', 'Tora', 'Kumquat'],
-    forms: [
-      ['Bengal', KQ({ ...BIGCAT }), ['Orange', 'Black', 'stripes'], 'Bengal tiger cub'],
-      ['Sumatran', KQ({ ...BIGCAT, hw: 5.6 }), ['Amber', 'Black', 'stripes'], 'Sumatran tiger cub', 'Sumatran tigers are critically endangered.'],
-      ['Golden', KQ({ ...BIGCAT }), ['Gold', 'Brown', 'stripes'], 'Golden tiger cub'],
-    ] },
-  'Snow leopard': { plan: 'quad', sound: 'paw', treat: 'bone', flav: ['wag', 'yawn', 'groom', 'ear'], line: 'Wraps its big tail round you when it’s cold.', status: 'Snow leopards are vulnerable in the wild.',
-    coats: [['#d8d6cf', 'Smoke'], ['#ece4d2', 'Cream'], ['#bfc2c4', 'Silver'], ['#4a4548', 'Charcoal']],
-    patterns: ['rosettes', 'solid'], names: ['Misty', 'Everest', 'Frost', 'Pashmina', 'Yeti', 'Snowball'],
-    forms: [['Snow leopard', KQ({ ...BIGCAT, tail: 'bushy', parts: ['fluff'] }), ['Smoke', 'Charcoal', 'rosettes'], 'Snow leopard cub']] },
-  Cheetah: { plan: 'quad', sound: 'paw', treat: 'bone', flav: ['bow', 'wag', 'sniff', 'yawn'], line: 'The fastest Kin, when it wants to be.', status: 'Cheetahs are vulnerable in the wild.',
-    coats: [['#dcae62', 'Gold'], ['#efe0bd', 'Cream'], ['#c99a52', 'Tawny'], ['#2b2420', 'Black']],
-    patterns: ['spots', 'patches'], names: ['Dash', 'Zuri', 'Comet', 'Blitz', 'Kito', 'Asha'],
-    forms: [
-      ['Cheetah', KQ({ ...BIGCAT, leg: 3.6, bh: 3.8, parts: ['tear'] }), ['Gold', 'Black', 'spots'], 'Cheetah cub'],
-      ['King', KQ({ ...BIGCAT, leg: 3.6, bh: 3.8, parts: ['tear'] }), ['Tawny', 'Black', 'patches'], 'King cheetah cub'],
-    ] },
-  Leopard: { plan: 'quad', sound: 'paw', treat: 'bone', flav: ['wag', 'yawn', 'groom', 'sniff'], line: 'Spotted, sleek and secretly a cuddler.', status: 'Leopards are vulnerable in the wild.',
-    coats: [['#d6a35a', 'Gold'], ['#e6c58e', 'Pale'], ['#2b2420', 'Black'], ['#3c2f2a', 'Dark']],
-    patterns: ['rosettes', 'solid'], names: ['Spot', 'Amara', 'Ochre', 'Duma', 'Pip', 'Tansy'],
-    forms: [
-      ['Amur', KQ({ ...BIGCAT, parts: ['fluff'] }), ['Pale', 'Dark', 'rosettes'], 'Amur leopard cub', 'Amur leopards are critically endangered in the wild.'],
-      ['African', KQ({ ...BIGCAT }), ['Gold', 'Black', 'rosettes'], 'Leopard cub'],
-    ] },
-  Jaguar: { plan: 'quad', sound: 'paw', treat: 'fish', flav: ['wag', 'yawn', 'groom', 'sniff'], line: 'Loves a swim more than any cat should.', status: 'Jaguars are near threatened in the wild.',
-    coats: [['#d39a4e', 'Gold'], ['#2b2a2e', 'Black'], ['#191719', 'Ink'], ['#b8823e', 'Amber']],
-    patterns: ['rosettes', 'solid'], names: ['Onca', 'Bolt', 'Inti', 'Yara', 'Coco', 'Rio'],
-    forms: [
-      ['Jaguar', KQ({ ...BIGCAT, hw: 6 }), ['Gold', 'Black', 'rosettes'], 'Jaguar cub'],
-      ['Black', KQ({ ...BIGCAT, hw: 6, pale: false }), ['Black', 'Ink', 'rosettes'], 'Black jaguar cub'],
+      ['Lion', KQ({ ...BIGCAT, tail: 'tuft', parts: ['mane'] }), ['Gold', 'Brown', 'mane'], 'Lion cub', 'Lions are vulnerable in the wild.'],
+      ['Asiatic lion', KQ({ ...BIGCAT, tail: 'tuft', parts: ['mane'] }), ['Tawny', 'Dark', 'mane'], 'Asiatic lion cub', 'Asiatic lions are endangered, found only in India’s Gir forest.'],
+      ['White lion', KQ({ ...BIGCAT, tail: 'tuft', parts: ['mane'] }), ['White', 'Sand', 'mane'], 'White lion cub', 'Lions are vulnerable in the wild.'],
+      ['Bengal tiger', KQ({ ...BIGCAT }), ['Orange', 'Black', 'stripes'], 'Bengal tiger cub', 'Tigers are endangered in the wild.'],
+      ['Sumatran tiger', KQ({ ...BIGCAT, hw: 5.6 }), ['Amber', 'Black', 'stripes'], 'Sumatran tiger cub', 'Sumatran tigers are critically endangered.'],
+      ['Golden tiger', KQ({ ...BIGCAT }), ['Gold', 'Brown', 'stripes'], 'Golden tiger cub', 'Tigers are endangered in the wild.'],
+      ['Snow leopard', KQ({ ...BIGCAT, tail: 'bushy', parts: ['fluff'] }), ['Smoke', 'Charcoal', 'rosettes'], 'Snow leopard cub', 'Snow leopards are vulnerable in the wild.'],
+      ['Leopard', KQ({ ...BIGCAT }), ['Gold', 'Black', 'rosettes'], 'Leopard cub', 'Leopards are vulnerable in the wild.'],
+      ['Amur leopard', KQ({ ...BIGCAT, parts: ['fluff'] }), ['Pale', 'Dark', 'rosettes'], 'Amur leopard cub', 'Amur leopards are critically endangered in the wild.'],
+      ['Cheetah', KQ({ ...BIGCAT, leg: 3.6, bh: 3.8, parts: ['tear'] }), ['Gold', 'Black', 'spots'], 'Cheetah cub', 'Cheetahs are vulnerable in the wild.'],
+      ['King cheetah', KQ({ ...BIGCAT, leg: 3.6, bh: 3.8, parts: ['tear'] }), ['Tawny', 'Black', 'patches'], 'King cheetah cub', 'Cheetahs are vulnerable in the wild.'],
+      ['Jaguar', KQ({ ...BIGCAT, hw: 6 }), ['Gold', 'Black', 'rosettes'], 'Jaguar cub', 'Jaguars are near threatened in the wild.'],
+      ['Black jaguar', KQ({ ...BIGCAT, hw: 6, pale: false }), ['Black', 'Ink', 'rosettes'], 'Black jaguar cub', 'Jaguars are near threatened in the wild.'],
     ] },
   // DEER, fawns and calves (antlers on the ones you'd know by them)
   Deer: { plan: 'quad', sound: 'heart', treat: 'apple', flav: ['ear', 'sniff', 'yawn', 'wag'], line: 'Soft ears, spindly legs, a gentle soul.',
@@ -10088,22 +10070,17 @@ const KIN_SPECIES = {
       ['Sea', KQ({ ear: 'tiny', sn: 0.9, hw: 5.4, hh: 4.6, tail: 'otter', leg: 1.6, bw: 6.6, bh: 3.8, parts: ['whiskers'] }), ['Dark', 'Cream', 'solid'], 'Sea otter pup', 'Sea otters are endangered in the wild.'],
     ] },
   // MONKEYS AND APES, sitting up
-  Monkey: { plan: 'biped', sound: 'note', treat: 'banana', flav: ['groom', 'wag', 'yawn', 'sniff'], line: 'Holds your hand on walks.',
-    coats: [['#6e4a32', 'Brown'], ['#3e2c22', 'Dark'], ['#efdcc0', 'Cream'], ['#e08a2c', 'Gold'], ['#a49c94', 'Grey'], ['#c49a6c', 'Tan']],
-    patterns: ['twotone', 'solid'], names: ['Mango', 'Coco', 'Kiwi', 'Bongo', 'Peanut', 'Miko'],
+  // one species, its breeds the monkeys, the lemur and the apes (2026-12-21, Zoe: "give monkeys the same
+  // treatment"); Monkey, Lemur and Ape were species until then (KIN_MERGED)
+  Primate: { plan: 'biped', sound: 'note', treat: 'banana', flav: ['groom', 'wag', 'yawn', 'sniff'], line: 'Holds your hand on walks.',
+    coats: [['#6e4a32', 'Brown'], ['#3e2c22', 'Dark'], ['#c49a6c', 'Tan'], ['#efdcc0', 'Cream'], ['#e08a2c', 'Gold'], ['#c8622c', 'Orange'],
+      ['#a84e22', 'Rust'], ['#a49c94', 'Grey'], ['#c4c0ba', 'Ash'], ['#f4f0ea', 'White'], ['#2b2726', 'Black']],
+    patterns: ['twotone', 'ringed', 'solid'], names: ['Mango', 'Coco', 'Zuzu', 'Kiwi', 'Budi', 'Ringo', 'Peanut', 'Kibo', 'Miko', 'Bean'],
     forms: [
       ['Capuchin', KB({ ear: 'round', face: '#f0d2b4', tail: 'long' }), ['Brown', 'Cream', 'twotone'], 'Capuchin'],
       ['Snow monkey', KB({ ear: 'round', face: '#e8968e', tail: 'stub', crest: 'tuft' }), ['Grey', 'Cream', 'solid'], 'Snow monkey'],
       ['Golden lion tamarin', KB({ ear: 'none', face: '#5a3a2c', tail: 'long', crest: 'mane', hw: 4.8, hh: 4.4 }), ['Gold', 'Gold', 'solid'], 'Golden lion tamarin', 'Golden lion tamarins are endangered in the wild.'],
-    ] },
-  Lemur: { plan: 'biped', sound: 'note', treat: 'banana', flav: ['groom', 'sniff', 'wag'], line: 'Sunbathes with its arms wide open.', status: 'Ring-tailed lemurs are endangered in the wild.',
-    coats: [['#a09c98', 'Grey'], ['#c4c0ba', 'Ash'], ['#2b2726', 'Black'], ['#f4f0ea', 'White']],
-    patterns: ['ringed'], names: ['Zuzu', 'Ringo', 'Mada', 'Koko', 'Sunny', 'Twig'],
-    forms: [['Ring-tailed', KB({ ear: 'round', face: '#f4f0ea', tail: 'ringed', sn: 0.8, hw: 5.2 }), ['Grey', 'Black', 'ringed'], 'Ring-tailed lemur']] },
-  Ape: { plan: 'biped', sound: 'heart', treat: 'banana', flav: ['groom', 'yawn', 'sniff'], line: 'Gentle, clever, and great at hugs.',
-    coats: [['#c8622c', 'Orange'], ['#a84e22', 'Rust'], ['#2e2b2c', 'Black'], ['#5a5658', 'Grey']],
-    patterns: ['solid'], names: ['Budi', 'Kiki', 'Moja', 'Sumatra', 'Bean', 'Kibo'],
-    forms: [
+      ['Ring-tailed lemur', KB({ ear: 'round', face: '#f4f0ea', tail: 'ringed', sn: 0.8, hw: 5.2 }), ['Grey', 'Black', 'ringed'], 'Ring-tailed lemur', 'Ring-tailed lemurs are endangered in the wild.'],
       ['Orangutan', KB({ face: '#8a6a58', arm: 'long', crest: 'tuft', hw: 5.6, hh: 5, bw: 4.8, bh: 4.6, leg: 2.4 }), ['Orange', 'Rust', 'solid'], 'Baby orangutan', 'Orangutans are critically endangered in the wild.'],
       ['Gorilla', KB({ ear: 'round', face: '#4a4446', arm: 'long', crest: 'tuft', hw: 5.6, hh: 5, bw: 5.2, bh: 4.8, leg: 2.4 }), ['Black', 'Grey', 'solid'], 'Baby gorilla', 'Gorillas are critically endangered in the wild.'],
     ] },
@@ -10385,9 +10362,21 @@ const kinWearOf = (k) => KIN_WEAR[kinRigOf(k)];
 // Dilophosaurus left for the Maiasaura on the 20th; the Carnotaurus and the Therizinosaurus went on the 21st, to their
 // nearest left (Zoe: "remove carnotaurus, therizinosaurus")
 const KIN_RENAMED = { Tidybot: 'Microduck', Sproutbot: 'Microduck', Dilophosaurus: 'Maiasaura', Carnotaurus: 'Allosaurus', Therizinosaurus: 'Maiasaura' };
+// species folded into another as its breeds: the old form's new name (its coat and pattern kept). The big cats became
+// one species on 2026-12-21, and the primates the same day
+const KIN_MERGED = {
+  Monkey: ['Primate', {}, 'Capuchin'], Lemur: ['Primate', { 'Ring-tailed': 'Ring-tailed lemur' }, 'Ring-tailed lemur'], Ape: ['Primate', {}, 'Orangutan'],
+  Lion: ['Big cat', { African: 'Lion', Asiatic: 'Asiatic lion', White: 'White lion' }, 'Lion'],
+  Tiger: ['Big cat', { Bengal: 'Bengal tiger', Sumatran: 'Sumatran tiger', Golden: 'Golden tiger' }, 'Bengal tiger'],
+  'Snow leopard': ['Big cat', {}, 'Snow leopard'],
+  Cheetah: ['Big cat', { King: 'King cheetah' }, 'Cheetah'],
+  Leopard: ['Big cat', { Amur: 'Amur leopard', African: 'Leopard' }, 'Leopard'],
+  Jaguar: ['Big cat', { Black: 'Black jaguar' }, 'Jaguar'],
+};
 // a Kin as kept, checked: names in; an unknown name its form's own; an unknown species no Kin at all
 function cleanKin(k) {
   if (!k || typeof k !== 'object') return null;
+  if (KIN_MERGED[k.species]) { const [sp, m, d] = KIN_MERGED[k.species]; k = { ...k, species: sp, form: m[k.form] || (KIN_SPECIES[sp].forms.some(f => f[0] === k.form) ? k.form : d) }; }
   if (KIN_RENAMED[k.species]) k = { ...k, species: KIN_RENAMED[k.species], form: null, pattern: null };
   const S = KIN_SPECIES[k.species]; if (!S) return null;
   const f = S.forms.find(x => x[0] === k.form) || S.forms[0], [c0, c1, p0] = f[2];
@@ -13313,8 +13302,8 @@ const kmNext = () => { const i = KM_TABS.findIndex(t => t[0] === kmTab); const n
 // reptiles, amphibians, aquatic, aviary, dinosaurs ... that type of categorization"), Aviary folded into Birds; Aquatic
 // is the orb's swimmers and the crab, the prehistoric sea with the dinosaurs; a family shows once it has a Kin in it
 const KIN_FAMILY_LIST = [
-  ['Mammals', ['Dog', 'Cat', 'Lion', 'Tiger', 'Snow leopard', 'Cheetah', 'Leopard', 'Jaguar', 'Bear', 'Deer', 'Elephant', 'Pig', 'Sheep', 'Goat', 'Cow', 'Horse', 'Alpaca', 'Bunny',
-    'Hedgehog', 'Hamster', 'Guinea pig', 'Ferret', 'Prairie dog', 'Red panda', 'Pangolin', 'Capybara', 'Raccoon', 'Fox', 'Otter', 'Monkey', 'Lemur', 'Ape', 'Bat']],
+  ['Mammals', ['Dog', 'Cat', 'Big cat', 'Bear', 'Deer', 'Elephant', 'Pig', 'Sheep', 'Goat', 'Cow', 'Horse', 'Alpaca', 'Bunny',
+    'Hedgehog', 'Hamster', 'Guinea pig', 'Ferret', 'Prairie dog', 'Red panda', 'Pangolin', 'Capybara', 'Raccoon', 'Fox', 'Otter', 'Primate', 'Bat']],
   ['Birds', ['Chicken', 'Duck', 'Parrot', 'Songbird', 'Owl', 'Toucan', 'Penguin', 'Condor', 'Shoebill', 'Hummingbird']],
   ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog']],
   ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish', 'Seahorse', 'Octopus', 'Dolphin', 'Orca', 'Crab']],

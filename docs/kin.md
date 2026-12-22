@@ -1,5 +1,19 @@
 # Kin, your Mini's companion
 
+**Big cat and Primate, one species each, the animals their breeds**
+(2026-12-21, Zoe: "lion tiger leopards etc can be under big cats and breeds
+thereof", then "give monkeys the same treatment"). Lion, Tiger, Snow leopard,
+Cheetah, Leopard and Jaguar are now the breeds of `'Big cat'` (Lion, Asiatic
+lion, White lion, Bengal, Sumatran and Golden tiger, Snow leopard, Leopard,
+Amur leopard, Cheetah, King cheetah, Jaguar, Black jaguar); Monkey, Lemur and
+Ape the breeds of `Primate` (Capuchin, Snow monkey, Golden lion tamarin,
+Ring-tailed lemur, Orangutan, Gorilla). Each breed keeps its own shape, its
+default colours and its status line (`f[4]`); the species' coats and patterns
+are the union of the old ones'. A kept Kin of an old species comes back as its
+breed, coat, pattern and name kept (`KIN_MERGED`: the old species to the new,
+its renamed forms, a default). Find an animal still finds "tiger" by breed. 74
+species now (81 before).
+
 **No Carnotaurus, no Therizinosaurus** (2026-12-21, Zoe: "remove carnotaurus,
 therizinosaurus"). Both are gone from `KIN_SPECIES` and the Dinosaurs family,
 and with them what only they drew on the theropod rig: the `'claw'` arm, the
