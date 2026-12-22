@@ -10419,24 +10419,53 @@ function freshKin(species) {
 
 /* ════ THE ART ════ */
 const kinParse = (pose) => { const [vb, ...mods] = pose.split('+'), i = vb.indexOf('-'); return { view: vb.slice(0, i), base: vb.slice(i + 1), has: (m) => mods.includes(m) }; };
-// the eyes, as the moodboard draws them: a dot two pixels tall; happy an arch; shut a line; sparkle a 2x2 with its
-// glint; sleepy half lidded
-function kinEye(p, x, y, k, has, bg, eyeC, wink) {
-  const closed = has('blink') || has('sleep') || has('yawn'), happy = has('happy') || (!closed && (k.eyes === 'Happy' || wink));
+// THE EYES (redrawn 2026-12-21, Zoe: "redesign and refine polish all of the eyes for mini kin"), the moodboard's
+// chibi eyes on a pixel grid. Dot: two tall, the base look. Sparkle: 2x2, a glint up top and a soft one low on the
+// other side. Big: 2x3, the same two glints, the iris filling its lower two rows. Sleepy: a heavy lid over a pupil
+// peeking under it. Happy: an arch. Wink: the right eye an arch. Lashes: a dot with a flick at its outer corner,
+// kept on a shut or happy eye. Shut: a blink a line; asleep a soft curve, the line sagging in the middle.
+// `dir` is which way is OUT for this eye: -1 for a left eye and a face side on (the nose is to the right), 1 for
+// a right eye, so lashes mirror; the glints stay put, the top one on the light's side, the low one across from it.
+// the colours an eye makes of its own (the low glint, the lid's shadow), kept off the lighting: kinPixels points this
+// at the Kin's keepC while it draws
+let kinEyeKeep = null;
+function kinEye(p, x, y, k, has, bg, eyeC, wink, dir = -1) {
+  const asleep = has('sleep'), closed = has('blink') || asleep || has('yawn'), happy = has('happy') || (!closed && (k.eyes === 'Happy' || wink));
   // an iris a colour of its own: the low half of the eye, the top stays dark
   const iris = k.iris && k.iris !== 'Natural' ? (KIN_IRIS.find(c => c[0] === k.iris) || KIN_IRIS[0])[1] : eyeC;
-  if (happy) { p.put(x - 1, y + 1, eyeC, KR.dot); p.put(x, y, eyeC, KR.dot); p.put(x + 1, y + 1, eyeC, KR.dot); return; }
-  if (closed) { p.put(x - 1, y + 1, eyeC, KR.dot); p.put(x, y + 1, eyeC, KR.dot); p.put(x + 1, y + 1, eyeC, KR.dot); return; }
-  if (k.eyes === 'Sleepy') { p.put(x, y, tone(bg, -0.28), KR.dot); p.put(x, y + 1, iris, KR.dot); p.put(x + 1, y + 1, iris, KR.dot); return; }
-  if (k.eyes === 'Big') {
-    // a big shiny eye, two wide and three tall, its glint up top
-    p.put(x, y - 1, KIN_WHITE, KR.dot); p.put(x + 1, y - 1, eyeC, KR.dot);
-    for (const X of [x, x + 1]) { p.put(X, y, eyeC, KR.dot); p.put(X, y + 1, iris, KR.dot); }
+  // the low glint: a lift of the iris, so it reads on any colour (a dark eye's a warm brown, never grey; gold's a pale gold)
+  const low = lum(iris) < 0.2 ? '#6e4432' : tone(iris, lum(iris) < 0.3 ? 0.42 : 0.5), lid = tone(bg, -0.22), put = (X, Y, c) => p.put(X, Y, c, KR.dot);
+  if (kinEyeKeep) kinEyeKeep.push(low, lid, eyeC, iris, KIN_WHITE, KIN_EYE);
+  // a light eye (a dark coat's, kinEyeOn's own two, not a screen's glow) gets a dark pupil where a dark eye gets its
+  // low glint, on the inner side so a pair looks at you: a black cat's gold eye becomes a cat's eye
+  const lash = k.eyes === 'Lashes', light = KIN_EYE_LIGHT.includes(eyeC), inner = dir < 0 ? x + 1 : x, outer = dir < 0 ? x : x + 1;
+  if (happy) { put(x - 1, y + 1, eyeC); put(x, y, eyeC); put(x + 1, y + 1, eyeC); if (lash) put(x + dir * 2, y + 1, eyeC); return; }
+  if (closed) {
+    if (asleep) { put(x - 1, y, eyeC); put(x, y + 1, eyeC); put(x + 1, y, eyeC); }
+    else { put(x - 1, y + 1, eyeC); put(x, y + 1, eyeC); put(x + 1, y + 1, eyeC); }
+    if (lash) put(x + dir * 2, y + (asleep ? 1 : 2), eyeC);
     return;
   }
-  p.put(x, y, eyeC, KR.dot); p.put(x, y + 1, iris, KR.dot);
-  if (k.eyes === 'Sparkle') { p.put(x + 1, y, eyeC, KR.dot); p.put(x + 1, y + 1, iris, KR.dot); p.put(x, y, KIN_WHITE, KR.dot); }
-  if (k.eyes === 'Lashes') p.put(x + 1, y - 1, eyeC, KR.dot);
+  if (k.eyes === 'Sleepy') {
+    // the lid a line that droops at its outer end, the pupil peeking under its middle
+    put(x - dir, y, eyeC); put(x, y, eyeC); put(x + dir, y + 1, eyeC); put(x, y + 1, iris);
+    return;
+  }
+  if (k.eyes === 'Big') {
+    // two wide and three tall, the iris the lower two rows when it has a colour, two glints
+    if (light) { put(x, y - 1, eyeC); put(x + 1, y - 1, eyeC); put(outer, y, iris); put(outer, y + 1, iris); put(inner, y, KIN_EYE); put(inner, y + 1, KIN_EYE); return; }
+    put(x, y - 1, KIN_WHITE); put(x + 1, y - 1, eyeC);
+    for (const X of [x, x + 1]) { put(X, y, iris); put(X, y + 1, iris); }
+    put(x + 1, y + 1, low);
+    return;
+  }
+  if (k.eyes === 'Sparkle') {
+    if (light) { put(x, y, eyeC); put(x + 1, y, eyeC); put(outer, y + 1, iris); put(inner, y + 1, KIN_EYE); return; }
+    put(x, y, KIN_WHITE); put(x + 1, y, eyeC); put(x, y + 1, iris); put(x + 1, y + 1, low);
+    return;
+  }
+  put(x, y, eyeC); put(x, y + 1, iris);
+  if (lash) { put(x + dir, y, eyeC); put(x + dir, y - 1, eyeC); }
 }
 const kinIrisHex = (k) => (KIN_IRIS.find(c => c[0] === k.iris) || KIN_IRIS[0])[1];
 // cheeks: a blush, a big one, freckles, or none
@@ -10474,7 +10503,8 @@ function kinMouthSide(p, nx, ny, k) {
   return false;
 }
 // a dark coat gets light eyes, so a black cat's eyes still show (a screen's eyes glow, `S.glow`)
-const kinEyeOn = (bg, S) => (lum(bg) < 0.3 ? (S.glow || (S.nose === KIN_PINK ? '#f0c64a' : '#e9e2d0')) : KIN_EYE);
+const KIN_EYE_LIGHT = ['#f0c64a', '#e9e2d0'];
+const kinEyeOn = (bg, S) => (lum(bg) < 0.3 ? (S.glow || KIN_EYE_LIGHT[S.nose === KIN_PINK ? 0 : 1]) : KIN_EYE);
 // recolour the pixels of region `r` (or any of `rs`) where `fn(x, y)` holds
 const kinTint = (p, rs, fn, c) => p.tint((x, y, col, r) => (rs.includes(r) && fn(x, y) ? (typeof c === 'function' ? c(x, y, col) : c) : null));
 
@@ -10703,7 +10733,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   Object.assign(G, { ex: exL, ey, exL, exR }); kinQuadPart(p, 'coat', G);
   const bgEye = p.col[ey * W + exL] || C, eyeC = kinEyeOn(bgEye, S), happy = has('happy') || belly ? (m) => m === 'happy' || has(m) : has;
   kinEye(p, exL, ey, k, happy, bgEye, eyeC);
-  kinEye(p, exR, ey, k, k.body === 'One eye' ? (m) => m === 'blink' : happy, bgEye, eyeC, k.eyes === 'Wink');
+  kinEye(p, exR, ey, k, k.body === 'One eye' ? (m) => m === 'blink' : happy, bgEye, eyeC, k.eyes === 'Wink', 1);
   if (S.fx === 'redpanda') { p.put(exL, ey - 2, '#f4eee4', KR.dot); p.put(exR, ey - 2, '#f4eee4', KR.dot); }
   kinCheek(p, exL - 1, ey + 2, k, -1); kinCheek(p, exR + 1, ey + 2, k, 1);
   const nose = kinNoseHex(k, S), ny = Math.round(capy ? hyF + f.hh * 0.55 : hyF + 1.2 + (f.nonose ? 1.4 : 0));
@@ -10964,7 +10994,7 @@ function kinFaceSide(p, k, S, has, ex, ey, C, keepC, m) {
 function kinFaceFront(p, k, S, has, cx, ey, dx, C, keepC, my) {
   ey = Math.round(ey);
   const exL = Math.round(cx - dx), exR = Math.round(cx + dx), bg = p.col[ey * p.W + exL] || C, eyeC = kinEyeOn(bg, S);
-  kinEye(p, exL, ey, k, has, bg, eyeC); kinEye(p, exR, ey, k, has, bg, eyeC, k.eyes === 'Wink');
+  kinEye(p, exL, ey, k, has, bg, eyeC); kinEye(p, exR, ey, k, has, bg, eyeC, k.eyes === 'Wink', 1);
   kinCheek(p, exL - 1, ey + 2, k, -1); kinCheek(p, exR + 1, ey + 2, k, 1);
   if (my != null) {
     my = Math.round(my); cx = Math.round(cx);
@@ -11752,7 +11782,7 @@ function kinCrab(k, S, f, base, has, C, C2, keepC) {
   if (k.pattern === 'spots') kinTint(p, [KR.body, KR.near], (x, y) => hash(x, y, 77) < 0.16, C2);
   // the face: an eye atop each stalk, a smile on the shell
   const hs = (m) => has(m) || (base === 'sleep' && m === 'sleep');
-  for (const [ex, ey] of eyes) { const bg = C, eyeC = kinEyeOn(bg, S); kinEye(p, Math.round(ex), Math.round(ey - 0.4), k, hs, bg, eyeC); keepC.push(eyeC); }
+  eyes.forEach(([ex, ey], i) => { const bg = C, eyeC = kinEyeOn(bg, S); kinEye(p, Math.round(ex), Math.round(ey - 0.4), k, hs, bg, eyeC, false, i ? 1 : -1); keepC.push(eyeC); });
   const my = Math.round(by - (hermit ? 0.4 : 0.6)), mx = Math.round(x0);
   if (has('open') || has('yawn')) { p.put(mx, my, KIN_MOUTH, KR.dot); p.put(mx, my + 1, KIN_MOUTH, KR.dot); }
   else { p.put(mx - 1, my, tone(C, -0.5), KR.dot); p.put(mx, my + 1, tone(C, -0.5), KR.dot); p.put(mx + 1, my, tone(C, -0.5), KR.dot); }
@@ -11769,7 +11799,7 @@ function kinFlutter(k, S, f, base, has, C, C2, keepC) {
   if (f.kind === 'lung' || f.kind === 'sea') return kinLung(k, S, f, base, has, C, C2, keepC);
   const W = 28, H = 28, cx = 14, cy = 12, p = painter(W, H), kind = f.kind, fr = base === 'swim1' ? 1 : 0, sleep = base === 'sleep';
   const hs = (m) => has(m) || (sleep && m === 'sleep');
-  const face = (x, y, dx, bg, my) => { const exL = Math.round(x - dx), ey = Math.round(y), eyeC = kinEyeOn(bg, S); kinEye(p, exL, ey, k, hs, bg, eyeC); if (dx) kinEye(p, Math.round(x + dx), ey, k, hs, bg, eyeC, k.eyes === 'Wink'); kinCheek(p, exL - 1, ey + 2, k, -1); if (dx) kinCheek(p, Math.round(x + dx) + 1, ey + 2, k, 1); if (my != null) p.put(Math.round(x), Math.round(my), has('open') || has('chomp') ? KIN_MOUTH : tone(bg, -0.45), KR.dot); keepC.push(eyeC, tone(bg, -0.45)); };
+  const face = (x, y, dx, bg, my) => { const exL = Math.round(x - dx), ey = Math.round(y), eyeC = kinEyeOn(bg, S); kinEye(p, exL, ey, k, hs, bg, eyeC); if (dx) kinEye(p, Math.round(x + dx), ey, k, hs, bg, eyeC, k.eyes === 'Wink', 1); kinCheek(p, exL - 1, ey + 2, k, -1); if (dx) kinCheek(p, Math.round(x + dx) + 1, ey + 2, k, 1); if (my != null) p.put(Math.round(x), Math.round(my), has('open') || has('chomp') ? KIN_MOUTH : tone(bg, -0.45), KR.dot); keepC.push(eyeC, tone(bg, -0.45)); };
   let hat = null;
   if (kind === 'butterfly' || kind === 'moth') {
     const moth = kind === 'moth', sx = sleep ? 0.3 : fr ? 0.6 : 1, body = moth ? tone(C2, -0.1) : '#2b2420';
@@ -12546,7 +12576,7 @@ function dinoFace(p, D, F, k, S, has, C, keepC, front) {
   const shut = (m) => m === 'blink' || has(m);
   F.eyes.slice(0, n).forEach((q, i) => {
     const [x, yc] = at(q), y = yc - 1, bg = p.col[y * p.W + x] || C, eyeC = kinEyeOn(bg, S);
-    kinEye(p, x, y, k, k.body === 'One eye' && i === n - 1 ? shut : has, bg, eyeC, front && i === 1 && k.eyes === 'Wink');
+    kinEye(p, x, y, k, k.body === 'One eye' && i === n - 1 ? shut : has, bg, eyeC, front && i === 1 && k.eyes === 'Wink', front && i === 1 ? 1 : -1);
     if (F.brow) for (const o of front ? [-1, 0, 1] : [-1, 0]) safe.put(x + o, y - 1, tone(C, -0.3));
     const dir = front && i === 0 ? -1 : 1;
     kinCheek(safe, x + dir, y + 2, k, dir);
@@ -12885,6 +12915,7 @@ function kinGrown(p, g) {
 // rest sits facing you again ('f-sit': kinRest, the city's still Kin, the maker's stage) and walks side on.
 function kinPixels(k, pose) {
   const S = KIN_SPECIES[k.species], f = kinForm(k), { view, has } = kinParse(pose), keepC = [];
+  kinEyeKeep = keepC;
   let { base } = kinParse(pose);
   // a dinosaur on its legs stands for you where anyone else sits (2026-12-20, Zoe: "make default view standing not
   // sitting"): the maker's stage, the thumbnails, the charm, and a still Kin in the city before it lies down

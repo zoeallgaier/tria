@@ -231,6 +231,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The eyes, redrawn** (2026-12-21): one `kinEye` for every rig; its `dir` is
+  out (-1 left or side on, 1 right) for lashes and a light eye's pupil; two glints.
 - **Dinosaurs in the round** (2026-12-21): one 3D model each (`kinDinoPixels`,
   `DINO_SHAPE`, `dinoCam`), turned for the front view; grown ones modelled at
   their size, never scaled up after (`p.fine`).

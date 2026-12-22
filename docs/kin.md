@@ -1,5 +1,49 @@
 # Kin, your Mini's companion
 
+## The eyes, redrawn (2026-12-21)
+
+Zoe: "redesign and refine polish all of the eyes for mini kin".
+
+All of them are one function, `kinEye`, that every rig calls, so this was one
+redraw. **The audit**: Sleepy read as a dash, nearly a blink; Sparkle and Big
+had one glint, so the eye was flat; Lashes flicked the same way on both eyes
+facing you (both right) and toward the nose side on, and fell off a shut or
+happy eye; a sleeping Kin's eyes were the same line as a blink; and on a dark
+coat the eye goes light (`kinEyeOn`), where a white glint on cream vanishes, so
+a penguin's Big eyes were blank patches.
+
+- **`dir`**, `kinEye`'s last argument: which way is OUT for this eye, -1 for a
+  left eye and a face side on, 1 for a right eye. Every right eye passes 1 (the
+  quad front, `kinFaceFront`, the flutter's `face`, the biped's `F.eyes`, the
+  crab's second stalk). Lashes and a light eye's pupil follow it; glints don't
+  (the light stays on one side).
+- **Dot**: unchanged, two tall, the base look.
+- **Sparkle**: 2x2, white glint top left, a soft low glint bottom right.
+- **Big**: 2x3, white glint top left, the iris the lower two rows, the low glint
+  bottom right.
+- **The low glint** is a lift of the iris; on a natural dark eye a warm brown
+  (`#6e4432`), never the grey a tone toward white gives.
+- **A light eye** (`KIN_EYE_LIGHT`, kinEyeOn's cream and gold, not a screen's
+  `S.glow`) gets a dark pupil where a dark eye gets the low glint, on the inner
+  side, so a pair looks at you: a black cat's gold eye is a cat's eye. The
+  Microduck's glowing lens is left as it was.
+- **Sleepy**: a lid three wide that droops one row at its outer end, the pupil
+  under its middle. Tried first: a flat lid over the pupil with a shadow at
+  the outer corner, which read as a frown.
+- **Happy, Wink**: the arch, as before.
+- **Lashes**: the dot with a flick at its outer corner (one beside, one above),
+  kept on a happy eye and a shut one.
+- **Shut**: a blink is the line, as before; **asleep** (`+sleep`) a soft curve,
+  sagging in the middle, so it never reads as the happy arch upside down.
+- The eye's own colours (the low glint, the pupil, the lid's shade) are kept off
+  the lighting: `kinPixels` points `kinEyeKeep` at the Kin's `keepC` while it
+  draws, and `kinEye` adds to it.
+
+Checked headless in WebKit: every form of every species in each eye style, two
+irises, with and without One eye, in 14 poses (79,968 sprites, none threw), and
+sheets of a light, a dark and a white coat, birds, a frog, the crab, the
+penguin and the Microduck, facing you and side on.
+
 ## The dinosaurs, in the round (2026-12-21)
 
 Zoe: "dinosaur front views are horrific. audit and redesign fully, redesign side
