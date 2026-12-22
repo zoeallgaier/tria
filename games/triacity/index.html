@@ -10432,13 +10432,26 @@ let kinEyeKeep = null;
 function kinEye(p, x, y, k, has, bg, eyeC, wink, dir = -1) {
   const asleep = has('sleep'), closed = has('blink') || asleep || has('yawn'), happy = has('happy') || (!closed && (k.eyes === 'Happy' || wink));
   // an iris a colour of its own: the low half of the eye, the top stays dark
-  const iris = k.iris && k.iris !== 'Natural' ? (KIN_IRIS.find(c => c[0] === k.iris) || KIN_IRIS[0])[1] : eyeC;
+  let iris = k.iris && k.iris !== 'Natural' ? (KIN_IRIS.find(c => c[0] === k.iris) || KIN_IRIS[0])[1] : eyeC;
   // the low glint: a lift of the iris, so it reads on any colour (a dark eye's a warm brown, never grey; gold's a pale gold)
-  const low = lum(iris) < 0.2 ? '#6e4432' : tone(iris, lum(iris) < 0.3 ? 0.42 : 0.5), lid = tone(bg, -0.22), put = (X, Y, c) => p.put(X, Y, c, KR.dot);
+  let low = lum(iris) < 0.2 ? '#6e4432' : tone(iris, lum(iris) < 0.3 ? 0.42 : 0.5), top = eyeC;
+  const lid = tone(bg, -0.22), put = (X, Y, c) => p.put(X, Y, c, KR.dot);
+  // A NEAR-BLACK COAT'S EYE, lit from inside (2026-12-21, Zoe: "redesign for kin with darker colored skin as well"):
+  // the same eye, the same glints in the same places, only its dark becomes a shine (kinEyeOn's honey or gold, or the
+  // iris lifted till it reads): deep at the top under the lid, the shine, a bright low glint. Nothing dark at its
+  // edge, so the black fur never eats its shape (a dark pupil there left a bracket that read as a frown).
+  const light = KIN_EYE_LIGHT.includes(eyeC);
+  if (light) {
+    const own = k.iris && k.iris !== 'Natural';
+    let s = own ? iris : eyeC;
+    while (lum(s) < 0.5) s = tone(s, 0.18);
+    // the shade under the lid: honey's and gold's toward a warm brown (gold darkened goes olive), an iris's its own
+    const deep = own ? tone(s, -0.3) : mix(s, '#7a3e1c', 0.42), bright = tone(s, 0.32);
+    if (kinEyeKeep) kinEyeKeep.push(s, deep, bright, KIN_WHITE);
+    eyeC = s; iris = s; low = bright; top = deep;
+  }
   if (kinEyeKeep) kinEyeKeep.push(low, lid, eyeC, iris, KIN_WHITE, KIN_EYE);
-  // a light eye (a dark coat's, kinEyeOn's own two, not a screen's glow) gets a dark pupil where a dark eye gets its
-  // low glint, on the inner side so a pair looks at you: a black cat's gold eye becomes a cat's eye
-  const lash = k.eyes === 'Lashes', light = KIN_EYE_LIGHT.includes(eyeC), inner = dir < 0 ? x + 1 : x, outer = dir < 0 ? x : x + 1;
+  const lash = k.eyes === 'Lashes';
   if (happy) { put(x - 1, y + 1, eyeC); put(x, y, eyeC); put(x + 1, y + 1, eyeC); if (lash) put(x + dir * 2, y + 1, eyeC); return; }
   if (closed) {
     if (asleep) { put(x - 1, y, eyeC); put(x, y + 1, eyeC); put(x + 1, y, eyeC); }
@@ -10448,20 +10461,18 @@ function kinEye(p, x, y, k, has, bg, eyeC, wink, dir = -1) {
   }
   if (k.eyes === 'Sleepy') {
     // the lid a line that droops at its outer end, the pupil peeking under its middle
-    put(x - dir, y, eyeC); put(x, y, eyeC); put(x + dir, y + 1, eyeC); put(x, y + 1, iris);
+    put(x - dir, y, eyeC); put(x, y, eyeC); put(x + dir, y + 1, eyeC); put(x, y + 1, light ? low : iris);
     return;
   }
   if (k.eyes === 'Big') {
     // two wide and three tall, the iris the lower two rows when it has a colour, two glints
-    if (light) { put(x, y - 1, eyeC); put(x + 1, y - 1, eyeC); put(outer, y, iris); put(outer, y + 1, iris); put(inner, y, KIN_EYE); put(inner, y + 1, KIN_EYE); return; }
-    put(x, y - 1, KIN_WHITE); put(x + 1, y - 1, eyeC);
+    put(x, y - 1, KIN_WHITE); put(x + 1, y - 1, top);
     for (const X of [x, x + 1]) { put(X, y, iris); put(X, y + 1, iris); }
     put(x + 1, y + 1, low);
     return;
   }
   if (k.eyes === 'Sparkle') {
-    if (light) { put(x, y, eyeC); put(x + 1, y, eyeC); put(outer, y + 1, iris); put(inner, y + 1, KIN_EYE); return; }
-    put(x, y, KIN_WHITE); put(x + 1, y, eyeC); put(x, y + 1, iris); put(x + 1, y + 1, low);
+    put(x, y, KIN_WHITE); put(x + 1, y, top); put(x, y + 1, iris); put(x + 1, y + 1, low);
     return;
   }
   put(x, y, eyeC); put(x, y + 1, iris);
@@ -10502,9 +10513,12 @@ function kinMouthSide(p, nx, ny, k) {
   if (k.mouth === 'Fang') { p.put(nx - 2, ny + 2, KIN_WHITE, KR.dot); return true; }
   return false;
 }
-// a dark coat gets light eyes, so a black cat's eyes still show (a screen's eyes glow, `S.glow`)
-const KIN_EYE_LIGHT = ['#f0c64a', '#e9e2d0'];
-const kinEyeOn = (bg, S) => (lum(bg) < 0.3 ? (S.glow || KIN_EYE_LIGHT[S.nose === KIN_PINK ? 0 : 1]) : KIN_EYE);
+// a near-black coat gets an eye lit from inside (kinEye draws it), so a black cat's eyes still show; a brown coat,
+// however dark, keeps the dark eye every other Kin has (it reads on anything at or over KIN_DARK). Gold for the
+// animals whose eyes are gold (the cats, the frog, the owl), honey for the rest; a screen's eyes glow, `S.glow`
+const KIN_EYE_LIGHT = ['#f0c64a', '#dca45e'], KIN_DARK = 0.22;
+const kinGoldEyed = (S) => ['Cat', 'Big cat', 'Frog', 'Owl'].some(n => KIN_SPECIES[n] === S);
+const kinEyeOn = (bg, S) => (lum(bg) < KIN_DARK ? (S.glow || KIN_EYE_LIGHT[kinGoldEyed(S) ? 0 : 1]) : KIN_EYE);
 // recolour the pixels of region `r` (or any of `rs`) where `fn(x, y)` holds
 const kinTint = (p, rs, fn, c) => p.tint((x, y, col, r) => (rs.includes(r) && fn(x, y) ? (typeof c === 'function' ? c(x, y, col) : c) : null));
 

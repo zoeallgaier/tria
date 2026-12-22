@@ -1,5 +1,36 @@
 # Kin, your Mini's companion
 
+## Eyes on a dark coat, lit from inside (2026-12-21)
+
+Zoe: "redesign for kin with darker colored skin as well make sure everything is
+consistent cohesive and beautiful".
+
+**The audit**: every coat under 0.3 got a cream or gold eye. A Dot was a pale
+slit with no pupil; on Sparkle and Big the dark pupil vanished into black fur,
+leaving a bracket that read as an angry brow; and dark BROWN coats (an otter, a
+dark big cat, a seal cat) got cream eyes they never needed, since a dark eye
+reads on them as well as their dark nose does.
+
+- **`KIN_DARK` (0.22)**: only a near-black coat gets a light eye. Brown at any
+  depth keeps the dark eye with its two glints every other Kin has.
+- **Honey or gold** (`KIN_EYE_LIGHT`, `#dca45e` and `#f0c64a`): gold for the
+  animals whose eyes are gold (`kinGoldEyed`: Cat, Big cat, Frog, Owl, so a
+  panther has gold), honey for the rest. Was cream for all but the pink-nosed.
+- **The same eye, lit from inside**: the shapes and glints don't change, only
+  the dark becomes the shine. Dot is one solid shine (as it's one solid dark on
+  a light coat); Sparkle and Big keep the white glint top left, the corner under
+  the lid a deep shade, the low glint a bright one; Sleepy's lid, Happy's arch,
+  shut eyes and lashes are drawn in the shine. **Nothing dark at its edge**, so
+  the fur never eats the shape.
+- **The deep shade** of honey and gold mixes toward a warm brown (`#7a3e1c`):
+  gold darkened plainly goes olive. A chosen iris is lifted until it reads
+  (lum 0.5) and shades as itself, so Blue stays blue.
+- The Microduck's glowing lens (`S.glow`) is left as it was.
+
+Checked headless in WebKit: the 79,968-sprite sweep (none threw), sheets of
+every near-black and dark brown coat facing you and side on, Blue on black, and
+the light coats and the Microduck unchanged.
+
 ## The eyes, redrawn (2026-12-21)
 
 Zoe: "redesign and refine polish all of the eyes for mini kin".
@@ -23,10 +54,9 @@ a penguin's Big eyes were blank patches.
   bottom right.
 - **The low glint** is a lift of the iris; on a natural dark eye a warm brown
   (`#6e4432`), never the grey a tone toward white gives.
-- **A light eye** (`KIN_EYE_LIGHT`, kinEyeOn's cream and gold, not a screen's
-  `S.glow`) gets a dark pupil where a dark eye gets the low glint, on the inner
-  side, so a pair looks at you: a black cat's gold eye is a cat's eye. The
-  Microduck's glowing lens is left as it was.
+- **A light eye** (superseded the same day, above: lit from inside, no dark
+  pupil) got a dark pupil on the inner side. The Microduck's glowing lens is
+  left as it was.
 - **Sleepy**: a lid three wide that droops one row at its outer end, the pupil
   under its middle. Tried first: a flat lid over the pupil with a shadow at
   the outer corner, which read as a frown.
