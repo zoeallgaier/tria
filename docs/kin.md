@@ -1,5 +1,20 @@
 # Kin, your Mini's companion
 
+## The switch slides, the corner icons are back (2026-12-22)
+
+Zoe: "keep the icons for mini and kin in the customizations pages and make the
+switcher a more beautiful on brand animation that wont effect performance", then
+"too much animation keep it clean. use the icons in the corner as they are on the
+game". The bar's corner discs show again once you live here: the dog face in the
+Mini maker (`#mkKin`, `hidden = !home`), the person in the Kin maker (`#kmMini`).
+Both are drawn once as `#ico-mini` and `#ico-kin` in a sprite before the makers.
+The Mini | Kin segment keeps its labels only. Its thumb is one `.mk-seg::before`
+under both sides, and it slides over from the side you left only on a switch
+(`.maker.instant`), `--dur-quick` on the signature `--ease`. That is a transform
+on one layer, with nothing else moving and no reflow, and none at all under
+reduced motion. A first try with icons in the segment, a `--spring` and a hop was
+too much and was taken out the same day.
+
 ## Eyes on a dark coat, lit from inside (2026-12-21)
 
 Zoe: "redesign for kin with darker colored skin as well make sure everything is
