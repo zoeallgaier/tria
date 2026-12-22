@@ -397,8 +397,9 @@ html.face body{display:none}
 .mk-seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--text) 7%,transparent)}
 .mk-seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 #kmSeg::before{transform:translateX(100%)}
-.mk-seg button{position:relative;min-width:76px;min-height:38px;padding:0 16px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--muted);
+.mk-seg button{position:relative;display:grid;place-items:center;min-width:56px;min-height:38px;padding:0;border:0;border-radius:999px;background:transparent;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--muted);
   transition:color var(--dur-quick) var(--ease)}
+.mk-seg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mk-seg button[aria-selected="true"]{color:var(--text)}
 .maker.instant #mkSeg::before{animation:seg-from-r var(--dur-quick) var(--ease)}
 .maker.instant #kmSeg::before{animation:seg-from-l var(--dur-quick) var(--ease)}
@@ -497,12 +498,12 @@ html.face body{display:none}
 </div>
 <p class="prompt" id="prompt" hidden aria-live="polite"></p>
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
-<!-- the makers' two icons, drawn once: the bar's corner discs <use> them -->
+<!-- the makers' two icons, drawn once: the Mini | Kin switch <use>s them -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ico-mini" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></symbol><symbol id="ico-kin" viewBox="0 0 24 24"><path d="M7.2 7.4C6 5.6 3.8 5.8 3.3 7.8l-.6 3.9c-.2 1.3 1.3 1.9 2.1.8l1.7-2.3"/><path d="M16.8 7.4c1.2-1.8 3.4-1.6 3.9.4l.6 3.9c.2 1.3-1.3 1.9-2.1.8l-1.7-2.3"/><path d="M6.5 10.5C6.5 7.8 9 6.2 12 6.2s5.5 1.6 5.5 4.3v3c0 3.4-2.5 5.8-5.5 5.8s-5.5-2.4-5.5-5.8z"/><path d="M9.6 12.1h.01M14.4 12.1h.01"/><path d="M11 15.2h2l-1 1.1z"/></symbol></svg>
 <section class="maker" id="maker" hidden aria-label="Your Mini">
   <header class="bar">
     <button class="disc" id="mkX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2><div class="mk-seg" id="mkSeg" role="tablist" aria-label="Make" hidden><button type="button" role="tab" aria-selected="true">Mini</button><button type="button" role="tab" aria-selected="false" data-go="kin">Kin</button></div></div>
+    <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2><div class="mk-seg" id="mkSeg" role="tablist" aria-label="Make" hidden><button type="button" role="tab" aria-selected="true" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="kin" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div></div>
     <button class="disc mk-switch" id="mkKin" type="button" aria-label="Your Kin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button>
   </header>
   <div class="mk-body">
@@ -522,8 +523,8 @@ html.face body{display:none}
 <section class="maker" id="kinMaker" hidden aria-label="Your Kin">
   <header class="bar">
     <button class="disc" id="kmX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2><div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini">Mini</button><button type="button" role="tab" aria-selected="true">Kin</button></div></div>
-    <button class="disc mk-switch" id="kmMini" type="button" aria-label="Your Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button>
+    <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2><div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div></div>
+    <button class="disc mk-switch" id="kmMini" type="button" aria-label="Your Mini" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button>
   </header>
   <div class="km-yours" id="kmYours" role="radiogroup" aria-label="Your Kin"></div>
   <div class="mk-body">
@@ -9344,7 +9345,7 @@ function openMaker(first) {
   $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}">${label}</button>`).join('');
   $('#maker').classList.toggle('instant', performance.now() - makerGone < 250);
   $('#maker').hidden = false;
-  $('#mkKin').hidden = !home; mkThen = null; mkSheet = null; mkSheetUp = false;
+  $('#mkKin').hidden = true; mkThen = null; mkSheet = null; mkSheetUp = false;
   mkHintNow(); paintFoot(); paintOpts(); mkLoop(true);
 }
 // the line under your name: a first Mini says what this is; an edit, once changed, says you can hold to compare
