@@ -39,6 +39,16 @@ Mini. Before, the Kin maker drew at 5x to the Mini's 3x and cut its stage to
 each Kin. A Kin stands on the floor where a Mini does (its two rows under the feet
 come back off). The Fits tab's line ("A fit changes your clothes...") is gone.
 
+**Your Kin and Outfits are one picker** (2026-12-22, Zoe: "make outfits and kin
+the same style and base it off of the edit profile color picker menu"): both
+sheets are `pickerHtml`, Edit profile's Theme sheet (app.css `.swatches`) in the
+city (`.pk`, `.pk-i`, `.pk-d`, `.pk-n`): three across, a 72px disc a choice with
+its name under it, the rest stood back at .62, the one you have in the two rings
+with its name bold. A disc holds the Kin or your Mini in the outfit drawn 1:1
+(`drawKinThumb` at 1, `drawMini1`), so sizes stay true. The Kin out with you
+wears a dot (`.pk-dot`); New Kin, Save this and Take off rack are discs with a
++ or a minus. The Kin strip's `.km-y` and the rack's `.fit` tiles are gone.
+
 **Your saved Kin sit where Shuffle was** (2026-12-22, Zoe: "put my saved kin
 where shuffle was", "with an icon"): the strip under the bar (`#kmYours`) is
 gone. Once you have a Kin the foot leads with a paw (`data-foot="mine"`, the

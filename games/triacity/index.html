@@ -252,7 +252,6 @@ html.face body{display:none}
 .opt{justify-content:flex-start}
 .opt-nm{white-space:normal;text-overflow:clip;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .fit span{font-size:.85rem}
-.fit-ico{width:28px;height:28px;margin:30px 0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .mk-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 4px;padding:0 10px}
 /* a colour is Tria's own swatch, as the profile's colour sheet draws it (Zoe, 2026-12-03: "make color swatches the same
    size as profile color option menu"): a 56px disc, and the pick ringed twice, ink outside and pale inside, so the ring
@@ -284,15 +283,22 @@ html.face body{display:none}
 /* KIN (2026-12-20): the switch between the two makers sits in the bar's right; a Kin's Yours grid marks the one
    out with you; its name is a 16px field (every field is 16px or more, or iOS zooms the page) */
 /* your Kin, up top as faces (Zoe, 2026-12-20: "put yours up top with the icons for easier access") */
-.km-yours{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:4px 6px}
-.mk-foot .pill.ic{flex:0 0 auto;min-width:64px;padding:0 18px}
-.mk-foot .pill.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.km-y{flex:none;position:relative;width:52px;height:52px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--text);
-  background:color-mix(in srgb,var(--text) 5%,transparent)}
-.km-y[aria-checked="true"]{background:color-mix(in srgb,var(--heart) 16%,transparent);box-shadow:inset 0 0 0 2px var(--heart)}
-.km-y canvas{image-rendering:pixelated;max-width:40px;max-height:40px}
-.km-y svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.km-y .km-dot{position:absolute;right:3px;bottom:3px;width:9px;height:9px;border-radius:50%;background:var(--heart);box-shadow:0 0 0 2px var(--bg)}
+/* THE PICKER (2026-12-22, Zoe: "make outfits and kin the same style and base it off of the edit profile color picker
+   menu"): Your Kin and Outfits are Edit profile's Theme sheet (app.css .swatches): three across, a disc a choice with
+   its name under it, the rest stood back at .62, the one you have in the two rings and its name bold. What is in a
+   disc is drawn 1:1, as the city draws it, so a Kin and an outfit keep their true size */
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem .1rem;padding:.55rem .15rem .15rem}
+.pk-i{position:relative;display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.25rem .1rem;border:0;background:none;font:inherit;color:var(--muted);cursor:pointer}
+.pk-i[aria-checked="false"]{opacity:.62}
+.pk-d{position:relative;display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:var(--surface-2);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 15%,transparent);transition:transform .12s var(--ease)}
+.pk-i[aria-checked="true"] .pk-d{box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff 72%,transparent),0 0 0 2px var(--text)}
+.pk-i:active .pk-d{transform:scale(.94)}
+.pk-d canvas{image-rendering:pixelated}
+.pk-d svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.pk-n{max-width:100%;font-size:.74rem;line-height:1.1;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-i[aria-checked="true"] .pk-n{color:var(--text);font-weight:700}
+.pk-dot{position:absolute;right:4px;bottom:4px;width:10px;height:10px;border-radius:50%;background:var(--heart);box-shadow:0 0 0 2px var(--bg)}
 .km-fams{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 4px}
 /* THE FAMILY, a filter (Zoe, 2026-12-20: "instead of a bunch pills for the species family lets use a filters kind of
    like audience filter but with icons for each of the families", "make it full width"): one quiet pill the pane's
@@ -421,7 +427,7 @@ html.face body{display:none}
   background:color-mix(in srgb,var(--text) 5%,transparent);border:var(--pill-edge);outline:none;-webkit-appearance:none;appearance:none}
 .km-find-in:focus{border-color:color-mix(in srgb,var(--heart) 60%,transparent)}
 /* focus you can see, from a keyboard (a finger never draws it) */
-.maker :is(.tab,.part,.opt,.fit,.sw,.sw-n,.mk-pick,.km-fam,.km-find-b,.km-y,.pill,.disc,.mk-seg button,.km-nm,.mk-stage,.km-fam-row):focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.maker :is(.tab,.part,.opt,.fit,.sw,.sw-n,.mk-pick,.km-fam,.km-find-b,.pk-i,.pill,.disc,.mk-seg button,.km-nm,.mk-stage,.km-fam-row):focus-visible{outline:2px solid var(--text);outline-offset:2px}
 /* a short phone keeps the most room for the grid: you a size down, no line under your name */
 @media (max-height:760px){.mk-show{padding-bottom:4px}.mk-name{font-size:1.2rem}.mk-hint{display:none}}
 @media (min-width:760px){.mk-name{font-size:1.6rem}}
@@ -9363,12 +9369,19 @@ function sheetHtml(title, body, still) {
 }
 const ICON_HANGER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6a2 2 0 1 1 2.6 1.9c-.4.1-.6.5-.6.9V10"/><path d="M12 10 3.4 16.2c-.8.6-.4 1.8.6 1.8h16c1 0 1.4-1.2.6-1.8z"/></svg>';
 // the rack's sheet: what you have on, to save or take off the rack, then each outfit drawn on you
+// THE PICKER's grid: each item a disc (`pic`) and a name; `on` true or false makes it a radio, null an action (+)
+const PK_ADD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>', PK_TAKE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>';
+const pickerHtml = (label, items) => `<div class="pk" role="radiogroup" aria-label="${esc(label)}">` + items.map(it =>
+  `<button class="pk-i" type="button" ${it.attr}${it.on == null ? '' : ` role="radio" aria-checked="${it.on}"`}><span class="pk-d">${it.pic}</span><span class="pk-n">${it.name}</span></button>`).join('') + '</div>';
+function drawMini1(c, m) {
+  const s = miniSpr(m, 'stand', false, false);
+  c.width = s.width; c.height = s.height; c.style.width = s.width + 'px'; c.style.height = s.height + 'px';
+  const g = c.getContext('2d'); g.clearRect(0, 0, s.width, s.height); g.drawImage(s, 0, 0);
+}
 function rackHtml() {
   const rack = home.outfits || [], on = rack.findIndex(f => wearing(draft, f));
-  const first = on >= 0 ? ['drop', 'Take off rack', 'M6 12h12'] : rack.length < RACK_MAX ? ['save', 'Save this', 'M12 6v12M6 12h12'] : null;
-  return `<div class="mk-fits wrap" role="radiogroup" aria-label="Outfits">` +
-    (first ? `<button class="fit" type="button" data-rack="${first[0]}"><svg class="fit-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${first[2]}"/></svg><span>${first[1]}</span></button>` : '') +
-    rack.map((f, i) => `<button class="fit" type="button" role="radio" data-rack="${i}" aria-checked="${i === on}" aria-label="Outfit ${i + 1}"><canvas aria-hidden="true"></canvas></button>`).join('') + `</div>`;
+  const first = on >= 0 ? { attr: 'data-rack="drop"', pic: PK_TAKE, name: 'Take off rack' } : rack.length < RACK_MAX ? { attr: 'data-rack="save"', pic: PK_ADD, name: 'Save this' } : null;
+  return pickerHtml('Outfits', [...(first ? [first] : []), ...rack.map((f, i) => ({ attr: `data-rack="${i}"`, on: i === on, pic: '<canvas aria-hidden="true"></canvas>', name: `Outfit ${i + 1}` }))]);
 }
 function paintFoot() {
   const g = mkSheet && GROUP_OF[mkSheet];
@@ -9378,7 +9391,7 @@ function paintFoot() {
   $('#mkFoot').innerHTML = sheet + (asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
     (home ? `<button class="pill tight ic" type="button" data-foot="rack" aria-label="Outfits">${ICON_HANGER}</button>` : '') +
     `<button class="pill go" type="button" data-foot="done">${makerFirst && !home ? 'Move in' : 'Done'}</button>`;
-  if (mkRack) for (const b of document.querySelectorAll('#mkFoot canvas')) drawThumb(b, applyFit({ ...draft }, home.outfits[+b.parentNode.dataset.rack]), 'full');
+  if (mkRack) for (const c of document.querySelectorAll('#mkFoot .pk canvas')) drawMini1(c, applyFit({ ...draft }, home.outfits[+c.closest('[data-rack]').dataset.rack]));
   if (g) { const on = $('#mkFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 }
 // a colour as a picker pill: its swatch, its label small over its pick, a chevron
@@ -13445,12 +13458,13 @@ function openKinMaker(id) {
 // YOUR KIN (2026-12-22): the faces sit in a sheet raised by the foot's paw, where Shuffle was
 function kmYoursHtml() {
   const K = myKinHome();
-  return `<div class="km-yours" role="radiogroup" aria-label="Your Kin">` + K.list.map(x => `<button class="km-y" type="button" role="radio" data-kin="${esc(x.id)}" aria-checked="${x.id === kmDraft.id && !kmNew}" aria-label="${esc(x.name)}${x.id === K.out ? ', out with you' : ''}"><canvas aria-hidden="true"></canvas>${x.id === K.out ? '<i class="km-dot" aria-hidden="true"></i>' : ''}</button>`).join('')
-    + (K.list.length < KIN_MAX ? `<button class="km-y" type="button" role="radio" data-kin="new" aria-checked="${kmNew}" aria-label="New Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>` : '') + '</div>';
+  return pickerHtml('Your Kin', [...K.list.map(x => ({ attr: `data-kin="${esc(x.id)}"`, on: x.id === kmDraft.id && !kmNew, name: esc(x.name) + (x.id === K.out ? '<span class="sr-only">, out with you</span>' : ''),
+    pic: '<canvas aria-hidden="true"></canvas>' + (x.id === K.out ? '<i class="pk-dot" aria-hidden="true"></i>' : '') })),
+    ...(K.list.length < KIN_MAX ? [{ attr: 'data-kin="new"', on: kmNew || null, pic: PK_ADD, name: 'New Kin' }] : [])]);
 }
 function kmYoursDraw(box) {
   const K = myKinHome();
-  box.querySelectorAll('[data-kin]').forEach(b => { const c = b.querySelector('canvas'), x = K.list.find(y => y.id === b.dataset.kin); if (c && x) drawKinThumb(c, x, 1); });
+  for (const c of box.querySelectorAll('.pk canvas')) { const x = K.list.find(y => y.id === c.closest('[data-kin]').dataset.kin); if (x) drawKinThumb(c, x, 1); }
 }
 function kmLoad(k) {
   kmNew = !k;
