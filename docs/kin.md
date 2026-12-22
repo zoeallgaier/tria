@@ -1,5 +1,26 @@
 # Kin, your Mini's companion
 
+## The Family is a row of icon pills (2026-12-22)
+
+Zoe, 2026-12-22: "instead of a dropdown switcher for kin species use a row of
+all the icons like the existing pills". The Species tab's Family is one row
+(`.km-fam-pills`): every family a part chip (`.part.km-fp`) wearing only its
+glyph, a 44px circle (Zoe: "make em circles", "they need to meet hig ie 44px"),
+the live one washed with `--pill-band` as a chosen chip is (`aria-checked`, a
+radiogroup, each named for its family). Nine 44s don't fit a phone and two rows
+of them read as a grid ("looks like ass"), so the row slides as the part chips'
+strip does, its far edge faded, and `kmPaint` centres the live one in it. Find
+an animal is the row's last pill. The family's name heads the grid under it, the
+animal you're on beside it ("Birds Chicken"). A tap takes the family's first
+animal (`kmSet('family', …)`); the family you're in does nothing.
+
+Before (2026-12-20 to 2026-12-22): a full-width pill (`.km-fam`) with the
+family's glyph and a chevron that raised a sheet of the families, each with a
+line of who's in it (`kmFams`, `kinFamilyLine`). Before that, pills of names.
+The glyphs are `KIN_FAMILY_GLYPH`, Tria's line icons: a paw, a songbird, a
+tortoise, a frog, a fish, a sauropod, a butterfly, a sparkle for Mythical. A new
+family needs its glyph there, or it wears the sparkle.
+
 ## The big cats' coats, redrawn (2026-12-22)
 
 Zoe: "redesign the spots stripes manes etc of big cats of kin min city".
@@ -447,8 +468,8 @@ What each maker is now (`games/triacity/index.html`):
   Ears, Mouth, Nose, Cheeks; Extras: Wear or Orb), each tab remembering its part
   (`kmPartOf`). A chip strip shows only when a tab has two or more parts.
 - **The colour pill and its sheet** (`pickHtml`, `sheetHtml`, `mkSheet`,
-  `kmSheet`). In a part that has pictures, a colour is a full-width pill, the
-  Family filter's pill made general: its swatch, the label small over the
+  `kmSheet`). In a part that has pictures, a colour is a full-width pill (the
+  old Family filter's pill made general): its swatch, the label small over the
   colour's name, a chevron. Two pills share a row. A tap raises the confirmation
   sheet's material over a **clear** dim with every swatch named under it
   (`.sw-n`, colour is never the only cue); a pick lands at once and the sheet
@@ -467,8 +488,9 @@ What each maker is now (`games/triacity/index.html`):
   snout can sit centred). Eyes show the eyes and Mouth the mouth, on any body
   plan, with nothing written per species. Nothing differs, or the box is most
   of the Kin: the whole Kin. Animals, breeds, Body and orbs are never cut.
-- **Find an animal** (`kmFind`, `kmFindHits`): a search disc beside the Family
-  filter turns the row into a 16px field; it finds a Kin in every family by the
+- **Find an animal** (`kmFind`, `kmFindHits`): the search pill at the end of the
+  families' row (a disc beside the Family filter until 2026-12-22) turns the row
+  into a 16px field; it finds a Kin in every family by the
   animal's name or a breed's ("corgi" is the Dog's Corgi), and a pick takes that
   animal and that breed (`kmSet('find', …)`, `KM_SEP`). Typing redraws only the
   results, so the caret stays.

@@ -308,29 +308,6 @@ html.face body{display:none}
 @keyframes pk-del-in{from{transform:scale(.3);opacity:0}}
 @media (prefers-reduced-motion: reduce){.pk-del{animation:none}.pk-i.is-leaving{transition:none}}
 .km-fams{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 4px}
-/* THE FAMILY, a filter (Zoe, 2026-12-20: "instead of a bunch pills for the species family lets use a filters kind of
-   like audience filter but with icons for each of the families", "make it full width"): one quiet pill the pane's
-   width, the family's glyph and name, a chevron at the far end, that raises Tria's sheet. Its rows are the audience sheet's (.aud-mode in app.css, kept equal by hand): a 44px disc of
-   --surface-2 with the glyph, the name over a line of who's in it, the live one washed and ticked in your colour */
-.km-fam{align-self:stretch;display:flex;align-items:center;gap:10px;min-height:48px;margin:0 14px;padding:0 16px 0 6px;border-radius:999px;cursor:pointer;
-  font-weight:700;font-size:.92rem;color:var(--text);background:transparent;border:var(--pill-edge);transition:transform var(--dur-quick) var(--ease)}
-.km-fam:active{transform:scale(.97)}
-.km-fam .km-fam-ico{width:32px;height:32px}
-.km-fam > span:not(.km-fam-ico){flex:1 1 auto;min-width:0;text-align:left}
-.km-fam > svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.km-fam-ico{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--surface-2);color:var(--text)}
-.km-fam-ico svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.km-fams-sheet{max-height:calc(100% - 60px - env(safe-area-inset-top,0px))}
-.km-fams-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 8px}
-.km-fam-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 .85rem;width:100%;padding:.6rem .75rem;border:0;border-radius:var(--radius-row-lg,20px);
-  background:none;color:var(--text);text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent;transition:background var(--dur-quick) var(--ease)}
-.km-fam-row:active{background:color-mix(in srgb,var(--text) 6%,transparent)}
-.km-fam-row[aria-checked="true"]{background:color-mix(in srgb,var(--heart) 10%,transparent)}
-.km-fam-t{min-width:0;font-weight:700;font-size:1rem;line-height:1.2}
-.km-fam-t small{display:block;margin-top:2px;font-weight:400;font-size:.84rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.km-fam-tick{width:20px;height:20px;fill:none;stroke:var(--heart);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.6);
-  transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
-.km-fam-row[aria-checked="true"] .km-fam-tick{opacity:1;transform:none}
 .km-out{display:block;font-weight:700;font-size:.7rem;color:var(--heart)}
 .km-new .opt-pic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;align-self:center}
 .km-acts{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 0}
@@ -385,7 +362,7 @@ html.face body{display:none}
 .sw-n[aria-checked="true"]{color:var(--text)}
 .sw-n[aria-checked="true"] .sw i{box-shadow:inset 0 0 0 2px color-mix(in srgb,#fff 72%,transparent),0 0 0 2px var(--text)}
 .sw-n:active .sw{transform:scale(.94)}
-/* THE PICKER PILL: the Family filter's pill made general (.km-fam), the label small over the pick */
+/* THE PICKER PILL: a quiet pill, a swatch disc at its start, the label small over the pick */
 .mk-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding:0 14px}
 .mk-pick{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:0 14px 0 6px;border-radius:999px;cursor:pointer;color:var(--text);
   background:transparent;border:var(--pill-edge);font:inherit;text-align:left;transition:transform var(--dur-quick) var(--ease)}
@@ -394,7 +371,7 @@ html.face body{display:none}
 .mk-pick > span{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;font-weight:700;font-size:.95rem;line-height:1.2}
 .mk-pick > span small{font-weight:400;font-size:.76rem;color:var(--muted)}
 .mk-pick > span b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk-pick > svg,.km-fam > svg.km-find-go{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mk-pick > svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* the sheet of colours: the confirmation sheet's material, over a CLEAR dim (you stay in view, changing) */
 .ask-scrim.clear{background:transparent;animation:none}
 .mk-cs{max-height:min(62%,520px)}
@@ -431,14 +408,13 @@ html.face body{display:none}
   color:var(--bg);background:var(--text)}
 /* FIND AN ANIMAL: the Family pill and a search disc share a row; searching, the row is a 16px field */
 .km-find-row{display:flex;gap:8px;align-items:center;padding:0 14px}
-.km-find-row .km-fam{flex:1 1 auto;margin:0}
 .km-find-b{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;cursor:pointer;color:var(--text);background:transparent;border:var(--pill-edge)}
 .km-find-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .km-find-in{flex:1 1 auto;min-width:0;min-height:48px;padding:0 18px;border-radius:999px;font:400 16px/1 'Oxygen',system-ui,sans-serif;color:var(--text);
   background:color-mix(in srgb,var(--text) 5%,transparent);border:var(--pill-edge);outline:none;-webkit-appearance:none;appearance:none}
 .km-find-in:focus{border-color:color-mix(in srgb,var(--heart) 60%,transparent)}
 /* focus you can see, from a keyboard (a finger never draws it) */
-.maker :is(.tab,.part,.opt,.fit,.sw,.sw-n,.mk-pick,.km-fam,.km-find-b,.pk-i,.pill,.disc,.mk-seg button,.km-nm,.mk-stage,.km-fam-row):focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.maker :is(.tab,.part,.opt,.fit,.sw,.sw-n,.mk-pick,.km-find-b,.pk-i,.pill,.disc,.mk-seg button,.km-nm,.mk-stage):focus-visible{outline:2px solid var(--text);outline-offset:2px}
 /* a short phone keeps the most room for the grid: you a size down, no line under your name */
 @media (max-height:760px){.mk-show{padding-bottom:4px}.mk-name{font-size:1.2rem}.mk-hint{display:none}}
 @media (min-width:760px){.mk-name{font-size:1.6rem}}
@@ -476,6 +452,20 @@ html.face body{display:none}
 #kinMaker .mk-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .mk-picks > :only-child{grid-column:1 / -1}
 #kinMaker .km-find-row{gap:var(--km-gap);padding:0 var(--km-g)}
+/* THE FAMILIES (2026-12-22): every family a part chip with its glyph, the live one washed as a chosen chip is;
+   Find closes the row. Circles (Zoe: "make em circles"), 44 round ("they need to meet hig ie 44px"). Nine 44s
+   don't fit a phone, and two rows of them read as a grid ("looks like ass"), so it is ONE row that slides as the
+   part chips' strip does (.mk-parts), its far edge faded, the live one scrolled into view */
+.km-fam-pills{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px var(--km-g);scrollbar-width:none;overscroll-behavior-x:contain;
+  -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.km-fam-pills::-webkit-scrollbar{display:none}
+.km-fam-pills > :last-child{margin-right:22px}
+.km-fp{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.km-fp::after{inset:0}
+.km-fp[aria-checked="true"]{color:var(--text)}
+.km-fp[aria-checked="true"]::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
+.km-fp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.km-fp[data-km="find"] svg{width:20px;height:20px;stroke-width:2}
 #kinMaker .km-acts{gap:var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .mk-parts{padding:8px var(--km-g) 0}
 /* a step with nothing in it for this animal (Breed, for one that comes in one kind) is there but dimmed */
@@ -8772,7 +8762,7 @@ addEventListener('keydown', (e) => {
   if (!$('#maker').hidden) { if (e.key === 'Escape') { if (mkSheet || mkRack) { mkSheet = null; mkRack = false; paintFoot(); } else leaveMaker(); } return; }
   if (!$('#kinMaker').hidden) {
     if (e.key !== 'Escape') return;
-    if (kmSheet || kmFams || kmMine) { kmSheet = null; kmFams = false; kmMine = false; kmFoot(); }
+    if (kmSheet || kmMine) { kmSheet = null; kmMine = false; kmFoot(); }
     else if (e.target && e.target.closest && e.target.closest('input')) { if (kmFind != null) { kmFind = null; kmPaint(false); } }
     else kmLeave(null);
     return;
@@ -13894,7 +13884,7 @@ function drawKinOver(it, y) {
    form, BODY the colours, pattern and body (a three-legged dog, one on wheels; never shuffled), FACE the eyes and
    the rest, EXTRAS what it wears and the Kin's own buttons; the NAME is tapped under the stage and edited there. The bar's Mini
    and the Mini maker's Kin switch between the two ════ */
-let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmRemove = false, kmNew = false, kmFams = false, kmMine = false;
+let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmRemove = false, kmNew = false, kmMine = false;
 let kmRaf = 0, kmLast = 0, kmT = 0, kmSeq = null, kmBlinkAt = 2, kmWagAt = 5, kmShown = '', kmBurst = null, kmPics = [];
 // the tabs as the Mini maker's are (Zoe, 2026-12-20: "remove coat wear, etc in favor of more depthful
 // customizations like minis"): what it is, its body, its face, what it wears, its name. Your Kin are the strip up top
@@ -13933,9 +13923,6 @@ const KIN_FAMILY_GLYPH = {
   Bugs: '<path d="M12 9v10"/><path d="M12 10.5C10.6 6.8 7.4 4.6 5.1 5.3c-2.3.7-1.9 4.6.6 6.2-2.2 1.2-2.2 4.6.1 5.4 2.3.8 5-1.6 6.2-3.9 1.2 2.3 3.9 4.7 6.2 3.9 2.3-.8 2.3-4.2.1-5.4 2.5-1.6 2.9-5.5.6-6.2-2.3-.7-5.5 1.5-6.9 5.2z"/><path d="M12 9l-1.6-3M12 9l1.6-3"/>',
   Mythical: '<path d="M11 3.5c.6 4.3 2.7 6.4 7 7-4.3.6-6.4 2.7-7 7-.6-4.3-2.7-6.4-7-7 4.3-.6 6.4-2.7 7-7z"/><path d="M18.5 15v5M16 17.5h5"/>',
 };
-const kinFamilyIco = (f) => `<span class="km-fam-ico" aria-hidden="true"><svg viewBox="0 0 24 24">${KIN_FAMILY_GLYPH[f[0]] || KIN_FAMILY_GLYPH.Mythical}</svg></span>`;
-// who's in it, as a line under its name: the first few that fit one line (three at most), "and more" when there are
-const kinFamilyLine = (f) => { const n = f[1].filter(x => KIN_SPECIES[x]), a = n.slice(0, 3); while (a.length > 2 && a.join(', ').length > 22) a.pop(); return n.length > 3 ? `${a.join(', ')} and more` : a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a.join(''); };
 const KM_BREED = { Dog: 'Breed', Cat: 'Breed', Bear: 'Kind', Bunny: 'Breed', Pig: 'Breed', Sheep: 'Breed', Goat: 'Breed', Cow: 'Breed', Horse: 'Breed', Alpaca: 'Breed', 'Guinea pig': 'Breed', Chicken: 'Kind', Duck: 'Kind', Dragon: 'Type' };
 const kmKey = (k) => kinKey(k) + '|' + k.name;
 const kmDirty = () => !!kmDraft && kmKey(kmDraft) !== kmSaved;
@@ -13971,7 +13958,7 @@ function kmLoad(k) {
   kmNew = !k;
   kmDraft = k ? { ...k } : freshKin(KIN_NAMES[0]);
   kmSaved = k ? kmKey(kmDraft) : '';
-  kmAsking = false; kmRemove = false; kmFams = false; kmMine = false; kmThen = null;
+  kmAsking = false; kmRemove = false; kmMine = false; kmThen = null;
   kmSheet = null; kmSheetUp = false; kmFind = null; kmCompare = false;
   kmHead();
 }
@@ -14145,10 +14132,12 @@ function kmPaint(fresh = true) {
   if (p.id === 'animal') {
     const fam = kinFamily(k.species);
     if (kmFind == null) {
-      // the Family filter (its sheet, kmFoot) and Find beside it
-      h += `<div class="km-find-row"><button class="km-fam" type="button" data-km="fams" aria-haspopup="dialog" aria-label="Family, ${esc(fam[0])}">${kinFamilyIco(fam)}<span>${esc(fam[0])}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>` +
-        `<button class="km-find-b" type="button" data-km="find" aria-label="Find an animal">${KM_FIND_ICO}</button></div>`;
-      h += kmGroup('species', '', fam[1].filter(n => KIN_SPECIES[n]).map(n => [n, n, kinDefault(n)]), k.species, null, false, fam[0]);
+      // THE FAMILIES, a row of icon pills (2026-12-22, Zoe: "instead of a dropdown switcher for kin species use a row
+      // of all the icons like the existing pills"): every family's glyph at once, the live one washed as a part chip
+      // is, Find the row's last; the family's name heads the grid under it
+      h += `<div class="km-fam-pills" role="radiogroup" aria-label="Family">` + KIN_FAMILIES.map(x => `<button class="part km-fp" type="button" role="radio" data-km="fam" data-v="${esc(x[0])}" aria-checked="${x === fam}" aria-label="${esc(x[0])}"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH[x[0]] || KIN_FAMILY_GLYPH.Mythical}</svg></button>`).join('') +
+        `<button class="part km-fp" type="button" data-km="find" aria-label="Find an animal">${KM_FIND_ICO}</button></div>`;
+      h += kmGroup('species', fam[0], fam[1].filter(n => KIN_SPECIES[n]).map(n => [n, n, kinDefault(n)]), k.species, null, false, fam[0]);
     } else {
       h += `<div class="km-find-row"><input class="km-find-in" id="kmFindIn" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Find an animal or breed" aria-label="Find an animal or breed" value="${esc(kmFind)}">` +
         `<button class="km-find-b" type="button" data-km="unfind" aria-label="Stop finding"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="kmFindRes">${kmFindGrid()}</div>`;
@@ -14192,6 +14181,9 @@ function kmPaint(fresh = true) {
   }
   box.innerHTML = h;
   kmDrawGroups(box);
+  // the families' row slides: the live one stays in view (a later family's pick would otherwise land back at the start)
+  const fr = box.querySelector('.km-fam-pills'), fo = fr && fr.querySelector('[aria-checked="true"]');
+  if (fo) fr.scrollLeft = Math.max(0, fo.offsetLeft + fo.offsetWidth / 2 - fr.clientWidth / 2);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } else box.scrollTop = y;
   const fi = $('#kmFindIn'); if (fi && kmFindFocus) { kmFindFocus = false; fi.focus(); }
   kmFoot(); kmHintNow();
@@ -14215,15 +14207,9 @@ function kmHintNow() {
 }
 function kmFoot() {
   const f = $('#kmFoot');
-  const fam = kinFamily(kmDraft.species);
   const sheet = kmSheet ? sheetHtml(kmSwatchLabel(kmSheet), kmSwatchesHtml(kmSheet), kmSheetUp) : kmMine ? sheetHtml('Your Kin', kmYoursHtml(), kmSheetUp) : '';
   kmSheetUp = !!(kmSheet || kmMine);
-  f.innerHTML = (sheet ? sheet : kmFams ? `<div class="ask-scrim" data-foot="keep"></div><div class="ask-sheet km-fams-sheet" role="dialog" aria-modal="true" aria-label="Family">` +
-      `<span class="ask-grab" aria-hidden="true"></span><p class="ask-title">Family</p><div class="km-fams-list" role="menu">` +
-      KIN_FAMILIES.map(x => `<button class="km-fam-row" type="button" role="menuitemradio" aria-checked="${x === fam}" data-foot="fam" data-v="${esc(x[0])}">${kinFamilyIco(x)}` +
-        `<span class="km-fam-t">${esc(x[0])}<small>${esc(kinFamilyLine(x))}</small></span><svg class="km-fam-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('') +
-      `</div></div>`
-    : kmRemove ? askMenu(`Remove ${esc(kmDraft.name)}? This can’t be undone.`, 'remove', `Remove ${esc(kmDraft.name)}`)
+  f.innerHTML = (sheet ? sheet : kmRemove ? askMenu(`Remove ${esc(kmDraft.name)}? This can’t be undone.`, 'remove', `Remove ${esc(kmDraft.name)}`)
     : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + (myKinHome().list.length ? `<button class="pill tight ic" type="button" data-foot="mine" aria-label="Your Kin"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH.Mammals}</svg></button>` : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
   if (kmMine) kmYoursDraw(f);
   if (kmSheet || kmMine) { const on = $('#kmFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
@@ -14295,7 +14281,7 @@ function kmLoop(on) {
   };
   kmStage(kinRest(kmDraft), 0, false, true); kmRaf = requestAnimationFrame(step);
 }
-const closeKinMaker = (quiet) => { $('#kinMaker').hidden = true; makerGone = performance.now(); kmLoop(false); kmAsking = false; kmRemove = false; kmSheet = null; kmFams = false; kmMine = false; kmCompare = false; $('#kmStage').classList.remove('before'); if (!quiet) buzz('select'); };
+const closeKinMaker = (quiet) => { $('#kinMaker').hidden = true; makerGone = performance.now(); kmLoop(false); kmAsking = false; kmRemove = false; kmSheet = null; kmMine = false; kmCompare = false; $('#kmStage').classList.remove('before'); if (!quiet) buzz('select'); };
 // leaving with changes asks first; `then` is where you were going (the X, the Mini, another of your Kin)
 function kmLeave(then) {
   if (kmDirty()) { kmAsking = true; kmRemove = false; kmThen = then || null; buzz('pick'); kmFoot(); return; }
@@ -14321,11 +14307,11 @@ $('#kmOpts').addEventListener('click', (e) => {
     else if (what === 'remove') { kmRemove = true; kmAsking = false; buzz('pick'); kmFoot(); }
     else if (what === 'find') { kmFind = ''; kmFindFocus = true; buzz('select'); kmPaint(false); }
     else if (what === 'unfind') { kmFind = null; buzz('select'); kmPaint(false); }
-    else if (what === 'fams') { kmFams = true; kmAsking = false; kmRemove = false; buzz('select'); kmFoot(); const on = $('#kmFoot .km-fam-row[aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+    else if (what === 'fam') { const fam = KIN_FAMILIES.find(f => f[0] === a.dataset.v); if (fam && !fam[1].includes(kmDraft.species)) kmSet('family', fam[0]); }
     return;
   }
   const sh = e.target.closest('[data-sheet]');
-  if (sh) { kmSheet = sh.dataset.sheet; kmSheetUp = false; kmFams = false; kmAsking = false; kmRemove = false; buzz('select'); kmFoot(); return; }
+  if (sh) { kmSheet = sh.dataset.sheet; kmSheetUp = false; kmAsking = false; kmRemove = false; buzz('select'); kmFoot(); return; }
   const b = e.target.closest('[data-kk]'); if (!b) return;
   kmSet(b.dataset.kk, b.dataset.v);
 });
@@ -14375,9 +14361,8 @@ $('#kmFoot').addEventListener('click', (e) => {
   const b = e.target.closest('[data-foot]'); if (!b) return;
   const what = b.dataset.foot;
   if (what === 'sheetx') { kmSheet = null; kmMine = false; buzz('select'); kmFoot(); }
-  else if (what === 'mine') { kmMine = true; kmSheet = null; kmFams = false; kmAsking = false; kmRemove = false; buzz('select'); kmFoot(); }
-  else if (what === 'keep') { kmAsking = false; kmRemove = false; kmFams = false; kmThen = null; buzz('select'); kmFoot(); }
-  else if (what === 'fam') { kmFams = false; const fam = KIN_FAMILIES.find(f => f[0] === b.dataset.v); if (fam && !fam[1].includes(kmDraft.species)) kmSet('family', fam[0]); else { buzz('select'); kmFoot(); } }
+  else if (what === 'mine') { kmMine = true; kmSheet = null; kmAsking = false; kmRemove = false; buzz('select'); kmFoot(); }
+  else if (what === 'keep') { kmAsking = false; kmRemove = false; kmThen = null; buzz('select'); kmFoot(); }
   else if (what === 'discard') { const th = kmThen; kmThen = null; kmAsking = false; kmSaved = kmDraft ? kmKey(kmDraft) : ''; if (th) th(); else closeKinMaker(); }
   else if (what === 'remove') kmDrop(kmDraft.id);
   else if (what === 'done') kmSave();
