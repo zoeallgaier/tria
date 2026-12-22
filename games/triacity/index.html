@@ -9230,14 +9230,14 @@ function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); cam.free
      - EVERY OPTION IS YOU WEARING IT: a shape is a thumbnail of your own Mini cropped to the part (head,
        face, top, legs, feet, or all of you), redrawn with each pick, so a colour chosen below shows on the
        shapes beside it. Colours stay swatches. A group's label names the pick ("Hair Wolf").
-     - SIX TABS, BODY FIRST: Body, Face, Hair, Fits, Clothes, Extras, held at the top of the scroll. A new
+     - SIX TABS, BODY FIRST: Body, Face, Hair, Clothes, Fits, Extras (Fits after Clothes, Zoe 2026-12-22), in the foot. A new
        Mini starts on Body (who you are, then what you wear); editing opens where you left off.
      - ONLY WHAT MEANS SOMETHING: a print shows for a graphic tee, a dye colour with a dye, a trim colour
        on a top that has trim, socks where they'd show, a metal once there's jewelry.
      - ONE DOOR: Done or Move in (Shuffle, and its Undo, were taken out 2026-12-22). The bar's X closes; with changes it asks first, in place
        (Tria's confirmation sheet, one red Discard changes row, a tap on the dim keeps editing), never losing a Mini to a stray tap. Cancel, which was the X again, is gone. */
 let draft = null, savedKey = '', makerFirst = false, makerTab = 'body', lastTab = 'fits', asking = false, mkRack = false;
-const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['fits', 'Fits'], ['clothes', 'Clothes'], ['extras', 'Extras']];
+const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothes', 'Clothes'], ['fits', 'Fits'], ['extras', 'Extras']];
 // THE TABS ARE ICONS (2026-12-22, Zoe: "use tastefull on brand icons for these on the mini customizaer"): Tria's line
 // glyphs, 24 grid, round ends, the name kept as each tab's aria-label. A person, a face, long hair, a mirror (a fit is
 // a whole look, tried on; the hanger is Outfits, in the foot beside them), a tee, a sparkle
