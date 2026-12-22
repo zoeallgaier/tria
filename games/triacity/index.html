@@ -203,9 +203,12 @@ html.face body{display:none}
 /* THE TABS, IN THE FOOT (2026-12-22, Zoe: "put it in the footer with the other buttons"): a row of icons on the foot's
    paper, over its buttons, one rule above the two; even columns, the one you're on in ink on a pill washed in your
    band, as a part chip is */
-.mk-tabs{flex:none;display:flex;gap:4px;width:100%;max-width:560px;margin-inline:auto;padding:8px 14px 0;box-sizing:border-box;background:var(--bg);position:relative}
-.mk-tabs::before{content:"";position:absolute;top:0;left:50%;width:100vw;margin-left:-50vw;border-top:0.5px solid var(--rule)}
-.mk-tabs + .mk-foot{border-top:0;padding-top:8px}
+/* THE DOCK (2026-12-22, Zoe: "put filters (skin build height etcetc) under too"): the part chips, then the tabs, then
+   the foot's buttons, one block on the foot's paper with one rule over it; the pane above is all that scrolls */
+.mk-dock{flex:none;position:relative;width:100%;max-width:560px;margin-inline:auto;padding-top:8px;background:var(--bg)}
+.mk-dock::before{content:"";position:absolute;top:0;left:50%;width:100vw;margin-left:-50vw;border-top:0.5px solid var(--rule)}
+.mk-dock + .mk-foot{border-top:0;padding-top:8px}
+.mk-tabs{display:flex;gap:4px;padding:0 14px;box-sizing:border-box}
 .tab{flex:1 1 0;min-width:0;min-height:44px;border:0;padding:0;background:transparent;cursor:pointer;position:relative;isolation:isolate;display:grid;place-items:center;
   color:var(--muted);transition:color var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
 .tab:active{transform:scale(.92)}
@@ -217,7 +220,7 @@ html.face body{display:none}
 /* THE PARTS: one quiet chip a part, the one you're on washed in your band. A sideways strip (the options under it
    are too, since 2026-12-20), and it sits on no scroll, so a vertical swipe on it has nothing to lose; its far
    edge fades to say there's more */
-.mk-parts{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;overscroll-behavior-x:contain;
+.mk-parts{flex:none;display:flex;gap:6px;overflow-x:auto;padding:0 14px 8px;scrollbar-width:none;overscroll-behavior-x:contain;
   -webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .mk-parts::-webkit-scrollbar{display:none}
 .mk-parts:empty{display:none}
@@ -474,7 +477,7 @@ html.face body{display:none}
 .km-fp svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .km-fp[data-km="find"] svg{width:20px;height:20px;stroke-width:2}
 #kinMaker .km-acts{gap:var(--km-gap);padding:0 var(--km-g)}
-#kinMaker .mk-parts{padding:8px var(--km-g) 0}
+#kinMaker .mk-parts{padding:0 var(--km-g) 8px}
 /* a step with nothing in it for this animal (Breed, for one that comes in one kind) is there but dimmed */
 #kinMaker .tab[aria-disabled="true"]{color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:default}
 
@@ -521,11 +524,11 @@ html.face body{display:none}
       <p class="mk-hint" id="mkHint">This is you in Mini City.</p>
     </div>
     <div class="mk-ctl">
-      <div class="mk-parts" id="mkParts" role="tablist" aria-label="Parts"></div>
       <div class="mk-pane" id="mkOpts"></div>
     </div>
   </div>
-  <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div>
+  <div class="mk-dock"><div class="mk-parts" id="mkParts" role="tablist" aria-label="Parts"></div>
+  <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div></div>
   <div class="mk-foot" id="mkFoot"></div>
 </section>
 <section class="maker" id="kinMaker" hidden aria-label="Your Kin">
@@ -542,11 +545,11 @@ html.face body{display:none}
       <p class="mk-hint" id="kmHint" hidden></p>
     </div>
     <div class="mk-ctl">
-      <div class="mk-parts" id="kmParts" role="tablist" aria-label="Parts"></div>
       <div class="mk-pane" id="kmOpts"></div>
     </div>
   </div>
-  <div class="mk-tabs" id="kmTabs" role="tablist" aria-label="Make your Kin"></div>
+  <div class="mk-dock"><div class="mk-parts" id="kmParts" role="tablist" aria-label="Parts"></div>
+  <div class="mk-tabs" id="kmTabs" role="tablist" aria-label="Make your Kin"></div></div>
   <div class="mk-foot" id="kmFoot"></div>
 </section>
 <div class="loading" id="loading" role="status" aria-label="Loading Mini City"><div class="ld-word" aria-hidden="true"></div></div>

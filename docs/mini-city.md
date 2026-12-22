@@ -14,6 +14,12 @@ just before `.mk-foot`, out of the scroll). The one you're on is in ink on a
 pill washed in your band, as a part chip is; no underline. Each keeps its name
 as its `aria-label`, and Kin's "Next: Breed" still reads the names.
 
+**The part chips are in the foot too** (2026-12-22, Zoe: "put filters (skin
+build height etcetc) under too"): Skin, Build, Height and the rest sit over the
+tabs, the two in one `.mk-dock` over the buttons, one rule above it all. The
+pane is all that scrolls. Mini tabs run Body, Face, Hair, Clothes, Fits, Extras
+(Zoe: "put fits after clothes").
+
 - Mini (`TAB_ICO`): Body a bust, Face a face, Hair long hair, Fits a mirror (a
   look tried on; the hanger is Outfits beside it), Clothes a tee, Extras a sparkle.
 - Kin (`KM_TAB_ICO`): Species a field guide, Breed a rosette, Body a sitting
