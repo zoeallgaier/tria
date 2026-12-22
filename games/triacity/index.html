@@ -4076,11 +4076,22 @@ function miniPixels(m, pose = 'stand') {
     while (x < W) {
       const r = reg[y * W + x];
       if (r < 0) { x++; continue; }
-      let e = x; while (e + 1 < W && reg[y * W + e + 1] === r) e++;
+      // a run carries on under a mark (a brow, an eye, a mouth) when its region resumes past it: the face is
+      // one form, so the skin between the eyes is never rounded off as an edge of its own (2026-12-22, Zoe:
+      // "minis have odd lines behind the middle of their heads", the dark column at x 13 between the brows)
+      let e = x;
+      for (;;) {
+        if (e + 1 < W && reg[y * W + e + 1] === r) { e++; continue; }
+        let s = e + 1; while (s < W && reg[y * W + s] >= 0 && R[reg[y * W + s]] === 'mark') s++;
+        if (s > e + 1 && s < W && reg[y * W + s] === r) { e = s; continue; }
+        break;
+      }
       const len = e - x + 1, kind = R[r];
       if (kind !== 'mark' && kind !== 'metal') {
-        if (len >= 4) out[y * W + e] = tone(px[y * W + e], -0.17);
-        if (len >= 6) out[y * W + x] = tone(px[y * W + x], 0.1);
+        // and an end that stops at a mark is no edge of the form, so it is left unshaded
+        const markAt = (i) => i >= 0 && i < W && reg[y * W + i] >= 0 && R[reg[y * W + i]] === 'mark';
+        if (len >= 4 && !markAt(e + 1)) out[y * W + e] = tone(px[y * W + e], -0.17);
+        if (len >= 6 && !markAt(x - 1)) out[y * W + x] = tone(px[y * W + x], 0.1);
       }
       x = e + 1;
     }
