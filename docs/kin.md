@@ -49,6 +49,15 @@ with its name bold. A disc holds the Kin or your Mini in the outfit drawn 1:1
 wears a dot (`.pk-dot`); New Kin, Save this and Take off rack are discs with a
 + or a minus. The Kin strip's `.km-y` and the rack's `.fit` tiles are gone.
 
+**Hold to remove, as a sticker charm** (2026-12-22, Zoe: "allow for removal
+like charms"): in either picker, hold a Kin or an outfit 450ms and a red x takes
+its disc's corner, no wiggle (`pkRemovable`, `.pk-del`, app.css's
+`.charm-tile-del`). The x removes it at once, shrinking out; a tap anywhere else
+or Escape puts it back; a right click is the hold; a drag is a scroll. The tiles
+with a + or a minus can't be held. A Kin goes through `kmDrop`, which the Extras
+pane's Remove now shares: the one you're making loads the next and the sheet
+stays, any other just leaves it.
+
 **Your saved Kin sit where Shuffle was** (2026-12-22, Zoe: "put my saved kin
 where shuffle was", "with an icon"): the strip under the bar (`#kmYours`) is
 gone. Once you have a Kin the foot leads with a paw (`data-foot="mine"`, the

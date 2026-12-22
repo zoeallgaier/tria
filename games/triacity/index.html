@@ -299,6 +299,14 @@ html.face body{display:none}
 .pk-n{max-width:100%;font-size:.74rem;line-height:1.1;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-i[aria-checked="true"] .pk-n{color:var(--text);font-weight:700}
 .pk-dot{position:absolute;right:4px;bottom:4px;width:10px;height:10px;border-radius:50%;background:var(--heart);box-shadow:0 0 0 2px var(--bg)}
+/* held, as a sticker charm is (app.css .charm-tile-del): a red x on the disc's corner, no wiggle */
+.pk-i{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pk-del{position:absolute;top:-4px;right:-4px;z-index:1;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--danger);color:#fff;animation:pk-del-in .2s cubic-bezier(.2,1.4,.5,1)}
+.pk-del svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.pk-i.is-editing{opacity:1}
+.pk-i.is-leaving{transition:transform .22s ease-in,opacity .22s ease-in;transform:scale(.6);opacity:0;pointer-events:none}
+@keyframes pk-del-in{from{transform:scale(.3);opacity:0}}
+@media (prefers-reduced-motion: reduce){.pk-del{animation:none}.pk-i.is-leaving{transition:none}}
 .km-fams{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 4px}
 /* THE FAMILY, a filter (Zoe, 2026-12-20: "instead of a bunch pills for the species family lets use a filters kind of
    like audience filter but with icons for each of the families", "make it full width"): one quiet pill the pane's
@@ -9381,6 +9389,44 @@ function drawMini1(c, m) {
   c.width = s.width; c.height = s.height; c.style.width = s.width + 'px'; c.style.height = s.height + 'px';
   const g = c.getContext('2d'); g.clearRect(0, 0, s.width, s.height); g.drawImage(s, 0, 0);
 }
+/* REMOVAL, as a sticker charm's (2026-12-22, Zoe: "allow for removal like charms"): hold a Kin or an outfit 450ms and
+   a red x takes its disc's corner; the x removes it at once, a tap anywhere else or Escape puts it back, a right click
+   is the hold, a drag is a scroll. Wired once on a maker's foot, which the picker is repainted into */
+function pkRemovable(foot, can, remove) {
+  let hold = null, editing = null, swallow = false;
+  const stop = () => { if (!editing) return; editing.classList.remove('is-editing'); editing.querySelector('.pk-del')?.remove(); editing = null; };
+  const start = (b) => {
+    stop(); editing = b; b.classList.add('is-editing'); buzz('pick');
+    b.querySelector('.pk-d').insertAdjacentHTML('beforeend', '<span class="pk-del" role="button" tabindex="0" aria-label="Remove"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></span>');
+  };
+  foot.addEventListener('pointerdown', (e) => {
+    if (hold) clearTimeout(hold.timer);
+    hold = null; swallow = false;
+    const b = e.target.closest('.pk-i');
+    if (!b || !can(b) || e.target.closest('.pk-del')) return;
+    hold = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { swallow = true; start(b); }, PK_HOLD) };
+  });
+  const letGo = (e) => {
+    if (!hold || (e.type === 'pointermove' && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) < 10)) return;
+    clearTimeout(hold.timer); hold = null;
+  };
+  for (const t of ['pointermove', 'pointerup', 'pointercancel']) foot.addEventListener(t, letGo, { passive: true });
+  foot.addEventListener('contextmenu', (e) => { const b = e.target.closest('.pk-i'); if (b && can(b)) { e.preventDefault(); start(b); } });
+  // first, before the picker's own clicks: the x, the click a hold ends in, and the tap that puts the x back
+  foot.addEventListener('click', (e) => {
+    if (e.target.closest('.pk-del') && editing) {
+      e.stopImmediatePropagation();
+      const b = editing; stop(); b.classList.add('is-leaving'); buzz('place');
+      setTimeout(() => remove(b), reduce ? 0 : 220);
+    } else if (swallow) { e.stopImmediatePropagation(); swallow = false; }   // the hold's own click: the x stays
+    else if (editing) { e.stopImmediatePropagation(); stop(); }
+  }, true);
+  foot.addEventListener('keydown', (e) => { if (e.target.closest('.pk-del') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.target.click(); } });
+  // Escape puts the x back before it closes the sheet, wherever the focus is
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && editing) { e.stopImmediatePropagation(); stop(); } }, true);
+}
+const PK_HOLD = 450;
+pkRemovable($('#mkFoot'), (b) => /^\d+$/.test(b.dataset.rack || ''), (b) => { home.outfits.splice(+b.dataset.rack, 1); keepHome(); paintFoot(); });
 function rackHtml() {
   const rack = home.outfits || [], on = rack.findIndex(f => wearing(draft, f));
   const first = on >= 0 ? { attr: 'data-rack="drop"', pic: PK_TAKE, name: 'Take off rack' } : rack.length < RACK_MAX ? { attr: 'data-rack="save"', pic: PK_ADD, name: 'Save this' } : null;
@@ -10560,7 +10606,7 @@ const kinTint = (p, rs, fn, c) => p.tint((x, y, col, r) => (rs.includes(r) && fn
 
 // THE QUAD, SEEN SIDE ON, facing right: stand, walk0/walk1, sit, lie, sleep, bow (the play bow), sniff, hop
 function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
-  const W = 32, H = 32, GY = 30, p = painter(W, H);
+  const W = 32, H = 32, GY = 30, p = kinFine(W, H, kinGrow(k)), F = p.px, at = p.at, u = p.u;
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0;
   const leg = base === 'hop' ? Math.max(1, f.leg - 1.5) : f.leg;
   // a capybara's head sits low and forward on its barrel, the crown just over the line of its back, no neck
@@ -10992,6 +11038,32 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
    sprite's own edge, KIN_EDGE). A flutterer lives as a swimmer does (bobbing at your side) without the orb */
 const KIN_HORN = '#efe2c2', KIN_HOOF = '#4a3a30', KIN_ANTLER = '#b98e62', KIN_GLASS = '#e4f3f7';
 const kinRows = (p, fn) => { for (let y = 0; y < p.H; y++) for (let x = 0; x < p.W; x++) fn(x, y, y * p.W + x); };
+/* A GROWN QUAD, DRAWN AT ITS SIZE (2026-12-22, Zoe: "big cats, bears, deer, elephant, cow, horse need to be more
+   detailed kin since they are now bigger than the smaller standard pet sized kin"). The quad rig draws in its own
+   units as ever, onto a painter `u` (KIN_GROW_BY) as big: every ellipse, line and polygon is laid out at the bigger
+   size, so its edge, the light and the 1px outline are fine, never doubled pixels (kinGrown's way, which drew the
+   eye as a 2x3 block). What is one pixel stays one: the face, a claw, a dot go on `px`, the real painter, at `at()`.
+   A tint is asked in the rig's units, so its geometry holds; a texture counts the real pixels (`fi`). A half pixel
+   rounds to even, so a face on the middle column mirrors. At 1 it is the painter itself, every pixel as before */
+const kinRound = (v) => { const r = Math.round(v * 1e6) / 1e6, f = Math.floor(r), d = r - f; return d < 0.5 ? f : d > 0.5 ? f + 1 : f + (f & 1); };
+function kinFine(W, H, u) {
+  const P = painter(Math.round(W * u), Math.round(H * u)), at = (v) => kinRound(v * u);
+  Object.assign(P, { px: P, u, at, fi: at });
+  if (u === 1) return P;
+  // a line w wide sits (w - 1) / 2 - (w >> 1) off its middle; at the bigger width it keeps the same middle
+  const m = (v) => v * u, put = (x, y, c, r) => P.put(kinRound(x), kinRound(y), c, r);
+  const wd = (w) => (w <= 1 ? 1 : Math.round(w * u)), off = (w) => (w - 1) / 2 - (w >> 1);
+  const line = (x0, y0, x1, y1, w, c, r) => {
+    const W2 = wd(w), d = off(w) * u - off(W2), X0 = m(x0) + d, Y0 = m(y0) + d, X1 = m(x1) + d, Y1 = m(y1) + d;
+    const n = Math.ceil(Math.max(Math.abs(X1 - X0), Math.abs(Y1 - Y0)) * 2) + 1;
+    for (let i = 0; i <= n; i++) { const q = i / n, x = X0 + (X1 - X0) * q, y = Y0 + (Y1 - Y0) * q; for (let a = 0; a < W2; a++) for (let b = 0; b < W2; b++) put(x + a - (W2 >> 1), y + b - (W2 >> 1), c, r); }
+  };
+  return { ...P, W, H, put, line,
+    tint: (fn) => P.tint((x, y, c, r) => fn(x / u, y / u, c, r)),
+    ell: (cx, cy, rx, ry, c, r, a) => P.ell(m(cx), m(cy), rx * u, ry * u, c, r, a),
+    poly: (pts, c, r) => P.poly(pts.map(([x, y]) => [m(x), m(y)]), c, r),
+    path: (pts, w, c, r) => { for (let i = 1; i < pts.length; i++) line(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], typeof w === 'function' ? w(i) : w, c, r); } };
+}
 // an ellipse only down to row `cut` (a shell's dome)
 const kinDome = (p, cx, cy, rx, ry, cut, c, r) => kinRows(p, (x, y) => { if (y <= cut && inE(x, y, cx, cy, rx, ry)) p.put(x, y, c, r); });
 // a few pixels standing out round an ellipse's edge, so fur, wool or spines read as fur, wool or spines
@@ -13855,6 +13927,16 @@ function kmSet(key, v) {
   buzz('select'); kmChanged(); kmTry(key); kmHead();
   kmPaint(false);
 }
+// a Kin home for good: the one you're making loads the next, any other just leaves the picker
+function kmDrop(id) {
+  const K = myKinHome(), k = K.list.find(x => x.id === id); if (!k) return;
+  K.list = K.list.filter(x => x.id !== id); if (K.out === id) K.out = null;
+  home.kin = K; keepHome(); setDock(); syncKins(); buzz('place');
+  if (id === kmDraft.id) { kmLoad(K.list[0] || null); kmTab = 'kind'; kmMine = !!K.list.length; }
+  toast(`${k.name} went home for good.`);
+  kmPaint();
+}
+pkRemovable($('#kmFoot'), (b) => !!b.dataset.kin && b.dataset.kin !== 'new', (b) => kmDrop(b.dataset.kin));
 $('#kmFoot').addEventListener('click', (e) => {
   const w = e.target.closest('.mk-cs [data-kk]'); if (w) { kmSet(w.dataset.kk, w.dataset.v); return; }
   const y = e.target.closest('[data-kin]');
@@ -13871,14 +13953,7 @@ $('#kmFoot').addEventListener('click', (e) => {
   else if (what === 'keep') { kmAsking = false; kmRemove = false; kmFams = false; kmThen = null; buzz('select'); kmFoot(); }
   else if (what === 'fam') { kmFams = false; const fam = KIN_FAMILIES.find(f => f[0] === b.dataset.v); if (fam && !fam[1].includes(kmDraft.species)) kmSet('family', fam[0]); else { buzz('select'); kmFoot(); } }
   else if (what === 'discard') { const th = kmThen; kmThen = null; kmAsking = false; kmSaved = kmDraft ? kmKey(kmDraft) : ''; if (th) th(); else closeKinMaker(); }
-  else if (what === 'remove') {
-    const K = myKinHome(), gone = kmDraft.name;
-    K.list = K.list.filter(x => x.id !== kmDraft.id); if (K.out === kmDraft.id) K.out = null;
-    home.kin = K; keepHome(); setDock(); syncKins(); buzz('place');
-    kmLoad(K.list[0] || null); kmTab = 'kind';
-    toast(`${gone} went home for good.`);
-    kmPaint();
-  }
+  else if (what === 'remove') kmDrop(kmDraft.id);
   else if (what === 'done') kmSave();
   else if (what === 'next') { const n = kmNext(); if (n) { kmTab = n[0]; buzz('select'); kmPaint(); } }
 });
