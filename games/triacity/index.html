@@ -4006,7 +4006,12 @@ function miniPixels(m, pose = 'stand') {
     if (back) {
       // a covered head is painted in the headwear's own region, so no ring is drawn where the face was (2026-12-16),
       // and a cap's logo or a trucker's foam front, which face forward, turn to the cap's colour
-      if (L.hairHidden && R.lastIndexOf('cloth') >= 0) cur = R.lastIndexOf('cloth'); else region(L.hairHidden ? 'cloth' : 'hairF');
+      // the backpack goes down first, so the head and the hair falling over the pack are ONE region over it: two
+      // regions there drew the outline between them, a dark line across the back of the head at row 7 (2026-12-22,
+      // Zoe: "fix this line on back of head")
+      const rHat = R.lastIndexOf('cloth');
+      if (L.carry === 'Backpack') { region('cloth'); box(5 - B, 17, 18 + B, 28, (x, y) => (y === 17 && (x === 5 - B || x === 18 + B)) ? null : y === 22 ? '#3a3d44' : x === 11 || x === 12 ? '#3a3d44' : '#2b2d33'); }
+      if (L.hairHidden && rHat >= 0) cur = rHat; else region(L.hairHidden ? 'cloth' : 'hairF');
       if (L.hat === 'Cap' || L.hat === 'Trucker') for (let y = -1; y <= 3; y++) for (let x = 8; x <= 15; x++) if (kindAt(x, y) === 'cloth') { const c0 = cur; cur = reg[at(x, y)]; set(x, y, L.hatc); cur = c0; }
       for (let y = -3; y <= 15; y++) for (let x = 0; x < W; x++) {
         const k = kindAt(x, y); if (!k) continue;
@@ -4016,8 +4021,7 @@ function miniPixels(m, pose = 'stand') {
           set(x, y, L.hairHidden ? L.hatc : hairPx(x, y));
         } else if (!inHead && (k === 'mark' || k === 'beard') && y <= 16) { const c0 = cur; cur = rFace; set(x, y, skin); cur = c0; }
       }
-      if (L.carry === 'Backpack') { region('cloth'); box(5 - B, 17, 18 + B, 28, (x, y) => (y === 17 && (x === 5 - B || x === 18 + B)) ? null : y === 22 ? '#3a3d44' : x === 11 || x === 12 ? '#3a3d44' : '#2b2d33'); }
-      if (!L.hairHidden) { region('hairF'); for (let y = 8; y < 30; y++) for (let x = 0; x < W; x++) if (hairBack(L, x, y)) set(x, y, hcol(x, y)); }
+      if (!L.hairHidden) { for (let y = 8; y < 30; y++) for (let x = 0; x < W; x++) if (hairBack(L, x, y)) set(x, y, hcol(x, y)); }
     } else {
       if (turn) {
         shift([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ['mark', 'beard'], 1);
