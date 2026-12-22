@@ -25,7 +25,6 @@ update this file (and the feature's doc) when you confirm one.
 | `supabase/animal-charms.sql` | Mini City's animal charms (checked false 2026-12-20: anon `rpc/charms_valid` with `["fox"]`) | `Store.animalCharmsReady` |
 | `supabase/tree-charms.sql` | Charms on Mini City's Christmas tree (written 2026-12-20; anon `GET tree_charms?select=id&limit=1` answers PGRST205 before, `[]` after) | `Store.treeReady` |
 | `supabase/kin.sql` | Kin on the account and others' Kin seen in Mini City (`city_homes.kin`, written 2026-12-20, after `tria-city.sql`; checked not run 2026-12-20: anon `GET city_homes?select=kin&limit=1` answers 42703 before, `[]` after) | `Store.kinReady` |
-| `supabase/outfits.sql` | Mini City's saved outfits, the hanger's rack, on the account (`city_homes.outfits`, written 2026-12-22, after `tria-city.sql`; anon `GET city_homes?select=outfits&limit=1` answers 42703 before, `[]` after) | `Store.outfitsReady` |
 | `supabase/drop-circle-chats.sql` | deleting circles' old chats (REST can't verify) | client hides them anyway |
 
 Also not done: the `nudge` Edge Function's REV 2026-11-12b (Send me a test) is
@@ -42,7 +41,10 @@ linked to user" before a build with the open ping ships.
 **Verify before repeating that a migration is pending.** This file records
   intent; the dashboard holds the truth, and migration state is checkable
   read-only over PostgREST — call the RPC with its REAL signature, because a
-  wrong one answers PGRST202 whether or not the function exists. **`santa-charm.sql`
+  wrong one answers PGRST202 whether or not the function exists. **`outfits.sql`
+  is confirmed run** (2026-12-22, by Claude through the Supabase connector at
+  Zoe's ask): anon `GET city_homes?select=outfits&limit=1` answered 400 before
+  and `[]` 200 after, so `Store.outfitsReady` is on. **`santa-charm.sql`
   is confirmed run** (2026-12-20): anon `rpc/charms_valid` with `{"c":["santa"],
   "uid":<zero uuid>}` answered false that morning and true after. **`chat-roster.sql`
   is confirmed run** (2026-09-19): live `remove_chat_member` raises "That chat has
