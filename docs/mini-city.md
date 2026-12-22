@@ -4,6 +4,46 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## One palette, both makers (2026-12-22)
+
+Zoe: "take the largest mini or kin color palette, expand on it with new colors,
+then give everything the same palette so everything has options and it
+consistent". The largest was the clothes' (`CLOTH`, 24). It is now `PALETTE`,
+42 colours in hue order: Cloud, Cream, Heather, Grey, Charcoal, Black; Khaki,
+Camel, Mocha, Brown; Peach, Coral, Red, Cherry, Burgundy; Tangerine, Marigold,
+Rust; Lemon, Butter, Gold; Lime, Mint, Sage, Green, Olive, Forest; Tria, Teal,
+Sky, Denim, Ocean, Cobalt, Navy; Lavender, Lilac, Violet, Plum; Blush, Pink,
+Bubblegum, Magenta. New: Grey, Khaki, Camel, Peach, Coral, Red, Tangerine,
+Lemon, Gold, Mint, Green, Teal, Cobalt, Lavender, Violet, Blush, Bubblegum,
+Magenta.
+
+Every colour row is a part's OWN shades first, then the palette in that order:
+hair (its naturals Ink to Silver, Butter its own blonde), eyes (the eight
+naturals), bottoms (the four washes), shoes (White, Silver), hearing aids
+(Beige, Silver, Purple); clothes, layer, hat and the Kin's wear are the palette
+alone. On a Kin: coats are the animal's own then the palette (`KIN_FUN` is
+`PALETTE`; it was six brights), polish is White then the palette, eye colour
+Natural and Blue then the palette. **Skin and Metal keep their own lists** (a
+tone, a material).
+
+**A name is one colour everywhere**: a palette name in any list wears the
+palette's hex, so a few saved picks shift a shade (hair's Bubblegum is hotter,
+the Tria bottoms the brand teal, not the deeper one, a Kin's Cherry polish the
+clothes' Cherry). An own shade within reach of a palette colour (`palNear`,
+under 20 in RGB) stands for it, so no row holds two of one colour; a Kin's coat
+row hides a bright near the animal's own, unless it is the one worn.
+
+**A Mini keeps indices**, so `paletted(legacy, keep)` leaves every list's
+colours where they were and puts the palette's others on the end; `.order` is
+the row (`rowOf`, `swatchesHtml`), `.was` the old length. `seededMini` picks
+inside `.was`, so nobody's guessed Mini changed. An older build reading a new
+index falls back to the seed's colour, as `cleanMini` always has. Kin are kept
+by name, so their lists are simply the row (`palRow`).
+
+Checked headless in WebKit: v3 indices come back as the same names, every
+colour of every Mini list and every palette colour on a Kin's coat, eyes,
+polish and wear drawn without a throw, and both makers' rows in order.
+
 ## The makers' tabs are icons, in the foot (2026-12-22)
 
 Zoe: "use tastefull on brand icons for these on the mini customizaer", then "put

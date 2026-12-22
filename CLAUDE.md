@@ -227,6 +227,9 @@ The bullets below are what to know before you open it.
   Needs `tree-charms.sql` (`Store.treeReady`).
 - **THE GRID** (2026-12-20): one module (`GRID`, 40) round one axis; each building
   centred in its plot with a front lawn (`plotOf`); turbines at the airport; no hedge.
+- **One palette** (2026-12-22): `PALETTE`, 42 in hue order, is every colour row in
+  both makers after a part's own shades (`paletted`, `palRow`); not Skin or Metal.
+  Mini lists only ever grow on the end (`.order` is the row, `.was` the old length).
 - The Mini maker (fairness built in: a guessed Mini never guesses a disability
   or a faith, a fit never takes off what is someone's own). My Space is
   unreachable since 2026-12-12. The pad walks, one action button.
