@@ -9842,7 +9842,9 @@ function shareMini() {
    - The look is the moodboard's: chibi, a big head, dot eyes, pink cheeks, a warm dark outline (`KIN_EDGE`),
      drawn with the city's `painter` (regions, the Minis' light) and `pixCanvas`.
    - A sprite is a pure function of the Kin and the pose. The hour, the weather and the person are laid over. */
-const KIN_MAX = 12;
+// THREE (Zoe, 2026-12-22: "only allow 3 kin saved at a time", it was twelve): KIN_MAX gates a NEW Kin; a list kept
+// from before holds up to KIN_KEEP, so nobody loses a named Kin, they just can't meet another until they're under three
+const KIN_MAX = 3, KIN_KEEP = 12;
 const KIN_EDGE = '#2a1710';
 const KIN_EYE = '#21140f', KIN_BLUSH = '#f39bb0', KIN_PINK = '#f2a3b3', KIN_MOUTH = '#8a3346', KIN_WHITE = '#fbf7ef', KIN_GOLD = '#e8c34a';
 const KR = { far: 0, tail: 1, body: 2, near: 3, head: 4, ear: 5, wear: 6, dot: 7 };
@@ -10498,7 +10500,7 @@ function cleanKin(k) {
 }
 // your Kin as kept: the list, and which one is out with you (null: everyone home)
 function cleanKinHome(K) {
-  const list = (K && Array.isArray(K.list) ? K.list : []).map(cleanKin).filter(Boolean).slice(0, KIN_MAX);
+  const list = (K && Array.isArray(K.list) ? K.list : []).map(cleanKin).filter(Boolean).slice(0, KIN_KEEP);
   const ids = new Set(); const uniq = list.filter(k => !ids.has(k.id) && ids.add(k.id));
   const out = K && typeof K.out === 'string' && uniq.some(k => k.id === K.out) ? K.out : null;
   return { v: 1, out, list: uniq };

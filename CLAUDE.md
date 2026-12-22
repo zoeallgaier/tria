@@ -253,7 +253,7 @@ The bullets below are what to know before you open it.
   species on the list, 74, on seven rigs (`kinRigOf`: `quad`, `biped`, `bird`,
   `low`, `crab`, `flutter`, and water Kin in a floating orb on `float`), in
   field-guide families (`KIN_FAMILY_LIST`). Never "pet". **A Kin needs nothing** (no meter, no
-  decay, no count), is never guessed, kept by NAME. Up to twelve saved and named,
+  decay, no count), is never guessed, kept by NAME. Up to three saved and named (2026-12-22, was twelve),
   one out (`home.kin` `{v, out, list}`); the Kin maker (`openKinMaker`), a Kin
   charm (`useKinAsCharm`). Rigs are parametric on the city's `painter`, faces
   and wear shared (`kinFaceSide`, `kinWearAt`); birds fly to catch up. Needs `kin.sql`

@@ -935,9 +935,12 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
    or notifies by itself.
 3. **A Kin is never guessed.** Residents without one walk alone. Unlike
    `seededMini`, nobody gets a Kin they didn't choose.
-4. **One Kin out at a time.** Since 2026-12-20 you can save up to twelve, each
-   named, and pick which one comes out (Zoe: "save kin that they can show at
-   different times"). There is still nothing to collect: no locked species, no
+4. **One Kin out at a time.** Since 2026-12-22 you can save up to three (Zoe:
+   "only allow 3 kin saved at a time"; twelve from 2026-12-20), each named, and
+   pick which one comes out (Zoe: "save kin that they can show at different
+   times"). `KIN_MAX` (3) gates a new Kin; a list kept from before holds up to
+   `KIN_KEEP` (12), so nobody loses one, they just can't meet another until
+   they're under three. There is still nothing to collect: no locked species, no
    count of how many you have, no grind.
 5. **It is a sprite, a pure function of the Kin.** The hour, the weather, the
    season and the person are laid over it, never drawn into it, as with a Mini.
