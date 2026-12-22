@@ -12,6 +12,11 @@ its `aria-label`, in the bar's right corner wearing the city's own corner pill
 thumb is one `.mk-seg::before`, sliding over from the side you left only on a
 switch (`.maker.instant`), `--dur-quick` on `--ease`, none under reduced motion.
 
+**Shuffle sits beside it** (2026-12-22, Zoe: "put shuffle next to it"): a
+`.disc` in the same corner (`.mk-corner`, `#mkShuf`, `#kmShuf`), Undo for five
+seconds after a shuffle as before (`paintShuf`, painted by `paintFoot` and
+`kmFoot`). The foot is only Done, or Next through a new Kin.
+
 ## Eyes on a dark coat, lit from inside (2026-12-21)
 
 Zoe: "redesign for kin with darker colored skin as well make sure everything is

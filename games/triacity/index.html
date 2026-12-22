@@ -280,8 +280,6 @@ html.face body{display:none}
 @media (prefers-reduced-motion: reduce){.ask-sheet{animation:fade var(--dur-micro,.1s) ease both}}
 /* KIN (2026-12-20): the switch between the two makers sits in the bar's right; a Kin's Yours grid marks the one
    out with you; its name is a 16px field (every field is 16px or more, or iOS zooms the page) */
-.mk-foot .pill.ic{flex:0 0 auto;min-width:64px;padding:0 18px}
-.mid .pill.ic svg,.mk-foot .pill.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .km-stage{width:auto;min-width:180px}
 /* your Kin, up top as faces (Zoe, 2026-12-20: "put yours up top with the icons for easier access") */
 .km-yours{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 14px 6px;-webkit-overflow-scrolling:touch}
@@ -388,9 +386,10 @@ html.face body{display:none}
 .mk-cs-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 10px}
 .mk-cs-list .mk-sws{padding:2px 4px}
 .ask-sheet.still{animation:none}
-/* THE SWITCH: Mini | Kin, the two icons in the bar's corner, the city's own corner pill (.tops: glass, 52 tall, 44px
+/* THE SWITCH: Mini | Kin, the two icons in the bar's corner beside Shuffle (a .disc), the city's own corner pill (.tops: glass, 52 tall, 44px
    round buttons). The thumb is one ::before that slides only on a switch (.maker.instant), from the side you left. */
-.mk-seg{grid-column:3;justify-self:end;position:relative;display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
+.mk-corner{grid-column:3;justify-self:end;display:flex;align-items:center;gap:8px}
+.mk-seg{position:relative;display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
 .mk-seg::before{content:"";position:absolute;left:4px;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent)}
 #kmSeg::before{transform:translateX(46px)}
 .mk-seg button{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;
@@ -501,7 +500,7 @@ html.face body{display:none}
   <header class="bar">
     <button class="disc" id="mkX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2></div>
-    <div class="mk-seg" id="mkSeg" role="tablist" aria-label="Make" hidden><button type="button" role="tab" aria-selected="true" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="kin" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div>
+    <div class="mk-corner"><button class="disc" id="mkShuf" type="button" aria-label="Shuffle"></button><div class="mk-seg" id="mkSeg" role="tablist" aria-label="Make" hidden><button type="button" role="tab" aria-selected="true" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="kin" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div></div>
   </header>
   <div class="mk-body">
     <div class="mk-show">
@@ -521,7 +520,7 @@ html.face body{display:none}
   <header class="bar">
     <button class="disc" id="kmX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2></div>
-    <div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div>
+    <div class="mk-corner"><button class="disc" id="kmShuf" type="button" aria-label="Shuffle"></button><div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div></div>
   </header>
   <div class="km-yours" id="kmYours" role="radiogroup" aria-label="Your Kin"></div>
   <div class="mk-body">
@@ -9362,13 +9361,19 @@ function sheetHtml(title, body, still) {
   return `<div class="ask-scrim clear" data-foot="sheetx"></div><div class="ask-sheet mk-cs${still ? ' still' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">` +
     `<span class="ask-grab" aria-hidden="true"></span><p class="ask-title">${esc(title)}</p><div class="mk-cs-list">${body}</div></div>`;
 }
+// Shuffle sits in the bar's corner beside the switch, and is Undo for a moment after a shuffle
+function paintShuf(b, undo) { b.ariaLabel = undo ? 'Undo' : 'Shuffle'; b.innerHTML = undo ? ICON_UNDO : ICON_SHUFFLE; }
+$('#mkShuf').addEventListener('click', () => {
+  if (!undoDraft) { shuffleTab(); return; }
+  draft = undoDraft; undoDraft = null; clearTimeout(undoTimer); buzz('select'); tryOn('back'); paintFoot(); paintMaker(true); paintOpts(false); mkHintNow();
+});
 function paintFoot() {
   const g = mkSheet && GROUP_OF[mkSheet];
   const sheet = g ? sheetHtml(g[1], `<div class="mk-sws" role="radiogroup" aria-label="${esc(g[1])}">${swatchesHtml(g[0], LISTS[g[0]], (i) => draft[g[0]] === i, (i) => `data-k="${g[0]}" data-i="${i}"`)}</div>`, mkSheetUp) : '';
   mkSheetUp = !!g;
   $('#mkFoot').innerHTML = sheet + (asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
-    `<button class="pill tight ic" type="button" data-foot="shuffle" aria-label="${undoDraft ? 'Undo' : 'Shuffle'}">${undoDraft ? ICON_UNDO : ICON_SHUFFLE}</button>` +
-      `<button class="pill go" type="button" data-foot="done">${makerFirst && !home ? 'Move in' : 'Done'}</button>`;
+    `<button class="pill go" type="button" data-foot="done">${makerFirst && !home ? 'Move in' : 'Done'}</button>`;
+  paintShuf($('#mkShuf'), undoDraft);
   if (g) { const on = $('#mkFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 }
 // a colour as a picker pill: its swatch, its label small over its pick, a chevron
@@ -9672,7 +9677,6 @@ $('#mkFoot').addEventListener('click', (e) => {
   if (k === 'sheetx') { mkSheet = null; buzz('select'); paintFoot(); }
   else if (k === 'keep') { asking = false; mkThen = null; buzz('select'); paintFoot(); }
   else if (k === 'discard') { const th = mkThen; mkThen = null; closeMaker(); if (th) th(); }
-  else if (k === 'shuffle') { if (undoDraft) { draft = undoDraft; undoDraft = null; clearTimeout(undoTimer); buzz('select'); tryOn('back'); paintFoot(); paintMaker(true); paintOpts(false); mkHintNow(); } else shuffleTab(); }
   else if (k === 'done') {
     // a twirl and a wave, then in you go, once the wave is done
     if (mkSaving) return;
@@ -13698,7 +13702,8 @@ function kmFoot() {
         `<span class="km-fam-t">${esc(x[0])}<small>${esc(kinFamilyLine(x))}</small></span><svg class="km-fam-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`).join('') +
       `</div></div>`
     : kmRemove ? askMenu(`Remove ${esc(kmDraft.name)}? This can’t be undone.`, 'remove', `Remove ${esc(kmDraft.name)}`)
-    : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + `<button class="pill tight ic" type="button" data-foot="shuffle" aria-label="${kmUndo ? 'Undo' : 'Shuffle'}">${kmUndo ? ICON_UNDO : ICON_SHUFFLE}</button>${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
+    : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
+  paintShuf($('#kmShuf'), kmUndo);
   if (kmSheet) { const on = $('#kmFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 }
 function kmChanged() {
@@ -13842,6 +13847,10 @@ function kmShuffle() {
   clearTimeout(kmUndoTimer); kmUndoTimer = setTimeout(() => { kmUndo = null; if (!$('#kinMaker').hidden) kmFoot(); }, 5000);
   buzz('place'); kmTry('new'); kmHead(); kmPaint(false);
 }
+$('#kmShuf').addEventListener('click', () => {
+  if (!kmUndo) { kmShuffle(); return; }
+  kmDraft = kmUndo; kmUndo = null; clearTimeout(kmUndoTimer); buzz('select'); kmTry('new'); kmHead(); kmPaint(false);
+});
 $('#kmFoot').addEventListener('click', (e) => {
   const w = e.target.closest('.mk-cs [data-kk]'); if (w) { kmSet(w.dataset.kk, w.dataset.v); return; }
   const b = e.target.closest('[data-foot]'); if (!b) return;
@@ -13857,10 +13866,6 @@ $('#kmFoot').addEventListener('click', (e) => {
     kmLoad(K.list[0] || null); kmTab = 'kind';
     toast(`${gone} went home for good.`);
     kmPaint();
-  }
-  else if (what === 'shuffle') {
-    if (kmUndo) { kmDraft = kmUndo; kmUndo = null; clearTimeout(kmUndoTimer); buzz('select'); kmTry('new'); kmHead(); kmPaint(false); }
-    else kmShuffle();
   }
   else if (what === 'done') kmSave();
   else if (what === 'next') { const n = kmNext(); if (n) { kmTab = n[0]; buzz('select'); kmPaint(); } }
