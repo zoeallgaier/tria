@@ -1,5 +1,23 @@
 # Kin, your Mini's companion
 
+**Grown, no young** (2026-12-21, Zoe: "kin have ages right?", then "no hatchlings
+or anything. They can be as big as minis", then "go 1.5x"). No Kin is a baby:
+every label lost hatchling, cub, calf, fawn, foal, piglet, lamb, kid, kit, pup,
+cria, chick and baby, and the forms that were only ever young grew into breeds of
+their own (Lamb is Merino, Duckling is Pekin, Gosling is Goose, Emperor chick is
+Emperor, the hen's Chick and the condor's Chick are gone). A kept one comes back
+under its new form (`KIN_FORM_RENAMED`). The animals bigger than a person
+(`KIN_GROWN`: the dinosaurs but the Velociraptor, elephants, bears, big cats,
+deer, cows, horses but the pony, the orangutan and the gorilla) draw at
+`KIN_GROW_BY` 1.5 (`kinGrown` in `kinPixels`): the rig's regions are scaled
+BEFORE they're lit, so the light and the 1px outline keep the Mini's fineness.
+The Brachiosaurus is about a Mini's height (41 to the Mini's 44), the reindeer
+38, a lion 35. Zoe saw 2x (even, chunkier, the lion as tall as a Mini) and
+picked 1.5x. A grown Kin stands further off (`F.g`: the gap, its spots, the
+heel, the zoomies' ring, the treat, its shadow) and goes see-through in front of
+your Mini as a building does. Ages are not a setting; Grey muzzle is still the
+old one's look. Rule 7 and Scale below are history.
+
 **Big cat and Primate, one species each, the animals their breeds**
 (2026-12-21, Zoe: "lion tiger leopards etc can be under big cats and breeds
 thereof", then "give monkeys the same treatment"). Lion, Tiger, Snow leopard,
@@ -639,7 +657,7 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
    (`{v: 1, species: 'Dog', form: 'Corgi', coat: 'Fawn', ...}`). An unknown name
    falls back to its species' default, so lists can grow, reorder and add forms
    freely.
-7. **Big animals are drawn young.** An elephant, a bear, a brachiosaurus or a
+7. **Big animals are drawn young** (until 2026-12-21: now grown, see the top). An elephant, a bear, a brachiosaurus or a
    T. rex is a calf, a cub or a hatchling, so every Kin stays at a companion's
    scale beside a Mini (see Scale). That is the honest reason a baby elephant
    trots behind you, and it is also the cute one.
@@ -715,6 +733,7 @@ measured against that:
   triceratops and brachiosaurus.
 
 A Kin is drawn no taller than the Mini's shoulder, so it never hides the person.
+(Until 2026-12-21; the grown ones reach its head and fade in front of it.)
 
 ## Following you (`kinFollow`)
 

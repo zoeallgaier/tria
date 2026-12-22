@@ -243,6 +243,8 @@ The bullets below are what to know before you open it.
   charm (`useKinAsCharm`). Rigs are parametric on the city's `painter`, faces
   and wear shared (`kinFaceSide`, `kinWearAt`); birds fly to catch up. Needs `kin.sql`
   (`Store.kinReady`) to sync and be seen; `saveHome` names `kin` only once ready.
+- **Grown, no young** (2026-12-21): no hatchlings, cubs or calves; the big animals
+  draw at 1.5x (`KIN_GROWN`, `KIN_GROW_BY`), scaled before they're lit.
 - **Front by default** (2026-12-20, side on for an evening): a Kin at rest is
   `f-sit` (`kinRest`), it walks side on.
 - **The Kin maker is five steps** (2026-12-20): Species, Breed, Body, Face,
