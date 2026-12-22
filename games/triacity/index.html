@@ -204,6 +204,8 @@ html.face body{display:none}
 .mk-tabs{flex:none;display:flex;padding:0 6px;border-bottom:0.5px solid var(--rule)}
 .tab{flex:1 1 0;min-width:0;min-height:44px;border:0;padding:0 2px;background:transparent;cursor:pointer;position:relative;font-weight:700;font-size:.86rem;color:var(--muted);transition:color var(--dur-quick) var(--ease)}
 .tab[aria-selected="true"]{color:var(--text)}
+.tab-ico{display:grid;place-items:center}
+.tab-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-0.5px;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--text)}
 .mk-name{margin:0;font:italic 400 1.4rem/1.1 'Instrument Serif',Georgia,serif}
 .mk-hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
@@ -9231,6 +9233,17 @@ function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); cam.free
        (Tria's confirmation sheet, one red Discard changes row, a tap on the dim keeps editing), never losing a Mini to a stray tap. Cancel, which was the X again, is gone. */
 let draft = null, savedKey = '', makerFirst = false, makerTab = 'body', lastTab = 'fits', asking = false, mkRack = false;
 const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['fits', 'Fits'], ['clothes', 'Clothes'], ['extras', 'Extras']];
+// THE TABS ARE ICONS (2026-12-22, Zoe: "use tastefull on brand icons for these on the mini customizaer"): Tria's line
+// glyphs, 24 grid, round ends, the name kept as each tab's aria-label. A person, a face, long hair, a hanger (a fit is
+// a whole outfit), a tee, a sparkle
+const TAB_ICO = {
+  body: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5v-.8A5.7 5.7 0 0 1 10.7 14h2.6a5.7 5.7 0 0 1 5.7 5.7v.8"/>',
+  face: '<circle cx="12" cy="12" r="8.5"/><path d="M9 10.2v.6M15 10.2v.6M8.9 14.4a4 4 0 0 0 6.2 0"/>',
+  hair: '<path d="M5 20c1.2-2 1-5 1-9a6 6 0 0 1 12 0c0 4-.2 7 1 9"/><path d="M8.6 11.2v1.6a3.4 3.4 0 0 0 6.8 0v-1.6"/><path d="M8.6 11.2c2.6 0 4.6-1.2 5.6-3.2.3 1.4.6 2.4 1.2 3.2"/>',
+  fits: '<path d="M9.9 6.5a2.1 2.1 0 1 1 2.1 2.1v1.1"/><path d="M12 9.7 3.6 15.9a1.3 1.3 0 0 0 .8 2.4h15.2a1.3 1.3 0 0 0 .8-2.4Z"/>',
+  clothes: '<path d="M9 4 4.2 6.1a1.4 1.4 0 0 0-.8 1.6l.7 2.8a1 1 0 0 0 1.2.7L6.5 11v8.2A1.3 1.3 0 0 0 7.8 20.5h8.4a1.3 1.3 0 0 0 1.3-1.3V11l1.2.2a1 1 0 0 0 1.2-.7l.7-2.8a1.4 1.4 0 0 0-.8-1.6L15 4a3 3 0 0 1-6 0Z"/>',
+  extras: '<path d="M11 4c.6 4.1 1.9 5.4 6 6-4.1.6-5.4 1.9-6 6-.6-4.1-1.9-5.4-6-6 4.1-.6 5.4-1.9 6-6Z"/><path d="M18.5 15.5v4M16.5 17.5h4"/>',
+};
 const hairShows = (m) => !HIDES_HAIR.includes(optName('hat', m.hat));
 const lowShoes = ['Loafers', 'Mary Janes', 'Ballet flats', 'Slides', 'Clogs'];
 // the Metal swatches show once something worn is metal: every belt has a buckle (it showed only for Studded
@@ -9360,7 +9373,7 @@ function openMaker(first) {
   $('#mkTitle').textContent = first && !home ? 'Make your Mini' : 'Your Mini';
   $('#mkTitle').classList.toggle('sr-only', !!home); $('#mkSeg').hidden = !home;
   $('#mkName').textContent = me.name || 'You';
-  $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}">${label}</button>`).join('');
+  $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab tab-ico" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICO[k]}</svg></button>`).join('');
   $('#maker').classList.toggle('instant', performance.now() - makerGone < 250);
   $('#maker').hidden = false;
   mkThen = null; mkSheet = null; mkSheetUp = false; mkRack = false;

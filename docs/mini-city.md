@@ -4,6 +4,15 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The Mini maker's tabs are icons (2026-12-22)
+
+Zoe: "use tastefull on brand icons for these on the mini customizaer". Body,
+Face, Hair, Fits, Clothes and Extras are line glyphs now (`TAB_ICO`, `.tab-ico`):
+a person, a face, long hair, a hanger, a tee, a sparkle, 22px on Tria's 24 grid
+with round ends, muted until current, the short line under the one you're on as
+before. Each tab keeps its name as its `aria-label`. The Kin maker's tabs are
+still words.
+
 ## The makers, one grammar (2026-12-20)
 
 The Mini maker and the Kin maker were redesigned as one (Zoe: "Mini and Kin
