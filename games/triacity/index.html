@@ -74,7 +74,7 @@ html.face body{display:none}
 /* THE CRUMB (2026-12-12, Zoe: "combine the center and left header and make it left, pretty it up"): the back and the
    title are one capsule on the left, the back a soft round inset at its start, the name in the serif's italic over
    the residents; the sky answers it on the right at the same height */
-.crumb,.sky,.tops{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
+.crumb,.sky,.tops,.mk-seg{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
 .crumb{grid-column:1;justify-self:start;min-width:0;display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 5px;border-radius:999px}
 .crumb-back{flex:none;position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--text);
   background:color-mix(in srgb,var(--text) 9%,transparent);transition:transform var(--dur-quick) var(--ease),background var(--dur-quick) var(--ease)}
@@ -280,10 +280,8 @@ html.face body{display:none}
 @media (prefers-reduced-motion: reduce){.ask-sheet{animation:fade var(--dur-micro,.1s) ease both}}
 /* KIN (2026-12-20): the switch between the two makers sits in the bar's right; a Kin's Yours grid marks the one
    out with you; its name is a 16px field (every field is 16px or more, or iOS zooms the page) */
-.mk-switch{font-weight:700;font-size:.8rem;color:var(--text)}
 .mk-foot .pill.ic{flex:0 0 auto;min-width:64px;padding:0 18px}
 .mid .pill.ic svg,.mk-foot .pill.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mk-switch[hidden]{display:grid;visibility:hidden}
 .km-stage{width:auto;min-width:180px}
 /* your Kin, up top as faces (Zoe, 2026-12-20: "put yours up top with the icons for easier access") */
 .km-yours{flex:none;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 14px 6px;-webkit-overflow-scrolling:touch}
@@ -390,20 +388,19 @@ html.face body{display:none}
 .mk-cs-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 10px}
 .mk-cs-list .mk-sws{padding:2px 4px}
 .ask-sheet.still{animation:none}
-/* THE SWITCH: Mini | Kin, in the bar where the title was, so the two makers are one place */
-/* (2026-12-22) the thumb is one ::before under both sides, so a switch is a transform on one layer and nothing
-   reflows. It slides only on a switch (the maker opening .instant, straight after the other closed), from the
-   side you left, on the calm signature ease. */
-.mk-seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--text) 7%,transparent)}
-.mk-seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-#kmSeg::before{transform:translateX(100%)}
-.mk-seg button{position:relative;display:grid;place-items:center;min-width:56px;min-height:38px;padding:0;border:0;border-radius:999px;background:transparent;cursor:pointer;font-weight:700;font-size:.92rem;color:var(--muted);
-  transition:color var(--dur-quick) var(--ease)}
-.mk-seg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* THE SWITCH: Mini | Kin, the two icons in the bar's corner, the city's own corner pill (.tops: glass, 52 tall, 44px
+   round buttons). The thumb is one ::before that slides only on a switch (.maker.instant), from the side you left. */
+.mk-seg{grid-column:3;justify-self:end;position:relative;display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
+.mk-seg::before{content:"";position:absolute;left:4px;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent)}
+#kmSeg::before{transform:translateX(46px)}
+.mk-seg button{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;
+  color:var(--muted);transition:color var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
+.mk-seg button:active{transform:scale(.9)}
 .mk-seg button[aria-selected="true"]{color:var(--text)}
+.mk-seg svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .maker.instant #mkSeg::before{animation:seg-from-r var(--dur-quick) var(--ease)}
 .maker.instant #kmSeg::before{animation:seg-from-l var(--dur-quick) var(--ease)}
-@keyframes seg-from-r{from{transform:translateX(100%)}}
+@keyframes seg-from-r{from{transform:translateX(46px)}}
 @keyframes seg-from-l{from{transform:translateX(0)}}
 @media (prefers-reduced-motion: reduce){.maker.instant .mk-seg::before{animation:none}}
 .mk-seg[hidden]{display:none}
@@ -503,8 +500,8 @@ html.face body{display:none}
 <section class="maker" id="maker" hidden aria-label="Your Mini">
   <header class="bar">
     <button class="disc" id="mkX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2><div class="mk-seg" id="mkSeg" role="tablist" aria-label="Make" hidden><button type="button" role="tab" aria-selected="true" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="kin" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div></div>
-    <button class="disc mk-switch" id="mkKin" type="button" aria-label="Your Kin" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button>
+    <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2></div>
+    <div class="mk-seg" id="mkSeg" role="tablist" aria-label="Make" hidden><button type="button" role="tab" aria-selected="true" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="kin" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div>
   </header>
   <div class="mk-body">
     <div class="mk-show">
@@ -523,8 +520,8 @@ html.face body{display:none}
 <section class="maker" id="kinMaker" hidden aria-label="Your Kin">
   <header class="bar">
     <button class="disc" id="kmX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2><div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div></div>
-    <button class="disc mk-switch" id="kmMini" type="button" aria-label="Your Mini" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button>
+    <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2></div>
+    <div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div>
   </header>
   <div class="km-yours" id="kmYours" role="radiogroup" aria-label="Your Kin"></div>
   <div class="mk-body">
@@ -9345,7 +9342,7 @@ function openMaker(first) {
   $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}">${label}</button>`).join('');
   $('#maker').classList.toggle('instant', performance.now() - makerGone < 250);
   $('#maker').hidden = false;
-  $('#mkKin').hidden = true; mkThen = null; mkSheet = null; mkSheetUp = false;
+  mkThen = null; mkSheet = null; mkSheetUp = false;
   mkHintNow(); paintFoot(); paintOpts(); mkLoop(true);
 }
 // the line under your name: a first Mini says what this is; an edit, once changed, says you can hold to compare
@@ -9644,7 +9641,6 @@ function holdStage(el, can, on) {
 holdStage($('#mkStage'), () => !!home && isDirty() && !mkSaving, (on) => { mkCompare = on; paintMaker(true); });
 $('#mkStage').addEventListener('click', () => { if (mkHeld) { mkHeld = false; return; } if (mkSaving || !mkAct) return; mkReact = null; waveOf(mkAct, 1.2, true); buzz('pick'); });
 // the switch: over to the Kin maker, as the bar's old Kin disc did
-$('#mkSeg').addEventListener('click', (e) => { if (e.target.closest('[data-go="kin"]')) $('#mkKin').click(); });
 function shuffleTab() {
   undoDraft = { ...draft };
   const r = seededMini(Math.random());
@@ -9662,10 +9658,10 @@ const leaveMaker = () => {
   closeMaker();
 };
 $('#mkX').addEventListener('click', () => { mkThen = null; leaveMaker(); });
-// the bar's Kin: over to the Kin maker (with changes, it asks first, and Discard goes on there)
+// the switch's Kin: over to the Kin maker (with changes, it asks first, and Discard goes on there)
 let mkThen = null;
-$('#mkKin').addEventListener('click', () => {
-  if (mkSaving || !home) return;
+$('#mkSeg').addEventListener('click', (e) => {
+  if (!e.target.closest('[data-go="kin"]') || mkSaving || !home) return;
   if (isDirty()) { mkThen = () => openKinMaker(); asking = true; buzz('pick'); paintFoot(); return; }
   closeMaker(); openKinMaker();
 });
@@ -13778,7 +13774,7 @@ function kmLeave(then) {
   if (then) then(); else closeKinMaker();
 }
 $('#kmX').addEventListener('click', () => kmLeave(null));
-$('#kmMini').addEventListener('click', () => kmLeave(() => { closeKinMaker(true); openMaker(!home); }));
+$('#kmSeg').addEventListener('click', (e) => e.target.closest('[data-go="mini"]') && kmLeave(() => { closeKinMaker(true); openMaker(!home); }));
 $('#kmTabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === kmTab || !kmTabOn(b.dataset.tab)) return;
   kmTab = b.dataset.tab; buzz('select'); kmPaint();
@@ -13788,7 +13784,6 @@ let kmCompare = false;
 const kmSavedKin = () => { const K = myKinHome(); return K.list.find(x => x.id === kmDraft.id) || null; };
 holdStage($('#kmStage'), () => !kmNew && kmDirty() && !!kmSavedKin(), (on) => { kmCompare = on; kmShown = ''; kmTick(0); });
 $('#kmStage').addEventListener('click', () => { if (mkHeld) { mkHeld = false; return; } kmTry('pet'); buzz('pick'); });
-$('#kmSeg').addEventListener('click', (e) => { if (e.target.closest('[data-go="mini"]')) $('#kmMini').click(); });
 $('#kmYours').addEventListener('click', (e) => {
   const y = e.target.closest('[data-kin]'); if (!y) return;
   const id = y.dataset.kin; if ((id === 'new' && kmNew) || (id === kmDraft.id && !kmNew)) return;

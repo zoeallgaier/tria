@@ -1,13 +1,16 @@
 # Kin, your Mini's companion
 
-## The switch is the two icons (2026-12-22)
+## The switch is the two icons, in the corner (2026-12-22)
 
-Zoe: "create a switcher version of the two icons and use that". The Mini | Kin
-segment is the person and the dog face the bar's corner discs wore (`#ico-mini`,
-`#ico-kin`, drawn once in a sprite before the makers), each with its
-`aria-label`; the discs stay hidden as the bar's spacers. Its thumb is one
-`.mk-seg::before`, sliding over from the side you left only on a switch
-(`.maker.instant`), `--dur-quick` on `--ease`, none under reduced motion.
+Zoe: "create a switcher version of the two icons and use that", then "put it in
+the corner like the buttons and size it the same as the buttons on mini city".
+The Mini | Kin switch (`#mkSeg`, `#kmSeg`) is the person and the dog face
+(`#ico-mini`, `#ico-kin`, drawn once in a sprite before the makers), each with
+its `aria-label`, in the bar's right corner wearing the city's own corner pill
+(`.tops`: glass, 52 tall, 44px round buttons). It replaces the corner discs
+(`#mkKin`, `#kmMini` are gone, the switch's click does what theirs did). The
+thumb is one `.mk-seg::before`, sliding over from the side you left only on a
+switch (`.maker.instant`), `--dur-quick` on `--ease`, none under reduced motion.
 
 ## Eyes on a dark coat, lit from inside (2026-12-21)
 
