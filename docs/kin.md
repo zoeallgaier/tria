@@ -1,5 +1,29 @@
 # Kin, your Mini's companion
 
+## The Species tab wears its family; the families are its chips (2026-12-22)
+
+Zoe, 2026-12-22: "the kin editor needs to be more consistent with the mini
+editor. lets make the species type its own icon in the main customizer bar".
+
+The Species tab in the foot no longer wears the field guide: its glyph is the
+family your Kin is in (`KIN_FAMILY_GLYPH`), a paw on a dog, a fish on a
+goldfish, and its name says it ("Species, Aquatic"). `kmPaint` swaps it when the
+family changes (`data-fam` on the tab); `KM_TAB_ICO.kind`, the field guide, is
+only the fallback for a family with no glyph.
+
+The families left the pane for the dock: on Species they ARE the part chips
+(`#kmParts`), the strip where the Mini's Skin, Build, Height sit, so both makers
+read tab, chips, grid. Each is still a 44px round `.part.km-fp`, now a tab
+(`aria-selected`, as every part chip), Find an animal the strip's last chip and
+washed while you're finding; a family chip leaves Find. The pane holds only the
+animals, the family's name over them. `.km-fam-pills` is gone. The `#kmParts`
+click handler owns `fam` and `find`; the pane's handler keeps `unfind` (the
+field's ×).
+
+Checked headless in WebKit at 390: a new Kin, Aquatic from the chips (a
+Goldfish, the tab a fish), Find with "corgi", Mammals out of Find (a Dog, Find
+closed), then Body (its own chips, unchanged).
+
 ## The Family is a row of icon pills (2026-12-22)
 
 Zoe, 2026-12-22: "instead of a dropdown switcher for kin species use a row of
