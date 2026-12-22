@@ -10449,12 +10449,12 @@ const KIN_SPECIES = {
   Mosasaurus: kinDino('float', ['Mosasaurus', { kind: 'mosa' }, 'Mosasaurus'], ['Forest', 'Cream', 'solid'], 'A toothy grin, a gentle swim.', 'A sea lizard, not a dinosaur.'),
   Ammonite: kinDino('float', ['Ammonite', { kind: 'ammonite' }, 'Ammonite'], ['Sand', 'Brown', 'solid'], 'Spins slowly in its spiral shell.', 'A shelled cousin of the octopus, not a dinosaur.'),
   // MYTHICAL (it was Mini City's own until 2026-12-20, Zoe: "rename ... mini citys own to mythical")
-  Farmbot: { plan: 'flutter', sound: 'sparkle', treat: 'bolt', line: 'One of the farm’s helpers, off duty.',
-    coats: [['#f2f4f2', 'White'], ['#2ab0a8', 'Teal'], ['#f2c94a', 'Sun'], ['#7ac45a', 'Leaf'], ['#8ac4ea', 'Sky']],
-    patterns: ['bands'], names: ['Sprout', 'Bolt', 'Pip', 'Dewdrop', 'Gizmo', 'Sunny'],
+  Farmbot: { plan: 'flutter', sound: 'sparkle', treat: 'bolt', glow: '#a8f0dc', line: 'One of the farm’s helpers, off duty.',
+    coats: [['#f2f4f2', 'White'], ['#2ab0a8', 'Teal'], ['#f2c94a', 'Sun'], ['#7ac45a', 'Leaf'], ['#8ac4ea', 'Sky'], ['#f0a05a', 'Tangerine'], ['#3e4352', 'Graphite']],
+    patterns: ['bands', 'solid'], names: ['Sprout', 'Bolt', 'Pip', 'Dewdrop', 'Gizmo', 'Sunny'],
     forms: [
       ['Drone', KF({ kind: 'bot' }), ['White', 'Teal', 'bands'], 'Farm drone'],
-      ['Sunny', KF({ kind: 'bot' }), ['White', 'Sun', 'bands'], 'Sunny drone'],
+      ['Sunny', KF({ kind: 'bot', sun: 1 }), ['White', 'Sun', 'bands'], 'Sunny drone'],
     ] },
   // four types (2026-12-20, Zoe's references: "redesign dragon kin heres some inspo add types"): the winged
   // ones walk and fly to catch up, the serpents swim through the air at your side (kinWyrmSide, kinLung)
@@ -12417,6 +12417,7 @@ function kinCrab(k, S, f, base, has, C, C2, keepC) {
    face you; dragonflies, fireflies and hummingbirds fly side on, facing right */
 function kinFlutter(k, S, f, base, has, C, C2, keepC) {
   if (f.kind === 'lung' || f.kind === 'sea') return kinLung(k, S, f, base, has, C, C2, keepC);
+  if (f.kind === 'bot') return kinFarmbot(k, S, f, base, has, C, C2, keepC);
   const W = 28, H = 28, cx = 14, cy = 12, p = painter(W, H), kind = f.kind, fr = base === 'swim1' ? 1 : 0, sleep = base === 'sleep';
   const hs = (m) => has(m) || (sleep && m === 'sleep');
   const face = (x, y, dx, bg, my) => { const exL = Math.round(x - dx), ey = Math.round(y), eyeC = kinEyeOn(bg, S); kinEye(p, exL, ey, k, hs, bg, eyeC); if (dx) kinEye(p, Math.round(x + dx), ey, k, hs, bg, eyeC, k.eyes === 'Wink', 1); kinCheek(p, exL - 1, ey + 2, k, -1); if (dx) kinCheek(p, Math.round(x + dx) + 1, ey + 2, k, 1); if (my != null) p.put(Math.round(x), Math.round(my), has('open') || has('chomp') ? KIN_MOUTH : tone(bg, -0.45), KR.dot); keepC.push(eyeC, tone(bg, -0.45)); };
@@ -12514,27 +12515,86 @@ function kinFlutter(k, S, f, base, has, C, C2, keepC) {
       p.put(cx, cy - 2.2, tone(C, -0.45), KR.dot);
       face(cx, cy - 3.6, 1.6, C, cy - 1); hat = [cx, cy - 4.6, 2.8];
     }
-  } else if (kind === 'bot') {
-    // the farm's drone, off duty: a rounded body, a band, a screen for a face, two rotors
-    const metal = '#8a9aa0', blade = '#c8d4d8';
-    for (const dd of [-1, 1]) {
-      p.line(cx + dd * 3.4, cy - 2, cx + dd * 6.6, cy - 4.2, 1, metal, KR.far);
-      if (sleep) p.line(cx + dd * 5.2, cy - 4.8, cx + dd * 7.8, cy - 4.8, 1, blade, KR.ear);
-      else if (fr) p.ell(cx + dd * 6.6, cy - 4.8, 1.6, 0.6, blade, KR.ear);
-      else p.line(cx + dd * 6.6 - 2.6, cy - 4.8, cx + dd * 6.6 + 2.6, cy - 4.8, 1, blade, KR.ear);
-      p.line(cx + dd * 2, cy + 3.6, cx + dd * 2.6, cy + 5.4, 1, metal, KR.far);
-    }
-    p.line(cx - 3.2, cy + 5.6, cx - 1.6, cy + 5.6, 1, metal, KR.far); p.line(cx + 1.6, cy + 5.6, cx + 3.2, cy + 5.6, 1, metal, KR.far);
-    p.ell(cx, cy + 0.4, 4.6, 3.6, C, KR.body);
-    p.poly([[cx - 4.2, cy - 1], [cx + 4.2, cy - 1], [cx + 4.2, cy + 2], [cx - 4.2, cy + 2]], C, KR.body);
-    kinTint(p, [KR.body], (x, y) => y >= Math.round(cy + 2), C2);
-    p.ell(cx, cy - 0.4, 3, 1.7, '#2a3a40', KR.head);
-    p.line(cx, cy - 3.8, cx, cy - 5.4, 1, metal, KR.ear); p.put(cx, cy - 6, sleep ? tone(C2, -0.3) : C2, KR.dot);
-    face(cx, cy - 1, 1.4, '#2a3a40', cy + 0.4); hat = [cx, cy - 3.4, 3.4];
-    keepC.push(metal, blade, '#2a3a40', C2, tone(C2, -0.3));
   }
   if (hat) kinWearAt(p, k, { front: kind !== 'dragonfly' && kind !== 'firefly' && kind !== 'humming', top: hat, ear: [hat[0] - hat[2] * 0.5, hat[1] + 0.4] }, keepC);
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, '#e9e2d0', kinIrisHex(k), '#a8664a', '#f6b8c6', '#e8704a');
+  return p;
+}
+/* THE FARMBOT, redrawn 2026-12-22 (Zoe: "redesign farmbot kin", "bigger more detail better design pls"): the farm's
+   crop drone off duty, in the city drone's look (droneO) and about twice its old size, on a canvas of its own. A
+   round dome of a body in the coat, a band of the second colour round its middle with three vents, a wide dark
+   visor for a face (the Kin's eyes glow in it, S.glow), four rotors: two small ones behind on thin arms, two big
+   ones in front on thick arms in guards of the second colour, a nav light on each front pod (red left, green right,
+   as a plane's). Under it a glass tank of water with a mister that sprays on the beat, two landing skids. The Drone
+   wears a sprout on its antenna (the rovers' leaf); Sunny (`f.sun`) a solar panel on a mast instead. Asleep it
+   settles on its skids, rotors still, nothing misting. Faces you in every pose, as every flutterer does */
+const FARMBOT_SCREEN = '#1f3238', FARMBOT_METAL = '#8a9aa0', FARMBOT_BLADE = '#eef4f5', FARMBOT_WATER = '#5aa8d8',
+  FARMBOT_MIST = '#bfe4f4', FARMBOT_RED = '#ee5a5a', FARMBOT_GREEN = '#5ad07a', FARMBOT_LEAF = '#7ac45a',
+  FARMBOT_SOLAR = '#2c4a7a', FARMBOT_CELL = '#5a86c0';
+function kinFarmbot(k, S, f, base, has, C, C2, keepC) {
+  const W = 38, H = 32, cx = 19, p = painter(W, H), fr = base === 'swim1' ? 1 : 0, sleep = base === 'sleep';
+  const cy = sleep ? 19 : 16, hs = (m) => has(m) || (sleep && m === 'sleep'), M = FARMBOT_METAL, band = k.pattern !== 'solid';
+  // a rotor's blades: one long blade, the blur of it turning, or stopped and canted asleep
+  const blades = (x, y, rx, r) => {
+    if (sleep) p.line(x - rx * 0.6, y + 0.4, x + rx * 0.6, y - 0.4, 1, FARMBOT_BLADE, r);
+    else if (fr) p.ell(x, y, rx, 0.8, tone(KIN_GLASS, -0.06), r);
+    else p.line(x - rx, y, x + rx, y, 1, FARMBOT_BLADE, r);
+  };
+  // behind: the skids, the tank and its water, the small rotors on their thin arms
+  for (const dd of [-1, 1]) {
+    p.line(cx + dd * 5, cy + 5, cx + dd * 6, cy + 9.6, 1, M, KR.far);
+    p.line(cx + dd * 3, cy + 10, cx + dd * 8.6, cy + 10, 1, tone(M, -0.12), KR.far);
+    p.put(cx + dd * 9, cy + 9.4, tone(M, -0.12), KR.far);
+    p.line(cx + dd * 7, cy - 3.6, cx + dd * 10.4, cy - 5.6, 1, M, KR.far);
+    p.ell(cx + dd * 11, cy - 6, 1.2, 0.9, tone(C, -0.08), KR.far);
+    blades(cx + dd * 11, cy - 7.2, 4, KR.far);
+  }
+  p.ell(cx, cy + 7, 3.6, 2.8, KIN_GLASS, KR.tail);
+  kinTint(p, [KR.tail], (x, y) => y >= cy + 7 && y < cy + 10, FARMBOT_WATER);
+  kinTint(p, [KR.tail], (x, y) => y === cy + 6 && x === cx - 2, KIN_WHITE);
+  p.line(cx, cy + 9.6, cx, cy + 10.4, 1, M, KR.tail);
+  // Sunny's solar panel up on its mast, behind the dome
+  if (f.sun) {
+    p.line(cx, cy - 6.6, cx, cy - 8.6, 1, M, KR.far);
+    const pan = [[cx - 7, cy - 8.4], [cx + 7, cy - 8.4], [cx + 5.6, cy - 12.2], [cx - 5.6, cy - 12.2]];
+    p.poly(pan, FARMBOT_SOLAR, KR.tail);
+    kinTint(p, [KR.tail], (x, y) => p.inPoly(pan, x, y) && (Math.abs(x - cx) % 3 === 1 || y === cy - 10), FARMBOT_CELL);
+  }
+  // the dome, the band and its vents, a seam under
+  p.ell(cx, cy, 8.2, 7, C, KR.body);
+  p.poly([[cx - 8.2, cy + 1], [cx + 8.2, cy + 1], [cx + 7.4, cy + 4.6], [cx - 7.4, cy + 4.6]], C, KR.body);
+  kinTint(p, [KR.body], (x, y) => y <= cy - 6 && Math.abs(x - cx) < 3, tone(C, 0.1));
+  if (band) kinTint(p, [KR.body], (x, y) => y >= cy + 2 && y <= cy + 3, C2);
+  for (const dx of [-2, 0, 2]) p.put(cx + dx, cy + 2.5, tone(band ? C2 : C, -0.28), KR.dot);
+  p.line(cx - 6.6, cy + 4.6, cx + 6.6, cy + 4.6, 1, tone(C, -0.18), KR.body);
+  // the visor: a wide rounded screen, a glint in its corner
+  p.ell(cx, cy - 2, 5.2, 3, FARMBOT_SCREEN, KR.head);
+  p.put(cx + 3.4, cy - 4, tone(FARMBOT_SCREEN, 0.3), KR.dot); p.put(cx + 4.2, cy - 3, tone(FARMBOT_SCREEN, 0.3), KR.dot);
+  const eyeC = kinEyeOn(FARMBOT_SCREEN, S), ey = cy - 2;
+  kinEye(p, cx - 2, ey, k, hs, FARMBOT_SCREEN, eyeC);
+  kinEye(p, cx + 2, ey, k, hs, FARMBOT_SCREEN, eyeC, k.eyes === 'Wink', 1);
+  p.put(cx, cy, has('open') || has('chomp') ? KIN_MOUTH : tone(FARMBOT_SCREEN, 0.4), KR.dot);
+  kinCheek(p, cx - 5, cy + 0.4, k, -1); kinCheek(p, cx + 5, cy + 0.4, k, 1);
+  // the Drone's antenna and its sprout, off to one side so a hat still sits on the dome
+  if (!f.sun) {
+    p.line(cx + 2, cy - 6.8, cx + 2, cy - 10.6, 1, tone(FARMBOT_LEAF, -0.2), KR.ear);
+    p.ell(cx + 3.8, cy - 11.4, 1.9, 0.9, FARMBOT_LEAF, KR.ear, -0.6);
+    p.ell(cx + 0.6, cy - 9.8, 1.5, 0.8, tone(FARMBOT_LEAF, 0.12), KR.ear, 0.6);
+  }
+  // in front: the big rotors on short arms, each pod with its nav light, each rotor in its guard
+  for (const dd of [-1, 1]) {
+    const rx = cx + dd * 13.4, ry = cy - 1.4;
+    p.line(cx + dd * 7.6, cy, rx - dd * 1.4, ry + 0.4, 2, M, KR.near);
+    p.ell(rx, ry, 1.8, 1.5, C, KR.near);
+    p.ell(rx, ry - 1.4, 1.1, 0.6, C2, KR.near);
+    p.put(rx, ry + 0.6, dd < 0 ? FARMBOT_RED : FARMBOT_GREEN, KR.dot);
+    blades(rx, ry - 2.2, 4.6, KR.ear);
+    for (let i = 0; i < 44; i++) { const a = i / 44 * Math.PI * 2; p.put(rx + Math.cos(a) * 5.4, ry - 2 + Math.sin(a) * 1.6, C2, KR.ear); }
+  }
+  kinWearAt(p, k, { front: true, top: f.sun ? [cx, cy - 12.2, 4] : [cx - 1, cy - 7, 3.6], ear: [cx - 4.4, cy - 6] }, keepC);
+  keepC.push(FARMBOT_SCREEN, tone(FARMBOT_SCREEN, 0.3), tone(FARMBOT_SCREEN, 0.4), FARMBOT_WATER, FARMBOT_RED, FARMBOT_GREEN,
+    FARMBOT_BLADE, KIN_GLASS, tone(KIN_GLASS, -0.06), FARMBOT_SOLAR, FARMBOT_CELL, eyeC,
+    KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, kinIrisHex(k), '#a8664a', '#f6b8c6');
   return p;
 }
 /* THE DRAGON, redrawn 2026-12-20 off Zoe's two pixel references ("redesign dragon kin heres some inspo add types"):

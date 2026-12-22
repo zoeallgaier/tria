@@ -237,6 +237,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The Farmbot, redrawn** (2026-12-22): its own drawing (`kinFarmbot`, 38 by 32), the
+  city drone's look: dome, band, visor face, four rotors in guards, tank, skids; Sunny a solar panel.
 - **The big cats' coats, redrawn** (2026-12-22): each breed its own marks on the
   grown pixels (`kinCatCoat`, `KIN_ROSE`, `KIN_DOT`); the lion's mane is lobed
   locks (`kinCatMane`). No mark on the muzzle, belly, eyes, feet or mane.

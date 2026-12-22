@@ -1,5 +1,22 @@
 # Kin, your Mini's companion
 
+## The Farmbot, redrawn (2026-12-22)
+
+Zoe, 2026-12-22: "redesign farmbot kin", then "bigger more detail better design
+pls". It was a 9px drone in `kinFlutter`; now it is its own drawing,
+**`kinFarmbot`**, on a 38 by 32 canvas (the Eastern dragon's is 36 by 28), about
+three times as wide, in the city drone's look (`droneO`). A dome in the coat,
+a band of the second colour with three vents (pattern Bands, or Solid without
+it), a seam under; a wide dark visor for a face (`FARMBOT_SCREEN`), the Kin's
+eyes glowing in it (`S.glow`); four rotors, two small ones tucked behind the
+two big front ones, each front rotor in a guard of the second colour, its pod
+lit red on the left and green on the right; a glass water tank with a nozzle
+under it, two landing skids. The **Drone** wears a sprout on a stem; **Sunny**
+(`f.sun`) a solar panel on a mast instead. Asleep it settles onto its skids,
+the blades still and canted. Coats Tangerine and Graphite were added. A mist
+under the tank was tried and taken out: every droplet got the outline and read
+as noise.
+
 ## Three more amphibians (2026-12-22)
 
 Zoe, 2026-12-22: "add 3 more amphibians to kin". **Toad** (Western, American,
