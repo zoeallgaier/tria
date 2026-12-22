@@ -28,6 +28,17 @@ The rack keeps at once (`keepHome`), not on Done. It follows you to another
 phone once `outfits.sql` has run (`Store.outfitsReady`, `city_homes.outfits`,
 only your own row read); until then each phone keeps its own.
 
+**One stage, at the Mini's scale** (2026-12-22, Zoe: "make the window for
+viewing the mini and the kin the same size on both pages enough for the biggest
+kin", "make sure sizes are accurate and scaled to minis"). Both makers' window is
+`STAGE_ROWS` (52) of the city's pixels tall at one scale (`stageK`: 3, 2 on a
+short phone, 4 wide; `--sk` on `.mk-stage`), 180 wide. The tallest Mini stands
+51 rows and the tallest Kin, the Brachiosaurus, 44 (the T. rex is the widest at
+38), and the city draws both 1:1, so a Kin now stands at its true size beside a
+Mini. Before, the Kin maker drew at 5x to the Mini's 3x and cut its stage to
+each Kin. A Kin stands on the floor where a Mini does (its two rows under the feet
+come back off). The Fits tab's line ("A fit changes your clothes...") is gone.
+
 **Your saved Kin sit where Shuffle was** (2026-12-22, Zoe: "put my saved kin
 where shuffle was", "with an icon"): the strip under the bar (`#kmYours`) is
 gone. Once you have a Kin the foot leads with a paw (`data-foot="mine"`, the

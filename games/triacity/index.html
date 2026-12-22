@@ -192,7 +192,9 @@ html.face body{display:none}
 .mk-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:560px;margin-inline:auto}
 /* no card behind you: your Mini stands on the paper over a soft floor in your band, alive (THE MAKER's loop) */
 .mk-show{flex:none;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 14px 10px}
-.mk-stage{position:relative;width:180px;display:grid;place-items:end center;padding:0 0 8px;border:0;background:transparent;cursor:pointer}
+/* ONE STAGE (2026-12-22): both makers' window is STAGE_ROWS of the city's pixels at one scale (--sk, stageK), so a Kin
+   stands at its true size beside a Mini and the biggest of either fits */
+.mk-stage{position:relative;width:180px;height:calc(var(--sk,3) * 52px);box-sizing:content-box;display:grid;place-items:end center;padding:0 0 8px;border:0;background:transparent;cursor:pointer}
 .mk-stage::before{content:"";position:absolute;left:50%;bottom:6px;width:96px;height:18px;transform:translateX(-50%);border-radius:50%;background:var(--pill-band);opacity:.28}
 /* the canvas wears a margin of the Mini's own pixels for its hop and sparkles (MK_PAD), taken back off the layout;
    taps go through it to the stage */
@@ -281,7 +283,6 @@ html.face body{display:none}
 @media (prefers-reduced-motion: reduce){.ask-sheet{animation:fade var(--dur-micro,.1s) ease both}}
 /* KIN (2026-12-20): the switch between the two makers sits in the bar's right; a Kin's Yours grid marks the one
    out with you; its name is a 16px field (every field is 16px or more, or iOS zooms the page) */
-.km-stage{width:auto;min-width:180px}
 /* your Kin, up top as faces (Zoe, 2026-12-20: "put yours up top with the icons for easier access") */
 .km-yours{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:4px 6px}
 .mk-foot .pill.ic{flex:0 0 auto;min-width:64px;padding:0 18px}
@@ -408,9 +409,6 @@ html.face body{display:none}
 /* a part chip is 40 tall, its hit 48 (the strip's own padding) */
 .part{min-height:40px}
 .part::after{content:"";position:absolute;inset:-4px -3px}
-/* THE KIN'S STAGE is cut to the Kin (kmStage sizes it to its own sprite): no empty sky over a small animal */
-.km-stage{min-width:0;width:auto}
-.km-show{padding-top:8px}
 /* hold to see before: the stage says so while held */
 .mk-stage.before::after{content:"Before";position:absolute;left:50%;top:-2px;transform:translateX(-50%);padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:700;
   color:var(--bg);background:var(--text)}
@@ -523,8 +521,8 @@ html.face body{display:none}
     <div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button></div>
   </header>
   <div class="mk-body">
-    <div class="mk-show km-show">
-      <button class="mk-stage km-stage" id="kmStage" type="button" aria-label="Pet"><canvas id="kmCv" aria-hidden="true"></canvas></button>
+    <div class="mk-show">
+      <button class="mk-stage" id="kmStage" type="button" aria-label="Pet"><canvas id="kmCv" aria-hidden="true"></canvas></button>
       <p class="mk-name" id="kmNameBox"><button class="km-nm" id="kmName" type="button" aria-label="Rename">Biscuit</button></p>
       <div class="km-ideas on-stage" id="kmIdeas" hidden></div>
       <p class="mk-hint" id="kmHint" hidden></p>
@@ -9413,7 +9411,7 @@ function paintOpts(fresh = true) {
   paintParts();
   const box = $('#mkOpts'), y = box.scrollTop, xs = rowsAt(box);
   if (makerTab === 'fits') {
-    box.innerHTML = `<p class="mk-note">A fit changes your clothes and what goes with them. Your face, hair, headwear and anything you use stay yours.</p><div class="mk-fits" role="radiogroup" aria-label="Fits">` + FITS.map((f, i) =>
+    box.innerHTML = `<div class="mk-fits" role="radiogroup" aria-label="Fits">` + FITS.map((f, i) =>
       `<button class="fit" type="button" role="radio" data-fit="${i}" aria-checked="${wearing(draft, f)}"><canvas aria-hidden="true"></canvas><span>${esc(f.name)}</span></button>`).join('') + `</div>`;
   } else {
     const p = partNow();
@@ -9593,10 +9591,13 @@ function mkLoop(on) {
 // the stage: the Mini over a margin of its own pixels (MK_PAD: over it, either side, under it) for the hop and the
 // sparkles, the margin taken back off the layout so you stand where you always did
 const MK_PAD = [5, 4, 2];
+// ONE STAGE, one scale: the tallest Mini stands 51 rows, the tallest Kin (the Brachiosaurus) 44, both drawn 1:1 in
+// the city; whole pixels always, a phone a size down to leave the grid room, a short one two
+const STAGE_ROWS = 52;
+const stageK = () => innerWidth >= 760 ? 4 : innerHeight < 720 ? 2 : 3;
 function paintMaker(force = false) {
   if (!draft) return;
-  // whole pixels always: a phone draws you a size down to leave the grid room, a short one two
-  const k = innerWidth >= 760 ? 4 : innerHeight < 720 ? 2 : 3;
+  const k = stageK();
   const M = mkCompare && home ? home.mini : draft;   // held, the stage shows you as you were
   const key = miniKey(M) + '|' + mkPose + '|' + mkFlip + '|' + mkUp + '|' + k;
   if (!force && !mkBurst && key === mkShown) return;
@@ -9605,6 +9606,7 @@ function paintMaker(force = false) {
   const c = $('#mkCv'), g = c.getContext('2d'), W = s.width + PX * 2, H = s.height + PT + PB;
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
   c.style.width = W * k + 'px'; c.style.height = H * k + 'px'; c.style.margin = `${-PT * k}px ${-PX * k}px ${-PB * k}px`;
+  c.parentNode.style.setProperty('--sk', k);
   g.clearRect(0, 0, W, H); g.drawImage(s, PX, PT - mkUp);
   if (mkBurst) drawBurst(g, mkBurst, PX, PT);
 }
@@ -13752,15 +13754,17 @@ function kmStage(pose, up, flip, force) {
   if (!kmDraft) return;
   // held, the stage shows the Kin as it was saved (holdStage)
   const K0 = (kmCompare && kmSavedKin()) || kmDraft;
-  const kx = innerWidth >= 760 ? 6 : innerHeight < 720 ? 4 : 5, key = kmKey(K0) + pose + up + flip + kx;
+  const kx = stageK(), key = kmKey(K0) + pose + up + flip + kx;
   if (!force && !kmBurst && key === kmShown) return;
   kmShown = kmBurst ? '' : key;
-  // the canvas is the Kin's own size (its resting sprite, 2026-12-20: a 40 by 42 box left a small animal under a
-  // tall empty sky), with headroom for a hop or a taller pose (T) taken back off the layout as the Mini's MK_PAD is
+  // the canvas is the Kin's own size (its resting sprite), standing on the floor of the one stage, with headroom for
+  // a hop or a taller pose (T) taken back off the layout as the Mini's MK_PAD is
   const rest = kinSpr(K0, kinRest(K0), false), T = 12, ink = kmInkTop(K0, rest);
   const s = kinSpr(K0, pose, flip), c = $('#kmCv'), g = c.getContext('2d'), W = Math.max(40, rest.width + 6), H = rest.height - ink + 2 + T;
   if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
-  c.style.width = W * kx + 'px'; c.style.height = H * kx + 'px'; c.style.marginTop = -T * kx + 'px';
+  // the two rows under its feet come back off too, so it stands on the floor where a Mini does
+  c.style.width = W * kx + 'px'; c.style.height = H * kx + 'px'; c.style.margin = `${-T * kx}px 0 ${-2 * kx}px`;
+  c.parentNode.style.setProperty('--sk', kx);
   g.clearRect(0, 0, W, H);
   g.drawImage(s, Math.floor((W - s.width) / 2), H - 2 - s.height - up);
   if (kmBurst) drawSparkles(g, W / 2, H - 16, kmBurst.age, 0.5, inkOfId(me.id));
