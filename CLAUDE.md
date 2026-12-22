@@ -237,6 +237,9 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **Whales and sharks, bigger orbs** (2026-12-22): a form's `orb` is its orb's
+  radius (12 for the rest); Whale, Shark, the Dolphin and the Orca are drawn at
+  their size off a profile (`kinBigSwim`, `KIN_SWIM`), never scaled up.
 - **The Farmbot, redrawn** (2026-12-22): its own drawing (`kinFarmbot`, 38 by 32), the
   city drone's look: dome, band, visor face, four rotors in guards, tank, skids; Sunny a solar panel.
 - **The big cats' coats, redrawn** (2026-12-22): each breed its own marks on the
@@ -258,7 +261,7 @@ The bullets below are what to know before you open it.
   sheet), every grid wraps,
   Kin pictures cut to what changes (`kmCrop`), Find an animal, hold to see before.
 - **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): every
-  species on the list, 77 (Toad, Salamander, Newt 2026-12-22), on seven rigs (`kinRigOf`: `quad`, `biped`, `bird`,
+  species on the list, 79 (Toad, Salamander, Newt, Whale, Shark 2026-12-22), on seven rigs (`kinRigOf`: `quad`, `biped`, `bird`,
   `low`, `crab`, `flutter`, and water Kin in a floating orb on `float`), in
   field-guide families (`KIN_FAMILY_LIST`). Never "pet". **A Kin needs nothing** (no meter, no
   decay, no count), is never guessed, kept by NAME. Up to three saved and named (2026-12-22, was twelve),

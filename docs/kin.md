@@ -1,5 +1,58 @@
 # Kin, your Mini's companion
 
+## Whales and sharks, the big swimmers in bigger orbs (2026-12-22)
+
+Zoe, 2026-12-22: "add whales to kin and whale shark/shark. bigger fish can get
+bigger bubbles. redesign accordingly kinda like weve done with mammals".
+
+**A form's `orb` is its orb's radius** (`kinOrbR`; `KIN_ORB_R` 12 is everyone
+else's, pixel for pixel as before, checked against HEAD: 2,500 small-orb sprites
+identical). A bigger orb has more on its floor (a second sprig, a pebble, a
+starfish), a longer glint round its rim, three bubbles rising (one two pixels
+across) instead of two, a shadow as wide as it is (`F.g` is the orb over 12), and
+it floats lower (`kinFloatZ`, so a whale never sails over its Mini's head). `F.g`
+over 1 also gives it a grown Kin's distance and see-through. The treat and crumbs
+aim at its middle (`F.orb`).
+
+**Drawn at their size** (`kinBigSwim`, as `kinFine` draws a grown quad): the body
+is laid column by column off a profile (`KIN_SWIM`, knots `[t, back, belly]` in
+body lengths, tail stock to snout, drawn `KIN_SWIM_DEEP` 1.2 deeper for the
+chibi), the spine bending with the beat. Each pixel's colour is a rule (`col(t,
+s)`, s from the back to the belly), so countershading, an orca's patches and a
+whale shark's spots are rules. Far pectorals are a region under the body, near
+ones over it, so the light draws the line. A whale's flukes tilt with the beat,
+spread as if seen a little from above; a shark's tall tail (upper lobe the longer)
+foreshortens as it sweeps. The face is one pixel (`kinEye`, the honey eye on a
+near-black coat by `kinEyeOn`); each draws its own mouth, teeth only open.
+
+| Kin | Orb | What reads |
+|---|---|---|
+| Dolphin: Bottlenose, Spotted (new), River | 16 | beak and melon, falcate dorsal, a darker cape, a smile; the river one pink, long beaked, a ridge for a dorsal |
+| Orca | 19 | white belly, chin, flank lobe and eyepatch, grey saddle, tall dorsal, round paddles |
+| Whale: Humpback | 21 | long white knobbed flippers, pleated throat, knobs on the head, a small hump |
+| Whale: Blue | 22 | long and slim, mottled (Spots), pleats, a tiny dorsal far back |
+| Whale: Sperm | 20 | the box head, the narrow pale jaw (teeth when it opens), wrinkles, knuckles |
+| Whale: Beluga | 16 | white, the round melon, the neck crease, a ridge, a big smile |
+| Whale: Narwhal | 17 | dark spotted back (Spots), pale belly, the spiralled tusk |
+| Shark: Great white | 18 | the jagged white belly line, gills, tall dorsal, sickle pectorals |
+| Shark: Hammerhead | 18 | the hammer end on, an eye at each end, the tallest dorsal |
+| Shark: Blacktip | 16 | Fin tips (`tips`, new pattern) black on its dorsal, pectoral and tail |
+| Shark: Whale shark | 21 | broad flat head, wide mouth at the front, white spots in rows (Spots), pale ridges |
+
+Statuses (from memory, check against the IUCN Red List): blue whale and whale
+shark endangered, sperm whale, great white and blacktip reef vulnerable, great
+hammerhead critically endangered. Both new species are in Aquatic after the
+Crab (`KIN_FAMILY_LIST`), their second colour "Belly" (`KM_SECOND`). 79 species
+now.
+
+**Not redrawn**: the Sea turtle, Plesiosaurus and Mosasaurus are still in the
+small orb, though the last two were big animals. They'd take a `KIN_SWIM` profile
+and an `orb` each.
+
+Checked headless in WebKit: every form of every swimmer in every pattern, ten
+poses and five face and orb options (3,950 sprites, none threw), the Kin maker's
+Aquatic grid and stage at 390, and a humpback out in the city.
+
 ## The Farmbot, redrawn (2026-12-22)
 
 Zoe, 2026-12-22: "redesign farmbot kin", then "bigger more detail better design
