@@ -10276,6 +10276,32 @@ const KIN_SPECIES = {
       ['Poison dart', KL({ kind: 'frog' }), ['Blue', 'Black', 'spots'], 'Poison dart frog'],
       ['Tomato', KL({ kind: 'frog' }), ['Red', 'Orange', 'belly'], 'Tomato frog'],
     ] },
+  // THREE MORE AMPHIBIANS (2026-12-22, Zoe: "add 3 more amphibians to kin"): a toad on the frog's body, squatter and
+  // warty (`warts`, the second colour); a salamander and a newt on the lizard's
+  Toad: { plan: 'low', hop: true, sound: 'note', treat: 'bug', flav: ['sniff', 'yawn', 'binky'], line: 'Sits very still, then trills all night.',
+    coats: [['#8a6a4a', 'Brown'], ['#8a8a52', 'Olive'], ['#c9a272', 'Sand'], ['#6cc45a', 'Green'], ['#e0443a', 'Red'], ['#efe6c4', 'Cream'], ['#2b2a30', 'Black']],
+    patterns: ['warts', 'belly', 'spots', 'solid'], names: ['Spud', 'Tater', 'Lumpy', 'Mudpie', 'Gravel', 'Bufo'],
+    forms: [
+      ['Western', KL({ kind: 'frog', bw: 7, bh: 3.2, hw: 5, hh: 3.8 }), ['Brown', 'Olive', 'warts'], 'Western toad'],
+      ['American', KL({ kind: 'frog', bw: 7, bh: 3.2, hw: 5, hh: 3.8 }), ['Sand', 'Brown', 'warts'], 'American toad'],
+      ['Fire-bellied', KL({ kind: 'frog', bw: 6.4, bh: 2.9, hw: 4.6, hh: 3.8 }), ['Green', 'Red', 'belly'], 'Fire-bellied toad'],
+    ] },
+  Salamander: { plan: 'low', sound: 'heart', treat: 'bug', flav: ['sniff', 'yawn', 'groom'], line: 'Lives under a log and likes it there.',
+    coats: [['#2b2a30', 'Black'], ['#f2d04a', 'Yellow'], ['#8a8a52', 'Olive'], ['#e0443a', 'Red'], ['#e88a3a', 'Orange'], ['#6e4630', 'Brown'], ['#8e949c', 'Grey']],
+    patterns: ['spots', 'bands', 'belly', 'solid'], names: ['Sally', 'Ember', 'Drizzle', 'Fig', 'Mander', 'Soot'],
+    forms: [
+      ['Tiger', KL({ bw: 6.2, bh: 2.6, hw: 4.4, hh: 3.4 }), ['Olive', 'Yellow', 'bands'], 'Tiger salamander'],
+      ['Fire', KL({ bw: 6.2, bh: 2.6, hw: 4.4, hh: 3.4 }), ['Black', 'Yellow', 'spots'], 'Fire salamander'],
+      ['Red', KL({ bw: 6.2, bh: 2.6, hw: 4.4, hh: 3.4 }), ['Red', 'Black', 'spots'], 'Red salamander'],
+    ] },
+  Newt: { plan: 'low', sound: 'heart', treat: 'bug', flav: ['sniff', 'yawn', 'groom'], line: 'Half its life in the pond, half out.',
+    coats: [['#e88a3a', 'Orange'], ['#e0443a', 'Red'], ['#8a6a4a', 'Brown'], ['#8a8a52', 'Olive'], ['#2b2a30', 'Black'], ['#f2d04a', 'Yellow'], ['#efe6c4', 'Cream']],
+    patterns: ['belly', 'spots', 'solid'], names: ['Newton', 'Pip', 'Ripple', 'Minnow', 'Tad', 'Isaac'],
+    forms: [
+      ['Eastern', KL({ bw: 5.6, bh: 2.4, hw: 4, hh: 3.2 }), ['Orange', 'Red', 'spots'], 'Eastern newt'],
+      ['Rough-skinned', KL({ bw: 5.6, bh: 2.4, hw: 4, hh: 3.2 }), ['Brown', 'Orange', 'belly'], 'Rough-skinned newt'],
+      ['Great crested', KL({ bw: 5.8, bh: 2.4, hw: 4, hh: 3.2, parts: ['crest'] }), ['Black', 'Orange', 'belly'], 'Great crested newt'],
+    ] },
   // BY THE WATER: a crab on the sand, the rest in their orbs
   Crab: { plan: 'crab', sound: 'note', treat: 'fish', flav: ['wag', 'sniff', 'bow'], line: 'Walks sideways, waves hello.',
     coats: [['#e0503a', 'Red'], ['#ef7a5a', 'Coral'], ['#4a7fc8', 'Blue'], ['#e6c890', 'Sand'], ['#9a6ac0', 'Purple'], ['#f0d8b8', 'Shell'], ['#c98a5a', 'Snail']],
@@ -10425,7 +10451,7 @@ const KIN_NAMES = Object.keys(KIN_SPECIES);
 const KIN_PATTERN_NAME = { solid: 'Solid', twotone: 'Two tone', patches: 'Patches', spots: 'Spots', mask: 'Mask', tabby: 'Tabby', tuxedo: 'Tuxedo', calico: 'Calico', points: 'Points', socks: 'Socks', muzzle: 'Muzzle', panda: 'Panda',
   stripes: 'Stripes', rosettes: 'Rosettes', fawn: 'Fawn spots', crescent: 'Crescent', tricolor: 'Tricolor', blaze: 'Blaze', bandit: 'Bandit', brindle: 'Brindle', mane: 'Mane', spines: 'Spines',
   belly: 'Belly', hood: 'Hood', ringed: 'Ringed', cap: 'Cap', breast: 'Breast', bands: 'Bands', shell: 'Shell', veins: 'Veins', border: 'Border', eyespots: 'Eyespots', glow: 'Glow', throat: 'Throat', wings: 'Wings', scales: 'Scales',
-  ribs: 'Ribs', band: 'Band', stickers: 'Stickers' };
+  ribs: 'Ribs', band: 'Band', stickers: 'Stickers', warts: 'Warts' };
 // THE FACE AND THE PAWS, as deep as a Mini's (Zoe, 2026-12-20: "I need to be able to customize eyes and floppy
 // ears and a silly lil tongue sticking out and painted claws and stuff"). 'Natural' is the form's own
 const KIN_EYES = ['Dot', 'Sparkle', 'Big', 'Sleepy', 'Happy', 'Wink', 'Lashes'];
@@ -10620,7 +10646,7 @@ function kinMouthSide(p, nx, ny, k) {
 // however dark, keeps the dark eye every other Kin has (it reads on anything at or over KIN_DARK). Gold for the
 // animals whose eyes are gold (the cats, the frog, the owl), honey for the rest; a screen's eyes glow, `S.glow`
 const KIN_EYE_LIGHT = ['#f0c64a', '#dca45e'], KIN_DARK = 0.22;
-const kinGoldEyed = (S) => ['Cat', 'Big cat', 'Frog', 'Owl'].some(n => KIN_SPECIES[n] === S);
+const kinGoldEyed = (S) => ['Cat', 'Big cat', 'Frog', 'Toad', 'Owl'].some(n => KIN_SPECIES[n] === S);
 const kinEyeOn = (bg, S) => (lum(bg) < KIN_DARK ? (S.glow || KIN_EYE_LIGHT[kinGoldEyed(S) ? 0 : 1]) : KIN_EYE);
 // recolour the pixels of region `r` (or any of `rs`) where `fn(x, y)` holds
 const kinTint = (p, rs, fn, c) => p.tint((x, y, col, r) => (rs.includes(r) && fn(x, y) ? (typeof c === 'function' ? c(x, y, col) : c) : null));
@@ -12248,6 +12274,7 @@ function kinLowSide(k, S, f, base, has, C, C2, keepC) {
   // the coat
   const P = k.pattern;
   if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.tail], (x, y) => hash(x, y, 77) < 0.15, C2);
+  else if (P === 'warts') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => hash(x, y, 91) < 0.2, C2);
   else if (P === 'bands') kinTint(p, [KR.body, KR.tail], (x, y) => (x >> 1) % 2 === 0 && x % 2 === 0, C2);
   else if (P === 'belly') { kinTint(p, [KR.body], (x, y) => y > by + 0.6, C2); kinTint(p, [KR.head], (x, y) => y > hy + 1, C2); }
   else if (P === 'shell') kinTint(p, [KR.ear], (x, y) => (x + ((y >> 1) & 1) * 2) % 4 === 0 || y % 3 === 0 || y >= Math.round(by + f.bh * 0.6), (x, y, c) => tone(c, -0.2));
@@ -12291,6 +12318,7 @@ function kinLowFront(k, S, f, base, has, C, C2, keepC) {
   if ((f.parts || []).includes('crest')) for (const dd of [-1, 1]) { p.put(cx + dd * (f.hw * 0.6), hyF - f.hh * 0.8 - 0.6, C, KR.head); p.put(cx + dd * (f.hw * 0.9), hyF - f.hh * 0.6 - 0.6, C, KR.head); }
   const P = k.pattern;
   if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.far], (x, y) => hash(x, y, 77) < 0.15, C2);
+  else if (P === 'warts') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => hash(x, y, 91) < 0.2, C2);
   else if (P === 'bands') kinTint(p, [KR.body, KR.tail], (x, y) => y % 3 === 0, C2);
   else if (P === 'belly' || belly) kinTint(p, [KR.body], (x, y) => inE(x, y, cx, byF + 0.6, f.bw * 0.45, f.bh * 0.7), P === 'belly' ? C2 : tone(C, 0.2));
   if (tort) kinTint(p, [KR.far], (x, y) => (x + ((y >> 1) & 1) * 2) % 4 === 0 || y % 3 === 0 || y >= GY - 2, (x, y, c) => tone(c, -0.2));
@@ -13931,7 +13959,7 @@ const KIN_FAMILY_LIST = [
   ['Mammals', ['Dog', 'Cat', 'Big cat', 'Bear', 'Deer', 'Elephant', 'Pig', 'Sheep', 'Goat', 'Cow', 'Horse', 'Alpaca', 'Bunny',
     'Hedgehog', 'Hamster', 'Guinea pig', 'Ferret', 'Prairie dog', 'Red panda', 'Pangolin', 'Capybara', 'Raccoon', 'Fox', 'Otter', 'Primate', 'Bat']],
   ['Birds', ['Chicken', 'Duck', 'Parrot', 'Songbird', 'Owl', 'Toucan', 'Penguin', 'Condor', 'Shoebill', 'Hummingbird']],
-  ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog']],
+  ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog', 'Toad', 'Salamander', 'Newt']],
   ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish', 'Seahorse', 'Octopus', 'Dolphin', 'Orca', 'Crab']],
   ['Dinosaurs', ['T. rex', 'Raptor', 'Allosaurus', 'Parasaurolophus', 'Maiasaura', 'Triceratops', 'Stegosaurus', 'Ankylosaurus', 'Brachiosaurus', 'Pteranodon', 'Archaeopteryx', 'Plesiosaurus', 'Mosasaurus', 'Ammonite']],
   ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly']], ['Mythical', ['Dragon', 'Xeno', 'Farmbot', 'Microduck']]];

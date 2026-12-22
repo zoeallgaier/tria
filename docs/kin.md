@@ -1,5 +1,16 @@
 # Kin, your Mini's companion
 
+## Three more amphibians (2026-12-22)
+
+Zoe, 2026-12-22: "add 3 more amphibians to kin". **Toad** (Western, American,
+Fire-bellied) is the frog's body (`kind: 'frog'`, so it hops), squatter, gold
+eyed (`kinGoldEyed`), with its own coat, **`warts`** (`KIN_PATTERN_NAME`: Warts),
+bumps in the second colour over body, head and near legs, side and front.
+**Salamander** (Tiger, Fire, Red) and **Newt** (Eastern, Rough-skinned, Great
+crested, the last with the crested gecko's `crest`) are the lizard's body,
+smaller and slimmer. All three are in Amphibians (`KIN_FAMILY_LIST`), after the
+Frog. 77 species now.
+
 ## The Species tab wears its family; the families are its chips (2026-12-22)
 
 **The chips are words** (later the same day, Zoe: "replace the types icons with
@@ -1304,7 +1315,7 @@ Kakapo (Critically endangered, a flightless night parrot), California condor
 chick (Critically endangered, flying free again over Zion).
 **Reptiles and amphibians** (`low`): Gecko, Bearded dragon, Chameleon, Desert
 tortoise (Utah's, Mojave; Critically endangered), Sea turtle (on land, a hatchling), Frog,
-Axolotl (Critically endangered).
+Toad, Salamander, Newt (2026-12-22), Axolotl (Critically endangered).
 **Small friends** (`quad` small): Hedgehog, Hamster, Guinea pig, Ferret,
 Black-footed ferret (Endangered, brought back to Utah), Utah prairie dog
 (Endangered, found only in Utah), Red panda (Endangered), Pangolin (Critically
