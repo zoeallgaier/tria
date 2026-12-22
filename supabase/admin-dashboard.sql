@@ -324,7 +324,10 @@ begin
     -- Every day anyone did something, ever: the All time chart.
     select distinct user_id, (at at time zone metrics.tz())::date as day from metrics.meaningful_events
   ), hist as (
-    select generate_series(0, least(260, greatest(0, (today - coalesce((select min(day) from allev), today)) / 7))) as w
+    -- From the first sign of life or the first account, whichever came first.
+    select generate_series(0, least(260, greatest(0, (today - coalesce(least(
+      (select min(day) from allev),
+      (select min((created_at at time zone metrics.tz())::date) from metrics.people)), today)) / 7))) as w
   )
   select jsonb_build_object(
     'asOf', now(),
@@ -345,7 +348,11 @@ begin
                   'weekly', (select count(distinct user_id) from allev
                               where day between today - (w * 7 + 6) and today - w * 7),
                   'monthly', (select count(distinct user_id) from allev
-                               where day between today - (w * 7 + 29) and today - w * 7)
+                               where day between today - (w * 7 + 29) and today - w * 7),
+                  -- Everyone with an account at that week's end (Zoe,
+                  -- 2026-12-21: "all time users chart").
+                  'users', (select count(*) from metrics.people
+                             where (created_at at time zone metrics.tz())::date <= today - w * 7)
                 ) order by w desc) from hist),
     'avgDau28', (select round(avg(n)::numeric, 1) from (
                    select d::date, (select count(distinct user_id) from ev where ev.day = d::date) as n

@@ -508,7 +508,11 @@
     const cur = s[s.length - 1], prev = s[s.length - 2];
     // The monthly line needs admin-dashboard.sql re-run (2026-11-11).
     const hasMonthly = s.some((w) => w.monthly != null);
-    const hist = (o.history || []).map((w) => ({ week: w.week, monthly: w.monthly || 0, weekly: w.weekly || 0 }));
+    const hist = (o.history || []).map((w) => ({ week: w.week, monthly: w.monthly || 0, weekly: w.weekly || 0, users: w.users }));
+    // Everyone, all time: accounts as they stood each week's end (Zoe,
+    // 2026-12-21: "all time users chart", "users over time"). Needs
+    // admin-dashboard.sql re-run (`history[].users`).
+    const hasUsers = hist.some((w) => w.users != null);
 
     // Week 1 retention: the last four cohorts old enough to say.
     const ripe = (ret?.cohorts || []).filter((c) => c.weeks?.[0]?.eligible > 0).slice(-4);
@@ -555,6 +559,8 @@
       '</div>' +
       `<div class="section">${sectionHead('All time', hist.length ? 'Since ' + esc(day(hist[0].week)) + ', a point a week' : '')}<div class="card" id="c-history">` +
         (hist.length > 1 ? '' : '<p class="empty">Re-run <b>supabase/admin-dashboard.sql</b> to draw this.</p>') + '</div></div>' +
+      `<div class="section">${sectionHead('Everyone, all time', hasUsers && hist.length ? `${fmt(o.users)} now, since ${esc(day(hist[0].week))}` : '')}<div class="card" id="c-users">` +
+        (hasUsers && hist.length > 1 ? '' : '<p class="empty">Re-run <b>supabase/admin-dashboard.sql</b> to draw this.</p>') + '</div></div>' +
       `<div class="section" id="funnel"></div>` +
       `<div class="section">${sectionHead('When', rh?.peak ? `Busiest ${rh.peak}` : 'Last 4 weeks')}` +
         (rh ? `<div class="card">${rh.html}</div>` : `<div class="callout">${extrasWhy}</div>`) + '</div>' +
@@ -578,6 +584,8 @@
       head: (p) => `<b>30 days to ${esc(day(addDays(p.week, 6)))}</b>`, label: 'Monthly active people, last 12 weeks' });
     if (hist.length > 1) mountLine($('c-history'), hist, { lines: [{ key: 'monthly', name: 'Monthly active' }, { key: 'weekly', name: 'Weekly active' }],
       head: weekTo, label: 'Monthly and weekly active people, all time' });
+    if (hasUsers && hist.length > 1) mountLine($('c-users'), hist, { lines: [{ key: 'users', name: 'Accounts' }],
+      head: (p) => `<b>By ${esc(day(addDays(p.week, 6)))}</b>`, label: 'Accounts, all time' });
     mountLine($('c-joined'), s, { lines: [{ key: 'joined', name: 'New' }], head: weekTo, label: 'New accounts a week, last 12 weeks' });
     paintSettling($('funnel'), sstate.days === 30 ? st : null);
   }
@@ -1398,7 +1406,8 @@
         history: Array.from({ length: 40 }, (_, i) => {
           const d = new Date(today); d.setDate(d.getDate() - (39 - i) * 7 - 6);
           const grow = Math.round(4 + i * 2.4 + Math.sin(i / 2) * 5);
-          return { week: d.toISOString().slice(0, 10), weekly: Math.max(2, grow + 0 * i), monthly: Math.round(grow * 1.45 + 6) };
+          return { week: d.toISOString().slice(0, 10), weekly: Math.max(2, grow + 0 * i), monthly: Math.round(grow * 1.45 + 6),
+            users: Math.round(214 * Math.pow((i + 1) / 40, 1.6)) };
         }),
       };
     },

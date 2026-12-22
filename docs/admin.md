@@ -27,7 +27,10 @@ Monthly active, New this week since 2026-11-12, Zoe: "make active today a top
 card, swap it for settled in", so Settled in is a small figure; the charts,
 Monthly's change on the 30 days before (`mauPrev`), an **All time** chart
 (`history`, weekly and monthly active a point a week since the first sign of
-life), **Settling in** (`paintSettling`, `admin_settling`; an old `#funnel`
+life), **Everyone, all time** (2026-12-21, Zoe: "all time users chart",
+"users over time": accounts as they stood each week's end, `history[].users`,
+the series starting at the first account or first sign of life, whichever is
+earlier; until admin-dashboard.sql is re-run it says so), **Settling in** (`paintSettling`, `admin_settling`; an old `#funnel`
 lands there) and When, the weekday by hour heatmap). **Settling in replaced
 the six step funnel** (Zoe: "painful to look at or understand"): what people
 did in their FIRST WEEK, each thing on its own out of the same people, only
