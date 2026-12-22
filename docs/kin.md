@@ -1,5 +1,12 @@
 # Kin, your Mini's companion
 
+**No Carnotaurus, no Therizinosaurus** (2026-12-21, Zoe: "remove carnotaurus,
+therizinosaurus"). Both are gone from `KIN_SPECIES` and the Dinosaurs family,
+and with them what only they drew on the theropod rig: the `'claw'` arm, the
+`'horns'` and `'fluff'` crests and the `fluff` body. A kept one comes back as
+its nearest left, name and all (`KIN_RENAMED`): a Carnotaurus as an
+Allosaurus, a Therizinosaurus as a Maiasaura. 81 species now (83 before).
+
 **The Kin maker, five steps on one grid** (2026-12-20, Zoe: "combine all colors
 instead of natural and bright", "bright screen flashes when I switch from mini to
 kin", "go back to front view as default for kin again", "audit and redesign this
@@ -323,8 +330,8 @@ and flecked at the shoulder, and a mottled green sauropod lit from above):
 Out of the chibi, into real proportions. The pterosaur and Archaeopteryx stay
 on the bird rig.
 
-- **Theropods** (T. rex, both raptors, Allosaurus, Carnotaurus,
-  Therizinosaurus, Parasaurolophus, Maiasaura) are `fx: 'thero'` on `kinTheroSide`. The
+- **Theropods** (T. rex, both raptors, Allosaurus, Parasaurolophus,
+  Maiasaura) are `fx: 'thero'` on `kinTheroSide`. The
   body is level, the chest deep, and an S neck carries a long, low skull with
   its jaw line. The tail is as long as the body, and the legs bend as a bird's
   (drumstick, knee, a long foot, toes). Each form gives its proportions (`len`
@@ -662,7 +669,7 @@ are `flutter`, the sea turtle floats, the axolotl is in the orb).
 |---|---|---|---|
 | `quad` | dogs, cats, big cats, bears, deer, foxes, red panda, farm animals, elephant, capybara, parasarolophus, maiasaurus, triceratops, brachiosaurus | walk, trot, bound | sit, lie, roll over, beg, dig, shake off |
 | `low` | lizards, tortoise, axolotl, pangolin, crocodilians | scurry, pause, scurry | bask, tongue flick, ride a shoulder (small ones) |
-| `biped` | T. rex, Utahraptor, Allosaurus, therizinosaurus, Carnotaurus, Maiasaura, penguins, shoebill stork, chickens, ducks, kakapo, monkeys (they sit upright) | step, waddle or run | hop, flap, sit back on the tail, ride a shoulder (monkey) |
+| `biped` | T. rex, Utahraptor, Allosaurus, Maiasaura, penguins, shoebill stork, chickens, ducks, kakapo, monkeys (they sit upright) | step, waddle or run | hop, flap, sit back on the tail, ride a shoulder (monkey) |
 | `Avian` | songbirds, parrots, mckaws, toucans, owls, crows, archeaopteryx, pteranodon, dragon (ghibli style) | hop on the ground, fly to catch up | perch on the Mini's shoulder or head, preen |
 | `flutter` | butterflies, moths, bees, dragonflies, fireflies, hummingbirds | always in the air, orbiting | land on the Mini's head or hand, glow at night (firefly) |
 | `crab` | crabs | sideways scuttle | wave a claw, dig into sand on the beach |
