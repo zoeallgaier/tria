@@ -231,6 +231,9 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **Dinosaurs in the round** (2026-12-21): one 3D model each (`kinDinoPixels`,
+  `DINO_SHAPE`, `dinoCam`), turned for the front view; grown ones modelled at
+  their size, never scaled up after (`p.fine`).
 - **The makers, one grammar** (2026-12-20): Mini | Kin switch in the bar, part
   chips, a colour is a pill raising a named colour sheet, every grid wraps,
   Kin pictures cut to what changes (`kmCrop`), Find an animal, hold to see before.

@@ -1,5 +1,52 @@
 # Kin, your Mini's companion
 
+## The dinosaurs, in the round (2026-12-21)
+
+Zoe: "dinosaur front views are horrific. audit and redesign fully, redesign side
+views and dinos themselves if needed. they should be more detailed. for the best
+result. keep syntax clean."
+
+**The audit.** Facing you was the side rig squashed: the body cut short, the far
+legs stacked right behind the near ones (one column of legs), the tail hooked
+up, a face-on head stuck on a profile neck. The Stegosaurus's face was two black
+bars, the Brachiosaurus's blush stood off its head like ears, the Triceratops's
+frill a jumble. And a grown dinosaur was drawn at 36 by 32 and scaled up 1.5x,
+so its pixels were doubled, not detailed.
+
+**Now each dinosaur is one model in three dimensions** (`kinDinoPixels`, its rig
+`DINO_RIG` by the form's `fx`, its numbers `DINO_SHAPE` by form name; the
+`KIN_SPECIES` forms keep only `fx`). Model space: x forward along the spine, y
+down from the ground, z out of the near side. `dinoCam` turns it and draws its
+parts far to near: `egg` (an ellipsoid, filled as its exact projected ellipse),
+`tube` (limbs, necks, tails), `prism` (a skull: a side profile with its width,
+both sides and every face between), `flat` (plates, horns, spikes). Side on is no
+turn; facing you the body turns `DINO_TURN` 0.8 and the head `DINO_LOOK` 0.32
+more, and the camera looks down `DINO_TILT`, so the far legs stand behind and
+above. Every pose of a view is measured off its standing pose, so nothing jumps.
+**Slices don't work**: drawing a solid as slices across its width leaves
+slivers and gaps when a slice is seen edge on (the first take's frill).
+
+- A grown one is modelled at its grown size (`kinGrow`), `p.fine` so `kinGrown`
+  leaves it be. Detail on top, laid only where its part shows (`dinoDecal`): toe
+  claws, a raptor's sickle claw held up, the T. rex's brow, nostrils, a lip line
+  round the front with its corners up, the Triceratops's frill rim with knobs
+  and its middle washed with the second colour, an Ankylosaurus's armour bands,
+  nails on the big feet. Eyes, cheeks and nostrils never land off the head.
+- **Theropods** (`dinoThero`, `dinoSkull`): a deep chest, an S neck, a skull that
+  narrows to the snout (`taper`, `snout`), the jaw drops on a yawn or a chomp
+  over a mouth, teeth only open; three toes; T. rex's two fingered arms, a
+  raptor's feathered wing and tail fan, a hadrosaur's paler bill and hand.
+- **The big ones** (`dinoGiant`, `dinoBigHead`): pillar legs, the frill a shield
+  up and back off the skull (its own region, `KR.tail`, so its tint never
+  reaches the legs), the Stegosaurus's plates in two staggered rows each in its
+  own edge side on, its markings its own darker tone; the Ankylosaurus a ridge of
+  spikes and bands, no studs (studs read as noise at this size).
+- Belly: lying on its back, legs tucked up, no plates or spikes (they're under it).
+
+Checked headless in WebKit: every species in 22 poses with each body option and
+five wears (367,950 sprites, none threw), sheets of every dinosaur in every pose,
+and wear, wheels, three legs and the face options on them.
+
 **Small mammals true to size** (2026-12-21, Zoe: "bunny headehog hamster guinea
 etc and other small mammals should be more true to size"). The Bunny, Hedgehog,
 Hamster, Guinea pig, Ferret and Prairie dog were nearly a cat's size (a sitting
