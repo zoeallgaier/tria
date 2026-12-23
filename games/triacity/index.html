@@ -10817,7 +10817,8 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   if (P === 'panda') { kinTint(p, [KR.head], (x, y) => inE(x, y, ex - 0.3, ey + 0.6, 1.6, 1.5), C2); }
   // the face on the real pixels (kinFine): the eye, the nose and the mouth one pixel each, grown or not
   const EX = at(hx + f.hw * (capy ? 0.5 : 0.36)), EY = at(hy - (capy ? 1.4 : 0.8));
-  const nx = capy ? cEnd - 1 : f.sn > 0 ? snx + f.sn + 0.6 : hx + f.hw - 0.4, ny = capy ? cTop + 2.6 : f.sn > 0 ? sny - 0.9 : hy + 0.6;
+  const trunk = (f.parts || []).includes('trunk');
+  const nx = trunk ? hx + f.hw * 0.5 : capy ? cEnd - 1 : f.sn > 0 ? snx + f.sn + 0.6 : hx + f.hw - 0.4, ny = trunk ? hy + 2.6 : capy ? cTop + 2.6 : f.sn > 0 ? sny - 0.9 : hy + 0.6;
   const NX = at(nx), NY = at(ny);
   Object.assign(G, { ex, ey, EX, EY, nx, ny, NX, NY }); kinQuadPart(p, 'coat', G);
   if (u > 1) kinQuadFine(p, 'coat', G);
@@ -10952,7 +10953,9 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (capy) { F.put(CX - 1, NY, nose, KR.dot); F.put(CX + 1, NY, nose, KR.dot); }
   else if (!f.nonose) F.put(CX, NY, nose, KR.dot);
   if (k.nose === 'Heart') { F.put(CX - 1, NY - 1, nose, KR.dot); F.put(CX + 1, NY - 1, nose, KR.dot); }
-  if (has('yawn')) { F.ell(CX, NY + 2, 1.2, 1.4, KIN_MOUTH, KR.dot); F.put(CX, NY + 3, KIN_PINK, KR.dot); }
+  const trunk = (f.parts || []).includes('trunk');
+  if (trunk) { /* its mouth is under the trunk (kinTrunkMouth) */ }
+  else if (has('yawn')) { F.ell(CX, NY + 2, 1.2, 1.4, KIN_MOUTH, KR.dot); F.put(CX, NY + 3, KIN_PINK, KR.dot); }
   else if (has('open') || has('chomp')) { F.put(CX, NY + 1, KIN_MOUTH, KR.dot); if (has('open')) F.put(CX, NY + 2, KIN_MOUTH, KR.dot); }
   else if (k.mouth === 'Grin' && !has('tongue')) { for (const x of [CX - 1, CX, CX + 1]) F.put(x, NY + 1, KIN_MOUTH, KR.dot); F.put(CX, NY + 2, KIN_PINK, KR.dot); }
   else {
@@ -10973,6 +10976,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
     else if (k.wear === 'Scarf') { p.line(cx - 3, nky, cx + 3, nky, 3, WC, KR.wear); p.line(cx + 2, nky, cx + 3, nky + 4, 2, WC, KR.wear); }
     else if (k.wear === 'Service vest') { kinTint(p, [KR.body], (x, y) => y < byF + 1, WC); F.put(CX, at(byF - 1), '#f7f3ec', KR.dot); F.put(CX - 1, at(byF - 1), '#f7f3ec', KR.dot); }
   }
+  if (trunk) { kinTrunk(p, G); kinTusks(F, G); kinTrunkMouth(p, G); }
   if (k.wear === 'Bow') { const bx = cx - f.hw * 0.55, by = top + 1.2; p.ell(bx - 1, by, 1.3, 1, WC, KR.wear); p.ell(bx + 1.2, by, 1.3, 1, WC, KR.wear); p.put(bx, by, tone(WC, -0.3), KR.wear); }
   else if (k.wear === 'Flower') { p.ell(cx + f.hw * 0.6, top + 1.4, 1.4, 1.4, WC, KR.wear); p.put(cx + f.hw * 0.6, top + 1.4, '#f2d45a', KR.dot); }
   else if (k.wear === 'Santa hat') {
@@ -11429,6 +11433,52 @@ function kinFaceFront(p, k, S, has, cx, ey, dx, C, keepC, my) {
   return eyeC;
 }
 
+/* AN ELEPHANT'S TRUNK (2026-12-23, Zoe: "the trunk isnt showing"): thick at the root, tapering to a curled tip, its
+   folds across it. Facing you it is a region over the head, so the light draws its edge down the face, and it goes on
+   after the mouth and the collar, hanging in front of both. It lifts to one side when it's happy or its mouth is
+   open, or was picked in the maker (a Grin, a Blep), so the mouth shows under it. A wag sways the tip */
+const kinTrunkUp = (G) => ['happy', 'open', 'yawn', 'chomp', 'tongue'].some(m => G.has(m)) || G.base === 'belly' || (!G.s && !!G.k.mouth && G.k.mouth !== 'Smile');
+function kinTrunk(p, G) {
+  const { f, C, s, cx, hy, GY, lying } = G, up = kinTrunkUp(G), w = G.wag * 0.9, x = s ? G.hx + f.hw : cx;
+  const pts = s
+    ? (up ? [[x - 1.8, hy + 0.8], [x + 0.8, hy + 2.6], [x + 2.8, hy + 1.6], [x + 3.4, hy - 1.4], [x + 3 + w, hy - 4], [x + 4.2 + w, hy - 5]]
+      : lying ? [[x - 1.8, hy + 0.8], [x + 0.2, hy + 2.8], [x + 1.4, GY - 1.4], [x + 3.8, GY - 0.9], [x + 4.6, GY - 2 - w]]
+        : [[x - 1.8, hy + 0.8], [x + 0.2, hy + 3], [x + 0.6, hy + 6], [x + 0.8 + w * 0.5, hy + 8.4], [x + 2.2 + w, hy + 9.4], [x + 3.4 + w, hy + 8.6]])
+    : up ? [[x, hy + 1.8], [x + 1.6, hy + 3.8], [x + 4.4, hy + 4.6], [x + 6.8, hy + 2.8], [x + 7.6 + w * 0.5, hy - 0.4], [x + 8.6 + w, hy - 2]]
+      : [[x, hy + 2], [x, hy + 5], [x, hy + 8], [x + 1 + w * 0.5, hy + 9.6], [x + 2.8 + w, hy + 9.4], [x + 3.4 + w, hy + 8.4]];
+  const len = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1])), all = len.reduce((a, b) => a + b, 0);
+  let at = 0;
+  for (let i = 0; i < len.length; i++) {
+    const n = Math.ceil(len[i] * 5);
+    for (let j = 0; j <= n; j++) {
+      const d = at + len[i] * j / n, q = d / all, r = (s ? 2.4 : 1.75) - (s ? 1.35 : 0.65) * q;
+      const X = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * j / n, Y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * j / n;
+      p.ell(X, Math.min(Y, GY - r + 0.4), r, r, d > 1.6 && d % 2 < 0.6 ? tone(C, -0.13) : s ? C : tone(C, 0.07), s ? KR.head : KR.ear);
+    }
+    at += len[i];
+  }
+}
+// tusks from under the trunk's root, on the African ones: forward and up side on; facing you out and down either side,
+// over a collar as the trunk is
+function kinTusks(F, G) {
+  if (kinForm(G.k)[0] === 'Asian') return;
+  const { f, s, hx, hy } = G, at = (v) => kinRound(v * G.u), ivory = '#f4ecd8', y0 = at(hy + f.hh * 0.62);
+  if (s) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [4, 0], [4, 1]]) F.put(at(hx + f.hw * 0.62) + a, y0 + b, ivory, KR.wear);
+  else for (const d of kinTrunkUp(G) ? [-1] : [-1, 1]) for (const [a, b] of [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]]) F.put(G.CX + d * (at(2.4) + (kinTrunkUp(G) ? 1 : 0) + a), y0 + b, ivory, KR.wear);
+  G.keepC.push(ivory);
+}
+// its mouth facing you, under the lifted trunk
+function kinTrunkMouth(p, G) {
+  if (!kinTrunkUp(G)) return;
+  const { has, k } = G, F = p.px, x = G.CX - 2, y = p.at(G.hy + 3.9), put = (a, b, c) => F.put(x + a, y + b, c, KR.dot);
+  if (has('open') || has('yawn') || has('chomp') || k.mouth === 'Grin') { for (const a of [-1, 0, 1]) put(a, 0, KIN_MOUTH); if (!has('chomp')) { put(0, 1, KIN_PINK); if (has('yawn')) put(-1, 1, KIN_MOUTH); } }
+  else {
+    put(-1, 0, KIN_EYE); put(0, 1, KIN_EYE); put(1, 1, KIN_EYE);
+    if (has('tongue') || k.mouth === 'Blep' || k.mouth === 'Tongue out') { put(0, 2, KIN_PINK); if (k.mouth === 'Tongue out') put(0, 3, '#e07f98'); }
+    else if (k.mouth === 'Fang') put(0, 2, KIN_WHITE);
+  }
+}
+
 /* THE QUAD'S NEW PARTS: what a form lists in `parts` (a mane, antlers, a trunk, wool, horns, a frill, plates...),
    each drawn at its stage of kinQuadSide/kinQuadFront: 'back' before the body (behind it all), 'body' after the
    body (under the head), 'head' after the head and snout (under the near ear), 'coat' after the pattern (under the
@@ -11486,10 +11536,7 @@ function kinQuadPart(p, stage, G) {
     if (s) {
       const snx = G.snx, sny = G.sny, fl = G.flick || 0;
       if (has('antlers')) kinAntler(p, f, hx - f.hw * 0.15, top + 0.9, KIN_ANTLER, KR.ear, 1);
-      if (has('trunk')) {
-        const up = G.has('happy') || G.wag, x0 = hx + f.hw - 0.8, y0 = hy + 0.4;
-        p.path(up ? [[x0, y0], [x0 + 1.8, y0 + 0.6], [x0 + 2.8, y0 - 1], [x0 + 3, y0 - 3]] : [[x0, y0], [x0 + 1.6, y0 + 1.8], [x0 + 1.8, y0 + 4], [x0 + 2.8, y0 + 5.2]], (i) => (i === 1 ? 3 : 2), C, KR.head);
-      }
+      if (has('trunk')) kinTrunk(p, G);
       if (has('bigear')) { p.ell(hx - f.hw * 0.3 + fl * 0.6, hy + 0.8, 2.4 * es, 3.3 * es, tone(C, -0.06), KR.ear, 0.15); kinTint(p, [KR.ear], (x, y) => inE(x, y, hx - f.hw * 0.25 + fl * 0.6, hy + 1, 1.3 * es, 2.2 * es), mix(C, KIN_PINK, 0.35)); }
       if (has('pigsnout')) { const sc = mix(C, KIN_PINK, 0.45); p.ell(hx + f.hw - 0.1, hy + 1, 1.2, 1.6, sc, KR.head); p.put(hx + f.hw + 0.6, hy + 0.6, tone(sc, -0.45), KR.dot); keepC.push(tone(sc, -0.45)); }
       if (has('cowsnout')) { kinTint(p, [KR.head], (x, y) => inE(x, y, snx + 0.6, sny + 0.3, f.sn + 1.2, 1.9), '#f0bcb4'); p.put(snx + f.sn + 0.2, sny - 0.4, '#8a5a52', KR.dot); keepC.push('#8a5a52'); }
@@ -11509,7 +11556,6 @@ function kinQuadPart(p, stage, G) {
       if (has('fluff')) for (const [a, b] of [[-0.4, 0.4], [-0.1, 0.7], [0.2, 0.5]]) p.put(hx + f.hw * a, hy + f.hh + b, tone(C, 0.1), KR.head);
     } else {
       const hy2 = hy;
-      if (has('trunk')) { const up = G.has('happy') || G.wag; p.path(up ? [[cx, hy2 + 0.6], [cx, hy2 + 2.8], [cx + 1.6, hy2 + 3.6], [cx + 2.6, hy2 + 2]] : [[cx, hy2 + 0.4], [cx, hy2 + 3], [cx + 0.4, hy2 + 5], [cx + 1.4, hy2 + 6]], (i) => (i === 1 ? 3 : 2), C, KR.head); }
       if (has('pigsnout')) { const sc = mix(C, KIN_PINK, 0.45); p.ell(cx, hy2 + 1.6, 2, 1.4, sc, KR.head); for (const d of [-0.8, 0.8]) p.put(cx + d, hy2 + 1.6, tone(sc, -0.45), KR.dot); keepC.push(tone(sc, -0.45)); }
       if (has('cowsnout')) { p.ell(cx, hy2 + 2, 2.6, 1.6, '#f0bcb4', KR.head); for (const d of [-1, 1]) p.put(cx + d, hy2 + 2, '#8a5a52', KR.dot); keepC.push('#8a5a52'); }
       if (has('topknot')) { p.ell(cx, top + 0.6, 2.8, 1.8, tone(C, 0.04), KR.ear); kinFringe(p, cx, top + 0.6, 2.8, 1.8, 6, tone(C, 0.04), KR.ear, Math.PI, Math.PI * 2, 5); }
@@ -11695,21 +11741,13 @@ const KIN_FINE = {
   Elephant(stage, H) {
     const { p, F, f, C, s, hx, hy, cx, k, fi } = H;
     if (stage === 'coat') {
-      // the trunk in folds, the skin's wrinkles, a nail on each toe
-      const trunk = s ? (x, y) => x > hx + f.hw * 0.55 && !inE(x, y, hx, hy, f.hw + 0.2, f.hh + 0.2) : (x, y) => y > hy + f.hh * 0.35 && Math.abs(x - cx) < 2.2;
-      kinTint(p, [KR.head], (x, y) => trunk(x, y) && fi(y) % 2 === 0, (x, y, c) => tone(c, -0.12));
+      // the skin's wrinkles, a nail on each toe (the trunk's folds are kinTrunk's)
       kinTint(p, [KR.body, KR.near, KR.far, KR.head], (x, y) => hash(fi(x), fi(y), 5) < 0.06, (x, y, c) => tone(c, -0.1));
       kinTint(p, H.legs, (x, y) => y < H.GY - 1.6 && y > H.GY - 2.6, (x, y, c) => tone(c, -0.08));
       const nail = '#ece4d6';
       for (const [a, b, y] of kinFeet(H)) { const w = b - a + 1; for (const x of s ? [b, b - 2] : w >= 5 ? [a + 1, a + (w >> 1), b - 1] : [a + (w >> 1)]) if (x >= a) F.put(x, y - 1, nail, KR.dot); }
       (H.kept ||= []).push(nail);
-    } else if (kinForm(k)[0] !== 'Asian') {
-      // tusks from under the trunk's root: forward and up side on, out and down either side facing you
-      const ivory = '#f4ecd8';
-      if (s) { const x0 = H.at(hx + f.hw * 0.62), y0 = H.at(hy + f.hh * 0.62); for (const [a, b] of [[0, 0], [1, 0], [1, 1], [2, 1], [3, 1], [4, 0], [4, 1]]) F.put(x0 + a, y0 + b, ivory, KR.wear); }
-      else for (const d of [-1, 1]) { const x0 = H.CX + d * H.at(2.4), y0 = H.at(hy + f.hh * 0.62); for (const [a, b] of [[0, 0], [0, 1], [1, 1], [1, 2], [1, 3]]) F.put(x0 + d * a, y0 + b, ivory, KR.wear); }
-      (H.kept ||= []).push(ivory);
-    }
+    } else if (s) kinTusks(F, H);
   },
   Cow(stage, H) {
     const { F, f, s, hy } = H;

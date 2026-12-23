@@ -1,5 +1,18 @@
 # Kin, your Mini's companion
 
+## The elephant's trunk (2026-12-23)
+
+Zoe: "redesign elephant kin pls, not a whole lot just the trunk isnt showing".
+Facing you it was the head's own colour and region with the mouth drawn on top;
+side on it was a stub. Now `kinTrunk` draws it tapering to a curled tip, folds
+across it. Facing you it is a region over the head (`KR.ear`), a touch lighter,
+drawn after the mouth and the collar so it hangs in front of both, the tusks
+(`kinTusks`) beside it. It lifts to one side (`kinTrunkUp`) when happy, on its
+back, with its mouth open, or with any Mouth but Smile picked, and the mouth
+shows under it (`kinTrunkMouth`). A wag sways the tip. Head, ears and body are
+as they were. Checked headless in WebKit: every quad in 12 poses with nine moods
+and six sets of options, 65,448 sprites, none threw, only the Elephant differs.
+
 ## Whales and sharks, the big swimmers in bigger orbs (2026-12-22)
 
 Zoe, 2026-12-22: "add whales to kin and whale shark/shark. bigger fish can get
@@ -208,7 +221,7 @@ the face and 'face' over it, `kinQuadFine`):
 - **Deer**: a white throat, a dark nose with a pale band behind it, a white rump
   and tail, pale pink inner ears, cloven hooves (`kinHooves`: a notch facing
   you, a dewclaw side on, a light on each hoof).
-- **Elephant**: folds down the trunk, flecks of wrinkled skin, a crease over the
+- **Elephant**: folds down the trunk (its own drawing since 2026-12-23, above), flecks of wrinkled skin, a crease over the
   feet, toenails, tusks on the African ones (none on the Asian).
 - **Cow**: pink inner ears, cloven hooves, the Highland's shaggy coat.
 - **Horse**: the mane and tail in strands (lighter strands on a black mane), a
