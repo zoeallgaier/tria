@@ -1,5 +1,26 @@
 # Kin, your Mini's companion
 
+## A small soft body under a big head (2026-12-23)
+
+Zoe: "I feel like mammal kin bodies are disproportionate to their heads and look
+a bit awkward. make cute!". Facing you the body was a column as tall and as wide
+as the head; side on it was a long box that ran to a point at the rump.
+
+**`kinChibi`** is the proportions, in one place, for every four-legged Kin (24
+species): a form's `bw`, `bh` and `leg` still say how one animal differs from
+the next, and this pulls them in (the long and the tall the most, small ones
+hardly at all), so a dachshund is still the long one. `f.fy` is half the body's
+height facing you. Both views draw from what it returns, so a coat, a wear or a
+part measured off `bw`, `bh` or `leg` follows. **To change how chibi they are,
+turn the numbers there, not a form's.** The head's size and face are untouched.
+Side on there's a round rump (`rr`, `rpx`, `rpy`), on the ground when it sits,
+and the tail hangs off it. `kinGround` clips what fell under the ground (a mane
+lying down, a sitting tail, a scarf on a sniff). The primates (biped) and the
+bat are other rigs and were left as they were.
+
+Checked headless in WebKit: every Kin's every form and pattern in 17 poses with
+six sets of options, 74,460 sprites, none threw, only the 24 quads differ.
+
 ## The ears, redrawn, and cut to each animal (2026-12-23)
 
 Zoe: "redesign all the kin ear options and make sure they properly apply to each

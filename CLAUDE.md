@@ -237,6 +237,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **Small bodies, big heads** (2026-12-23): `kinChibi` is every four-legged Kin's
+  proportions, in one place; turn it there, never form by form.
 - **The cows, cuter** (2026-12-23): `kinCowFace`, and patches placed off the eyes
   (`kinCowPatches`), never noise.
 - **The ears, redrawn** (2026-12-23): one `kinEar` for all, sized to the head and in place of the

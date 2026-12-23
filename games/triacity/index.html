@@ -10791,6 +10791,15 @@ function kinEarCoat(p, G, kinds) {
 }
 
 // THE QUAD, SEEN SIDE ON, facing right: stand, walk0/walk1, sit, lie, sleep, bow (the play bow), sniff, hop
+// nothing goes under the ground (a mane lying down, a tail, a scarf on a Kin that's sniffing)
+const kinGround = (F, gy) => kinRows(F, (x, y, i) => { if (y > gy) { F.reg[i] = -1; F.col[i] = null; } });
+/* A SMALL SOFT BODY UNDER A BIG HEAD (2026-12-23, Zoe: "mammal kin bodies are disproportionate to their heads and look
+   a bit awkward. make cute!"). A form's numbers say how one animal differs from the next; this is what they come to on
+   a chibi: the trunk shorter and slimmer, the legs stubby, the long and the tall pulled in most but still the longest
+   and the tallest. `fy` is half the body's height facing you. The head is never touched. Both views draw from it, so a
+   coat, a wear or a part measured off bw, bh and leg follows */
+const kinSoft = (v, to, by) => (v > to ? to + (v - to) * by : v);
+const kinChibi = (f) => { const bh = kinSoft(f.bh, 2.8, 0.65); return { ...f, bw: kinSoft(f.bw, 3.8, 0.62), bh, leg: kinSoft(f.leg, 1.4, 0.62), fy: bh * 0.72 + 1.1 }; };
 function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   const W = 32, H = 32, GY = 30, p = kinFine(W, H, kinGrow(k)), F = p.px, at = p.at, u = p.u;
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0;
@@ -10821,8 +10830,10 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   const kinds = kinEarsOf({ ...k, earView: 's' }, f);
   kinEarMap(p, G, (n) => (n < 0 ? KR.far : KR.ear)); G.kinds = kinds;
   if (!kinHangs(kinds[0][0])) kinEar(p, G, -1, kinds[0], dk, KR.far);
-  // the tail
-  const tx = bx - f.bw + 0.8, ty = by - f.bh * 0.4 + (base === 'sit' ? 2 : 0);
+  // a round rump, never a point: a ball at the back end, on the ground when it sits
+  const rr = f.bh * (base === 'sit' ? 1.02 : 0.94), rpx = bx - f.bw + rr + (base === 'sit' ? 0.7 : 0.1), rpy = base === 'sit' ? GY + 0.3 - rr : by - (base === 'bow' ? f.bw * 0.2 : 0);
+  // the tail, off the rump
+  const tx = base === 'sit' ? rpx - rr + 0.8 : bx - f.bw + 0.8, ty = base === 'sit' ? rpy - rr * 0.4 : by - f.bh * 0.4;
   G.tx = tx;
   if (f.tail === 'wag') p.path([[tx, ty], [tx - 1.6, ty - 2.4], [tx - 2 + wag, ty - 4.6 + wag * 0.6]], 2, C, KR.tail);
   else if (f.tail === 'curl') { p.ell(tx - 0.6, ty - 2.2 - wag * 0.5, 2.3, 2.1, C, KR.tail); p.put(tx - 0.6, ty - 2.2 - wag * 0.5, tone(C, 0.22), KR.tail); }
@@ -10835,6 +10846,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   kinQuadPart(p, 'back', G);
   // the body, and a cart under it for a Kin on wheels
   p.ell(bx, by, f.bw, f.bh, C, KR.body, ba);
+  p.ell(rpx, rpy, rr, rr, C, KR.body);
   // a capybara is a barrel: a flat back and a flat belly between the round ends
   if (capy && !ba) p.poly([[bx - f.bw * 0.62, by - f.bh + 0.2], [bx + f.bw * 0.62, by - f.bh + 0.2], [bx + f.bw * 0.62, by + f.bh - 0.3], [bx - f.bw * 0.62, by + f.bh - 0.3]], C, KR.body);
   if (wheels && !lying) {
@@ -10866,6 +10878,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   Object.assign(G, { snx, sny }); kinQuadPart(p, 'head', G);
   // the near ear
   kinEar(p, G, 1, kinds[1], kinHangs(kinds[1][0]) ? tone(C, -0.16) : C, KR.ear);
+  kinGround(F, at(GY));
   // the coat's pattern
   const isLeg = (r) => r === KR.far || r === KR.near, muzzle = (x, y) => x > hx + f.hw * 0.25 && y > hy + 0.2;
   const P = k.pattern;
@@ -10927,6 +10940,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   if (S.fx === 'yuzu' || f.fx === 'yuzu') { p.ell(hx - 0.5, hy - f.hh - 0.6, 1.7, 1.5, '#f2b632', KR.wear); p.put(hx + 0.8, hy - f.hh - 2, '#5e9a3a', KR.dot); keepC.push('#5e9a3a'); }
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_GOLD, eyeC, nose, '#f2d45a', kinIrisHex(k), KIN_POLISH_HEX(k), '#a8664a', '#f6b8c6', '#e07f98');
   F.fine = u > 1;
+  kinGround(F, at(GY));
   return F;
 }
 
@@ -10934,7 +10948,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
 function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   const W = 29, H = 32, GY = 30, cx = 14, p = kinFine(W, H, kinGrow(k)), F = p.px, at = p.at, u = p.u, CX = at(cx), wag = has('wag') ? 1 : 0, es = f.es, capy = S.fx === 'capy';
   const belly = base === 'belly', three = k.body === 'Three legs', wheels = k.body === 'Wheels';
-  const byF = belly ? GY - 3.2 : GY - f.bh - 1.2, hyF = belly ? GY - 3 - f.hh - 1.2 : byF - (f.bh + 1.4) - f.hh + 2.4 - (f.neck ? f.neck * 0.7 : 0);
+  const byF = belly ? GY - 3.2 : GY + 0.2 - f.fy, hyF = belly ? GY - 3 - f.hh - 1.2 : byF - f.fy - f.hh + 2.2 - (f.neck ? f.neck * 0.7 : 0);
   const dk = tone(C, -0.12), mir = (pts) => pts.map(([x, y]) => [2 * cx - x, y]);
   const G = { k, S, f, base, has, C, C2, keepC, GY, W, wag, s: false, cx, hx: cx, hy: hyF, bx: cx, by: byF, u, CX };
   const kinds = kinEarsOf({ ...k, earView: 'f' }, f), hung = (n) => kinHangs(kinds[n < 0 ? 0 : 1][0]);
@@ -10949,12 +10963,12 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
     else kinQuadTailF(p, G);
     if (f.tail === 'bushy') kinTint(p, [KR.tail], (x) => x > cx + 7.6, '#f7f3ec');
     if (wheels) { p.ell(cx - 6.2, GY - 1.6, 1.8, 1.8, '#3a3a40', KR.far); p.ell(cx + 6.2, GY - 1.6, 1.8, 1.8, '#3a3a40', KR.far); }
-    else { const q = f.hs || 1; p.ell(cx - 4.2 * q, GY - 2 * q, 2.5 * q, 2.3 * q, dk, KR.far); p.ell(cx + 4.2 * q, GY - 2 * q, 2.5 * q, 2.3 * q, dk, KR.far); }
+    else { const q = f.hs || 1; p.ell(cx - 3.9 * q, GY - 1.7 * q, 2.4 * q, 2.1 * q, dk, KR.far); p.ell(cx + 3.9 * q, GY - 1.7 * q, 2.4 * q, 2.1 * q, dk, KR.far); }
   }
   const top = hyF - f.hh;
   for (const n of [-1, 1]) if (!hung(n)) kinEar(p, G, n, kinds[n < 0 ? 0 : 1], C, KR.tail);
   // the body (a lighter belly when it's on its back), the paws
-  p.ell(cx, byF, belly ? f.bw + 1.2 : f.bw * 0.82, belly ? f.bh - 0.2 : f.bh + 1.4, C, KR.body);
+  p.ell(cx, byF, belly ? f.bw + 1.2 : f.bw * 0.82, belly ? f.bh - 0.2 : f.fy, C, KR.body);
   kinQuadPart(p, 'body', G);
   if (belly) {
     kinTint(p, [KR.body], (x, y) => inE(x, y, cx, byF + 0.4, f.bw * 0.6, f.bh * 0.55), (x, y, c) => tone(c, 0.22));
@@ -11043,6 +11057,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (f.fx === 'yuzu') { p.ell(cx, top - 0.6, 1.7, 1.5, '#f2b632', KR.wear); p.put(cx + 1, top - 2, '#5e9a3a', KR.dot); keepC.push('#5e9a3a'); }
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_GOLD, eyeC, nose, '#f2d45a', kinIrisHex(k), KIN_POLISH_HEX(k), '#a8664a', '#f6b8c6', '#e07f98');
   F.fine = u > 1;
+  kinGround(F, at(GY));
   return F;
 }
 
@@ -11566,7 +11581,7 @@ function kinQuadPart(p, stage, G) {
     if (s && has('frill')) { p.ell(hx - f.hw * 0.4, hy - 0.8, 2.8, f.hh + 1.8, C2, KR.tail, -0.3); kinFringe(p, hx - f.hw * 0.4, hy - 0.8, 2.8, f.hh + 1.8, 6, tone(C2, -0.2), KR.tail, Math.PI * 0.9, Math.PI * 1.6, 7); }
     if (has('wool')) {
       // a fleece: puffs round the body but its underside
-      const rx = s ? f.bw : f.bw * 0.82, ry = s ? f.bh : f.bh + 1.4, ox = s ? bx : cx;
+      const rx = s ? f.bw : f.bw * 0.82, ry = s ? f.bh : f.fy, ox = s ? bx : cx;
       for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; if (Math.sin(a) > 0.75) continue; p.ell(ox + Math.cos(a) * rx * 0.92, by + Math.sin(a) * ry * 0.9, 1.5, 1.4, tone(C, 0.05), KR.body); }
       kinTint(p, [KR.body], (x, y) => hash(x, y, 21) < 0.18, (x, y, c) => tone(c, -0.08));
     }
@@ -13934,7 +13949,7 @@ function kinPixels(k, pose) {
   else if (rig === 'bot') p = (view === 'f' ? kinBotFront : kinBotSide)(k, S, f[1], base, has, C, C2, keepC);
   else if (KIN_RIG[rig]) p = KIN_RIG[rig][view === 'f' ? 1 : 0](k, S, f[1], base, has, C, C2, keepC);
   else {
-    p = view === 'f' ? kinQuadFront(k, S, f[1], base, has, C, C2, keepC) : kinQuadSide(k, S, f[1], base, has, C, C2, keepC);
+    p = (view === 'f' ? kinQuadFront : kinQuadSide)(k, S, kinChibi(f[1]), base, has, C, C2, keepC);
   }
   const g = kinGrow(k);
   return (g > 1 && !p.fine ? kinGrown(p, g) : p).done([KR.dot], keepC);
