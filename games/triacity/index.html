@@ -338,8 +338,6 @@ html.face body{display:none}
 .km-fams{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 4px}
 .km-out{display:block;font-weight:700;font-size:.7rem;color:var(--heart)}
 .km-new .opt-pic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;align-self:center}
-.km-acts{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px 0}
-.km-acts .pill{min-height:44px;padding:0 16px;font-size:.92rem}
 .km-ideas{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px}
 /* ONE ROW A GROUP: every option group (pictures, swatches, fits, Kin's families and name ideas) slides sideways,
    its far edge faded as the parts' strip is; `rowsAt`/`rowsBack` keep a row where it stood when the pane redraws */
@@ -468,7 +466,6 @@ html.face body{display:none}
 #kinMaker .mk-sws{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .mk-cs-list .mk-sws{padding:0 calc(var(--km-g) - 6px)}
 #kinMaker .km-find-row{gap:var(--km-gap);padding:0 var(--km-g)}
-#kinMaker .km-acts{gap:var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .mk-parts{padding:0 var(--km-g) 8px}
 /* a step with nothing in it for this animal (Breed, for one that comes in one kind) is there but dimmed */
 #kinMaker .tab[aria-disabled="true"]{color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:default}
@@ -14233,11 +14230,11 @@ function drawKinOver(it, y) {
 /* ════ THE KIN MAKER: the Mini maker's layout and rules (your Kin pinned at the top, the tabs, the pane the only
    scroll, colours as 56px swatches first, shapes as pictures of YOUR Kin, Shuffle that turns to Undo, Done, an X
    that asks first), with Kin's own tabs. YOURS holds every Kin you've saved (up to KIN_MAX), named, and Done takes
-   the one you're on out with you; Everyone stays home takes them all in. SPECIES is the family, the animal and its
+   the one you're on out with you. SPECIES is the family, the animal and its
    form, BODY the colours, pattern and body (a three-legged dog, one on wheels; never shuffled), FACE the eyes and
    the rest, EXTRAS what it wears and the Kin's own buttons; the NAME is tapped under the stage and edited there. The bar's Mini
    and the Mini maker's Kin switch between the two ════ */
-let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmRemove = false, kmNew = false, kmMine = false;
+let kmDraft = null, kmSaved = '', kmTab = 'kind', kmAsking = false, kmThen = null, kmNew = false, kmMine = false;
 let kmRaf = 0, kmLast = 0, kmT = 0, kmSeq = null, kmBlinkAt = 2, kmWagAt = 5, kmShown = '', kmBurst = null, kmPics = [];
 // the tabs as the Mini maker's are (Zoe, 2026-12-20: "remove coat wear, etc in favor of more depthful
 // customizations like minis"): what it is, its body, its face, what it wears, its name. Your Kin are the strip up top
@@ -14322,7 +14319,7 @@ function kmLoad(k) {
   kmNew = !k;
   kmDraft = k ? { ...k } : freshKin(KIN_NAMES[0]);
   kmSaved = k ? kmKey(kmDraft) : '';
-  kmAsking = false; kmRemove = false; kmMine = false; kmThen = null;
+  kmAsking = false; kmMine = false; kmThen = null;
   kmSheet = null; kmSheetUp = false; kmFind = null; kmCompare = false;
   kmHead();
 }
@@ -14541,12 +14538,6 @@ function kmPaint(fresh = true) {
     const W = kinWearOf(k);
     if (!orb && k.wear !== 'None') cols = kmColHtml('wearC');
     h += kmGroup('wear', orb ? 'Orb' : 'Wear', W.map(w => [w, w, as({ wear: w })]), k.wear, null, !orb);
-    const K = myKinHome(), acts = [];
-    if (K.out) acts.push(`<button class="pill tight" type="button" data-km="home">Everyone stays home</button>`);
-    if (!kmNew && inTria && me.username) acts.push(`<button class="pill tight" type="button" data-km="charm">Make it a charm</button>`);
-    if (!kmNew) acts.push(`<button class="pill tight danger" type="button" data-km="remove">Remove ${esc(k.name)}</button>`);
-    h += `<p class="mk-note">${K.list.length ? `Up to ${KIN_MAX} Kin, one out with you at a time: Done takes this one out.` : 'Meet your first Kin. Done takes it out with you.'}</p>`;
-    if (acts.length) h += `<div class="km-acts">${acts.join('')}</div>`;
   }
   box.innerHTML = h; paintCols($('#kmCols'), cols, fresh);
   kmDrawGroups(box);
@@ -14585,8 +14576,7 @@ function kmFoot() {
   const f = $('#kmFoot');
   const sheet = kmMine ? sheetHtml('Your Kin', kmYoursHtml(), kmSheetUp) : '';
   kmSheetUp = kmMine;
-  f.innerHTML = (sheet ? sheet : kmRemove ? askMenu(`Remove ${esc(kmDraft.name)}? This can’t be undone.`, 'remove', `Remove ${esc(kmDraft.name)}`)
-    : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + (myKinHome().list.length ? `<button class="pill tight ic" type="button" data-foot="mine" aria-label="Your Kin"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH.Mammals}</svg></button>` : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
+  f.innerHTML = (sheet ? sheet : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + (myKinHome().list.length ? `<button class="pill tight ic" type="button" data-foot="mine" aria-label="Your Kin"><svg viewBox="0 0 24 24" aria-hidden="true">${KIN_FAMILY_GLYPH.Mammals}</svg></button>` : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
   if (kmMine) kmYoursDraw(f);
   if (kmSheet || kmMine) { const on = $('#kmFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 }
@@ -14657,10 +14647,10 @@ function kmLoop(on) {
   };
   kmStage(kinRest(kmDraft), 0, false, true); kmRaf = requestAnimationFrame(step);
 }
-const closeKinMaker = (quiet) => { $('#kinMaker').hidden = true; makerGone = performance.now(); kmLoop(false); kmAsking = false; kmRemove = false; kmSheet = null; kmMine = false; kmCompare = false; $('#kmStage').classList.remove('before'); if (!quiet) buzz('select'); };
+const closeKinMaker = (quiet) => { $('#kinMaker').hidden = true; makerGone = performance.now(); kmLoop(false); kmAsking = false; kmSheet = null; kmMine = false; kmCompare = false; $('#kmStage').classList.remove('before'); if (!quiet) buzz('select'); };
 // leaving with changes asks first; `then` is where you were going (the X, the Mini, another of your Kin)
 function kmLeave(then) {
-  if (kmDirty()) { kmAsking = true; kmRemove = false; kmThen = then || null; buzz('pick'); kmFoot(); return; }
+  if (kmDirty()) { kmAsking = true; kmThen = then || null; buzz('pick'); kmFoot(); return; }
   if (then) then(); else closeKinMaker();
 }
 $('#kmX').addEventListener('click', () => kmLeave(null));
@@ -14679,10 +14669,7 @@ $('#kmOpts').addEventListener('click', (e) => {
   const a = e.target.closest('[data-km]');
   if (a) {
     const what = a.dataset.km;
-    if (what === 'home') { const K = myKinHome(); K.out = null; home.kin = K; keepHome(); buzz('place'); syncKins(); toast('Everyone’s home. Done takes one out again.'); kmPaint(false); }
-    else if (what === 'charm') { const K = myKinHome(), k = K.list.find(x => x.id === kmDraft.id); if (k) { buzz('select'); say({ cd: 'kincharm', kin: k }); } }
-    else if (what === 'remove') { kmRemove = true; kmAsking = false; buzz('pick'); kmFoot(); }
-    else if (what === 'find') { kmFind = ''; kmFindFocus = true; buzz('select'); kmPaint(false); }
+    if (what === 'find') { kmFind = ''; kmFindFocus = true; buzz('select'); kmPaint(false); }
     else if (what === 'unfind') { kmFind = null; buzz('select'); kmPaint(false); }
     else if (what === 'fam') { const fam = KIN_FAMILIES.find(f => f[0] === a.dataset.v); if (fam && !fam[1].includes(kmDraft.species)) kmSet('family', fam[0]); }
     return;
@@ -14736,10 +14723,9 @@ $('#kmFoot').addEventListener('click', (e) => {
   const b = e.target.closest('[data-foot]'); if (!b) return;
   const what = b.dataset.foot;
   if (what === 'sheetx') { kmSheet = null; kmMine = false; buzz('select'); kmFoot(); }
-  else if (what === 'mine') { kmMine = true; kmSheet = null; kmAsking = false; kmRemove = false; buzz('select'); kmFoot(); }
-  else if (what === 'keep') { kmAsking = false; kmRemove = false; kmThen = null; buzz('select'); kmFoot(); }
+  else if (what === 'mine') { kmMine = true; kmSheet = null; kmAsking = false; buzz('select'); kmFoot(); }
+  else if (what === 'keep') { kmAsking = false; kmThen = null; buzz('select'); kmFoot(); }
   else if (what === 'discard') { const th = kmThen; kmThen = null; kmAsking = false; kmSaved = kmDraft ? kmKey(kmDraft) : ''; if (th) th(); else closeKinMaker(); }
-  else if (what === 'remove') kmDrop(kmDraft.id);
   else if (what === 'done') kmSave();
   else if (what === 'next') { const n = kmNext(); if (n) { kmTab = n[0]; buzz('select'); kmPaint(); } }
 });

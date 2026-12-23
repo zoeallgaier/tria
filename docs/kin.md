@@ -1027,14 +1027,13 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   (Family, Animal, Breed), Body (coat, Bright `KIN_FUN`, pattern, claws, and body:
   three legs, wheels, one eye, a grey muzzle, never shuffled), Face (eyes, eye
   colour, ears, mouth, nose, cheeks), Extras (`KIN_WEAR`; a swimmer's orb tint,
-  `KIN_ORB`; the service vest PROTECTED; then Everyone stays home, Make it a charm
-  and Remove). Done takes the one you're on out. The Mini maker's corner has Kin and
+  `KIN_ORB`; the service vest PROTECTED). Done takes the one you're on out. The Mini maker's corner has Kin and
   the Kin maker's has Mini. The dock is My Mini and My Kin (Meet a Kin before
   your first).
 - **The charm** (`kinCharmShot`, `{tria: kincharm}` in the `?face` frame; in
   Tria `makeKinCharm`, `refreshKinCharms`, `useKinAsCharm`,
   `tria:kin-charm:<uid>` keyed by the Kin's id): Make it a charm on your Kin's
-  card after Done and at the foot of Extras in the maker. Each charm follows its own Kin; a name isn't
+  card after Done and on its own card. Each charm follows its own Kin; a name isn't
   drawn, so a rename redraws nothing. **Not built yet**: a My Kin tile in Edit
   profile's Charms, an earned sheet for the first Kin, hanging a Kin on the tree.
 - **On the account** (`supabase/kin.sql`, `Store.probeKin`, `Store.kinReady`):
@@ -1266,8 +1265,9 @@ and painted claws and stuff".
 
 - **Your Kin are a strip of faces under the header** (`#kmYours`, `kmYours`): the
   one you're on ringed in `--heart`, the one out with you dotted, a + for a new one.
-  There is no Yours tab. Everyone stays home, Make it a charm and Remove live at
-  the foot of Extras.
+  There is no Yours tab. Nothing sits under Extras' grid (2026-12-23, Zoe: "this
+  can go": the note on three Kin, Everyone stays home, Make it a charm and
+  Remove). A Kin is removed by holding it in Your Kin.
 - **The menu is Family, then Animal, then Breed** (`KIN_FAMILIES`), the families
   as the cleanup above has them; a family of one animal skips straight to its breeds.
 - **Tabs, as the Mini maker's**: Species, Body, Face, Extras. **Body** is the
