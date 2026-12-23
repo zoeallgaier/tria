@@ -7432,11 +7432,11 @@ function drawCity() {
     const { pose, flip } = poseOf(w.face, moving, stepN, w.act, t), s = miniSpr(w.mini, pose, flip, false);
     if (vis(w.u, w.v, s)) add({ kind: 'mini', w, s, u: w.u, v: w.v, bob: (moving && Math.floor(stepN / 9) % 2) || hopOf(w.act) }, fpAt(w.u, w.v));
   }
-  // KIN, each with its Mini (a swimmer's orb floats, bobbing)
+  // KIN, each with its Mini (a swimmer floats, bobbing)
   for (const F of kinsNow()) {
     F.hid = 0;
     if (!near(F.u, F.v)) continue;
-    const s = kinSpr(F.k, F.pose, F.flip), z = (F.plan === 'float' ? kinFloatZ(F) + (reduce ? 0 : Math.round(Math.sin(t * 2.2 + F.seed) * 1)) : 0) + (F.up || 0);
+    const s = kinSpr(F.k, F.pose, F.flip), z = (F.plan === 'float' ? kinFloatZ(F) + (reduce ? 0 : Math.round(Math.sin(t * 2.2 + F.seed) * (F.rig === 'float' ? 1.8 : 1))) : 0) + (F.up || 0);
     if (vis(F.u, F.v, s, z)) add({ kind: 'kin', F, s, u: F.u, v: F.v, z, id: 'k' + F.id }, fpAt(F.u, F.v));
   }
   const meIt = (() => {
@@ -9905,7 +9905,7 @@ const KA = (o) => ({ plan: 'bird', bw: 5.2, bh: 4.6, hw: 4.6, hh: 4.2, leg: 2.6,
 // low to the ground: lizards, a chameleon, a tortoise, frogs (`kind`)
 const KL = (o) => ({ plan: 'low', kind: 'lizard', bw: 6.4, bh: 2.8, hw: 4.6, hh: 3.8, leg: 2, tail: 'long', ...o });
 const KC = (o) => ({ plan: 'crab', kind: 'crab', ...o });
-// always in the air, bobbing at your side as a swimmer's orb does: butterflies, moths, bees, dragonflies,
+// always in the air, bobbing at your side as a swimmer does: butterflies, moths, bees, dragonflies,
 // fireflies, hummingbirds, bats, the farm's drone (`kind`)
 const KF = (o) => ({ plan: 'flutter', kind: 'butterfly', ...o });
 // shared proportions
@@ -10006,8 +10006,8 @@ const KIN_SPECIES = {
       ['Polar', KQ({ ear: 'round', es: 0.85, tail: 'stub', sn: 1.6, hw: 5.6, bw: 6.4, bh: 4.4 }), ['Polar', 'Cream', 'solid'], 'Polar bear', 'Polar bears are vulnerable in the wild.'],
       ['Sun', KQ({ ear: 'round', es: 0.8, tail: 'stub', sn: 1.3, hw: 5.6, bw: 6.2, bh: 4.3 }), ['Black', 'Honey', 'crescent'], 'Sun bear', 'Sun bears are vulnerable in the wild.'],
     ] },
-  // WATER KIN, IN THEIR FLOATING ORBS (Zoe: "add water kin in the floating orb"): a ball of water that floats at
-  // your side, sand and a sprig of weed at its foot, the Kin swimming inside
+  // WATER KIN, FLOATING (in an orb of water until 2026-12-23, Zoe: "get rid of the water orb"): each floats at
+  // your side, bobbing
   Axolotl: { plan: 'float', sound: 'bub', treat: 'flake', line: 'Smiles all the time, gills and all.', status: 'Axolotls are critically endangered in the wild.',
     coats: [['#f7b8cf', 'Pink'], ['#e2588f', 'Magenta'], ['#7d8a55', 'Olive'], ['#9a6b5e', 'Umber'], ['#f3cd63', 'Gold'], ['#e88f3e', 'Copper'], ['#3f3a48', 'Midnight'], ['#6c5a86', 'Violet']],
     patterns: ['solid', 'spots'],
@@ -10335,7 +10335,7 @@ const KIN_SPECIES = {
       ['Rough-skinned', KL({ bw: 5.6, bh: 2.4, hw: 4, hh: 3.2 }), ['Brown', 'Orange', 'belly'], 'Rough-skinned newt'],
       ['Great crested', KL({ bw: 5.8, bh: 2.4, hw: 4, hh: 3.2, parts: ['crest'] }), ['Black', 'Orange', 'belly'], 'Great crested newt'],
     ] },
-  // BY THE WATER: a crab on the sand, the rest in their orbs
+  // BY THE WATER: a crab on the sand, the rest floating
   Crab: { plan: 'crab', sound: 'note', treat: 'fish', flav: ['wag', 'sniff', 'bow'], line: 'Walks sideways, waves hello.',
     coats: [['#e0503a', 'Red'], ['#ef7a5a', 'Coral'], ['#4a7fc8', 'Blue'], ['#e6c890', 'Sand'], ['#9a6ac0', 'Purple'], ['#f0d8b8', 'Shell'], ['#c98a5a', 'Snail']],
     patterns: ['solid', 'spots'], names: ['Pinchy', 'Snips', 'Sandy', 'Coral', 'Clawdia', 'Shelly'],
@@ -10366,41 +10366,41 @@ const KIN_SPECIES = {
       ['Green', { kind: 'turtle' }, ['Green', 'Shell', 'shell'], 'Green sea turtle'],
       ['Hawksbill', { kind: 'turtle' }, ['Olive', 'Amber', 'shell'], 'Hawksbill sea turtle', 'Hawksbill sea turtles are critically endangered.'],
     ] },
-  // THE BIG SWIMMERS, in bigger orbs (2026-12-22, `orb` the orb's radius, drawn at their size by kinBigSwim): the
+  // THE BIG SWIMMERS (2026-12-22, `rad` half the box one is drawn in, drawn at their size by kinBigSwim): the
   // dolphins and the orca, the whales, the sharks
   Dolphin: { plan: 'float', sound: 'bub', treat: 'flake', line: 'Clicks and whistles hello.',
     coats: [['#8a9aaa', 'Grey'], ['#6a8ab0', 'Blue'], ['#f0a8b8', 'Pink'], ['#b8c4cc', 'Silver'], ['#e9eef0', 'Pale'], ['#f8d6de', 'Shell pink']],
     patterns: ['solid', 'spots'], names: ['Splash', 'Echo', 'Flip', 'Marina', 'Skipper', 'Bubbles'],
     forms: [
-      ['Bottlenose', { kind: 'dolphin', orb: 16 }, ['Grey', 'Pale', 'solid'], 'Bottlenose dolphin'],
-      ['Spotted', { kind: 'dolphin', orb: 16 }, ['Blue', 'Pale', 'spots'], 'Spotted dolphin'],
-      ['River', { kind: 'dolphin', river: true, orb: 16 }, ['Pink', 'Shell pink', 'solid'], 'Pink river dolphin', 'Amazon river dolphins are endangered.'],
+      ['Bottlenose', { kind: 'dolphin', rad: 16 }, ['Grey', 'Pale', 'solid'], 'Bottlenose dolphin'],
+      ['Spotted', { kind: 'dolphin', rad: 16 }, ['Blue', 'Pale', 'spots'], 'Spotted dolphin'],
+      ['River', { kind: 'dolphin', river: true, rad: 16 }, ['Pink', 'Shell pink', 'solid'], 'Pink river dolphin', 'Amazon river dolphins are endangered.'],
     ] },
   Orca: { plan: 'float', sound: 'bub', treat: 'flake', line: 'A whale of a friend.',
     coats: [['#2b2a30', 'Black'], ['#f6f4ee', 'White'], ['#3a4a5a', 'Navy']],
     patterns: ['twotone'], names: ['Tilly', 'Ripple', 'Domino', 'Inky', 'Pod', 'Skana'],
-    forms: [['Orca', { kind: 'orca', orb: 19 }, ['Black', 'White', 'twotone'], 'Orca']] },
+    forms: [['Orca', { kind: 'orca', rad: 19 }, ['Black', 'White', 'twotone'], 'Orca']] },
   Whale: { plan: 'float', sound: 'note', treat: 'krill', line: 'Sings you a long, low song.',
     coats: [['#2f3644', 'Ink'], ['#46566c', 'Slate'], ['#7593b0', 'Blue'], ['#b9cad8', 'Pale blue'], ['#6f6a6c', 'Grey'], ['#5b4a44', 'Driftwood'],
       ['#7d8590', 'Mottle'], ['#f4f3ee', 'White'], ['#e8e0cc', 'Bone']],
     patterns: ['solid', 'spots'], names: ['Moby', 'Hum', 'Barnacle', 'Bluey', 'Juniper', 'Tide', 'Lullaby', 'Big Blue'],
     forms: [
-      ['Humpback', { kind: 'humpback', orb: 21 }, ['Ink', 'White', 'solid'], 'Humpback whale'],
-      ['Blue', { kind: 'blue', orb: 22 }, ['Blue', 'Pale blue', 'spots'], 'Blue whale', 'Blue whales are endangered.'],
-      ['Sperm', { kind: 'sperm', orb: 20 }, ['Grey', 'Bone', 'solid'], 'Sperm whale', 'Sperm whales are vulnerable.'],
-      ['Beluga', { kind: 'beluga', orb: 16 }, ['White', 'Bone', 'solid'], 'Beluga'],
-      ['Narwhal', { kind: 'narwhal', orb: 17 }, ['Mottle', 'White', 'spots'], 'Narwhal'],
+      ['Humpback', { kind: 'humpback', rad: 21 }, ['Ink', 'White', 'solid'], 'Humpback whale'],
+      ['Blue', { kind: 'blue', rad: 22 }, ['Blue', 'Pale blue', 'spots'], 'Blue whale', 'Blue whales are endangered.'],
+      ['Sperm', { kind: 'sperm', rad: 20 }, ['Grey', 'Bone', 'solid'], 'Sperm whale', 'Sperm whales are vulnerable.'],
+      ['Beluga', { kind: 'beluga', rad: 16 }, ['White', 'Bone', 'solid'], 'Beluga'],
+      ['Narwhal', { kind: 'narwhal', rad: 17 }, ['Mottle', 'White', 'spots'], 'Narwhal'],
     ] },
   Shark: { plan: 'float', sound: 'bub', treat: 'fish', line: 'All grin, no bite.',
     coats: [['#7d8a96', 'Grey'], ['#5f6f7e', 'Steel'], ['#8f8a6e', 'Bronze'], ['#a8a08f', 'Sand'], ['#3f5a74', 'Ocean'], ['#f3f2ec', 'White'], ['#e6ebe8', 'Pale']],
     patterns: ['solid', 'tips', 'spots'], names: ['Chomper', 'Finn', 'Bruce', 'Gill', 'Sharky', 'Reef', 'Dot', 'Pebble'],
     forms: [
-      ['Great white', { kind: 'white', orb: 18 }, ['Grey', 'White', 'solid'], 'Great white shark', 'Great white sharks are vulnerable.'],
-      ['Hammerhead', { kind: 'hammer', orb: 18 }, ['Bronze', 'Pale', 'solid'], 'Hammerhead shark', 'Great hammerheads are critically endangered.'],
-      ['Blacktip', { kind: 'reef', orb: 16 }, ['Sand', 'White', 'tips'], 'Blacktip reef shark', 'Blacktip reef sharks are vulnerable.'],
-      ['Whale shark', { kind: 'whaleshark', orb: 21 }, ['Ocean', 'Pale', 'spots'], 'Whale shark', 'Whale sharks are endangered.'],
+      ['Great white', { kind: 'white', rad: 18 }, ['Grey', 'White', 'solid'], 'Great white shark', 'Great white sharks are vulnerable.'],
+      ['Hammerhead', { kind: 'hammer', rad: 18 }, ['Bronze', 'Pale', 'solid'], 'Hammerhead shark', 'Great hammerheads are critically endangered.'],
+      ['Blacktip', { kind: 'reef', rad: 16 }, ['Sand', 'White', 'tips'], 'Blacktip reef shark', 'Blacktip reef sharks are vulnerable.'],
+      ['Whale shark', { kind: 'whaleshark', rad: 21 }, ['Ocean', 'Pale', 'spots'], 'Whale shark', 'Whale sharks are endangered.'],
     ] },
-  // IN THE AIR, always: they bob at your side the way a swimmer's orb does
+  // IN THE AIR, always: they bob at your side the way a swimmer does
   Butterfly: { plan: 'flutter', sound: 'sparkle', treat: 'nectar', line: 'Lands on your nose sometimes.',
     coats: [['#ef8a2c', 'Orange'], ['#2b2420', 'Black'], ['#3a8ae0', 'Blue'], ['#f6d04a', 'Yellow'], ['#f6f2ea', 'White'], ['#f29ab8', 'Pink'], ['#4ab8b0', 'Teal']],
     patterns: ['veins', 'border', 'eyespots', 'spots'], names: ['Flutter', 'Monarch', 'Petal', 'Skye', 'Marigold', 'Zinnia'],
@@ -10522,14 +10522,13 @@ const KIN_CHEEKS = ['Blush', 'Big blush', 'Freckles', 'None'];
 const KIN_CLAWS = ['None', 'Painted', 'Tips'];
 const KIN_POLISH = palRow([['#f6f2ea', 'White']]);
 const KIN_BODY = ['None', 'Three legs', 'Wheels', 'One eye', 'Grey muzzle'];
-const KIN_WEAR = { quad: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], float: ['Clear', 'Sea glass', 'Tria', 'Rose', 'Lilac', 'Sunset'],
+const KIN_WEAR = { quad: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], float: ['None', 'Bow', 'Flower', 'Santa hat'],
   biped: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], bird: ['None', 'Collar', 'Bell', 'Bow', 'Scarf', 'Flower', 'Santa hat'],
   low: ['None', 'Collar', 'Bow', 'Scarf', 'Flower', 'Santa hat'], bot: ['None', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat'], crab: ['None', 'Bow', 'Flower', 'Santa hat'], flutter: ['None', 'Bow', 'Flower', 'Santa hat'] };
 // the plans with feet a polish can go on
 const KIN_CLAWED = ['quad', 'biped', 'low'];
 // a service vest is someone's own: Shuffle never takes it off (as a Mini's PROTECTED)
 const KIN_PROTECTED = ['Service vest'];
-const KIN_ORB = { Clear: '#cdeff3', 'Sea glass': '#bfe8d6', Tria: '#a8ecec', Rose: '#f6d6e2', Lilac: '#e2d9f6', Sunset: '#fbe0c4' };
 const kinCoats = (S) => [...S.coats, ...KIN_FUN];
 const kinHex = (S, name, d = '#c08a52') => { const c = kinCoats(S).find(x => x[1] === name); return c ? c[0] : d; };
 const kinForm = (k) => { const S = KIN_SPECIES[k.species]; return S.forms.find(f => f[0] === k.form) || S.forms[0]; };
@@ -11061,31 +11060,17 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   return F;
 }
 
-// THE ORB: a ball of water floating at your side (the wear is its tint), a deeper crescent low on the right, sand
-// at its foot and a sprig of weed, a glint up on the left, and the Kin swimming inside, outlined in its own dark.
-// BIGGER SWIMMERS, BIGGER ORBS (2026-12-22): a form's `orb` is its orb's radius (KIN_ORB_R, 12, is everyone else's,
-// pixel for pixel as before), and a form with one is drawn at that size by kinBigSwim
-const KIN_ORB_R = 12;
-const kinOrbR = (k) => kinForm(k)[1].orb || KIN_ORB_R;
+// WATER KIN, AFLOAT (2026-12-23, Zoe: "lets get rid of the water orb for aquatic kin. they can just float cutely"):
+// the Kin alone in the air at your side, in the edge every Kin wears (KIN_EDGE). It was in a ball of water until then.
+// A form's `rad` is half the box it's drawn in (KIN_SWIM_R, 12, for everyone else), and one with its own is drawn at
+// that size by kinBigSwim. KIN_SWIM_TOP is headroom in the box, for a hat
+const KIN_SWIM_R = 12, KIN_SWIM_TOP = 5;
+const kinSwimR = (k) => kinForm(k)[1].rad || KIN_SWIM_R;
 function kinFloat(k, S, f, base, has, C, C2, keepC) {
-  const r = f[1].orb || KIN_ORB_R, big = r > KIN_ORB_R, s = r / KIN_ORB_R, W = 2 * r + 4, H = W, cx = r + 1.5, cy = r + 1.5, p = painter(W, H);
-  const water = KIN_ORB[k.wear] || KIN_ORB.Clear, deep = tone(water, -0.12), sand = '#f0dca8';
-  p.ell(cx - 0.5, cy - 0.5, r, r, water, 0);
-  kinTint(p, [0], (x, y) => (x - cx + 3 * s) ** 2 + (y - cy + 3 * s) ** 2 > (r - 1) ** 2, deep);
-  kinTint(p, [0], (x, y) => y > cy + r * 0.6, sand);
-  p.path([[cx - 6.5 * s, cy + 8.5 * s], [cx - 7.4 * s, cy + 5.6 * s], [cx - 6.4 * s, cy + 3 * s]], 1, '#6fbf8a', 1);
-  p.put(cx + 5 * s, cy + 8.6 * s, '#c9b98e', 1);
-  // a big orb's floor has more to it: a second sprig, a pebble, a starfish
-  if (big) {
-    p.path([[cx - 4.4 * s, cy + 9 * s], [cx - 3.8 * s, cy + 7.2 * s], [cx - 4.6 * s, cy + 5.8 * s]], 1, '#5aa878', 1);
-    p.path([[cx + 7.6 * s, cy + 7.4 * s], [cx + 8.4 * s, cy + 5.4 * s], [cx + 7.8 * s, cy + 3.8 * s]], 1, '#6fbf8a', 1);
-    p.put(cx + 3.6 * s, cy + 9.4 * s, '#c9b98e', 1); p.put(cx + 4.4 * s, cy + 9.4 * s, '#d8c9a0', 1);
-    const sx = Math.round(cx + 1.2 * s), sy = Math.round(cy + 9.2 * s);
-    for (const [a, b] of [[0, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [-1, 2], [1, 2]]) p.put(sx + a, sy + b, a || b ? '#f2a07a' : '#f6c09a', 1);
-  }
+  const r = f[1].rad || KIN_SWIM_R, big = r > KIN_SWIM_R, W = 2 * r + 4, H = W + KIN_SWIM_TOP, cx = r + 1.5, cy = r + 1.5 + KIN_SWIM_TOP, p = painter(W, H);
   const fr = base === 'swim1' ? 1 : 0, dx = base === 'sleep' ? 0 : fr, kind = f[1].kind, R = 3;
   const sleep = base === 'sleep';
-  let eye = null, mouth = null, eyeOn = null;
+  let eye = null, mouth = null, eyeOn = null, hat = null;
   if (big) ({ eye, mouth, eyeOn } = kinBigSwim(p, k, S, f[1], cx, cy, r, fr, sleep, has, C, C2, keepC));
   else if (kind === 'axolotl') {
     p.ell(cx - 6 + dx, cy + 1.5, 3.4, 1.4, tone(C, 0.15), R, fr ? 0.15 : -0.15);
@@ -11109,7 +11094,7 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
     }
     p.ell(cx, bell, 5.6 + sq, 4.4 - sq, C, R);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (p.reg[i] === R && p.col[i] === C && y > bell + 1.4) p.col[i] = C2; }
-    eye = null;
+    hat = [cx, 3.6];
     const ey = Math.round(bell - 0.5);
     const hs = (m) => has(m) || (sleep && m === 'sleep');
     kinEye(p, Math.round(cx - 2), ey, k, hs, C, KIN_EYE); kinEye(p, Math.round(cx + 2), ey, k, hs, C, KIN_EYE);
@@ -11149,6 +11134,7 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
       p.path([[x, cy + 1], [x + s * 0.6 + w, cy + 3.4], [x + s * 1.4 - w, cy + 5.4], [x + s * 2.4, cy + 6]], (j) => (j < 2 ? 2 : 1), C, R);
     }
     p.ell(cx, hy, 4.4, 4.2, C, R);
+    hat = [cx, 3.4];
     const ey = Math.round(hy + 0.4), hs = (m) => has(m) || (sleep && m === 'sleep');
     kinEye(p, Math.round(cx - 1.8), ey, k, hs, C, lum(C) < 0.3 ? '#e9e2d0' : KIN_EYE); kinEye(p, Math.round(cx + 1.8), ey, k, hs, C, lum(C) < 0.3 ? '#e9e2d0' : KIN_EYE);
     kinCheek(p, Math.round(cx - 3), ey + 2, k, -1); kinCheek(p, Math.round(cx + 3), ey + 2, k, 1);
@@ -11214,42 +11200,34 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
     p.ell(ox + 3.6, oy + 1.2, 1.8, 1.8, tone(C2, 0.15), R);
     eye = [ox + 3.4, oy + 0.4]; mouth = [ox + 5.2, oy + 1.8];
   }
-  // its pattern (a big swimmer's is its own), then its outline in its own dark (a big one's fins and marks too)
+  // its pattern (a big swimmer's is its own)
   if (!big) {
     if (k.pattern === 'spots') kinTint(p, [R], (x, y) => hash(x, y, 7) < 0.14 && y < cy + 1.5, C2);
     else if (k.pattern === 'patches') kinTint(p, [R], (x, y) => hash(x >> 1, y >> 1, 93) < 0.32, C2);
     else if (k.pattern === 'calico') kinTint(p, [R], (x, y) => hash(x >> 1, y >> 1, 93) < 0.42, (x, y) => (hash(x >> 1, y >> 1, 93) < 0.2 ? '#2f2b33' : C2));
   }
-  const ink = tone(C, -0.55), edge = [], solid = big ? (g) => g >= 2 : (g) => g === R;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = y * W + x; if (p.reg[i] !== 0 && p.reg[i] !== 1) continue;
-    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const X = x + a, Y = y + b; return X >= 0 && Y >= 0 && X < W && Y < H && solid(p.reg[Y * W + X]); })) edge.push(i);
-  }
-  for (const i of edge) { p.col[i] = ink; p.reg[i] = R; }
-  keepC.push(ink);
+  // where a hat or a bow sits: the top of its head, just behind the eye, found off what's drawn
+  if (!hat && eye) hat = [eye[0] - (big ? 1.5 : 1), big ? 3.4 : 2.6];
+  const hx = Math.round(hat[0]); let hy = 0; while (hy < H - 1 && p.reg[hy * W + hx] < 0) hy++;
   if (eye) {
     const hs = (m) => has(m) || (sleep && m === 'sleep');
     kinEye(p, Math.round(eye[0]), Math.round(eye[1]), k, hs, eyeOn || C, big ? kinEyeOn(eyeOn || C, S) : lum(C) < 0.3 ? '#e9e2d0' : KIN_EYE);
     kinCheek(p, Math.round(eye[0]) - 1, Math.round(eye[1]) + 2, k, -1);
     if (mouth) p.put(Math.round(mouth[0]), Math.round(mouth[1]), has('open') || has('chomp') || has('puff') ? KIN_MOUTH : tone(C, -0.4), KR.dot);
   }
-  // the glint (a big orb's a longer arc, round its rim)
-  if (big) for (let a = 3.5; a <= 4.25; a += 0.6 / r) p.put(cx - 0.5 + Math.cos(a) * (r - 3), cy - 0.5 + Math.sin(a) * (r - 3), '#ffffff', KR.dot);
-  else for (const [x, y] of [[cx - 7, cy - 6], [cx - 6, cy - 7], [cx - 5, cy - 8], [cx - 8, cy - 4]]) p.put(x, y, '#ffffff', KR.dot);
-  if (big) p.put(cx - 0.5 + Math.cos(4.55) * (r - 3), cy - 0.5 + Math.sin(4.55) * (r - 3), '#ffffff', KR.dot);
-  keepC.push('#ffffff', KIN_BLUSH, KIN_EYE, KIN_MOUTH, '#e9e2d0', KIN_WHITE, sand, deep, water, '#6fbf8a', '#c9b98e', kinIrisHex(k), '#a8664a', '#f6b8c6');
-  if (big) keepC.push('#5aa878', '#d8c9a0', '#f2a07a', '#f6c09a');
+  kinWearAt(p, k, { top: [hx, hy, hat[1]], ear: [hx - 0.5, hy - 1] }, keepC);
+  keepC.push(KIN_BLUSH, KIN_EYE, KIN_MOUTH, '#e9e2d0', KIN_WHITE, kinIrisHex(k), '#a8664a', '#f6b8c6');
   return p;
 }
 /* THE BIG SWIMMERS, DRAWN AT THEIR SIZE (2026-12-22, Zoe: "add whales to kin and whale shark/shark. bigger fish can
-   get bigger bubbles. redesign accordingly kinda like weve done with mammals"). A form with an `orb` over 12 swims in
-   an orb that big and is drawn here at that size, never scaled up (as kinFine draws a grown quad). Its body is laid
+   get bigger bubbles. redesign accordingly kinda like weve done with mammals"). A form with a `rad` over 12 is
+   drawn here at that size, never scaled up (as kinFine draws a grown quad). Its body is laid
    column by column off a profile (KIN_SWIM: knots [t, back, belly] from the tail stock at 0 to the snout at 1, the
    heights in body lengths), the spine bending as it beats; each pixel's colour is asked of `col(t, s)` (s from -1 at
    the back to 1 at the belly), so a countershaded belly, an orca's patches or a whale shark's spots are a rule, not
    art. Far fins are a region under the body and near ones over it, so the light draws the line between them; the
    face and the marks are one pixel. A whale beats its flukes up and down, a shark sweeps its tall tail. `T` is the
-   whole span in orb radii (tail tip to snout, or tusk), `fl` the tail's length and `tusk` a narwhal's, in lengths */
+   whole span in `rad`s (tail tip to snout, or tusk), `fl` the tail's length and `tusk` a narwhal's, in lengths */
 const kinKnot = (K, t) => {
   if (t <= K[0][0]) return K[0].slice(1);
   for (let i = 1; i < K.length; i++) if (t <= K[i][0]) {
@@ -11411,7 +11389,7 @@ function kinBigSwim(p, k, S, f, cx, cy, r, fr, sleep, has, C, C2, keepC) {
    you ('f-'), and answers every pose the quad does (a bird also flies: 's-fly0' 's-fly1'). Her pixel references
    (2026-12-20) set the dinosaurs: a theropod walks level with its tail straight out behind, a T. rex stands up with
    tiny arms and a pale belly, a Triceratops is round under a big frill, every one in a thick dark outline (the
-   sprite's own edge, KIN_EDGE). A flutterer lives as a swimmer does (bobbing at your side) without the orb */
+   sprite's own edge, KIN_EDGE). A flutterer lives as a swimmer does (bobbing at your side) */
 const KIN_HORN = '#efe2c2', KIN_HOOF = '#4a3a30', KIN_ANTLER = '#b98e62', KIN_GLASS = '#e4f3f7';
 const kinRows = (p, fn) => { for (let y = 0; y < p.H; y++) for (let x = 0; x < p.W; x++) fn(x, y, y * p.W + x); };
 /* A GROWN QUAD, DRAWN AT ITS SIZE (2026-12-22, Zoe: "big cats, bears, deer, elephant, cow, horse need to be more
@@ -12751,7 +12729,7 @@ function kinCrab(k, S, f, base, has, C, C2, keepC) {
   return p;
 }
 
-/* IN THE AIR: a flutterer bobs at your side as a swimmer's orb does (its life is the swimmer's), 'swim0' 'swim1' two
+/* IN THE AIR: a flutterer bobs at your side as a swimmer does (its life is the swimmer's), 'swim0' 'swim1' two
    beats of its wings, 'sleep' wings folded (a bat hangs upside down from a twig). Butterflies, moths, bees and bats
    face you; dragonflies, fireflies and hummingbirds fly side on, facing right */
 function kinFlutter(k, S, f, base, has, C, C2, keepC) {
@@ -13995,7 +13973,7 @@ function drawKinThumb(c, k, scale = 2) {
    (the zoomies round you). Nothing counts and nothing is owed. Under Reduce Motion it follows and sits, and a pet
    is happy eyes, still */
 const KIN_GAP = 13, KIN_FAR = 150, KIN_FLOAT_Z = 9;
-// a bigger orb floats lower, so a whale's never sails over its Mini's head
+// a bigger swimmer floats lower, so a whale's never sails over its Mini's head
 const kinFloatZ = (F) => Math.round(KIN_FLOAT_Z / F.g);
 const KIN_BUBBLE = {
   z: ['#####', '...#.', '..#..', '.#...', '#####'],
@@ -14046,7 +14024,7 @@ let myKinF = null;
 const kinOwnerName = (id) => { const r = residents.find(q => q.id === id); return r ? nameOf(r) : 'a neighbour'; };
 function newKinF(k, u, v, owner, mine) {
   const seed = strHash(k.id) % 9973;
-  return { k, id: k.id, key: kinKey(k), plan: kinPlan(k), rig: kinRigOf(k), owner, mine, u, v, face: 'right', g: kinPlan(k) === 'float' ? kinOrbR(k) / KIN_ORB_R : kinGrow(k), orb: kinOrbR(k), crumbs: [], step: 0, moving: false, run: false,
+  return { k, id: k.id, key: kinKey(k), plan: kinPlan(k), rig: kinRigOf(k), owner, mine, u, v, face: 'right', g: kinPlan(k) === 'float' ? kinSwimR(k) / KIN_SWIM_R : kinGrow(k), rad: kinSwimR(k), crumbs: [], step: 0, moving: false, run: false,
     still: 0, up: 0, pose: kinRest(k), flip: false, seq: null, pend: null, blink: 2 + hash(seed, 1) * 3, flavCd: 6 + hash(seed, 2) * 8,
     bubble: null, sayCd: 18 + hash(seed, 3) * 30, taps: [], loveCd: 0, meetCd: 6, zoom: null, treat: null, poof: -1, side: hash(seed, 4) < 0.5 ? 1 : -1,
     seen: { wave: 0, fid: null }, walked: 0, wet: false, fx: [], swimT: 0, seed, hid: 0, spot: -1, heel: false, lat: 0 };
@@ -14130,10 +14108,10 @@ function stepKinF(F, L, dt) {
       const ts = 6 * F.g;
       if (!T.s) { const sx = (F.u - F.v) - (L.u - L.v); T.s = sx < -1 ? -1 : 1; if (blocked(L.u + 5 + ts * T.s, L.v + 5 - ts * T.s)) T.s = -T.s; }
       const gu = L.u + 5 + ts * T.s, gv = L.v + 5 - ts * T.s, ok = !blocked(gu, gv);
-      if ((ok ? kinMove(F, gu, gv, WALK * 1.4, dt) : true) || T.t > 2.2) { T.stage = 'toss'; T.t = 0; F.face = T.s > 0 ? 'left' : 'right'; F.side = T.s; F.settled = true; F.spot = 0; F.fx.push({ kind: 'treat', age: 0, d: 0.45, from: [L.u, L.v, 24], to: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.orb + 2 : 14 * F.g] }); if (player && L === kinLeader.me) waveOf(player.act, 0.5, true); }
+      if ((ok ? kinMove(F, gu, gv, WALK * 1.4, dt) : true) || T.t > 2.2) { T.stage = 'toss'; T.t = 0; F.face = T.s > 0 ? 'left' : 'right'; F.side = T.s; F.settled = true; F.spot = 0; F.fx.push({ kind: 'treat', age: 0, d: 0.45, from: [L.u, L.v, 24], to: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.rad + 2 : 14 * F.g] }); if (player && L === kinLeader.me) waveOf(player.act, 0.5, true); }
       F.still = 0; return kinPoseF(F, F.moving ? null : (F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'));
     }
-    if (T.stage === 'toss') { if (T.t >= 0.45) { T.stage = 'eat'; T.t = 0; kinPlay(F, R.eat); for (let i = 0; i < 5; i++) F.fx.push({ kind: 'crumb', age: -0.4 - i * 0.12, d: 0.5, x: (Math.random() - 0.5) * 6, at: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.orb - 2 : 10 * F.g] }); } return kinPoseF(F, F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'); }
+    if (T.stage === 'toss') { if (T.t >= 0.45) { T.stage = 'eat'; T.t = 0; kinPlay(F, R.eat); for (let i = 0; i < 5; i++) F.fx.push({ kind: 'crumb', age: -0.4 - i * 0.12, d: 0.5, x: (Math.random() - 0.5) * 6, at: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.rad - 2 : 10 * F.g] }); } return kinPoseF(F, F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'); }
     if (T.stage === 'eat' && !F.seq) { F.treat = null; emoteK(F, 'heart', 1.6); }
   }
   // a reaction plays where it stands (unless its Mini walks off)
@@ -14320,7 +14298,7 @@ function kinZoomies() {
   emoteK(F, KIN_SPECIES[F.k.species].sound, 1.2);
 }
 // what's laid over a Kin as it's drawn: its shadow first, then (after the sprite) its bubble, a treat in the air,
-// crumbs, a swimmer's bubbles rising, and the sparkles of its catching up
+// crumbs, and the sparkles of its catching up
 function drawKinShadow(it) {
   const F = it.F, g = scr(it.u, it.v), w = F.plan === 'float' ? Math.round(5 * F.g) : 6 * F.g;
   ctx.fillStyle = F.plan === 'float' ? 'rgba(16,36,30,0.18)' : 'rgba(16,36,30,0.26)';
@@ -14335,12 +14313,6 @@ function drawKinOver(it, y) {
     const gx = Math.round(it.x + (F.flip ? it.s.width - 1 - 11.6 : 11.6)), gy = Math.round(it.y + 13.6);
     ctx.fillStyle = `rgba(${g[0]},${g[1]},${g[2]},${a})`;
     ctx.fillRect(gx - 3, gy - 1, 7, 3); ctx.fillRect(gx - 1, gy - 3, 3, 7); ctx.fillRect(gx - 2, gy - 2, 5, 5);
-  }
-  if (F.rig === 'float' && !reduce) {
-    // bubbles rising inside the orb, on its own beat (a big orb's three, its biggest two pixels across)
-    const s = F.orb / KIN_ORB_R, cy = y + F.orb + 1.5, n = F.orb > KIN_ORB_R ? 3 : 2;
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    for (let i = 0; i < n; i++) { const q = mod(t * 0.6 / Math.sqrt(s) + i / n + F.seed * 0.01, 1), b = n > 2 && i === 1 && q < 0.7 ? 2 : 1; ctx.fillRect(Math.round(c.x + (4 - i * (n > 2 ? 5 : 7)) * s + Math.sin(q * 6 + i)), Math.round(cy + (6.5 - q * 14) * s), b, b); }
   }
   const b = F.bubble; if (b && !(b.in > 0)) drawBubble(c.x, y - 1, b.kind, (b.d || 1.6) - b.t, b.t);
   for (const x of F.fx) {
@@ -14392,7 +14364,7 @@ const kmTabOn = (t) => t !== 'breed' || kmHasBreed(kmDraft);
 const kmNext = () => { const i = KM_TABS.findIndex(t => t[0] === kmTab); const n = KM_TABS.slice(i + 1).find(t => kmTabOn(t[0])); return n || null; };
 // THE MENU: family, then animal, then breed. Families as a field guide has them (Zoe, 2026-12-20: "mammals, birds,
 // reptiles, amphibians, aquatic, aviary, dinosaurs ... that type of categorization"), Aviary folded into Birds; Aquatic
-// is the orb's swimmers and the crab, the prehistoric sea with the dinosaurs; a family shows once it has a Kin in it
+// is the swimmers and the crab, the prehistoric sea with the dinosaurs; a family shows once it has a Kin in it
 const KIN_FAMILY_LIST = [
   ['Mammals', ['Dog', 'Cat', 'Big cat', 'Bear', 'Deer', 'Elephant', 'Pig', 'Sheep', 'Goat', 'Cow', 'Horse', 'Alpaca', 'Bunny',
     'Hedgehog', 'Hamster', 'Guinea pig', 'Ferret', 'Prairie dog', 'Red panda', 'Pangolin', 'Capybara', 'Raccoon', 'Fox', 'Otter', 'Primate', 'Bat']],
@@ -14502,7 +14474,7 @@ const KM_PARTS = {
   // Traits was Body, a chip named as its own tab: three legs, wheels, one eye, a grey muzzle
   body: (k, S, rig) => [['Coat'], ...(KIN_CLAWED.includes(rig) ? [['Claws']] : []), ...(rig === 'quad' ? [['Traits', 'body']] : [])],
   face: (k, S, rig) => [['Eyes'], ...(rig === 'quad' ? [...(kinHasEars(k) ? [['Ears']] : []), ['Mouth'], ['Nose']] : []), ['Cheeks']],
-  extras: (k, S, rig) => [[rig === 'float' ? 'Orb' : 'Wear', 'wear']],
+  extras: (k, S, rig) => [['Wear', 'wear']],
 };
 const kmPartsNow = () => { const k = kmDraft, S = KIN_SPECIES[k.species]; return KM_PARTS[kmTab](k, S, kinRigOf(k)).map(p => ({ label: p[0], id: p[1] || p[0].toLowerCase() })); };
 const kmPartNow = () => { const ps = kmPartsNow(); return ps.find(p => p.id === kmPartOf[kmTab]) || ps[0]; };
@@ -14612,7 +14584,7 @@ function kmFindGrid() {
 function kmPaint(fresh = true) {
   if (!kmTabOn(kmTab)) kmTab = 'kind';
   for (const b of document.querySelectorAll('#kmTabs [data-tab]')) { b.setAttribute('aria-selected', String(b.dataset.tab === kmTab)); b.setAttribute('aria-disabled', String(!kmTabOn(b.dataset.tab))); }
-  const box = $('#kmOpts'), y = box.scrollTop, k = kmDraft, S = KIN_SPECIES[k.species], rig = kinRigOf(k), orb = rig === 'float', fl = kinPlan(k) === 'float';
+  const box = $('#kmOpts'), y = box.scrollTop, k = kmDraft, S = KIN_SPECIES[k.species], fl = kinPlan(k) === 'float';
   kmPics = []; kmGroups = [];
   const as = (o) => cleanKin({ ...k, ...o, id: k.id, name: k.name });
   const ps = kmPartsNow(), p = kmPartNow();
@@ -14667,8 +14639,8 @@ function kmPaint(fresh = true) {
   else if (p.id === 'cheeks') h += kmGroup('cheeks', 'Cheeks', KIN_CHEEKS.map(c => [c, c, as({ cheeks: c })]), k.cheeks);
   else if (p.id === 'wear') {
     const W = kinWearOf(k);
-    if (!orb && k.wear !== 'None') cols = kmColHtml('wearC');
-    h += kmGroup('wear', orb ? 'Orb' : 'Wear', W.map(w => [w, w, as({ wear: w })]), k.wear, null, !orb);
+    if (k.wear !== 'None') cols = kmColHtml('wearC');
+    h += kmGroup('wear', 'Wear', W.map(w => [w, w, as({ wear: w })]), k.wear);
   }
   box.innerHTML = h; paintCols($('#kmCols'), cols, fresh);
   kmDrawGroups(box);

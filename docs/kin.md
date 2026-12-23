@@ -1,5 +1,24 @@
 # Kin, your Mini's companion
 
+## No more water orb (2026-12-23)
+
+Zoe: "lets get rid of the water orb for aquatic kin. they can just float cutely".
+Every water Kin, small and big, is now the animal alone, floating at its Mini's
+side with a slightly bigger bob. Gone: the ball, its sand, weed and glint, the
+bubbles rising, the tints (`KIN_ORB`) and the swimmer's own inner outline; it
+wears the edge every Kin does (`KIN_EDGE`).
+
+- **Extras is Wear**, not Orb: None, Bow, Flower, Santa hat, as a flutterer's. It
+  sits on top of the head just behind the eye, found off what's drawn. A Kin saved
+  with a tint comes back as None (`cleanKin`).
+- **Names**: a form's `orb` is `rad`, half the box it's drawn in; `kinOrbR` is
+  `kinSwimR`, `KIN_ORB_R` is `KIN_SWIM_R`. `KIN_SWIM_TOP` is headroom for a hat.
+- Its size, height off the ground and distance are as they were.
+
+Checked headless in WebKit: every swimmer in every pattern, eye, cheek and wear
+in nine poses, 79,632 sprites, none threw or was cut off; six of them out in the
+city, none hidden by its Mini; the maker's Wear tab at 390.
+
 ## A small soft body under a big head (2026-12-23)
 
 Zoe: "I feel like mammal kin bodies are disproportionate to their heads and look
@@ -78,19 +97,16 @@ shows under it (`kinTrunkMouth`). A wag sways the tip. Head, ears and body are
 as they were. Checked headless in WebKit: every quad in 12 poses with nine moods
 and six sets of options, 65,448 sprites, none threw, only the Elephant differs.
 
-## Whales and sharks, the big swimmers in bigger orbs (2026-12-22)
+## Whales and sharks, the big swimmers (2026-12-22)
 
 Zoe, 2026-12-22: "add whales to kin and whale shark/shark. bigger fish can get
 bigger bubbles. redesign accordingly kinda like weve done with mammals".
 
-**A form's `orb` is its orb's radius** (`kinOrbR`; `KIN_ORB_R` 12 is everyone
-else's, pixel for pixel as before, checked against HEAD: 2,500 small-orb sprites
-identical). A bigger orb has more on its floor (a second sprig, a pebble, a
-starfish), a longer glint round its rim, three bubbles rising (one two pixels
-across) instead of two, a shadow as wide as it is (`F.g` is the orb over 12), and
-it floats lower (`kinFloatZ`, so a whale never sails over its Mini's head). `F.g`
-over 1 also gives it a grown Kin's distance and see-through. The treat and crumbs
-aim at its middle (`F.orb`).
+**A form's `rad` is half the box it's drawn in** (`kinSwimR`; `KIN_SWIM_R` 12 is
+everyone else's). They were in bigger orbs until 2026-12-23. A bigger one has a
+wider shadow (`F.g` is `rad` over 12) and floats lower (`kinFloatZ`, so a whale
+never sails over its Mini's head). `F.g` over 1 also gives it a grown Kin's
+distance and see-through. The treat and crumbs aim at its middle (`F.rad`).
 
 **Drawn at their size** (`kinBigSwim`, as `kinFine` draws a grown quad): the body
 is laid column by column off a profile (`KIN_SWIM`, knots `[t, back, belly]` in
@@ -103,7 +119,7 @@ spread as if seen a little from above; a shark's tall tail (upper lobe the longe
 foreshortens as it sweeps. The face is one pixel (`kinEye`, the honey eye on a
 near-black coat by `kinEyeOn`); each draws its own mouth, teeth only open.
 
-| Kin | Orb | What reads |
+| Kin | `rad` | What reads |
 |---|---|---|
 | Dolphin: Bottlenose, Spotted (new), River | 16 | beak and melon, falcate dorsal, a darker cape, a smile; the river one pink, long beaked, a ridge for a dorsal |
 | Orca | 19 | white belly, chin, flank lobe and eyepatch, grey saddle, tall dorsal, round paddles |
@@ -123,9 +139,9 @@ hammerhead critically endangered. Both new species are in Aquatic after the
 Crab (`KIN_FAMILY_LIST`), their second colour "Belly" (`KM_SECOND`). 79 species
 now.
 
-**Not redrawn**: the Sea turtle, Plesiosaurus and Mosasaurus are still in the
-small orb, though the last two were big animals. They'd take a `KIN_SWIM` profile
-and an `orb` each.
+**Not redrawn**: the Sea turtle, Plesiosaurus and Mosasaurus are still at the
+small size, though the last two were big animals. They'd take a `KIN_SWIM` profile
+and a `rad` each.
 
 Checked headless in WebKit: every form of every swimmer in every pattern, ten
 poses and five face and orb options (3,950 sprites, none threw), the Kin maker's
@@ -945,7 +961,7 @@ stands up with tiny arms and a pale belly, the Triceratops is round under a big
 frill, every outline thick and dark.
 
 **81 species, about 200 forms**, every one in the maker's field-guide families
-(`KIN_FAMILY_LIST`): Mammals, Birds, Reptiles, Amphibians, Aquatic (the orb's
+(`KIN_FAMILY_LIST`): Mammals, Birds, Reptiles, Amphibians, Aquatic (the
 swimmers and the crab), Dinosaurs (with the prehistoric sea: plesiosaur,
 mosasaur, ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Farmbot, the Dragon, the Xeno, the Microduck). A
 family shows once it has a Kin, so the list stays the one place to add one.
@@ -970,14 +986,14 @@ family shows once it has a Kin, so the list stays the one place to add one.
   - `low` (`kinLowSide`, `kinLowFront`): geckos, the bearded dragon, the
     chameleon, tortoises, frogs.
   - `crab` (`kinCrab`): four crabs, the hermit in its shell.
-  - `flutter` (`kinFlutter`), always in the air at your shoulder on the orb's
+  - `flutter` (`kinFlutter`), always in the air at your shoulder on the swimmers'
     life: butterflies, moths, bees, dragonflies, the firefly (it glows at night
     in its second colour, `drawKinOver`), hummingbirds, bats, the Farmbot.
   - `float` added the seahorse, octopus (and dumbo), sea turtle, dolphin and
-    orca, plesiosaur, mosasaur and ammonite to the orb.
+    orca, plesiosaur, mosasaur and ammonite to `float`.
   - `KIN_LIFE` maps a rig to a life: flutter lives as float, the rest as quad.
 - **The maker follows the rig**: Wear is the rig's (`kinWearOf`, `KIN_WEAR`),
-  labelled Orb only for an orb; claws only for clawed rigs (`KIN_CLAWED`); body,
+claws only for clawed rigs (`KIN_CLAWED`); body,
   ears, mouth and nose only on `quad`; the Breed row hides with one form.
 - Faces and wear are shared across rigs (`kinFaceSide`, `kinFaceFront`,
   `kinWearAt`), so a new rig gets the eyes, cheeks, blush and every hat free.
@@ -1007,7 +1023,7 @@ list.
   flares the wings, lying folds them, flight beats them. The wyvern has no arms
   and a spade on its tail.
 - **Eastern** (Crimson, Cream, Scales) and **Sea** (Deep, Mint) are on the
-  `flutter` rig (`kinLung`), so they live as the orb's swimmers do, aloft at
+  `flutter` rig (`kinLung`), so they live as the swimmers do, aloft at
   your side: a serpent spine that ripples between `swim0` and `swim1`, a crest
   and a tail tuft in the second colour, a mane, antlers, a whisker, a toothy
   grin and a pearl; the sea dragon has fins for legs, frills for antlers and no
@@ -1076,13 +1092,13 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   brown with the nostril high in it, dark feet; facing you, a long face, a broad
   dark snout, two nostrils, eyes wide and high), Fox (Red, Arctic,
   Fennec), Bear (Brown, Black, Panda, Polar); on `float`, **water Kin** in a
-  floating orb of water (sand, weed, a glint, bubbles rising): Axolotl,
+  floating orb of water (gone 2026-12-23): Axolotl,
   Goldfish, Jellyfish, Pufferfish, each in four looks. A species is `plan`,
   `sound`, `treat`, `flav` (its idle flavours), `line` (its card's sentence),
   `coats`, `patterns`, `names` (ideas) and `forms` `[key, KQ(proportions),
   [coat, coat2, pattern], label, status?]`.
 - **The art**: `kinQuadSide` (stand, walk, sit, lie, sleep, bow, sniff, hop),
-  `kinQuadFront` (sit, beg, belly), `kinFloat` (the orb and its swimmer, puff),
+  `kinQuadFront` (sit, beg, belly), `kinFloat` (the swimmers, puff),
   read by `kinPixels(k, 'view-base+mods')`, cached by `kinSpr` (`KIN_SPR`).
 - **Saved Kin, named, one out** (rule 4 as built): `home.kin` is
   `{v: 1, out, list}`, up to `KIN_MAX` (12), each `{id, species, form, coat,
@@ -1104,8 +1120,7 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   the stage (tap it to rename, `kmNameEdit`), then Species
   (Family, Animal, Breed), Body (coat, Bright `KIN_FUN`, pattern, claws, and body:
   three legs, wheels, one eye, a grey muzzle, never shuffled), Face (eyes, eye
-  colour, ears, mouth, nose, cheeks), Extras (`KIN_WEAR`; a swimmer's orb tint,
-  `KIN_ORB`; the service vest PROTECTED). Done takes the one you're on out. The Mini maker's corner has Kin and
+  colour, ears, mouth, nose, cheeks), Extras (`KIN_WEAR`; the service vest PROTECTED). Done takes the one you're on out. The Mini maker's corner has Kin and
   the Kin maker's has Mini. The dock is My Mini and My Kin (Meet a Kin before
   your first).
 - **The charm** (`kinCharmShot`, `{tria: kincharm}` in the `?face` frame; in
@@ -1197,7 +1212,7 @@ angles.
 
 The table is the plan as written; where each species landed is in **Every
 species on the list** (as built, `bird` is Avian, the bat and the hummingbird
-are `flutter`, the sea turtle floats, the axolotl is in the orb).
+are `flutter`, the sea turtle floats, the axolotl floats).
 
 | Plan | Who | Moves by | Can |
 |---|---|---|---|
@@ -1207,7 +1222,7 @@ are `flutter`, the sea turtle floats, the axolotl is in the orb).
 | `Avian` | songbirds, parrots, mckaws, toucans, owls, crows, archeaopteryx, pteranodon, dragon (ghibli style) | hop on the ground, fly to catch up | perch on the Mini's shoulder or head, preen |
 | `flutter` | butterflies, moths, bees, dragonflies, fireflies, hummingbirds | always in the air, orbiting | land on the Mini's head or hand, glow at night (firefly) |
 | `crab` | crabs | sideways scuttle | wave a claw, dig into sand on the beach |
-| `float` | water Kin: axolotl, sea turtle, jellyfish, seahorse, ammonite, mososaurus, plesiosaurus, dolphin, orca | drift beside you in a water orb | swirl, bubble |
+| `float` | water Kin: axolotl, sea turtle, jellyfish, seahorse, ammonite, mososaurus, plesiosaurus, dolphin, orca | drift beside you | swirl, bubble |
 
 **Views.** As a Mini has three (front, from behind, turned and flipped for
 left), a Kin has `front`, `back` and `side` (flipped). Walking up the screen
@@ -1357,7 +1372,7 @@ and painted claws and stuff".
   has it, pointy for a breed whose ears hang, and folds the other over), Mouth (Smile, Blep, Tongue out, Grin,
   Fang), Nose (Natural, Pink, Dark, Heart) and Cheeks (Blush, Big blush,
   Freckles, None). Swimmers get eyes, eye colour and cheeks. **Extras** is what
-  it wears (a swimmer's orb).
+  it wears.
 - All kept by name in `cleanKin`; a Kin saved before has every new key Natural or
   its old look. A mouth pose (a yawn, a chomp, panting) wins over the chosen mouth.
   Changing animal keeps the face picks.

@@ -243,8 +243,9 @@ The bullets below are what to know before you open it.
   (`kinCowPatches`), never noise.
 - **The ears, redrawn** (2026-12-23): one `kinEar` for all, sized to the head and in place of the
   animal's own (`kinEarsOf`); tint ears by `G.earAt`, never by region. No Ears chip on a dinosaur.
-- **Whales and sharks, bigger orbs** (2026-12-22): a form's `orb` is its orb's
-  radius (12 for the rest); Whale, Shark, the Dolphin and the Orca are drawn at
+- **No water orb** (2026-12-23): water Kin just float, in the edge every Kin wears, and
+  wear a Bow, Flower or Santa hat (`kinFloat`). Never bring the orb back.
+- **Whales and sharks** (2026-12-22): a form's `rad` is half its box (12 for the rest); Whale, Shark, the Dolphin and the Orca are drawn at
   their size off a profile (`kinBigSwim`, `KIN_SWIM`), never scaled up.
 - **The Farmbot, redrawn** (2026-12-22): its own drawing (`kinFarmbot`, 38 by 32), the
   city drone's look: dome, band, visor face, four rotors in guards, tank, skids; Sunny a solar panel.
@@ -268,7 +269,7 @@ The bullets below are what to know before you open it.
   Kin pictures cut to what changes (`kmCrop`), Find an animal, hold to see before.
 - **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): every
   species on the list, 79 (Toad, Salamander, Newt, Whale, Shark 2026-12-22), on seven rigs (`kinRigOf`: `quad`, `biped`, `bird`,
-  `low`, `crab`, `flutter`, and water Kin in a floating orb on `float`), in
+  `low`, `crab`, `flutter`, and water Kin afloat on `float`), in
   field-guide families (`KIN_FAMILY_LIST`). Never "pet". **A Kin needs nothing** (no meter, no
   decay, no count), is never guessed, kept by NAME. Up to three saved and named (2026-12-22, was twelve),
   one out (`home.kin` `{v, out, list}`); the Kin maker (`openKinMaker`), a Kin
