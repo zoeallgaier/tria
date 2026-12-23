@@ -1,5 +1,18 @@
 # Kin, your Mini's companion
 
+## The cows, cuter (2026-12-23)
+
+Zoe: "can you make cows cuter". The Holstein's patches fell on its eyes, the
+smile sat on the nostrils (it read as a pig), the ears were thin. Now, all three
+breeds: a bigger, rounder head on shorter legs; a broad soft muzzle with a pale
+ring, the nostrils wide apart over a curved smile (`kinCowFace`, a part's
+'head' stage); soft drooping leaf ears (a form's `ew`, half an ear's height); a
+tuft between the horns. **A cow's patches are placed, not noise**
+(`kinCowPatches`): one over an ear and brow, never on an eye, big ones on the
+body. The Highland has slim upswept horns and a fringe of long locks. Checked
+headless in WebKit: every Kin's every form and pattern in 17 poses with six sets
+of options, 74,460 sprites, none threw, only the Cow differs.
+
 ## The elephant's trunk (2026-12-23)
 
 Zoe: "redesign elephant kin pls, not a whole lot just the trunk isnt showing".
@@ -223,7 +236,7 @@ the face and 'face' over it, `kinQuadFine`):
   you, a dewclaw side on, a light on each hoof).
 - **Elephant**: folds down the trunk (its own drawing since 2026-12-23, above), flecks of wrinkled skin, a crease over the
   feet, toenails, tusks on the African ones (none on the Asian).
-- **Cow**: pink inner ears, cloven hooves, the Highland's shaggy coat.
+- **Cow**: pink inner ears, cloven hooves, the Highland's shaggy coat (its face and patches are their own since 2026-12-23, above).
 - **Horse**: the mane and tail in strands (lighter strands on a black mane), a
   soft dark muzzle, the line of the jaw side on, darker inner ears, a lit hoof.
 

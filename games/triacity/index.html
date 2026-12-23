@@ -10120,9 +10120,9 @@ const KIN_SPECIES = {
     coats: [['#f6f2ea', 'White'], ['#2b2828', 'Black'], ['#c99a64', 'Fawn'], ['#c4703a', 'Ginger'], ['#7a4e30', 'Brown'], ['#efe0c4', 'Cream']],
     patterns: ['patches', 'solid', 'twotone'], names: ['Daisy', 'Moo', 'Clover', 'Buttercup', 'Cookie', 'Maple'],
     forms: [
-      ['Holstein', KQ({ ear: 'side', es: 1.1, sn: 1.6, parts: ['nubs', 'cowsnout'], tail: 'tuft', hoof: true, leg: 3.4, bh: 4.2, bw: 6.4, nonose: true }), ['White', 'Black', 'patches'], 'Holstein cow'],
-      ['Highland', KQ({ ear: 'side', es: 1.1, sn: 1.6, parts: ['horns', 'cowsnout', 'fringe', 'fluff'], tail: 'tuft', hoof: true, leg: 3, bh: 4.4, bw: 6.4, nonose: true }), ['Ginger', 'Cream', 'solid'], 'Highland cow'],
-      ['Jersey', KQ({ ear: 'side', es: 1.1, sn: 1.6, parts: ['nubs', 'cowsnout'], tail: 'tuft', hoof: true, leg: 3.4, bh: 4.2, bw: 6.4, nonose: true }), ['Fawn', 'Cream', 'twotone'], 'Jersey cow'],
+      ['Holstein', KQ({ ear: 'side', es: 1.05, ew: 1.75, hw: 6.2, hh: 5.2, sn: 1, parts: ['nubs', 'cowsnout'], tail: 'tuft', hoof: true, leg: 2.8, bh: 4, bw: 6.4, nonose: true }), ['White', 'Black', 'patches'], 'Holstein cow'],
+      ['Highland', KQ({ ear: 'side', es: 1.05, ew: 1.75, hw: 6.2, hh: 5.2, sn: 1, parts: ['horns', 'cowsnout', 'fringe', 'fluff'], tail: 'tuft', hoof: true, leg: 2.6, bh: 4.2, bw: 6.4, nonose: true }), ['Ginger', 'Cream', 'solid'], 'Highland cow'],
+      ['Jersey', KQ({ ear: 'side', es: 1.05, ew: 1.75, hw: 6.2, hh: 5.2, sn: 1, parts: ['nubs', 'cowsnout'], tail: 'tuft', hoof: true, leg: 2.8, bh: 4, bw: 6.4, nonose: true }), ['Fawn', 'Cream', 'twotone'], 'Jersey cow'],
     ] },
   Horse: { plan: 'quad', sound: 'note', treat: 'apple', flav: ['bow', 'ear', 'wag', 'sniff'], line: 'All legs, and ready to run.',
     coats: [['#9a5a34', 'Bay'], ['#b0643a', 'Chestnut'], ['#e0b56a', 'Palomino'], ['#a9a5a2', 'Grey'], ['#f4f0ea', 'White'], ['#2c2828', 'Black'], ['#f2e6cc', 'Cream']],
@@ -10738,7 +10738,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   else if (f.ear === 'round') p.ell(e2x, e2y - 0.3, 1.8 * es, 1.7 * es, dk, KR.far);
   else if (f.ear === 'long') p.ell(e2x + 0.6, e2y - 3.4 * es, 1.3, 3.9 * es, dk, KR.far, 0.12);
   else if (f.ear === 'tiny') p.ell(e2x, e2y + 0.6, 1.1, 1.1, dk, KR.far);
-  else if (f.ear === 'side') p.ell(e2x - 0.2, e2y + 0.6, 2.2 * es, 1.1, dk, KR.far, -0.6);
+  else if (f.ear === 'side') p.ell(e2x - 0.2, e2y + 0.6, 2.2 * es, f.ew || 1.1, dk, KR.far, -0.6);
   // the rig's geometry, for the parts of the rest of the list (kinQuadPart)
   const G = { k, S, f, base, has, C, C2, keepC, GY, W, wag, lying, bx, by, hx, hy, e1x, e1y, e2x, e2y, es, flick, s: true, cx: bx, u, fx, rx, d };
   // the tail
@@ -10793,6 +10793,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   else if (f.ear === 'long') { p.ell(e1x - 0.6 + flick * 0.5, e1y - 3.8 * es, 1.4, 4.2 * es, C, KR.ear, -0.18); p.line(e1x - 0.6, e1y - 6, e1x - 0.6, e1y - 2, 1, KIN_PINK, KR.dot); }
   else if (f.ear === 'lop') p.ell(hx - f.hw * 0.3, hy + 0.6, 1.5, 4.1, ec, KR.ear, 0.22);
   else if (f.ear === 'tiny') { p.ell(e1x, e1y + 0.6, 1.1, 1.1, C, KR.ear); if (capy) p.put(e1x, e1y + 0.6, tone(C, -0.3), KR.ear); }
+  else if (f.ear === 'side' && f.ew) p.ell(e1x - 1.7, e1y + 1.2 + flick * 0.6, 2.3 * es, f.ew * 0.8, C, KR.ear, -0.5);   // a cow's: a soft leaf, drooping back
   else if (f.ear === 'side') { p.ell(e1x - 0.8, e1y + 0.4, 2.2 * es, 1.1, C, KR.ear, -0.6); p.put(e1x - 0.8, e1y + 0.4, mix(C, KIN_PINK, 0.4), KR.ear); }
   else if (f.ear === 'fold') p.ell(e1x - 0.2, e1y + 1.2, 1.5, 0.9, C, KR.ear, -0.2);
   // the coat's pattern
@@ -10886,7 +10887,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
     else if (f.ear === 'tiny') { const er = capy ? 1.5 : 1.1, ex = f.hw * (capy ? 0.85 : 0.7); p.ell(cx - ex, top + 0.9, er, er, c, r); p.ell(cx + ex, top + 0.9, er, er, c, r); }
     else if (f.ear === 'floppy') { p.ell(cx - f.hw - 0.4, hyF + 0.4, 1.7 * es, 3.2 * es, c, r, 0.25); p.ell(cx + f.hw + 0.4, hyF + 0.4, 1.7 * es, 3.2 * es, c, r, -0.25); }
     else if (f.ear === 'lop') { p.ell(cx - f.hw - 0.2, hyF + 1.4, 1.5, 4.1, c, r, 0.12); p.ell(cx + f.hw + 0.2, hyF + 1.4, 1.5, 4.1, c, r, -0.12); }
-    else if (f.ear === 'side') for (const d of [-1, 1]) p.ell(cx + d * (f.hw + 0.4 + 1.1 * es), hyF - f.hh * 0.3, 2.2 * es, 1.1, c, r, -d * 0.35);
+    else if (f.ear === 'side') for (const d of [-1, 1]) p.ell(cx + d * (f.hw + 0.4 + 1.1 * es), hyF - f.hh * (f.ew ? 0.22 : 0.3) - (f.ew && has('ear') ? 0.6 : 0), 2.2 * es, f.ew || 1.1, c, r, d * (f.ew ? 0.22 : -0.35));
     else if (f.ear === 'fold') { p.ell(cx - f.hw * 0.62, top + 0.4, 1.5, 0.9, c, r, 0.3); p.ell(cx + f.hw * 0.62, top + 0.4, 1.5, 0.9, c, r, -0.3); }
     return L;
   };
@@ -10941,7 +10942,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (P === 'panda') for (const x of [exL, exR]) kinTint(p, [KR.head], (X, Y) => inE(X, Y, x, ey + 0.6, 1.6, 1.5), C2);
   // the face on the real pixels (kinFine), mirrored on the middle column
   const EXL = CX - at(f.hw * (capy ? 0.72 : 0.48)), EXR = 2 * CX - EXL, EY = at(hyF - (capy ? 1.4 : 0.4));
-  const ny = capy ? hyF + f.hh * 0.55 : hyF + 1.2 + (f.nonose ? 1.4 : 0), NY = at(ny);
+  const ny = capy ? hyF + f.hh * 0.55 : hyF + 1.2 + (f.nonose ? (S === KIN_SPECIES.Cow ? 1 : 1.4) : 0), NY = at(ny);
   Object.assign(G, { ex: exL, ey, exL, exR, EX: EXL, EXL, EXR, EY, ny, NY }); kinQuadPart(p, 'coat', G);
   if (u > 1) kinQuadFine(p, 'coat', G);
   const bgEye = F.col[EY * F.W + EXL] || C, eyeC = kinEyeOn(bgEye, S), happy = has('happy') || belly ? (m) => m === 'happy' || has(m) : has;
@@ -11539,7 +11540,7 @@ function kinQuadPart(p, stage, G) {
       if (has('trunk')) kinTrunk(p, G);
       if (has('bigear')) { p.ell(hx - f.hw * 0.3 + fl * 0.6, hy + 0.8, 2.4 * es, 3.3 * es, tone(C, -0.06), KR.ear, 0.15); kinTint(p, [KR.ear], (x, y) => inE(x, y, hx - f.hw * 0.25 + fl * 0.6, hy + 1, 1.3 * es, 2.2 * es), mix(C, KIN_PINK, 0.35)); }
       if (has('pigsnout')) { const sc = mix(C, KIN_PINK, 0.45); p.ell(hx + f.hw - 0.1, hy + 1, 1.2, 1.6, sc, KR.head); p.put(hx + f.hw + 0.6, hy + 0.6, tone(sc, -0.45), KR.dot); keepC.push(tone(sc, -0.45)); }
-      if (has('cowsnout')) { kinTint(p, [KR.head], (x, y) => inE(x, y, snx + 0.6, sny + 0.3, f.sn + 1.2, 1.9), '#f0bcb4'); p.put(snx + f.sn + 0.2, sny - 0.4, '#8a5a52', KR.dot); keepC.push('#8a5a52'); }
+      if (has('cowsnout')) kinCowFace(p, G);
       if (has('topknot')) { p.ell(hx - 0.4, top + 0.6, 2.2, 1.7, tone(C, 0.04), KR.ear); kinFringe(p, hx - 0.4, top + 0.6, 2.2, 1.7, 5, tone(C, 0.04), KR.ear, Math.PI, Math.PI * 2, 5); }
       if (has('horns')) {
         if (parts.includes('fringe')) p.path([[hx - 0.2, top + 1.6], [hx + 1.6, top - 0.2], [hx + 2.2, top - 2]], (i) => (i === 1 ? 2 : 1), KIN_HORN, KR.ear);
@@ -11557,14 +11558,14 @@ function kinQuadPart(p, stage, G) {
     } else {
       const hy2 = hy;
       if (has('pigsnout')) { const sc = mix(C, KIN_PINK, 0.45); p.ell(cx, hy2 + 1.6, 2, 1.4, sc, KR.head); for (const d of [-0.8, 0.8]) p.put(cx + d, hy2 + 1.6, tone(sc, -0.45), KR.dot); keepC.push(tone(sc, -0.45)); }
-      if (has('cowsnout')) { p.ell(cx, hy2 + 2, 2.6, 1.6, '#f0bcb4', KR.head); for (const d of [-1, 1]) p.put(cx + d, hy2 + 2, '#8a5a52', KR.dot); keepC.push('#8a5a52'); }
+      if (has('cowsnout')) kinCowFace(p, G);
       if (has('topknot')) { p.ell(cx, top + 0.6, 2.8, 1.8, tone(C, 0.04), KR.ear); kinFringe(p, cx, top + 0.6, 2.8, 1.8, 6, tone(C, 0.04), KR.ear, Math.PI, Math.PI * 2, 5); }
       if (has('horns')) for (const d of [-1, 1]) {
-        if (parts.includes('fringe')) p.path([[cx + d * f.hw * 0.6, top + 1.6], [cx + d * (f.hw + 1.4), top + 0.6], [cx + d * (f.hw + 2), top - 1.4]], (i) => (i === 1 ? 2 : 1), KIN_HORN, KR.ear);
+        if (parts.includes('fringe')) p.path([[cx + d * f.hw * 0.62, top + 1.4], [cx + d * (f.hw + 0.6), top + 0.7], [cx + d * (f.hw + 1.9), top - 0.8], [cx + d * (f.hw + 1.7), top - 2.4]], (i) => (i < 3 ? 1.4 : 1), KIN_HORN, KR.ear);
         else p.path([[cx + d * 1.4, top + 1], [cx + d * 1.8, top - 1.4], [cx + d * 2.8, top - 2.2]], (i) => (i === 1 ? 2 : 1), KIN_HORN, KR.ear);
       }
       if (has('beard')) p.path([[cx, hy2 + f.hh - 0.6], [cx, hy2 + f.hh + 1.6]], 2, tone(C, 0.1), KR.head);
-      if (has('nubs')) for (const d of [-1, 1]) p.ell(cx + d * f.hw * 0.4, top + 0.6, 0.7, 1, KIN_HORN, KR.ear);
+      if (has('nubs')) for (const d of [-1, 1]) p.ell(cx + d * f.hw * (has('cowsnout') ? 0.46 : 0.4), top + (has('cowsnout') ? 0.3 : 0.6), 0.7, has('cowsnout') ? 1.3 : 1, KIN_HORN, KR.ear);
       if (has('bell')) p.ell(cx, hy2 + f.hh + 0.4, 0.8, 1.2, C, KR.head);
       if (has('cheeks')) for (const d of [-1, 1]) p.ell(cx + d * f.hw * 0.75, hy2 + 1.4, 2, 1.8, tone(C, 0.08), KR.head);
       if (has('tricera')) { for (const d of [-1, 1]) p.path([[cx + d * f.hw * 0.45, top + 1.6], [cx + d * f.hw * 0.55, top - 0.4], [cx + d * f.hw * 0.5, top - 1.8]], (i) => (i === 1 ? 2 : 1), KIN_HORN, KR.ear); p.put(cx, hy2 + 0.6, KIN_HORN, KR.ear); p.put(cx, hy2 - 0.2, KIN_HORN, KR.ear); }
@@ -11586,7 +11587,7 @@ function kinQuadPart(p, stage, G) {
       kinTint(p, [KR.body, KR.tail], (x, y) => y % 2 === 1 || (x + (y >> 1) * 2) % 4 === 0, (x, y, c) => tone(c, -0.18));
       kinTint(p, [KR.head], (x, y) => (s ? x < hx - 0.2 : Math.abs(x - cx) < f.hw * 0.6) && y < hy - f.hh * 0.35 && (y % 2 === 1 || x % 3 === 0), (x, y, c) => tone(c, -0.18));
     }
-    if (has('fringe')) kinTint(p, [KR.head], (x, y) => (s ? x > hx - f.hw * 0.5 : true) && y < hy - 0.4 + (p.fi(x) % 2) * 0.9, (x, y, c) => tone(C, p.fi(x) % 2 ? 0.08 : -0.06));
+    if (has('fringe') && !has('cowsnout')) kinTint(p, [KR.head], (x, y) => (s ? x > hx - f.hw * 0.5 : true) && y < hy - 0.4 + (p.fi(x) % 2) * 0.9, (x, y, c) => tone(C, p.fi(x) % 2 ? 0.08 : -0.06));
     if (has('tear') && ex != null) {
       // down from the eye's inner corner, a step out at the end: three pixels, longer on a grown cat
       const ink = '#2b2420', n = Math.round(3 * G.u), F = p.px;
@@ -11666,6 +11667,34 @@ function kinBigNose(H, c) {
   if (s) { F.put(H.NX - 1, H.NY, c, KR.dot); F.put(H.NX, H.NY - 1, c, KR.dot); F.put(H.NX, H.NY, c, KR.dot); }
   else for (const x of [H.CX - 1, H.CX, H.CX + 1]) F.put(x, H.NY - 1, c, KR.dot);
   (H.kept ||= []).push(c);
+}
+/* A COW'S FACE (2026-12-23, Zoe: "can you make cows cuter"): a broad soft muzzle with a pale ring round it, the
+   nostrils wide apart and high so the smile has room under them (they sat on it, and it read as a pig), and a tuft
+   between the horns. The Highland's is its fringe: long locks from the crown, parted over the eyes */
+const KIN_COW_NOSE = '#f6c6bd', KIN_COW_NOSTRIL = '#a8685e';
+function kinCowFace(p, G) {
+  const { f, C, s, hx, hy, cx } = G, top = hy - f.hh, ring = mix(C, '#fbf4e8', 0.55);
+  const lock = (x0, y0, x1, y1, w, c) => { for (let i = 0; i <= 12; i++) { const q = i / 12, r = w * (1 - q * 0.6); p.ell(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q, r, r, c, KR.ear); } };
+  if (s) { p.ell(hx + f.hw - 0.5, hy + 2.1, 2.7, 2.3, ring, KR.head); p.ell(hx + f.hw, hy + 2.1, 2.2, 1.9, KIN_COW_NOSE, KR.head); }
+  else { p.ell(cx, hy + 2.6, 3.9, 2.3, ring, KR.head); p.ell(cx, hy + 2.7, 3.3, 1.75, KIN_COW_NOSE, KR.head); }
+  const lt = tone(C, lum(C) < 0.25 ? 0.2 : 0.1), dk = tone(C, lum(C) < 0.25 ? 0.1 : -0.08);
+  if (f.parts.includes('fringe')) {
+    if (s) for (const [a, b, c, d, w, i] of [[-1.6, 1, -2.6, 4, 1.1, 1], [-0.4, 0.8, -0.6, 4.4, 1.2, 0], [0.8, 0.8, 1.4, 3.4, 1.2, 1], [1.8, 1.2, 3.4, 3.2, 1.1, 0]]) lock(hx + a, top + b, hx + c, top + d, w, i ? dk : lt);
+    else for (const [a, c, d, w, i] of [[-2.6, -4.6, 3.2, 1.2, 1], [2.6, 4.6, 3.2, 1.2, 1], [-1.4, -2.3, 3.4, 1.3, 0], [1.4, 2.3, 3.4, 1.3, 0], [0, 0.2, 4.8, 1.4, 1]]) lock(cx + a, top + 0.7, cx + c, top + d, w, i ? dk : lt);
+  } else if (s) { lock(hx + 1.6, top + 0.9, hx + 3, top + 2.2, 0.9, dk); lock(hx + 1.3, top + 0.7, hx + 1.9, top + 2.6, 0.9, lt); }
+  else { lock(cx - 0.3, top + 0.7, cx - 1, top + 2.2, 0.9, dk); lock(cx + 0.3, top + 0.7, cx + 0.6, top + 2.7, 0.9, lt); }
+}
+// a cow's patches, placed: one over an ear and the brow above it, never on an eye, and big soft ones on the body
+function kinCowPatches(p, G) {
+  const { f, C2, s, hx, hy, bx, by, cx } = G, at = (L) => (x, y) => L.some(([a, b, c, d]) => inE(x, y, a, b, c, d));
+  if (s) {
+    kinTint(p, [KR.body], at([[bx - 3.6, by - 2.4, 2.7, 2.5], [bx - 2, by - 3, 2, 1.7], ...(G.lying || G.base === 'bow' || G.base === 'sniff' ? [] : [[bx + 1.6, by + 0.6, 1.8, 1.5], [bx + 2.4, by + 1.3, 1.4, 1.2]])]), C2);
+    kinTint(p, [KR.head, KR.ear], (x, y, c) => at([[hx - 3.6, hy - 2.4, 4, 3.7]])(x, y), C2);
+  } else {
+    kinTint(p, [KR.head], at([[cx + 5.4, hy - 4, 3.6, 3.2], [cx + 6.6, hy - 1.4, 1.9, 2]]), C2);
+    kinTint(p, [KR.tail], (x, y) => x > cx && y < hy + 2, C2);
+    kinTint(p, [KR.body, KR.far], at([[cx - 5, by + 0.4, 2.7, 2.6], [cx - 4, by + 1.6, 2, 1.8], [cx + 4.6, by + 3.4, 2.2, 1.8]]), C2);
+  }
 }
 const KIN_FINE = {
   'Big cat'(stage, H) {
@@ -11753,8 +11782,15 @@ const KIN_FINE = {
     const { F, f, s, hy } = H;
     if (stage === 'coat') {
       if ((f.parts || []).includes('fringe')) kinFur(H, [KR.body, KR.head], 0.32, 11);
-      kinEarIn(H, s ? [KR.ear] : [KR.tail], (c) => mix(c, '#f2bcb4', 0.55), (x, y) => y < hy + 0.6);
+      kinEarIn(H, s ? [KR.ear] : [KR.tail], (c) => mix(c, '#f2bcb4', lum(c) < 0.25 ? 0.72 : 0.55), (x, y, c) => y < hy + 0.6 && (c === H.C || c === H.C2));
       kinHooves(H, true);
+    } else {
+      // the nostrils, a pixel each
+      if (s) F.put(H.at(H.hx + f.hw + 1), H.at(hy + 1.2), KIN_COW_NOSTRIL, KR.dot);
+      else for (const d of [-1, 1]) F.put(H.CX + d * 3, H.at(hy + 1.5), KIN_COW_NOSTRIL, KR.dot);
+      // the smile's middle, facing you, so it curves (the rig's is its two corners)
+      if (!s && !['yawn', 'open', 'chomp', 'tongue'].some(H.has) && (!H.k.mouth || H.k.mouth === 'Smile' || H.k.mouth === 'Fang')) F.put(H.CX, H.NY + 2, KIN_EYE, KR.dot);
+      (H.kept ||= []).push(KIN_COW_NOSTRIL);
     }
   },
   Horse(stage, H) {
@@ -11975,6 +12011,7 @@ function kinFineCoat(p, P, G) {
     });
     return true;
   }
+  if (P === 'patches' && G.k.species === 'Cow') { kinCowPatches(p, G); return true; }
   if (P === 'patches') {
     // soft blots, value noise on a 2.4 grid, so a Holstein's patches have edges that curve
     const sm = (t) => t * t * (3 - 2 * t), vn = (x, y) => {
