@@ -9266,14 +9266,14 @@ function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); cam.free
 let draft = null, savedKey = '', makerFirst = false, makerTab = 'body', lastTab = 'fits', asking = false, mkRack = false;
 const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothes', 'Clothes'], ['fits', 'Fits'], ['extras', 'Extras']];
 // THE TABS ARE ICONS (2026-12-22, Zoe: "use tastefull on brand icons for these on the mini customizaer"): Tria's line
-// glyphs, 24 grid, round ends, the name kept as each tab's aria-label. A person, a face, long hair, a tee over
-// trousers (a fit is a whole look, 2026-12-23, was a mirror; the hanger is Outfits, in the foot beside them), a tee,
+// glyphs, 24 grid, round ends, the name kept as each tab's aria-label. A person, a face, long hair, a dress
+// (a fit is a whole look, 2026-12-23, was a mirror; the hanger is Outfits, in the foot beside them), a tee,
 // a sparkle
 const TAB_ICO = {
   body: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5v-.8A5.7 5.7 0 0 1 10.7 14h2.6a5.7 5.7 0 0 1 5.7 5.7v.8"/>',
   face: '<circle cx="12" cy="12" r="8.5"/><path d="M9 10.2v.6M15 10.2v.6M8.9 14.4a4 4 0 0 0 6.2 0"/>',
   hair: '<path d="M5 20c1.2-2 1-5 1-9a6 6 0 0 1 12 0c0 4-.2 7 1 9"/><path d="M8.6 11.2v1.6a3.4 3.4 0 0 0 6.8 0v-1.6"/><path d="M8.6 11.2c2.6 0 4.6-1.2 5.6-3.2.3 1.4.6 2.4 1.2 3.2"/>',
-  fits: '<path d="M9.5 2.8 6 4.3l1 3 1.5-.4v4h7v-4l1.5.4 1-3-3.5-1.5a2.5 2.5 0 0 1-5 0Z"/><path d="M8.5 13.5h7l1 7.7h-3.2L12 16.8l-1.3 4.4H7.5Z"/>',
+  fits: '<path d="M9 3v3.5c0 1.5 1 2.3 1 3.5L6 20.5h12L14 10c0-1.2 1-2 1-3.5V3M9 6.5c1.5 1.3 4.5 1.3 6 0"/>',
   clothes: '<path d="M9 4 4.2 6.1a1.4 1.4 0 0 0-.8 1.6l.7 2.8a1 1 0 0 0 1.2.7L6.5 11v8.2A1.3 1.3 0 0 0 7.8 20.5h8.4a1.3 1.3 0 0 0 1.3-1.3V11l1.2.2a1 1 0 0 0 1.2-.7l.7-2.8a1.4 1.4 0 0 0-.8-1.6L15 4a3 3 0 0 1-6 0Z"/>',
   extras: '<path d="M11 4c.6 4.1 1.9 5.4 6 6-4.1.6-5.4 1.9-6 6-.6-4.1-1.9-5.4-6-6 4.1-.6 5.4-1.9 6-6Z"/><path d="M18.5 15.5v4M16.5 17.5h4"/>',
 };

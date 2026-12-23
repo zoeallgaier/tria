@@ -71,9 +71,9 @@ sets run on in one row with a gap. A part that is only colours (Skin, Metal, a
 one-pattern coat) keeps its open grid in the pane. The colour sheet and
 `pickHtml` are gone; Outfits and Your Kin still rise as sheets.
 
-- Mini (`TAB_ICO`): Body a bust, Face a face, Hair long hair, Fits a tee over
-  trousers (a whole look; the hanger is Outfits beside it; 2026-12-23, was a
-  mirror, Zoe: "fits needs a new icon"), Clothes a tee, Extras a sparkle.
+- Mini (`TAB_ICO`): Body a bust, Face a face, Hair long hair, Fits a dress
+  (a whole look; the hanger is Outfits beside it; 2026-12-23, was a mirror,
+  Zoe: "fits needs a new icon", "something simpler"), Clothes a tee, Extras a sparkle.
 - Kin (`KM_TAB_ICO`): Species a field guide, Breed a rosette, Body a sitting
   cat, Face and Extras the Mini's. The paw stays Your Kin's.
 
