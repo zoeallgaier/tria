@@ -418,6 +418,9 @@ html.face body{display:none}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* a part chip is 40 tall, its hit 48 (the strip's own padding) */
 .part{min-height:40px}
+/* Find, the Species strip's first chip: a magnifying glass in a round chip */
+.part.ic{display:grid;place-items:center;width:40px;padding:0}
+.part.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .part::after{content:"";position:absolute;inset:-4px -3px}
 /* hold to see before: the stage says so while held */
 .mk-stage.before::after{content:"Before";position:absolute;left:50%;top:-2px;transform:translateX(-50%);padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:700;
@@ -14593,12 +14596,12 @@ function kmPaint(fresh = true) {
   // THE SPECIES TAB WEARS ITS FAMILY (2026-12-22, Zoe: "the kin editor needs to be more consistent with the mini
   // editor. lets make the species type its own icon in the main customizer bar"): its glyph is the family your Kin is
   // in, a paw on a dog, a fish on a goldfish, and the families are the tab's part chips in the dock, as the Mini's
-  // Skin, Build, Height are, Find the strip's last; only the animals lie in the pane. The chips are words, as the
+  // Skin, Build, Height are, Find the strip's first, a magnifying glass (2026-12-23); only the animals lie in the pane. The chips are words, as the
   // Mini's are (Zoe, 2026-12-22: "replace the types icons with words"), the glyphs only the tab's
   const kt = document.querySelector('#kmTabs [data-tab="kind"]');
   if (kt && kt.dataset.fam !== fam[0]) { kt.dataset.fam = fam[0]; kt.firstElementChild.innerHTML = KIN_FAMILY_GLYPH[fam[0]] || KM_TAB_ICO.kind; kt.setAttribute('aria-label', `Species, ${fam[0]}`); }
-  pb.innerHTML = kmTab === 'kind' ? KIN_FAMILIES.map(x => `<button class="part" type="button" role="tab" data-km="fam" data-v="${esc(x[0])}" aria-selected="${kmFind == null && x === fam}">${esc(x[0])}</button>`).join('') +
-      `<button class="part" type="button" role="tab" data-km="find" aria-selected="${kmFind != null}" aria-label="Find an animal">Find</button>`
+  pb.innerHTML = kmTab === 'kind' ? `<button class="part ic" type="button" role="tab" data-km="find" aria-selected="${kmFind != null}" aria-label="Find an animal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></button>` +
+      KIN_FAMILIES.map(x => `<button class="part" type="button" role="tab" data-km="fam" data-v="${esc(x[0])}" aria-selected="${kmFind == null && x === fam}">${esc(x[0])}</button>`).join('')
     : ps.length > 1 ? ps.map(x => `<button class="part" type="button" role="tab" data-part="${esc(x.id)}" aria-selected="${x.id === p.id}">${esc(x.label)}</button>`).join('') : '';
   const on = pb.querySelector('[aria-selected="true"]'); if (on && fresh) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const st = kinStatus(k), stNote = st ? `<p class="mk-note">${esc(st)}</p>` : '';

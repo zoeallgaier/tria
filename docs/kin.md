@@ -195,8 +195,9 @@ only the fallback for a family with no glyph.
 The families left the pane for the dock: on Species they ARE the part chips
 (`#kmParts`), the strip where the Mini's Skin, Build, Height sit, so both makers
 read tab, chips, grid. Each is still a 44px round `.part.km-fp`, now a tab
-(`aria-selected`, as every part chip), Find an animal the strip's last chip and
-washed while you're finding; a family chip leaves Find. The pane holds only the
+(`aria-selected`, as every part chip), Find an animal the strip's first chip, a
+magnifying glass (`.part.ic`; 2026-12-23, Zoe: "make the kin species search an
+icon and put it first", it was the word Find, last), and washed while you're finding; a family chip leaves Find. The pane holds only the
 animals, the family's name over them. `.km-fam-pills` is gone. The `#kmParts`
 click handler owns `fam` and `find`; the pane's handler keeps `unfind` (the
 field's ×).
@@ -693,8 +694,8 @@ What each maker is now (`games/triacity/index.html`):
   snout can sit centred). Eyes show the eyes and Mouth the mouth, on any body
   plan, with nothing written per species. Nothing differs, or the box is most
   of the Kin: the whole Kin. Animals, breeds, Body and orbs are never cut.
-- **Find an animal** (`kmFind`, `kmFindHits`): the search pill at the end of the
-  families' row (a disc beside the Family filter until 2026-12-22) turns the row
+- **Find an animal** (`kmFind`, `kmFindHits`): the magnifying glass at the start of the
+  families' row (a pill at its end until 2026-12-23, a disc beside the Family filter until 2026-12-22) turns the row
   into a 16px field; it finds a Kin in every family by the
   animal's name or a breed's ("corgi" is the Dog's Corgi), and a pick takes that
   animal and that breed (`kmSet('find', …)`, `KM_SEP`). Typing redraws only the
