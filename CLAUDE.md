@@ -239,6 +239,8 @@ The bullets below are what to know before you open it.
 
 - **The cows, cuter** (2026-12-23): `kinCowFace`, and patches placed off the eyes
   (`kinCowPatches`), never noise.
+- **The ears, redrawn** (2026-12-23): one `kinEar` for all, sized to the head and in place of the
+  animal's own (`kinEarsOf`); tint ears by `G.earAt`, never by region. No Ears chip on a dinosaur.
 - **Whales and sharks, bigger orbs** (2026-12-22): a form's `orb` is its orb's
   radius (12 for the rest); Whale, Shark, the Dolphin and the Orca are drawn at
   their size off a profile (`kinBigSwim`, `KIN_SWIM`), never scaled up.

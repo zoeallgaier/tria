@@ -1,5 +1,36 @@
 # Kin, your Mini's companion
 
+## The ears, redrawn, and cut to each animal (2026-12-23)
+
+Zoe: "redesign all the kin ear options and make sure they properly apply to each
+animal". One drawing for every ear on every four-legged Kin (`kinEar`), one ear
+at a time, side on and facing you; a breed's own ear uses it too. What was
+wrong: an elephant kept its big ears under a picked pair, one flop tore a hole
+in a lion's mane, wool hid Pointy, Round and Tiny, Floppy and Lop looked alike
+and covered small faces, the far ear side on took the legs' colour, and the
+dinosaurs offered eight pictures that did nothing.
+
+- **The eight names are the same** (a kept Kin keeps its pick). Pointy a tall
+  triangle; Floppy hinges at the crown and hangs to the cheek; Lop hangs past the
+  chin, wider at the foot; Round a bear's; Long a hare's; Tiny a nub. The ones
+  that stand have a lining (`KIN_EAR_IN` by the animal, pink for the rest).
+- **`kinEarsOf` says what each ear is on each animal**: a picked one is sized to
+  the head and REPLACES the animal's own. One flop stands one as the breed has it
+  (pointy where the breed's hang, long on a Lop bunny) and hangs the other
+  (a bunny's a lop).
+- An ear that hangs never covers an eye; one that stands comes up clear of wool,
+  a topknot or spines (`up`).
+- **`G.ears` / `G.earAt`** knows which pixels are ear, so a mask, points or a
+  panda's black colours both ears and nothing else (`kinEarCoat`), and a cow's
+  patch takes the whole ear. Don't tint ears by region: facing you they share the
+  tail's, side on the far one shares the legs'.
+- **A form with no ears has no Ears chip** (`kinHasEars`: the dinosaurs).
+  Primates draw their own on `biped` and have no choice of ears.
+
+Checked headless in WebKit against the drawing before: every form in 17 poses
+with every ear and pattern, 88,434 sprites, none threw, none newly cut off at the
+canvas's edge, and nothing without ears to choose changed.
+
 ## The cows, cuter (2026-12-23)
 
 Zoe: "can you make cows cuter". The Holstein's patches fell on its eyes, the
