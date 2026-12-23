@@ -57,8 +57,10 @@ as its `aria-label`, and Kin's "Next: Breed" still reads the names.
 **The part chips are in the foot too** (2026-12-22, Zoe: "put filters (skin
 build height etcetc) under too"): Skin, Build, Height and the rest sit over the
 tabs, the two in one `.mk-dock` over the buttons, one rule above it all. The
-pane is all that scrolls. Mini tabs run Body, Face, Hair, Clothes, Fits, Extras
-(Zoe: "put fits after clothes").
+pane is all that scrolls. Mini tabs run Body, Face, Hair, Clothes, Extras; Fits is a
+part of Clothes, the chip after Shoes and Socks (2026-12-23, was its own tab,
+Zoe: "it can be folded into the clothe as another pill after shoes"). An edit
+opens on it until you go elsewhere.
 
 **The colours are rows that slide, in the dock too** (2026-12-22, Zoe: "colors
 too, make colors a slider row instead of the dropdown everywhere"): every colour
@@ -71,9 +73,7 @@ sets run on in one row with a gap. A part that is only colours (Skin, Metal, a
 one-pattern coat) keeps its open grid in the pane. The colour sheet and
 `pickHtml` are gone; Outfits and Your Kin still rise as sheets.
 
-- Mini (`TAB_ICO`): Body a bust, Face a face, Hair long hair, Fits a dress
-  (a whole look; the hanger is Outfits beside it; 2026-12-23, was a mirror,
-  Zoe: "fits needs a new icon", "something simpler"), Clothes a tee, Extras a sparkle.
+- Mini (`TAB_ICO`): Body a bust, Face a face, Hair long hair, Clothes a tee, Extras a sparkle.
 - Kin (`KM_TAB_ICO`, its own set since 2026-12-23, Zoe: "give the kin
   customizer new icons that are sensible and clear and unique and branded"):
   Species your family's glyph, Breed two eared heads, Body a cat sitting side

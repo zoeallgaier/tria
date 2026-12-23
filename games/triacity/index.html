@@ -9257,23 +9257,20 @@ function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); cam.free
      - EVERY OPTION IS YOU WEARING IT: a shape is a thumbnail of your own Mini cropped to the part (head,
        face, top, legs, feet, or all of you), redrawn with each pick, so a colour chosen below shows on the
        shapes beside it. Colours stay swatches. A group's label names the pick ("Hair Wolf").
-     - SIX TABS, BODY FIRST: Body, Face, Hair, Clothes, Fits, Extras (Fits after Clothes, Zoe 2026-12-22), in the foot. A new
+     - FIVE TABS, BODY FIRST: Body, Face, Hair, Clothes, Extras, in the foot; Fits is Clothes' last part (2026-12-23). A new
        Mini starts on Body (who you are, then what you wear); editing opens where you left off.
      - ONLY WHAT MEANS SOMETHING: a print shows for a graphic tee, a dye colour with a dye, a trim colour
        on a top that has trim, socks where they'd show, a metal once there's jewelry.
      - ONE DOOR: Done or Move in (Shuffle, and its Undo, were taken out 2026-12-22). The bar's X closes; with changes it asks first, in place
        (Tria's confirmation sheet, one red Discard changes row, a tap on the dim keeps editing), never losing a Mini to a stray tap. Cancel, which was the X again, is gone. */
-let draft = null, savedKey = '', makerFirst = false, makerTab = 'body', lastTab = 'fits', asking = false, mkRack = false;
-const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothes', 'Clothes'], ['fits', 'Fits'], ['extras', 'Extras']];
+let draft = null, savedKey = '', makerFirst = false, makerTab = 'body', lastTab = null, asking = false, mkRack = false;
+const TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothes', 'Clothes'], ['extras', 'Extras']];
 // THE TABS ARE ICONS (2026-12-22, Zoe: "use tastefull on brand icons for these on the mini customizaer"): Tria's line
-// glyphs, 24 grid, round ends, the name kept as each tab's aria-label. A person, a face, long hair, a dress
-// (a fit is a whole look, 2026-12-23, was a mirror; the hanger is Outfits, in the foot beside them), a tee,
-// a sparkle
+// glyphs, 24 grid, round ends, the name kept as each tab's aria-label. A person, a face, long hair, a tee, a sparkle
 const TAB_ICO = {
   body: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5v-.8A5.7 5.7 0 0 1 10.7 14h2.6a5.7 5.7 0 0 1 5.7 5.7v.8"/>',
   face: '<circle cx="12" cy="12" r="8.5"/><path d="M9 10.2v.6M15 10.2v.6M8.9 14.4a4 4 0 0 0 6.2 0"/>',
   hair: '<path d="M5 20c1.2-2 1-5 1-9a6 6 0 0 1 12 0c0 4-.2 7 1 9"/><path d="M8.6 11.2v1.6a3.4 3.4 0 0 0 6.8 0v-1.6"/><path d="M8.6 11.2c2.6 0 4.6-1.2 5.6-3.2.3 1.4.6 2.4 1.2 3.2"/>',
-  fits: '<path d="M9 3v3.5c0 1.5 1 2.3 1 3.5L6 20.5h12L14 10c0-1.2 1-2 1-3.5V3M9 6.5c1.5 1.3 4.5 1.3 6 0"/>',
   clothes: '<path d="M9 4 4.2 6.1a1.4 1.4 0 0 0-.8 1.6l.7 2.8a1 1 0 0 0 1.2.7L6.5 11v8.2A1.3 1.3 0 0 0 7.8 20.5h8.4a1.3 1.3 0 0 0 1.3-1.3V11l1.2.2a1 1 0 0 0 1.2-.7l.7-2.8a1.4 1.4 0 0 0-.8-1.6L15 4a3 3 0 0 1-6 0Z"/>',
   extras: '<path d="M11 4c.6 4.1 1.9 5.4 6 6-4.1.6-5.4 1.9-6 6-.6-4.1-1.9-5.4-6-6 4.1-.6 5.4-1.9 6-6Z"/><path d="M18.5 15.5v4M16.5 17.5h4"/>',
 };
@@ -9306,14 +9303,15 @@ const PARTS = {
   body: [['Skin', ['skin']], ['Build', ['build']], ['Height', ['height']], ['Mobility', ['mobility']], ['Limbs', ['limb']], ['Hearing', ['hearing', 'aidC']], ['Health', ['health']]],
   face: [['Eyes', ['eyeC', 'eyes']], ['Brows', ['brows']], ['Nose', ['nose']], ['Mouth', ['mouth']], ['Blush', ['blush']], ['Marks', ['marks']], ['Makeup', ['makeup']], ['Facial hair', ['beard']]],
   hair: [['Style', ['hairC', 'hair']], ['Dye', ['dye', 'hairC2']]],
-  clothes: [['Top', ['topC', 'top', 'topC2', 'print']], ['Layer', ['outer', 'outerC']], ['Bottoms', ['botC', 'bottom', 'wear']], ['Shoes', ['shoeC', 'shoes']], ['Socks', ['socks']]],
+  clothes: [['Top', ['topC', 'top', 'topC2', 'print']], ['Layer', ['outer', 'outerC']], ['Bottoms', ['botC', 'bottom', 'wear']], ['Shoes', ['shoeC', 'shoes']], ['Socks', ['socks']], ['Fits', []]],   // Fits: whole outfits, no key of its own
   extras: [['Headwear', ['hat', 'hatC']], ['Glasses', ['glasses']], ['Ears', ['ears']], ['Face jewelry', ['piercing']], ['Neck', ['neck']], ['Wrist', ['wrist']], ['Pin', ['pin']], ['Belt', ['belt']], ['Carry', ['carry']], ['Metal', ['metal']]],
 };
 const GROUP_OF = Object.fromEntries(Object.values(GROUPS).flat().map(g => [g[0], g]));
 const sectionsOf = (part) => part[1].map(k => GROUP_OF[k]).filter(g => !g[3] || g[3](draft));
-const partsNow = () => (PARTS[makerTab] || []).filter(p => sectionsOf(p).length);
+const partsNow = () => (PARTS[makerTab] || []).filter(p => p[0] === 'Fits' || sectionsOf(p).length);
 const partOf = {};
 const partNow = () => { const ps = partsNow(); return ps.find(p => p[0] === partOf[makerTab]) || ps[0]; };
+const onFits = () => makerTab === 'clothes' && partNow()[0] === 'Fits';
 // where each kind of thumbnail looks, in the big Mini's own pixels (its sprite has a 1px outline, so a
 // grid column is a sprite column less one and a row is a sprite row less MOY + 1)
 function cropOf(kind, m) {
@@ -9399,6 +9397,7 @@ function openMaker(first) {
   // what a close is weighed against: your Mini, or the starter a first one began as, so a Mini made and then
   // closed by the X asks first as an edit does (it was lost without a word, 2026-12-19 audit)
   savedKey = miniKey(draft);
+  if (!first && !lastTab) { lastTab = 'clothes'; partOf.clothes = 'Fits'; }   // an edit opens on Fits till you go elsewhere
   makerTab = first ? 'body' : lastTab;
   asking = false;
   // THE SWITCH (2026-12-20): once you live here the bar is Mini | Kin, one place with two sides; a first Mini
@@ -9512,11 +9511,11 @@ function partHtml(secs) {
 }
 // a colour list's indices in the row's order: its own shades, then the one palette (`paletted`)
 const rowOf = (k) => LISTS[k].order || LISTS[k].map((_, i) => i);
-const mkColsHtml = () => { const p = makerTab === 'fits' ? null : partNow(); return p ? dockSws(sectionsOf(p)).map(([k, label]) => crHtml(label, LISTS[k][draft[k]][1],
+const mkColsHtml = () => { const p = partNow(); return p ? dockSws(sectionsOf(p)).map(([k, label]) => crHtml(label, LISTS[k][draft[k]][1],
   rowOf(k).map(i => ({ attr: `data-k="${k}" data-i="${i}"`, on: draft[k] === i, hex: LISTS[k][i][0], name: LISTS[k][i][1] })))).join('') : ''; };
-// the chips over the pane, one a part (none on Fits, which is one grid)
+// the chips over the pane, one a part
 function paintParts() {
-  const ps = makerTab === 'fits' ? [] : partsNow(), cur = partNow();
+  const ps = partsNow(), cur = partNow();
   const box = $('#mkParts');
   box.innerHTML = ps.map(p => `<button class="part" type="button" role="tab" data-part="${esc(p[0])}" aria-selected="${p === cur}">${esc(p[0])}</button>`).join('');
   const on = box.querySelector('[aria-selected="true"]');
@@ -9527,7 +9526,7 @@ function paintOpts(fresh = true) {
   for (const b of document.querySelectorAll('#mkTabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === makerTab));
   paintParts();
   const box = $('#mkOpts'), y = box.scrollTop, xs = rowsAt(box);
-  if (makerTab === 'fits') {
+  if (onFits()) {
     box.innerHTML = `<div class="mk-fits" role="radiogroup" aria-label="Fits">` + FITS.map((f, i) =>
       `<button class="fit" type="button" role="radio" data-fit="${i}" aria-checked="${wearing(draft, f)}"><canvas aria-hidden="true"></canvas><span>${esc(f.name)}</span></button>`).join('') + `</div>`;
   } else {
