@@ -73,11 +73,12 @@ sets run on in one row with a gap. A part that is only colours (Skin, Metal, a
 one-pattern coat) keeps its open grid in the pane. The colour sheet and
 `pickHtml` are gone; Outfits and Your Kin still rise as sheets.
 
-- Mini (`TAB_ICO`): Body a bust, Face a face, Hair long hair, Clothes a tee, Extras a sparkle.
+- Mini (`TAB_ICO`): Body a bust, Face a face, Hair long hair, Clothes a tee, Extras a bow (was a
+  sparkle till 2026-12-23).
 - Kin (`KM_TAB_ICO`, its own set since 2026-12-23, Zoe: "give the kin
   customizer new icons that are sensible and clear and unique and branded"):
   Species your family's glyph, Breed two eared heads, Body a cat sitting side
-  on, Face a critter's face, Extras a bow. The Mythical glyph is a hatching egg.
+  on, Face a critter's face, Extras the Mini's bow. The Mythical glyph is a hatching egg.
   The paw stays Your Kin's.
 
 ## The makers, one grammar (2026-12-20)
