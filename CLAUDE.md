@@ -165,7 +165,7 @@ The bullets below are what to know before you open it.
   Circles (back 2026-12-23), the Explore circles card's three discs. Mini
   Heights is seven storeys, standing over the Base. **They come first**
   (2026-12-20): the places, then you (your face, or Share a moment),
-  then your people, in an 84 cell; seen wears a thin grey ring. A hold takes a
+  then your people, in a 76 cell (84 from 420 wide), so the next one peeks; seen wears a thin grey ring. A hold takes a
   place off, Edit profile's Places on Moments puts it back (`railOff`).
 
 ### [docs/tab-bar-and-header.md](docs/tab-bar-and-header.md) — chrome and navigation

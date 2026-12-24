@@ -5843,6 +5843,12 @@ button.poll-option:disabled { cursor: default; }
    rail is about what is being played; you find out who after you've been
    interested. */
 .nowplaying {
+  /* THE CELL (Zoe, 2026-12-23: "make the moments row a bit smaller so its clear
+     theres more content"): four 84s filled a 402 phone to the edge, so nothing
+     looked cut off. At 76 the fifth shows by about half. A phone 420 or wider
+     shows that half at 84 already, so it keeps it. --np-k is the cell over 84. */
+  --np-cell: 84px;
+  --np-k: 1;
   max-width: var(--feed-width);
   /* 2rem below, matching .daily-card's own 2rem above the rail — the same
      balance argument runs the other way too. At 1.1rem the rail sat more than
@@ -5958,7 +5964,7 @@ button.poll-option:disabled { cursor: default; }
    (Zoe). 92px (Zoe, 2026-11-06: "a touch smaller", from 104), so with its
    ring it fills the 104 the bare face did. The rail's own taps only open: the like
    and the comment are the viewer's. */
-.np-item:is(.np-item--stack, .np-mine--empty) { width: 84px; align-items: center; text-align: center; }
+.np-item:is(.np-item--stack, .np-mine--empty) { width: var(--np-cell); align-items: center; text-align: center; }
 .np-item--stack .np-open { align-items: center; text-align: center; }
 .np-item:is(.np-item--stack, .np-mine--empty) :is(.np-song, .np-who) { max-width: 100%; }
 .np-item--stack { position: relative; isolation: isolate; cursor: pointer; }
@@ -5989,8 +5995,8 @@ button.poll-option:disabled { cursor: default; }
 .np-art.np-avatar {
   /* 74 in an 84 since 2026-12-20 (Zoe: "lets drop the size of the height of
      the row, that way more content is visible"); it was 92 in a 104. */
-  width: 74px;
-  height: 74px;
+  width: calc(var(--np-cell) - 10px);
+  height: calc(var(--np-cell) - 10px);
   /* Room for the ring: 2px of paper, then 3px of band. */
   margin: 5px;
   border-radius: 50%;
@@ -5998,7 +6004,7 @@ button.poll-option:disabled { cursor: default; }
 }
 /* A face wearing charms: the box they sit on is the face's own (6px of room
    for the ring kept round it), above the ring. */
-.np-face { position: relative; z-index: 1; display: block; width: 74px; height: 74px; margin: 5px; }
+.np-face { position: relative; z-index: 1; display: block; width: calc(var(--np-cell) - 10px); height: calc(var(--np-cell) - 10px); margin: 5px; }
 .np-face > .np-art.np-avatar { margin: 0; }
 .np-face .charm--worn { z-index: 2; }
 .np-art.avatar { border: 0; background: var(--text); color: var(--bg); }
@@ -6011,9 +6017,9 @@ button.poll-option:disabled { cursor: default; }
   position: absolute;
   top: 0;
   left: 50%;
-  width: 84px;
-  height: 84px;
-  margin-left: -42px;
+  width: var(--np-cell);
+  height: var(--np-cell);
+  margin-left: calc(var(--np-cell) / -2);
   z-index: 0;
   border-radius: 50%;
   background: var(--np-ring, transparent);
@@ -6038,8 +6044,8 @@ button.poll-option:disabled { cursor: default; }
    moving it to the top right was tried and undone, "its just my profile"). */
 .np-add {
   position: absolute;
-  top: 54px;
-  left: 54px;
+  top: calc(var(--np-cell) - 30px);
+  left: calc(var(--np-cell) - 30px);
   z-index: 2;
   width: 26px;
   height: 26px;
@@ -6059,7 +6065,7 @@ button.poll-option:disabled { cursor: default; }
    Share a moment, the games' own sprites (gen-rail-buildings.mjs), in a face's
    104 and named under it like a face. No disc and no ring: a building stands
    on the faces' foot line, so it reads as a place and never as a person. */
-.np-item.np-place { width: 84px; align-items: center; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.np-item.np-place { width: var(--np-cell); align-items: center; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 /* A hold takes a place off the rail (wireRailHold), so it must never raise the
    picture's callout or select its name. */
 .np-place { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -6069,23 +6075,31 @@ button.poll-option:disabled { cursor: default; }
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  width: 84px;
-  height: 84px;
+  width: var(--np-cell);
+  height: var(--np-cell);
   padding-bottom: 3px;
   box-sizing: border-box;
   transition: transform 0.32s var(--spring);
 }
 .np-place:active .np-place-art { transform: scale(0.96); }
 /* Mini Heights' 71 by 92 is drawn to stand over the Base's 98 by 72; in the
-   84 cell both are drawn at 0.8 of that, 57 by 74 over 78 by 58. */
-.np-place-art img { display: block; width: 57px; height: 74px; }
-.np-place-art img.np-place-px { width: 78px; height: 58px; image-rendering: pixelated; }
+   84 cell both are drawn at 0.8 of that, 57 by 74 over 78 by 58, and follow
+   the cell down by --np-k, as Circles' Venn does. */
+.np-place-art img { display: block; width: calc(57px * var(--np-k)); height: calc(74px * var(--np-k)); }
+.np-place-art img.np-place-px { width: calc(78px * var(--np-k)); height: calc(58px * var(--np-k)); image-rendering: pixelated; }
+.np-place-art > .np-place-venn { transform: scale(var(--np-k)); }
 /* CIRCLES (Zoe, 2026-12-23): the Explore circles card's Venn (.cxm-node),
    74 wide like a face (RAIL_VENN_PX) and centred in the 84 as a face is, not
    stood on the foot line: three discs are a mark, not a building. */
 .np-place-art:has(> .np-place-venn) { align-items: center; padding-bottom: 0; }
 .np-place-venn { position: relative; display: block; flex: none; width: 74px; height: 70px; isolation: isolate; pointer-events: none; }
 
+
+@media (max-width: 419px) {
+  .nowplaying { --np-cell: 76px; --np-k: 0.905; }
+  /* CyberDefense, the longest place, still fits its cell whole. */
+  .np-strip .np-song { font-size: 0.74rem; }
+}
 
 /* The Moments tip under the rail (a .tip, below). Cards here keep Discover's
    one gap (0.95rem): rail to tip, tip to a plan. */

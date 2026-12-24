@@ -4,6 +4,15 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The row, smaller, so the next one peeks (2026-12-23)
+
+Zoe: "make the moments row a bit smaller so its clear theres more content."
+Four 84 cells filled a 402 phone to its edge, so the rail looked finished.
+**Under 420 wide the cell is 76** (`--np-cell` on `.nowplaying`, with `--np-k`
+for the art): a face 66, names at 0.74rem so CyberDefense still fits, and the
+fifth shows by about half. At 420 and up it stays 84, where the fifth already
+shows by half. Change the cell there and everything in the rail follows.
+
 ## Circles back on the rail (2026-12-23)
 
 Zoe: "put circles in the moments row after cyberdef using the triple circle icon
