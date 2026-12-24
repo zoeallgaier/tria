@@ -4,6 +4,16 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The daily on the rail (2026-12-23)
+
+Zoe: "put the daily in the moments row." **The rail's places are Mini City,
+Circles and Daily**, then you, then your people. Daily is the daily's own sun
+(`ICONS.daily`, `.np-place-sun`), a face's width, in the reader's heart colour;
+a tap opens today's question (`#/daily/<slug>`, `goKept`), whose back is then My
+Circle. It stays after you've answered, for the answers, and says nothing about
+whether you have: no dot, no ring. A hold takes it off, Places on Moments puts
+it back. Discover keeps its daily card.
+
 ## Your moments, the slot back (2026-12-23)
 
 Zoe: "add the add yours back but call it your moments." With nothing up your

@@ -6102,6 +6102,13 @@ button.poll-option:disabled { cursor: default; }
 .np-place-venn { position: relative; display: block; flex: none; width: 74px; height: 70px; isolation: isolate; pointer-events: none; }
 
 
+/* THE DAILY (Zoe, 2026-12-23): the daily's own sun as a mark, a face's width and
+   centred like the Venn, in the reader's colour. */
+.np-place-art:has(> .np-place-sun) { align-items: center; padding-bottom: 0; }
+.np-place-sun { display: block; flex: none; width: calc(74px * var(--np-k)); height: calc(74px * var(--np-k)); }
+.np-place-sun svg { display: block; width: 100%; height: 100%; stroke: var(--heart-ink); stroke-width: 1.9; }
+.np-place-sun svg circle { fill: var(--heart-ink); }
+
 /* The Moments tip under the rail (a .tip, below). Cards here keep Discover's
    one gap (0.95rem): rail to tip, tip to a plan. */
 .nowplaying > .tip { margin-top: 0.95rem; }
