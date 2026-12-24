@@ -32,8 +32,8 @@
     activity: '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
     // Nudge: an envelope.
     nudge: '<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m3.8 7.2 8.2 6 8.2-6"/>',
-    // Dailies: the app's daily sun.
-    dailies: '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.2M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5l1.6 1.6M16.9 16.9l1.6 1.6M5.5 18.5l1.6-1.6M16.9 7.1l1.6-1.6"/>',
+    // Dailies: the app's daily sun (ICONS.daily in app.js).
+    dailies: '<circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="3.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.08" cy="5.919" r="1.3" fill="currentColor" stroke="none"/><circle cx="20.6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.08" cy="18.08" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="20.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.919" cy="18.08" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.919" cy="5.919" r="1.3" fill="currentColor" stroke="none"/>',
     // They asked us to stop: a struck envelope.
     stop: '<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="m3.8 7.2 8.2 6 8.2-6"/><path d="M4 3.5 20 20.5"/>',
     // The app's own friends mark (ICONS.friends in app.js).

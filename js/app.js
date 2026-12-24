@@ -378,8 +378,12 @@
     // 2.0: it is a + after all (Zoe), on My Circle's bar and Discover's, since
     // the sheet it opens is Share and not only a note. `compose` stays drawn.
     // TODAY'S DAILY, in the compose sheet: a sun, because the Daily is the one
-    // prompt that belongs to a day, and no post type's mark says that.
-    daily:   '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/>',
+    // prompt that belongs to a day, and no post type's mark says that. Drawn
+    // all in circles since 2026-12-23 (Zoe: "redesign the daily icon
+    // everywhere. something more on brand. match it withj the circles icon"):
+    // a ring and eight dots. The rail's is the same sun in discs (sunDiscsHtml),
+    // the admin's Dailies tab a copy of this one.
+    daily:   '<circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="3.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.08" cy="5.919" r="1.3" fill="currentColor" stroke="none"/><circle cx="20.6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.08" cy="18.08" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="20.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.919" cy="18.08" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.919" cy="5.919" r="1.3" fill="currentColor" stroke="none"/>',
     plus:    '<path d="M12 5v14"/><path d="M5 12h14"/>',
     // The tab bar's centre + (Zoe, 2026-11-05): heavier than the toolbar's,
     // so it sits with the solid tab marks beside it. Never lit, so no `On`.
@@ -17968,12 +17972,12 @@
     // Circles left the rail the day it came and is back since 2026-12-23 (Zoe: "put circles in the moments
     // row after cyberdef using the triple circle icon on the card"). CyberDefense left the same day (Zoe: "remove cyberdefense"): its way in
     // is the Base in Mini City. Its art and .np-place-px are kept, unused.
-    // THE DAILY (Zoe, 2026-12-23: "put the daily in the moments row"): its sun, big, in your own colour, and a
+    // THE DAILY (Zoe, 2026-12-23: "put the daily in the moments row"): its sun, in Circles' discs (sunDiscsHtml), and a
     // tap opens today's question. It stays once you've answered, for everyone else's answers.
     const off = railOff();
     return (off.has('triacity') ? '' : place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`)) +
       (off.has('circles') || !exploreList().length ? '' : place('circles', 'Circles', `<span class="np-place-venn">${vennDiscsHtml(RAIL_VENN_PX)}</span>`)) +
-      (off.has('daily') || !todaysDaily() ? '' : place('daily', 'Daily', `<span class="np-place-sun">${svgIcon('daily')}</span>`));
+      (off.has('daily') || !todaysDaily() ? '' : place('daily', 'Daily', `<span class="np-place-sun">${sunDiscsHtml()}</span>`));
   }
   const RAIL_VENN_PX = 5;    // px to a unit of the mark: 74 wide, a face's width (.np-place-venn)
 
@@ -19588,6 +19592,19 @@
         `style="width:${d}px;height:${d}px;left:${Math.round((v.x - CARD_VENN_R - x0) * u)}px;` +
         `top:${Math.round((v.y - CARD_VENN_R - y0) * u)}px;` +
         `--float:${(7 + i * 1.3).toFixed(1)}s;--float-at:${(-i * 2.7).toFixed(1)}s"></span>`).join('');
+  }
+  /* THE DAILY'S SUN IN DISCS (Zoe, 2026-12-23: "match it withj the circles icon"): ICONS.daily's sun drawn in
+     the Venn's own discs, an amber one and eight small ones round it, pink and blue in turn, 74 across like a
+     face. Lit by inkVenn. */
+  const SUN_PX = 74, SUN_R = 20, SUN_RAY_R = 6;
+  function sunDiscsHtml() {
+    const disc = (tone, x, y, r) => `<span class="cxm-node" data-tone="${tone}" ` +
+      `style="width:${r * 2}px;height:${r * 2}px;left:${(x - r).toFixed(1)}px;top:${(y - r).toFixed(1)}px"></span>`;
+    const c = SUN_PX / 2, out = c - SUN_RAY_R;
+    return disc('amber', c, c, SUN_R) + Array.from({ length: 8 }, (_, i) => {
+      const a = i * Math.PI / 4;
+      return disc(i % 2 ? 'rose' : 'ocean', c + out * Math.sin(a), c - out * Math.cos(a), SUN_RAY_R);
+    }).join('');
   }
   function circlesCardHtml() {
     if (!Store.communitiesReady()) return '';

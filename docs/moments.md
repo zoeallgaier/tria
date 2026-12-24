@@ -7,9 +7,13 @@ and Zoe's words; within a section, later notes override earlier ones, and
 ## The daily on the rail (2026-12-23)
 
 Zoe: "put the daily in the moments row." **The rail's places are Mini City,
-Circles and Daily**, then you, then your people. Daily is the daily's own sun
-(`ICONS.daily`, `.np-place-sun`), a face's width, in the reader's heart colour;
-a tap opens today's question (`#/daily/<slug>`, `goKept`), whose back is then My
+Circles and Daily**, then you, then your people. Daily is the daily's own sun,
+a face's width. **It is drawn all in circles** (Zoe, same day: "redesign the
+daily icon everywhere. something more on brand. match it withj the circles
+icon"): here an amber disc and eight small pink and blue ones in the Venn's own
+material (`sunDiscsHtml`, `.cxm-node`, lit by `inkVenn`), and in line, in the
+New sheet and the admin's Dailies tab, a ring and eight dots (`ICONS.daily`).
+The Sunny charm is a star and keeps it. A tap opens today's question (`#/daily/<slug>`, `goKept`), whose back is then My
 Circle. It stays after you've answered, for the answers, and says nothing about
 whether you have: no dot, no ring. A hold takes it off, Places on Moments puts
 it back. Discover keeps its daily card.

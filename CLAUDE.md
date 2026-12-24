@@ -165,7 +165,7 @@ The bullets below are what to know before you open it.
 - **The rail holds three places**: Mini Heights (2026-12-19; CyberDefense's Base left 2026-12-23),
   the game's own art (`node gen-rail-buildings.mjs` into `games/rail/`), then
   Circles (back 2026-12-23), the Explore circles card's three discs, then the
-  Daily (2026-12-23), its sun, which opens today's question. Mini
+  Daily (2026-12-23), its sun in Circles' discs (`sunDiscsHtml`), which opens today's question. Mini
   Heights is seven storeys. **They come first**
   (2026-12-20): the places, then you (your face, named Your moments with none up),
   then your people, in an 84 cell; seen wears a thin grey ring. A hold takes a

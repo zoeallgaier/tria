@@ -6102,12 +6102,19 @@ button.poll-option:disabled { cursor: default; }
 .np-place-venn { position: relative; display: block; flex: none; width: 74px; height: 70px; isolation: isolate; pointer-events: none; }
 
 
-/* THE DAILY (Zoe, 2026-12-23): the daily's own sun as a mark, a face's width and
-   centred like the Venn, in the reader's colour. */
+/* THE DAILY (Zoe, 2026-12-23): its sun in the Venn's discs (sunDiscsHtml), a
+   face's width and centred like the Venn. It floats as one, so its ring of
+   discs stays a ring. */
 .np-place-art:has(> .np-place-sun) { align-items: center; padding-bottom: 0; }
-.np-place-sun { display: block; flex: none; width: calc(74px * var(--np-k)); height: calc(74px * var(--np-k)); }
-.np-place-sun svg { display: block; width: 100%; height: 100%; stroke: var(--heart-ink); stroke-width: 1.9; }
-.np-place-sun svg circle { fill: var(--heart-ink); }
+.np-place-sun {
+  position: relative; display: block; flex: none; width: 74px; height: 74px;
+  zoom: var(--np-k); isolation: isolate; pointer-events: none;
+  animation: cxm-float 8.3s ease-in-out -4s infinite alternate;
+}
+.np-place-sun .cxm-node { animation: none; }
+/* Amber dimmed as the others are at night is brown, and this is the sun. */
+@media (prefers-color-scheme: dark) { .np-place-sun .cxm-node[data-tone="amber"].is-inked::after { opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) { .np-place-sun { animation: none; } }
 
 /* The Moments tip under the rail (a .tip, below). Cards here keep Discover's
    one gap (0.95rem): rail to tip, tip to a plan. */
