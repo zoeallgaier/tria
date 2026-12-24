@@ -1269,8 +1269,8 @@ address and therefore a different person, and there is no way around that.
   centres with `margin-inline: auto`, and an auto cross-axis margin cancels the
   stretch inside `#feed`'s flex column, which collapsed every `flex: 1 1 0`
   column to nothing.)
-- **Suggest a daily, any day** (2026-12-24, [discover.md](discover.md)). The field
-  under the daily's stack calls `suggest_daily` (`supabase/daily-suggest.sql`),
+- **Suggest a daily, any day** (2026-12-24, [discover.md](discover.md)). The bulb's
+  sheet over the daily calls `suggest_daily` (`supabase/daily-suggest.sql`),
   which puts the words in the same `daily_questions` queue with no post, held to
   the same PG check, and answers a word the app has a sentence for
   (`SUGGEST_SAID`: length, not_pg, asked, full). Three waiting a person, one

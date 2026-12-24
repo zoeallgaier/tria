@@ -387,6 +387,8 @@
     // The tab bar's centre + (Zoe, 2026-11-05): heavier than the toolbar's,
     // so it sits with the solid tab marks beside it. Never lit, so no `On`.
     newTab:  '<path d="M12 5v14" stroke-width="2.3"/><path d="M5 12h14" stroke-width="2.3"/>',
+    // An idea: Suggest a daily, over the daily's question.
+    bulb:    '<path d="M9 17.2c0-1.9-.8-2.7-1.7-3.7a6.3 6.3 0 1 1 9.4 0c-.9 1-1.7 1.8-1.7 3.7z"/><path d="M10.2 20.6h3.6"/>',
     compose: '<path d="M11 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13"/><path d="M18.3 3.7a2 2 0 0 1 2.9 2.9L13 14.8l-3.7.9.9-3.7z"/>',
     // Drafts (2026-11-11): sleep on it (Zoe picked it from eight,
     // https://claude.ai/artifact/GRkJ7mKndfmRKv2Ed8gSw5), a crescent moon and
@@ -14833,7 +14835,8 @@
       [...scrim.querySelectorAll('button')].filter((b) => !b.disabled);
     requestAnimationFrame(() => {
       scrim.classList.add('open');
-      focusables()[0]?.focus();
+      // A sheet whose `wire` already put the caret in its field keeps it there.
+      if (!scrim.contains(document.activeElement)) focusables()[0]?.focus();
     });
 
     const close = (then) => {
@@ -14853,10 +14856,11 @@
       if (e.key === 'Escape') { close(); return; }
       if (e.key !== 'Tab') return;
       // Trap Tab inside the sheet so a keyboard user can't wander behind the scrim.
-      const f = focusables();
+      const f = [...scrim.querySelectorAll('button, textarea, input')].filter((b) => !b.disabled && b.offsetParent);
       if (!f.length) return;
       const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      if (!scrim.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
 
@@ -16655,49 +16659,72 @@
     });
   }
 
-  /* THE SUGGESTION, always there (Zoe, 2026-12-24: "we need an input available
-     at all times for people to type new dailies to add"): one line under the
-     stack that puts a question straight in the queue (suggest_daily,
-     daily-suggest.sql). It is not a post, so nobody sees it until it runs. Off
-     on a day that is the ask itself and still unanswered, whose own field this
-     would double. The words outlive a repaint, as the ask's do. */
+  /* SUGGEST A DAILY (Zoe, 2026-12-24: "we need an input available at all times
+     for people to type new dailies to add", then "make suggest an icon"): the
+     bulb over the question opens this sheet, and what's typed goes straight in
+     the queue (suggest_daily, daily-suggest.sql). It is not a post, so nobody
+     sees it until it runs. The words outlive the sheet until they're sent. */
   let suggestWords = '';
-  const dailySuggestEl = () =>
-    `<form class="daily-suggest" novalidate>` +
-      `<div class="daily-suggest-row">` +
-        `<input type="text" class="daily-ask-field daily-suggest-field" maxlength="${ASK_MAX}" value="${esc(suggestWords)}" ` +
-          `placeholder="Suggest a daily" aria-label="Suggest a daily" autocomplete="off" enterkeyhint="send">` +
-        `<button type="submit" class="daily-suggest-send publish-fill">Send</button>` +
-      `</div>` +
-      `<p class="daily-suggest-said" role="status"></p>` +
-    `</form>`;
-  function wireDailySuggest(root) {
-    const form = root.querySelector('.daily-suggest');
-    if (!form) return;
-    const field = form.querySelector('.daily-suggest-field');
-    const btn = form.querySelector('.daily-suggest-send');
-    const said = form.querySelector('.daily-suggest-said');
-    const say = (msg, bad) => { said.textContent = msg; said.classList.toggle('is-bad', !!bad); };
-    const refuse = (msg) => { say(msg, true); hapticEvent('ERROR'); };
-    const sync = () => form.classList.toggle('is-filled', !!field.value.trim());
-    sync();
-    field.addEventListener('input', () => { suggestWords = field.value; say(''); sync(); });
-    form.addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      if (btn.disabled) return;
-      const words = field.value.trim().replace(/\s+/g, ' ');
-      if (words.length < ASK_MIN) { refuse('Write a whole question first.'); field.focus(); return; }
-      if (BLOCKLIST.hits(words)) { refuse('Keep it PG, and just words. Try asking it another way.'); return; }
-      say('');
-      btn.disabled = true;
-      const res = await Store.suggestDaily(words).catch(() => null);
-      btn.disabled = false;
-      if (!res || !res.ok) { refuse((res && res.error) || 'Couldn’t send that, try again.'); return; }
-      suggestWords = field.value = '';
-      sync();
-      field.blur();
-      hapticTwinkle();
-      say('Sent. If yours gets picked, everyone gets asked.');
+  function openSuggestSheet() {
+    let unlift = () => {};
+    openSheet({
+      title: 'Suggest a daily',
+      scrimClass: 'sheet-scrim--suggest',
+      onClose: () => unlift(),
+      head:
+        `<form class="daily-suggest" novalidate>` +
+          `<p class="daily-suggest-lede" id="suggest-lede">If yours gets picked, everyone gets asked.</p>` +
+          `<textarea class="daily-ask-field daily-suggest-field" rows="2" maxlength="${ASK_MAX}" ` +
+            `placeholder="Type your question" aria-label="Your question" aria-describedby="suggest-lede" autocomplete="off" enterkeyhint="send">${esc(suggestWords)}</textarea>` +
+          `<p class="composer-error daily-ask-error" role="alert"></p>` +
+          `<button type="submit" class="daily-answer publish-fill">Send</button>` +
+        `</form>`,
+      wire: (scrim, close) => {
+        const form = scrim.querySelector('.daily-suggest');
+        const field = form.querySelector('.daily-suggest-field');
+        const btn = form.querySelector('.daily-answer');
+        const errEl = form.querySelector('.daily-ask-error');
+        const refuse = (msg) => { errEl.textContent = msg; hapticEvent('ERROR'); };
+        const sync = () => { btn.disabled = !field.value.trim(); };
+        let sending = false;
+        sync();
+        // The panel stands on the screen's floor, so it rides up by whatever the
+        // keyboard still covers.
+        const vv = window.visualViewport;
+        const lift = () => scrim.style.setProperty('--suggest-lift', Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px');
+        if (vv) {
+          vv.addEventListener('resize', lift);
+          vv.addEventListener('scroll', lift);
+          unlift = () => { vv.removeEventListener('resize', lift); vv.removeEventListener('scroll', lift); };
+        }
+        field.addEventListener('input', () => { suggestWords = field.value; errEl.textContent = ''; if (!sending) sync(); });
+        field.addEventListener('keydown', (ev) => {
+          if (ev.key !== 'Enter' || ev.isComposing) return;
+          ev.preventDefault();
+          if (!btn.disabled) form.requestSubmit();
+        });
+        form.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          if (btn.disabled) return;
+          const words = field.value.trim().replace(/\s+/g, ' ');
+          if (words.length < ASK_MIN) { refuse('Write a whole question first.'); field.focus(); return; }
+          if (BLOCKLIST.hits(words)) { refuse('Keep it PG, and just words. Try asking it another way.'); return; }
+          errEl.textContent = '';
+          sending = btn.disabled = true;
+          btn.textContent = 'Sending…';
+          const res = await Store.suggestDaily(words).catch(() => null);
+          sending = false;
+          btn.textContent = 'Send';
+          sync();
+          if (!res || !res.ok) { refuse((res && res.error) || 'Couldn’t send that, try again.'); return; }
+          suggestWords = '';
+          hapticTwinkle();
+          toast('Sent. Thanks for the idea.');
+          if (form.isConnected) close();
+        });
+        field.focus({ preventScroll: true });
+        field.setSelectionRange(field.value.length, field.value.length);
+      },
     });
   }
 
@@ -16712,22 +16739,18 @@
      with a heart on it, in the feed carousel's box and with its "1/5" (.deck).
      Swipe left for the next, right for the last one. It ENDS, it never loops.
      The face leads every tile, over the picture too, so it holds its place
-     from one answer to the next. A tap opens the post. Today and Yesterday sit
-     over the question; yesterday only reads. Under the answers, Add yours until
-     you have, then the suggestion.
+     from one answer to the next. A tap opens the post. Over the question, how
+     long is left and the bulb that suggests one (openSuggestSheet); under the
+     answers, Add yours until you have, and nothing else. Yesterday was a second
+     tab here for a day (Zoe: "remove yesterday").
 
      ONE COMPONENT, three places: Discover (#discover-pair), a daily's own link
      (#/daily/<slug>, which an old answer's chip still opens), and the city's
-     sundial. `at` pins it to one day, for a daily older than yesterday; without
-     it the pair of days shows. `leave` runs before going somewhere (a sheet
+     sundial. `at` pins it to one day, for a daily that has closed; without it,
+     today's. `leave` runs before going somewhere (a sheet
      closes first). Calling it again on the same host repaints only what changed,
      and never under a finger or a caret. */
-  let dailyPicked = null;           // the day number Yesterday was picked for, or null
   const dailyTops = new Map();      // day → the post id on top, so a stack is where you left it
-  function dailyShown() {
-    const today = dayNumber();
-    return (dailyPicked === today - 1 && dailyOn(today - 1)) || dailyOn(today);
-  }
   const dailyClock = (occ) => dailyIsOpen(occ) ? dailyLeft(occ) : 'Closed';
   const stackAnswers = (occ) => dailyAnswers(occ).filter(p => Store.user(p.author));
   const dailyStackSig = (occ, list = stackAnswers(occ)) => JSON.stringify([occ.day, occ.slug, occ.prompt, occ.hint,
@@ -16767,7 +16790,7 @@
   }
 
   function mountDailyStack(host, { at = null, leave = (fn) => fn(), force = false } = {}) {
-    const occ = at || dailyShown();
+    const occ = at || dailyOn(dayNumber());
     if (!occ) { host.innerHTML = ''; return; }
     const list = stackAnswers(occ);
     const sig = dailyStackSig(occ, list);
@@ -16786,10 +16809,6 @@
     const open = dailyIsOpen(occ);
     const mine = myAnswer(occ, list);
     const n = list.length;
-    const today = dayNumber();
-    const yesterday = !at && dailyOn(today - 1);
-    const day = (label, on, d) =>
-      `<button type="button" class="daily-day" aria-pressed="${on}" data-day="${d}">${label}</button>`;
     const asking = open && !mine && askable(occ);
 
     // Built out of the page, so a picture deep in the stack isn't fetched until
@@ -16798,12 +16817,9 @@
     box.innerHTML =
       `<section class="daily-stack" data-slug="${esc(occ.slug)}" aria-label="The daily">` +
         `<div class="daily-head">` +
-          (yesterday
-            ? `<div class="daily-days" role="group" aria-label="Which day">` +
-                day('Today', occ.day === today, today) + day('Yesterday', occ.day !== today, today - 1) +
-              `</div>`
-            : `<p class="daily-kicker">Daily</p>`) +
-          `<span class="daily-left">${esc(dailyClock(occ))}</span>` +
+          `<p class="daily-kicker">Daily<span class="daily-sep" aria-hidden="true">·</span><span class="daily-left">${esc(dailyClock(occ))}</span></p>` +
+          (Store.isAuthed() && Store.dailySuggestReady()
+            ? `<button type="button" class="daily-idea" aria-label="Suggest a daily" title="Suggest a daily">${svgIcon('bulb')}</button>` : '') +
         `</div>` +
         `<h2 class="daily-prompt">${esc(occ.prompt)}</h2>` +
         (occ.hint ? `<p class="daily-hint">${esc(occ.hint)}</p>` : '') +
@@ -16821,23 +16837,15 @@
           : `<div class="daily-none"><p>${open ? 'Nobody’s answered yet. Go first?' : 'This one went by without an answer.'}</p></div>`) +
         (!open || mine ? '' : asking ? dailyAskEl()
           : `<button type="button" class="daily-answer publish-fill">${DAILY_CTA}</button>`) +
-        (!asking && Store.isAuthed() && Store.dailySuggestReady() ? dailySuggestEl() : '') +
       `</section>`;
     const root = box.content.firstElementChild;
     const cards = list.map(dailyAnswerEl);
     if (n) root.querySelector('.daily-deck').prepend(...cards);
     host.replaceChildren(root);
 
-    root.querySelectorAll('.daily-day').forEach(b => b.addEventListener('click', () => {
-      const d = Number(b.dataset.day);
-      if (d === occ.day) return;
-      dailyPicked = d === dayNumber() ? null : d;
-      hapticPick();
-      again();
-    }));
+    root.querySelector('.daily-idea')?.addEventListener('click', () => leave(openSuggestSheet));
     root.querySelector('button.daily-answer[type="button"]')?.addEventListener('click', () => leave(() => answerDaily(occ)));
     wireDailyAsk(root, occ, again);
-    wireDailySuggest(root);
     if (askFocus && root.querySelector('.daily-ask-field')) root.querySelector('.daily-ask-field').focus({ preventScroll: true });
     askFocus = false;
     if (n) wireDailyDeck(root, occ, list, cards);
@@ -16942,13 +16950,10 @@
 
   /* A daily's own link (#/daily/<slug>): the stack on a page by itself. Nothing
      on Discover leads here any more; an answer's chip does, and any link sent
-     before. Today's and yesterday's come with both days, an older one alone. */
+     before. One that has closed only reads. */
   function renderDaily(slug) {
     const occ = lastDailyFor(slug);
     if (!occ) { go('#/discover'); return; }
-    const today = dayNumber();
-    const recent = occ.day >= today - 1;
-    if (recent) dailyPicked = occ.day === today ? null : occ.day;
     // from Tria City's sundial, back is the city (STEP_BACK steps onto it)
     const fromCity = navTrail[1] === CITY_HOME;
     mountToolbar({
@@ -16956,7 +16961,7 @@
       title: 'Daily',
     });
     view.innerHTML = `<section class="view view--daily"><div class="daily-host"></div></section>`;
-    mountDailyStack(view.querySelector('.daily-host'), { at: recent ? null : occ });
+    mountDailyStack(view.querySelector('.daily-host'), { at: occ.day === dayNumber() ? null : occ });
   }
 
   /* ── What you're listening to ────────────────────────────────────────────────
@@ -23680,7 +23685,7 @@
               `<a class="daily-answer pill-quiet" href="#/signin">Log in</a>` +
             `</div></div>` +
           `</section>`;
-      const sig = JSON.stringify([q, type, roomsHtml, guestCard, occ && dailyStackSig(dailyShown()),
+      const sig = JSON.stringify([q, type, roomsHtml, guestCard, occ && dailyStackSig(occ),
         people.map(u => [u.username, u.name, u.bio || '', u.avatar || '',
           isLocked(u.username), Store.friendStatus(u.username)]),
         morePeople, found.map(p => p.id)]);
@@ -30737,7 +30742,6 @@
     answeringDaily = null;
     if (answered && (res.post.tags || []).includes(answered.tag)) {
       // Back to the question: Discover's top, your answer the first card.
-      dailyPicked = null;
       dailyTops.delete(answered.day);
       pathScroll.delete('#/discover');
       go('#/discover');

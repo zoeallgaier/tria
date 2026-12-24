@@ -4,6 +4,18 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Suggest is an icon, and no yesterday (2026-12-24)
+
+Zoe: "make suggest an icon and remove yesterday. clean up the design with uxui
+standards for a cleaner polished design". Over the question: "Daily · 5h left"
+and a bulb (`.daily-idea`) that opens **Suggest a daily** as a sheet
+(`openSuggestSheet`: a two line field, Send, Return sends; it rides the keyboard
+by `--suggest-lift`, and unsent words are kept). It shows every day, the Friday
+ask included. **Under the answers there is only Add yours.** The Today and
+Yesterday tabs and `dailyPicked` are gone; a closed daily still opens, to read,
+from an answer's chip. The 1/5 is one badge in one place, a tint of ink over
+words. The sundial's sheet is as tall as its daily.
+
 ## The daily is one quote, its answers a carousel (2026-12-24)
 
 Zoe, after the pile of cards below: "lets actually combine the carousel design
@@ -16,7 +28,7 @@ through a swipe. The box is 4:5 when any answer has a picture, square when all
 are words. The whole tile opens the post, as a quote's does. No tilt, no peek,
 no `DECK_TILT`.
 
-## The daily is a stack of cards (2026-12-24, drawn differently since)
+## The daily is a stack of cards (2026-12-24, drawn differently since; its Yesterday and its suggest field are gone)
 
 Zoe: "redesign the dailies card. we need an input available at all times for
 people to type new dailies to add. Honestly instead of a whole page, a cute
