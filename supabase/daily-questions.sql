@@ -184,7 +184,8 @@ begin
   -- only around an ask day (a day either side, for the world's clocks)
   if d < 156 or (d - 156) % 7 > 2 then return null; end if;
   if exists (select 1 from public.daily_questions
-              where user_id = new.author and created_at > now() - interval '5 days') then return null; end if;
+              where user_id = new.author and post_id is not null     -- a suggestion (daily-suggest.sql) has none
+                and created_at > now() - interval '5 days') then return null; end if;
   insert into public.daily_questions (slug, user_id, post_id, prompt)
   values ('q-' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 10), new.author, new.id, q);
   return null;

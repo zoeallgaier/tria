@@ -1269,6 +1269,15 @@ address and therefore a different person, and there is no way around that.
   centres with `margin-inline: auto`, and an auto cross-axis margin cancels the
   stretch inside `#feed`'s flex column, which collapsed every `flex: 1 1 0`
   column to nothing.)
+- **Suggest a daily, any day** (2026-12-24, [discover.md](discover.md)). The field
+  under the daily's stack calls `suggest_daily` (`supabase/daily-suggest.sql`),
+  which puts the words in the same `daily_questions` queue with no post, held to
+  the same PG check, and answers a word the app has a sentence for
+  (`SUGGEST_SAID`: length, not_pg, asked, full). Three waiting a person, one
+  pulled this week counting. It never uses up the Friday ask, which files one a
+  person a week off `post_id`. `Store.dailySuggestReady` is read off calling it
+  empty, which files nothing. `daily_next_file` is in both SQL files, kept equal
+  by hand.
 - **Dailies people write** (2026-12-23). Zoe: "Dailies should be user-submitted.
   make it so I can use our automated dailies with a failsafe in case a raunchy
   question gets submitted. ban swear words slurs, etc other than PG. So Maybe
@@ -1278,8 +1287,8 @@ address and therefore a different person, and there is no way around that.
   every seventh day after), **a person's question** (`Store.askedDaily(day)`),
   then the rotation. **The rotation is the failsafe**: no question that day, or
   one Zoe pulled, and it runs as ever. The ask is typed where it is asked, a
-  field over Add yours (`dailyAskEl`, `wireDailyAsk`) on Discover's card, its
-  page and the city's sheet; the New sheet's Daily row opens its page. The
+  field over Add yours (`dailyAskEl`, `wireDailyAsk`) under the daily's stack
+  wherever it is; the New sheet's Daily row opens its page. The
   answer is an ordinary note tagged `daily-next`, to the composer's usual
   audience, and the hint says a picked one is asked of everyone.
   `supabase/daily-questions.sql` does the rest: triggers on posts with that tag

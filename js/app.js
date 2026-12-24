@@ -16650,184 +16650,297 @@
       field.blur();
       hapticTwinkle();
       justPostedId = String(res.post.id);
+      dailyTops.delete(occ.day);         // yours is the newest, so it's on top
       if (form.isConnected) done();
     });
   }
 
-  /* The card on Discover: ordinary glass since 1.3, where it used to be the one
-     piece of the page carrying a hue. It floats above the grid, so the material
-     rule says glass — and unlike the tiles it's a single element that doesn't
-     scroll a hundred copies of itself, so it can afford the real sample-and-blur.
-
-     The colour moved DOWN, into the button. A filled coloured panel is the same
-     object the app draws for "press this to make something", so the card read as
-     an enormous button that wasn't one, and the real button in its foot had to be
-     bare type to keep out of its way — which left the one control on Discover
-     whose whole job is to invite you to post looking like a caption. Now the card
-     is a headline and "Add yours" is a button (see .daily-card in app.css).
-
-     The whole card is still the tap (a stretched link over it), with the pill
-     sitting on top as its own control — read the room, or go say your bit, and
-     nothing in between. The faces are who has answered; the count beside them is
-     the one number Discover allows besides the trending rail's, and it's here
-     because "12 answers" is the difference between a party and an empty room.
-
-     It takes no options and draws one shape. It briefly grew a `kicker` and a
-     `compact` for Manifest Monday's second, smaller card; both came out with
-     that card, because a parameter whose only caller is gone is a shape the
-     next reader has to work out the purpose of. Discover gets one card (see the
-     note above lastDailyFor), so this draws one card. */
-  function dailyCardEl(occ, answers) {
-    const faces = answers.slice(0, 4).map(p => Store.user(p.author)).filter(Boolean);
-    const n = answers.length;
-    const mine = myAnswer(occ, answers);
-    return `<section class="daily-card" ` +
-        `data-type="${occ.type}" data-slug="${esc(occ.slug)}">` +
-        // Still no coloured dot, and now for the simpler reason: there is no one
-        // colour to put in it. Any type answers any prompt, so a type dot here
-        // would name a requirement that stopped existing. (It came out when the
-        // card itself was hue-filled, where it was the same fact said twice.)
-        `<p class="daily-kicker">` +
-          `Today’s Daily<span class="daily-sep" aria-hidden="true">·</span>` +
-          `<span class="daily-left">${esc(dailyLeft(occ))}</span>` +
-        `</p>` +
-        `<a class="daily-open" href="#/daily/${encodeURIComponent(occ.slug)}">` +
-          `<span class="daily-prompt">${esc(occ.prompt)}</span>` +
-        `</a>` +
-        (occ.hint ? `<p class="daily-hint">${esc(occ.hint)}</p>` : '') +
-        `<div class="daily-foot">` +
-          (n
-            ? `<div class="daily-answered">` +
-                `<div class="daily-faces" aria-hidden="true">` +
-                  faces.map(u => avatarEl(u, { cls: 'daily-face' })).join('') +
-                `</div>` +
-                `<span class="daily-count">${n} answer${n === 1 ? '' : 's'}</span>` +
-              `</div>`
-            : `<span class="daily-count daily-count--none">No answers yet</span>`) +
-          // Answered: the invitation is simply gone, with nothing in its place.
-          // "Yours is in" was a caption on an absence — the faces and the count
-          // beside them already changed when you posted, and your own answer is
-          // waiting one tap away. A card that reports your own action back to you
-          // is talking about the app instead of the room.
-          (mine ? ''
-            : askable(occ) ? dailyAskEl()
-            : `<button type="button" class="daily-answer publish-fill">` +
-                `${DAILY_CTA}` +
-              `</button>`) +
-        `</div>` +
-      `</section>`;
+  /* THE SUGGESTION, always there (Zoe, 2026-12-24: "we need an input available
+     at all times for people to type new dailies to add"): one line under the
+     stack that puts a question straight in the queue (suggest_daily,
+     daily-suggest.sql). It is not a post, so nobody sees it until it runs. Off
+     on a day that is the ask itself and still unanswered, whose own field this
+     would double. The words outlive a repaint, as the ask's do. */
+  let suggestWords = '';
+  const dailySuggestEl = () =>
+    `<form class="daily-suggest" novalidate>` +
+      `<div class="daily-suggest-row">` +
+        `<input type="text" class="daily-ask-field daily-suggest-field" maxlength="${ASK_MAX}" value="${esc(suggestWords)}" ` +
+          `placeholder="Suggest a daily" aria-label="Suggest a daily" autocomplete="off" enterkeyhint="send">` +
+        `<button type="submit" class="daily-suggest-send publish-fill">Send</button>` +
+      `</div>` +
+      `<p class="daily-suggest-said" role="status"></p>` +
+    `</form>`;
+  function wireDailySuggest(root) {
+    const form = root.querySelector('.daily-suggest');
+    if (!form) return;
+    const field = form.querySelector('.daily-suggest-field');
+    const btn = form.querySelector('.daily-suggest-send');
+    const said = form.querySelector('.daily-suggest-said');
+    const say = (msg, bad) => { said.textContent = msg; said.classList.toggle('is-bad', !!bad); };
+    const refuse = (msg) => { say(msg, true); hapticEvent('ERROR'); };
+    const sync = () => form.classList.toggle('is-filled', !!field.value.trim());
+    sync();
+    field.addEventListener('input', () => { suggestWords = field.value; say(''); sync(); });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (btn.disabled) return;
+      const words = field.value.trim().replace(/\s+/g, ' ');
+      if (words.length < ASK_MIN) { refuse('Write a whole question first.'); field.focus(); return; }
+      if (BLOCKLIST.hits(words)) { refuse('Keep it PG, and just words. Try asking it another way.'); return; }
+      say('');
+      btn.disabled = true;
+      const res = await Store.suggestDaily(words).catch(() => null);
+      btn.disabled = false;
+      if (!res || !res.ok) { refuse((res && res.error) || 'Couldn’t send that, try again.'); return; }
+      suggestWords = field.value = '';
+      sync();
+      field.blur();
+      hapticTwinkle();
+      say('Sent. If yours gets picked, everyone gets asked.');
+    });
   }
 
-  /* ── The daily's own page (#/daily/<slug>) ────────────────────────────────────
-     Discover, held to one question. The page takes the daily's colour through the
-     ambient wash (the same full-screen mechanism the composer uses for the type
-     it's inferring) so opening the card feels like stepping INTO the card, and the
-     answers deal into the same masonry grid the rest of the app browses with.
+  /* ── THE DAILY'S STACK (Zoe, 2026-12-24) ──────────────────────────────────
+     "redesign the dailies card … instead of a whole page, a cute swipable stack
+     of cards for daily answers could be cool. and maybe a way to view
+     yesterdays".
 
-     Reading it is open to everyone; ANSWERING closes with the window. A daily
-     whose day has passed still shows what it got, because the archive is the
-     reward for having answered, and its Answer button is simply gone — a dead
-     control that explains itself is still a dead control. */
-  let dailyResizeOff = null;
+     The question, then everyone's answers as a stack of cards, newest on top:
+     swipe left for the next, right to bring the last one back. It ENDS, it
+     never loops, and the line under it says where you are in it. A card is the
+     grid's own tile (ptileEl), so its face opens the post, its name the person,
+     and its heart likes. Today and Yesterday sit over the question; yesterday
+     only reads. Under the stack, Add yours until you have, then the suggestion.
+
+     ONE COMPONENT, three places: Discover (#discover-pair), a daily's own link
+     (#/daily/<slug>, which an old answer's chip still opens), and the city's
+     sundial. `at` pins it to one day, for a daily older than yesterday; without
+     it the pair of days shows. `leave` runs before going somewhere (a sheet
+     closes first). Calling it again on the same host repaints only what changed,
+     and never under a finger or a caret. */
+  let dailyPicked = null;           // the day number Yesterday was picked for, or null
+  const dailyTops = new Map();      // day → the post id on top, so a stack is where you left it
+  function dailyShown() {
+    const today = dayNumber();
+    return (dailyPicked === today - 1 && dailyOn(today - 1)) || dailyOn(today);
+  }
+  const dailyClock = (occ) => dailyIsOpen(occ) ? dailyLeft(occ) : 'Closed';
+  const stackAnswers = (occ) => dailyAnswers(occ).filter(p => Store.user(p.author));
+  const dailyStackSig = (occ, list = stackAnswers(occ)) => JSON.stringify([occ.day, occ.slug, occ.prompt, occ.hint,
+    dailyIsOpen(occ), Store.isAuthed(), Store.dailySuggestReady(), !!myAnswer(occ, list),
+    list.map(p => [p.id, saidOf(p), p.image || ''])]);
+
+  const DECK_TILT = [-3.6, 3.1, -2.6, 4];
+  const DECK_GO = 1.4;              // how many card widths a card travels to leave
+
+  function mountDailyStack(host, { at = null, leave = (fn) => fn(), force = false } = {}) {
+    const occ = at || dailyShown();
+    if (!occ) { host.innerHTML = ''; return; }
+    const list = stackAnswers(occ);
+    const sig = dailyStackSig(occ, list);
+    const again = () => mountDailyStack(host, { at, leave, force: true });
+    if (!force && host.querySelector('.daily-stack')) {
+      if (host.dataset.stack === sig) {
+        const left = host.querySelector('.daily-left');
+        if (left) left.textContent = dailyClock(occ);
+        return;
+      }
+      if (host.querySelector('.daily-deck.is-dragging') || host.querySelector('form')?.contains(document.activeElement)) return;
+    }
+    host.dataset.stack = sig;
+
+    const me = Store.session();
+    const open = dailyIsOpen(occ);
+    const mine = myAnswer(occ, list);
+    const n = list.length;
+    const today = dayNumber();
+    const yesterday = !at && dailyOn(today - 1);
+    const day = (label, on, d) =>
+      `<button type="button" class="daily-day" aria-pressed="${on}" data-day="${d}">${label}</button>`;
+    const asking = open && !mine && askable(occ);
+    const fenced = (name) => Store.isPrivate(name) && name !== me && Store.friendStatus(name) !== 'friends';
+
+    // Built out of the page, so a picture deep in the stack isn't fetched until
+    // the stack gets near it.
+    const box = document.createElement('template');
+    box.innerHTML =
+      `<section class="daily-stack" data-slug="${esc(occ.slug)}" aria-label="The daily">` +
+        `<div class="daily-head">` +
+          (yesterday
+            ? `<div class="daily-days" role="group" aria-label="Which day">` +
+                day('Today', occ.day === today, today) + day('Yesterday', occ.day !== today, today - 1) +
+              `</div>`
+            : `<p class="daily-kicker">Daily</p>`) +
+          `<span class="daily-left">${esc(dailyClock(occ))}</span>` +
+        `</div>` +
+        `<h2 class="daily-prompt">${esc(occ.prompt)}</h2>` +
+        (occ.hint ? `<p class="daily-hint">${esc(occ.hint)}</p>` : '') +
+        (n
+          ? `<div class="daily-deck" role="group" aria-label="Answers" tabindex="0">` +
+              list.map(p => `<div class="daily-ans">` +
+                ptileEl({ user: Store.user(p.author), post: p }, fenced(p.author)) + `</div>`).join('') +
+            `</div>` +
+            `<div class="daily-where">` +
+              `<button type="button" class="daily-step" data-step="-1" aria-label="Previous answer">${svgIcon('chevron')}</button>` +
+              `<span class="daily-count" aria-live="polite"></span>` +
+              `<button type="button" class="daily-step daily-step--next" data-step="1" aria-label="Next answer">${svgIcon('chevron')}</button>` +
+            `</div>`
+          : `<div class="daily-none"><p>${open ? 'Nobody’s answered yet. Go first?' : 'This one went by without an answer.'}</p></div>`) +
+        (!open || mine ? '' : asking ? dailyAskEl()
+          : `<button type="button" class="daily-answer publish-fill">${DAILY_CTA}</button>`) +
+        (!asking && Store.isAuthed() && Store.dailySuggestReady() ? dailySuggestEl() : '') +
+      `</section>`;
+    const root = box.content.firstElementChild;
+    const cards = [...root.querySelectorAll('.daily-ans')];
+    cards.forEach((card, i) => {
+      const p = list[i], said = saidOf(p), img = card.querySelector('.ptile-face--media img');
+      if (img) {
+        // a bigger file than the grid's: this card is most of the phone's width
+        img.dataset.src = sizedSrc(isVideoUrl(p.image) ? p.poster : p.image, 300);
+        img.removeAttribute('src');
+        img.removeAttribute('loading');
+      }
+      if (p.image && said) {
+        const line = document.createElement('p');
+        line.className = 'daily-said';
+        line.textContent = said;
+        card.querySelector('.ptile-foot').prepend(line);
+      } else if (said.length <= 60) card.classList.add('is-short');
+    });
+    host.replaceChildren(root);
+
+    root.querySelectorAll('.daily-day').forEach(b => b.addEventListener('click', () => {
+      const d = Number(b.dataset.day);
+      if (d === occ.day) return;
+      dailyPicked = d === dayNumber() ? null : d;
+      hapticPick();
+      again();
+    }));
+    root.querySelector('button.daily-answer[type="button"]')?.addEventListener('click', () => leave(() => answerDaily(occ)));
+    wireDailyAsk(root, occ, again);
+    wireDailySuggest(root);
+    if (askFocus && root.querySelector('.daily-ask-field')) root.querySelector('.daily-ask-field').focus({ preventScroll: true });
+    askFocus = false;
+    if (n) wireDailyDeck(root, occ, list, cards);
+    wireFrameFades(root);
+    wireTileLikes(root, list.map(post => ({ post })));
+  }
+
+  function wireDailyDeck(root, occ, list, cards) {
+    const deck = root.querySelector('.daily-deck');
+    const count = root.querySelector('.daily-count');
+    const steps = [...root.querySelectorAll('.daily-step')];
+    const last = cards.length - 1;
+    let top = Math.max(0, list.findIndex(p => String(p.id) === dailyTops.get(occ.day)));
+
+    // `pos` is where the stack is, in cards: 1.5 is the second card half gone.
+    const place = (pos) => cards.forEach((el, i) => {
+      const p = i - pos, d = Math.min(Math.max(p, 0), 3), gone = Math.max(0, -p);
+      el.style.transform = p < 0
+        ? `translateX(${(-gone * DECK_GO * 100).toFixed(2)}%) rotate(${(-gone * 9).toFixed(2)}deg)`
+        : `translateY(${(d * 11).toFixed(2)}px) scale(${(1 - d * 0.05).toFixed(4)}) rotate(${(DECK_TILT[i % 4] * Math.min(d, 1)).toFixed(2)}deg)`;
+      el.style.opacity = String(p < 0 ? 1 - Math.max(0, gone - 0.6) / 0.4 : 1 - Math.max(0, d - 2));
+      el.style.setProperty('--under', Math.min(d, 1).toFixed(3));      // a card under another keeps its foot to itself
+      el.style.visibility = p <= -1 || p >= 3 ? 'hidden' : 'visible';
+    });
+    const settle = () => {
+      place(top);
+      cards.forEach((el, i) => {
+        el.inert = i !== top;
+        const img = Math.abs(i - top) <= 3 && el.querySelector('img[data-src]');
+        if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
+      });
+      count.textContent = last ? `${top + 1} of ${last + 1}` : '1 answer';
+      steps[0].disabled = top === 0;
+      steps[1].disabled = top === last;
+    };
+    const step = (by) => {
+      const to = Math.min(last, Math.max(0, top + by));
+      if (to !== top) {
+        top = to;
+        dailyTops.set(occ.day, String(list[top].id));
+        hapticPick();
+      }
+      settle();
+    };
+    cards.forEach((el, i) => { el.style.zIndex = String(cards.length - i); });
+    deck.classList.add('is-dragging');          // no transition on the first placing
+    settle();
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (!drag) deck.classList.remove('is-dragging'); }));
+
+    steps.forEach(b => b.addEventListener('click', () => step(Number(b.dataset.step))));
+    deck.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      step(e.key === 'ArrowRight' ? 1 : -1);
+    });
+
+    // Sideways is the stack's, up and down the page's (touch-action: pan-y,
+    // which is also what makes the tab pager stand down over it).
+    let drag = null, swiped = 0;
+    deck.addEventListener('pointerdown', (e) => {
+      if (e.button || !e.isPrimary || e.clientX < 24) return;        // the left edge is the back swipe's
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, lastX: e.clientX, lastT: e.timeStamp, v: 0,
+        w: cards[top].offsetWidth || 1 };
+    });
+    deck.addEventListener('pointermove', (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.on) {
+        const dy = Math.abs(e.clientY - drag.y);
+        if (dy > 10 && dy > Math.abs(dx)) { drag = null; return; }
+        if (Math.abs(dx) < 8 || Math.abs(dx) < dy) return;
+        drag.on = true;
+        drag.x = e.clientX;                     // from here, so it doesn't jump the first 8px
+        deck.classList.add('is-dragging');
+        try { deck.setPointerCapture(e.pointerId); } catch { /* already gone */ }
+        return;
+      }
+      e.stopPropagation();                      // a sheet's own pull never joins in
+      const dt = e.timeStamp - drag.lastT;
+      if (dt > 0) drag.v = 0.6 * (e.clientX - drag.lastX) / dt + 0.4 * drag.v;
+      drag.lastX = e.clientX; drag.lastT = e.timeStamp;
+      let by = Math.max(-1, Math.min(1, -dx / (drag.w * DECK_GO)));
+      if ((by < 0 && top === 0) || (by > 0 && top === last)) by *= 0.22;     // the ends give a little
+      place(top + by);
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const was = drag;
+      drag = null;
+      if (!was.on) return;
+      swiped = Date.now();
+      deck.classList.remove('is-dragging');
+      const dx = e.clientX - was.x;
+      const flick = Math.abs(was.v) > 0.35 && e.timeStamp - was.lastT < 80 && Math.sign(was.v) === Math.sign(dx);
+      step(e.type === 'pointerup' && (flick || Math.abs(dx) > was.w * 0.28) ? (dx < 0 ? 1 : -1) : 0);
+    };
+    deck.addEventListener('pointerup', end);
+    deck.addEventListener('pointercancel', end);
+    deck.addEventListener('dragstart', (e) => e.preventDefault());
+    deck.addEventListener('click', (e) => {
+      if (Date.now() - swiped < 350) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+  }
+
+  /* A daily's own link (#/daily/<slug>): the stack on a page by itself. Nothing
+     on Discover leads here any more; an answer's chip does, and any link sent
+     before. Today's and yesterday's come with both days, an older one alone. */
   function renderDaily(slug) {
     const occ = lastDailyFor(slug);
     if (!occ) { go('#/discover'); return; }
-    const me = Store.session();
-    const open = dailyIsOpen(occ);
-    const answers = dailyAnswers(occ);
-
-    const fenced = (name) => Store.isPrivate(name) && name !== me
-      && Store.friendStatus(name) !== 'friends';
-    const tiles = answers
-      .map(p => ({ user: Store.user(p.author), post: p }))
-      .filter(t => t.user);
-
-    // The invitation is gone once it's been taken (one each) or once the day is
-    // out. Your own answer is on the page below either way, which says "you're in"
-    // better than a disabled button ever could.
-    const canAnswer = open && !myAnswer(occ, answers);
-
-    /* The kicker is the status line and nothing else now: what this is and how
-       long it has left, one quiet line of small print about the occasion rather
-       than the occasion itself. The invitation used to ride its
-       right end, and it has gone up into the bar with every other page's action
-       (see mountToolbar below) — which also retires the dimming that half of this
-       line carried. It was there so the live half read as the live half, and
-       with the control gone there is no live half here to contrast with. */
-    const kicker = `Daily<span class="daily-sep" aria-hidden="true">·</span>` +
-      `${open ? esc(dailyLeft(occ)) : 'closed'}`;
-
-    // The daily's bar. The label above and not the prompt for the small title:
-    // the collapsed copy is a stand-in for the nameplate, and this nameplate is
-    // a SENTENCE — a question truncated to 220px with an ellipsis is a worse
-    // answer to "where am I" than the word the page is called.
-    //
-    // Trailing is the invitation, and it is the one toolbar control that carries
-    // words rather than a glyph. "Add yours" can't be drawn: the words ARE the
-    // invitation, and every glyph that means "write something" (a pencil, a
-    // plus) means it as a command, which is the exact tone this feature spends a
-    // paragraph avoiding. So it's a pill at the same 44px height as the discs
-    // beside it, and it is the SAME BUTTON as the one in the card's foot on
-    // Discover — same geometry, same publish-fill dome, declared once for both
-    // selectors in app.css. It used to wear a tri-colour glass of its own while
-    // the card's copy was bare type, so one invitation was drawn two ways.
+    const today = dayNumber();
+    const recent = occ.day >= today - 1;
+    if (recent) dailyPicked = occ.day === today ? null : occ.day;
     // from Tria City's sundial, back is the city (STEP_BACK steps onto it)
     const fromCity = navTrail[1] === CITY_HOME;
     mountToolbar({
       leading: fromCity ? toolbarBackEl(CITY_HOME, 'Mini City') : toolbarBackEl('#/discover', 'Discover'),
       title: 'Daily',
-      // the ask's Add yours is on the page, under its field
-      actions: canAnswer && !askable(occ)
-        ? `<button type="button" class="toolbar-cta publish-fill" id="daily-answer" data-slots="2">` +
-            `${DAILY_CTA}` +
-          `</button>`
-        : '',
     });
-
-    view.innerHTML =
-      `<section class="view view--daily" data-type="${occ.type}">` +
-        mastheadEl(kicker, `<span class="masthead-title--daily">${esc(occ.prompt)}</span>`, '', { keep: true }) +
-        (occ.hint ? `<p class="daily-lede">${esc(occ.hint)}</p>` : '') +
-        (canAnswer && askable(occ) ? dailyAskEl() : '') +
-        `<div class="daily-body" id="daily-body"></div>` +
-      `</section>`;
-
-    const bodyEl = view.querySelector('#daily-body');
-    bodyEl.innerHTML = tiles.length
-      ? `<div class="pgrid">${tiles.map(t => ptileEl(t, fenced(t.user.username))).join('')}</div>`
-      : `<p class="feed-empty">${open
-        ? 'Nobody’s answered yet. Go first?'
-        : 'This one went by without an answer.'}</p>`;
-
-    const layout = (fresh) => dealMasonry(bodyEl.querySelector('.pgrid'), fresh);
-    layout(true);
-    wireFrameFades(bodyEl);
-    wireTileLikes(bodyEl, tiles);
-    // In the bar, so outside #view — same as the profile's dial and the editor's
-    // chevron.
-    document.getElementById('daily-answer')?.addEventListener('click', () => answerDaily(occ));
-    wireDailyAsk(view, occ, () => go(`#/daily/${encodeURIComponent(occ.slug)}`));
-    if (askFocus) view.querySelector('.daily-ask-field')?.focus({ preventScroll: true });
-    askFocus = false;
-
-    // Same contract as Discover's grid: a WIDTH change re-deals the columns (the
-    // count flips at the breakpoint), a height change — the iOS keyboard, the URL
-    // bar collapsing — is ignored, and a re-deal parks the entrance rather than
-    // replaying it because the phone turned.
-    dailyResizeOff?.();
-    let sizeTimer = 0, lastW = window.innerWidth;
-    const onResize = () => {
-      if (window.innerWidth === lastW) return;
-      lastW = window.innerWidth;
-      clearTimeout(sizeTimer);
-      sizeTimer = setTimeout(() => { if (bodyEl.isConnected) layout(false); }, 120);
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-    dailyResizeOff = () => {
-      clearTimeout(sizeTimer);
-      window.removeEventListener('resize', onResize);
-      dailyResizeOff = null;
-    };
+    view.innerHTML = `<section class="view view--daily"><div class="daily-host"></div></section>`;
+    mountDailyStack(view.querySelector('.daily-host'), { at: recent ? null : occ });
   }
 
   /* ── What you're listening to ────────────────────────────────────────────────
@@ -23199,18 +23312,10 @@
        redrawn with the page. */
     // The Mini City card is gone from the pair (Zoe, 2026-12-20: "remove mini city and circles from
     // the discover page"): the daily has the row to itself, and no daily, no row.
-    function paintPair(searching, occ, answers) {
+    function paintPair(searching, occ) {
       const show = !searching && !place && !!occ;
       pairEl.hidden = !show;
-      if (!show) return;
-      const was = pairEl.querySelector(':scope > .daily-card[data-slug]');
-      // someone is typing in the ask's field: a repaint would take the caret
-      if (was && was.dataset.slug === occ.slug && was.querySelector('.daily-ask')?.contains(document.activeElement)) return;
-      was?.remove();
-      pairEl.insertAdjacentHTML('afterbegin', dailyCardEl(occ, answers));
-      pairEl.querySelector('.daily-card[data-slug] button.daily-answer[type="button"]')?.addEventListener('click', () => answerDaily(occ));
-      wireDailyAsk(pairEl, occ, () => go(`#/daily/${encodeURIComponent(occ.slug)}`));
-      pairEl.classList.add('is-single');
+      if (show) mountDailyStack(pairEl);
     }
     const squareFeed = view.querySelector('#square-feed');
     const squareFoot = view.querySelector('#square-foot');
@@ -23522,7 +23627,6 @@
       // Today's daily stays out of search: you asked a question, and the page
       // owes you an answer rather than a card.
       const occ = searching ? null : todaysDaily();
-      const answers = occ ? dailyAnswers(occ) : [];
       // A search's circles. Unsearched they live in the square (paintSquare).
       // People, or a post type, has no circles in it.
       const byTag = !!q && q === tagQuery;
@@ -23560,7 +23664,7 @@
               `<a class="daily-answer pill-quiet" href="#/signin">Log in</a>` +
             `</div></div>` +
           `</section>`;
-      const sig = JSON.stringify([q, type, roomsHtml, guestCard, occ && [occ.slug, answers.length],
+      const sig = JSON.stringify([q, type, roomsHtml, guestCard, occ && dailyStackSig(dailyShown()),
         people.map(u => [u.username, u.name, u.bio || '', u.avatar || '',
           isLocked(u.username), Store.friendStatus(u.username)]),
         morePeople, found.map(p => p.id)]);
@@ -23602,9 +23706,9 @@
       bodyEl.innerHTML = searching
         ? peopleHtml + roomsHtml + postsHtml + none
         : guestCard;
-      paintPair(searching, occ, answers);
+      paintPair(searching, occ);
       if (!bodyEl.dataset.risen) {
-        const risers = [...bodyEl.querySelectorAll('.daily-card'), ...pairEl.querySelectorAll('.daily-card')];
+        const risers = [...bodyEl.querySelectorAll('.daily-card'), ...pairEl.querySelectorAll('.daily-stack')];
         risers.forEach((el, i) => { el.style.animationDelay = staggerDelay(i); });
         if (risers.length) bodyEl.dataset.risen = '1';
       }
@@ -24658,46 +24762,16 @@
      and podcasts) a pill for each. A place's way to a page of its own (the Town Hall's Circles) is a pill at the
      foot. A card's tap, its comments and See all go to their pages, the city one step back. */
   /* THE SUNDIAL IS TODAY'S DAILY IN A SHEET (Zoe, 2026-12-12: "make sundial a menu style instead of the page"):
-     THE STANDARD SHEET over the city at the place sheet's height, the daily page's own parts (renderDaily): the
-     kicker (Daily · its time left), the prompt in the page's serif, its hint, Add yours (THE BUTTON's commit, while
-     you can still answer), then the answers as the page's tile grid. A tile goes to its post and Add yours to the
-     composer, the city one step back. */
+     THE STANDARD SHEET over the city at the place sheet's height, holding Discover's own stack
+     (mountDailyStack, 2026-12-24). A card goes to its post and Add yours to the composer, the city one step back. */
   function openDailySheet() {
     if (sheetOpen) return;
     const occ = todaysDaily();
     if (!occ) return;
-    const me = Store.session();
-    const open = dailyIsOpen(occ);
-    const answers = dailyAnswers(occ);
-    const fenced = (name) => Store.isPrivate(name) && name !== me && Store.friendStatus(name) !== 'friends';
-    const tiles = answers.map(p => ({ user: Store.user(p.author), post: p })).filter(t => t.user);
-    const canAnswer = open && Store.isAuthed() && !myAnswer(occ, answers);
     openSheet({
       scrimClass: 'sheet-scrim--place sheet-scrim--daily',
-      head:
-        `<div class="dl-head" data-type="${esc(occ.type)}">` +
-          `<p class="masthead-kicker dl-kicker">Daily<span class="daily-sep" aria-hidden="true">·</span>${open ? esc(dailyLeft(occ)) : 'closed'}</p>` +
-          `<p class="masthead-title masthead-title--daily dl-prompt">${esc(occ.prompt)}</p>` +
-          (occ.hint ? `<p class="dl-hint">${esc(occ.hint)}</p>` : '') +
-          (!canAnswer ? '' : askable(occ) ? dailyAskEl()
-            : `<button class="publish-fill dl-answer" type="button">${DAILY_CTA}</button>`) +
-        `</div>` +
-        `<div class="dl-body">` +
-          (tiles.length
-            ? `<div class="pgrid">${tiles.map(t => ptileEl(t, fenced(t.user.username))).join('')}</div>`
-            : `<p class="feed-empty">${open ? 'Nobody’s answered yet. Go first?' : 'This one went by without an answer.'}</p>`) +
-        `</div>`,
-      wire: (scrim, close) => {
-        const body = scrim.querySelector('.dl-body');
-        requestAnimationFrame(() => {
-          if (!body.isConnected) return;
-          dealMasonry(body.querySelector('.pgrid'), true);
-          wireFrameFades(body);
-          wireTileLikes(body, tiles);
-        });
-        scrim.querySelector('.dl-answer')?.addEventListener('click', () => close(() => answerDaily(occ)));
-        wireDailyAsk(scrim, occ, () => close(() => go(`#/daily/${encodeURIComponent(occ.slug)}`)));
-      },
+      head: `<div class="daily-host"></div>`,
+      wire: (scrim, close) => mountDailyStack(scrim.querySelector('.daily-host'), { leave: close }),
     });
   }
 
@@ -30646,7 +30720,11 @@
     const answered = answeringDaily;
     answeringDaily = null;
     if (answered && (res.post.tags || []).includes(answered.tag)) {
-      go(`#/daily/${encodeURIComponent(answered.slug)}`);
+      // Back to the question: Discover's top, your answer the first card.
+      dailyPicked = null;
+      dailyTops.delete(answered.day);
+      pathScroll.delete('#/discover');
+      go('#/discover');
       return;
     }
     // A post in a circle goes home to the circle: My Circle is not where it is.
@@ -35080,8 +35158,6 @@
       pinDragOff?.(); pinDragOff = null;
       pinsRepaint = null;
     }
-    // And a daily's wall of answers, which is the same grid a third time.
-    if (!path.startsWith('#/daily/')) dailyResizeOff?.();
     // Leaving the song picker takes its pending question with it: a debounce
     // that fires after you've gone asks iTunes for a page nobody is reading,
     // and an in-flight search resolves into a node that isn't in the document.

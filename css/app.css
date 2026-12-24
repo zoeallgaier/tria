@@ -2052,7 +2052,6 @@ body.toolbar-field .toolbar-actions { margin-left: var(--toolbar-gap); }
 .account,
 .notif-list,
 .requests,
-.daily-lede,
 .daily-banner,
 .chat-pane,
 .chat-note,
@@ -8126,62 +8125,164 @@ button.card-song-play:active { transform: scale(0.9); }
 .daily-ask-field:focus { outline: none; border-color: var(--accent); }
 .daily-ask .daily-ask-error { margin: 0; text-align: start; }
 .daily-ask .daily-answer { width: 100%; min-height: 52px; margin-left: 0; font-size: 0.95rem; }
-/* On its page, between the hint and the answers, on the nameplate's axis. */
-.view--daily .daily-lede:has(+ .daily-ask) { margin-bottom: 1.2rem; }
-.view--daily > .daily-ask { max-width: var(--feed-width); margin: 0 auto 2.2rem; }
-.view--daily .daily-ask-field,
-.dl-head .daily-ask-field { background: var(--surface); }
-.dl-head .daily-ask { margin-top: 1rem; }
 /* Already answered (one each): the invitation is spent and nothing replaces it.
    There's no "yours is in" line here — the faces and the count already moved when
    you posted, and a card that narrates your own action back to you is talking
    about the app instead of about the room. */
 
-/* ── The daily's own page ─────────────────────────────────────────────────────
-   Discover held to one question: the prompt as the nameplate and the answers
-   dealt into the same masonry grid. The prompt is a SENTENCE, so it can't take
-   the display size a one-word nameplate wears — it steps down to roughly a post
-   headline. The page used to wash in the daily's hue so opening the card read as
-   stepping into it, and the wash is retired with the other full-screen ones (see
-   .ambient). What ties the card to the page it opens is now the "Add yours"
-   pill: the same button, in the same gradient, in the card's foot and then in
-   this page's bar. */
-/* The masthead's own clearance, for a prompt with no hint under it. */
-.view--daily .masthead { margin-bottom: 2.4rem; }
-/* The hint belongs to the title, not to the page. The masthead's page-level gap
-   moves to the BOTTOM of the lede so the two sit as one block: 0.7rem between
-   them (the masthead's own padding, all that's left once the margin goes) and
-   the full clearance below. Before this they were 1.7rem apart and 1.9rem off
-   the grid, which left the caption floating exactly halfway between the question
-   it explains and the answers it doesn't. */
-.view--daily .masthead:has(+ .daily-lede) { margin-bottom: 0; }
-/* The status line: "Daily · 6h left", and since 1.3 nothing else — it was a
-   space-between ROW with the invitation at its right end, and the invitation is
-   in the bar now, so it goes back to being one line of type. Plain grey,
-   matching the composer banner's subtitle. It stayed grey when the wash stopped
-   drifting: any type answers any prompt, so the prompt's nominal hue is only a
-   colour, not an instruction, and a kicker wearing it would be making a promise
-   about the answer the feature stopped making. */
-.view--daily .masthead-kicker { color: var(--muted); }
-.masthead-title--daily {
-  display: block;
-  font-size: clamp(1.9rem, 3.4vw, 2.7rem);
-  line-height: 1.08;
+/* ── THE DAILY'S STACK (mountDailyStack, Zoe, 2026-12-24) ────────────────────
+   "a cute swipable stack of cards for daily answers". The question on the bare
+   paper, the answers a stack of tall cards under it, then Add yours and the
+   suggestion. No box round the whole: the cards are the boxes. */
+.daily-stack {
+  position: relative;
+  max-width: var(--feed-width);
+  margin: 0 auto;
+  text-align: center;
 }
-/* Capped and centred with the masthead (it joins the shared content-block list
-   above), then inset to the same axis its type sits on. Both are needed: the cap
-   puts it in the same column, the inset lines its first letter up with the
-   nameplate's. Without the cap it ran the full width of the view and started
-   113px to the left of the title it captions. */
-.daily-lede {
-  margin-bottom: 2.6rem;
-  padding: 0 var(--inset);
-  font-size: 0.92rem;
+.daily-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 0.35rem; }
+.daily-stack .daily-kicker { margin: 0; }
+.daily-days { display: flex; gap: 1.1rem; }
+.daily-day {
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 0.95rem;
   color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--dur-micro);
 }
-/* Nothing sits beside the prompt, and nothing sits beside the kicker either any
-   more: the invitation went to the kicker line first and then up into the bar
-   (.toolbar-cta). Both rows are just what they say. */
+.daily-day[aria-pressed="true"] { font-weight: 700; color: var(--text); }
+.daily-left { font-size: 0.82rem; color: var(--muted); }
+section.daily-stack > .daily-prompt { margin: 0; font-size: clamp(1.7rem, 7vw, 2.1rem); text-wrap: balance; overflow-wrap: anywhere; }
+section.daily-stack > .daily-hint { display: block; margin: 0.5rem 0 0; font-size: 0.86rem; }
+
+.daily-deck {
+  position: relative;
+  width: min(76%, 18.5rem);
+  height: 20.5rem;
+  margin: 1.15rem auto 0;
+  touch-action: pan-y;                    /* sideways is the stack's */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+  outline-offset: 0.5rem;
+}
+.daily-deck.is-dragging { cursor: grabbing; }
+.daily-ans {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  transition: transform var(--dur-move) var(--ease), opacity var(--dur-move) var(--ease), visibility var(--dur-move);
+}
+.daily-deck.is-dragging .daily-ans { transition: none; }
+.daily-ans .ptile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  text-align: start;
+  border-radius: var(--radius-soft);
+  animation: none;
+}
+.daily-ans .ptile-go { flex: 1; min-height: 0; display: flex; -webkit-user-drag: none; }
+.daily-ans .ptile-face { flex: 1; min-width: 0; }
+.daily-ans .ptile-face--media { aspect-ratio: auto !important; }      /* the stamp is the grid's */
+.daily-ans .ptile-face--media img { -webkit-user-drag: none; position: absolute; inset: 0; }
+.daily-ans .ptile-face--say {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.2rem 1.3rem 0.6rem;
+  background: none;
+  border: 0;
+}
+.daily-ans .ptile-say { font-size: 1.08rem; line-height: 1.42; -webkit-line-clamp: 9; line-clamp: 9; overflow-wrap: anywhere; }
+.daily-ans.is-short .ptile-say { font-size: 1.4rem; line-height: 1.3; }
+.daily-ans .ptile-foot { padding: 0.7rem 1rem 0.8rem; opacity: calc(1 - var(--under, 0)); transition: opacity var(--dur-move) var(--ease); }
+.daily-deck.is-dragging .ptile-foot { transition: none; }
+.daily-said {
+  margin: 0 0 0.45rem;
+  font-size: 0.92rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Room for the cards peeking out below. */
+.daily-where { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 1.4rem; margin-top: 2.1rem; }
+.daily-deck:has(> .daily-ans:only-child) + .daily-where { margin-top: 0.8rem; }
+/* A finger swipes; a mouse and a screen reader get the two arrows. */
+.daily-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--text);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.daily-step svg { width: 18px; height: 18px; }
+.daily-step--next svg { transform: scaleX(-1); }
+.daily-step:disabled { opacity: 0.25; cursor: default; }
+.daily-deck:has(> .daily-ans:only-child) + .daily-where .daily-step { display: none; }
+@media (hover: none) {
+  .daily-step { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+.daily-none {
+  display: grid;
+  place-items: center;
+  width: min(76%, 18.5rem);
+  min-height: 9rem;
+  margin: 1.15rem auto 0;
+  padding: 1.2rem;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-soft);
+}
+.daily-none p { margin: 0; text-wrap: balance; }
+.daily-stack .daily-answer { width: 100%; min-height: 52px; margin: 1rem 0 0; font-weight: 700; font-size: 0.95rem; }
+.daily-stack .daily-ask { margin-top: 1rem; }
+.daily-stack .daily-ask .daily-answer { margin-top: 0; }
+.daily-stack .daily-ask-field { background: var(--surface); }
+
+/* The suggestion: a field with its Send inside, quiet until there are words. */
+.daily-suggest { margin-top: 0.7rem; }
+.daily-suggest-row { position: relative; }
+.daily-suggest .daily-suggest-field { min-height: 52px; padding-inline: 1.15rem 5.4rem; }
+.daily-suggest-send {
+  position: absolute;
+  inset: 4px 4px 4px auto;
+  min-width: 4.4rem;
+  min-height: 0;
+  padding: 0 1rem;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: 0.88rem;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-micro), visibility var(--dur-micro);
+}
+.daily-suggest.is-filled .daily-suggest-send { opacity: 1; visibility: visible; }
+.daily-suggest-said { margin: 0.5rem 0 0; font-size: 0.86rem; line-height: 1.4; color: var(--muted); }
+.daily-suggest-said:empty { display: none; }
+.daily-suggest-said.is-bad { color: var(--danger); }
+
+.discover-pair:has(> .daily-stack) { display: block; }
+.discover-pair[hidden] { display: none; }
+.discover-pair:not(.is-still) > .daily-stack { animation: rise var(--dur-slow) var(--ease) backwards; }
+@media (prefers-reduced-motion: reduce) {
+  .discover-pair > .daily-stack { animation: none; }
+  .daily-ans { transition: none; }
+}
 
 /* ── The chip on an answer's own card ─────────────────────────────────────────
    What a daily answer wears in the tag row instead of the `daily-<slug>` join
@@ -10740,19 +10841,6 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 }
 .pl-list[aria-pressed="false"] { color: var(--muted); }
 .pl-list[aria-pressed="true"] { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
-/* The sundial's sheet (openDailySheet): the daily page's kicker and serif
-   prompt, centred like a place's head, Add yours as a pill, the tile grid. */
-.dl-head { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0.5rem 0.5rem 1.1rem; }
-.dl-kicker { margin-bottom: 0.6rem; }
-.dl-prompt { font-size: clamp(1.7rem, 7vw, 2.1rem); line-height: 1.1; margin: 0; }
-.dl-hint { margin: 0.7rem 0 0; font-size: 0.92rem; line-height: 1.4; color: var(--muted); }
-.dl-answer {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-height: 44px; margin-top: 1rem; padding: 0.4rem 1.4rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.95rem; font-weight: 700; line-height: 1;
-}
-.dl-body .feed-empty { margin: 1.5rem 0; text-align: center; }
 .pl-feed { max-width: none; margin: 0; padding: 0; }
 .pl-feed .feed-empty { margin: 2rem 0; text-align: center; }
 .pl-foot { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; padding: 1rem 0 0.5rem; }
@@ -12268,7 +12356,7 @@ body[data-ambient="none"] .pf-row-swatch {
   /* Already inset by .view here, so the type-axis padding comes back off: on a
      phone the title and the page's own blocks sit on the view's inset and no
      second one is wanted. */
-  .masthead, .nowplaying, .daily-lede, .daily-banner { padding-inline: 0; }
+  .masthead, .nowplaying, .daily-banner { padding-inline: 0; }
   /* The rail breaks out past .view's own gutter so a square caught mid-scroll
      runs to the screen edge, and opens flush with the page. */
   .np-strip { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); }

@@ -4,6 +4,36 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The daily is a stack of cards (2026-12-24)
+
+Zoe: "redesign the dailies card. we need an input available at all times for
+people to type new dailies to add. Honestly instead of a whole page, a cute
+swipable stack of cards for daily answers could be cool. and maybe a way to view
+yesterdays".
+
+`mountDailyStack` fills `#discover-pair`: **Today and Yesterday** over the
+question, how long is left, the question and its hint on the bare paper, then
+the answers as a stack of tall cards, newest on top (`wireDailyDeck`). Left is
+the next, right brings the last one back, the two behind peek out tilted
+(`DECK_TILT`). **It ends, it never loops**, and "2 of 5" says where you are. A
+card is the grid's tile (`ptileEl`): its face opens the post, its name the
+person, its heart likes. Where you were in each day's stack is kept
+(`dailyTops`). Yesterday only reads. A mouse and VoiceOver get two arrows, the
+keyboard its arrow keys. Only pictures within three cards of the top are fetched.
+
+Under it, Add yours until you have (an answer lands back here, yours on top),
+then **Suggest a daily, always there** signed in (`dailySuggestEl`): straight
+into the queue with no post, by `supabase/daily-suggest.sql`
+([data.md](data.md)). Only the Friday ask, until you answer it, stands in for
+it, being the same field.
+
+**Nothing on Discover leads to the daily's page any more.** `#/daily/<slug>` is
+the same stack by itself, for an answer's chip and links already sent, and the
+sundial's sheet in Mini City holds it too. The old card (`dailyCardEl`), the
+page's tile grid and its bar's Add yours are gone; `.daily-card` stays, the
+material of the circle and guest cards. The notes below that speak of the
+daily's card are history.
+
 ## No circles card (2026-12-23)
 
 Zoe, once Circles was on the Moments rail again: "remove the circles card from

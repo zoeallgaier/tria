@@ -85,7 +85,7 @@ const Store = (() => {
                          communities: [], communityMembers: [], communitiesReady: false,
                          communityToolsReady: false, communityInvites: [], communityPrivacyReady: false,
                          communityAccentReady: false, favCircles: [], favCirclesReady: false,
-                         askedDailies: [], dailyAskReady: false });
+                         askedDailies: [], dailyAskReady: false, dailySuggestReady: false });
   let state = empty();
 
   /* ── A write that lands mid-load ────────────────────────────────────────────
@@ -673,11 +673,15 @@ const Store = (() => {
       sb.auth.getSession().then(({ data }) => sb.from('daily_questions')
         .select('slug, prompt, on_day' + (data && data.session ? ', user_id' : ''))
         .order('on_day', { ascending: false }).limit(1000)),
+      // Whether a daily can be suggested yet (daily-suggest.sql): asked with
+      // nothing in it, it files nothing. The same latch.
+      sb.auth.getSession().then(({ data }) => !(data && data.session) ? null
+        : state.dailySuggestReady ? { error: null } : sb.rpc('suggest_daily', { question: '' })),
     ]);
     // Signed out while this was in the air: the world it answers no longer has
     // an owner, so none of it may be written anywhere.
     if (gen !== worldGen) return;
-    const [u, p, c, l, cl, sg, mo, tk, h, pv, f, fd, pa, bl, ch, cc, cm, ct, cs, ci, ca, cf, dq] = read;
+    const [u, p, c, l, cl, sg, mo, tk, h, pv, f, fd, pa, bl, ch, cc, cm, ct, cs, ci, ca, cf, dq, ds] = read;
     // A read that FAILED must not read as "there's nothing there". This whole
     // load is a full replace, so one erroring table used to blank that table's
     // content everywhere — a live comment thread turning into an empty box, with
@@ -820,6 +824,8 @@ const Store = (() => {
         slug: row.slug, prompt: row.prompt, day: row.on_day, by: nameById.get(row.user_id) || null,
       }));
     } else if (isMissing(dq.error)) state.dailyAskReady = false;
+    if (ds && !ds.error) state.dailySuggestReady = true;
+    else if (ds && isMissing(ds.error)) state.dailySuggestReady = false;
     // A missing function reads as no counts, and the page draws none.
     state.communitySizes = new Map((cs && !cs.error && cs.data || [])
       .map(r => [r.community_id, Number(r.members) || 0]));
@@ -2239,6 +2245,21 @@ const Store = (() => {
     if (/daily_length/.test(m)) return 'A daily is one question, 8 to 120 characters.';
     return null;
   };
+  /* A daily suggested any day (daily-suggest.sql): straight into the same
+     queue, no post. The database answers a word, and these are its sentences. */
+  const dailySuggestReady = () => state.dailySuggestReady === true && !!state.session;
+  const SUGGEST_SAID = {
+    length: dailyRefusal({ message: 'daily_length' }),
+    not_pg: dailyRefusal({ message: 'daily_not_pg' }),
+    asked: 'Someone already thought of that one. Got another?',
+    full: 'You have three in already. Send more in a few days.',
+  };
+  async function suggestDaily(question) {
+    if (!state.session) return { ok: false, error: 'You need to be signed in.' };
+    const { data, error } = await sb.rpc('suggest_daily', { question });
+    if (error) return { ok: false, error: null };
+    return data === 'ok' ? { ok: true } : { ok: false, error: SUGGEST_SAID[data] || null };
+  }
 
   async function createPost(data, { onProgress } = {}) {
     const me = state.session;
@@ -5061,7 +5082,7 @@ const Store = (() => {
     // Blocking
     isBlocked, block, unblock,
     // Compose
-    dailyAskReady, askedDaily, askedDailyBySlug,
+    dailyAskReady, askedDaily, askedDailyBySlug, dailySuggestReady, suggestDaily,
     createPost, deletePost, updatePost, uploadPhoto, dropUploads,
     // Reposts
     createRepost, undoRepost, originalOf, repostable, repostedByMe, myRepostOf,
