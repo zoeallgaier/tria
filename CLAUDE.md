@@ -162,10 +162,9 @@ The bullets below are what to know before you open it.
   person, stacked; unseen wears the poster's ring. The viewer: tap to step,
   pull down to close, pull up to Reply (a DM), sideways a page drag. Nothing
   advances by itself. Photos and clips edge to edge with a folded caption.
-- **The rail holds two places**: Mini Heights (2026-12-19; CyberDefense's Base left 2026-12-23),
-  the game's own art (`node gen-rail-buildings.mjs` into `games/rail/`), then
-  Circles (back 2026-12-23), the Explore circles card's three discs (the Daily left 2026-12-23). Mini
-  Heights is seven storeys. **They come first**
+- **The rail holds two places**: Mini Heights (2026-12-19), the game's own art
+  (`node gen-rail-buildings.mjs` into `games/rail/`), seven storeys, then Circles,
+  three glass orbs (2026-12-24, `RAIL_CIRCLES`, `.np-glass`). **They come first**
   (2026-12-20): the places, then you (your face, named Your moments with none up),
   then your people, in an 84 cell; seen wears a thin grey ring. A hold takes a
   place off, Edit profile's Places on Moments puts it back (`railOff`).

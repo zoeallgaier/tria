@@ -17967,9 +17967,16 @@
     // The Daily was a third for an evening (2026-12-23) and left (Zoe: "remove dailies from moments bar").
     const off = railOff();
     return (off.has('triacity') ? '' : place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`)) +
-      (off.has('circles') || !exploreList().length ? '' : place('circles', 'Circles', `<span class="np-place-venn">${vennDiscsHtml(RAIL_VENN_PX)}</span>`));
+      (off.has('circles') || !exploreList().length ? '' : place('circles', 'Circles', RAIL_CIRCLES));
   }
-  const RAIL_VENN_PX = 5;    // px to a unit of the mark: 74 wide, a face's width (.np-place-venn)
+  /* CIRCLES' MARK (Zoe, 2026-12-24: "make the mini city and circles icon the same visual family and make it
+     on brand to tria but also kinda frutiger modern"): the mark's three circles as glass orbs (.np-glass in
+     app.css), blue, pink and Tria's teal, beside Mini Heights' own glass. Mini City was three glass towers
+     for an hour (Zoe: "mini city looks bad", "use the old mini city building"). [colour, x, y] in 74 by 72. */
+  const RAIL_CIRCLES = `<span class="np-mark">` +
+    [['blue', 0, 1], ['pink', 30, 1], ['tria', 15, 27]].map(([tone, x, y], i) =>
+      `<span class="np-glass np-glass--${tone}" style="--x:${x}px;--y:${y}px;` +
+        `--float:${(7 + i * 1.3).toFixed(1)}s;--float-at:${(-i * 2.7).toFixed(1)}s"></span>`).join('') + `</span>`;
 
   /* TAKING A PLACE OFF THE RAIL (Zoe, 2026-12-20: "if I hold down on mini city or cyber defense or
      circles, allow me to remove it (or add back from profile settings)"). A hold on a place raises a

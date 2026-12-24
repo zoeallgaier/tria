@@ -4,6 +4,24 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Circles in glass (2026-12-24)
+
+Zoe: "make the mini city and circles icon the same visual family and make it on
+brand to tria but also kinda frutiger modern." **Circles is three glass orbs**
+(`RAIL_CIRCLES` in app.js, `.np-glass` in app.css): the mark's three circles,
+blue, pink and Tria's teal ramp in front, see-through where they cross, a white
+rim, one soft highlight and a light from below, each on its slow float, in fixed
+colours. **Mini City keeps Mini Heights' own art**: three glass towers in the
+same material were tried and taken out the same day (Zoe: "mini city looks bad",
+"use the old mini city building"). A hard-edged gloss was dropped too. The
+Explore circles card keeps its flat Venn (`vennDiscsHtml`), unused.
+
+Zoe, same day: "there should be less padding between mini city and circles."
+**Mini City's cell is 67, not 84**: the building's 57 and a face's 5 a side, so
+the gap to Circles is the gap between two faces. Then "give a bit more breathing
+room for all elements in the row": **the rail's gap is 14px**, the gutter's, from
+0.7rem (11). Much more and the fifth face stops peeking in on a 402 phone.
+
 ## The daily off the rail (2026-12-23)
 
 Zoe: "remove dailies from moments bar." **The rail's places are Mini City and

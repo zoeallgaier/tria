@@ -5860,7 +5860,10 @@ button.poll-option:disabled { cursor: default; }
 }
 .np-strip {
   display: flex;
-  gap: 0.7rem;
+  /* The gutter's own 14 (Zoe, 2026-12-24: "a bit more breathing room for all
+     elements in the row"), from 0.7rem. Much more and the fifth face stops
+     peeking in at 402 wide. */
+  gap: 14px;
   overflow-x: auto;
   /* Keeps the swipe INSIDE the rail: without it, running out of squares hands
      the gesture on, and in the installed app the thing waiting to catch a
@@ -6093,14 +6096,50 @@ button.poll-option:disabled { cursor: default; }
    84 cell both are drawn at 0.8 of that, 57 by 74 over 78 by 58, and follow
    the cell down by --np-k, as Circles' Venn does. */
 .np-place-art img { display: block; width: calc(57px * var(--np-k)); height: calc(74px * var(--np-k)); }
+/* Its cell is the building and a face's 5px a side, so it sits as close to
+   Circles as two faces do (Zoe, 2026-12-24: "less padding between mini city
+   and circles"). */
+.np-item.np-place:has(img[srcset*="minicity"]),
+.np-place-art:has(> img[srcset*="minicity"]) { width: calc(57px * var(--np-k) + 10px); }
 .np-place-art img.np-place-px { width: calc(78px * var(--np-k)); height: calc(58px * var(--np-k)); image-rendering: pixelated; }
-.np-place-art > .np-place-venn { transform: scale(var(--np-k)); }
-/* CIRCLES (Zoe, 2026-12-23): the Explore circles card's Venn (.cxm-node),
-   74 wide like a face (RAIL_VENN_PX) and centred in the 84 as a face is, not
-   stood on the foot line: three discs are a mark, not a building. */
-.np-place-art:has(> .np-place-venn) { align-items: center; padding-bottom: 0; }
-.np-place-venn { position: relative; display: block; flex: none; width: 74px; height: 70px; isolation: isolate; pointer-events: none; }
-
+/* CIRCLES (Zoe, 2026-12-24: "on brand to tria but also kinda frutiger
+   modern"): three glass orbs in Tria's mark's geometry (RAIL_CIRCLES), blue,
+   pink and Tria's teal, see-through where they cross, to sit beside Mini
+   Heights' own glass. One soft highlight and a light from below, no more. 74
+   wide like a face and centred in the cell, where the building stands. */
+.np-place-art:has(> .np-mark) { align-items: center; padding-bottom: 0; }
+.np-mark { position: relative; display: block; flex: none; width: 74px; height: 72px; isolation: isolate; pointer-events: none; transform: scale(var(--np-k)); }
+.np-glass {
+  --g-hi: var(--brand-start);
+  --g-lo: var(--brand-end);
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 75% 45% at 50% 104%, rgba(255, 255, 255, 0.6), transparent),
+    linear-gradient(165deg,
+      color-mix(in srgb, var(--g-hi) 80%, transparent),
+      color-mix(in srgb, var(--g-lo) 72%, transparent));
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    inset 0 -3px 7px color-mix(in srgb, var(--g-hi) 60%, transparent),
+    0 2px 5px color-mix(in srgb, var(--g-hi) 26%, transparent);
+}
+.np-glass--blue { --g-hi: #2f8df5; --g-lo: #5cc8ff; }
+.np-glass--pink { --g-hi: #f5609f; --g-lo: #ffa3c4; }
+/* The highlight, a cap of light inside the top edge. */
+.np-glass::before {
+  content: '';
+  position: absolute;
+  inset: 1.5px;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 62% 20px at 42% 3px, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.28) 55%, transparent);
+}
+.np-mark .np-glass { animation: cxm-float var(--float, 8s) ease-in-out var(--float-at, 0s) infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .np-mark .np-glass { animation: none; } }
 
 /* The Moments tip under the rail (a .tip, below). Cards here keep Discover's
    one gap (0.95rem): rail to tip, tip to a plan. */
