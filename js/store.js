@@ -84,7 +84,8 @@ const Store = (() => {
                          chats: [], chatMembers: [], messages: [], messageHearts: [], chatsReady: false, activityChats: [],
                          communities: [], communityMembers: [], communitiesReady: false,
                          communityToolsReady: false, communityInvites: [], communityPrivacyReady: false,
-                         communityAccentReady: false, favCircles: [], favCirclesReady: false });
+                         communityAccentReady: false, favCircles: [], favCirclesReady: false,
+                         askedDailies: [], dailyAskReady: false });
   let state = empty();
 
   /* ── A write that lands mid-load ────────────────────────────────────────────
@@ -666,11 +667,17 @@ const Store = (() => {
       sb.auth.getSession().then(({ data }) => data && data.session
         ? readAll('community_favorites', ['community_id', 'user_id'])
         : null),
+      // Dailies people wrote (daily-questions.sql): the ones that have run and
+      // tomorrow's. A missing table is the answer to whether anyone is asked
+      // for one yet. Who wrote it is only for someone signed in.
+      sb.auth.getSession().then(({ data }) => sb.from('daily_questions')
+        .select('slug, prompt, on_day' + (data && data.session ? ', user_id' : ''))
+        .order('on_day', { ascending: false }).limit(1000)),
     ]);
     // Signed out while this was in the air: the world it answers no longer has
     // an owner, so none of it may be written anywhere.
     if (gen !== worldGen) return;
-    const [u, p, c, l, cl, sg, mo, tk, h, pv, f, fd, pa, bl, ch, cc, cm, ct, cs, ci, ca, cf] = read;
+    const [u, p, c, l, cl, sg, mo, tk, h, pv, f, fd, pa, bl, ch, cc, cm, ct, cs, ci, ca, cf, dq] = read;
     // A read that FAILED must not read as "there's nothing there". This whole
     // load is a full replace, so one erroring table used to blank that table's
     // content everywhere — a live comment thread turning into an empty box, with
@@ -807,6 +814,12 @@ const Store = (() => {
       state.favCirclesReady = true;
       state.favCircles = (cf.data || []).map(row => String(row.community_id));
     } else if (cf && isMissing(cf.error)) state.favCirclesReady = false;
+    if (!dq.error) {
+      state.dailyAskReady = true;
+      state.askedDailies = (dq.data || []).map(row => ({
+        slug: row.slug, prompt: row.prompt, day: row.on_day, by: nameById.get(row.user_id) || null,
+      }));
+    } else if (isMissing(dq.error)) state.dailyAskReady = false;
     // A missing function reads as no counts, and the page draws none.
     state.communitySizes = new Map((cs && !cs.error && cs.data || [])
       .map(r => [r.community_id, Number(r.members) || 0]));
@@ -2213,6 +2226,20 @@ const Store = (() => {
     if (paths.length) sb.storage.from('media').remove(paths).catch(() => {});
   }
 
+  /* DAILIES PEOPLE WRITE (daily-questions.sql). An answer to "What should the
+     next daily be?" is a note tagged `daily-next`, and the database reads it: a
+     question that isn't PG is refused along with its post, and these are the
+     words for that. `askedDaily` is the question running on a day, if one is. */
+  const dailyAskReady = () => state.dailyAskReady === true;
+  const askedDaily = (day) => state.askedDailies.find(q => q.day === day) || null;
+  const askedDailyBySlug = (slug) => state.askedDailies.find(q => q.slug === slug) || null;
+  const dailyRefusal = (error) => {
+    const m = String((error && error.message) || '');
+    if (/daily_not_pg/.test(m)) return 'Keep it PG, and just words. Try asking it another way.';
+    if (/daily_length/.test(m)) return 'A daily is one question, 8 to 120 characters.';
+    return null;
+  };
+
   async function createPost(data, { onProgress } = {}) {
     const me = state.session;
     if (!me) return { ok: false, error: 'You need to be signed in.' };
@@ -2283,6 +2310,8 @@ const Store = (() => {
     }
 
     const { data: inserted, error } = await sb.from('posts').insert(row).select().single();
+    const notDaily = dailyRefusal(error);
+    if (notDaily) return { ok: false, error: notDaily };
     if (error && row.moment) {
       // A DB without add-moments.sql refuses the column by name.
       dropUploads([row.image, row.poster, ...(row.images || [])]);
@@ -2610,7 +2639,7 @@ const Store = (() => {
     }
 
     const { data: updated, error } = await sb.from('posts').update(patch).eq('id', id).select().single();
-    if (error) return { ok: false, error: 'Couldn’t save, try again.' };
+    if (error) return { ok: false, error: dailyRefusal(error) || 'Couldn’t save, try again.' };
     const fresh = mapPost(updated, nameMap());
     // map, not upsert: if the post isn't in the world we just read it was
     // deleted somewhere else, and an edit shouldn't resurrect it.
@@ -5032,6 +5061,7 @@ const Store = (() => {
     // Blocking
     isBlocked, block, unblock,
     // Compose
+    dailyAskReady, askedDaily, askedDailyBySlug,
     createPost, deletePost, updatePost, uploadPhoto, dropUploads,
     // Reposts
     createRepost, undoRepost, originalOf, repostable, repostedByMe, myRepostOf,

@@ -1257,6 +1257,25 @@
       main.innerHTML = headHtml('Dailies') + `<div class="callout">${why}</div>`;
       return;
     }
+    // What people wrote (daily-questions.sql): the ones with a day, then the
+    // queue. Its own call, so the page still draws before that file has run.
+    let asked = null, askedWhy = '';
+    try { asked = await call('admin_daily_questions'); } catch (err) {
+      askedWhy = missing(err) ? 'Run <b>supabase/daily-questions.sql</b> to let people write dailies.'
+        : 'Couldn\'t load these. ' + esc(err?.message || '');
+    }
+    const askedRow = (q) => {
+      const when = q.onDay == null ? (q.pulled ? 'Pulled' : 'Waiting')
+        : `${q.onDay === asked.today ? 'Today' : esc(day(q.day))}${q.pulled ? ', pulled, the automated daily runs instead' : ''}`;
+      return row({
+        title: esc(q.prompt), sub: [when, q.by ? '@' + esc(q.by) : 'Account deleted'].join(' · '),
+        val: `<button class="linkish" type="button" data-ask="${esc(q.id)}" data-pull="${q.pulled ? '' : '1'}">${q.pulled ? 'Put back' : 'Pull'}</button>`,
+      });
+    };
+    const askedHtml = `<div class="section">${sectionHead('From people', 'Asked a day at a time. Pull one and the automated daily runs instead.')}` +
+      (asked ? list((asked.questions || []).length ? asked.questions.map(askedRow) : [row({ title: 'None waiting', sub: 'The automated dailies are running' })])
+        : `<div class="callout">${askedWhy}</div>`) +
+      '<p class="note" id="ask-status" role="status"></p></div>';
     const days = d.days || [];
     const todayIso = new Date().toLocaleDateString('en-CA', { timeZone: d.tz || 'America/New_York' });
     const today = days.find((r) => String(r.day).slice(0, 10) === todayIso);
@@ -1305,7 +1324,8 @@
         `<p class="daily-prompt">${esc(today.prompt)}</p>` +
         `<p class="tile-note">${fmt(today.people)} ${today.people === 1 ? 'person has' : 'people have'} answered so far` +
           (perDay != null ? `. A day averages ${fmt(perDay)}.` : '.') + '</p></div>' : '') +
-      `<div class="${today ? 'section ' : ''}grid grid--three">` +
+      askedHtml +
+      `<div class="section grid grid--three">` +
         `<div>${sectionHead('Land best', 'People a run')}<div class="card">${promptBars(best)}</div></div>` +
         `<div>${sectionHead('Land least', 'People a run')}<div class="card">${promptBars(quiet)}</div></div>` +
         `<div>${sectionHead('Answered with', '4 weeks')}<div class="card">${barChart(shareRows(d.types, TYPE_NAMES), { total: sumOf(d.types) })}</div></div>` +
@@ -1337,6 +1357,17 @@
     if (weeks.length > 1) mountLine($('c-daily-all'), weeks, { lines: [{ key: 'people', name: 'People' }, { key: 'answers', name: 'Answers' }], soFar: true,
       head: (p, i) => `<b>Week of ${esc(day(p.week))}${i === weeks.length - 1 ? ', so far' : ''}</b>`,
       label: 'People answering the daily and answers, a week at a time, all time' });
+    main.querySelectorAll('[data-ask]').forEach((b) => b.addEventListener('click', async () => {
+      if (DEMO) return;
+      b.disabled = true;
+      const { error } = await sb.rpc('admin_pull_daily', { question: b.dataset.ask, pull: !!b.dataset.pull })
+        .then((r) => r, (err) => ({ error: err }));
+      if (error) { b.disabled = false; $('ask-status').textContent = 'Couldn\'t do that, try again.'; return; }
+      delete cache['admin_daily_questions{}'];
+      delete cache['admin_dailies{}'];
+      const y = window.scrollY;
+      renderDailies().then(() => { watchTitle('Dailies'); window.scrollTo(0, y); });
+    }));
     $('more-days')?.addEventListener('click', () => {
       showAllDays = !showAllDays;
       const y = window.scrollY;
@@ -1507,6 +1538,14 @@
         nudged: nudged == null ? null : new Date(now - nudged * 86400000).toISOString(), nudges: nudged == null ? 0 : 1, stopped,
       }));
       return { asOf: new Date().toISOString(), people };
+    },
+    admin_daily_questions() {
+      const at = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
+      return { today: 160, questions: [
+        { id: 'a', prompt: 'What smell takes you straight back?', by: 'theo', onDay: 160, day: at(0), pulled: false },
+        { id: 'b', prompt: 'Who would play you in the movie?', by: 'mina', onDay: 161, day: at(1), pulled: false },
+        { id: 'c', prompt: 'What are you oddly good at?', by: 'sam', onDay: null, day: null, pulled: false },
+      ] };
     },
     admin_dailies() {
       const P = [['title', 'note', 'Give today a title.'], ['flowers', 'note', 'Who deserves their flowers today?'],

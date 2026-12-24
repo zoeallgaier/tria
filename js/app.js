@@ -16307,6 +16307,37 @@
     { slug: 'song-of-year',          type: 'find',   kind: 'retrieval',  prompt: 'Share the song that was your year.' },   // Thu Dec 31
   ];
 
+  /* ── DAILIES PEOPLE WRITE (Zoe, 2026-12-23) ────────────────────────────────
+     "Dailies should be user-submitted. make it so I can use our automated
+     dailies with a failsafe in case a raunchy question gets submitted."
+
+     Once the season is over, one day a week asks "What should the next daily
+     be?", with a field to type in beside Add yours (dailyAskEl). What you type
+     is an ordinary answer, a note, and the database puts its words in a queue
+     (daily-questions.sql); it refuses anything that isn't PG. The days between
+     run the questions people wrote (Store.askedDaily), and a day without one,
+     or whose one Zoe pulled, is the rotation's as ever. THE ROTATION IS THE
+     FAILSAFE, so never thin it out. Without that SQL none of this shows.
+
+     KEPT EQUAL BY HAND with daily-questions.sql: the first ask day (157 is
+     2027-01-01, the day after SEASON's last row), every seven days, the slug
+     `next` and its words. */
+  const ASK_FIRST_DAY = 157;
+  const ASK_EVERY = 7;
+  const ASK_DAILY = { slug: 'next', type: 'note', kind: 'report', ask: true,
+    prompt: 'What should the next daily be?',
+    hint: 'Keep it PG. If yours gets picked, everyone gets asked.' };
+  const isAskDay = (day) => day >= ASK_FIRST_DAY && (day - ASK_FIRST_DAY) % ASK_EVERY === 0;
+  // A person's question as a prompt. Its hint is who asked, only when this
+  // reader could see that person's posts anyway.
+  function askedPrompt(q) {
+    const u = q.by ? Store.user(q.by) : null, me = Store.session();
+    const shown = u && !Blocks.has(q.by)
+      && (q.by === me || !Store.isPrivate(q.by) || Store.friendStatus(q.by) === 'friends');
+    return { slug: q.slug, type: 'note', kind: 'report', prompt: q.prompt,
+      hint: !shown ? '' : q.by === me ? 'You asked this one.' : `Asked by ${u.name || u.username}.` };
+  }
+
   const DAY_MS = 86400000;
   const dailyEpochParts = () => DAILY_EPOCH.split('-').map(Number);
   // Whole days since the epoch, counted between local midnights rather than in raw
@@ -16338,6 +16369,11 @@
     if (!DAILIES.length || day < 0) return null;
     const i = day - SEASON_FIRST_DAY;
     if (i >= 0 && i < SEASON.length) return occurrenceOf(SEASON[i], day);
+    if (Store.dailyAskReady()) {
+      if (isAskDay(day)) return occurrenceOf(ASK_DAILY, day);
+      const q = Store.askedDaily(day);
+      if (q) return occurrenceOf(askedPrompt(q), day);
+    }
     return occurrenceOf(DAILIES[day % DAILIES.length], day);
   }
   const todaysDaily = () => dailyOn(dayNumber());
@@ -16369,15 +16405,19 @@
     // back to do: it counts only once that day has actually opened.
     const s = SEASON.findIndex(d => d.slug === slug);
     if (s >= 0 && SEASON_FIRST_DAY + s <= today) best = SEASON_FIRST_DAY + s;
-    // A rotation row walks back by the cycle as it always did, but the season is
-    // longer than one cycle, so the day it lands on may be one the season took
-    // over and the prompt was never actually shown. Keep stepping back until the
+    // The ask's last run, or the one day a person's question ran.
+    if (slug === ASK_DAILY.slug && today >= ASK_FIRST_DAY) best = today - (today - ASK_FIRST_DAY) % ASK_EVERY;
+    const asked = Store.askedDailyBySlug(slug);
+    if (asked && asked.day <= today) best = asked.day;
+    // A rotation row walks back by the cycle as it always did, but the day it
+    // lands on may be one the season, the ask or a person's question took over
+    // and the prompt was never actually shown. Keep stepping back until the
     // day is one the rotation really owned.
     const i = DAILIES.findIndex(d => d.slug === slug);
     if (i >= 0) {
       const n = DAILIES.length;
       for (let d = today - (((today - i) % n) + n) % n; d >= 0; d -= n) {
-        if (d < SEASON_FIRST_DAY || d >= SEASON_FIRST_DAY + SEASON.length) {
+        if ((d < SEASON_FIRST_DAY || d >= SEASON_FIRST_DAY + SEASON.length) && dailyOn(d)?.slug === slug) {
           if (d > best) best = d;
           break;
         }
@@ -16441,7 +16481,10 @@
     // this branch and every season answer silently loses its question the moment
     // it scrolls, which looks permanent and is the one failure worth naming.
     const d = SEASON.find(x => 'daily-' + x.slug === tag)
-           || DAILIES.find(x => 'daily-' + x.slug === tag);
+           || DAILIES.find(x => 'daily-' + x.slug === tag)
+           || (tag === 'daily-' + ASK_DAILY.slug ? ASK_DAILY : null);
+    const asked = d ? null : Store.askedDailyBySlug(tag.slice(6));
+    if (asked) return occurrenceOf(askedPrompt(asked), dayNumber(new Date(post._ts)));
     return d ? occurrenceOf(d, dayNumber(new Date(post._ts))) : null;
   }
 
@@ -16549,8 +16592,63 @@
 
   function answerDaily(occ) {
     if (!occ || myAnswer(occ)) return;   // one each — the UI shouldn't have offered
+    // The ask is typed where it is asked, never in the composer: from the New
+    // sheet that is its own page, the caret in its field.
+    if (askable(occ)) { askFocus = true; go(`#/daily/${encodeURIComponent(occ.slug)}`); return; }
     pendingDaily = occ;
     go('#/publish');
+  }
+
+  /* THE ASK'S FIELD (Zoe, 2026-12-23: "we'd need a type input to go with the
+     add yours daily post button"): one line to type a question in, and Add
+     yours under it, in the three places a daily is answered from (Discover's
+     card, its page, the city's sheet). It posts as the composer would at rest,
+     a note to your usual audience tagged `daily-next`. The words outlive a
+     repaint (askWords), and a refusal leaves them in the field. */
+  const ASK_MIN = 8, ASK_MAX = 120;            // daily_questions' own bounds
+  let askWords = '';
+  let askFocus = false;
+  const askable = (occ) => !!(occ && occ.ask) && Store.isAuthed();
+  const dailyAskEl = () =>
+    `<form class="daily-ask" novalidate>` +
+      `<input type="text" class="daily-ask-field" maxlength="${ASK_MAX}" value="${esc(askWords)}" ` +
+        `placeholder="Type your question" aria-label="Your question" autocomplete="off" enterkeyhint="send">` +
+      `<p class="composer-error daily-ask-error" role="alert"></p>` +
+      `<button type="submit" class="daily-answer publish-fill">${DAILY_CTA}</button>` +
+    `</form>`;
+  function wireDailyAsk(root, occ, done) {
+    const form = root && root.querySelector('.daily-ask');
+    if (!form) return;
+    const field = form.querySelector('.daily-ask-field');
+    const errEl = form.querySelector('.daily-ask-error');
+    const btn = form.querySelector('.daily-answer');
+    field.addEventListener('input', () => { askWords = field.value; errEl.textContent = ''; });
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (btn.disabled) return;
+      const words = field.value.trim().replace(/\s+/g, ' ');
+      const refuse = (msg) => { errEl.textContent = msg; hapticEvent('ERROR'); };
+      if (words.length < ASK_MIN) { refuse('Write a whole question first.'); field.focus(); return; }
+      if (!dailyIsOpen(occ)) { refuse('This one just closed.'); return; }
+      if (myAnswer(occ)) { refuse('You already added yours.'); return; }
+      if (BLOCKLIST.hits(words)) { refuse('Keep it PG, and just words. Try asking it another way.'); return; }
+      errEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Sharing…';
+      const me = Store.currentUser();
+      const res = await Store.createPost({
+        type: 'note', tags: [occ.tag], note: `<p>${esc(words)}</p>`,
+        audience: me && me.private === false ? 'public' : 'circle',
+      }).catch(() => null);
+      btn.disabled = false;
+      btn.textContent = DAILY_CTA;
+      if (!res || !res.ok) { refuse((res && res.error) || 'Couldn’t share that, try again.'); return; }
+      askWords = '';
+      field.blur();
+      hapticTwinkle();
+      justPostedId = String(res.post.id);
+      if (form.isConnected) done();
+    });
   }
 
   /* The card on Discover: ordinary glass since 1.3, where it used to be the one
@@ -16609,6 +16707,7 @@
           // waiting one tap away. A card that reports your own action back to you
           // is talking about the app instead of the room.
           (mine ? ''
+            : askable(occ) ? dailyAskEl()
             : `<button type="button" class="daily-answer publish-fill">` +
                 `${DAILY_CTA}` +
               `</button>`) +
@@ -16674,7 +16773,8 @@
     mountToolbar({
       leading: fromCity ? toolbarBackEl(CITY_HOME, 'Mini City') : toolbarBackEl('#/discover', 'Discover'),
       title: 'Daily',
-      actions: canAnswer
+      // the ask's Add yours is on the page, under its field
+      actions: canAnswer && !askable(occ)
         ? `<button type="button" class="toolbar-cta publish-fill" id="daily-answer" data-slots="2">` +
             `${DAILY_CTA}` +
           `</button>`
@@ -16685,6 +16785,7 @@
       `<section class="view view--daily" data-type="${occ.type}">` +
         mastheadEl(kicker, `<span class="masthead-title--daily">${esc(occ.prompt)}</span>`, '', { keep: true }) +
         (occ.hint ? `<p class="daily-lede">${esc(occ.hint)}</p>` : '') +
+        (canAnswer && askable(occ) ? dailyAskEl() : '') +
         `<div class="daily-body" id="daily-body"></div>` +
       `</section>`;
 
@@ -16702,6 +16803,9 @@
     // In the bar, so outside #view — same as the profile's dial and the editor's
     // chevron.
     document.getElementById('daily-answer')?.addEventListener('click', () => answerDaily(occ));
+    wireDailyAsk(view, occ, () => go(`#/daily/${encodeURIComponent(occ.slug)}`));
+    if (askFocus) view.querySelector('.daily-ask-field')?.focus({ preventScroll: true });
+    askFocus = false;
 
     // Same contract as Discover's grid: a WIDTH change re-deals the columns (the
     // count flips at the breakpoint), a height change — the iOS keyboard, the URL
@@ -23088,9 +23192,13 @@
       const show = !searching && !place && !!occ;
       pairEl.hidden = !show;
       if (!show) return;
-      pairEl.querySelector(':scope > .daily-card[data-slug]')?.remove();
+      const was = pairEl.querySelector(':scope > .daily-card[data-slug]');
+      // someone is typing in the ask's field: a repaint would take the caret
+      if (was && was.dataset.slug === occ.slug && was.querySelector('.daily-ask')?.contains(document.activeElement)) return;
+      was?.remove();
       pairEl.insertAdjacentHTML('afterbegin', dailyCardEl(occ, answers));
-      pairEl.querySelector('.daily-card[data-slug] .daily-answer')?.addEventListener('click', () => answerDaily(occ));
+      pairEl.querySelector('.daily-card[data-slug] button.daily-answer[type="button"]')?.addEventListener('click', () => answerDaily(occ));
+      wireDailyAsk(pairEl, occ, () => go(`#/daily/${encodeURIComponent(occ.slug)}`));
       pairEl.classList.add('is-single');
     }
     const squareFeed = view.querySelector('#square-feed');
@@ -24560,7 +24668,8 @@
           `<p class="masthead-kicker dl-kicker">Daily<span class="daily-sep" aria-hidden="true">·</span>${open ? esc(dailyLeft(occ)) : 'closed'}</p>` +
           `<p class="masthead-title masthead-title--daily dl-prompt">${esc(occ.prompt)}</p>` +
           (occ.hint ? `<p class="dl-hint">${esc(occ.hint)}</p>` : '') +
-          (canAnswer ? `<button class="publish-fill dl-answer" type="button">${DAILY_CTA}</button>` : '') +
+          (!canAnswer ? '' : askable(occ) ? dailyAskEl()
+            : `<button class="publish-fill dl-answer" type="button">${DAILY_CTA}</button>`) +
         `</div>` +
         `<div class="dl-body">` +
           (tiles.length
@@ -24576,6 +24685,7 @@
           wireTileLikes(body, tiles);
         });
         scrim.querySelector('.dl-answer')?.addEventListener('click', () => close(() => answerDaily(occ)));
+        wireDailyAsk(scrim, occ, () => close(() => go(`#/daily/${encodeURIComponent(occ.slug)}`)));
       },
     });
   }

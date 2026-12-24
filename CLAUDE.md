@@ -149,6 +149,9 @@ The bullets below are what to know before you open it.
   of public posts, two a person, newest first, never ranked, with two rails of
   people on a fixed rhythm (never random). `Store.canReact` is THE rule for who
   may like, comment and vote.
+- **Dailies people write** (2026-12-23): from 2027-01-01 every Friday's daily asks for the next one, typed
+  over Add yours (`ASK_DAILY`, `dailyAskEl`); picked ones run, the rotation is the failsafe
+  ([docs/data.md](docs/data.md)). Needs `daily-questions.sql` (`Store.dailyAskReady`).
 - The bar is the filter, the search field (web, never glass) and Chats; trending
   tag chips under it. Search runs people, then circles, then posts.
 
@@ -362,7 +365,8 @@ The bullets below are what to know before you open it.
   `ICON_DEEPER` in app.js; Mini City's `.ld-word` and the boot splash's wordmark;
   the web fonts and their TTF copies (`oxygen-700-latin.ttf`,
   `instrument-serif-400i-latin.ttf`); `metrics.daily_season` and app.js's
-  `SEASON`.
+  `SEASON`; `ASK_FIRST_DAY` and `ASK_EVERY` in app.js and the 157 and 7 in
+  `daily-questions.sql`.
 
 ## Copy style
 

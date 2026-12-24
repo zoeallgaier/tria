@@ -1269,6 +1269,29 @@ address and therefore a different person, and there is no way around that.
   centres with `margin-inline: auto`, and an auto cross-axis margin cancels the
   stretch inside `#feed`'s flex column, which collapsed every `flex: 1 1 0`
   column to nothing.)
+- **Dailies people write** (2026-12-23). Zoe: "Dailies should be user-submitted.
+  make it so I can use our automated dailies with a failsafe in case a raunchy
+  question gets submitted. ban swear words slurs, etc other than PG. So Maybe
+  first new dailies is 'what should the next daily be?'", and "we'd need a type
+  input to go with the add yours daily post button". `dailyOn` reads, in order:
+  SEASON, **the ask** (`ASK_DAILY`, slug `next`, day 157 = Friday 2027-01-01 and
+  every seventh day after), **a person's question** (`Store.askedDaily(day)`),
+  then the rotation. **The rotation is the failsafe**: no question that day, or
+  one Zoe pulled, and it runs as ever. The ask is typed where it is asked, a
+  field over Add yours (`dailyAskEl`, `wireDailyAsk`) on Discover's card, its
+  page and the city's sheet; the New sheet's Daily row opens its page. The
+  answer is an ordinary note tagged `daily-next`, to the composer's usual
+  audience, and the hint says a picked one is asked of everyone.
+  `supabase/daily-questions.sql` does the rest: triggers on posts with that tag
+  refuse what isn't PG (`daily_words_ok`, its word arrays are the place to add
+  one; damn, hell and crap are fine) or isn't 8 to 120 characters, and file the
+  words, one a person a week. Deleting the post takes a waiting question out,
+  editing it changes it. `schedule_dailies()` (hourly, pg_cron) fills the day
+  after tomorrow: longest waiting, from whoever has been asked least, so there
+  is about a day to **Pull** it on the admin's Dailies page. An asked daily says
+  who asked in its hint, only to readers who could see that person's posts. An
+  older build shows the rotation's prompt on these days. The first ask day, the
+  seven and the slug are kept equal by hand in app.js and the SQL.
 - **A daily is a question, and answering it is just posting.** One prompt for the
   whole room, 24h, heading Discover as a coloured glass card and opening a page
   washed in a hue. An answer is an **ordinary post carrying a `daily-<slug>`

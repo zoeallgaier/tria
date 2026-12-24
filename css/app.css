@@ -8058,6 +8058,41 @@ button.card-song-play:active { transform: scale(0.9); }
   font-size: 0.95rem;
 }
 .daily-count:empty { display: none; }
+/* THE ASK'S FIELD (dailyAskEl, Zoe, 2026-12-23): "What should the next daily
+   be?" is typed right where it is asked, one line over Add yours. The box is
+   every form's (.field input). Over the card's stretched link, like the pill. */
+.daily-ask {
+  position: relative;
+  z-index: 1;
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.daily-ask-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-size: 1rem;                 /* 16px, never less: iOS zooms into anything smaller */
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-field);
+  transition: border-color var(--dur-micro);
+}
+.daily-ask-field::placeholder { color: var(--muted); opacity: 0.6; }
+.daily-ask-field:focus { outline: none; border-color: var(--accent); }
+.daily-ask .daily-ask-error { margin: 0; text-align: start; }
+.daily-ask .daily-answer { width: 100%; min-height: 52px; margin-left: 0; font-size: 0.95rem; }
+/* On its page, between the hint and the answers, on the nameplate's axis. */
+.view--daily .daily-lede:has(+ .daily-ask) { margin-bottom: 1.2rem; }
+.view--daily > .daily-ask { max-width: var(--feed-width); margin: 0 auto 2.2rem; }
+.view--daily .daily-ask-field,
+.dl-head .daily-ask-field { background: var(--surface); }
+.dl-head .daily-ask { margin-top: 1rem; }
 /* Already answered (one each): the invitation is spent and nothing replaces it.
    There's no "yours is in" line here — the faces and the count already moved when
    you posted, and a card that narrates your own action back to you is talking
