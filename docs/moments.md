@@ -4,19 +4,15 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
-## The daily on the rail (2026-12-23)
+## The daily off the rail (2026-12-23)
 
-Zoe: "put the daily in the moments row." **The rail's places are Mini City,
-Circles and Daily**, then you, then your people. Daily is the daily's own sun,
-a face's width. **It is drawn all in circles** (Zoe, same day: "redesign the
-daily icon everywhere. something more on brand. match it withj the circles
-icon"): here an amber disc and eight small pink and blue ones in the Venn's own
-material (`sunDiscsHtml`, `.cxm-node`, lit by `inkVenn`), and in line, in the
-New sheet and the admin's Dailies tab, a ring and eight dots (`ICONS.daily`).
-The Sunny charm is a star and keeps it. A tap opens today's question (`#/daily/<slug>`, `goKept`), whose back is then My
-Circle. It stays after you've answered, for the answers, and says nothing about
-whether you have: no dot, no ring. A hold takes it off, Places on Moments puts
-it back. Discover keeps its daily card.
+Zoe: "remove dailies from moments bar." **The rail's places are Mini City and
+Circles**, then you, then your people. The Daily was a third for an evening
+("put the daily in the moments row"), its sun in the Venn's discs. The daily is
+on Discover, and its mark is still the ring and eight dots (`ICONS.daily`; Zoe,
+same day: "redesign the daily icon everywhere. something more on brand. match it
+withj the circles icon"), in the New sheet and the admin's Dailies tab. The Sunny
+charm is a star and keeps it.
 
 ## Your moments, the slot back (2026-12-23)
 

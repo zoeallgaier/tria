@@ -381,8 +381,7 @@
     // prompt that belongs to a day, and no post type's mark says that. Drawn
     // all in circles since 2026-12-23 (Zoe: "redesign the daily icon
     // everywhere. something more on brand. match it withj the circles icon"):
-    // a ring and eight dots. The rail's is the same sun in discs (sunDiscsHtml),
-    // the admin's Dailies tab a copy of this one.
+    // a ring and eight dots. The admin's Dailies tab is a copy of this one.
     daily:   '<circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="3.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.08" cy="5.919" r="1.3" fill="currentColor" stroke="none"/><circle cx="20.6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.08" cy="18.08" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="20.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.919" cy="18.08" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.919" cy="5.919" r="1.3" fill="currentColor" stroke="none"/>',
     plus:    '<path d="M12 5v14"/><path d="M5 12h14"/>',
     // The tab bar's centre + (Zoe, 2026-11-05): heavier than the toolbar's,
@@ -8855,11 +8854,6 @@
       // THE PLACES (railPlacesHtml): Mini City goes straight in, Circles opens Explore circles
       host.querySelectorAll('.np-place').forEach(b => b.addEventListener('click', () => {
         if (b.dataset.game === 'circles') { goKept('#/circles'); return; }
-        if (b.dataset.game === 'daily') {
-          const occ = todaysDaily();
-          if (occ) goKept(`#/daily/${encodeURIComponent(occ.slug)}`);
-          return;
-        }
         const g = gameOf(b.dataset.game);
         if (g) g.city ? goKept(CITY_HOME) : openGameSheet(g);
       }));
@@ -16780,9 +16774,7 @@
     // from Tria City's sundial, back is the city (STEP_BACK steps onto it)
     const fromCity = navTrail[1] === CITY_HOME;
     mountToolbar({
-      // from the Moments rail's Daily, back is My Circle
-      leading: fromCity ? toolbarBackEl(CITY_HOME, 'Mini City')
-        : navTrail[1] === '#/' ? toolbarBackEl('#/', 'My Circle') : toolbarBackEl('#/discover', 'Discover'),
+      leading: fromCity ? toolbarBackEl(CITY_HOME, 'Mini City') : toolbarBackEl('#/discover', 'Discover'),
       title: 'Daily',
       // the ask's Add yours is on the page, under its field
       actions: canAnswer && !askable(occ)
@@ -17972,12 +17964,10 @@
     // Circles left the rail the day it came and is back since 2026-12-23 (Zoe: "put circles in the moments
     // row after cyberdef using the triple circle icon on the card"). CyberDefense left the same day (Zoe: "remove cyberdefense"): its way in
     // is the Base in Mini City. Its art and .np-place-px are kept, unused.
-    // THE DAILY (Zoe, 2026-12-23: "put the daily in the moments row"): its sun, in Circles' discs (sunDiscsHtml), and a
-    // tap opens today's question. It stays once you've answered, for everyone else's answers.
+    // The Daily was a third for an evening (2026-12-23) and left (Zoe: "remove dailies from moments bar").
     const off = railOff();
     return (off.has('triacity') ? '' : place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`)) +
-      (off.has('circles') || !exploreList().length ? '' : place('circles', 'Circles', `<span class="np-place-venn">${vennDiscsHtml(RAIL_VENN_PX)}</span>`)) +
-      (off.has('daily') || !todaysDaily() ? '' : place('daily', 'Daily', `<span class="np-place-sun">${sunDiscsHtml()}</span>`));
+      (off.has('circles') || !exploreList().length ? '' : place('circles', 'Circles', `<span class="np-place-venn">${vennDiscsHtml(RAIL_VENN_PX)}</span>`));
   }
   const RAIL_VENN_PX = 5;    // px to a unit of the mark: 74 wide, a face's width (.np-place-venn)
 
@@ -17985,7 +17975,7 @@
      circles, allow me to remove it (or add back from profile settings)"). A hold on a place raises a
      sheet with Remove from Moments; Edit profile's Places on Moments row puts any back. Kept on the
      device, per account (tria:rail-off:<me>), as the other device settings are. */
-  const RAIL_PLACES = [['triacity', 'Mini City'], ['circles', 'Circles'], ['daily', 'Daily']];
+  const RAIL_PLACES = [['triacity', 'Mini City'], ['circles', 'Circles']];
   const railOffKey = () => 'tria:rail-off:' + (Store.session() || '');
   const railOff = () => {
     try { return new Set(JSON.parse(localStorage.getItem(railOffKey()) || '[]')); } catch { return new Set(); }
@@ -19592,19 +19582,6 @@
         `style="width:${d}px;height:${d}px;left:${Math.round((v.x - CARD_VENN_R - x0) * u)}px;` +
         `top:${Math.round((v.y - CARD_VENN_R - y0) * u)}px;` +
         `--float:${(7 + i * 1.3).toFixed(1)}s;--float-at:${(-i * 2.7).toFixed(1)}s"></span>`).join('');
-  }
-  /* THE DAILY'S SUN IN DISCS (Zoe, 2026-12-23: "match it withj the circles icon"): ICONS.daily's sun drawn in
-     the Venn's own discs, an amber one and eight small ones round it, pink and blue in turn, 74 across like a
-     face. Lit by inkVenn. */
-  const SUN_PX = 74, SUN_R = 20, SUN_RAY_R = 6;
-  function sunDiscsHtml() {
-    const disc = (tone, x, y, r) => `<span class="cxm-node" data-tone="${tone}" ` +
-      `style="width:${r * 2}px;height:${r * 2}px;left:${(x - r).toFixed(1)}px;top:${(y - r).toFixed(1)}px"></span>`;
-    const c = SUN_PX / 2, out = c - SUN_RAY_R;
-    return disc('amber', c, c, SUN_R) + Array.from({ length: 8 }, (_, i) => {
-      const a = i * Math.PI / 4;
-      return disc(i % 2 ? 'rose' : 'ocean', c + out * Math.sin(a), c - out * Math.cos(a), SUN_RAY_R);
-    }).join('');
   }
   function circlesCardHtml() {
     if (!Store.communitiesReady()) return '';
@@ -33540,7 +33517,7 @@
     // The field's own way back steps onto the entry right under it (My
     // Circle or Discover), never further.
     const here = (location.hash || '').split('?')[0];
-    const field = (here === '#/circles' || here.startsWith('#/daily/')) && navTrail[1] === to;
+    const field = here === '#/circles' && navTrail[1] === to;
     if (!STEP_BACK.has(to) && !to.startsWith('#/city/') && !field) return;
     const n = field ? 1 : backStepsTo(to);
     if (!n) return;

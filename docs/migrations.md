@@ -25,7 +25,6 @@ update this file (and the feature's doc) when you confirm one.
 | `supabase/animal-charms.sql` | Mini City's animal charms (checked false 2026-12-20: anon `rpc/charms_valid` with `["fox"]`) | `Store.animalCharmsReady` |
 | `supabase/tree-charms.sql` | Charms on Mini City's Christmas tree (written 2026-12-20; anon `GET tree_charms?select=id&limit=1` answers PGRST205 before, `[]` after) | `Store.treeReady` |
 | `supabase/kin.sql` | Kin on the account and others' Kin seen in Mini City (`city_homes.kin`, written 2026-12-20, after `tria-city.sql`; checked not run 2026-12-20: anon `GET city_homes?select=kin&limit=1` answers 42703 before, `[]` after) | `Store.kinReady` |
-| `supabase/daily-questions.sql` | Dailies people write: the weekly ask, the queue, the PG check, the admin's Pull (written 2026-12-23, after `admin-dailies.sql`; anon `GET daily_questions?select=slug&limit=1` answers PGRST205 before, `[]` after). Run it again if `daily-analytics.sql` is ever re-run | `Store.dailyAskReady` |
 | `supabase/drop-circle-chats.sql` | deleting circles' old chats (REST can't verify) | client hides them anyway |
 
 Also not done: the `nudge` Edge Function's REV 2026-11-12b (Send me a test) is
@@ -42,7 +41,12 @@ linked to user" before a build with the open ping ships.
 **Verify before repeating that a migration is pending.** This file records
   intent; the dashboard holds the truth, and migration state is checkable
   read-only over PostgREST — call the RPC with its REAL signature, because a
-  wrong one answers PGRST202 whether or not the function exists. **`outfits.sql`
+  wrong one answers PGRST202 whether or not the function exists.
+  **`daily-questions.sql` is confirmed run** (2026-12-23, by Claude through the
+  Supabase connector at Zoe's ask): anon `GET daily_questions?select=slug&limit=1`
+  answers `[]`, each function's body matches the file's, and the hourly
+  `tria-daily-questions` job is on, so `Store.dailyAskReady` is on. Run it again
+  if `daily-analytics.sql` is ever re-run. **`outfits.sql`
   is confirmed run** (2026-12-22, by Claude through the Supabase connector at
   Zoe's ask): anon `GET city_homes?select=outfits&limit=1` answered 400 before
   and `[]` 200 after, so `Store.outfitsReady` is on. **`santa-charm.sql`
