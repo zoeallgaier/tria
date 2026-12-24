@@ -16731,7 +16731,7 @@
     dailyIsOpen(occ), Store.isAuthed(), Store.dailySuggestReady(), !!myAnswer(occ, list),
     list.map(p => [p.id, saidOf(p), p.image || ''])]);
 
-  const DECK_TILT = [-3.6, 3.1, -2.6, 4];
+  const DECK_TILT = [-2.6, 2.3, -2, 2.8];
   const DECK_GO = 1.4;              // how many card widths a card travels to leave
 
   function mountDailyStack(host, { at = null, leave = (fn) => fn(), force = false } = {}) {
@@ -16797,7 +16797,7 @@
       const p = list[i], said = saidOf(p), img = card.querySelector('.ptile-face--media img');
       if (img) {
         // a bigger file than the grid's: this card is most of the phone's width
-        img.dataset.src = sizedSrc(isVideoUrl(p.image) ? p.poster : p.image, 300);
+        img.dataset.src = sizedSrc(isVideoUrl(p.image) ? p.poster : p.image, 370);
         img.removeAttribute('src');
         img.removeAttribute('loading');
       }

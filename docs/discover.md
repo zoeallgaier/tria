@@ -13,7 +13,8 @@ yesterdays".
 
 `mountDailyStack` fills `#discover-pair`: **Today and Yesterday** over the
 question, how long is left, the question and its hint on the bare paper, then
-the answers as a stack of tall cards, newest on top (`wireDailyDeck`). Left is
+the answers as a stack of 4:5 cards at almost a feed Frame's size (Zoe, same
+day), newest on top (`wireDailyDeck`). Left is
 the next, right brings the last one back, the two behind peek out tilted
 (`DECK_TILT`). **It ends, it never loops**, and "2 of 5" says where you are. A
 card is the grid's tile (`ptileEl`): its face opens the post, its name the
