@@ -17810,15 +17810,15 @@
         `</div>`;
     };
     // Your slot while you have none up, named Your moments (Zoe, 2026-12-23: "add the add yours back but
-    // call it your moments"), drawn as a seen face is, your picture in the grey ring with the + on its
-    // corner (Zoe, same day: "make the add yours look like a veiwed moment for my pfp"). All one button.
+    // call it your moments"), drawn as a seen face is, your picture in the grey ring (Zoe, same
+    // day: "make the add yours look like a veiwed moment for my pfp"). A tap makes one, so it has no + and
+    // wears both charms (Zoe: "id rather a use be able to see their charm. remov e+").
     const mine = stacks.find(s => s.mine);
     const slot = Store.momentsReady() ? 'Your moments' : share;
     const own = !me || mine ? '' :
       `<button type="button" class="np-item np-mine np-mine--empty np-mine--face" data-np="add" aria-label="${slot === share ? share : `${slot}, add one`}">` +
         `<span class="np-ring" aria-hidden="true"></span>` +
-        faceOf({ mine: true, u: Store.user(me) || { username: me } }) +
-        `<span class="np-add pill-quiet" aria-hidden="true">${svgIcon('plus')}</span>` +
+        faceOf({ u: Store.user(me) || { username: me } }) +
         `<span class="np-song">${slot}</span>` +
       `</button>`;
     const friends = stacks.some(s => !s.mine);

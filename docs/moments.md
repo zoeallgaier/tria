@@ -10,8 +10,10 @@ Zoe: "add the add yours back but call it your moments." With nothing up your
 place is back, after the places, named **Your moments** (it said
 Share a moment); a tap is `shareMoment` as before. **It is drawn as a seen
 face** (`.np-mine--face`; Zoe, same day: "make the add yours look like a veiwed
-moment for my pfp"): your picture and first charm in the thin grey ring, the +
-on its corner, all one button. Once one is up it says
+moment for my pfp"): your picture and both charms in the thin grey ring, all one
+button. **No + on it** (Zoe: "if tapping it already goes to publish by default,
+id rather a use be able to see their charm. remov e+"); with one up a tap opens
+the viewer, so there the + stays, over the second charm. Once one is up it says
 You and a tap opens the viewer. "No Share a moment slot" below is history.
 
 ## The row back to 84 (2026-12-23)
