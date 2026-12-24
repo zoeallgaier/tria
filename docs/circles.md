@@ -32,6 +32,12 @@ them out (an invite-only one only while you're in it). **Not on the lifted
 sheet on Explore circles** (Zoe: "save does not need to be on the circles
 sheets"; it was there for an hour).
 
+## Explore circles on the rail, off Discover (2026-12-23)
+
+The way to `#/circles` is the Moments rail's Circles place, back after
+CyberDefense; Discover's Explore circles card is gone (Zoe: "remove the circles
+card from discover"). Where the sections below say otherwise they are history.
+
 ## Explore circles back on Discover, off the rail (2026-12-20)
 
 Zoe, later the same day: "remove circles from the bar, add the old circles card

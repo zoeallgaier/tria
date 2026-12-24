@@ -4,6 +4,20 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## CyberDefense off the rail (2026-12-23)
+
+Zoe: "remove cyberdefense." **The rail's places are Mini City and Circles**, and
+Places on Moments lists those two. CyberDefense is played from the Base in Mini
+City (its card raises `openGameSheet`). Its art in `games/rail/` and
+`.np-place-px` are kept, unused.
+
+## No Share a moment slot (2026-12-23)
+
+Zoe: "get rid of share a moment placeholder." **With nothing up there is no slot
+for you on the rail**: it is the places, then your people. A Moment starts from
+the tab bar's +; once one is up your face is on the rail after the places, its +
+making another. Every "Share a moment" slot below is history.
+
 ## The row, smaller, so the next one peeks (2026-12-23)
 
 Zoe: "make the moments row a bit smaller so its clear theres more content."
@@ -21,14 +35,15 @@ you, then your people. Circles is the Explore circles card's Venn
 (`vennDiscsHtml` at `RAIL_VENN_PX`, 5px a unit, so 74 wide, a face's width in the
 84 cell), lit by `inkVenn`, centred like a face. A tap goes to `#/circles`
 (`goKept`); a hold takes it off and Places on Moments puts it back, as the other
-two. Shown only while there are circles to explore. **Discover keeps its card.**
+two. Shown only while there are circles to explore. Discover's card went the
+same day (Zoe: "remove the circles card from discover"), so this is the way in.
 
 ## Circles off the rail, seen wears grey (2026-12-20)
 
 Zoe: "remove circles from the bar, add the old circles card baxck to discover."
 Circles, its Venn and its row in Places on Moments went, and Explore circles is
 Discover's card again. History since 2026-12-23, above: Circles is back on the
-rail, and the card stays.
+rail, and the card went.
 
 Zoe: "lets use a greyed out bar to show that its a moment thats been viewed like
 insta." **Seen wears a grey ring**: the same place as the unseen ring, 1.5px in

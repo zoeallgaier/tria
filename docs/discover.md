@@ -4,6 +4,13 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## No circles card (2026-12-23)
+
+Zoe, once Circles was on the Moments rail again: "remove the circles card from
+discover". Discover starts with the daily (signed out, the guest card, then the
+daily). `circlesCardHtml` and `wireCirclesCard` are kept, unused; the guest card
+still wears `.circles-card-acts`. Every mention of the card below is history.
+
 ## The circles card back (2026-12-20)
 
 Zoe, later the same day: "remove circles from the bar, add the old circles card

@@ -4,6 +4,12 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## CyberDefense off the Moments rail (2026-12-23)
+
+Zoe: "remove cyberdefense." Its way in is the Base in Mini City, whose card
+raises `openGameSheet`; a friend's invite still opens its room. Below, the
+rail as CyberDefense's way in is history.
+
 ## No game rows in the sidebar (2026-12-20)
 
 Zoe: "remove mini city and cyberdef from the leftsidemenu". The sidebar's

@@ -8848,8 +8848,7 @@
       host.innerHTML = html;
       host.querySelector('[data-np="edit"]')?.addEventListener('click', () => goListening('#/'));
       host.querySelectorAll('[data-np="add"]').forEach(b => b.addEventListener('click', shareMoment));
-      // THE PLACES (railPlacesHtml): Mini City goes straight in, CyberDefense raises its sheet, Circles
-      // opens Explore circles
+      // THE PLACES (railPlacesHtml): Mini City goes straight in, Circles opens Explore circles
       host.querySelectorAll('.np-place').forEach(b => b.addEventListener('click', () => {
         if (b.dataset.game === 'circles') { goKept('#/circles'); return; }
         const g = gameOf(b.dataset.game);
@@ -17808,21 +17807,15 @@
           (s.mine ? `<button type="button" class="np-add pill-quiet" data-np="add" aria-label="${share}">${svgIcon('plus')}</button>` : '') +
         `</div>`;
     };
-    // Share a moment, while you have none up (taken off and brought back the same day, Zoe, 2026-12-20:
-    // "remove my share a moment", then "bring bad add a moment").
-    const mine = stacks.find(s => s.mine);
-    const own = !me || mine ? '' :
-      `<button type="button" class="np-item np-mine np-mine--empty" data-np="add" aria-label="${share}">` +
-        `<span class="np-art np-art--add np-avatar" aria-hidden="true">+</span>` +
-        `<span class="np-song">${share}</span>` +
-      `</button>`;
+    // No slot for you while you have none up (Zoe, 2026-12-23: "get rid of share a moment placeholder"):
+    // the tab bar's + makes a Moment, and your face's + another.
     const friends = stacks.some(s => !s.mine);
     // THE MOMENTS TIP, under the faces, while there are faces to try it on.
     const hint = friends && Store.momentsReady() && Store.isAuthed() && !tipSeen('moments')
       ? tipHtml('moments') : '';
     // Tria's places, then you, then your people (Zoe, 2026-12-20: "put moments after mini city and
     // cyberdef on the bar on circle feed"). Earlier that day the places came last.
-    const strip = (me ? railPlacesHtml() : '') + own + stacks.map(item).join('');
+    const strip = (me ? railPlacesHtml() : '') + stacks.map(item).join('');
     if (!strip) return '';   // every place taken off and nothing up
     return `<section class="nowplaying" aria-label="Moments and songs from your people">` +
         `<div class="np-strip">${strip}</div>${hint}` +
@@ -17850,10 +17843,10 @@
     // A place held and taken off stays off on this phone until Edit profile's Places on Moments puts it
     // back (railOff, wireRailHold).
     // Circles left the rail the day it came and is back since 2026-12-23 (Zoe: "put circles in the moments
-    // row after cyberdef using the triple circle icon on the card"); Discover keeps its card too.
+    // row after cyberdef using the triple circle icon on the card"). CyberDefense left the same day (Zoe: "remove cyberdefense"): its way in
+    // is the Base in Mini City. Its art and .np-place-px are kept, unused.
     const off = railOff();
     return (off.has('triacity') ? '' : place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`)) +
-      (off.has('cyberdefense') ? '' : place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`)) +
       (off.has('circles') || !exploreList().length ? '' : place('circles', 'Circles', `<span class="np-place-venn">${vennDiscsHtml(RAIL_VENN_PX)}</span>`));
   }
   const RAIL_VENN_PX = 5;    // px to a unit of the mark: 74 wide, a face's width (.np-place-venn)
@@ -17862,7 +17855,7 @@
      circles, allow me to remove it (or add back from profile settings)"). A hold on a place raises a
      sheet with Remove from Moments; Edit profile's Places on Moments row puts any back. Kept on the
      device, per account (tria:rail-off:<me>), as the other device settings are. */
-  const RAIL_PLACES = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense'], ['circles', 'Circles']];
+  const RAIL_PLACES = [['triacity', 'Mini City'], ['circles', 'Circles']];
   const railOffKey = () => 'tria:rail-off:' + (Store.session() || '');
   const railOff = () => {
     try { return new Set(JSON.parse(localStorage.getItem(railOffKey()) || '[]')); } catch { return new Set(); }
@@ -19232,9 +19225,9 @@
      Zoe, 2026-11-07: "a new card akin to daily that goes to a new dedicated
      'explore circles' page ... a big beautiful animated screen of interactive
      floating circles ... Circle sizes should be dependent on the amount of
-     people in the circle". The card leads Discover (circlesCardHtml), and
-     it is Discover's only door to circles: the circle rails left the square
-     on 2026-11-08.
+     people in the circle". Its door is the Moments rail's Circles place
+     (railPlacesHtml); Discover's card for it (circlesCardHtml) is off since
+     2026-12-23, and the circle rails left the square on 2026-11-08.
 
      A CIRCLE IS A DISC, crisp at its edge and soft inside (blurred bokeh came
      first and went the same day: "not modern or clean enough"): its theme's
@@ -23422,13 +23415,11 @@
         : byTag ? postsTagged(q, type) : postsMatching(q, type);
       // The markup is the description of what changed, so it signs the paint;
       // a person's row carries a tie, so their friendStatus is in it too.
-      // The circles' field, its card at the very top (Zoe, 2026-11-07), out of a search as the daily is.
-      // Off Discover for part of 2026-12-20, back the same day (Zoe: "remove circles from the bar, add the
-      // old circles card baxck to discover").
-      const fieldCard = searching ? '' : circlesCardHtml();
+      // No Explore circles card since 2026-12-23 (Zoe: "remove the circles card from discover"): Circles is
+      // on the Moments rail (railPlacesHtml). circlesCardHtml is kept, unused.
       // SIGNED OUT, A CARD, not a sentence with a link in it (2026-11-08,
       // the sweep: "change oddly placed cta links into cards or buttons"):
-      // the two doors as the circles card's two even pills, under it.
+      // the two doors as two even pills.
       const guestCard = searching || Store.isAuthed() ? ''
         : `<section class="daily-card guest-card">` +
             `<p class="daily-prompt">You’re looking around</p>` +
@@ -23438,7 +23429,7 @@
               `<a class="daily-answer pill-quiet" href="#/signin">Log in</a>` +
             `</div></div>` +
           `</section>`;
-      const sig = JSON.stringify([q, type, roomsHtml, fieldCard, guestCard, occ && [occ.slug, answers.length],
+      const sig = JSON.stringify([q, type, roomsHtml, guestCard, occ && [occ.slug, answers.length],
         people.map(u => [u.username, u.name, u.bio || '', u.avatar || '',
           isLocked(u.username), Store.friendStatus(u.username)]),
         morePeople, found.map(p => p.id)]);
@@ -23479,7 +23470,7 @@
       // under it is the rest of the page.
       bodyEl.innerHTML = searching
         ? peopleHtml + roomsHtml + postsHtml + none
-        : fieldCard + guestCard;
+        : guestCard;
       paintPair(searching, occ, answers);
       if (!bodyEl.dataset.risen) {
         const risers = [...bodyEl.querySelectorAll('.daily-card'), ...pairEl.querySelectorAll('.daily-card')];
@@ -23495,7 +23486,6 @@
 
       // The daily's own invitation is wired by paintPair, where the daily lives now.
       wireCommunityJoins(bodyEl);
-      wireCirclesCard(bodyEl);
       // The Add on a person's row. It binds to the BODY, once (it refuses a
       // second binding), which is what lets it survive every repaint.
       bodyEl.querySelectorAll('.person-card[data-user]').forEach(washPersonCard);
@@ -23528,9 +23518,8 @@
          doesn't find a place closes the column.
        THE CIRCLE RAILS ARE GONE (Zoe, 2026-11-08: "On discover, Remove circle
        carousels. People stay."), and the dashed Start a circle card that
-       ended the last one with them. Circles are the Explore circles card at
-       the very top of the page (circlesCardHtml), whose New circle is the
-       door, and a circle's post needs nothing more: its "Posted in c/slug"
+       ended the last one with them. The Explore circles card went too
+       (2026-12-23), and a circle's post needs nothing more: its "Posted in c/slug"
        line is the way in (a card under it was tried and taken out the same
        day, Zoe: "the post itself is enough").
        THE LITTLE ALGORITHM (Zoe: "without a heavy algorithm but like a little

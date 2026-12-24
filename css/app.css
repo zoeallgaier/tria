@@ -12913,7 +12913,8 @@ a.guest-join { display: block; text-align: center; text-decoration: none; }
 }
 :is(.cx-node, .cxm-node).is-inked::after { opacity: 1; }
 
-/* ── THE CIRCLES CARD (Zoe, 2026-11-07), the very top of Discover ──────────
+/* ── THE CIRCLES CARD (Zoe, 2026-11-07), off Discover since 2026-12-23 ─────
+   (kept, unused; the guest card wears its .circles-card-acts.)
    The daily's card (circlesCardHtml): the words on the left, left aligned,
    "Explore circles" over one line of hint, and on the right a small Venn,
    three discs in Tria's mark's own geometry, pink, blue and Tria's teal,
