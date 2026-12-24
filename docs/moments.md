@@ -4,12 +4,22 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Circles back on the rail (2026-12-23)
+
+Zoe: "put circles in the moments row after cyberdef using the triple circle icon
+on the card." **The rail's places are Mini City, CyberDefense and Circles**, then
+you, then your people. Circles is the Explore circles card's Venn
+(`vennDiscsHtml` at `RAIL_VENN_PX`, 5px a unit, so 74 wide, a face's width in the
+84 cell), lit by `inkVenn`, centred like a face. A tap goes to `#/circles`
+(`goKept`); a hold takes it off and Places on Moments puts it back, as the other
+two. Shown only while there are circles to explore. **Discover keeps its card.**
+
 ## Circles off the rail, seen wears grey (2026-12-20)
 
 Zoe: "remove circles from the bar, add the old circles card baxck to discover."
-**The rail's places are Mini City and CyberDefense**; Circles, its Venn
-(`RAIL_VENN_*`) and its row in Places on Moments are gone, and Explore circles is
-Discover's card again. Below, every mention of the rail's Circles is history.
+Circles, its Venn and its row in Places on Moments went, and Explore circles is
+Discover's card again. History since 2026-12-23, above: Circles is back on the
+rail, and the card stays.
 
 Zoe: "lets use a greyed out bar to show that its a moment thats been viewed like
 insta." **Seen wears a grey ring**: the same place as the unseen ring, 1.5px in

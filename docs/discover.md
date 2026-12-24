@@ -9,7 +9,8 @@ and Zoe's words; within a section, later notes override earlier ones, and
 Zoe, later the same day: "remove circles from the bar, add the old circles card
 baxck to discover". **Discover leads with the Explore circles card again**
 (`circlesCardHtml`, `wireCirclesCard`, out of a search as before), over the
-daily alone; the Mini City card stays off. The section below is history where it
+daily alone; the Mini City card stays off. (Circles is on the Moments rail again
+since 2026-12-23, as well as this card.) The section below is history where it
 speaks of the circles card.
 
 ## No circles card, no Mini City card (2026-12-20)

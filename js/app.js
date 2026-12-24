@@ -8848,8 +8848,10 @@
       host.innerHTML = html;
       host.querySelector('[data-np="edit"]')?.addEventListener('click', () => goListening('#/'));
       host.querySelectorAll('[data-np="add"]').forEach(b => b.addEventListener('click', shareMoment));
-      // THE PLACES (railPlacesHtml): Mini City goes straight in, CyberDefense raises its sheet
+      // THE PLACES (railPlacesHtml): Mini City goes straight in, CyberDefense raises its sheet, Circles
+      // opens Explore circles
       host.querySelectorAll('.np-place').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.game === 'circles') { goKept('#/circles'); return; }
         const g = gameOf(b.dataset.game);
         if (g) g.city ? goKept(CITY_HOME) : openGameSheet(g);
       }));
@@ -17819,8 +17821,7 @@
     const hint = friends && Store.momentsReady() && Store.isAuthed() && !tipSeen('moments')
       ? tipHtml('moments') : '';
     // Tria's places, then you, then your people (Zoe, 2026-12-20: "put moments after mini city and
-    // cyberdef on the bar on circle feed"). Earlier that day the places came last; Circles was one of
-    // them until "remove circles from the bar".
+    // cyberdef on the bar on circle feed"). Earlier that day the places came last.
     const strip = (me ? railPlacesHtml() : '') + own + stacks.map(item).join('');
     if (!strip) return '';   // every place taken off and nothing up
     return `<section class="nowplaying" aria-label="Moments and songs from your people">` +
@@ -17848,18 +17849,20 @@
     // to the field. Only while there are circles to explore, as the card.
     // A place held and taken off stays off on this phone until Edit profile's Places on Moments puts it
     // back (railOff, wireRailHold).
-    // Circles left the rail the day it came (Zoe, 2026-12-20: "remove circles from the bar, add the old
-    // circles card baxck to discover"); its Venn on the rail and its slot in Places on Moments with it.
+    // Circles left the rail the day it came and is back since 2026-12-23 (Zoe: "put circles in the moments
+    // row after cyberdef using the triple circle icon on the card"); Discover keeps its card too.
     const off = railOff();
     return (off.has('triacity') ? '' : place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`)) +
-      (off.has('cyberdefense') ? '' : place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`));
+      (off.has('cyberdefense') ? '' : place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`)) +
+      (off.has('circles') || !exploreList().length ? '' : place('circles', 'Circles', `<span class="np-place-venn">${vennDiscsHtml(RAIL_VENN_PX)}</span>`));
   }
+  const RAIL_VENN_PX = 5;    // px to a unit of the mark: 74 wide, a face's width (.np-place-venn)
 
   /* TAKING A PLACE OFF THE RAIL (Zoe, 2026-12-20: "if I hold down on mini city or cyber defense or
      circles, allow me to remove it (or add back from profile settings)"). A hold on a place raises a
      sheet with Remove from Moments; Edit profile's Places on Moments row puts any back. Kept on the
      device, per account (tria:rail-off:<me>), as the other device settings are. */
-  const RAIL_PLACES = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense']];
+  const RAIL_PLACES = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense'], ['circles', 'Circles']];
   const railOffKey = () => 'tria:rail-off:' + (Store.session() || '');
   const railOff = () => {
     try { return new Set(JSON.parse(localStorage.getItem(railOffKey()) || '[]')); } catch { return new Set(); }

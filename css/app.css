@@ -6080,11 +6080,11 @@ button.poll-option:disabled { cursor: default; }
    84 cell both are drawn at 0.8 of that, 57 by 74 over 78 by 58. */
 .np-place-art img { display: block; width: 57px; height: 74px; }
 .np-place-art img.np-place-px { width: 78px; height: 58px; image-rendering: pixelated; }
-/* CIRCLES (Zoe, 2026-12-20): the Explore circles card's Venn (.cxm-node),
-   92 wide like a face and centred in the 104 as a face is, not stood on the
-   foot line: three discs are a mark, not a building. */
+/* CIRCLES (Zoe, 2026-12-23): the Explore circles card's Venn (.cxm-node),
+   74 wide like a face (RAIL_VENN_PX) and centred in the 84 as a face is, not
+   stood on the foot line: three discs are a mark, not a building. */
 .np-place-art:has(> .np-place-venn) { align-items: center; padding-bottom: 0; }
-.np-place-venn { position: relative; display: block; isolation: isolate; }
+.np-place-venn { position: relative; display: block; flex: none; width: 74px; height: 70px; isolation: isolate; pointer-events: none; }
 
 
 /* The Moments tip under the rail (a .tip, below). Cards here keep Discover's

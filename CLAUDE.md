@@ -160,8 +160,9 @@ The bullets below are what to know before you open it.
   person, stacked; unseen wears the poster's ring. The viewer: tap to step,
   pull down to close, pull up to Reply (a DM), sideways a page drag. Nothing
   advances by itself. Photos and clips edge to edge with a folded caption.
-- **The rail holds two places** (2026-12-19): Mini Heights and the Base,
-  the games' own art (`node gen-rail-buildings.mjs` into `games/rail/`). Mini
+- **The rail holds three places**: Mini Heights and the Base (2026-12-19),
+  the games' own art (`node gen-rail-buildings.mjs` into `games/rail/`), then
+  Circles (back 2026-12-23), the Explore circles card's three discs. Mini
   Heights is seven storeys, standing over the Base. **They come first**
   (2026-12-20): the places, then you (your face, or Share a moment),
   then your people, in an 84 cell; seen wears a thin grey ring. A hold takes a
