@@ -4,7 +4,19 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
-## The daily is a stack of cards (2026-12-24)
+## The daily is one quote, its answers a carousel (2026-12-24)
+
+Zoe, after the pile of cards below: "lets actually combine the carousel design
+and the quote repost for a cleaner design". The question sits left on the bare
+paper where a quote's sentence goes, and under it each answer is **the quote's
+tile** (`quotedCardEl`, by `dailyAnswerEl`, with a heart) in **the feed
+carousel's box** (`.deck`, its gap, clip and "1/5"). The face and words lead
+every tile, the picture under them to its foot, so the face holds its place
+through a swipe. The box is 4:5 when any answer has a picture, square when all
+are words. The whole tile opens the post, as a quote's does. No tilt, no peek,
+no `DECK_TILT`.
+
+## The daily is a stack of cards (2026-12-24, drawn differently since)
 
 Zoe: "redesign the dailies card. we need an input available at all times for
 people to type new dailies to add. Honestly instead of a whole page, a cute
@@ -13,14 +25,11 @@ yesterdays".
 
 `mountDailyStack` fills `#discover-pair`: **Today and Yesterday** over the
 question, how long is left, the question and its hint on the bare paper, then
-the answers as a stack of 4:5 cards at almost a feed Frame's size (Zoe, same
-day), newest on top (`wireDailyDeck`). Left is
-the next, right brings the last one back, the two behind peek out tilted
-(`DECK_TILT`). **It ends, it never loops**, and "2 of 5" says where you are. A
-card is the grid's tile (`ptileEl`): its face opens the post, its name the
-person, its heart likes. Where you were in each day's stack is kept
+the answers, newest first (`wireDailyDeck`). Left is the next, right the one
+before. **It ends, it never loops.** Where you were in each day's is kept
 (`dailyTops`). Yesterday only reads. A mouse and VoiceOver get two arrows, the
-keyboard its arrow keys. Only pictures within three cards of the top are fetched.
+keyboard its arrow keys. Only pictures within two
+cards of the front are fetched.
 
 Under it, Add yours until you have (an answer lands back here, yours on top),
 then **Suggest a daily, always there** signed in (`dailySuggestEl`): straight

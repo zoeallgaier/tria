@@ -8131,14 +8131,15 @@ button.card-song-play:active { transform: scale(0.9); }
    about the app instead of about the room. */
 
 /* ── THE DAILY'S STACK (mountDailyStack, Zoe, 2026-12-24) ────────────────────
-   "a cute swipable stack of cards for daily answers". The question on the bare
-   paper, the answers a stack of tall cards under it, then Add yours and the
-   suggestion. No box round the whole: the cards are the boxes. */
+   Drawn as one quote ("combine the carousel design and the quote repost for a
+   cleaner design"): the question on the bare paper where a quote's sentence
+   goes, the answers under it as the quote's tiles (.card-quoted) in the feed
+   carousel's box (.deck), then Add yours and the suggestion. */
 .daily-stack {
   position: relative;
   max-width: var(--feed-width);
   margin: 0 auto;
-  text-align: center;
+  text-align: start;
 }
 .daily-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 0.35rem; }
 .daily-stack .daily-kicker { margin: 0; }
@@ -8159,66 +8160,68 @@ button.card-song-play:active { transform: scale(0.9); }
 section.daily-stack > .daily-prompt { margin: 0; font-size: clamp(1.7rem, 7vw, 2.1rem); text-wrap: balance; overflow-wrap: anywhere; }
 section.daily-stack > .daily-hint { display: block; margin: 0.5rem 0 0; font-size: 0.86rem; }
 
+/* .deck gives it the box, the gap, the clip and pan-y. */
 .daily-deck {
-  position: relative;
-  /* A feed Frame's size, near enough (Zoe, 2026-12-24: "cards should be like almost the
-     size size as reg images in feed"): its 4:5, a little narrower so the stack shows. */
-  width: 94%;
-  aspect-ratio: 4 / 5;
-  margin: 1.15rem auto 0;
-  touch-action: pan-y;                    /* sideways is the stack's */
-  -webkit-user-select: none;
-  user-select: none;
+  margin-top: 1rem;
   -webkit-tap-highlight-color: transparent;
   cursor: grab;
-  outline-offset: 0.5rem;
 }
 .daily-deck.is-dragging { cursor: grabbing; }
-.daily-ans {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 100%;
-  transition: transform var(--dur-move) var(--ease), opacity var(--dur-move) var(--ease), visibility var(--dur-move);
-}
+.daily-ans { position: absolute; inset: 0; transition: transform var(--dur-move) var(--ease); }
 .daily-deck.is-dragging .daily-ans { transition: none; }
-.daily-ans .ptile {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  margin: 0;
-  text-align: start;
-  border-radius: var(--radius-soft);
-  animation: none;
-}
-.daily-ans .ptile-go { flex: 1; min-height: 0; display: flex; -webkit-user-drag: none; }
-.daily-ans .ptile-face { flex: 1; min-width: 0; }
-.daily-ans .ptile-face--media { aspect-ratio: auto !important; }      /* the stamp is the grid's */
-.daily-ans .ptile-face--media img { -webkit-user-drag: none; position: absolute; inset: 0; }
-.daily-ans .ptile-face--say {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 1.3rem 1.5rem 0.6rem;
+.daily-ans .card-quoted { display: flex; flex-direction: column; height: 100%; margin: 0; }
+.daily-ans .quoted-open { -webkit-user-drag: none; }
+/* The words lead and the picture runs to the tile's foot, as a feed post's do. */
+.daily-ans .quoted-media { position: relative; order: 1; flex: 1; min-height: 0; background: var(--surface-2); }
+.daily-ans .quoted-media img { position: absolute; inset: 0; height: 100%; max-height: none; aspect-ratio: auto; -webkit-user-drag: none; }
+.daily-ans .quoted-who { margin-bottom: 0; }
+.daily-ans .quoted-title { margin-top: 0.7rem; margin-bottom: 0; }
+.daily-ans .quoted-note { margin-top: 0.55rem; overflow-wrap: anywhere; -webkit-line-clamp: 2; line-clamp: 2; }
+.daily-ans .daily-sub { margin: 0.5rem 0 0; }
+/* Words alone have the whole tile, set bigger, clear of the 1/5 at its foot. */
+.daily-ans.is-words .quoted-pad { display: flex; flex-direction: column; flex: 1; min-height: 0; padding-bottom: 2.6rem; overflow: hidden; }
+.daily-ans.is-words .quoted-pad > * { flex-shrink: 0; }
+.daily-ans.is-words .quoted-who + * { margin-top: auto; }
+.daily-ans.is-words .quoted-pad > :last-child { margin-bottom: auto; }
+.daily-ans.is-words .quoted-title { font-size: 1.7rem; }
+.daily-ans.is-words .quoted-note { font-size: 1.12rem; font-weight: 400; line-height: 1.45; -webkit-line-clamp: 9; line-clamp: 9; }
+.daily-ans.is-short .quoted-note { font-size: 1.9rem; line-height: 1.25; padding-bottom: 0.12em; }
+.daily-ans.is-words .quoted-title + .quoted-note { font-size: 1.12rem; line-height: 1.45; margin-top: 0.5rem; -webkit-line-clamp: 6; line-clamp: 6; }
+@media (max-width: 359px) { .daily-ans.is-words .quoted-note { -webkit-line-clamp: 6; line-clamp: 6; } }
+/* The carousel's scrim is for a photo; on a tile of words the count is quiet type. */
+.daily-deck.is-words .deck-count {
+  color: var(--muted);
   background: none;
-  border: 0;
+  border-color: transparent;
+  padding-inline: 0.3rem;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
-.daily-ans .ptile-say { font-size: 1.15rem; line-height: 1.45; -webkit-line-clamp: 11; line-clamp: 11; overflow-wrap: anywhere; }
-.daily-ans.is-short .ptile-say { font-size: 1.7rem; line-height: 1.3; }
-.daily-ans .ptile-foot { padding: 0.7rem 1rem 0.8rem; opacity: calc(1 - var(--under, 0)); transition: opacity var(--dur-move) var(--ease); }
-.daily-deck.is-dragging .ptile-foot { transition: none; }
-.daily-said {
-  margin: 0 0 0.45rem;
-  font-size: 0.92rem;
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+/* The heart, over the tile's own link, at the grid tile's size (.ptile .card-like). */
+.daily-ans .card-like {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  height: 32px;
+  min-width: 32px;
+  margin-inline: auto -0.3rem;
+  padding: 0;
+  background: none;
+  border: none;
+  --heart-size: 20px;
+  --like-nudge: 1px;
 }
-/* Room for the cards peeking out below. */
-.daily-where { display: flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 1.4rem; margin-top: 2.1rem; }
-.daily-deck:has(> .daily-ans:only-child) + .daily-where { margin-top: 0.8rem; }
+.daily-ans :where(.card-like) { color: var(--muted); }
+.daily-ans .take-stars + .card-like { margin-inline-start: 0.4rem; }
+.daily-ans .card-like svg { width: var(--heart-size); height: var(--heart-size); }
+.daily-ans .card-like:has(.card-like-count) { padding-inline: 0.3rem; }
+
+.daily-where { display: flex; justify-content: center; gap: 0.4rem; }
+.daily-deck:has(> .daily-ans:only-child) + .daily-where { display: none; }
 /* A finger swipes; a mouse and a screen reader get the two arrows. */
 .daily-step {
   display: grid;
@@ -8234,16 +8237,14 @@ section.daily-stack > .daily-hint { display: block; margin: 0.5rem 0 0; font-siz
 .daily-step svg { width: 18px; height: 18px; }
 .daily-step--next svg { transform: scaleX(-1); }
 .daily-step:disabled { opacity: 0.25; cursor: default; }
-.daily-deck:has(> .daily-ans:only-child) + .daily-where .daily-step { display: none; }
 @media (hover: none) {
   .daily-step { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 .daily-none {
   display: grid;
   place-items: center;
-  width: 94%;
   min-height: 9rem;
-  margin: 1.15rem auto 0;
+  margin: 1rem 0 0;
   padding: 1.2rem;
   color: var(--muted);
   background: var(--surface);

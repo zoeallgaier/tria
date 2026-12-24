@@ -16704,14 +16704,17 @@
   /* ── THE DAILY'S STACK (Zoe, 2026-12-24) ──────────────────────────────────
      "redesign the dailies card … instead of a whole page, a cute swipable stack
      of cards for daily answers could be cool. and maybe a way to view
-     yesterdays".
+     yesterdays", then "lets actually combine the carousel design and the quote
+     repost for a cleaner design" (for a day it was a tilted pile).
 
-     The question, then everyone's answers as a stack of cards, newest on top:
-     swipe left for the next, right to bring the last one back. It ENDS, it
-     never loops, and the line under it says where you are in it. A card is the
-     grid's own tile (ptileEl), so its face opens the post, its name the person,
-     and its heart likes. Today and Yesterday sit over the question; yesterday
-     only reads. Under the stack, Add yours until you have, then the suggestion.
+     The daily is drawn as ONE QUOTE: the question where a quote's sentence goes,
+     and under it everyone's answers, each the quote's own tile (quotedCardEl)
+     with a heart on it, in the feed carousel's box and with its "1/5" (.deck).
+     Swipe left for the next, right for the last one. It ENDS, it never loops.
+     The face leads every tile, over the picture too, so it holds its place
+     from one answer to the next. A tap opens the post. Today and Yesterday sit
+     over the question; yesterday only reads. Under the answers, Add yours until
+     you have, then the suggestion.
 
      ONE COMPONENT, three places: Discover (#discover-pair), a daily's own link
      (#/daily/<slug>, which an old answer's chip still opens), and the city's
@@ -16731,8 +16734,37 @@
     dailyIsOpen(occ), Store.isAuthed(), Store.dailySuggestReady(), !!myAnswer(occ, list),
     list.map(p => [p.id, saidOf(p), p.image || ''])]);
 
-  const DECK_TILT = [-2.6, 2.3, -2, 2.8];
-  const DECK_GO = 1.4;              // how many card widths a card travels to leave
+  /* One answer: the quote's tile, whole. Its picture waits in data-src until the
+     swipe gets near (wireDailyDeck), and an answer with nothing written says
+     what it holds. */
+  function dailyAnswerEl(p) {
+    const box = document.createElement('template');
+    box.innerHTML = `<div class="daily-ans">${quotedCardEl(p)}</div>`;
+    const card = box.content.firstElementChild;
+    const who = card.querySelector('.quoted-who');
+    const media = card.querySelector('.quoted-media');
+    const img = media && media.querySelector('img');
+    if (img) {
+      const clip = !!p.image && isVideoUrl(p.image);
+      if (clip && !p.poster) img.remove();
+      else {
+        img.dataset.src = p.image ? sizedSrc(clip ? p.poster : p.image, 400) : img.getAttribute('src');
+        img.removeAttribute('src');
+        img.removeAttribute('loading');
+      }
+      if (clip) media.insertAdjacentHTML('beforeend', `<span class="ptile-play" aria-hidden="true">${svgIcon('playSoft', 'ptile-play-ico')}</span>`);
+    } else {
+      card.classList.add('is-words');
+      if (!card.querySelector('.quoted-title, .quoted-note')) {
+        who.insertAdjacentHTML('afterend', `<p class="quoted-title">${esc(saidOf(p) || TYPE_LABEL[p.type] || '')}</p>`);
+      }
+      const sub = TILE_SUB[p.type] ? TILE_SUB[p.type](p) : '';
+      if (sub) card.querySelector('.quoted-pad').insertAdjacentHTML('beforeend', `<p class="quoted-meta daily-sub">${esc(sub)}</p>`);
+      if (saidOf(p).length <= 60) card.classList.add('is-short');
+    }
+    who.insertAdjacentHTML('beforeend', tileLikeHtml(p));
+    return card;
+  }
 
   function mountDailyStack(host, { at = null, leave = (fn) => fn(), force = false } = {}) {
     const occ = at || dailyShown();
@@ -16759,10 +16791,9 @@
     const day = (label, on, d) =>
       `<button type="button" class="daily-day" aria-pressed="${on}" data-day="${d}">${label}</button>`;
     const asking = open && !mine && askable(occ);
-    const fenced = (name) => Store.isPrivate(name) && name !== me && Store.friendStatus(name) !== 'friends';
 
     // Built out of the page, so a picture deep in the stack isn't fetched until
-    // the stack gets near it.
+    // the swipe gets near it.
     const box = document.createElement('template');
     box.innerHTML =
       `<section class="daily-stack" data-slug="${esc(occ.slug)}" aria-label="The daily">` +
@@ -16777,13 +16808,14 @@
         `<h2 class="daily-prompt">${esc(occ.prompt)}</h2>` +
         (occ.hint ? `<p class="daily-hint">${esc(occ.hint)}</p>` : '') +
         (n
-          ? `<div class="daily-deck" role="group" aria-label="Answers" tabindex="0">` +
-              list.map(p => `<div class="daily-ans">` +
-                ptileEl({ user: Store.user(p.author), post: p }, fenced(p.author)) + `</div>`).join('') +
+          ? `<div class="deck daily-deck" role="group" aria-label="Answers" tabindex="0" ` +
+                // a picture gets a feed Frame's box; words alone a square one
+                `style="aspect-ratio:${list.some(p => p.image) ? '4 / 5' : '1'}">` +
+              (n > 1 ? `<span class="deck-count" aria-hidden="true"></span>` : '') +
             `</div>` +
             `<div class="daily-where">` +
               `<button type="button" class="daily-step" data-step="-1" aria-label="Previous answer">${svgIcon('chevron')}</button>` +
-              `<span class="daily-count" aria-live="polite"></span>` +
+              `<span class="daily-count visually-hidden" aria-live="polite"></span>` +
               `<button type="button" class="daily-step daily-step--next" data-step="1" aria-label="Next answer">${svgIcon('chevron')}</button>` +
             `</div>`
           : `<div class="daily-none"><p>${open ? 'Nobody’s answered yet. Go first?' : 'This one went by without an answer.'}</p></div>`) +
@@ -16792,22 +16824,8 @@
         (!asking && Store.isAuthed() && Store.dailySuggestReady() ? dailySuggestEl() : '') +
       `</section>`;
     const root = box.content.firstElementChild;
-    const cards = [...root.querySelectorAll('.daily-ans')];
-    cards.forEach((card, i) => {
-      const p = list[i], said = saidOf(p), img = card.querySelector('.ptile-face--media img');
-      if (img) {
-        // a bigger file than the grid's: this card is most of the phone's width
-        img.dataset.src = sizedSrc(isVideoUrl(p.image) ? p.poster : p.image, 370);
-        img.removeAttribute('src');
-        img.removeAttribute('loading');
-      }
-      if (p.image && said) {
-        const line = document.createElement('p');
-        line.className = 'daily-said';
-        line.textContent = said;
-        card.querySelector('.ptile-foot').prepend(line);
-      } else if (said.length <= 60) card.classList.add('is-short');
-    });
+    const cards = list.map(dailyAnswerEl);
+    if (n) root.querySelector('.daily-deck').prepend(...cards);
     host.replaceChildren(root);
 
     root.querySelectorAll('.daily-day').forEach(b => b.addEventListener('click', () => {
@@ -16823,35 +16841,33 @@
     if (askFocus && root.querySelector('.daily-ask-field')) root.querySelector('.daily-ask-field').focus({ preventScroll: true });
     askFocus = false;
     if (n) wireDailyDeck(root, occ, list, cards);
-    wireFrameFades(root);
-    wireTileLikes(root, list.map(post => ({ post })));
+    cards.forEach((card, i) => wireLikes(card, list[i]));
   }
 
   function wireDailyDeck(root, occ, list, cards) {
     const deck = root.querySelector('.daily-deck');
     const count = root.querySelector('.daily-count');
+    const pill = root.querySelector('.deck-count');
     const steps = [...root.querySelectorAll('.daily-step')];
     const last = cards.length - 1;
     let top = Math.max(0, list.findIndex(p => String(p.id) === dailyTops.get(occ.day)));
 
-    // `pos` is where the stack is, in cards: 1.5 is the second card half gone.
+    // `pos` is where the row is, in cards: 1.5 is halfway from the second to the
+    // third. A card and a gap from its neighbour, as the feed's carousel is laid.
+    const GAP = 10;                             // --deck-gap
     const place = (pos) => cards.forEach((el, i) => {
-      const p = i - pos, d = Math.min(Math.max(p, 0), 3), gone = Math.max(0, -p);
-      el.style.transform = p < 0
-        ? `translateX(${(-gone * DECK_GO * 100).toFixed(2)}%) rotate(${(-gone * 9).toFixed(2)}deg)`
-        : `translateY(${(d * 11).toFixed(2)}px) scale(${(1 - d * 0.05).toFixed(4)}) rotate(${(DECK_TILT[i % 4] * Math.min(d, 1)).toFixed(2)}deg)`;
-      el.style.opacity = String(p < 0 ? 1 - Math.max(0, gone - 0.6) / 0.4 : 1 - Math.max(0, d - 2));
-      el.style.setProperty('--under', Math.min(d, 1).toFixed(3));      // a card under another keeps its foot to itself
-      el.style.visibility = p <= -1 || p >= 3 ? 'hidden' : 'visible';
+      el.style.transform = `translateX(calc(${((i - pos) * 100).toFixed(2)}% + ${((i - pos) * GAP).toFixed(2)}px))`;
     });
     const settle = () => {
       place(top);
       cards.forEach((el, i) => {
         el.inert = i !== top;
-        const img = Math.abs(i - top) <= 3 && el.querySelector('img[data-src]');
+        const img = Math.abs(i - top) <= DECK_NEAR && el.querySelector('img[data-src]');
         if (img) { img.src = img.dataset.src; img.removeAttribute('data-src'); }
       });
       count.textContent = last ? `${top + 1} of ${last + 1}` : '1 answer';
+      if (pill) pill.textContent = `${top + 1}/${last + 1}`;
+      deck.classList.toggle('is-words', cards[top].classList.contains('is-words'));
       steps[0].disabled = top === 0;
       steps[1].disabled = top === last;
     };
@@ -16864,7 +16880,6 @@
       }
       settle();
     };
-    cards.forEach((el, i) => { el.style.zIndex = String(cards.length - i); });
     deck.classList.add('is-dragging');          // no transition on the first placing
     settle();
     requestAnimationFrame(() => requestAnimationFrame(() => { if (!drag) deck.classList.remove('is-dragging'); }));
@@ -16878,8 +16893,9 @@
 
     // Sideways is the stack's, up and down the page's (touch-action: pan-y,
     // which is also what makes the tab pager stand down over it).
-    let drag = null, swiped = 0;
+    let drag = null, swiped = 0, strayed = false;   // a drag either way is never a tap
     deck.addEventListener('pointerdown', (e) => {
+      strayed = false;
       if (e.button || !e.isPrimary || e.clientX < 24) return;        // the left edge is the back swipe's
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, lastX: e.clientX, lastT: e.timeStamp, v: 0,
         w: cards[top].offsetWidth || 1 };
@@ -16889,7 +16905,7 @@
       const dx = e.clientX - drag.x;
       if (!drag.on) {
         const dy = Math.abs(e.clientY - drag.y);
-        if (dy > 10 && dy > Math.abs(dx)) { drag = null; return; }
+        if (dy > 10 && dy > Math.abs(dx)) { drag = null; strayed = true; return; }
         if (Math.abs(dx) < 8 || Math.abs(dx) < dy) return;
         drag.on = true;
         drag.x = e.clientX;                     // from here, so it doesn't jump the first 8px
@@ -16901,8 +16917,8 @@
       const dt = e.timeStamp - drag.lastT;
       if (dt > 0) drag.v = 0.6 * (e.clientX - drag.lastX) / dt + 0.4 * drag.v;
       drag.lastX = e.clientX; drag.lastT = e.timeStamp;
-      let by = Math.max(-1, Math.min(1, -dx / (drag.w * DECK_GO)));
-      if ((by < 0 && top === 0) || (by > 0 && top === last)) by *= 0.22;     // the ends give a little
+      let by = Math.max(-1, Math.min(1, -dx / (drag.w + GAP)));
+      if ((by < 0 && top === 0) || (by > 0 && top === last)) by *= 0.2;      // the ends give a little
       place(top + by);
     });
     const end = (e) => {
@@ -16914,13 +16930,13 @@
       deck.classList.remove('is-dragging');
       const dx = e.clientX - was.x;
       const flick = Math.abs(was.v) > 0.35 && e.timeStamp - was.lastT < 80 && Math.sign(was.v) === Math.sign(dx);
-      step(e.type === 'pointerup' && (flick || Math.abs(dx) > was.w * 0.28) ? (dx < 0 ? 1 : -1) : 0);
+      step(e.type === 'pointerup' && (flick || Math.abs(dx) > was.w * 0.25) ? (dx < 0 ? 1 : -1) : 0);
     };
     deck.addEventListener('pointerup', end);
     deck.addEventListener('pointercancel', end);
     deck.addEventListener('dragstart', (e) => e.preventDefault());
     deck.addEventListener('click', (e) => {
-      if (Date.now() - swiped < 350) { e.preventDefault(); e.stopPropagation(); }
+      if (strayed || Date.now() - swiped < 350) { e.preventDefault(); e.stopPropagation(); }
     }, true);
   }
 
