@@ -7,9 +7,12 @@ and Zoe's words; within a section, later notes override earlier ones, and
 ## Your moments, the slot back (2026-12-23)
 
 Zoe: "add the add yours back but call it your moments." With nothing up your
-place is the round + again, after the places, named **Your moments** (it said
-Share a moment); a tap is `shareMoment` as before. Once one is up your face
-takes its place. "No Share a moment slot" below is history.
+place is back, after the places, named **Your moments** (it said
+Share a moment); a tap is `shareMoment` as before. **It is drawn as a seen
+face** (`.np-mine--face`; Zoe, same day: "make the add yours look like a veiwed
+moment for my pfp"): your picture and first charm in the thin grey ring, the +
+on its corner, all one button. Once one is up it says
+You and a tap opens the viewer. "No Share a moment slot" below is history.
 
 ## The row back to 84 (2026-12-23)
 

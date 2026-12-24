@@ -5966,6 +5966,11 @@ button.poll-option:disabled { cursor: default; }
 .np-item:is(.np-item--stack, .np-mine--empty) { width: var(--np-cell); align-items: center; text-align: center; }
 .np-item--stack .np-open { align-items: center; text-align: center; }
 .np-item:is(.np-item--stack, .np-mine--empty) :is(.np-song, .np-who) { max-width: 100%; }
+/* Your slot with nothing up is your face as a seen one is drawn (its ring is
+   below), the whole of it one button. */
+.np-mine--face { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.np-mine--face .np-art { position: relative; z-index: 1; transition: transform 0.32s var(--spring); }
+.np-mine--face:active .np-art { transform: scale(0.96); }
 /* Your moments is a little wider than its cell, so it takes from the gaps. */
 .nowplaying .np-mine--empty .np-song { max-width: none; margin-inline: -8px; overflow: visible; text-overflow: clip; }
 .np-item--stack { position: relative; isolation: isolate; cursor: pointer; }
@@ -6034,7 +6039,7 @@ button.poll-option:disabled { cursor: default; }
 /* SEEN WEARS A GREY RING (Zoe, 2026-12-20: "lets use a greyed out bar to show
    that its a moment thats been viewed like insta"): the same place, a thinner
    line in the muted ink, where until then a seen ring faded to nothing. */
-.np-item--stack:not(.is-unseen) .np-ring {
+:is(.np-item--stack:not(.is-unseen), .np-mine--face) .np-ring {
   opacity: 1;
   background: color-mix(in srgb, var(--muted) 55%, transparent);
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));

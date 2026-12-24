@@ -17791,6 +17791,11 @@
       const u = s.mine && s.u.charms ? { ...s.u, charms: s.u.charms.slice(0, 1) } : s.u;
       return charmsOnFace(u);
     };
+    // Their charms on the rim, as on their profile (Zoe). Your own face's + takes the four thirty corner,
+    // so yours wears the first.
+    const faceOf = (s) => (rimCharms(s)
+      ? `<span class="np-face">` + avatarEl(s.u, { cls: 'np-art np-avatar' }) + rimCharms(s) + `</span>`
+      : avatarEl(s.u, { cls: 'np-art np-avatar' }));
     const item = (s) => {
       // The face and the name, nothing under it (Zoe).
       const who = s.mine ? 'You' : (s.u.name || s.u.username);
@@ -17798,22 +17803,22 @@
           `data-who="${esc(s.u.username)}" data-posts="${esc(s.posts.map(p => String(p.id)).join(' '))}">` +
           `<button type="button" class="np-open" aria-label="${esc(`${who}’s moments${s.unseen ? ', new' : ''}`)}">` +
             `<span class="np-ring" aria-hidden="true"></span>` +
-            // Their charms on the rim, as on their profile (Zoe). Your own
-            // face's + takes the four thirty corner, so yours wears the first.
-            (rimCharms(s) ? `<span class="np-face">` + avatarEl(s.u, { cls: 'np-art np-avatar' }) + rimCharms(s) + `</span>`
-              : avatarEl(s.u, { cls: 'np-art np-avatar' })) +
+            faceOf(s) +
             `<span class="np-song">${esc(who)}</span>` +
           `</button>` +
           (s.mine ? `<button type="button" class="np-add pill-quiet" data-np="add" aria-label="${share}">${svgIcon('plus')}</button>` : '') +
         `</div>`;
     };
-    // Your slot while you have none up, a + named Your moments (Zoe, 2026-12-23: "add the add yours back but
-    // call it your moments"; it said Share a moment, and was gone for part of that day).
+    // Your slot while you have none up, named Your moments (Zoe, 2026-12-23: "add the add yours back but
+    // call it your moments"), drawn as a seen face is, your picture in the grey ring with the + on its
+    // corner (Zoe, same day: "make the add yours look like a veiwed moment for my pfp"). All one button.
     const mine = stacks.find(s => s.mine);
     const slot = Store.momentsReady() ? 'Your moments' : share;
     const own = !me || mine ? '' :
-      `<button type="button" class="np-item np-mine np-mine--empty" data-np="add" aria-label="${slot === share ? share : `${slot}, add one`}">` +
-        `<span class="np-art np-art--add np-avatar" aria-hidden="true">+</span>` +
+      `<button type="button" class="np-item np-mine np-mine--empty np-mine--face" data-np="add" aria-label="${slot === share ? share : `${slot}, add one`}">` +
+        `<span class="np-ring" aria-hidden="true"></span>` +
+        faceOf({ mine: true, u: Store.user(me) || { username: me } }) +
+        `<span class="np-add pill-quiet" aria-hidden="true">${svgIcon('plus')}</span>` +
         `<span class="np-song">${slot}</span>` +
       `</button>`;
     const friends = stacks.some(s => !s.mine);
