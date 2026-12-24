@@ -5966,6 +5966,8 @@ button.poll-option:disabled { cursor: default; }
 .np-item:is(.np-item--stack, .np-mine--empty) { width: var(--np-cell); align-items: center; text-align: center; }
 .np-item--stack .np-open { align-items: center; text-align: center; }
 .np-item:is(.np-item--stack, .np-mine--empty) :is(.np-song, .np-who) { max-width: 100%; }
+/* Your moments is a little wider than its cell, so it takes from the gaps. */
+.nowplaying .np-mine--empty .np-song { max-width: none; margin-inline: -8px; overflow: visible; text-overflow: clip; }
 .np-item--stack { position: relative; isolation: isolate; cursor: pointer; }
 .np-open {
   position: relative;

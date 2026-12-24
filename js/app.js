@@ -17807,15 +17807,22 @@
           (s.mine ? `<button type="button" class="np-add pill-quiet" data-np="add" aria-label="${share}">${svgIcon('plus')}</button>` : '') +
         `</div>`;
     };
-    // No slot for you while you have none up (Zoe, 2026-12-23: "get rid of share a moment placeholder"):
-    // the tab bar's + makes a Moment, and your face's + another.
+    // Your slot while you have none up, a + named Your moments (Zoe, 2026-12-23: "add the add yours back but
+    // call it your moments"; it said Share a moment, and was gone for part of that day).
+    const mine = stacks.find(s => s.mine);
+    const slot = Store.momentsReady() ? 'Your moments' : share;
+    const own = !me || mine ? '' :
+      `<button type="button" class="np-item np-mine np-mine--empty" data-np="add" aria-label="${slot === share ? share : `${slot}, add one`}">` +
+        `<span class="np-art np-art--add np-avatar" aria-hidden="true">+</span>` +
+        `<span class="np-song">${slot}</span>` +
+      `</button>`;
     const friends = stacks.some(s => !s.mine);
     // THE MOMENTS TIP, under the faces, while there are faces to try it on.
     const hint = friends && Store.momentsReady() && Store.isAuthed() && !tipSeen('moments')
       ? tipHtml('moments') : '';
     // Tria's places, then you, then your people (Zoe, 2026-12-20: "put moments after mini city and
     // cyberdef on the bar on circle feed"). Earlier that day the places came last.
-    const strip = (me ? railPlacesHtml() : '') + stacks.map(item).join('');
+    const strip = (me ? railPlacesHtml() : '') + own + stacks.map(item).join('');
     if (!strip) return '';   // every place taken off and nothing up
     return `<section class="nowplaying" aria-label="Moments and songs from your people">` +
         `<div class="np-strip">${strip}</div>${hint}` +

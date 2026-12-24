@@ -4,6 +4,13 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Your moments, the slot back (2026-12-23)
+
+Zoe: "add the add yours back but call it your moments." With nothing up your
+place is the round + again, after the places, named **Your moments** (it said
+Share a moment); a tap is `shareMoment` as before. Once one is up your face
+takes its place. "No Share a moment slot" below is history.
+
 ## The row back to 84 (2026-12-23)
 
 Zoe: "go back to the size before I asked for smallr." **The cell is 84 on every

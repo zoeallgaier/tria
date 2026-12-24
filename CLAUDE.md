@@ -163,7 +163,7 @@ The bullets below are what to know before you open it.
   the game's own art (`node gen-rail-buildings.mjs` into `games/rail/`), then
   Circles (back 2026-12-23), the Explore circles card's three discs. Mini
   Heights is seven storeys. **They come first**
-  (2026-12-20): the places, then you (your face, once you have one up),
+  (2026-12-20): the places, then you (your face, or a + named Your moments),
   then your people, in an 84 cell; seen wears a thin grey ring. A hold takes a
   place off, Edit profile's Places on Moments puts it back (`railOff`).
 
