@@ -243,7 +243,7 @@ The bullets below are what to know before you open it.
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
 - **The spiders** (2026-12-24): Spider, nine kinds, its own rig (`kinSpiderFront`) and big eyes (`kinSpiderEye`);
-  only the jumpers leap (a form's `hop: 'leap'`, `kinHop`). Short legs with daylight between them.
+  only the jumpers leap (a form's `hop: 'leap'`, `kinHop`). Two legs facing you, eight side on, short.
 - **Small bodies, big heads** (2026-12-23): `kinChibi` is every four-legged Kin's
   proportions, in one place; turn it there, never form by form.
 - **The cows, cuter** (2026-12-23): `kinCowFace`, and patches placed off the eyes

@@ -14,8 +14,11 @@ minutes; one kept then comes back as its kind (`KIN_MERGED`).
   and Wolf. `f.ab` is the size of its bottom, `f.fang` its mittens' colour.
 - **Plush**: a big round head that is mostly eyes, set low and wide, a small smile,
   a wide blush, two mittens under its chin, eight short legs in little boots.
-- **Keep daylight between the legs, and keep them short.** Thick ones side by side
-  read as a gorilla, long arched ones as a real spider. The feet are four apart.
+- **Facing you it shows just its front two legs** (Zoe: "maybe just two legs for
+  front view?"), the other six tucked behind; side on it has all eight. Two a side
+  was drawn too, and was busier.
+- **Side on, keep daylight between the legs, and keep them short.** Thick ones side by side
+  read as a gorilla, long arched ones as a real spider. 
 - **Its eyes are its own** (`kinSpiderEye`): round, 4 to 6 tall, every style in
   Face still works, a pale rim on a near-black coat. A species' `eyes` is the
   style it starts with (Big here, Dot for the rest); switching animal in the maker

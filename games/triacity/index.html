@@ -12755,8 +12755,8 @@ function kinCrab(k, S, f, base, has, C, C2, keepC) {
 /* THE SPIDERS (2026-12-24, Zoe: "add spiders (jumping!) to kin", "make it cuter pls!", "just spider but have species
    like tarantula"): plush ones. A big round head that is mostly two huge eyes set low and wide, a small one out beside
    each, a little smile, two mittens (its palps, `f.fang` their colour) under its chin, a round bottom that wears the
-   pattern (`f.ab` its size), and eight short arched legs in boots, with daylight between them (run together they read
-   as a gorilla, long ones as a real spider). A tarantula's are thick and fuzzy (`f.fuzz`). A jumper (KJ, its form's
+   pattern (`f.ab` its size), and short arched legs in boots: side on all eight, with daylight between them (run together
+   they read as a gorilla, long ones as a real spider), facing you just the front two. A tarantula's are thick and fuzzy (`f.fuzz`). A jumper (KJ, its form's
    `hop` 'leap') crouches, then leaps; happy, they all throw their front legs up, and a peacock (`f.fan`) its fan */
 const KIN_FAN = ['#f2c94a', '#f6f2ea'];
 // the pattern, on the bottom (region tail): the bold's three spots, the zebra's bands, the regal's cap, the widow's
@@ -12810,7 +12810,7 @@ function kinSpiderEye(p, x, y, k, has, bg, S, wink, dir) {
 function kinSpiderFront(k, S, f, base, has, C, C2, keepC) {
   const W = 39, H = 32, GY = 30, cx = 19, ab = f.ab || 1, p = painter(W, H);
   const low = base === 'lie' || base === 'sleep', wave = base === 'beg' || base === 'belly' || has('happy'), wag = has('wag') ? 1 : 0;
-  const hx = cx + (has('shake') ? 1 : has('shake2') ? -1 : 0) + (wave && wag ? 1 : 0), hy = GY - (low ? 7 : 8.4), dk = tone(C, -0.12);
+  const hx = cx + (has('shake') ? 1 : has('shake2') ? -1 : 0) + (wave && wag ? 1 : 0), hy = GY - 7;
   // its bottom, up behind the head; a peacock's fan opens there when it is happy
   const ax = cx - wag, ay = hy - 5.6;
   if (f.fan && wave) {
@@ -12818,11 +12818,12 @@ function kinSpiderFront(k, S, f, base, has, C, C2, keepC) {
     p.tint((x, y, c, r) => { if (r !== KR.tail) return null; const m = Math.abs(x - ax); return Math.hypot(m / 9.6, (y - ay + 0.4) / 8.8) > 0.86 ? KIN_FAN[1] : m < 1.2 ? KIN_FAN[0] : m > 2.6 && m < 4.6 ? C2 : null; });
   } else { p.ell(ax, ay, 6 * ab, 4.8 * ab, C, KR.tail); if (f.fuzz) kinSpiderFuzz(p, KR.tail, C); kinSpiderCoat(p, k, C2, ax, ay - (k.pattern === 'hourglass' ? 2 : 1), 6 * ab, 3.8 * ab, keepC); if (f.fan) p.tint((x, y, c, r) => (r !== KR.tail ? null : Math.abs(x - ax) < 1.2 ? KIN_FAN[0] : Math.abs(x - ax) < 3.2 ? C2 : null)); }
   if (f.fan) keepC.push(...KIN_FAN, C2);
-  // four legs a side, short arches one inside the next; the front pair goes up when it's glad
-  for (const dd of [-1, 1]) for (let i = 3; i >= 0; i--) {
-    const o = dd > 0 ? 1 : 0, at = (x, y) => [hx + dd * x, y];
-    if (i === 0 && wave) { const w = (wag ? 1.4 : 0) * dd; p.path([at(7, hy + 1), at(11, hy - 2.4), [hx + dd * 12.4 + w, hy - 6.4]], 2, C, KR.near); if (k.pattern !== 'solid') for (const q of [0, 1]) for (const j of [0, 1]) p.put(hx + dd * 12.4 + w - q, hy - 6.4 - j, C2, KR.near); continue; }
-    kinSpiderLeg(p, k, f, [at(6, hy + 2), at([13.6, 10.6, 7.4, 4.4][i], low ? GY - 4 + i * 0.6 : hy + [0, 2.2, 4.2, 5.4][i]), [cx + dd * [16, 12, 8, 4][i] + o, GY]], i % 2 ? dk : C, C2, KR.far);
+  // facing you, just its two front legs, short and thick, the other six tucked behind it (2026-12-24, Zoe: "maybe just two
+  // legs for front view?"); up they go when it's glad
+  for (const dd of [-1, 1]) {
+    const o = dd > 0 ? 1 : 0, at = (x, y) => [hx + dd * x, y], w = (wag ? 1.4 : 0) * dd;
+    if (wave) { p.path([at(7, hy + 1), at(11, hy - 2.4), [hx + dd * 12.4 + w, hy - 6.4]], 2, C, KR.near); if (k.pattern !== 'solid') for (const q of [0, 1]) for (const j of [0, 1]) p.put(hx + dd * 12.4 + w - q, hy - 6.4 - j, C2, KR.near); }
+    else for (const q of [[at(6, hy + 1), at(11, hy + 1.4), [cx + dd * 12.4 + o, GY]]]) kinSpiderLeg(p, k, { ...f, fuzz: true }, q, C, C2, KR.far);
   }
   // the head: round and wide
   p.ell(hx, hy, 9, 6.6, C, KR.head); if (f.fuzz) kinSpiderFuzz(p, KR.head, C);
