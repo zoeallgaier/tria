@@ -6050,8 +6050,9 @@ button.poll-option:disabled { cursor: default; }
    moving it to the top right was tried and undone, "its just my profile"). */
 .np-add {
   position: absolute;
-  top: calc(var(--np-cell) - 30px);
-  left: calc(var(--np-cell) - 30px);
+  /* 3px further out on the corner since 2026-12-23 (Zoe); it was - 30px. */
+  top: calc(var(--np-cell) - 27px);
+  left: calc(var(--np-cell) - 27px);
   z-index: 2;
   width: 26px;
   height: 26px;
