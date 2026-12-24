@@ -242,6 +242,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The jumping spider** (2026-12-24): its own rig (`spider`, `kinSpiderFront`), its own big eyes
+  (`kinSpiderEye`), and a real leap (`hop: 'leap'`, `kinHopUp`). Thin legs with daylight between them.
 - **Small bodies, big heads** (2026-12-23): `kinChibi` is every four-legged Kin's
   proportions, in one place; turn it there, never form by form.
 - **The cows, cuter** (2026-12-23): `kinCowFace`, and patches placed off the eyes
@@ -273,7 +275,7 @@ The bullets below are what to know before you open it.
   sheet), every grid wraps,
   Kin pictures cut to what changes (`kmCrop`), Find an animal, hold to see before.
 - **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): every
-  species on the list, 79 (Toad, Salamander, Newt, Whale, Shark 2026-12-22), on seven rigs (`kinRigOf`: `quad`, `biped`, `bird`,
+  species on the list, 80 (the Jumping spider 2026-12-24), on eight rigs (`kinRigOf`: `spider`, `quad`, `biped`, `bird`,
   `low`, `crab`, `flutter`, and water Kin afloat on `float`), in
   field-guide families (`KIN_FAMILY_LIST`). Never "pet". **A Kin needs nothing** (no meter, no
   decay, no count), is never guessed, kept by NAME. Up to three saved and named (2026-12-22, was twelve),

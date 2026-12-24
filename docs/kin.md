@@ -1,5 +1,34 @@
 # Kin, your Mini's companion
 
+## The jumping spider (2026-12-24)
+
+Zoe: "add spiders (jumping!) to kin". **Jumping spider** is the 80th species, in
+Bugs after the Firefly, on a rig of its own (`plan: 'spider'`, `KJ`,
+`kinSpiderFront`, `kinSpiderSide`; it lives as a quad). Eight thin arched legs, a
+big square head that is mostly eyes, shiny fangs (`f.fang`) between two fluffy
+mittens, a round abdomen that wears the pattern (Spots, Stripes, Two tone, Solid).
+
+- **Keep daylight between the legs.** The first take had them two pixels thick and
+  side by side, and it read as a gorilla. One pixel each, the feet four apart.
+- **Its eyes are its own** (`kinSpiderEye`): round, 3 to 5 tall, every style in
+  Face still works, a pale rim on a near-black coat. A species' `eyes` is the
+  style it starts with (Big here, Dot for the rest); switching animal in the maker
+  keeps an eye you picked and swaps one you didn't.
+- **It leaps** (`hop: 'leap'`, `kinHopUp`): following you it gathers itself, then
+  springs 7 high all stretched out, a longer arc than a bunny's bounce. Stopped in
+  the air it comes down to land (`F.leap`); for a short step to your side it
+  scuttles. None of it under Reduce Motion.
+- **On its own** (`KIN_FLAV`): `pounce`, a crouch, a wiggle and a leap on the spot,
+  and `semaphore`, its front legs waving. Happy, it waves them too.
+- **Kinds**: Bold (black, white spots, mint fangs), Regal, Zebra, and Peacock
+  (`f.fan`), who puts a striped fan up behind it when it's happy.
+- Wear is None, Bow, Flower, Santa hat. Its second colour is "Markings".
+
+Checked headless in WebKit: every kind in every pattern, eye, cheek and wear in 17
+poses (30,464 sprites, none threw); every form and pattern of the other 79 species
+identical to before (24,820 sprites); out in the city following, leaping, landing
+and settling, Play and a Treat; and the maker's five steps at 390.
+
 ## No more water orb (2026-12-23)
 
 Zoe: "lets get rid of the water orb for aquatic kin. they can just float cutely".
