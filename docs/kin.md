@@ -1,33 +1,38 @@
 # Kin, your Mini's companion
 
-## The jumping spider (2026-12-24)
+## The spiders (2026-12-24)
 
-Zoe: "add spiders (jumping!) to kin". **Jumping spider** is the 80th species, in
-Bugs after the Firefly, on a rig of its own (`plan: 'spider'`, `KJ`,
-`kinSpiderFront`, `kinSpiderSide`; it lives as a quad). Eight thin arched legs, a
-big square head that is mostly eyes, shiny fangs (`f.fang`) between two fluffy
-mittens, a round abdomen that wears the pattern (Spots, Stripes, Two tone, Solid).
+Zoe: "add spiders (jumping!) to kin", then "make it cuter pls!" and "just spider but
+have species like tarantula". **Spider** is the 80th species, in Bugs after the
+Firefly, on a rig of its own (`plan: 'spider'`, `KS`, `kinSpiderFront`,
+`kinSpiderSide`; it lives as a quad). It was "Jumping spider" for its first few
+minutes; one kept then comes back as its kind (`KIN_MERGED`).
 
-- **Keep daylight between the legs.** The first take had them two pixels thick and
-  side by side, and it read as a gorilla. One pixel each, the feet four apart.
-- **Its eyes are its own** (`kinSpiderEye`): round, 3 to 5 tall, every style in
+- **Nine kinds**: the jumpers (`KJ`) Bold, Regal, Zebra and Peacock (`f.fan`, a
+  striped fan up behind it when it's happy), then Tarantula (red-kneed) and
+  Pinktoe (`f.fuzz`, thick legs and fluff, `kinSpiderFuzz`), Black widow, Garden
+  and Wolf. `f.ab` is the size of its bottom, `f.fang` its mittens' colour.
+- **Plush**: a big round head that is mostly eyes, set low and wide, a small smile,
+  a wide blush, two mittens under its chin, eight short legs in little boots.
+- **Keep daylight between the legs, and keep them short.** Thick ones side by side
+  read as a gorilla, long arched ones as a real spider. The feet are four apart.
+- **Its eyes are its own** (`kinSpiderEye`): round, 4 to 6 tall, every style in
   Face still works, a pale rim on a near-black coat. A species' `eyes` is the
   style it starts with (Big here, Dot for the rest); switching animal in the maker
   keeps an eye you picked and swaps one you didn't.
-- **It leaps** (`hop: 'leap'`, `kinHopUp`): following you it gathers itself, then
-  springs 7 high all stretched out, a longer arc than a bunny's bounce. Stopped in
-  the air it comes down to land (`F.leap`); for a short step to your side it
-  scuttles. None of it under Reduce Motion.
-- **On its own** (`KIN_FLAV`): `pounce`, a crouch, a wiggle and a leap on the spot,
-  and `semaphore`, its front legs waving. Happy, it waves them too.
-- **Kinds**: Bold (black, white spots, mint fangs), Regal, Zebra, and Peacock
-  (`f.fan`), who puts a striped fan up behind it when it's happy.
-- Wear is None, Bow, Flower, Santa hat. Its second colour is "Markings".
+- **Only the jumpers leap** (a form's own `hop: 'leap'`, `kinHop`, `kinHopUp`):
+  following you one gathers itself, then springs 7 high all stretched out. Stopped
+  in the air it comes down to land (`F.leap`); for a short step to your side it
+  scuttles. The rest walk. No leaps under Reduce Motion.
+- **On its own**: a form may have its own `flav`. `semaphore` is its front legs
+  waving; a jumper's `pounce` is a crouch, a wiggle and a leap on the spot.
+- **Patterns**: Spots, Stripes, Two tone, Knees, Socks, Hourglass, Solid. Wear is
+  None, Bow, Flower, Santa hat. Its second colour is "Markings".
 
 Checked headless in WebKit: every kind in every pattern, eye, cheek and wear in 17
-poses (30,464 sprites, none threw); every form and pattern of the other 79 species
-identical to before (24,820 sprites); out in the city following, leaping, landing
-and settling, Play and a Treat; and the maker's five steps at 390.
+poses (119,952 sprites, none threw); every form and pattern of the other 79 species
+unchanged (24,820 sprites); a jumper, a tarantula and one kept under the old name
+out in the city, with Play and a Treat; and the maker at 390.
 
 ## No more water orb (2026-12-23)
 
