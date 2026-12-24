@@ -5843,10 +5843,9 @@ button.poll-option:disabled { cursor: default; }
    rail is about what is being played; you find out who after you've been
    interested. */
 .nowplaying {
-  /* THE CELL (Zoe, 2026-12-23: "make the moments row a bit smaller so its clear
-     theres more content"): four 84s filled a 402 phone to the edge, so nothing
-     looked cut off. At 76 the fifth shows by about half. A phone 420 or wider
-     shows that half at 84 already, so it keeps it. --np-k is the cell over 84. */
+  /* THE CELL, 84 on every phone. It was 76 under 420 wide for part of
+     2026-12-23 (Zoe: "go back to the size before I asked for smallr").
+     --np-k is the cell over 84, for the art. */
   --np-cell: 84px;
   --np-k: 1;
   max-width: var(--feed-width);
@@ -6094,12 +6093,6 @@ button.poll-option:disabled { cursor: default; }
 .np-place-art:has(> .np-place-venn) { align-items: center; padding-bottom: 0; }
 .np-place-venn { position: relative; display: block; flex: none; width: 74px; height: 70px; isolation: isolate; pointer-events: none; }
 
-
-@media (max-width: 419px) {
-  .nowplaying { --np-cell: 76px; --np-k: 0.905; }
-  /* CyberDefense, the longest place, still fits its cell whole. */
-  .np-strip .np-song { font-size: 0.74rem; }
-}
 
 /* The Moments tip under the rail (a .tip, below). Cards here keep Discover's
    one gap (0.95rem): rail to tip, tip to a plan. */

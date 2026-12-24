@@ -4,6 +4,12 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The row back to 84 (2026-12-23)
+
+Zoe: "go back to the size before I asked for smallr." **The cell is 84 on every
+phone**, a face 74, as before; the 76 below is history. `--np-cell` and `--np-k`
+on `.nowplaying` stay as the dial.
+
 ## CyberDefense off the rail (2026-12-23)
 
 Zoe: "remove cyberdefense." **The rail's places are Mini City and Circles**, and
