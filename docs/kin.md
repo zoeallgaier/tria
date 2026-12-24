@@ -11,16 +11,22 @@ minutes; one kept then comes back as its kind (`KIN_MERGED`).
 - **Nine kinds**: the jumpers (`KJ`) Bold, Regal, Zebra and Peacock (`f.fan`, a
   striped fan up behind it when it's happy), then Tarantula (red-kneed) and
   Pinktoe (`f.fuzz`, thick legs and fluff, `kinSpiderFuzz`), Black widow, Garden
-  and Wolf. `f.ab` is the size of its bottom, `f.fang` its mittens' colour.
-- **Plush**: a big round head that is mostly eyes, set low and wide, a small smile,
-  a wide blush, two mittens under its chin, eight short legs in little boots.
-- **Facing you it shows just its front two legs** (Zoe: "maybe just two legs for
-  front view?"), the other six tucked behind; side on it has all eight. Two a side
-  was drawn too, and was busier.
-- **Side on, keep daylight between the legs, and keep them short.** Thick ones side by side
-  read as a gorilla, long arched ones as a real spider. 
+  and Wolf. `f.ab` is the size of its bottom, `f.fang` its fangs' colour.
+- **Redrawn the same day** (Zoe: "redesign the spiders to be more sensical and
+  pretty"): two arms and a dome had read as a gorilla in a hat, and side on as a mole.
+  Now it is built as a spider is: a round face, a waist, a bigger round bottom that
+  wears the pattern and a shine (`kinSpiderShine`), and eight thin arched legs, all
+  off the front half, with two little fangs under its smile (`f.fang`).
+- **Facing you it has all eight**, over the two of "maybe just two legs for front
+  view?" that morning: three a side fanned like a star, the front pair under its chin.
+  The back ones' feet land higher up the ground, which keeps daylight between them;
+  feet all in one row hang like a curtain. Happy, the back pair go up.
+- **Side on** the near four are full arches, the far four a shade down between them
+  with their feet two pixels higher.
+- **Its Black is a plum charcoal** (#4c4558), so dark eyes sit in it with no pale rim,
+  which had read as goggles. A darker palette colour gets a thin honey ring instead.
 - **Its eyes are its own** (`kinSpiderEye`): round, 4 to 6 tall, every style in
-  Face still works, a pale rim on a near-black coat. A species' `eyes` is the
+  Face still works. A species' `eyes` is the
   style it starts with (Big here, Dot for the rest); switching animal in the maker
   keeps an eye you picked and swaps one you didn't.
 - **Only the jumpers leap** (a form's own `hop: 'leap'`, `kinHop`, `kinHopUp`):
@@ -28,12 +34,13 @@ minutes; one kept then comes back as its kind (`KIN_MERGED`).
   in the air it comes down to land (`F.leap`); for a short step to your side it
   scuttles. The rest walk. No leaps under Reduce Motion.
 - **On its own**: a form may have its own `flav`. `semaphore` is its front legs
-  waving; a jumper's `pounce` is a crouch, a wiggle and a leap on the spot.
+  waving (its back pair, facing you); a jumper's `pounce` is a crouch, a wiggle and a leap on the spot.
 - **Patterns**: Spots, Stripes, Two tone, Knees, Socks, Hourglass, Solid. Wear is
-  None, Bow, Flower, Santa hat. Its second colour is "Markings".
+  None, Bow, Flower, Santa hat (facing you the hat sits on the very top of it; on the
+  brow it was lost against its bottom). Its second colour is "Markings".
 
-Checked headless in WebKit: every kind in every pattern, eye, cheek and wear in 17
-poses (119,952 sprites, none threw); every form and pattern of the other 79 species
+Checked headless in WebKit: every kind in every pattern, eye, cheek and wear in 19
+poses, redrawn (268,128 sprites, none threw or was cut off); every form and pattern of the other 79 species
 unchanged (24,820 sprites); a jumper, a tarantula and one kept under the old name
 out in the city, with Play and a Treat; and the maker at 390.
 
