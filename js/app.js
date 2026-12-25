@@ -19605,19 +19605,21 @@
     const root = getComputedStyle(document.documentElement);
     if (tone === 'none') {
       const L = blobLight(false);
-      const g = L.lit(rgbOfToken(root.getPropertyValue('--muted')) || { r: 92, g: 99, b: 107 });
-      return { stops: [g, g, g], amt: L.amt * 0.5 };
+      const m = rgbOfToken(root.getPropertyValue('--muted')) || { r: 92, g: 99, b: 107 };
+      const g = L.lit(m);
+      return { stops: [g, g, g], raw: [m, m, m], quiet: true, amt: L.amt * 0.5 };
     }
     const rgb = tone !== 'tria' && cssToRgb(tone);
     if (rgb) {
       const L = blobLight(false);
-      return { stops: stopsAround(rgb, WASH_ARC).map(cssToRgb).map(L.lit), amt: L.amt };
+      const raw = stopsAround(rgb, WASH_ARC).map(cssToRgb);
+      return { stops: raw.map(L.lit), raw, amt: L.amt };
     }
     const L = blobLight(true);
     const a = rgbOfToken(root.getPropertyValue('--brand-start')) || { r: 0, g: 201, b: 206 };
     const b = rgbOfToken(root.getPropertyValue('--brand-end')) || { r: 0, g: 204, b: 158 };
     const mid = { r: (a.r + b.r) / 2, g: (a.g + b.g) / 2, b: (a.b + b.b) / 2 };
-    return { stops: [a, mid, b].map(L.lit), amt: L.amt };
+    return { stops: [a, mid, b].map(L.lit), raw: [a, mid, b], amt: L.amt };
   }
   const rgba = (c, a) => `rgba(${c.r}, ${c.g}, ${c.b}, ${a})`;
   // A lit stop laid on a paper at the inks' alpha, as one solid colour, so a
@@ -19632,6 +19634,28 @@
   const setInks = (el, inks, paper) => {
     inks.stops.forEach((s, i) => el.style.setProperty('--ink-' + 'abc'[i], onPaper(s, paper, inks.amt)));
     el.classList.add('is-inked');
+  };
+  // The field's glass (.cx-node::after): the tone's own stops, not THE LIGHT's
+  // (its saturation runs neon this strong). THE WORDS ARE ALWAYS WHITE (Zoe,
+  // 2026-12-25: "give enough contrast for always white text"), so a stop too
+  // light for them is deepened in its own hue to GEL_LUM, near 6 to 1 against
+  // white. No paper is mixed in, and most of the grey comes out (GEL_PURE):
+  // deepened with either, the glass went muddy.
+  const GEL_LUM = 0.13, GEL_PURE = 0.75;
+  const setGel = (el, inks) => {
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+    const out = (v) => Math.round(255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
+    const deep = (c) => {
+      const raw = [lin(c.r), lin(c.g), lin(c.b)];
+      const grey = inks.quiet ? 0 : Math.min(...raw) * GEL_PURE;
+      const [r, g, b] = raw.map(v => v - grey);
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const d = lum > GEL_LUM ? GEL_LUM / lum : 1;
+      return `rgb(${out(r * d)}, ${out(g * d)}, ${out(b * d)})`;
+    };
+    el.style.setProperty('--gel-hi', deep(inks.raw[0]));
+    el.style.setProperty('--gel-lo', deep(inks.raw[2]));
+    el.style.setProperty('--gel-raw', rgba(inks.raw[0], inks.quiet ? 0.45 : 1));
   };
 
   /* THE FIELD'S BONES: each circle's radius by its members, and how near
@@ -20045,7 +20069,7 @@
     };
     world.innerHTML = nodes.map(nd =>
       `<a class="cx-node" href="${communityRoute(nd.c)}" role="listitem" aria-label="${esc(labelOf(nd))}" ` +
-        `style="width:${nd.r * 2}px;height:${nd.r * 2}px">${bubbleHtml(nd)}</a>`).join('');
+        `style="--r:${nd.r}px;width:${nd.r * 2}px;height:${nd.r * 2}px">${bubbleHtml(nd)}</a>`).join('');
     const els = [...world.children];
     // How far a leading face travels to the middle as its circle folds, off
     // the layout (transforms aside), again once the serif has loaded.
@@ -20067,6 +20091,10 @@
       nodes.forEach((nd, i) => circleInks(nd.c).then((inks) => {
         if (!inks || !world.isConnected) return;
         nd.inks = inks;
+        // Its hairline is its own colour, deepened toward the page's ink.
+        const m = inks.raw[1], mix =(k) => Math.round(m[k] * 0.55 + ink[k] * 0.45);
+        nd.edge = { r: mix('r'), g: mix('g'), b: mix('b') };
+        setGel(els[i], inks);
         setInks(els[i], inks, paper);
       }));
     };
@@ -20721,8 +20749,9 @@
     /* THE HAIRLINES. Every ring stroked, then every disc cut out of what was
        stroked (destination-out, a hair inside its own line), so a ring inside
        another is erased and two that meet draw as one outline. A ring's ink is
-       its state: a whisper, firmer for a circle you're in, full for the lifted
-       one. A lively circle's ripple goes out from its ring in its own colour
+       its own colour (nd.edge, 2026-12-24), its strength its state: none (the
+       glass has its white rim, as the rail's has, 2026-12-25), a whisper for a
+       circle you're in, and the page's full ink for the lifted one. A lively circle's ripple goes out from its ring in its own colour
        and passes behind its neighbours, which the same cut does. */
     const ring = (x, y, r, style, width) => {
       lctx.strokeStyle = style;
@@ -20741,8 +20770,8 @@
         if (nd.alpha <= 0 || x + r < -40 || x - r > W + 40 || y + r < -40 || y - r > H + 40) return;
         shown.push(nd);
         const shade = nd.alpha * (i === focus ? 1 : nd.glow);
-        const base = i === focus || i === keyed ? 1 : nd.mine ? 0.6 : 0.28;
-        ring(x, y, r, rgba(ink, base * shade), i === keyed ? 2 : 1);
+        const base = i === focus || i === keyed ? 1 : nd.mine ? 0.3 : 0;
+        ring(x, y, r, rgba(i === focus || i === keyed ? ink : nd.edge || ink, base * shade), i === keyed ? 2 : 1);
         if (nd.alive && nd.inks && !reduce) {
           const k = ((now + nd.seed * RIPPLE_MS) % RIPPLE_MS) / (RIPPLE_MS * 0.5);
           if (k < 1) ring(x, y, r + 2 + k * 30 * nd.lens * cam.z, rgba(nd.inks.stops[1], 0.7 * (1 - k) * (1 - k) * shade), 1.5);

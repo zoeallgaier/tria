@@ -131,7 +131,7 @@ The bullets below are what to know before you open it.
   (`'community'`). **No chat.** Public circles' posts are readable by anyone;
   invite-only ones are members only (`community_invites`). An invite is a DM.
 - **Explore circles** (`#/circles`, off the sidebar since 2026-12-20, reached
-  from the Moments rail's Circles) is a field of discs, area by members, a
+  from the Moments rail's Circles) is a field of the rail's glass orbs, each in its theme (2026-12-25, `setGel`, `.np-glass`'s recipe), area by members, a
   pinch to zoom, a lens, a tap lifts one into THE STANDARD SHEET, a pull up opens
   it. **Navigation from the field goes through `goKept`** (WebKit's back swipe
   skips entries made without user activation).

@@ -32,6 +32,31 @@ them out (an invite-only one only while you're in it). **Not on the lifted
 sheet on Explore circles** (Zoe: "save does not need to be on the circles
 sheets"; it was there for an hour).
 
+## The field in the rail's glass (2026-12-25)
+
+Zoe: "I like the way the circles look on moments can you make them look like
+that n circles page?" **Every circle on `#/circles` is the Moments rail's orb in
+its own theme** (`.cx-node::after` and `::before` in app.css, `setGel` in app.js),
+`.np-glass`'s recipe part for part: colour through to the foot, a light from below, a cap of light inside the top edge, a white rim, a
+shade in the foot and a small coloured shadow. The rail's measures are for a 44px
+orb, so each is its share of the radius here (`--r`), but for the cap's 1.5px
+inset: scaled, it drew a hard band under the rim. **Change one, change the other.**
+**The words are always white** (Zoe, same day: "give enough contrast for always
+white text"), so each stop too light for them is deepened in its own hue
+(`GEL_LUM` in `setGel`, both schemes), with no paper mixed in and most of its grey
+taken out (`GEL_PURE`; it went muddy with either), and the cap and the foot's light are shorter
+than the rail's so neither reaches the words; check it by the pixels behind the words, 4.5
+to 1 at least, before turning the cap or the foot's light up. The
+canvas hairline is gone but for a circle you're in (0.3 of `nd.edge`) and the
+lifted or keyed one (the page's ink). The colours are the tone's own stops
+(`inks.raw`), not THE LIGHT's, whose saturation ran Tria's circle to neon aqua. The
+orbs are solid, not see-through like the rail's. The "soft mesh inside" and "a
+hairline" in the 2026-11-07 section below are history.
+
+The day before (2026-12-24) they were quieter: colour thinning to the foot, one
+small reflection, no halo, after "too much blurry glow not frutiger enough" and,
+of a big hard-edged gloss cap and a thick rim, "overdoing it".
+
 ## Explore circles on the rail, off Discover (2026-12-23)
 
 The way to `#/circles` is the Moments rail's Circles place, back after
