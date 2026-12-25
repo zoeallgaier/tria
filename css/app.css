@@ -4480,17 +4480,6 @@ img[src*="/avatar-"][src$=".png"],
 @media (prefers-reduced-motion: reduce) {
   .photo-frame img { opacity: 1; transform: none; transition: none; }
 }
-/* Two fingers on a Frame (wirePinch): it rises over the cards round it. */
-.card.is-pinching { position: relative; z-index: 5; }
-.photo.is-pinching { z-index: 3; }
-.photo .pinch-full {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-}
 /* ── The deck: a carousel in the feed (deckHtml / wireDeck in app.js) ──────────
    Exactly where a single Frame sits (Zoe, 2026-10-25): one box shaped off the
    cover, every photo covering it, so a swipe never changes the post's height,
@@ -12454,18 +12443,8 @@ body[data-ambient="none"] .pf-row-swatch {
      compensating negative on the child); with the disclosure gone it is one
      number on one box. */
   .comments-panel, .likers-panel, .going-panel { padding-inline: var(--gutter); }
-  /* A Frame runs the screen's full width, square cornered (Zoe, 2026-12-25:
-     "instead of rounded corners and padding lets go insta full width"): a
-     photo, a clip and a carousel alike. The words, tiles and buttons round it
-     keep the gutter. Two photos of a carousel pass on the Frames wall's 1px
-     seam (never 0: wireDeck reads that as unset, and takes 10). Scoped to the
-     card, so the daily's stack, a .deck of quote tiles, keeps its corners. */
-  .card--photo .photo { padding-inline: 0; }
-  .card--photo .photo-frame,
-  .card--photo .photo-frame img,
-  .card--photo .deck-card { border-radius: 0; box-shadow: none; }
-  .card--photo .deck { --deck-gap: 1px; clip-path: inset(0); }
-  .card--photo .deck-count { left: var(--gutter); }
+  /* Tighter inset to the phone text column. Tap still opens full-screen. */
+  .photo { padding-inline: var(--gutter); }
   .card--photo .card-community,
   .card--photo .byline,
   .card--photo .card-solometa,

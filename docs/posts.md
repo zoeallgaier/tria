@@ -4,27 +4,6 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
-## Frames run full width on a phone (2026-12-25)
-
-Zoe: "instead of rounded corners and padding lets go insta full width content
-mode for frames/videos". On a phone a Frame in a feed or on its post page (photo,
-clip, carousel) spans the screen with square corners; the byline, caption, tiles
-and buttons keep the 14px gutter. CSS only, in app.css's phone block under
-`.card--photo`. The heights are unchanged (4:5 at the tallest). A carousel's
-photos pass on a 1px seam (`--deck-gap`, was 10px) and "1/4" sits on the gutter.
-Wider than 680px keeps the rounded, inset Frame, and so do quoted posts, link and
-YouTube tiles, and the daily's stack.
-
-**No tap to expand; pinch in the feed** (same day: "remove tap to expand, but
-keep zoom available on feed"). On touch one tap on a photo or carousel does
-nothing and two like it; one tap on a clip is its sound (and plays a waiting
-one). Two fingers lift the Frame where it sits, up to 4x (`wirePinch`,
-`PINCH_MAX`), with the full picture laid over once decoded (`.pinch-full`), and
-it goes home when a finger lifts. A mouse can't pinch, so on a desktop a click
-still opens the lightbox (`frameOpens`). A photo taller than 4:5 is cropped in
-the feed, and on a phone nothing shows the rest of it now. The lightbox still
-serves comments, chats and Tria's other pictures.
-
 ## A picture Tria drew, into the composer (2026-12-15)
 
 `pendingStill` (`{ src, dims, note? }`, one-shot like the other pendings, never

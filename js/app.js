@@ -4460,8 +4460,7 @@
           head +
           (foot ? `<div class="card-foot">${foot}</div>` : '') +
           (deck ? deckHtml(post, img.alt) :
-          // A button only where a click opens it (frameOpens).
-          `<figure class="photo${isVideo ? ' frame-video' : ''}"${frameOpens() ? ` tabindex="0" role="button" aria-label="${isVideo ? 'Play frame' : 'Enlarge photo'}"` : ''}>` +
+          `<figure class="photo${isVideo ? ' frame-video' : ''}" tabindex="0" role="button" aria-label="${isVideo ? 'Play frame' : 'Enlarge photo'}">` +
             `<div class="photo-frame${sized ? '' : ' photo-frame--reserve'}${cropped ? ' photo-frame--crop' : ''}"${frameStyle ? ` style="${frameStyle}"` : ''}>` +
               mediaHtml +
             `</div>` +
@@ -5347,8 +5346,8 @@
             `loading="lazy" decoding="async" draggable="false">` +
         `</div>`;
     }).join('');
-    return `<figure class="photo photo--deck" tabindex="0" role="${frameOpens() ? 'button' : 'group'}" aria-roledescription="carousel" ` +
-        `aria-label="Photo 1 of ${n}. Swipe for the next.">` +
+    return `<figure class="photo photo--deck" tabindex="0" role="button" aria-roledescription="carousel" ` +
+        `aria-label="Photo 1 of ${n}. Swipe for the next, tap to enlarge.">` +
         `<div class="deck" style="aspect-ratio:${ratio}">${cards}` +
           `<span class="deck-count" aria-hidden="true">1/${n}</span></div>` +
       `</figure>`;
@@ -5398,8 +5397,8 @@
       deck.classList.toggle('is-settling', !!animate && !prefersReduced());
       lay(0);
       if (count) count.textContent = `${at + 1}/${n}`;
-      fig.setAttribute('aria-label', `Photo ${at + 1} of ${n}.` +
-        (at < n - 1 ? ' Swipe for the next.' : '') + (frameOpens() ? ' Click to enlarge.' : ''));
+      fig.setAttribute('aria-label', `Photo ${at + 1} of ${n}. ` +
+        (at < n - 1 ? 'Swipe for the next, tap to enlarge.' : 'Tap to enlarge.'));
       load();
     };
     const go = (i, animate = true) => {
@@ -5465,9 +5464,8 @@
     });
     fig.addEventListener('click', (e) => {
       if (moved) { moved = false; e.preventDefault(); return; }
-      tapOrLike(el, e, frameOpens() ? open : null);   // a second tap likes it
+      tapOrLike(el, e, open);   // a second tap likes it
     });
-    wirePinch(fig, () => post.images[at]);
     fig.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
@@ -5477,106 +5475,13 @@
     if ('ResizeObserver' in window) new ResizeObserver(() => lay(0)).observe(deck);
   }
 
-  /* PINCH TO ZOOM, IN THE FEED (Zoe, 2026-12-25: "remove tap to expand, but
-     keep zoom available on feed"). Two fingers on a Frame lift it where it
-     sits, over the cards round it: it follows them, grows to PINCH_MAX, and
-     goes home when either lifts. One tap on a Frame opens nothing on touch
-     (frameOpens); two still like it. A mouse can't pinch, so there a click
-     still opens the lightbox.
-
-     The whole box is moved (the photo's frame, the deck, a playing clip and
-     all), so nothing is redrawn. `full` answers the uncompressed picture's URL, laid
-     over the feed's smaller copy once it has decoded, and gone after.
-     Touch events, not pointer ones: only a cancelled touch keeps the page from
-     scrolling under two fingers. A scroll already running can't be cancelled,
-     so it is left to run. */
-  const frameOpens = () => !nativeShell() && finePointer();
-  const PINCH_MAX = 4;
-  const PINCH_HOME = 260;   // ms back into place
-  function wirePinch(fig, full) {
-    const box = fig.querySelector('.deck, .photo-frame');
-    if (!box) return;
-    // Found at each pinch: the feed carries a loaded figure into a fresh card.
-    let card = null, p = null, homeTimer = 0, endedAt = 0;
-    const fingers = (e) => [...e.touches].filter(t => fig.contains(t.target));
-    const read = ([a, b]) => ({
-      x: (a.clientX + b.clientX) / 2,
-      y: (a.clientY + b.clientY) / 2,
-      d: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
-    });
-    const clear = () => {
-      clearTimeout(homeTimer);
-      homeTimer = 0;
-      box.style.transform = box.style.transformOrigin = box.style.transition = '';
-      fig.classList.remove('is-pinching');
-      card?.classList.remove('is-pinching');
-      fig.querySelector('.pinch-full')?.remove();
-    };
-    const sharpen = () => {
-      const src = full && full();
-      const base = fig.querySelector('.deck-card[aria-hidden="false"] img') || fig.querySelector('.photo-frame img');
-      if (!src || !base || base.src === src) return;
-      const im = new Image();
-      im.className = 'pinch-full';
-      im.alt = '';
-      im.src = src;
-      const mine = p;
-      im.decode().then(() => { if (p === mine && base.isConnected) base.after(im); }).catch(() => {});
-    };
-    fig.addEventListener('touchstart', (e) => {
-      const two = fingers(e);
-      if (p || two.length !== 2 || e.touches.length !== 2 || !e.cancelable) return;
-      e.preventDefault();
-      clear();   // a pinch caught on its way home starts from home
-      const r = box.getBoundingClientRect(), m = read(two);
-      p = { left: r.left, top: r.top, ox: m.x - r.left, oy: m.y - r.top, d: m.d };
-      box.style.transformOrigin = '0 0';
-      fig.classList.add('is-pinching');
-      card = fig.closest('.card');
-      card?.classList.add('is-pinching');
-      sharpen();
-    }, { passive: false });
-    fig.addEventListener('touchmove', (e) => {
-      if (!p) return;
-      if (e.cancelable) e.preventDefault();
-      e.stopPropagation();
-      const two = fingers(e);
-      if (two.length < 2) return;
-      const m = read(two);
-      const s = Math.max(1, Math.min(PINCH_MAX, m.d / p.d));
-      // The point first pinched stays between the fingers.
-      box.style.transform = `translate3d(${(m.x - p.left - s * p.ox).toFixed(1)}px,` +
-        `${(m.y - p.top - s * p.oy).toFixed(1)}px,0) scale(${s.toFixed(3)})`;
-    }, { passive: false });
-    const lift = (e) => {
-      if (!p || (e.type !== 'touchcancel' && fingers(e).length >= 2)) return;
-      p = null;
-      endedAt = Date.now();
-      if (prefersReduced()) { clear(); return; }
-      box.style.transition = `transform ${PINCH_HOME}ms var(--ease)`;
-      box.style.transform = 'translate3d(0,0,0) scale(1)';
-      homeTimer = setTimeout(clear, PINCH_HOME + 20);
-    };
-    fig.addEventListener('touchend', lift);
-    fig.addEventListener('touchcancel', lift);
-    // The deck's swipe and the page's own stand down while two fingers are on
-    // it, and the finger left behind is never a tap.
-    fig.addEventListener('pointermove', (e) => { if (p) e.stopPropagation(); }, true);
-    fig.addEventListener('click', (e) => {
-      if (Date.now() - endedAt > 400) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-    }, true);
-  }
-
   function wirePhoto(el, img) {
     const fig = el.querySelector('.photo');
     if (!fig) return;
     const im = fig.querySelector('img');
     if (im) revealCardImage(fig, im);
-    wirePinch(fig, () => img.src);
     const open = () => openLightbox(img.src, img.alt, false, im);
-    fig.addEventListener('click', (e) => tapOrLike(el, e, frameOpens() ? open : null));   // a second tap likes it
+    fig.addEventListener('click', (e) => tapOrLike(el, e, open));   // a second tap likes it
     fig.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
@@ -5755,7 +5660,8 @@
       frameObserver.observe(frame);
     }
 
-    const toggleSound = () => {
+    soundBtn?.addEventListener('click', e => {
+      e.stopPropagation();
       // Nothing playing inline yet (declined autoplay / reduced motion): this tap
       // is a user gesture, so start the clip right here WITH sound — the speaker
       // controls audio on the post itself, no tap-through to the lightbox needed.
@@ -5765,21 +5671,10 @@
       soundedFrameVideo = clip.muted ? null : clip;
       soundBtn.setAttribute('aria-pressed', String(!clip.muted));
       soundBtn.innerHTML = svgIcon(clip.muted ? 'mute' : 'sound', 'frame-sound-ico');
-    };
-    soundBtn?.addEventListener('click', e => { e.stopPropagation(); toggleSound(); });
+    });
 
-    // One tap on a clip is its sound on touch (2026-12-25), and starts one
-    // that is waiting (another clip has the floor, or autoplay was refused).
-    const tapClip = () => {
-      if (clip && clip.paused) {
-        clip.play().catch(() => {});
-        if (!clip.muted) return;
-      }
-      toggleSound();
-    };
-    wirePinch(fig);
     const open = () => openLightbox(post.image, alt, true);
-    fig.addEventListener('click', (e) => tapOrLike(el, e, frameOpens() ? open : tapClip));   // a second tap likes it
+    fig.addEventListener('click', (e) => tapOrLike(el, e, open));   // a second tap likes it
     fig.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
     });
