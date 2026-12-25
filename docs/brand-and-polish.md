@@ -75,8 +75,9 @@ should have the same padding"), one token, `--gutter` on `.view` in the phone
 block; every break-out (`.feed`, the lists, the rails) and the padding that pays
 it back reads it, and the top bar's `--toolbar-pad` and `.auth-topbar` are the
 same 14px. Don't reintroduce a per-page gutter. **A carousel is centred like
-any Frame**: the photos stand in a row a gap apart, clipped to the box's rounded
-corners, and slide, with "1/4" in the photo's bottom left corner at the tags'
+any Frame**: the photos stand in a row a gap apart, clipped to the box (full
+width and square cornered on a phone since 2026-12-25, see
+[posts.md](posts.md)), and slide, with "1/4" in the photo's bottom left corner at the tags'
 size, white on a small dark blurred pill, so the reaction bar stays clean (dots
 were tried under the photo and on it the same day). It is a position, not a
 tally, so the no-count rule doesn't reach it. The hand-of-cards peek is

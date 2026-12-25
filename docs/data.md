@@ -1398,8 +1398,9 @@ address and therefore a different person, and there is no way around that.
   "Carousels aren’t switched on yet" and takes its uploads back. In the feed it
   is a DECK (`deckHtml` / `wireDeck` in app.js): the front photo cropped into one
   box shaped off the cover (4:5 to 3:2, so a swipe never changes the card's
-  height) at full column width, centred like any Frame. The photos stand in a
-  row a gap apart, clipped to the box's rounded corners, and slide; "1/4" sits
+  height) at full column width, centred like any Frame (on a phone the screen's
+  width, square cornered, since 2026-12-25). The photos stand in a
+  row a gap apart, clipped to the box, and slide; "1/4" sits
   in the photo's bottom left corner at the tags' size, white on a small dark
   blurred pill (Zoe, 2026-10-25: "have the images all be centered like any
   other photo", then dots under it, then dots on it, then "a 1/4 on the bottom
@@ -1407,7 +1408,8 @@ address and therefore a different person, and there is no way around that.
   no-count rule doesn't reach it. It was dealt as a hand
   of cards before that, one scaled down behind and peeking into the right inset,
   no dots, and the peek pulled the photo off centre. Linear, no loop.
-  A tap opens the lightbox, which pages (`pageLightbox`) with a count and arrows.
+  On a desktop a click (on touch a pinch zooms in place instead, since
+  2026-12-25) opens the lightbox, which pages (`pageLightbox`) with a count and arrows.
   The composer's file input is `multiple`; several files or "Add more" build the
   set (`stills`), a single file is the old Frame path. Push notifications: see `supabase/PUSH-SETUP.md`; the Edge Function's
   real slug is `swift-processor`, not `push`.

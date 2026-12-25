@@ -55,6 +55,8 @@ The bullets below are what to know before you open it.
 - **Pictures are their own files, no renderer**: three JPEGs per photo (2048,
   `.md` 1280, `.sm` 640), made natively in the app, uploaded as picked;
   `sizedSrc` picks. **Never bring Supabase's image renderer back.**
+- **A Frame runs full width on a phone**, square cornered (2026-12-25); its words
+  keep the gutter. No tap to expand on touch: a pinch zooms it in place (`wirePinch`).
 - **The camera roll** is the app's way in on iOS 17+ (Take a photo, All photos,
   Apple's picker set into the page); no photo permission is ever asked. Up to ten
   photos a carousel (`carousels-ten.sql`, six until).
