@@ -107,6 +107,7 @@ class TriaViewController: CAPBridgeViewController {
             self.view.backgroundColor = paper
             self.webView?.backgroundColor = paper
             self.webView?.scrollView.backgroundColor = paper
+            self.strips.forEach { $0.backgroundColor = paper }
         }
         guard animated, !UIAccessibility.isReduceMotionEnabled else { return lay() }
         UIViewPropertyAnimator(duration: 0.36, controlPoint1: CGPoint(x: 0.4, y: 0),
@@ -192,6 +193,42 @@ class TriaViewController: CAPBridgeViewController {
         repaper()
     }
 
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        clearSides()
+    }
+
+    /// THE PAGE STOPS AT THE SIDE STRIP. On an iPhone Duo the clock, the camera
+    /// and the tab bar stand in a column down one side, and the web view runs
+    /// under it. This narrows the page's own viewport to what is left, so every
+    /// feed, fixed bar, sheet and `vw` is laid out beside the column and no
+    /// stylesheet has to know it is there. Both sides are zero on every other
+    /// iPhone held upright.
+    private func clearSides() {
+        guard #available(iOS 26.0, *), let webView else { return }
+        let safe = view.safeAreaInsets
+        let sides = UIEdgeInsets(top: 0, left: safe.left, bottom: 0, right: safe.right)
+        if webView.obscuredContentInsets != sides { webView.obscuredContentInsets = sides }
+        let size = view.bounds.size
+        for (strip, x, width) in [(strips[0], 0, safe.left), (strips[1], size.width - safe.right, safe.right)] {
+            strip.frame = CGRect(x: x, y: 0, width: width, height: size.height)
+            strip.isHidden = width <= 0
+            if strip.superview == nil { view.insertSubview(strip, aboveSubview: webView.scrollView) }
+        }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        clearSides()
+    }
+
+    /// The paper beside the page, left and right, so it runs edge to edge.
+    private let strips = [TriaSideStrip(), TriaSideStrip()]
+
+    /// What the web has over the page (a sheet's dim, a photo's black), carried
+    /// on across the strip. Nil is nothing. Sent with `setChrome`.
+    func veilSides(_ colour: UIColor?) { strips.forEach { $0.veil(colour) } }
+
     fileprivate let sideEdge = UIScreenEdgePanGestureRecognizer()
 
     /// The route off the web view's URL: `/`, `/discover`, `/c/dnd`.
@@ -245,6 +282,38 @@ extension TriaViewController: UIGestureRecognizerDelegate {
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
                            shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
         gestureRecognizer is TriaEdgeClaim || other is TriaEdgeClaim
+    }
+}
+
+/// The column beside the page on an iPhone Duo. See `clearSides`.
+///
+/// WebKit lays a flat fill of its own there, which is white whatever the paper
+/// is, and adds it whenever it likes, so who is on top is said by `zPosition`
+/// and not by order: that fill at 0, this over it, every bar over this.
+final class TriaSideStrip: UIView {
+    static let chromeZ: CGFloat = 2
+    private let cover = UIView()
+
+    init() {
+        super.init(frame: .zero)
+        isUserInteractionEnabled = false
+        isHidden = true
+        layer.zPosition = 1
+        backgroundColor = TriaViewController.paper
+        cover.alpha = 0
+        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(cover)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    /// On the sheets' own 0.22s, so the two dim as one.
+    func veil(_ colour: UIColor?) {
+        if let colour { cover.backgroundColor = colour }
+        UIView.animate(withDuration: 0.22, delay: 0, options: [.beginFromCurrentState, .curveEaseOut]) {
+            self.cover.alpha = colour == nil ? 0 : 1
+        }
     }
 }
 

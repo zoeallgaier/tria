@@ -180,6 +180,8 @@ The bullets below are what to know before you open it.
 - The header's material is CSS (`.topbar::before`) in the app too, native only
   draws the discs, title and wordmark. The header and its buttons leave on a read
   down on every route; profiles, chats and circles hold theirs (`holdsHeader`).
+- **On an iPhone Duo the bar stands on its side** (2026-12-24): the page stops short
+  of it (`clearSides`, `TriaSideStrip`, `html[data-side]`). A native bar sets `chromeZ`.
 - Swipe between tabs (`TriaPager`, pictures only, the web view never moves),
   swipe a message to reply, My Circle's sidebar (native edge swipe), the web nav,
   and 1.4's native chrome (renderer only; app.js owns the route).

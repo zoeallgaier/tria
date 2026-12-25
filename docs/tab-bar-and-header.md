@@ -4,6 +4,34 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The bar on its side, on an iPhone Duo (2026-12-24)
+
+**Closed, an iPhone Duo stands the tab bar in a strip down the right**, with the
+clock and the camera (iOS 27.1, `UITraitCollection.verticalBarEdge`; open in
+landscape does it too). Zoe: "the side navigation on a closed duo is fucked". The
+page ran under the strip, a screenful was reserved under every page, no tab took
+a tap, and the tint and the dot were the system's. Needs a new binary.
+
+- **The page stops short of the strip.** `clearSides` (TriaViewController) hands
+  the left and right safe area to `WKWebView.obscuredContentInsets`, so the
+  layout viewport is what is left (382 of 466) and every fixed element, `vw` and
+  `innerWidth` follows. No rule in app.css has to know. On any other phone in
+  portrait both are 0 and nothing changes.
+- **`TriaSideStrip` paints the strip in the paper**, over WebKit's own white fill
+  and under the chrome. That is layer `zPosition` (strip 1, `chromeZ` 2), so a
+  new native bar over the web view sets `chromeZ` too. When a sheet or the
+  lightbox dims the page, `veilInk()` sends its colour as `setChrome`'s `veil`.
+- **On its side the capsule is NOT inside the `UITabBar`**: the system draws it in
+  a floating container beside it. So `TriaTabShell.hitTest`, the tint and
+  `shrinkBadges` go by the whole controller, never `tabBar` alone.
+- **`reservedBottom()` is the home indicator and the clearance** there, not a
+  measure down from the bar's top. `setTabs` and `chromeMetrics` carry `side`
+  beside `bottom`; `stampMetrics` puts it on `html[data-side]`, which app.css uses
+  only to fade the washes out before the join.
+- **To look at it**: a simulator on the iOS 27.3 runtime, `simctl io <udid>
+  screenshot --display=1` for the closed screen. simctl can't fold or unfold it,
+  Device Hub's buttons do.
+
 ## The tab you're on is solid, and no tab has a label (2026-11-05)
 
 **Like Instagram** (Zoe; picked in https://claude.ai/artifact/7jHUB4GeuiKsUczsQqkytd).

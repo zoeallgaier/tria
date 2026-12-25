@@ -14743,3 +14743,28 @@ body.game-live { overflow: hidden; background: var(--bg); }
 .game-invite-acts .pill-quiet { min-height: 44px; border-radius: var(--radius-pill); font-size: 0.95rem; cursor: pointer; }
 @keyframes game-invite-in { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .game-invite { animation: none; } .game-invite.is-gone { transition: none; } }
+
+/* ── A bar on its side (iPhone Duo, 2026-12-24) ──────────────────────────────
+   Native narrows the page to what is beside the column the clock and the tab
+   bar stand in (`clearSides`, TriaViewController.swift), so nothing here has to
+   move. The one thing that shows the join is a wash, whose brightest point is
+   the corner that column now cuts: it resolves to paper before the edge, so the
+   page and the column read as one sheet. */
+html[data-side="right"] { --side-fade: to left; }
+html[data-side="left"] { --side-fade: to right; }
+html[data-side] .ambient {
+  -webkit-mask-image: linear-gradient(var(--side-fade), transparent, #000 40%),
+    radial-gradient(ellipse 112% 43vh at var(--wash-at), color-mix(in srgb, #000 var(--wash-amt), transparent), transparent 82%);
+  mask-image: linear-gradient(var(--side-fade), transparent, #000 40%),
+    radial-gradient(ellipse 112% 43vh at var(--wash-at), color-mix(in srgb, #000 var(--wash-amt), transparent), transparent 82%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+html[data-side] .mv-page::before {
+  -webkit-mask-image: linear-gradient(var(--side-fade), transparent, #000 40%),
+    radial-gradient(ellipse 95% 50% at 100% 0, color-mix(in srgb, #000 var(--wash-amt), transparent), transparent 82%);
+  mask-image: linear-gradient(var(--side-fade), transparent, #000 40%),
+    radial-gradient(ellipse 95% 50% at 100% 0, color-mix(in srgb, #000 var(--wash-amt), transparent), transparent 82%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}

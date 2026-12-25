@@ -241,8 +241,8 @@ public class TriaChromePlugin: CAPPlugin, CAPBridgedPlugin {
                 bar.onTap = { [weak self] route in
                     self?.notifyListeners("chromeTap", data: ["route": route])
                 }
-                bar.onMetrics = { [weak self] bottom in
-                    self?.notifyListeners("chromeMetrics", data: ["bottom": bottom])
+                bar.onMetrics = { [weak self] bottom, side in
+                    self?.notifyListeners("chromeMetrics", data: ["bottom": bottom, "side": side])
                 }
                 // The controller, not its view: the tab bar is a child
                 // UITabBarController now, and the web view's scroll view is
@@ -268,7 +268,7 @@ public class TriaChromePlugin: CAPPlugin, CAPBridgedPlugin {
             // bar's height read as zero — which the web would reserve, putting
             // the last card of every feed under the glass.
             host.layoutIfNeeded()
-            call.resolve(["bottom": bar.reservedBottom()])
+            call.resolve(["bottom": bar.reservedBottom(), "side": bar.sideName])
         }
     }
 
@@ -328,7 +328,12 @@ public class TriaChromePlugin: CAPPlugin, CAPBridgedPlugin {
         // state every page but two is in.
         let visible = call.getBool("visible", true)
         let fabVisible = call.getBool("fab", true)
+        let veil = call.getString("veil") ?? ""
         DispatchQueue.main.async { [weak self] in
+            if #available(iOS 26.0, *) {
+                (self?.bridge?.viewController as? TriaViewController)?
+                    .veilSides(TriaChromeBar.color(fromHex: veil))
+            }
             self?.bar?.setVisibility(chrome: visible, fab: fabVisible)
             call.resolve()
         }
@@ -882,8 +887,9 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
     /// A destination tapped, or the one you are on tapped again — app.js tells
     /// the two apart, the same way it does for the CSS nav.
     var onTap: ((String) -> Void)?
-    /// The height the web has to reserve at the foot of every page.
-    var onMetrics: ((CGFloat) -> Void)?
+    /// The height the web has to reserve at the foot of every page, and the
+    /// side the bar stands on (`sideName`).
+    var onMetrics: ((CGFloat, String) -> Void)?
 
     private let controller = UITabBarController()
     private let shell = TriaTabShell()
@@ -913,6 +919,8 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
         // colour Tria wears anywhere; `.label` is black on paper and white on
         // ink, and a reader's accent replaces it in `apply`.
         controller.tabBar.tintColor = .label
+        controller.view.tintColor = .label
+        shell.onItsSide = { [weak self] in self?.onItsSide ?? false }
         shell.tabBar = controller.tabBar
         shell.onLayout = { [weak self] in self?.report() }
 
@@ -928,6 +936,7 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
         shell.frame = host.view.bounds
         shell.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         host.addChild(controller)
+        shell.layer.zPosition = TriaSideStrip.chromeZ
         host.view.addSubview(shell)
         // The screen's own width again since Updates went back to the bar
         // (2026-11-05). With five tabs the controller ran 10pt past each side
@@ -975,6 +984,9 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
         if let fabSpec {
             tabTint = Self.color(fromHex: fabSpec["tabTint"] as? String ?? "")
             controller.tabBar.tintColor = tabTint ?? .label
+            // On its side the tabs are drawn outside the bar and take the
+            // controller's tint instead (see TriaTabShell).
+            controller.view.tintColor = tabTint ?? .label
         }
     }
 
@@ -1025,7 +1037,9 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
             }
             view.subviews.forEach(walk)
         }
-        walk(controller.tabBar)
+        // The whole controller, since a bar on its side keeps them outside the
+        // `UITabBar` (see TriaTabShell).
+        walk(controller.view)
     }
 
     /// Which destination is lit. The bar is only up on a tab's own page and
@@ -1070,8 +1084,25 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
         shell.isHidden = !up
     }
 
+    /// THE BAR STANDS ON ITS SIDE ON AN IPHONE DUO (closed, and open in
+    /// landscape): the system moves it into the strip with the camera and the
+    /// clock. Nothing of it is at the foot then, and its top is up the screen,
+    /// so measuring down from there reserved most of a screenful under every
+    /// page. The strip itself is kept clear by `TriaViewController.clearSides`.
+    private var onItsSide: Bool {
+        guard #available(iOS 27.1, *) else { return false }
+        return controller.traitCollection.verticalBarEdge != .unspecified
+    }
+
+    /// The side the page stops short of, "" when it runs edge to edge.
+    var sideName: String {
+        guard onItsSide, let safe = shell.superview?.safeAreaInsets else { return "" }
+        return safe.right > 0 ? "right" : safe.left > 0 ? "left" : ""
+    }
+
     func reservedBottom() -> CGFloat {
         guard let host = shell.superview else { return 0 }
+        if onItsSide { return host.safeAreaInsets.bottom + Metric.clearance }
         let bar = controller.tabBar
         guard bar.bounds.height > 0 else { return 0 }
         let top = bar.convert(bar.bounds, to: host).minY
@@ -1081,16 +1112,23 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
     /* Reported only when it GROWS or the screen changed shape, never on the way
        down. A folded bar is shorter than an open one, and a reserve that shrank
        with it would move the foot of every page while the reader is scrolling
-       it — the one moment the page must hold still. */
+       it — the one moment the page must hold still. A Duo opening or closing
+       can turn the bar a pass after it changes size, so which way the bar
+       stands counts as shape too. */
     private var reportedFor: CGSize = .zero
+    private var reportedSide = false
     private func report() {
         let size = shell.bounds.size
+        let side = onItsSide
         let bottom = reservedBottom()
         guard bottom > 0 else { return }
-        if size != reportedFor || bottom > lastReportedBottom + 0.5 {
+        if size != reportedFor || side != reportedSide || bottom > lastReportedBottom + 0.5 {
             reportedFor = size
+            reportedSide = side
+            // A bar that turned is a new set of badges.
+            DispatchQueue.main.async { [weak self] in self?.shrinkBadges() }
             lastReportedBottom = bottom
-            onMetrics?(bottom)
+            onMetrics?(bottom, sideName)
         }
     }
 
@@ -1145,15 +1183,22 @@ final class TriaTabPage: UIViewController {
 /// when it lands on something INSIDE the bar — a tab, the capsule — and never on
 /// the bar's own bounds, which run the width of the screen even while the
 /// capsule has folded down to one bubble at the leading edge.
+///
+/// ON ITS SIDE (an iPhone Duo) the capsule is NOT inside the `UITabBar`: the
+/// system draws it in a floating container beside it, so asking only about the
+/// bar turned down every tap on every tab. Everything else in that container
+/// spans the screen, so there a touch is the bar's when what it hit doesn't.
 @available(iOS 26.0, *)
 final class TriaTabShell: UIView {
     weak var tabBar: UITabBar?
     var onLayout: (() -> Void)?
+    var onItsSide: (() -> Bool)?
 
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard !isHidden, let bar = tabBar,
-              let hit = super.hitTest(point, with: event) else { return nil }
-        return hit !== bar && hit.isDescendant(of: bar) ? hit : nil
+              let hit = super.hitTest(point, with: event), hit !== bar else { return nil }
+        if hit.isDescendant(of: bar) { return hit }
+        return onItsSide?() == true && hit.bounds.width < bounds.width / 2 ? hit : nil
     }
 
     override func layoutSubviews() {
@@ -1776,6 +1821,7 @@ final class TriaToolbar: UIVisualEffectView, TriaToolbarControl {
         markBox.addSubview(markView)
         markBox.addSubview(markWord)
         contentView.addSubview(markBox)
+        layer.zPosition = TriaSideStrip.chromeZ
         host.addSubview(self)
         if let scroller {
             watch = TriaScrollWatch(of: scroller) { [weak self] state in
@@ -2530,6 +2576,7 @@ final class TriaAnchoredMenu: UIView, TriaAnchoredControl {
     func install(in host: UIView) {
         frame = host.bounds
         autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        layer.zPosition = TriaSideStrip.chromeZ
         host.addSubview(self)
     }
 
@@ -2772,6 +2819,7 @@ final class TriaPostBar: UIView, TriaPostBarControl {
     func install(in host: UIView, scroller: UIScrollView?) {
         frame = host.bounds
         autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        layer.zPosition = TriaSideStrip.chromeZ
         host.addSubview(self)
         self.host = host
         self.scroller = scroller
@@ -2794,7 +2842,8 @@ final class TriaPostBar: UIView, TriaPostBarControl {
         let bottom = pill.bottomAnchor.constraint(equalTo: host.keyboardLayoutGuide.topAnchor,
                                                   constant: restConstant())
         NSLayoutConstraint.activate([
-            pill.centerXAnchor.constraint(equalTo: centerXAnchor),
+            // The page's middle, which is the screen's but on an iPhone Duo.
+            pill.centerXAnchor.constraint(equalTo: host.safeAreaLayoutGuide.centerXAnchor),
             width, height, bottom
         ])
         widthConstraint = width

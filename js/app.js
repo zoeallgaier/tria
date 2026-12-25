@@ -885,7 +885,7 @@
     // What native was last TOLD, so a route change that moves nothing costs no
     // bridge traffic. Every one of these calls is a hop to the main thread and
     // back (see the haptics note above), and route() runs on every navigation.
-    const told = { route: null, chrome: null, fab: null };
+    const told = { route: null, chrome: null, fab: null, veil: null };
 
     const call = (method, opts) =>
       window.Capacitor.nativePromise('TriaChrome', method, opts || {});
@@ -1162,8 +1162,12 @@
     // Native measures its own bars and hands the number back; CSS reads the
     // property and never a hardcoded height, so the bar can change size in Swift
     // without a stylesheet edit chasing it.
-    function stampBottom(px) {
-      const n = Number(px);
+    function stampMetrics(res) {
+      // The side the bar stands on, on an iPhone Duo (html[data-side]). Empty
+      // on every other phone, and from a binary that never says.
+      if (res) document.documentElement.toggleAttribute('data-side', !!res.side);
+      if (res && res.side) document.documentElement.dataset.side = res.side;
+      const n = Number(res && res.bottom);
       if (!Number.isFinite(n) || n <= 0) return;
       document.documentElement.style.setProperty('--native-chrome-bottom', n + 'px');
     }
@@ -1217,6 +1221,21 @@
        in the same state, or the reader is looking at a bar where half the
        controls went quiet and half didn't. */
     const overlaid = () => document.body.style.overflow === 'hidden';
+
+    /* What that something is painted, at the page's side edge: a sheet's dim, a
+       photo's black, a Moment's paper. On an iPhone Duo the page stops at the
+       column the clock and the tab bar stand in, so native lays the same colour
+       on across it (TriaSideStrip). Every other phone has no column to paint,
+       and an older binary never reads the key. */
+    function veilInk() {
+      if (!overlaid()) return '';
+      for (let el = document.elementFromPoint(window.innerWidth - 1, window.innerHeight / 2);
+        el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+        const ink = toRgba(getComputedStyle(el).backgroundColor);
+        if (ink && !/, 0\.000\)$/.test(ink)) return ink;
+      }
+      return '';
+    }
 
     const CONTROL_SEL =
       '#toolbar-page .toolbar-btn, #toolbar-page .toolbar-cta, ' +
@@ -2207,7 +2226,7 @@
       asked = true;
       call('setTabs', { tabs: tabSpec(), fab: fabSpec() }).then((res) => {
         live = true;
-        stampBottom(res && res.bottom);
+        stampMetrics(res);
         /* The fab above was read BEFORE this answer, and the reader's colour
            usually lands while it is in flight (a palette pick stamps on the
            first route, a photo after its decode). repaint() returns early
@@ -2244,7 +2263,7 @@
               else go(route);
             });
           window.Capacitor.nativeCallback('TriaChrome', 'addListener',
-            { eventName: 'chromeMetrics' }, (ev) => stampBottom(ev && ev.bottom));
+            { eventName: 'chromeMetrics' }, stampMetrics);
           // A swipe that won. The page goes up under native's picture, which can
           // lift once it has really drawn: two frames after the route, and a beat
           // more, because a page builds its first screen first (buildInSlices) and
@@ -2369,7 +2388,7 @@
           }
         } catch { /* the bars are up but inert; better than no bars */ }
         watchToolbar();
-        told.route = told.chrome = told.fab = null;   // force the first push
+        told.route = told.chrome = told.fab = told.veil = null;  // force the first push
         sync();
       }).catch(() => {
         // iOS 25 or older, or a plugin that isn't in the binary. Nothing to say
@@ -2400,10 +2419,12 @@
         told.route = activeRoute;
         call('selectTab', { route: activeRoute }).catch(() => {});
       }
-      if (chrome !== told.chrome || fab !== told.fab) {
+      const veil = veilInk();
+      if (chrome !== told.chrome || fab !== told.fab || veil !== told.veil) {
         told.chrome = chrome;
         told.fab = fab;
-        call('setChrome', { visible: chrome, fab }).catch(() => {});
+        told.veil = veil;
+        call('setChrome', { visible: chrome, fab, veil }).catch(() => {});
       }
       pushPostBar();
       scheduleToolbar();
