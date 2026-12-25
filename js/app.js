@@ -19636,26 +19636,35 @@
     el.classList.add('is-inked');
   };
   // The field's glass (.cx-node::after): the tone's own stops, not THE LIGHT's
-  // (its saturation runs neon this strong). THE WORDS ARE ALWAYS WHITE (Zoe,
-  // 2026-12-25: "give enough contrast for always white text"), so a stop too
-  // light for them is deepened in its own hue to GEL_LUM, near 6 to 1 against
-  // white. No paper is mixed in, and most of the grey comes out (GEL_PURE):
-  // deepened with either, the glass went muddy.
-  const GEL_LUM = 0.13, GEL_PURE = 0.75;
-  const setGel = (el, inks) => {
+  // (its saturation runs neon this strong). THE WORDS ARE BLACK ON PAPER AND
+  // WHITE ON INK (Zoe, 2026-12-25: "give enough contrast for always white
+  // text", then "black text on light mode is ok"). On paper it is the rail's
+  // own strengths (80% at the top, 72% at the foot), a stop too dark for black
+  // lifted to GEL_LIT. On ink a stop too light for white is deepened in its
+  // own hue to GEL_LUM, with no paper mixed in and most of its grey taken out
+  // (GEL_PURE): deepened with either, the glass went muddy.
+  const GEL_LIT = 0.32, GEL_LUM = 0.13, GEL_PURE = 0.75;
+  const setGel = (el, inks, paper) => {
+    const dark = darkScheme(), k = inks.quiet ? 0.45 : 1;
     const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
     const out = (v) => Math.round(255 * Math.min(1, v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));
-    const deep = (c) => {
-      const raw = [lin(c.r), lin(c.g), lin(c.b)];
-      const grey = inks.quiet ? 0 : Math.min(...raw) * GEL_PURE;
-      const [r, g, b] = raw.map(v => v - grey);
-      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-      const d = lum > GEL_LUM ? GEL_LUM / lum : 1;
-      return `rgb(${out(r * d)}, ${out(g * d)}, ${out(b * d)})`;
+    const lumOf = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const glass = (c, a) => {
+      let v = ['r', 'g', 'b'].map(ch => lin(dark ? c[ch] : paper[ch] + (c[ch] - paper[ch]) * a * k));
+      if (dark) {
+        const grey = inks.quiet ? 0 : Math.min(...v) * GEL_PURE;
+        v = v.map(x => x - grey);
+        const d = Math.min(1, GEL_LUM / Math.max(GEL_LUM, lumOf(v)));
+        v = v.map(x => x * d);
+      } else {
+        const L = lumOf(v), up = L < GEL_LIT ? (GEL_LIT - L) / (1 - L) : 0;
+        v = v.map(x => x + (1 - x) * up);
+      }
+      return `rgb(${v.map(out).join(', ')})`;
     };
-    el.style.setProperty('--gel-hi', deep(inks.raw[0]));
-    el.style.setProperty('--gel-lo', deep(inks.raw[2]));
-    el.style.setProperty('--gel-raw', rgba(inks.raw[0], inks.quiet ? 0.45 : 1));
+    el.style.setProperty('--gel-hi', glass(inks.raw[0], 0.8));
+    el.style.setProperty('--gel-lo', glass(inks.raw[2], 0.72));
+    el.style.setProperty('--gel-raw', rgba(inks.raw[0], k));
   };
 
   /* THE FIELD'S BONES: each circle's radius by its members, and how near
@@ -20094,7 +20103,7 @@
         // Its hairline is its own colour, deepened toward the page's ink.
         const m = inks.raw[1], mix =(k) => Math.round(m[k] * 0.55 + ink[k] * 0.45);
         nd.edge = { r: mix('r'), g: mix('g'), b: mix('b') };
-        setGel(els[i], inks);
+        setGel(els[i], inks, paper);
         setInks(els[i], inks, paper);
       }));
     };

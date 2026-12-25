@@ -13336,15 +13336,19 @@ body.circles-live .topbar--bare::before { opacity: 1; }
    foot, a light from below, a cap of light inside the top edge, a white rim,
    a shade in the foot. The rail's measures are for a 44px orb, so here each is
    its share of the radius (--r), but for the cap's 1.5px inset, which grown
-   drew a hard band under the rim. Change one, change the other. Solid, the
-   colour deepened until white reads on it,
-   since the words are always white; the two lights are shorter than the
-   rail's so neither reaches them. */
-.cx-node.is-inked { color: #fff; }
+   drew a hard band under the rim. Change one, change the other. Solid, and
+   strong enough for its words (setGel): black on paper, white on ink, where
+   the two lights are shorter than the rail's so neither reaches them. */
+.cx-node { --cap: 49%; --foot: 45%; }
+.cx-node.is-inked { color: #14171a; }
+@media (prefers-color-scheme: dark) {
+  .cx-node { --cap: 27%; --foot: 27%; }
+  .cx-node.is-inked { color: #fff; }
+}
 .cx-node::after {
   z-index: -2;
   background:
-    radial-gradient(ellipse 75% 27% at 50% 104%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(ellipse 75% var(--foot) at 50% 104%, rgba(255, 255, 255, 0.6), transparent),
     linear-gradient(165deg, var(--gel-hi, var(--ink-a)), var(--gel-lo, var(--ink-b)));
   box-shadow:
     inset 0 0 0 1px rgba(255, 255, 255, 0.45),
@@ -13357,7 +13361,7 @@ body.circles-live .topbar--bare::before { opacity: 1; }
   z-index: -1;
   inset: 1.5px;
   border-radius: 50%;
-  background: radial-gradient(ellipse 62% 27% at 42% 5%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.28) 55%, transparent);
+  background: radial-gradient(ellipse 62% var(--cap) at 42% 6%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.28) 55%, transparent);
   opacity: 0;
   transition: opacity 0.6s ease;
 }

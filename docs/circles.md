@@ -41,12 +41,14 @@ its own theme** (`.cx-node::after` and `::before` in app.css, `setGel` in app.js
 shade in the foot and a small coloured shadow. The rail's measures are for a 44px
 orb, so each is its share of the radius here (`--r`), but for the cap's 1.5px
 inset: scaled, it drew a hard band under the rim. **Change one, change the other.**
-**The words are always white** (Zoe, same day: "give enough contrast for always
-white text"), so each stop too light for them is deepened in its own hue
-(`GEL_LUM` in `setGel`, both schemes), with no paper mixed in and most of its grey
-taken out (`GEL_PURE`; it went muddy with either), and the cap and the foot's light are shorter
-than the rail's so neither reaches the words; check it by the pixels behind the words, 4.5
-to 1 at least, before turning the cap or the foot's light up. The
+**The words are black on paper, white on ink** (Zoe, same day: "give enough
+contrast for always white text", then "black text on light mode is ok"). In
+light mode the glass is the rail's own strengths, a stop too dark for black
+lifted to `GEL_LIT`. In dark mode a stop too light for white is deepened in its
+own hue to `GEL_LUM`, with no paper mixed in and most of its grey taken out
+(`GEL_PURE`; it went muddy with either), and the cap and the foot's light are
+shorter (`--cap`, `--foot`) so neither reaches the words. Check it by the pixels
+behind the words, 4.5 to 1 at least, before turning any of these. The
 canvas hairline is gone but for a circle you're in (0.3 of `nd.edge`) and the
 lifted or keyed one (the page's ink). The colours are the tone's own stops
 (`inks.raw`), not THE LIGHT's, whose saturation ran Tria's circle to neon aqua. The
