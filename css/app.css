@@ -10732,17 +10732,66 @@ body.chat-answering .msg-list { padding-bottom: calc(1rem + 44px + 1.4rem + 2px)
 html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
   --sheet-foot: calc(var(--native-postbar-lift, 96px) - 6px + 0.75rem);
 }
-/* SAY HI IN MINI CITY (openNeighbourSheet, 2026-12-12): the thread sheet with
-   the profile page's head over a DM. The head is the page's own, at a sheet's
-   size: a smaller photo, the handle always shown (no bar title says it here),
-   no page air. Their profile is an icon in the panel's top right. */
+/* SAY HI IN MINI CITY (openNeighbourSheet, 2026-12-12): the thread sheet, a DM
+   under their Mini waving hello and their name (2026-12-25, a profile head
+   before that). The head is outside the scroller, so the name stays put, and
+   the Mini stands behind its bottom line, cut at the hips, a whole three times
+   its size. As the keys come up the head gives its height back, down to the
+   face. Their profile is an icon at the right. */
 .sheet-scrim--neighbour .sheet { height: min(74dvh, 680px); }
-.nb-head { position: relative; padding: 0.4rem 0 0; }
-.nb-head .account-head { gap: 1rem; padding-right: 2.75rem; }
-.nb-head .account-photo { flex: 0 0 92px; }
-.nb-head .account-photo-initial { font-size: 2.4rem; }
-.nb-head .account-name { font-size: 1.65rem; }
-.nb-head .account-meta { gap: 0.5rem; }
+.nb-head {
+  --nb-up: var(--kb-lift, 0px);
+  position: relative; flex: 0 0 auto;
+  display: flex; align-items: flex-end; gap: 0.9rem;
+  height: max(66px, calc(114px - var(--nb-up)));
+  margin: 0 1.25rem;
+  border-bottom: 1px solid var(--rule);
+  /* clip, never only hidden: the sheet focuses the Mini as it rises, and a
+     hidden box scrolls to show it, which cut the head off */
+  overflow: hidden;
+  overflow: clip;
+}
+.nb-head:not(:has(.nb-mini)) { height: 66px; }
+html[data-chrome="native"] .nb-head { --nb-up: max(0px, var(--native-postbar-lift, 96px) - 150px); }
+.nb-mini {
+  flex: 0 0 auto; align-self: stretch;
+  display: block; min-width: 44px; margin: 0; padding: 0; border: 0; background: none;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  animation: nb-rise 0.36s 0.1s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+.nb-mini:focus { outline: none; }
+.nb-mini:focus-visible { outline: 2px solid var(--heart); outline-offset: -2px; border-radius: 12px; }
+/* five frames side by side: standing, a blink, the hand coming up, up, wagged */
+.nb-mini-px {
+  display: block; width: calc(var(--mw) * 3px); height: calc(var(--mh) * 3px);
+  background: 0 0 / 500% 100% no-repeat;
+  image-rendering: pixelated;
+  animation: nb-idle 4.2s step-end infinite;
+}
+.nb-mini-px.is-waving { animation: nb-wave 1.9s 0.4s step-end; }
+.nb-name {
+  flex: 1 1 auto; min-width: 0;
+  align-self: center; margin: 0; padding-right: 2.75rem;
+  font-family: 'Instrument Serif', 'Times New Roman', serif; font-style: italic; font-size: 1.7rem; line-height: 1.12;
+  color: var(--text);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  overflow-wrap: anywhere;
+  animation: nb-name 0.36s 0.2s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+@keyframes nb-rise { from { transform: translateY(100%); } }
+@keyframes nb-name { from { opacity: 0; transform: translateX(28px); } }
+@keyframes nb-idle { 0%, 100% { background-position-x: 0; } 94% { background-position-x: 25%; } 97.5% { background-position-x: 0; } }
+@keyframes nb-wave {
+  0%, 94% { background-position-x: 50%; }
+  6%, 24%, 42%, 60%, 78% { background-position-x: 75%; }
+  15%, 33%, 51%, 69%, 87% { background-position-x: 100%; }
+  100% { background-position-x: 0; }
+}
+/* the arm up and still, as in the city */
+@media (prefers-reduced-motion: reduce) {
+  .nb-mini, .nb-name, .nb-mini-px, .nb-mini-px.is-waving { animation: none; }
+  .nb-mini-px { background-position-x: 75%; }
+}
 .nb-profile {
   position: absolute; top: 0; right: -0.4rem;
   width: 44px; height: 44px;
@@ -10751,8 +10800,9 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
   color: var(--text);
 }
 .nb-profile svg { width: 24px; height: 24px; }
-.nb-thread { padding-top: 0.25rem; border-top: 1px solid var(--rule); margin-top: 1.1rem; }
-.nb-thread .chat-head { display: none; }
+.nb-thread { padding-top: 0.25rem; }
+/* the Mini is their face here */
+.nb-thread .chat-head, .nb-thread .msg-face { display: none; }
 /* Their messages stand off the sheet (Zoe, 2026-12-12: "the other persons chats on mini menus are falling into
    the background", then "use normal tokens"): a bubble is --surface, which IS a sheet's panel, so here it is
    --surface-2, the token for what is lifted on --surface. */

@@ -8845,17 +8845,32 @@ function findTarget() {
 /* SAY HI is a call and an answer (2026-12-15): you wave first; they stop and turn to you at once and wave back
    a beat later, glad, their "hi" over their head as their hand comes up. In Tria they stay facing you while the
    sheet is up (held, half a minute at most), and as it closes ({tria: bye}) they wave goodbye and you do too */
+// THEIR MINI WAVING, for the top of Tria's hi sheet (2026-12-25): the big Mini's five frames side by side at 1x,
+// every one cut to the same box so nothing jumps: standing, a blink, the hand coming up, up, and wagged. The
+// order is app.css's (nb-idle, nb-wave), kept equal by hand
+const HI_FRAMES = ['stand', 'stand+blink', 'stand+lift+happy', 'stand+hi+happy', 'stand+hi+sway+happy'];
+function hiStrip(m) {
+  try {
+    const S = HI_FRAMES.map(p => miniSpr(m, p, false, false)), B = S.map(inkBox);
+    const x = Math.min(...B.map(b => b.x)), y = Math.min(...B.map(b => b.y));
+    const w = Math.max(...B.map(b => b.x + b.w)) - x, h = Math.max(...B.map(b => b.y + b.h)) - y;
+    const c = document.createElement('canvas'); c.width = w * S.length; c.height = h;
+    const g = c.getContext('2d');
+    S.forEach((s, i) => g.drawImage(s, x, y, w, h, i * w, 0, w, h));
+    return { src: c.toDataURL('image/png'), w, h, n: S.length };
+  } catch { return null; }
+}
 function sayHi(w) {
   if (w.act.chat) endChat(w.act.chat, true);
   w.act.fid = null; waveOf(w.act, 1.4, true, 0.28); emote(w.act, 'hi', 2.4, 0.3);
   w.wait = Math.max(w.wait, inTria ? 30 : 3); w.hiHold = !!inTria;
   w.face = faceFor(player.u - w.u, player.v - w.v);
   waveOf(player.act, 1, true); player.act.backCd = 6; player.face = faceFor(w.u - player.u, w.v - player.v);
-  // in Tria a neighbour's hi is Tria's sheet over the city (Zoe, 2026-12-12): their profile and your DM with them,
+  // in Tria a neighbour's hi is Tria's sheet over the city (Zoe, 2026-12-12): their Mini waving and your DM with them,
   // the message bar standing where the pad is (openNeighbourSheet). Out of Tria, and for you, the card as before
   if (inTria && w.r.id !== me.id && w.r.username) {
     buzz('pick'); closeCard(); if (player) player.goal = null;
-    say({ cd: 'person', username: w.r.username, act: 'hi' });
+    say({ cd: 'person', username: w.r.username, act: 'hi', hi: hiStrip(w.mini) });
     return;
   }
   showResident(w.r);

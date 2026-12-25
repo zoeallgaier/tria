@@ -367,9 +367,13 @@ add the chat nav from messages so chats are implemented into messages on tria", 
 from the profile page as well as the chat direct message ui on a card on the phone like a standard menu"). In Tria,
 `sayHi` on another Mini (a tap, or the action button) still waves both ways, then sends `{cd: person, act: hi}`
 and draws no card of its own; app.js answers with `openNeighbourSheet`: THE STANDARD SHEET in the thread sheet's
-shape (`sheet-scrim--thread sheet-scrim--neighbour`, `thread-live`, 74dvh), the profile page's head at a sheet's
-size (`.nb-head`, the `.account-*` markup: photo and charms, name, @handle always shown, stats, and the bio in the
-column under them as on the profile page, Zoe: "bio should go in the same place as profiles too"), their profile
+shape (`sheet-scrim--thread sheet-scrim--neighbour`, `thread-live`, 74dvh), headed since 2026-12-25 by **their Mini
+waving and their name** (Zoe: "lets use minis and names with a wave animation like a pokemon greet sticky name
+instead of profile info"; it was the profile page's head: photo, handle, stats, bio). The city sends the Mini with
+the hi (`hi`, `hiStrip`: five frames side by side in one PNG, `HI_FRAMES`, whose order app.css's `nb-idle` and
+`nb-wave` read, kept equal by hand). It rises from behind the head's line at three times its size, waves once,
+then blinks; a tap waves again. `.nb-head` stands outside the scroller, so the name holds still over the messages,
+and shrinks to the face as the keys come up. No faces beside the messages. Their profile is
 an icon in the panel's top right (`.nb-profile`), then the DM as the chat page draws it (`threadHtml`,
 `patchThread`, `wireMessages`, its `.chat-head` hidden; their bubbles `--surface-2`, since a bubble's
 `--surface` is the sheet's own panel, Zoe 2026-12-12: "the other persons chats on mini menus are falling into the

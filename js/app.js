@@ -24695,45 +24695,31 @@
      view profile an icon in the top right, replace the d pad and button and add the chat nav from messages",
      "bring up their profile info from the profile page as well as the chat direct message ui on a card on the
      phone like a standard menu"). THE STANDARD SHEET over the city, wearing the thread sheet's height and its
-     bar (`sheet-scrim--thread`, `thread-live`): the profile page's head (photo with its charms, name, handle and
-     pronouns, the stat line, the bio), their profile as an icon in the panel's top right, then your DM with them
-     as the chat page draws it, and the chat page's message bar at the foot, standing where the pad was. What is
-     sent is a message in your chat with them in Messages; no chat is made until the first one goes. */
-  function openNeighbourSheet(username, closed) {
+     bar (`sheet-scrim--thread`, `thread-live`): their Mini waving hello and their name (Zoe, 2026-12-25: "minis
+     and names with a wave animation like a pokemon greet sticky name instead of profile info"), held at the top
+     while the messages scroll, their profile as an icon in the panel's top right, then your DM with them as the
+     chat page draws it, and the chat page's message bar at the foot, standing where the pad was. What is sent is
+     a message in your chat with them in Messages; no chat is made until the first one goes.
+     `hi` is the city's hiStrip, `{src, w, h, n}`: n frames side by side, each w by h, in the order app.css's
+     nb-wave and nb-idle read them. Without one the name stands alone. A tap on the Mini waves again. */
+  function openNeighbourSheet(username, hi, closed) {
     const u = Store.user(username);
     if (!u || sheetOpen) return;
     const find = () => [...Store.chats(), ...Store.chatRequests()].find(c => c.kind === 'direct' && c.other === username) || null;
     let c = find();
     const can = Store.isAuthed() && canMessage(username);
-    const fc = Store.friendCount(username);
-    const cc = Store.communitiesReady() && Store.isAuthed() ? Store.communitiesOf(username).length : -1;
-    const posts = Store.isPrivate(username) && !Store.isFriend(username) ? -1 : Store.postsBy(username).length;
-    const stat = (ico, n, one, many) => `<span class="account-stat">${statIco(ico, n === 1 ? one : many)}<span class="account-stat-num">${n}</span></span>`;
+    const side = (v) => Number.isInteger(v) && v > 0 && v <= 96;
+    const mini = hi && typeof hi === 'object' && side(hi.w) && side(hi.h) && hi.n === 5
+      && typeof hi.src === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(hi.src) && hi.src.length < 200e3 ? hi : null;
     const head =
-      `<div class="nb-head account">` +
+      `<div class="nb-head">` +
+        (mini
+          ? `<button class="nb-mini" type="button" aria-label="Wave to ${esc(u.name)}" style="--mw:${mini.w};--mh:${mini.h}">` +
+              `<span class="nb-mini-px is-waving" style="background-image:url('${mini.src}')"></span>` +
+            `</button>`
+          : '') +
+        `<p class="nb-name">${esc(u.name)}</p>` +
         `<a class="nb-profile" href="#/u/${esc(encodeURIComponent(username))}" aria-label="View ${esc(u.name)}’s profile">${svgIcon('profile')}</a>` +
-        `<div class="account-head">` +
-          (charmsOnFace(u) ? `<div class="charm-face">` : '') +
-          `<div class="account-photo${u.avatar ? '' : ' account-photo--empty'}">` +
-            (u.avatar
-              ? `<img src="${esc(sizedSrc(u.avatar, 130))}" crossorigin="anonymous" alt="" decoding="async">`
-              : `<span class="account-photo-initial" aria-hidden="true">${esc(initialOf(u.name || u.username))}</span>`) +
-          `</div>` +
-          (charmsOnFace(u) ? charmsOnFace(u) + `</div>` : '') +
-          `<div class="account-meta">` +
-            `<div class="account-id">` +
-              `<p class="account-name">${esc(u.name)}</p>` +
-              `<p class="account-handle">@${esc(u.username)}${u.pronouns ? ' · ' + esc(u.pronouns) : ''}</p>` +
-            `</div>` +
-            `<div class="account-stats">` +
-              (posts >= 0 ? stat('pencil', posts, 'post', 'posts') : '') +
-              stat('friends', fc, 'friend', 'friends') +
-              (cc >= 0 ? stat('circle', cc, 'circle', 'circles') : '') +
-            `</div>` +
-            // the bio where the profile page has it: in the column, under the stats
-            (u.bio ? `<div class="account-bio">${parasHtml(u.bio)}</div>` : '') +
-          `</div>` +
-        `</div>` +
       `</div>`;
     // the thread, or what stands in for it before there is one
     const threadOf = () => c
@@ -24767,6 +24753,16 @@
       wire: (scrim) => {
         items = scrim.querySelector('.sheet-items');
         list = scrim.querySelector('.nb-thread');
+        // out of the scroller, so the Mini and the name stay put over the messages
+        items.before(scrim.querySelector('.nb-head'));
+        const px = scrim.querySelector('.nb-mini-px');
+        px?.addEventListener('animationend', (e) => { if (e.animationName === 'nb-wave') px.classList.remove('is-waving'); });
+        px?.parentElement.addEventListener('click', () => {
+          px.classList.remove('is-waving');
+          void px.offsetWidth;                       // replay on a tap mid-wave
+          px.classList.add('is-waving');
+          hapticPick();
+        });
         wire();
         chatLive = () => repaint(false);
         if (c && c.status === 'member') Store.markChatRead(c.id).then(syncNavDot, () => {});
@@ -34623,7 +34619,8 @@
         if (!who || who === Store.session() || Store.isBlocked(who)) return;
         // Say hi: their profile and your DM in a sheet over the city (openNeighbourSheet)
         // (as it closes the city is told, so they wave goodbye: {tria: bye})
-        if (m.act === 'hi') openNeighbourSheet(who, () => post({ tria: 'bye', username: who }));
+        // `hi` is their Mini waving, a strip of frames (the city's hiStrip)
+        if (m.act === 'hi') openNeighbourSheet(who, m.hi, () => post({ tria: 'bye', username: who }));
         else if (m.act === 'message' && canMessage(who)) messageUser(who);
         else go('#/u/' + encodeURIComponent(who));
       } else if (m.cd === 'mini' && g.city) {
