@@ -10735,7 +10735,7 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 /* SAY HI IN MINI CITY (openNeighbourSheet, 2026-12-12): the thread sheet, a DM
    under their Mini waving hello, with their name, handle, stats and a line of
    bio beside it (2026-12-25). The head is outside the scroller, so it stays
-   put, and is as tall as the Mini, which stands on its line at twice its size.
+   put, and is as tall as the Mini, at twice its size, and a little air.
    As the keys come up the head gives its height back, down to the name, the
    handle and the stats. Their profile is an icon at the right. */
 .sheet-scrim--neighbour .sheet { height: min(74dvh, 680px); }
@@ -10743,7 +10743,8 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
   --nb-up: var(--kb-lift, 0px);
   position: relative; flex: 0 0 auto;
   display: flex; align-items: flex-end; gap: 0.9rem;
-  height: max(70px, calc(max(96px, var(--mh, 0) * 2px + 1px) - var(--nb-up)));
+  --nb-air: 10px;   /* under the Mini and the words, over the line */
+  height: calc(max(70px, max(96px, var(--mh, 0) * 2px + 1px) - var(--nb-up)) + var(--nb-air));
   margin: 0 1.25rem;
   border-bottom: 1px solid var(--rule);
   /* clip, never only hidden: the sheet focuses the Mini as it rises, and a
@@ -10754,7 +10755,8 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
 html[data-chrome="native"] .nb-head { --nb-up: max(0px, var(--native-postbar-lift, 96px) - 150px); }
 .nb-mini {
   flex: 0 0 auto; align-self: stretch;
-  display: block; min-width: 44px; margin: 0; padding: 0; border: 0; background: none;
+  /* a button centres what it holds; the Mini stands at the top, its air all under it */
+  display: flex; align-items: flex-start; min-width: 44px; margin: 0; padding: 0; border: 0; background: none;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   animation: nb-rise 0.36s 0.1s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
 }
@@ -10783,7 +10785,8 @@ html[data-chrome="native"] .nb-head { --nb-up: max(0px, var(--native-postbar-lif
 /* in the middle while there is room, from the top once there isn't */
 .nb-who {
   flex: 1 1 auto; min-width: 0; align-self: flex-start;
-  height: 100%; display: flex; flex-direction: column; justify-content: safe center;
+  height: calc(100% - var(--nb-air)); overflow-y: clip;   /* a line with no room goes whole, never into the air */
+  display: flex; flex-direction: column; justify-content: safe center;
   padding-right: 2.5rem;
   animation: nb-name 0.36s 0.2s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
 }

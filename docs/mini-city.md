@@ -375,7 +375,8 @@ the hi (`hi`, `hiStrip`: five frames side by side in one PNG, `HI_FRAMES`, whose
 then blinks; a tap waves again. `.nb-head` stands outside the scroller, so the name holds still over the messages,
 and shrinks as the keys come up. The same day (Zoe: "make the mini smaller and maybe include the profile info so the
 header is a better size") it went from three times its size, cut at the hips, to twice, whole, and the profile's info
-came back small beside it (`.nb-who`): name, @handle and pronouns, the stat line, the bio in one line. No faces beside the messages. Their profile is
+came back small beside it (`.nb-who`): name, @handle and pronouns, the stat line, the bio in one line. `--nb-air` (10px) is
+the room under it all, over the line (Zoe: "fix up bottom header padding"). No faces beside the messages. Their profile is
 an icon in the panel's top right (`.nb-profile`), then the DM as the chat page draws it (`threadHtml`,
 `patchThread`, `wireMessages`, its `.chat-head` hidden; their bubbles `--surface-2`, since a bubble's
 `--surface` is the sheet's own panel, Zoe 2026-12-12: "the other persons chats on mini menus are falling into the
