@@ -371,9 +371,11 @@ shape (`sheet-scrim--thread sheet-scrim--neighbour`, `thread-live`, 74dvh), head
 waving and their name** (Zoe: "lets use minis and names with a wave animation like a pokemon greet sticky name
 instead of profile info"; it was the profile page's head: photo, handle, stats, bio). The city sends the Mini with
 the hi (`hi`, `hiStrip`: five frames side by side in one PNG, `HI_FRAMES`, whose order app.css's `nb-idle` and
-`nb-wave` read, kept equal by hand). It rises from behind the head's line at three times its size, waves once,
+`nb-wave` read, kept equal by hand). It rises from behind the head's line, waves once,
 then blinks; a tap waves again. `.nb-head` stands outside the scroller, so the name holds still over the messages,
-and shrinks to the face as the keys come up. No faces beside the messages. Their profile is
+and shrinks as the keys come up. The same day (Zoe: "make the mini smaller and maybe include the profile info so the
+header is a better size") it went from three times its size, cut at the hips, to twice, whole, and the profile's info
+came back small beside it (`.nb-who`): name, @handle and pronouns, the stat line, the bio in one line. No faces beside the messages. Their profile is
 an icon in the panel's top right (`.nb-profile`), then the DM as the chat page draws it (`threadHtml`,
 `patchThread`, `wireMessages`, its `.chat-head` hidden; their bubbles `--surface-2`, since a bubble's
 `--surface` is the sheet's own panel, Zoe 2026-12-12: "the other persons chats on mini menus are falling into the

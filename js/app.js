@@ -24746,17 +24746,32 @@
     const find = () => [...Store.chats(), ...Store.chatRequests()].find(c => c.kind === 'direct' && c.other === username) || null;
     let c = find();
     const can = Store.isAuthed() && canMessage(username);
+    const fc = Store.friendCount(username);
+    const cc = Store.communitiesReady() && Store.isAuthed() ? Store.communitiesOf(username).length : -1;
+    const posts = Store.isPrivate(username) && !Store.isFriend(username) ? -1 : Store.postsBy(username).length;
+    const stat = (ico, n, one, many) => `<span class="account-stat">${statIco(ico, n === 1 ? one : many)}<span class="account-stat-num">${n}</span></span>`;
     const side = (v) => Number.isInteger(v) && v > 0 && v <= 96;
     const mini = hi && typeof hi === 'object' && side(hi.w) && side(hi.h) && hi.n === 5
       && typeof hi.src === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(hi.src) && hi.src.length < 200e3 ? hi : null;
     const head =
-      `<div class="nb-head">` +
+      `<div class="nb-head"${mini ? ` style="--mw:${mini.w};--mh:${mini.h}"` : ''}>` +
         (mini
-          ? `<button class="nb-mini" type="button" aria-label="Wave to ${esc(u.name)}" style="--mw:${mini.w};--mh:${mini.h}">` +
+          ? `<button class="nb-mini" type="button" aria-label="Wave to ${esc(u.name)}">` +
               `<span class="nb-mini-px is-waving" style="background-image:url('${mini.src}')"></span>` +
             `</button>`
           : '') +
-        `<p class="nb-name">${esc(u.name)}</p>` +
+        // who they are, small beside it (Zoe, 2026-12-25: "make the mini smaller and maybe include the
+        // profile info"): the name, the handle, the profile's stat line, the bio in one line
+        `<div class="nb-who">` +
+          `<p class="nb-name">${esc(u.name)}</p>` +
+          `<p class="nb-handle">@${esc(u.username)}${u.pronouns ? ' · ' + esc(u.pronouns) : ''}</p>` +
+          `<div class="account-stats nb-stats">` +
+            (posts >= 0 ? stat('pencil', posts, 'post', 'posts') : '') +
+            stat('friends', fc, 'friend', 'friends') +
+            (cc >= 0 ? stat('circle', cc, 'circle', 'circles') : '') +
+          `</div>` +
+          (u.bio ? `<p class="nb-bio">${esc(u.bio)}</p>` : '') +
+        `</div>` +
         `<a class="nb-profile" href="#/u/${esc(encodeURIComponent(username))}" aria-label="View ${esc(u.name)}’s profile">${svgIcon('profile')}</a>` +
       `</div>`;
     // the thread, or what stands in for it before there is one
