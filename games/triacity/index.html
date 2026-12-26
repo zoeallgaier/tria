@@ -114,7 +114,7 @@ html.face body{display:none}
 .card-x{flex:none;align-self:flex-start;width:36px;height:36px;margin:-4px -2px 0 0}
 .card-x svg{width:16px;height:16px}
 /* A KIN'S CARD is Say hi's head (2026-12-25, Zoe: "make the kin's card on tap look like the headers for mini chats"):
-   the Kin at two to four times its size (as big as the card is tall), its name, and Treat and Play as icons where a person's profile info goes. Four frames
+   the Kin at two to four times its size (as big as the card is tall), its name, whose it is where the username goes, and Treat and Play. Four frames
    side by side (KIN_CARD_FRAMES, in the order these read): sitting, a blink, happy, happy with a wag */
 .card--kin{gap:.9rem;padding:12px 10px 12px 16px}
 .kc-pic{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
@@ -123,8 +123,10 @@ html.face body{display:none}
 .card--kin .card-main{gap:0}
 .card--kin .card-nm{font-size:1.5rem;margin-left:-4px;padding-left:4px}
 .card--kin .card-sub{font-size:.86rem;line-height:1.35}
-.kc-acts{display:flex;gap:10px;margin-top:6px}
-.kc-acts .disc svg{width:24px;height:24px}
+.card--kin .card-sub{white-space:nowrap;display:block;text-overflow:ellipsis}
+.kc-acts{display:flex;gap:10px;margin-top:8px}
+.kc-acts .pill{min-height:44px;flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 16px 0 13px;font-size:.95rem}
+.kc-acts svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .card--kin .card-x{margin-top:-2px}
 @keyframes kc-idle{0%,100%{background-position-x:0}94%{background-position-x:33.3333%}97.5%{background-position-x:0}}
 @keyframes kc-glad{0%,24%,48%,72%{background-position-x:66.6667%}12%,36%,60%,84%{background-position-x:100%}100%{background-position-x:0}}
@@ -8776,7 +8778,7 @@ function sayHi(w) {
 function pressA() {
   buzz('pick');
   if (scene === 'room') { waveOf(roomMini.act, 1.1, true); roomMini.tu = roomMini.u; roomMini.tv = roomMini.v; return; }
-  if (cardOpen) { const b = stage.querySelector('[data-card^="go:"]'); if (b) b.click(); return; }
+  if (cardOpen) { const b = stage.querySelector('[data-card^="go:"],[data-kin]'); if (b) b.click(); return; }
   if (target) { target.go(); return; }
   // nothing there: you wave, a heart over your head
   if (player) { waveOf(player.act, 1.1, true); emote(player.act, 'heart', 2.2); }
@@ -8791,8 +8793,8 @@ function paintPrompt() {
     prompt.hidden = !target;
     if (target) prompt.textContent = target.name;
   }
-  const opens = cardOpen && stage.querySelector('[data-card^="go:"]');
-  setAct(target ? target.verb : opens ? (opens.dataset.card === 'go:kintreat' ? 'Treat' : 'Open') : 'Wave', !!(target || opens));
+  const opens = cardOpen && stage.querySelector('[data-card^="go:"],[data-kin]');
+  setAct(target ? target.verb : opens ? (opens.dataset.kin ? 'Treat' : 'Open') : 'Wave', !!(target || opens));
   if (target) { const c = scr(player.u, player.v, 60); prompt.style.transform = `translate(${c.x * PX}px, ${c.y * PX}px) translate(-50%, -100%)`; }
 }
 
@@ -9092,8 +9094,6 @@ stage.addEventListener('click', (e) => {
 function follow(k) {
   if (k === 'go:mini') { buzz('select'); openMaker(!home); }
   else if (k === 'go:share') { buzz('select'); shareMini(); }
-  else if (k === 'go:kintreat') { buzz('select'); kinTreat(); }
-  else if (k === 'go:kinplay') { buzz('select'); kinZoomies(); }
   else if (k === 'go:kincharm') { const kk = outKin(home && home.kin); buzz('select'); if (kk) say({ cd: 'kincharm', kin: kk }); }
   else if (k === 'go:wxhere') { buzz('select'); wxAskWhere(true); }
   else if (k === 'go:wxpick') { wxPicker(); }
@@ -14084,7 +14084,6 @@ const KIN_FLAV = {
 const kinHop = (k) => kinForm(k)[1].hop || KIN_SPECIES[k.species].hop;
 const kinHopUp = (k, s) => { if (kinHop(k) !== 'leap') return Math.floor(s / 5) % 2 ? 2 : 0; const q = (s / 20) % 1; return q < 0.3 ? 0 : Math.round(Math.sin((q - 0.3) / 0.7 * Math.PI) * 7); };
 let myKinF = null;
-const kinOwnerName = (id) => { const r = residents.find(q => q.id === id); return r ? nameOf(r) : 'a neighbour'; };
 function newKinF(k, u, v, owner, mine) {
   const seed = strHash(k.id) % 9973;
   return { k, id: k.id, key: kinKey(k), plan: kinPlan(k), rig: kinRigOf(k), owner, mine, u, v, face: 'right', g: kinPlan(k) === 'float' ? kinSwimR(k) / KIN_SWIM_R : kinGrow(k), rad: kinSwimR(k), crumbs: [], step: 0, moving: false, run: false,
@@ -14171,7 +14170,7 @@ function stepKinF(F, L, dt) {
       const ts = 6 * F.g;
       if (!T.s) { const sx = (F.u - F.v) - (L.u - L.v); T.s = sx < -1 ? -1 : 1; if (blocked(L.u + 5 + ts * T.s, L.v + 5 - ts * T.s)) T.s = -T.s; }
       const gu = L.u + 5 + ts * T.s, gv = L.v + 5 - ts * T.s, ok = !blocked(gu, gv);
-      if ((ok ? kinMove(F, gu, gv, WALK * 1.4, dt) : true) || T.t > 2.2) { T.stage = 'toss'; T.t = 0; F.face = T.s > 0 ? 'left' : 'right'; F.side = T.s; F.settled = true; F.spot = 0; F.fx.push({ kind: 'treat', age: 0, d: 0.45, from: [L.u, L.v, 24], to: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.rad + 2 : 14 * F.g] }); if (player && L === kinLeader.me) waveOf(player.act, 0.5, true); }
+      if ((ok ? kinMove(F, gu, gv, WALK * 1.4, dt) : true) || T.t > 2.2) { T.stage = 'toss'; T.t = 0; F.face = T.s > 0 ? 'left' : 'right'; F.side = T.s; F.settled = true; F.spot = 0; F.fx.push({ kind: 'treat', age: 0, d: 0.45, from: player && scene === 'city' ? [player.u, player.v, 24] : [L.u, L.v, 24], to: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.rad + 2 : 14 * F.g] }); if (player) waveOf(player.act, 0.5, true); }
       F.still = 0; return kinPoseF(F, F.moving ? null : (F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'));
     }
     if (T.stage === 'toss') { if (T.t >= 0.45) { T.stage = 'eat'; T.t = 0; kinPlay(F, R.eat); for (let i = 0; i < 5; i++) F.fx.push({ kind: 'crumb', age: -0.4 - i * 0.12, d: 0.5, x: (Math.random() - 0.5) * 6, at: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.rad - 2 : 10 * F.g] }); } return kinPoseF(F, F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'); }
@@ -14335,7 +14334,7 @@ function tapKin(F) {
   const R = KIN_REACT[F.plan];
   F.taps = F.taps.filter(x => t - x < 2.4); F.taps.push(t);
   F.still = Math.min(F.still, 1.2);
-  if (F.zoom || F.treat) return;
+  if (F.zoom || F.treat) { if (!(cardOpen && cardKin === F)) showKinCard(F); return; }
   if (F.taps.length >= 3 && F.loveCd <= 0 && !reduce) {
     F.taps = []; F.loveCd = 9;
     kinPlay(F, F.k.species === 'Pufferfish' ? R.puff : R.love, 'sparkle');
@@ -14359,32 +14358,46 @@ function kinStrip(k) {
 }
 const ICON_TREAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 12.9 12.9 8.6a2.7 2.7 0 1 1 4.6-2.1 2.7 2.7 0 1 1-2.1 4.6l-4.3 4.3a2.7 2.7 0 1 1-4.6 2.1 2.7 2.7 0 1 1 2.1-4.6z"/></svg>';
 const ICON_BALL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M5.6 6.4c3.6 2.4 3.6 8.8 0 11.2M18.4 6.4c-3.6 2.4-3.6 8.8 0 11.2"/></svg>';
-// a Kin's card is laid out as Say hi's head: yours has Treat and Play as icons under its name (Edit left 2026-12-25,
-// My Kin in the bar is the way to the maker); a neighbour's says what it is and whose. A tap on the picture is a pet
+// a Kin's card is laid out as Say hi's head: its picture (a tap pets it), its name, "@sam's Kin" (or "Your Kin") where the head has a
+// username, and Treat and Play, an icon and its word each, on anyone's Kin (Zoe, 2026-12-25: "let people feed and play
+// with other people's kins"). It stays up while you play, and a neighbour waits there with theirs. Nothing is counted
+// (Zoe the same day: "no sql or stats"). Edit left too: My Kin in the bar is the way to the maker
+const kinWhose = (F) => { if (F.mine) return 'Your Kin'; const r = residents.find(q => q.id === F.owner); return r && r.username ? `@${r.username}’s Kin` : 'A neighbour’s Kin'; };
 function showKinCard(F) {
-  const k = F.k, st = kinStatus(k), pic = kinStrip(k), z = Math.max(2, Math.min(4, Math.floor(84 / Math.max(pic.w, pic.h))));
+  const k = F.k, pic = kinStrip(k), z = Math.max(2, Math.min(4, Math.floor(84 / Math.max(pic.w, pic.h))));
   showCard(k.name, '', '', null, false, true);
   const card = stage.querySelector('.card'); card.classList.add('card--kin');
-  card.insertAdjacentHTML('afterbegin', `<button class="kc-pic" type="button" data-kinpet aria-label="Pet ${esc(k.name)}"><span class="kc-px is-glad" style="--kw:${pic.w * z};--kh:${pic.h * z};background-image:url('${pic.src}')"></span></button>`);
+  card.insertAdjacentHTML('afterbegin', `<button class="kc-pic" type="button" data-kinpic aria-label="Pet ${esc(k.name)}"><span class="kc-px is-glad" style="--kw:${pic.w * z};--kh:${pic.h * z};background-image:url('${pic.src}')"></span></button>`);
   const sub = card.querySelector('.card-sub');
-  if (F.mine) sub.outerHTML = `<div class="kc-acts"><button class="disc" type="button" data-card="go:kintreat" aria-label="Treat">${ICON_TREAT}</button><button class="disc" type="button" data-card="go:kinplay" aria-label="Play">${ICON_BALL}</button></div>`;
-  else sub.innerHTML = `${esc(kinForm(k)[3])}<br>Kin of <b>${esc(kinOwnerName(F.owner))}</b>.${st ? ' ' + esc(st) : ''}`;
+  sub.textContent = kinWhose(F);
+  sub.insertAdjacentHTML('afterend', `<div class="kc-acts">${[['treat', 'Treat', ICON_TREAT], ['play', 'Play', ICON_BALL]].map(([a, l, ico]) => `<button class="pill tight" type="button" data-kin="${a}">${ico}<span>${l}</span></button>`).join('')}</div>`);
   const px = card.querySelector('.kc-px');
   px.addEventListener('animationend', () => px.classList.remove('is-glad'));
-  card.querySelector('.kc-pic').addEventListener('click', () => { px.classList.remove('is-glad'); void px.offsetWidth; px.classList.add('is-glad'); tapKin(F); });
-  cardKin = F;
+  card.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-kin],[data-kinpic]'); if (!b) return;
+    // the one out now: a Kin renamed or changed since the card rose is a new follower
+    const G = kinsNow().find(q => q.id === F.id && q.owner === F.owner); if (!G) { closeCard(); return; }
+    cardKin = G; kinHold(G);
+    px.classList.remove('is-glad'); void px.offsetWidth; px.classList.add('is-glad');
+    const a = b.dataset.kin;
+    if (a === 'treat') { buzz('select'); kinTreat(G); } else if (a === 'play') { buzz('select'); kinZoomies(G); } else tapKin(G);
+  });
+  cardKin = F; kinHold(F); paintPrompt();
 }
-function kinTreat() {
-  const F = myKinF; if (!F) return;
+const kinWalker = (F) => walkers.find(w => w.kinF === F);
+// a neighbour stands with you while you're with their Kin
+const kinHold = (F) => { const w = kinWalker(F); if (w) w.wait = Math.max(w.wait, 8); };
+function kinTreat(F = myKinF) {
+  if (!F || F.treat) return;
   F.seq = null; F.zoom = null;
   if (reduce) { kinPlay(F, KIN_REACT[F.plan].eat, 'heart'); return; }
   F.treat = { stage: 'come', t: 0 };
 }
-function kinZoomies() {
-  const F = myKinF; if (!F || !player) return;
+function kinZoomies(F = myKinF) {
+  const by = F && (F.mine ? player : kinWalker(F)); if (!by || F.zoom) return;
   F.seq = null; F.treat = null;
   if (reduce) { kinPlay(F, KIN_REACT[F.plan].hello, 'heart'); return; }
-  F.zoom = { t: 0, d: 2.7, a: Math.atan2(F.v - player.v, F.u - player.u), dir: Math.random() < 0.5 ? 1 : -1, cu: player.u, cv: player.v };
+  F.zoom = { t: 0, d: 2.7, a: Math.atan2(F.v - by.v, F.u - by.u), dir: Math.random() < 0.5 ? 1 : -1, cu: by.u, cv: by.v };
   emoteK(F, KIN_SPECIES[F.k.species].sound, 1.2);
 }
 // what's laid over a Kin as it's drawn: its shadow first, then (after the sprite) its bubble, a treat in the air,
