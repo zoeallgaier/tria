@@ -113,6 +113,22 @@ html.face body{display:none}
 .card-acts .pill{min-height:44px;flex:1 1 0;font-size:.95rem}
 .card-x{flex:none;align-self:flex-start;width:36px;height:36px;margin:-4px -2px 0 0}
 .card-x svg{width:16px;height:16px}
+/* A KIN'S CARD is Say hi's head (2026-12-25, Zoe: "make the kin's card on tap look like the headers for mini chats"):
+   the Kin at two to four times its size (as big as the card is tall), its name, and Treat and Play as icons where a person's profile info goes. Four frames
+   side by side (KIN_CARD_FRAMES, in the order these read): sitting, a blink, happy, happy with a wag */
+.card--kin{gap:.9rem;padding:12px 10px 12px 16px}
+.kc-pic{flex:none;display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
+.kc-px{display:block;width:calc(var(--kw)*1px);height:calc(var(--kh)*1px);background:0 0/400% 100% no-repeat;image-rendering:pixelated;animation:kc-idle 4.2s step-end infinite}
+.kc-px.is-glad{animation:kc-glad 1.5s step-end}
+.card--kin .card-main{gap:0}
+.card--kin .card-nm{font-size:1.5rem;margin-left:-4px;padding-left:4px}
+.card--kin .card-sub{font-size:.86rem;line-height:1.35}
+.kc-acts{display:flex;gap:10px;margin-top:6px}
+.kc-acts .disc svg{width:24px;height:24px}
+.card--kin .card-x{margin-top:-2px}
+@keyframes kc-idle{0%,100%{background-position-x:0}94%{background-position-x:33.3333%}97.5%{background-position-x:0}}
+@keyframes kc-glad{0%,24%,48%,72%{background-position-x:66.6667%}12%,36%,60%,84%{background-position-x:100%}100%{background-position-x:0}}
+@media (prefers-reduced-motion: reduce){.kc-px,.kc-px.is-glad{animation:none;background-position-x:66.6667%}}
 /* the weather's town picker: a field (16px, or iOS zooms the page) and the towns it finds as quiet pills */
 .wx-find{margin-top:8px;width:100%;min-height:44px;padding:0 16px;border-radius:var(--radius-pill,999px);font:400 16px/1 'Oxygen',system-ui,sans-serif;
   color:var(--text);background:var(--glass-bg);border:var(--pill-edge);outline:none;-webkit-appearance:none;appearance:none}
@@ -8776,7 +8792,7 @@ function paintPrompt() {
     if (target) prompt.textContent = target.name;
   }
   const opens = cardOpen && stage.querySelector('[data-card^="go:"]');
-  setAct(target ? target.verb : opens ? 'Open' : 'Wave', !!(target || opens));
+  setAct(target ? target.verb : opens ? (opens.dataset.card === 'go:kintreat' ? 'Treat' : 'Open') : 'Wave', !!(target || opens));
   if (target) { const c = scr(player.u, player.v, 60); prompt.style.transform = `translate(${c.x * PX}px, ${c.y * PX}px) translate(-50%, -100%)`; }
 }
 
@@ -9078,7 +9094,6 @@ function follow(k) {
   else if (k === 'go:share') { buzz('select'); shareMini(); }
   else if (k === 'go:kintreat') { buzz('select'); kinTreat(); }
   else if (k === 'go:kinplay') { buzz('select'); kinZoomies(); }
-  else if (k === 'go:kinedit') { buzz('select'); openKinMaker(myKinF ? myKinF.id : null); }
   else if (k === 'go:kincharm') { const kk = outKin(home && home.kin); buzz('select'); if (kk) say({ cd: 'kincharm', kin: kk }); }
   else if (k === 'go:wxhere') { buzz('select'); wxAskWhere(true); }
   else if (k === 'go:wxpick') { wxPicker(); }
@@ -14329,10 +14344,34 @@ function tapKin(F) {
   if (!(cardOpen && cardKin === F)) showKinCard(F);
 }
 function kinStatus(k) { const f = kinForm(k); return f[4] || KIN_SPECIES[k.species].status || ''; }
+// its picture on the card: four frames side by side, as hiStrip's, each centred on its feet
+const KIN_CARD_FRAMES = { quad: ['f-sit', 'f-sit+blink', 'f-sit+happy', 'f-sit+happy+wag'], float: ['s-swim0', 's-swim0+blink', 's-swim0+happy', 's-swim1+happy'], flutter: ['f-swim0', 'f-swim0+blink', 'f-swim0+happy', 'f-swim1+happy'] };
+function kinStrip(k) {
+  const S = (KIN_CARD_FRAMES[kinRigOf(k)] || KIN_CARD_FRAMES.quad).map(p => kinSpr(k, p, false));
+  const W = Math.max(...S.map(s => s.width)), H = Math.max(...S.map(s => s.height));
+  const at = S.map(s => ({ s, b: inkBox(s), dx: Math.floor((W - s.width) / 2), dy: H - s.height }));
+  const x = Math.min(...at.map(a => a.b.x + a.dx)), y = Math.min(...at.map(a => a.b.y + a.dy));
+  const w = Math.max(...at.map(a => a.b.x + a.dx + a.b.w)) - x, h = Math.max(...at.map(a => a.b.y + a.dy + a.b.h)) - y;
+  const c = document.createElement('canvas'); c.width = w * S.length; c.height = h;
+  const g = c.getContext('2d');
+  at.forEach((a, i) => g.drawImage(a.s, a.b.x, a.b.y, a.b.w, a.b.h, i * w + a.b.x + a.dx - x, a.b.y + a.dy - y, a.b.w, a.b.h));
+  return { src: c.toDataURL('image/png'), w, h };
+}
+const ICON_TREAT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 12.9 12.9 8.6a2.7 2.7 0 1 1 4.6-2.1 2.7 2.7 0 1 1-2.1 4.6l-4.3 4.3a2.7 2.7 0 1 1-4.6 2.1 2.7 2.7 0 1 1 2.1-4.6z"/></svg>';
+const ICON_BALL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M5.6 6.4c3.6 2.4 3.6 8.8 0 11.2M18.4 6.4c-3.6 2.4-3.6 8.8 0 11.2"/></svg>';
+// a Kin's card is laid out as Say hi's head: yours has Treat and Play as icons under its name (Edit left 2026-12-25,
+// My Kin in the bar is the way to the maker); a neighbour's says what it is and whose. A tap on the picture is a pet
 function showKinCard(F) {
-  const k = F.k, f = kinForm(k), st = kinStatus(k);
-  if (F.mine) showCard(k.name, f[3], `Out with you. ${esc(KIN_SPECIES[k.species].line)}${st ? ' ' + esc(st) : ''}`, [['kintreat', 'Treat'], ['kinplay', 'Play'], ['kinedit', 'Edit']], false, true);
-  else showCard(k.name, f[3], `Kin of <b>${esc(kinOwnerName(F.owner))}</b>. Tap to pet.${st ? ' ' + esc(st) : ''}`, null, false, true);
+  const k = F.k, st = kinStatus(k), pic = kinStrip(k), z = Math.max(2, Math.min(4, Math.floor(84 / Math.max(pic.w, pic.h))));
+  showCard(k.name, '', '', null, false, true);
+  const card = stage.querySelector('.card'); card.classList.add('card--kin');
+  card.insertAdjacentHTML('afterbegin', `<button class="kc-pic" type="button" data-kinpet aria-label="Pet ${esc(k.name)}"><span class="kc-px is-glad" style="--kw:${pic.w * z};--kh:${pic.h * z};background-image:url('${pic.src}')"></span></button>`);
+  const sub = card.querySelector('.card-sub');
+  if (F.mine) sub.outerHTML = `<div class="kc-acts"><button class="disc" type="button" data-card="go:kintreat" aria-label="Treat">${ICON_TREAT}</button><button class="disc" type="button" data-card="go:kinplay" aria-label="Play">${ICON_BALL}</button></div>`;
+  else sub.innerHTML = `${esc(kinForm(k)[3])}<br>Kin of <b>${esc(kinOwnerName(F.owner))}</b>.${st ? ' ' + esc(st) : ''}`;
+  const px = card.querySelector('.kc-px');
+  px.addEventListener('animationend', () => px.classList.remove('is-glad'));
+  card.querySelector('.kc-pic').addEventListener('click', () => { px.classList.remove('is-glad'); void px.offsetWidth; px.classList.add('is-glad'); tapKin(F); });
   cardKin = F;
 }
 function kinTreat() {

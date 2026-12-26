@@ -1,5 +1,17 @@
 # Kin, your Mini's companion
 
+## A Kin's card is Say hi's head (2026-12-25)
+
+Zoe: "make the kin's card on tap look like the headers for mini chats. remove the edit
+button and turn treat and play into icons and instead of what profile info would be on
+the chat headers". The glass card over the pad is laid out as `.nb-head` is: the Kin's
+picture (`kinStrip`, four frames in one PNG, `KIN_CARD_FRAMES`, whose order `kc-idle` and
+`kc-glad` read, kept equal by hand; two to four times its size, whole pixels), glad once
+and then blinking, a tap on it a pet; its name; and Treat (a bone) and Play (a ball) as
+icons under it (`.kc-acts`). No breed, line or status on your own (the maker has them).
+A neighbour's says its breed, "Kin of" and its status, no icons. Edit is gone: My Kin in
+the bar opens the maker. The action button says Treat while your Kin's card is up.
+
 ## The spiders (2026-12-24)
 
 Zoe: "add spiders (jumping!) to kin", then "make it cuter pls!" and "just spider but
@@ -1159,7 +1171,7 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
 - **Taps** (`tapKin`, `showKinCard`): a tap is a pet (a heart, a lean); three in a
   couple of seconds is love (a belly up, or a puffer's puff), once in a while.
   Your Kin's card: Treat (it comes, your Mini tosses, it chews, crumbs), Play
-  (zoomies round you), Edit. Someone else's: "Kin of @them".
+  (zoomies round you), as icons. Someone else's: "Kin of @them".
 - **The Kin maker** (`#kinMaker`, `openKinMaker`, `kmPaint`, `KM_TABS`): the Mini
   maker's layout and rules; your Kin a strip of faces up top, its name under
   the stage (tap it to rename, `kmNameEdit`), then Species
