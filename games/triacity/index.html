@@ -134,14 +134,15 @@ html.face body{display:none}
 .pill.soon{color:var(--muted)}
 
 /* THE PAD (2026-12-12, Zoe: "add a d pad an singl action button for mini city"; a D-pad with A and B lived from
-   2026-12-02 to 2026-12-03): the pad on the right (left until 2026-12-15) walks you eight ways, pushed to its rim you run; ONE action button
-   on the left does what is written on it (Go in, Say hi, Look; with nothing near, Wave). Under them My Mini (My
+   2026-12-02 to 2026-12-03): the pad on the left (on the right 2026-12-15 to 2026-12-25) walks you eight ways, pushed to its rim you run; ONE action button
+   on the right does what is written on it (Go in, Say hi, Look; with nothing near, Wave). Under them My Mini (My
    Space went 2026-12-12, Zoe: "remove my space"). All of it Tria's glass, over the city. A tap on the ground still walks you */
 .app > .pad{pointer-events:none}
 /* the button over My Mini, one column, each half the old full-width My Mini (2026-12-12, Zoe: "make my mini and
    the action button to be right aligned like half width of the current my mini button"). FLIPPED 2026-12-15 (Zoe:
-   "flip the d pad and the buttons on mini city"): the button and My Mini on the left, the pad on the right */
-.pad{flex:none;position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"act . dpad";align-items:center;row-gap:10px;column-gap:10px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
+   "flip the d pad and the buttons on mini city"): the button on the left, the pad on the right; and FLIPPED BACK 2026-12-25
+   (Zoe: "flip d pad and action button on mini city"): the pad on the left, the button on the right */
+.pad{flex:none;position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"dpad . act";align-items:center;row-gap:10px;column-gap:10px;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px)}
 .pad > *{pointer-events:auto}
 .pad.one{grid-template-columns:1fr;grid-template-areas:"mid"}
 .pad:not(.one) .mid{display:none}
