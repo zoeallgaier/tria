@@ -229,9 +229,6 @@ The bullets below are what to know before you open it.
 - **Outfits** (2026-12-22): the Mini maker's hanger, up to twelve saved outfits on
   your home (`home.outfits`, `rackHtml`); needs `outfits.sql` (`Store.outfitsReady`).
   No Shuffle in either maker since the same day.
-- **The Christmas tree close up** (2026-12-20): a tap opens it big in Tria
-  (`treeShot`, `openTreeSheet`); people hang up to three charms on it a season.
-  Needs `tree-charms.sql` (`Store.treeReady`).
 - **THE GRID** (2026-12-20): one module (`GRID`, 40) round one axis; each building
   centred in its plot with a front lawn (`plotOf`); turbines at the airport; no hedge.
 - **One palette** (2026-12-22): `PALETTE`, 42 in hue order, is every colour row in

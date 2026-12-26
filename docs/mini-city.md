@@ -101,41 +101,6 @@ the player (`stepKins` in `frame()`), drawn with their shadow and bubble
 `homes` as `r.kin`. The Mini maker's corner switches to the Kin maker. All of it
 is in [kin.md](kin.md).
 
-## The Christmas tree, close up, and its charms (2026-12-20)
-
-Zoe: "Make a closer up detail view for tapping the christmas tree in mini city,
-allow people to add their own charms to it". In Tria a tap on the tree (or A at
-its front) no longer shows `XMAS_AT`'s card: `showPlace` says `{cd: tree, a, b}`,
-the two twinkles (`SPR.xmas`) with their glow laid on, cut to the first one's
-ink (`inkBox`, 142 by 202) as PNGs (`treeShot`). Alone, the card as before.
-Tria's `openTreeSheet` lays it out a whole number of times its size (2x on a
-phone), `pixelated`, the second picture swapped in every 800ms (not under
-reduced motion), and hangs this season's charms on it by `x`, `y` (0 to 1 on
-that picture). **A change to the tree's shape or box moves every hung charm.**
-Under the tree, out at once (no button, no empty tree line; Zoe, the same
-day: "no default tria charms just mini city and users charms, remove empty
-tree placeholder text and button to add"), the charms you can hang
-(`treeHoldable`: Mini City's animals you spotted and your own stickers and
-Mini, never Tria's firsts or free ones; tree-charms.sql refuses those too).
-In `treeOrder`'s order (Zoe: "list a users personal charms first and their
-applied ones first firts"): the ones on your photo as worn, then your own,
-then the animals. Your own come from your sticker files (this device's
-list, then Storage's), never `charmsHeld`'s seen list, which keeps every
-sticker you ever wore: a redrawn Mini charm showed twice (Zoe: "dont
-duplicate applied charms", "applied on pfp").
-Pick one, then tap the branches (inked at the point and 3px round it, above
-the planter's line, y 0.86, never within 26px of another). Up to three a
-person a season (`TREE_MAX`, `slot` 0 to 2). Yours wear a ring in your
-heart (`.is-mine`, Zoe: "allow people to remove their own charms too"); a tap
-on one says so and offers Take it down, on anyone else's who hung it. The
-line under the tree only speaks when there is something to say, and its room
-is always kept, so the tree never jumps under a finger. Each charm sits on a
-pearl bauble on a gold hook (`.xt-orn`, fixed colours, so it reads on the
-dark fir in light and dark mode). **Needs `supabase/tree-charms.sql`** (`Store.treeReady`, off
-a select of `tree_charms`): until it runs the close-up opens and nothing hangs.
-A season is the year the tree went up (`treeSeason`, Utah's clock, January the
-year before), so each year starts bare.
-
 ## Spotting an animal (2026-12-20)
 
 Every animal is tappable and a tap spots it (`spot`, `{cd: found, kind}`;
@@ -189,7 +154,7 @@ grown twice: full size, and the park's, `kind_s` (`kind_s_1` and on for its vari
 size. `grow` scales a kind's height, crown, trunk (never under 1.5), fork, lean and a conifer's base and bare
 trunk, so it is REGROWN at the smaller size, its leaves keeping their grain, never a shrunk sprite. Everything the
 Commons plants (its ring, the willows by the lake, its woods) goes through `park`, which plants `parkSize` of the
-kind it picked; a small tree's trunk is a solid at `PARK_G` of its kind's. The Christmas tree, the square's
+kind it picked; a small tree's trunk is a solid at `PARK_G` of its kind's. The square's
 aspens, the plots' entry trees and gardens, the tower's back garden and the wilds stay full size. Only the kinds
 the park plants are traced (a plant is only queued where something stands).
 
@@ -205,7 +170,7 @@ things stand (the Wind Meadow north west, THE LANE, THE MOWN WAY, the hedge, the
 numbers) is **history**.
 - **One module, one axis.** `GRID` is `WALK_W` (40): every walk, plot edge and building front lands on it. The world
   is 1320 wide, `AXIS` 660. On the axis, north to south: Mini Heights' portal, the sundial, the Commons' north gate,
-  the great lawn and the Christmas tree, the lake, the fountain, the south gate, Airport Road (`AIRRD`, now on the
+  the great lawn, the lake, the fountain, the south gate, Airport Road (`AIRRD`, now on the
   axis) and the terminal's forecourt.
 - **The square** (`PLAZA`) is 680 by 240 (was 760 by 170 but shallow), the sundial ringed in its middle; the Café
   and the Newsstand are one size (96 by 58) and mirror each other across the axis at `AXIS ∓ CYL_X`, under the
@@ -222,9 +187,10 @@ numbers) is **history**.
   storeys every 32, solar fins on odd floors and planted ledges. Mini Heights is unchanged (the rail's art draws it).
 - **The windmills are at the airport**: six turbines on the axis' grid in a meadow south of the runway (`WIND_V`,
   `WINDF`, a mown service track under them), the airfield shifted east by `AX` (97), the control tower with it.
-- **The park is flipped**: the great lawn and the Christmas tree by the north gate, nearest the town; the lake
+- **The park is flipped**: the great lawn by the north gate, nearest the town; the lake
   (`PC`), its jetty and rowboat mirrored; the fountain by the south gate. Two gates, both on the axis (`GATES`). No
-  woodland tree stands within 145 of the Christmas tree, so its planter reads clear.
+  woodland tree stands within 145 of the lawn's middle, so it reads clear. (A Christmas tree stood there in season,
+  with charms people hung on it, 2026-12-19 to 2026-12-25; Zoe: "remove the mini city christmas tree".)
 - **THE EDGE**: no hedge and no straight line. `wildAt` is a ragged noise edge (`outBy`, `wildK`) the woods fade in
   over 16 to 170, with a fringe of food forest (fruit trees and berries) where town meets wild, as solarpunk's
   ecotones and greenbelts do. Farms: north west and north east of the square by the shore, and one between the
@@ -242,7 +208,7 @@ indices, so a new option only ever goes on the end). On the big Mini: the beanie
 its tip rising right and flopping over the side (`SANTA_TIP`) to a fur pompom by the temple, and a three row fur cuff
 round the brow (white with a soft dither, a scalloped shadow under). The chibi has the crown, a white cuff and the
 pompom over its right ear. It is in `L.covers`, so buns and knots don't poke through. Picking it in the maker sets
-`hatC` to Cherry (recolour after). Wearable all year, not gated by `xmasOn`.
+`hatC` to Cherry (recolour after). Wearable all year.
 
 **YOUR MINI AS A CHARM (2026-12-19)** (Zoe: "make it so I can make my mini a charm", then on 2026-12-20 "the full
 mini"). `charmShot(m)`: the whole big Mini standing (`miniSpr`), head to shoes, in a square as tall as the sprite
@@ -251,18 +217,6 @@ stands taller, a chair sits. 7 to the pixel (357), a transparent PNG. For an eve
 cut at body row 18; Tria's `MINI_CHARM_DRAWN` ('full') redraws a charm made then at the next Mini saved. Asked over THE
 BRIDGE as `{tria: charm, mini, id}` → `{cd: charm, src}`, in the same `?face` frame as `faceShot`. Tria's side is in
 [profiles.md](profiles.md).
-
-**THE CHRISTMAS TREE (2026-12-19)** (Zoe: "put a big cute christmas tree in the park lawn", then "not curved like
-whoville. make it more mini city themed"). In the middle of the great lawn (`XMAS`, at `LAWN`'s centre), `xmasO(ph)`:
-a tall straight tree in the town's hand, the city's `fir` in six puffy tiers, each hem scalloped and swagged (pearl
-beads, then gold, by turns), a bauble at every swag's peak (pearl, blush, aero glass, gold, teal), bulbs in two rows a
-tier that twinkle in two sets, warm gold and Tria teal (two kept sprites, `XMAS_PH`; the lit set is '!' so it shines
-after dark; the second waits till you're walking, as a tree's variants do), a teal four point sparkle on top as
-Tria's sparkles are drawn, and a low pearl planter with a teal band round its foot, presents inside. It throws a
-shadow, pools warm light at night, is solid (`XMAS.r`), and a tap or A at its front shows its card (`XMAS_AT`, no
-button). **Seasonal**: only from November 25 to January 6 on Utah's clock (`xmasOn`, so `?day=` looks), and
-outside that it isn't even traced. A first try leaned each tier off the last with a tip curling over to hang a
-gold star, on a red velvet skirt; that is history.
 
 **THE MAKER, AUDITED (2026-12-19)** (Zoe: "audit mini city and check for any UXUI issues especially with the mini
 customization"). Driven headless in WebKit at 390, 375, 320 and 1024 wide, every tab and part. Fixed: an option's

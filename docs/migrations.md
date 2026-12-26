@@ -23,7 +23,6 @@ update this file (and the feature's doc) when you confirm one.
 | `supabase/repost-audience.sql` | repost inherits, quote chooses | `Store.repostRulesReady` |
 | `supabase/circle-join-news.sql` | the host's push on a join | |
 | `supabase/animal-charms.sql` | Mini City's animal charms (checked false 2026-12-20: anon `rpc/charms_valid` with `["fox"]`) | `Store.animalCharmsReady` |
-| `supabase/tree-charms.sql` | Charms on Mini City's Christmas tree (written 2026-12-20; anon `GET tree_charms?select=id&limit=1` answers PGRST205 before, `[]` after) | `Store.treeReady` |
 | `supabase/kin.sql` | Kin on the account and others' Kin seen in Mini City (`city_homes.kin`, written 2026-12-20, after `tria-city.sql`; checked not run 2026-12-20: anon `GET city_homes?select=kin&limit=1` answers 42703 before, `[]` after) | `Store.kinReady` |
 | `supabase/drop-circle-chats.sql` | deleting circles' old chats (REST can't verify) | client hides them anyway |
 
@@ -37,6 +36,9 @@ APNs `.p8` key. App Store Connect's privacy label needs "Product Interaction,
 linked to user" before a build with the open ping ships.
 
 ## The record of what was confirmed
+
+**`tree-charms.sql` is run, and nothing uses it since 2026-12-25** (Zoe: "remove the mini city christmas
+tree"): `tree_charms` is in the database with one row, seen through the Supabase connector that day. Left in place.
 
 **Verify before repeating that a migration is pending.** This file records
   intent; the dashboard holds the truth, and migration state is checkable

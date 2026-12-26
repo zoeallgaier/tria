@@ -2723,7 +2723,7 @@ const greenhouseO = (x, y, z) => {
 // A kind with seeds has VARIANTS, `kind_1` and on, the same tree grown from another seed. Each is grown twice: full
 // size, and THE PARK'S (Zoe, 2026-12-20: "make the parks trees smaller but not the xmas tree"), `kind_s` and
 // `kind_s_1` on, the same tree at PARK_G of its size, regrown rather than shrunk so its leaves keep their grain,
-// so the Commons reads as a park round its Christmas tree, not a forest over it
+// so the Commons reads as a park, not a forest
 const PLANTS_O = {}, PARK_G = 0.68;
 const grow = (o, g) => g === 1 ? o : { ...o, h: o.h * g, r: o.r && o.r * g, base: o.base && o.base * g, bare: o.bare && o.bare * g, fork: o.fork && o.fork * g, lean: (o.lean ?? 3) * g, trunk: Math.max(1.5, (o.trunk ?? (o.base ? 2.6 : 3)) * g) };
 const TREE_KINDS = {
@@ -4377,7 +4377,7 @@ function roomModel(u, v, z) {
    to mini city and the fountain is at the other end"). The town is laid on a module of WALK_W (40): across, an outer
    walk, a 240 block, an avenue, the 600 park, an avenue, a 240 block, an outer walk; down, the square (240 deep), Main
    Street, then the park beside two rows of 300 blocks. ONE AXIS runs down the middle of it all: Mini Heights' portal,
-   the sundial, the north gate, the great lawn and its tree, the lake, the fountain, the south gate, Airport Road and
+   the sundial, the north gate, the great lawn, the lake, the fountain, the south gate, Airport Road and
    the terminal's forecourt. The square spans the two avenues and the Café and the Newsstand stand on its front
    corners, the same size, mirrored, each under one of the tower's turrets. The Wind Meadow is gone from the north
    west: the turbines stand in a row along the airfield past the runway, and the north west and north east are
@@ -4401,7 +4401,7 @@ const OUT_W = (OUTW.u0 + OUTW.u1) / 2, OUT_E = (OUTE.u0 + OUTE.u1) / 2;         
 // a frame building stands in the middle of its block, between its outer walk and its avenue
 const BLOCK_W = (OUTW.u1 + PARKW.u0) / 2, BLOCK_E = (PARKE.u1 + OUTE.u0) / 2;
 // the park FLIPPED (2026-12-20, Zoe: "flip the park so the christmas tree is closer to mini city and the fountain is
-// at the other end"): the great lawn and its tree just inside the north gate off Main Street, the lake in the
+// at the other end"): the great lawn just inside the north gate off Main Street, the lake in the
 // middle, the fountain's terrace at the south end by a south gate onto Park South. Every shape is the old one
 // mirrored down the park (the lake's, the jetty's, the boat's, the willows')
 const PC = { cu: AXIS, cv: COMMONS.v0 + 260 }, LOOP_RX = 240, LOOP_RY = 190;
@@ -4564,118 +4564,6 @@ const pondAt = (u, v) => Math.max(...POND.map(([cu, cv, r]) => r - hyp(u - cu, v
 const loopR = (a) => 1 + 0.05 * Math.sin(2 * a + 0.7) + 0.04 * Math.sin(3 * a - 1);
 const LAWN = { cu: AXIS, cv: PC.cv - 110, rx: 170, ry: 66 };
 const lawnAt = (u, v) => hyp((u - LAWN.cu) / LAWN.rx, (v - LAWN.cv) / LAWN.ry);          // < 1 on the great lawn
-/* THE CHRISTMAS TREE (2026-12-19, Zoe: "put a big cute christmas tree in the park lawn", then "not curved ... make
-   it more mini city themed"): a tall, straight tree in the middle of the great lawn, in the town's own hand: the
-   city's blue green fir in puffy tiers, each hem scalloped and swagged (pearl beads, then gold, by turns), a pearl,
-   glass or coloured bauble hung at every swag's peak, bulbs in two rows a tier that twinkle in two sets, warm gold
-   and Tria teal (`xmasO(ph)`, two kept sprites, the lit set '!' after dark), a teal sparkle on top as Tria's
-   sparkles are drawn, and a pearl planter ring with a teal band round its foot, presents inside. Up from November
-   25 to January 6 on Utah's clock (`xmasOn`, so `?day=` looks at another day), and only then traced, drawn,
-   solid, shadowed, lit or tappable */
-const XMAS = { u: AXIS, v: LAWN.cv, r: 49 }, XMAS_PH = 2;          // r: solid out to its planter
-// (2026-12-20, Zoe: "off center from its base ... too high up") the tiers start at z 4, not 14: the tree stood
-// 14 up and read as floating at the back of its planter; the bottom tier's narrow hem still clears the presents
-const XMAS_AT = { name: 'The Christmas Tree', small: 'For the holidays', sub: 'Up on the great lawn until January 6. Come by after dark, it twinkles.' };
-const xmasOn = (() => {
-  let at = -1e9, on = false;
-  return () => {
-    if (performance.now() - at < 60000) return on;
-    at = performance.now();
-    const d = utahNow(), m = d.getMonth(), day = d.getDate();
-    return (on = m === 11 || (m === 10 && day >= 25) || (m === 0 && day <= 6));
-  };
-})();
-const xmasO = (() => {
-  const BAUBLE = ['pearl', 'blush', 'aero', 'gold', 'tria', 'pearl'], BULB = ['gold', 'tria'];
-  // base, height, radius; each tier's scallops and how far round it starts
-  const TIERS = [[4, 38, 40], [32, 34, 34], [58, 30, 28], [80, 26, 22], [98, 22, 16], [112, 20, 11]]
-    .map(([z, h, r], i) => ({ z, h, r, n: Math.max(5, Math.round(r / 5.2)), rot: i * 0.7 }));
-  const hemOf = (T, i, a) => T.z - 3 * (0.5 + 0.5 * Math.cos(T.n * (a - T.rot) + i));
-  const radiusOf = (T, i, a, z) => {
-    const zb = hemOf(T, i, a), t = (z - zb) / (T.z + T.h - zb);
-    if (t < 0 || t > 1) return -1;
-    return T.r * Math.pow(1 - t, 1.15) * (0.6 + 0.4 * Math.sin(Math.min(1, t / 0.2) * Math.PI / 2)) * 1.08 * (1 + 0.06 * Math.cos(T.n * (a - T.rot) + i) * (1 - t));
-  };
-  // what hangs on it: a bauble at every swag's peak, bulbs in two rows a tier, each a ball [u, v, z, r, ink, set]
-  const BALLS = [];
-  TIERS.forEach((T, i) => {
-    const sTop = T.z + T.h * 0.52;
-    for (let k = 0; k < T.n; k++) {
-      const a = T.rot + (k / T.n) * Math.PI * 2, z = sTop - 3.2, r = radiusOf(T, i, a, z) + 1.6;
-      BALLS.push([Math.cos(a) * r, Math.sin(a) * r, z, 2.6, BAUBLE[(k + i * 2) % BAUBLE.length], -1]);
-    }
-    for (const [row, tz] of [[0, 0.2], [1, 0.74]]) {
-      const z = T.z + T.h * tz, r0 = radiusOf(T, i, T.rot, z), n = Math.max(4, Math.floor(Math.PI * 2 * r0 / 6.5));
-      for (let k = 0; k < n; k++) {
-        const a = T.rot + ((k + row * 0.5) / n) * Math.PI * 2, r = radiusOf(T, i, a, z) + 0.5, set = (k + i + row) % 2;
-        BALLS.push([Math.cos(a) * r, Math.sin(a) * r, z, 1.4, BULB[set], set]);
-      }
-    }
-  });
-  // filed in 6 unit cells, each ball in every cell it reaches, so a point asks one cell
-  const CELL = new Map(), ck3 = (a, b, c) => (a + 50) * 4096 + (b + 50) * 64 + c;
-  for (const b of BALLS) for (let a = Math.floor((b[0] - b[3]) / 6); a <= Math.floor((b[0] + b[3]) / 6); a++)
-    for (let c = Math.floor((b[1] - b[3]) / 6); c <= Math.floor((b[1] + b[3]) / 6); c++)
-      for (let e = Math.floor((b[2] - b[3]) / 6); e <= Math.floor((b[2] + b[3]) / 6); e++) { const k = ck3(a, c, e); (CELL.get(k) || CELL.set(k, []).get(k)).push(b); }
-  // the leader up out of the top tier, and the sparkle on it
-  const LEAD = [126, 142, 4], SPARK = 152, SR = 12;
-  // the presents inside the planter, on the side you see: [u, v, wide, deep, tall, wrap, ribbon]
-  const GIFTS = [[28, 26, 8, 8, 10, 'tria', 'pearl'], [6, 39, 9, 7, 7, 'blush', 'pearl'], [39, 4, 7, 7, 12, 'lupin', 'pearl'], [-19, 36, 7, 6, 6, 'gold', 'pearl'], [37, -19, 8, 6, 7, 'mint', 'pearl'], [20, 37, 5, 5, 5, 'pearl', 'tria']];
-  const make = (ph) => {
-    const m = (x, y, z) => {
-      const d0 = hyp(x, y);
-      // the sparkle, upright in the plane the camera looks straight at (u - v across, z up): four points, a
-      // fat middle, the way Tria's sparkles are drawn
-      if (z > LEAD[1] - 2) {
-        const sx = x - y, n = (x + y) / 2, sz = z - SPARK;
-        if (Math.abs(sx) < SR && Math.abs(sz) < SR && Math.abs(n) < 3) {
-          const q = Math.pow(Math.abs(sx) / SR, 0.62) + Math.pow(Math.abs(sz) / SR, 0.62);
-          if (q < 1 && Math.abs(n) < 0.7 + 1.8 * (1 - q)) return q > 0.8 ? 'tria@3!' : 'tria@4!';
-        }
-      }
-      // what hangs on it
-      for (const b of CELL.get(ck3(Math.floor(x / 6), Math.floor(y / 6), Math.floor(z / 6))) || []) {
-        if (hyp(x - b[0], y - b[1], z - b[2]) >= b[3]) continue;
-        if (b[5] < 0) return b[4] + '~';
-        return b[5] === ph ? b[4] + '@4!' : b[4] + '@2';
-      }
-      // the planter: a low pearl ring with a teal band, moss inside
-      if (z < 3.6 && d0 > 46 && d0 < 49) return z > 2.6 ? 'pearl@4' : z > 1.2 ? 'tria' : 'pearl';
-      // the presents, wrapped, a ribbon each way and a bow
-      if (d0 > 16 && z < 15) for (const [gu, gv, w, dp, h, wrap, rib] of GIFTS) {
-        const ax = Math.abs(x - gu), ay = Math.abs(y - gv);
-        if (ax < w / 2 && ay < dp / 2 && z < h) return ax < 0.8 || ay < 0.8 ? rib + '@4' : wrap;
-        if (z >= h && z < h + 2.6 && ((ax < 2.6 && ay < 0.9) || (ay < 2.6 && ax < 0.9)) && hyp(ax, ay) > 0.6) return rib + '@4';
-      }
-      if (z < 1.4 && d0 <= 46) return 'sprout';
-      if (d0 < 4.5 && z < 8) return 'bark~';
-      // the leader
-      if (z >= LEAD[0] && z < LEAD[1] && d0 < LEAD[2] * (1 - (z - LEAD[0]) / (LEAD[1] - LEAD[0])) + 0.8) return 'fir~';
-      // the tiers, the top one that holds this point
-      for (let i = TIERS.length - 1; i >= 0; i--) {
-        const T = TIERS[i]; if (z < T.z - 3.5 || z > T.z + T.h) continue;
-        const a = Math.atan2(y, x), r = radiusOf(T, i, a, z);
-        if (r < 0 || d0 > r + 1) continue;
-        // the swag: hung from peaks round the tier, dipping between them (pearl beads, or gold)
-        const fr = mod((a - T.rot) * T.n / (Math.PI * 2), 1), zl = T.z + T.h * 0.52 - T.h * 0.2 * Math.sin(Math.PI * fr);
-        if (Math.abs(z - zl) < 1.15 && d0 > r - 1.5) return i % 2 ? 'gold~+' : mod(fr * T.r * 1.1, 1) < 0.7 ? 'pearl~+' : 'pearl~';
-        if (d0 > r) continue;
-        if (d0 > r - 1.6) {
-          const t = (z - hemOf(T, i, a)) / (T.z + T.h - hemOf(T, i, a));
-          if (t < 0.1) return 'fir~+';                        // the hem's lit edge
-          const nz = vnoise(a * T.r / 3, z / 3, 611);
-          return nz > 0.72 ? 'fir~+' : nz < 0.2 ? 'fir~-' : 'fir~';
-        }
-        return 'fir~';
-      }
-      return null;
-    };
-    m.boxes = [[-51, 51, -51, 51, 0, 142], [-10, 10, -10, 10, 138, SPARK + SR + 1]];
-    m.box = { u0: -52, u1: 52, v0: -52, v1: 52, z1: SPARK + SR + 2 };
-    return m;
-  };
-  return make;
-})();
 const trailAt = (u, v) => {
   const x = u - PC.cu, y = v - PC.cv, a = Math.atan2(y / LOOP_RY, x / LOOP_RX);
   let d = Math.abs(hyp(x / LOOP_RX, y / LOOP_RY) - loopR(a)) * LOOP_RY;
@@ -4946,7 +4834,7 @@ const lightOf = (li, f, slot) => { const p = homeAt(li, f, slot); return !p ? 0 
 
 /* ════ THE SPRITES ═════════════════════════════════════════════════════════════════════════════════════
    Made once a city (a tower again when its storeys change), a few at a time behind the splash */
-const SPR = { towers: [], places: {}, plants: {}, fountain: [], xmas: [], sundial: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, boat: [] };
+const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, boat: [] };
 /* THE KEPT SPRITES (2026-12-03, Zoe: "audit mini city for load times ... uberquick"). Tracing the town was
    nearly all of a boot (1.45 of 1.7s behind the splash in desktop Chromium, more on a phone), and none of it
    changes between visits: a sprite is fixed art, and the lights, the hour and the weather are laid over it. So
@@ -5054,8 +4942,6 @@ function queueJobs() {
   for (const P of PLACES) jobs.push({ at: [P.cu, P.fv], key: P.id, ck: 'place:' + P.id, make: () => { if (P.make === 'shop') P.look = LOOKS[P.id]; return renderISteps(MODELS[P.make](P), placeBox(P)); }, done: (s) => { SPR.places[P.id] = s; } });
   jobs.push({ at: [PLAZA.cu, PLAZA.cv], ck: 'sundial', make: () => renderISteps(sundialO, { u0: -66, u1: 66, v0: -66, v1: 66, z1: 50 }), done: (s) => { SPR.sundial = s; } });
   for (let ph = 0; ph < PH_N; ph++) jobs.push({ at: [FOUNTAIN.cu, FOUNTAIN.cv], ck: 'fountain' + ph, make: () => renderISteps(fountainO(ph), { u0: -40, u1: 40, v0: -40, v1: 40, z1: 54 }), done: (s) => { SPR.fountain[ph] = s; } });
-  // (its second set of bulbs waits till you're walking, as a tree's variants do: the first stands in for it)
-  if (xmasOn()) for (let ph = 0; ph < XMAS_PH; ph++) jobs.push({ at: [XMAS.u, XMAS.v], kind: ph ? 'xmas_' + ph : undefined, ck: 'xmas' + ph, make: () => { const m = xmasO(ph); return renderISteps(m, m.box); }, done: (s) => { SPR.xmas[ph] = s; } });
   jobs.push({ at: [CTRL.u, CTRL.v], ck: 'ctrl', make: () => renderISteps(ctrlTowerModel, { u0: -24, u1: 24, v0: -42, v1: 6, z1: 194 }), done: (s) => { SPR.ctrl = s; } });
   // the smart city's: a turbine's mast, the park's gate, the farmbots in their frames, the rowboat
   jobs.push({ at: [AXIS, WIND[0].v], ck: 'turbine', make: () => renderISteps(turbineO, { u0: -12, u1: 12, v0: -18, v1: 12, z1: WIND_H + 10 }), done: (s) => { SPR.turbine = s; } });
@@ -5270,7 +5156,7 @@ const DECOR = [];
   // the tower's back garden
   for (let u = PLAZA.u0 + 20; u < PLAZA.u1; u += 44) { const k = hash(u, 7, 150); put(u + (k - 0.5) * 12, SHORE + 50 + k * 36, k > 0.66 ? 'spruce' : k > 0.33 ? 'aspen' : 'maple'); }
   // THE COMMONS. Round its edge a ring of trees, as a city park is walled in green, the gates left open. Every
-  // tree in it is the park's size (parkSize), the Christmas tree standing over them
+  // tree in it is the park's size (parkSize)
   const park = (u, v, k) => DECOR.push([Math.round(u), Math.round(v), parkSize(vary(k, u, v))]);
   for (let u = COMMONS.u0 + 22; u < COMMONS.u1 - 10; u += 46) {
     if (Math.abs(u - AXIS) > 46 && hash(u, 1, 150) > 0.35) park(u, COMMONS.v0 + 14, hash(u, 2, 150) > 0.5 ? 'bed' : 'rabbit');
@@ -5282,7 +5168,7 @@ const DECOR = [];
   // by the lake, willows
   for (const [x, y] of [[74, 42], [-128, -58], [132, -88], [-62, 22]]) park(POND[0][0] + x, POND[0][1] + y, 'willow');
   // the woods, where woodsAt says so, and low flora on the open ground, never on the great lawn
-  const ok = (u, v, gap) => inBox(COMMONS, u, v, -34) && trailAt(u, v) > gap * 0.8 && pondAt(u, v) < -gap * 0.5 && clearingAt(u, v) > CLEARING + gap && lawnAt(u, v) > 1.08 && hyp(u - XMAS.u, v - XMAS.v) > XMAS.r + 96 && clear(u, v, gap);   // the tree's planter stands clear
+  const ok = (u, v, gap) => inBox(COMMONS, u, v, -34) && trailAt(u, v) > gap * 0.8 && pondAt(u, v) < -gap * 0.5 && clearingAt(u, v) > CLEARING + gap && lawnAt(u, v) > 1.08 && hyp(u - LAWN.cu, v - LAWN.cv) > 145 && clear(u, v, gap);   // the great lawn stands clear
   const KINDS = ['aspen', 'spruce', 'juniper', 'aspen2', 'oak', 'maple', 'cottonwood', 'aspen'];
   for (let v = COMMONS.v0 + 40; v < COMMONS.v1 - 30; v += 34) for (let u = COMMONS.u0 + 40; u < COMMONS.u1 - 30; u += 34) {
     const x = u + (hash(u, v, 142) - 0.5) * 18, y = v + (hash(u, v, 143) - 0.5) * 18;
@@ -6516,7 +6402,6 @@ function bakeSolids() {
     else if (SOLID_R[kindOf(k)]) solids.push({ c: [u, v, Math.round(SOLID_R[kindOf(k)] * (k.includes('_s') ? PARK_G : 1))] });
   }
   solids.push({ c: [PLAZA.cu, PLAZA.cv, SUN_R + 2] }, { c: [FOUNTAIN.cu, FOUNTAIN.cv, 40] }, { c: [CTRL.u, CTRL.v, 22] });
-  if (xmasOn()) solids.push({ c: [XMAS.u, XMAS.v, XMAS.r] });
   for (const T of WIND) solids.push({ c: [T.u, T.v, 6] });
   for (const G of GATES) for (const s of [-1, 1]) solids.push({ c: [G.u + s * 20, G.v, 4] });
   // the parked plane
@@ -6579,7 +6464,7 @@ function bakeShadows() {
     g.beginPath(); g.ellipse(u + o, v - o, r, r, 0, 0, Math.PI * 2); g.fill();
   }
   cast(HANGAR.u - HANGAR_W, HANGAR.v - HANGAR_D, HANGAR.u + HANGAR_W, HANGAR.v, HANGAR_H);
-  for (const [u, v, r] of [[PLAZA.cu + 6, PLAZA.cv - 4, SUN_R], [FOUNTAIN.cu + 4, FOUNTAIN.cv - 3, 40], ...(xmasOn() ? [[XMAS.u + 20, XMAS.v - 20, 38]] : [])]) { g.beginPath(); g.ellipse(u, v, r, r, 0, 0, Math.PI * 2); g.fill(); }
+  for (const [u, v, r] of [[PLAZA.cu + 6, PLAZA.cv - 4, SUN_R], [FOUNTAIN.cu + 4, FOUNTAIN.cv - 3, 40]]) { g.beginPath(); g.ellipse(u, v, r, r, 0, 0, Math.PI * 2); g.fill(); }
   shadows = c;
 }
 
@@ -7282,7 +7167,6 @@ function poolsNow() {
   const P = [];
   for (const [u, v, k] of DECOR) { if (k === 'lamp') P.push([u, v, 30, '#ffcf7a']); else if (k === 'bollard') P.push([u, v, 14, '#ffcf7a']); }
   for (const Q of PLACES) P.push([Q.cu + Q.door, Q.fv + 12, Q.kiosk ? 26 : 34, '#ffd98a']);
-  if (xmasOn() && SPR.xmas.length) P.push([XMAS.u, XMAS.v + 6, 58, '#ffd98a']);
   lotsNow.forEach((lot, li) => { if (SPR.towers[li]) P.push([lot.L.cu, lot.L.fv + 14, 44, '#ffd98a']); });
   return P;
 }
@@ -7388,8 +7272,6 @@ function drawCity() {
   if (SPR.ctrl && vis(CTRL.u, CTRL.v, SPR.ctrl)) add({ kind: 'ctrl', P: PLACE.airport, s: SPR.ctrl, u: CTRL.u, v: CTRL.v, big: true, id: 'ctrl' }, [CTRL.u - 20, CTRL.v - 40, CTRL.u + 20, CTRL.v + 4]);
   if (SPR.sundial && vis(PLAZA.cu, PLAZA.cv, SPR.sundial)) add({ kind: 'sundial', P: SUNDIAL, s: SPR.sundial, u: PLAZA.cu, v: PLAZA.cv, big: true }, fpAt(PLAZA.cu, PLAZA.cv, SUN_R - 6));
   { const s = SPR.fountain[ph] || SPR.fountain.find(Boolean); if (s && vis(FOUNTAIN.cu, FOUNTAIN.cv, s)) add({ kind: 'fountain', P: COMMONS_AT, s, u: FOUNTAIN.cu, v: FOUNTAIN.cv, big: true }, fpAt(FOUNTAIN.cu, FOUNTAIN.cv, 36)); }
-  // THE CHRISTMAS TREE, its bulbs twinkling in two sets (still under Reduce Motion)
-  if (xmasOn()) { const s = SPR.xmas[reduce ? 0 : Math.floor(t * 1.25) % XMAS_PH] || SPR.xmas.find(Boolean); if (s && vis(XMAS.u, XMAS.v, s)) add({ kind: 'xmas', P: XMAS_AT, s, u: XMAS.u, v: XMAS.v, big: true, id: 'xmas' }, fpAt(XMAS.u, XMAS.v, 40)); }
   // the jet: parked, it stands at its stand; in the air it is over everything
   const FS = FL && (SPR.planes[FL.pose] || SPR.planes.E);
   if (FS && vis(FL.u, FL.v, FS, FL.z)) {
@@ -8828,7 +8710,6 @@ function findTarget() {
   T.push({ key: 'commons', u: FOUNTAIN.cu, v: FOUNTAIN.cv, r: 66, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   for (const G of GATES) T.push({ key: 'commons', u: G.u, v: G.v + 10, r: 30, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   for (const W of WIND) T.push({ u: W.u, v: W.v + 8, r: 30, name: MEADOW_AT.name, verb: 'Look', go: () => showPlace(MEADOW_AT) });
-  if (xmasOn()) T.push({ u: XMAS.u, v: XMAS.v + XMAS.r + 10, r: 34, name: XMAS_AT.name, verb: 'Look', go: () => showPlace(XMAS_AT) });
   for (const b of BOTS) T.push({ u: b.u, v: b.v + 6, r: 26, name: BOT_AT[b.kind].name, verb: 'Look', go: () => showPlace(BOT_AT[b.kind]) });
   const F = planeAt(t + PLANE_T0);
   if (F && F.parked) T.push({ u: F.u, v: F.v + 30, r: 60, z: 44, name: FLIGHT_AT.name, verb: 'Look', go: () => showPlace(FLIGHT_AT) });
@@ -9180,13 +9061,6 @@ const showPlace = (P) => {
   // and the Thrift Store is the Mini maker at once, in Tria or not (Zoe, 2026-12-12: "thrift store should open
   // immediately too")
   if (P.go && P.go[0] && P.go[0][0] === 'mini') { closeCard(); if (player) player.goal = null; return follow('go:mini'); }
-  // and the Christmas tree in Tria is its close-up, the charms people hung on it (Zoe, 2026-12-20: "Make a closer
-  // up detail view for tapping the christmas tree ... allow people to add their own charms to it"): Tria's sheet
-  // (openTreeSheet) is handed the tree's two twinkles (treeShot). Alone, its card as before
-  if (P === XMAS_AT && inTria) {
-    const box = inkBox(SPR.xmas[0]), a = treeShot(SPR.xmas[0], box), b = treeShot(SPR.xmas[1], box);
-    if (a) { buzz('pick'); closeCard(); if (player) player.goal = null; keepPos(); say({ cd: 'tree', a, b }); return; }
-  }
   if (!feedOf(P)) return showCard(P.name, P.small, esc(P.sub), P.go);
   buzz('pick'); closeCard(); if (player) player.goal = null; keepPos();
   // the sheet's line is Tria's (CITY_LISTS' `line`), a few words for what the feed is
@@ -9864,23 +9738,13 @@ function miniShot(m) {
   c.getContext('2d').drawImage(s, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
   return c.toDataURL('image/png');
 }
-/* THE TREE, CLOSE UP: one of its kept sprites at 1x with its lit bulbs laid on (the glow canvas holds what shines,
-   in its own colours), a PNG cut to the first twinkle's ink (`inkBox`, about 142 by 202), the second cut to the
-   same box so the two lie exactly over each other. Tria lays it out a whole number of times its size and hangs
-   the charms on it by where they sit on this picture (0 to 1 across and down), so the picture must hold still: a
-   change to the tree's shape moves every hung charm */
+// where a sprite's ink sits in it, { x, y, w, h }
 function inkBox(s) {
   if (!s || !s.width) return null;
   const W = s.width, H = s.height;
   let x0 = W, y0 = H, x1 = -1, y1 = -1;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (s.alpha[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   return x1 < 0 ? { x: 0, y: 0, w: W, h: H } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
-}
-function treeShot(s, box) {
-  if (!s || !s.width || !box || s.width !== SPR.xmas[0].width || s.height !== SPR.xmas[0].height) return '';
-  const c = document.createElement('canvas'); c.width = box.w; c.height = box.h;
-  const g = c.getContext('2d'); g.drawImage(s, -box.x, -box.y); if (s.glow) g.drawImage(s.glow, -box.x, -box.y);
-  return c.toDataURL('image/png');
 }
 function shareMini() {
   if (!canShareMini()) { toast('Open Mini City in Tria to share your Mini.'); return; }

@@ -1,4 +1,6 @@
 -- Tria — charms on Mini City's Christmas tree (2.6)
+-- NOTHING USES THIS SINCE 2026-12-25: the tree was taken out of Mini City. The
+-- table is still in the database; this file is its record.
 -- Run once in the Supabase dashboard → SQL Editor. Additive + idempotent, so
 -- a re-run is harmless.
 --

@@ -1173,7 +1173,7 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   `tria:kin-charm:<uid>` keyed by the Kin's id): Make it a charm on your Kin's
   card after Done and on its own card. Each charm follows its own Kin; a name isn't
   drawn, so a rename redraws nothing. **Not built yet**: a My Kin tile in Edit
-  profile's Charms, an earned sheet for the first Kin, hanging a Kin on the tree.
+  profile's Charms, an earned sheet for the first Kin.
 - **On the account** (`supabase/kin.sql`, `Store.probeKin`, `Store.kinReady`):
   a `kin jsonb` on `city_homes`, at most 6000 bytes. Until it runs, Kin stay on
   each phone and no one else's Kin show; `saveHome` names the column only once
@@ -1472,7 +1472,7 @@ a guide dog without asking.
   (`makeKinCharm`, `refreshKinCharm`, `tria:kin-charm:<id>`). It follows your Kin
   on the phone you made it on, is a sticker that counts toward the fifty, and is
   **earned by meeting your first Kin** (`earnKinCharm`, a New charm sheet, once a
-  phone). It can hang on the Christmas tree (`treeHoldable`).
+  phone).
 - **Share**: Done in the Kin maker ends on the same card as a Mini's (Share, then
   Post, Make it a charm, More ways, friends). A Kin and its Mini together
   (`kinShot` with the Mini beside it) is the picture worth posting.
