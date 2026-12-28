@@ -1,5 +1,18 @@
 # Kin, your Mini's companion
 
+## The gynandromorph (2026-12-27)
+
+Zoe: "add a gynandromorphic butterfly type for kin". The Butterfly's fourth breed, half
+male and half female, split down the middle: a form flag, `half`, in `kinFlutter`.
+
+- Its coat is the left wings, its second colour the right (Blue and Orange to start), and
+  the maker's colour rows say Left wings and Right wings (`kmSwatchLabel`).
+- With both colours spent on wings, its markings are dark on either side, cream on a
+  wing that is itself dark (`mark`). All four patterns work.
+- The right wings are a touch bigger, as a female's are.
+- **It is never mirrored** (`kinSpr` drops the flip), or its halves would trade places
+  each time it turned round.
+
 ## No Mosasaurus, no Plesiosaurus (2026-12-27)
 
 Zoe: "remove mososaurus and plesiosaurus". Both are gone from `KIN_SPECIES`, the
@@ -36,25 +49,20 @@ minutes; one kept then comes back as its kind (`KIN_MERGED`).
 
 - **Nine kinds**: the jumpers (`KJ`) Bold, Regal, Zebra and Peacock (`f.fan`, a
   striped fan up behind it when it's happy), then Tarantula (red-kneed) and
-  Pinktoe (`f.fuzz`, thick legs and fluff, `kinSpiderFuzz`), Black widow, Garden
-  and Wolf. `f.ab` is the size of its bottom, `f.fang` its fangs' colour.
-- **Redrawn the same day** (Zoe: "redesign the spiders to be more sensical and
-  pretty"): two arms and a dome had read as a gorilla in a hat, and side on as a mole.
-  Now it is built as a spider is: a round face, a waist, a bigger round bottom that
-  wears the pattern and a shine (`kinSpiderShine`), and eight thin arched legs, all
-  off the front half, with two little fangs under its smile (`f.fang`).
-- **Facing you it has all eight**, over the two of "maybe just two legs for front
-  view?" that morning: three a side fanned like a star, the front pair under its chin.
-  The back ones' feet land higher up the ground, which keeps daylight between them;
-  feet all in one row hang like a curtain. Happy, the back pair go up.
-- **Side on** the near four are full arches, the far four a shade down between them
-  with their feet two pixels higher.
-- **Its Black is a plum charcoal** (#4c4558), so dark eyes sit in it with no pale rim,
-  which had read as goggles. A darker palette colour gets a thin honey ring instead.
-- **Its eyes are its own** (`kinSpiderEye`): round, 4 to 6 tall, every style in
-  Face still works. A species' `eyes` is the
-  style it starts with (Big here, Dot for the rest); switching animal in the maker
-  keeps an eye you picked and swaps one you didn't.
+  Pinktoe (`f.fuzz`, a fluffy bottom, `kinSpiderFuzz`), Black widow, Garden
+  and Wolf. `f.ab` is the size of its bottom.
+- **Redrawn to match the other bugs** (2026-12-27, Zoe: "redesign spider to match the
+  other bug kin"). It had been about twice a bee's size, with great glossy eyes no other
+  bug has. Now it is a bug among the bugs: a bee's head, the face they all wear
+  (`kinEye`, Dot to start, a blush, a one-pixel mouth), a round bottom behind it in
+  its pattern, and one-pixel legs. Gone: its own eyes (`kinSpiderEye`), the shine and the
+  coloured fangs, which muddled so small a face. A kept one with Big eyes keeps them,
+  drawn as every Kin's Big are.
+- **Facing you it has all eight legs**: three a side, the back ones' feet higher up the
+  ground to keep daylight between them, the front pair under its chin. Happy, the back pair go up.
+- **Side on** the near four are full arches and the far outer pair show between them, a
+  shade down; the far inner pair are hidden behind the near ones.
+- **Its Black is a near-black** (#2e2a33), so its eyes are lit honey as a Monarch's are.
 - **Only the jumpers leap** (a form's own `hop: 'leap'`, `kinHop`, `kinHopUp`):
   following you one gathers itself, then springs 7 high all stretched out. Stopped
   in the air it comes down to land (`F.leap`); for a short step to your side it
@@ -65,10 +73,8 @@ minutes; one kept then comes back as its kind (`KIN_MERGED`).
   None, Bow, Flower, Santa hat (facing you the hat sits on the very top of it; on the
   brow it was lost against its bottom). Its second colour is "Markings".
 
-Checked headless in WebKit: every kind in every pattern, eye, cheek and wear in 19
-poses, redrawn (268,128 sprites, none threw or was cut off); every form and pattern of the other 79 species
-unchanged (24,820 sprites); a jumper, a tarantula and one kept under the old name
-out in the city, with Play and a Treat; and the maker at 390.
+Checked headless in WebKit (2026-12-27): every kind in every pattern, eye, cheek and
+wear in 21 poses (296,352 sprites, none threw or was cut off), and every other species unchanged.
 
 ## No more water orb (2026-12-23)
 
