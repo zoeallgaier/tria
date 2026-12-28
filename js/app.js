@@ -16354,7 +16354,7 @@
   const ASK_EVERY = 7;
   const ASK_DAILY = { slug: 'next', type: 'note', kind: 'report', ask: true,
     prompt: 'What should the next daily be?',
-    hint: 'Our community guidelines apply. If yours gets picked, everyone gets asked.' };
+    hint: 'If yours gets picked, everyone gets asked.' };
   const isAskDay = (day) => day >= ASK_FIRST_DAY && (day - ASK_FIRST_DAY) % ASK_EVERY === 0;
   // A person's question as a prompt. Its hint is who asked, only when this
   // reader could see that person's posts anyway.
