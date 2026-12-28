@@ -1,5 +1,22 @@
 # Kin, your Mini's companion
 
+## Three more sauropods (2026-12-28)
+
+Zoe: "Now add diplodocus and amargasaurus and patagotitan". Breeds of the Sauropod, on the
+Brachiosaurus's rig (`dinoFour`, `fx` `sauro`), each with its own build in `DINO_SHAPE`:
+
+- **Diplodocus**: long and low, its hips over its shoulders, a tail that thins to a lash
+  (`whip`), a long flat head (`DINO_SKULL.diplo`) and little spines from neck to tail (`keel`).
+- **Amargasaurus**: the small one, two rows of tall spines swept back up its neck with skin
+  between their lower halves (`spines`), low ones down its back. Side on only the near row is
+  drawn; two rows one behind the other were a tangle. The spines are tubes, as a blade's
+  tip is under a pixel and vanished.
+- **Patagotitan**: the giant, a great barrel on thick pillar legs, a broad head (`titan`).
+
+`dinoSpines` draws both kinds in the second colour, which the maker calls Spines
+(`KM_SECOND_OF`). An animal named there shows that colour on a Solid coat too, so a
+Triceratops's Frill and a Stegosaurus's Plates can be picked on one now.
+
 ## The dinosaurs in five groups (2026-12-28)
 
 Zoe: "lets reorganize dinosaur kin. do therapods sauropods ornithcians, pterasaurs and
@@ -7,7 +24,7 @@ marine ... so then the subcats can go in the other fllter pill". The Dinosaurs f
 eleven species are five now, each animal a breed of its group, as the big cats are:
 
 - **Theropod**: T. rex, Allosaurus, Utahraptor, Velociraptor, Archaeopteryx
-- **Sauropod**: Brachiosaurus
+- **Sauropod**: Brachiosaurus, Diplodocus, Amargasaurus, Patagotitan
 - **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura
 - **Pterosaur**: Pteranodon
 - **Marine**: Ammonite

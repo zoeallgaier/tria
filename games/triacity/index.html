@@ -10520,6 +10520,9 @@ const KIN_SPECIES = {
   ]),
   Sauropod: kinDino('quad', 'Peeks over every fence in town.', [
     ['Brachiosaurus', KQ({ ear: 'none', fx: 'sauro' }), ['Green', 'Forest', 'spots'], 'Brachiosaurus'],
+    ['Diplodocus', KQ({ ear: 'none', fx: 'sauro' }), ['Blue', 'Cream', 'twotone'], 'Diplodocus', 'Found right here in Utah.'],
+    ['Amargasaurus', KQ({ ear: 'none', fx: 'sauro' }), ['Purple', 'Pink', 'solid'], 'Amargasaurus', 'Its spines were found in Argentina.'],
+    ['Patagotitan', KQ({ ear: 'none', fx: 'sauro' }), ['Brown', 'Cream', 'twotone'], 'Patagotitan', 'One of the biggest animals ever to walk.'],
   ]),
   // the plant eaters with beaks. The Maiasaura is a biped's plan (its wear), its pale belly the others' Two tone
   Ornithischian: kinDino('quad', 'Horns, plates and zero grumps.', [
@@ -13334,6 +13337,11 @@ const DINO_SHAPE = {
   Stegosaurus: { len: 5.8, dep: 4.2, wid: 2.9, rump: 1.06, chest: 0.76, arch: 1, legF: 4.6, legB: 6.8, lw: 1.6, lf: 1.25, bend: 0.7, tail: 9.4, tr: 2.5, tdrop: 2, tcurl: 2.2, rise: 0.8, reach: 3.4, nr: [2.6, 1.8], skull: 'stego', sk: 6, skh: 5.4, skw: 2.2, stance: 1.8, turn: 0.86, look: 0.1, hat: [2, 5], nudge: -1 },
   Ankylosaurus: { len: 6.2, dep: 4.4, wid: 4.6, rump: 1, chest: 0.94, legF: 3.6, legB: 4, lw: 1.7, lf: 1.55, bend: 0.3, tail: 8.4, tr: 2, tdrop: 0.6, tcurl: 1.4, rise: 0.6, reach: 3.4, nr: [3, 2.4], skull: 'ankylo', sk: 6.8, skh: 5.8, skw: 3.1, stance: 1.7, turn: 0.86, look: 0.2, hat: [2.4, 5], nudge: -1 },
   Brachiosaurus: { len: 5.6, dep: 4.4, wid: 3.4, rump: 0.86, chest: 1, legF: 8.4, legB: 6.4, lw: 1.5, lf: 1.4, bend: 0.5, tail: 11, tr: 2.8, tdrop: 3, tcurl: 2.6, rise: 11, reach: 4.4, nr: [3.2, 1.5], skull: 'sauro', sk: 6, skh: 5, skw: 2, stance: 1.9, turn: 0.86, look: -0.15, hat: [2, 5], nudge: -2 },
+  // the other sauropods (2026-12-28): `whip` how soon a tail thins to a lash, `keel` little spines down the back,
+  // `spines` two tall rows up the neck (dinoSpines)
+  Diplodocus: { len: 5.6, dep: 3.4, wid: 2.7, rump: 1.06, chest: 0.84, legF: 5.8, legB: 7, lw: 1.4, lf: 1.2, bend: 0.5, tail: 11.2, tr: 2.5, whip: 1.7, tdrop: 1.4, tcurl: 6, rise: 9, reach: 6, nr: [2.2, 1.05], skull: 'diplo', sk: 5.8, skh: 4.6, skw: 1.8, keel: true, stance: 1.8, turn: 0.86, look: -0.15, hat: [2, 5], nudge: -1 },
+  Amargasaurus: { len: 5, dep: 3.7, wid: 2.9, rump: 1, chest: 0.88, legF: 5, legB: 5.6, lw: 1.4, lf: 1.25, bend: 0.5, tail: 9.8, tr: 2.4, whip: 1.3, tdrop: 1.6, tcurl: 3, rise: 9, reach: 4.4, nr: [2.3, 1.2], skull: 'diplo', sk: 5.8, skh: 4.8, skw: 1.9, spines: true, stance: 1.7, turn: 0.86, look: -0.15, hat: [2, 5], nudge: -1 },
+  Patagotitan: { len: 6.8, dep: 5.6, wid: 4.4, rump: 0.96, chest: 1.02, legF: 7.4, legB: 7, lw: 2.05, lf: 1.95, bend: 0.3, tail: 9.6, tr: 3.6, tdrop: 3.4, tcurl: 1.6, rise: 11.6, reach: 4.6, nr: [4.2, 1.9], skull: 'titan', sk: 6.2, skh: 5, skw: 2.4, stance: 1.9, turn: 0.86, look: -0.15, hat: [2.2, 5], nudge: -2 },
 };
 const DINO_NAIL = '#3a2a22';
 const clamp01 = (t) => Math.max(0, Math.min(1, t));
@@ -13688,6 +13696,16 @@ const DINO_SKULL = {
     top: [[-0.13, -0.1], [-0.1, -0.36], [0.02, -0.58], [0.18, -0.72], [0.36, -0.7], [0.5, -0.46], [0.64, -0.26], [0.84, -0.2], [0.98, -0.06], [1.03, 0.1]],
     lip: [[0.06, 0.1], [0.22, 0.2], [0.44, 0.16], [0.7, 0.18], [1, 0.16]],
     jaw: [[0.95, 0.32], [0.78, 0.38], [0.5, 0.38], [0.22, 0.42], [0, 0.4], [-0.13, 0.26]] },
+  // a Diplodocus's and an Amargasaurus's: long and low, a sloping brow down to a broad square muzzle
+  diplo: { narrow: 0.22, flare: 0.12, eye: [0.2, -0.16], nose: [0.5, -0.32],
+    top: [[-0.13, -0.12], [-0.09, -0.38], [0.03, -0.53], [0.18, -0.56], [0.34, -0.5], [0.52, -0.38], [0.72, -0.26], [0.9, -0.16], [1.01, -0.02], [1.03, 0.14]],
+    lip: [[0.06, 0.1], [0.22, 0.2], [0.44, 0.16], [0.7, 0.18], [1, 0.18]],
+    jaw: [[0.99, 0.34], [0.8, 0.37], [0.5, 0.35], [0.22, 0.42], [0, 0.4], [-0.13, 0.26]] },
+  // a Patagotitan's: a broad, deep, gentle one, its brow a low round
+  titan: { narrow: 0.16, eye: [0.22, -0.12], nose: [0.66, -0.24],
+    top: [[-0.13, -0.12], [-0.1, -0.38], [0.02, -0.56], [0.18, -0.63], [0.36, -0.58], [0.52, -0.44], [0.7, -0.33], [0.88, -0.24], [1, -0.08], [1.03, 0.1]],
+    lip: [[0.06, 0.1], [0.22, 0.2], [0.44, 0.16], [0.7, 0.18], [1, 0.16]],
+    jaw: [[0.97, 0.35], [0.8, 0.41], [0.5, 0.41], [0.22, 0.45], [0, 0.41], [-0.13, 0.26]] },
   // a Stegosaurus's: small, long and low, a narrow beak at the end of it
   stego: { narrow: 0.4, eye: [0.22, -0.14], nose: [0.68, -0.1],
     top: [[-0.13, -0.12], [-0.08, -0.36], [0.04, -0.5], [0.2, -0.53], [0.34, -0.45], [0.5, -0.31], [0.68, -0.24], [0.86, -0.17], [0.98, 0], [1.02, 0.18]],
@@ -13795,7 +13813,7 @@ function dinoFour(D, g, P, C, C2) {
   // the tail, thick at the root, off the top of the rump
   const t0 = B([-g.len * 0.86, -g.dep * 0.42, 0]), tail = [], tr = [];
   for (let i = 0; i <= 7; i++) {
-    const t = i / 7, r = g.tr * (1 - t) ** 0.9 + 0.3;
+    const t = i / 7, r = g.tr * (1 - t) ** (g.whip || 0.9) + 0.3;
     let y = t0[1] + g.tdrop * Math.sin(Math.PI * t * 0.7) - (g.tcurl || 0) * t ** 3 - P.wag * t * t * 1.8;
     if ((sit || lying) && t > 0.2) y += (-r - 0.2 - y) * Math.min(1, (t - 0.2) * 2);
     tail.push([t0[0] - g.tail * t, Math.min(y, -r - 0.1), P.sweep * t * t]); tr.push(r);
@@ -13809,7 +13827,7 @@ function dinoFour(D, g, P, C, C2) {
   if (U) { D.egg(B, [0, g.dep * 0.3, 0], g.len * 0.9, g.dep * 0.42, g.wid * 0.74, U, KR.body, 0.02); D.egg(B, [g.len * 0.82, -g.dep * 0.05, 0], g.len * 0.28, g.dep * 0.62, g.wid * 0.62, U, KR.body, 0.03); }
   if (g.arch) D.egg(B, [-g.len * 0.2, -g.dep * 0.62, 0], g.len * 0.74, g.dep * 0.86, g.wid * 0.8, C, KR.body, 0.01);
   // the neck, a curve from the shoulders up to the back of the skull
-  const SH = B([g.len * 0.72, -g.dep * 0.5, 0]), tall = kind === 'sauro', low = g.skh * 0.5;
+  const SH = B([g.len * 0.72, -g.dep * 0.5, 0]), tall = g.kind === 'sauro', low = g.skh * 0.5;
   let N = [SH[0] + g.reach, SH[1] - g.rise, 0], ha = kind === 'cera' ? 0.16 : 0.08;
   if (down) { N = [SH[0] + g.reach + (tall ? 0.6 : 0), -low - (bow ? 0.6 : 0), 0]; ha = 0.32; }
   if (lying) { N = [SH[0] + g.reach + (tall ? 0.2 : 0), -low, 0]; ha = 0; }
@@ -13822,6 +13840,7 @@ function dinoFour(D, g, P, C, C2) {
   if (U && kind !== 'cera') D.tube(nk.map(([x, y, z], i) => [x + nr[i] * 0.55, y + nr[i] * 0.25, z]), nr.map((r) => r * 0.42), U, KR.body, 0.05);
   const face = dinoRexSkull(D, dinoFrame(N, ha, P.look), g, P, C, C2);
   if (kind === 'stego') { if (!P.belly) dinoPlates(D, B, g, C2, tail, tr, nk, nr, P.front); dinoSpikes(D, tail); }
+  if (g.keel || g.spines) dinoSpines(D, B, g, C2, tail, tr, nk, nr, P);
   // (its shell's own colours, kept as they are: the shadow every part throws would grey it all, so many sit on it)
   const keep = kind === 'ankylo' ? dinoArmour(D, B, g, C, C2, tail, P) : [];
   const legs = [], still = !P.d && !sit && !lying && !hop ? g.stance : 0;
@@ -13855,6 +13874,34 @@ function dinoPlates(D, B, g, C2, tail, tr, nk, nr, front) {
   });
 }
 // the four spikes at the end of its tail, two a side, up and out
+// a sauropod's spines in the second colour, each leaned back off the line it stands on: a Diplodocus's little `keel` from
+// its neck to its tail, or an Amargasaurus's two tall rows swept back up its neck, the longest halfway,
+// skin between their lower halves, running down to low ones along its back
+function dinoSpines(D, B, g, C2, tail, tr, nk, nr, P) {
+  if (P.belly) return;
+  const pin = (q, n, h, w, z, col, reg, bias) => {
+    const u = [n[0] - 0.35, n[1]], l = Math.hypot(...u) || 1, x = u[0] / l, y = u[1] / l;
+    D.flat([[q[0] - y * w - x, q[1] + x * w - y, z], [q[0] + x * h, q[1] + y * h, z * 1.5], [q[0] + y * w - x, q[1] - x * w - y, z]], col, reg, bias);
+  };
+  const on = (a, rs, t) => { const i = Math.min(a.length - 2, Math.floor(t)), q = lerp3(a[i], a[i + 1], t - i), r = rs[i] + (rs[i + 1] - rs[i]) * (t - i), dx = a[i + 1][0] - a[i][0], dy = a[i + 1][1] - a[i][1], l = Math.hypot(dx, dy) || 1, s = a === tail ? -1 : 1, n = [s * dy / l, -s * dx / l]; return [[q[0] + n[0] * r, q[1] + n[1] * r, q[2]], n]; };
+  const back = [0.5, 0.12, -0.26, -0.64].map((x) => [B([g.len * x, -g.dep * (0.3 + 0.92 * Math.sqrt(1 - x * x * 0.8)), 0]), [0, -1]]);
+  if (g.keel) {
+    for (const [q, n] of [...[4.6, 3.3, 2, 0.8].map((t) => on(nk, nr, t)), ...back.filter((_, i) => i % 2), ...[1, 2.4, 3.8].map((t) => on(tail, tr, t))]) pin(q, n, 1.7, 0.8, q[2], C2, KR.ear, 0.4);
+    return;
+  }
+  // (side on the far row stands right behind the near one, so only the near is drawn)
+  for (const s of P.front ? [-1, 1] : [1]) {
+    const col = s > 0 ? C2 : tone(C2, -0.22), reg = s > 0 ? KR.ear : KR.tail, b = s * 0.4;
+    const row = [[5.2, 4], [3.9, 6.6], [2.6, 7.6], [1.3, 6.8], [0.1, 4.8]].map(([t, h]) => {
+      const [q, n] = on(nk, nr, t), x = n[0] * 0.5 - 0.35, y = n[1] * 0.5 - 0.6, l = Math.hypot(x, y);
+      return { q: [q[0] - n[0] * 0.8, q[1] - n[1] * 0.8, s * 0.7], u: [x / l, y / l], h };
+    }), up = ({ q, u, h }, k) => [q[0] + u[0] * h * k, q[1] + u[1] * h * k, s * (0.7 + k * 1.1)];
+    // the skin between them, to half their height
+    D.flat([...row.map((r) => r.q), ...[...row].reverse().map((r) => up(r, 0.45))], tone(col, -0.22), reg, b);
+    for (const r of row) D.tube([r.q, up(r, 0.6), up(r, 1)], [0.6, 0.5, 0.35], col, reg, b + 0.01);
+  }
+  for (const [q, n] of back) pin(q, n, 1.3, 0.9, q[2], C2, KR.ear, 0.4);
+}
 function dinoSpikes(D, tail) {
   for (const s of [-1, 1]) for (const [i, dx, dy] of [[5, 0.2, -4], [7, -1.8, -3.2]]) {
     const t = tail[i];
@@ -14823,10 +14870,10 @@ const kmKey = (k) => kinKey(k) + '|' + k.name;
 const kmDirty = () => !!kmDraft && kmKey(kmDraft) !== kmSaved;
 const myKinHome = () => cleanKinHome(home && home.kin);
 // a breed's name on its tile: a word too long for one breaks at a soft hyphen (the kept name has none)
-const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph').replace('Archaeopteryx', 'Archaeo\u00adpteryx').replace('Brachiosaurus', 'Brachio\u00adsaurus');
+const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph').replace('Archaeopteryx', 'Archaeo\u00adpteryx').replace('Brachiosaurus', 'Brachio\u00adsaurus').replace('Amargasaurus', 'Amarga\u00adsaurus');
 const kinDefault = (sp) => { const S = KIN_SPECIES[sp], f = S.forms[0]; return cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] }); };
 // a dinosaur's by its animal, its group holding several
-const KM_SECOND_OF = { Triceratops: 'Frill', Stegosaurus: 'Plates' };
+const KM_SECOND_OF = { Triceratops: 'Frill', Stegosaurus: 'Plates', Diplodocus: 'Spines', Amargasaurus: 'Spines' };
 const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Farmbot: 'Band', Xeno: 'Ribs', Microduck: 'Trim', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Crab: 'Spots' };
 function openKinMaker(id) {
   if (!home) { openMaker(true); return; }
@@ -15050,7 +15097,7 @@ function kmPaint(fresh = true) {
   } else if (p.id === 'breed') {
     h += kmGroup('form', p.label, S.forms.map(f => [f[0], kmFormName(f[0]), as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, kinForm(k)[3], false) + stNote;
   } else if (p.id === 'coat') {
-    const pat = S.patterns.length > 1, second = k.pattern !== 'solid' || fl;
+    const pat = S.patterns.length > 1, second = k.pattern !== 'solid' || fl || !!KM_SECOND_OF[k.form];
     if (pat) {
       cols = kmColHtml('coat') + (second ? kmColHtml('coat2') : '');
       h += kmGroup('pattern', 'Pattern', S.patterns.map(x => [x, KIN_PATTERN_NAME[x], as({ pattern: x })]), k.pattern);

@@ -246,6 +246,7 @@ The bullets below are what to know before you open it.
 
 - **The dinosaurs are five groups** (2026-12-28): Theropod, Sauropod, Ornithischian, Pterosaur, Marine; an animal
   is a breed of its group (`kinDino`, `kinds`), a kept one is moved by `KIN_MERGED`. 71 species.
+  Four sauropods since that day (`dinoSpines`, `whip`).
 - **The theropods, redrawn** (2026-12-27): T. rex, both raptors (feathered), Allosaurus, a skull profile each
   (`DINO_SKULL`, `dinoRexSkull`, `dinoRexCoat`); never copy the other dinosaurs, Zoe calls them poorly designed.
 - **The four-legged dinosaurs, redrawn** (2026-12-27): Triceratops, Maiasaura, Brachiosaurus, Stegosaurus, Ankylosaurus on a rig
