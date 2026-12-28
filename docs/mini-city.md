@@ -4,6 +4,33 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The map (2026-12-27)
+
+Zoe: "add a map icon to mini city along with the kin and mini icons. tapping it
+should be a map (but still mini city stylized) of the whole city ... with the
+floating icons", then "remove the cards. full screen the map" and "make the icon
+more on brand". The bar's right is now Map, My Mini, My Kin (Map is there before
+you have a home too). Its glyph (`ICON_MAP`) is the city's floating sign as a pin
+with the three rings of Mini Heights' crown. It opens `#map`, edge to edge: the
+town and the country round it, your Mini where you stand, and every place's sign
+bobbing over it with its name; only a glass X and "Map" float over it. (For an
+hour it had a card a place under a small map. Don't bring them back.)
+
+- **It is the city, not a drawing of it** (`shootMap`): `drawCity` with `shot` on
+  (nobody in it, no signs, no weather), a piece at a time at `MAP.cut` onto
+  `mapCv`, nearest you first. So the hour, the season and the lit windows are
+  today's. Anything new drawn in `drawCity` that is a person or a sign must mind
+  `shot`. The canvas (2816 by 2700) is let go when the map closes.
+- It fills the screen and scrolls both ways on the page's own scrolling, opening
+  on you. A phone sees just under half the town's width at once, an iPad all of it.
+- The places are `badgesNow()`'s, so a new entry in `PLACES` is on the map by itself.
+- **A tap on a sign takes your Mini to that door** (`mapGo`), facing it, your Kin
+  beside you, the button saying Go in. It doesn't open the place itself.
+- Signs that would touch each other or you are eased apart; Mini Heights' sits by
+  its roof on the map only.
+- On a first visit, with the city still being made, it is retaken every second
+  and a half until it is whole (`mapWhole`). The city isn't drawn under it.
+
 ## One palette, both makers (2026-12-22)
 
 Zoe: "take the largest mini or kin color palette, expand on it with new colors,

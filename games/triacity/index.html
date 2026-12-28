@@ -197,6 +197,26 @@ html.face body{display:none}
   transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* THE MAP (2026-12-27, Zoe: "a map (but still mini city stylized) of the whole city ... with the floating icons", then
+   "remove the cards. full screen the map"): the town photographed off the city's own drawing (shootMap), edge to edge,
+   dragged about by the page's own scrolling, each place's sign bobbing over it with its name, and your Mini where you
+   stand. Only a glass X and the title's capsule float over it */
+.map{position:fixed;inset:0;z-index:30;background:#3f6b34;animation:fade var(--dur-quick) var(--ease) both}
+.map-roam{position:absolute;inset:0;overflow:auto;overscroll-behavior:none;scrollbar-width:none;touch-action:pan-x pan-y}
+.map-roam::-webkit-scrollbar{display:none}
+.map-town{position:relative;overflow:hidden}
+.map-town > canvas:first-child{display:block;width:100%;height:100%}
+.map-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:14px;padding-right:20px}
+.map-top h2{margin:0;font:italic 400 1.42rem/1.05 var(--font-title,'Instrument Serif',Georgia,serif)}
+.map-pin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:1px;margin:0;padding:0;border:0;background:none;color:var(--text);cursor:pointer;transform:translate(-50%,-50%)}
+.map-pin canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;animation:map-bob 2.9s ease-in-out infinite;animation-delay:calc(var(--i)*-.37s)}
+.map-pin:active canvas{animation:none;transform:scale(.92)}
+.map-pin span{padding:3px 9px 4px;border-radius:999px;font-weight:700;font-size:.78rem;line-height:1.2;white-space:nowrap;background:color-mix(in srgb,var(--bg) 88%,transparent);border:var(--glass-edge)}
+@keyframes map-bob{50%{transform:translateY(-3px)}}
+.map-you{position:absolute;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.map-you-at{position:absolute;pointer-events:none;width:32px;height:13px;margin:-7px 0 0 -16px;border-radius:50%;border:2px solid #00c9ce;background:rgba(0,201,206,.35)}
+@media (prefers-reduced-motion:reduce){.map-pin canvas{animation:none}}
+
 /* THE MAKER, after the Wii's Mii creator (2026-12-03, Zoe: "friendlier, smoother, and easier to navigate. study
    wii mii creation. Scrolling is busted on mobile with all the horizontal scrolling"). Mii's grammar: you are
    ALWAYS in view, a row of categories, a part at a time inside one, and its choices as a GRID of pictures with its
@@ -565,6 +585,10 @@ html.face body{display:none}
   <div class="mk-dock"><div class="mk-cols" id="kmCols"></div><div class="mk-parts" id="kmParts" role="tablist" aria-label="Parts"></div>
   <div class="mk-tabs" id="kmTabs" role="tablist" aria-label="Make your Kin"></div></div>
   <div class="mk-foot" id="kmFoot"></div>
+</section>
+<section class="map" id="map" hidden aria-label="Map of Mini City">
+  <div class="map-roam" id="mapRoam"><div class="map-town" id="mapTown"></div></div>
+  <div class="crumb map-top"><button class="crumb-back" id="mapX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Map</h2></div>
 </section>
 <div class="loading" id="loading" role="status" aria-label="Loading Mini City"><div class="ld-word" aria-hidden="true"></div></div>
 <script>
@@ -4956,7 +4980,7 @@ function queueJobs() {
   for (let ty = 0; ty < GTY; ty++) for (let tx = 0; tx < GTX; tx++) {
     if (!tileNeeded(tx, ty)) continue;
     const X = GX0 + tx * GT + GT / 2, Y = GY0 + ty * GT + GT / 2;
-    jobs.push({ at: [Y + X / 2, Y - X / 2], tile: [tx, ty], make: function* () { bakeTile(tx, ty); }, done: () => {} });
+    jobs.push({ at: [Y + X / 2, Y - X / 2], tile: [tx, ty], make: function* () { if (!groundTiles.has(tileKey(tx, ty))) bakeTile(tx, ty); }, done: () => {} });   // (the map may have baked it already)
   }
   jobs.push({ at: [HANGAR.u, HANGAR.v], ck: 'hangar', make: () => renderISteps(hangarO, { u0: -HANGAR_W - 2, u1: HANGAR_W + 2, v0: -HANGAR_D - 2, v1: 6, z1: HANGAR_H + 12 }), done: (s) => { SPR.hangar = s; } });
   lotsNow.forEach((lot, li) => jobs.push(towerJob(li)));
@@ -7212,6 +7236,7 @@ let target = null;                         // what A would do, where you stand
 const fpAt = (u, v, r = 0) => [u - r, v - r, u + r, v + r];
 const before = (a, b) => a[0] >= b[2] || a[1] >= b[3];         // is footprint a in front of footprint b
 const glowCv = document.createElement('canvas'), gctx = glowCv.getContext('2d');
+let shot = false;   // THE MAP is taking its picture (shootMap): the town alone, no one in it, no signs, no weather
 function drawCity() {
   if (!player) return;
   const L = lightNow(), night = L.night, beat = reduce ? 0 : Math.floor(t * 3), ph = reduce ? 0 : Math.floor(t * 3) % PH_N;
@@ -7229,12 +7254,12 @@ function drawCity() {
   // ever shows the paper. The grid's own tiles still come from the jobs, nearest you first
   ctx.fillStyle = '#6aae38'; ctx.fillRect(0, 0, BW, BH);
   ctx.save(); ctx.transform(1, 0.5, -1, 0.5, -cx, -cy); ctx.fillStyle = GC.deep; ctx.fillRect(-1e5, -1e5, 2e5, 1e5); ctx.restore();
-  let bakeBudget = 1;
+  let bakeBudget = shot ? 99 : 1;
   const GK = seasonNow().groundKey;
   for (let ty = Math.floor((cy - GY0) / GT); GY0 + ty * GT < cy + BH; ty++)
     for (let tx = Math.floor((cx - GX0) / GT); GX0 + tx * GT < cx + BW; tx++) {
       let tile = groundTiles.get(tileKey(tx, ty));
-      const queued = !WATCH && tx >= 0 && ty >= 0 && tx < GTX && ty < GTY && tileNeeded(tx, ty);   // (watching, every tile is the view's: buildCity)
+      const queued = !WATCH && !shot && tx >= 0 && ty >= 0 && tx < GTX && ty < GTY && tileNeeded(tx, ty);   // (watching, every tile is the view's: buildCity)
       if (!tile && !queued && bakeBudget > 0) { bakeBudget--; bakeTile(tx, ty); tile = groundTiles.get(tileKey(tx, ty)); }
       else if (tile && tile.sk !== GK && bakeBudget > 0) { bakeBudget--; bakeTile(tx, ty); tile = groundTiles.get(tileKey(tx, ty)); }   // THE SEASONS moved on
       if (tile) ctx.drawImage(tile, GX0 + tx * GT - cx, GY0 + ty * GT - cy);
@@ -7333,14 +7358,14 @@ function drawCity() {
   { const a = reduce ? 0.6 : t * 0.045, u = Math.round(BOAT.cu + Math.cos(a) * BOAT.r), v = Math.round(BOAT.cv + Math.sin(a) * BOAT.r * 0.45), s = SPR.boat[reduce ? 0 : Math.floor(t * 1.4) % 2];
     if (s && vis(u, v, s)) add({ kind: 'boat', s, u, v, bob: !reduce && Math.floor(t * 1.1) % 2, P: COMMONS_AT }, fpAt(u, v)); }
   faunaItems(add, vis);
-  for (const w of walkers) {
+  for (const w of shot ? [] : walkers) {
     if ((w.intro && w.intro.age < 0) || !near(w.u, w.v)) continue;   // a newcomer still inside the portal, or far off
     const moving = w.intro ? !reduce : w.wait <= 0 && w.f < 1 && !reduce, stepN = w.intro ? w.introStep || 0 : w.f * w.len;
     const { pose, flip } = poseOf(w.face, moving, stepN, w.act, t), s = miniSpr(w.mini, pose, flip, false);
     if (vis(w.u, w.v, s)) add({ kind: 'mini', w, s, u: w.u, v: w.v, bob: (moving && Math.floor(stepN / 9) % 2) || hopOf(w.act) }, fpAt(w.u, w.v));
   }
   // KIN, each with its Mini (a swimmer floats, bobbing)
-  for (const F of kinsNow()) {
+  for (const F of shot ? [] : kinsNow()) {
     F.hid = 0;
     if (!near(F.u, F.v)) continue;
     const s = kinSpr(F.k, F.pose, F.flip), z = (F.plan === 'float' ? kinFloatZ(F) + (reduce ? 0 : Math.round(Math.sin(t * 2.2 + F.seed) * (F.rig === 'float' ? 1.8 : 1))) : 0) + (F.up || 0);
@@ -7349,7 +7374,8 @@ function drawCity() {
   const meIt = (() => {
     const m = home ? home.mini : seededMini(me.id), { pose, flip } = poseOf(player.face, player.moving, player.step, player.act, t);
     const it = { kind: 'me', s: miniSpr(m, pose, flip, false), u: player.u, v: player.v, bob: player.moving && Math.floor(player.step / 9) % 2 };
-    add(it, fpAt(player.u, player.v)); return it;
+    if (!shot) add(it, fpAt(player.u, player.v));
+    return it;
   })();
   // where each will land on the screen, and whether it hides you (a building between you and the camera goes
   // see-through, so you never lose your Mini)
@@ -7358,7 +7384,7 @@ function drawCity() {
     const c = scr(it.u, it.v, it.z || 0);
     it.c = c; it.x = c.x - it.s.ax; it.y = c.y - it.s.ay - (it.bob ? 1 : 0);
     it.a = 1;
-    if ((it.big || (it.kind === 'kin' && it.F.g > 1)) && it.kind !== 'sundial' && it.kind !== 'fountain' && !before(meIt.fp, it.fp)) {
+    if (!shot && (it.big || (it.kind === 'kin' && it.F.g > 1)) && it.kind !== 'sundial' && it.kind !== 'fountain' && !before(meIt.fp, it.fp)) {
       const hits = meRows.filter(y => inkAt(it.s, meC.x - it.x, y - it.y)).length;
       const goal = hits >= 1 ? 0.42 : 1, was = FADE.get(it.id) ?? 1;
       it.a = was + (goal - was) * 0.25; if (Math.abs(it.a - goal) < 0.02) it.a = goal; FADE.set(it.id, it.a);
@@ -7366,7 +7392,7 @@ function drawCity() {
   }
   drawList = [];
   const order = depthOrder(items), drawn = [];
-  kinCover(order, meIt);
+  if (!shot) kinCover(order, meIt);
   for (const it of order) {
     drawItem(it, L, beat, null, glowing);
     // a building gone see-through so you can see a Mini behind it lets that Mini through its light too: its
@@ -7376,7 +7402,7 @@ function drawCity() {
   }
   drawSkyBirds(L);
   // the goal of a tap
-  if (player.goal) { const c = scr(player.goal.u, player.goal.v), k = Math.floor(t * 6) % 2; ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 4 - 2 * k, c.y, 2, 1); ctx.fillRect(c.x + 3 + 2 * k, c.y, 2, 1); ctx.fillRect(c.x, c.y - 2 - k, 1, 1); ctx.fillRect(c.x, c.y + 2 + k, 1, 1); }
+  if (player.goal && !shot) { const c = scr(player.goal.u, player.goal.v), k = Math.floor(t * 6) % 2; ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 4 - 2 * k, c.y, 2, 1); ctx.fillRect(c.x + 3 + 2 * k, c.y, 2, 1); ctx.fillRect(c.x, c.y - 2 - k, 1, 1); ctx.fillRect(c.x, c.y + 2 + k, 1, 1); }
   washLayer(L);
   ctx = main; ctx.drawImage(off, 0, 0);
   // after dark, what shines (each behind whatever stands in front of it): lived-in windows warm, yours teal,
@@ -7385,6 +7411,7 @@ function drawCity() {
     ctx.globalAlpha = Math.min(1, night * 1.1); ctx.drawImage(glowCv, 0, 0);
     ctx.globalAlpha = 1;
   }
+  if (shot) return;
   // your window, marked: the heart bubble floating over it
   const mine = lotOfId(me.id);
   if (mine && home && SPR.towers[mine.lot] && SPR.towers[mine.lot].floors >= mine.f) {
@@ -8632,7 +8659,7 @@ function frame(now) {
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
       if (!(frame.n = (frame.n || 0) + 1) % 30) sortJobs();
-      if (workJobs(WATCH ? 3 : 7) && DEV) console.log('Mini City all built at', Math.round(t * 1000), 'ms in');
+      if (workJobs(WATCH ? 3 : mapOpen ? 14 : 7) && DEV) console.log('Mini City all built at', Math.round(t * 1000), 'ms in');
       frame.dirty = true;
     }
   }
@@ -8640,7 +8667,8 @@ function frame(now) {
   // as Discover scrolls, its Mini always walking, never needs 60, and the draw is nearly all of what it costs)
   const busy = scene === 'city' ? (player && player.moving) || camEasing || dragging || pinch : roomMini.padMoving;
   const beat = Math.floor(t * 15), tick = WATCH ? Math.floor(t * 30) : frame.tick + 1;
-  if ((busy && tick !== frame.tick) || frame.dirty || beat !== frame.beat) { frame.beat = beat; frame.tick = tick; frame.dirty = false; draw(); }
+  if (mapOpen) stepMap();   // under the map nothing is drawn
+  else if ((busy && tick !== frame.tick) || frame.dirty || beat !== frame.beat) { frame.beat = beat; frame.tick = tick; frame.dirty = false; draw(); }
   requestAnimationFrame(frame);
 }
 
@@ -8700,6 +8728,7 @@ function setAct(word, ready) {
   actBtn.setAttribute('aria-label', word);
 }
 addEventListener('keydown', (e) => {
+  if (mapOpen) { if (e.key === 'Escape') closeMap(); return; }
   // the maker: Escape closes its colour sheet, else it is the X
   if (!$('#maker').hidden) { if (e.key === 'Escape') { if (mkSheet || mkRack) { mkSheet = null; mkRack = false; paintFoot(); } else leaveMaker(); } return; }
   if (!$('#kinMaker').hidden) {
@@ -9023,6 +9052,8 @@ async function wxFind(q, hits) {
   } catch { if (n === wxFindN && hits.isConnected) hits.innerHTML = `<p>Couldn’t look that up. Try again in a bit.</p>`; }
 }
 // the pad's two secondary buttons and the makers' switch wear the same two marks: a person (your Mini), a dog (your Kin)
+// the map's: the city's floating sign as a pin, the three rings of Mini Heights' crown in it (2026-12-27, Zoe: "make the icon more on brand")
+const ICON_MAP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.6c-.6 0-1-.3-1.4-.8C7.9 17.5 4 14.4 4 10a8 8 0 0 1 16 0c0 4.4-3.9 7.5-6.6 10.8-.4.5-.8.8-1.4.8Z"/><g stroke-width="1.5"><circle cx="12" cy="7.5" r="2"/><circle cx="9.7" cy="11.5" r="2"/><circle cx="14.3" cy="11.5" r="2"/></g></svg>';
 const ICON_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></svg>';
 const ICON_DOG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7.4C6 5.6 3.8 5.8 3.3 7.8l-.6 3.9c-.2 1.3 1.3 1.9 2.1.8l1.7-2.3"/><path d="M16.8 7.4c1.2-1.8 3.4-1.6 3.9.4l.6 3.9c.2 1.3-1.3 1.9-2.1.8l-1.7-2.3"/><path d="M6.5 10.5C6.5 7.8 9 6.2 12 6.2s5.5 1.6 5.5 4.3v3c0 3.4-2.5 5.8-5.5 5.8s-5.5-2.4-5.5-5.8z"/><path d="M9.6 12.1h.01M14.4 12.1h.01"/><path d="M11 15.2h2l-1 1.1z"/></svg>';
 // THE ASK is Tria's confirmation sheet (openSheet's, as Delete post asks): on the floor of the screen, a grab
@@ -9038,8 +9069,9 @@ function setDock() {
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
   const tops = $('#tops');
   mid.innerHTML = home ? '' : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
-  tops.hidden = !home;
-  tops.innerHTML = home ? `<button class="top-b" type="button" data-do="mini" aria-label="My Mini">${ICON_PERSON}</button><button class="top-b" type="button" data-do="kin" aria-label="${home.kin && home.kin.list && home.kin.list.length ? 'My Kin' : 'Meet a Kin'}">${ICON_DOG}</button>` : '';
+  // the map first (2026-12-27), there before a home is too
+  tops.hidden = false;
+  tops.innerHTML = `<button class="top-b" type="button" data-do="map" aria-label="Map">${ICON_MAP}</button>` + (home ? `<button class="top-b" type="button" data-do="mini" aria-label="My Mini">${ICON_PERSON}</button><button class="top-b" type="button" data-do="kin" aria-label="${home.kin && home.kin.list && home.kin.list.length ? 'My Kin' : 'Meet a Kin'}">${ICON_DOG}</button>` : '');
   $('#pad').classList.toggle('one', !home);
 }
 const dockClick = (e) => {
@@ -9048,9 +9080,117 @@ const dockClick = (e) => {
   buzz('select');
   if (k === 'mini' || k === 'make') openMaker(!home);
   else if (k === 'kin') openKinMaker();
+  else if (k === 'map') openMap();
 };
 $('#mid').addEventListener('click', dockClick);
 $('#tops').addEventListener('click', dockClick);
+/* —— THE MAP (2026-12-27, Zoe: "add a map icon to mini city along with the kin and mini icons. tapping it should be a map
+   (but still mini city stylized) of the whole city ... with the floating icons", then "remove the cards. full screen the
+   map"). It is the city itself, not a drawing of it: drawCity run over the town a piece at a time with `shot` on (nobody
+   in it, no signs, no weather), each piece laid on one canvas, so the hour, the season and the lit windows are today's.
+   It fills the screen (`cover`) and scrolls both ways, opening on you. The signs are badgeArt's own and the places
+   badgesNow's, so a new place is on the map by being in PLACES. A tap on one takes your Mini to that door, where the
+   button says Go in. The pieces nearest you are taken first, a few a frame; the canvas is let go when it closes —— */
+let mapOpen = false, mapQueue = [], mapWhole = false, mapTook = 0;
+const MAP = { x: -1560, y: -700, w: 2816, h: 2700, cut: [704, 540] };      // the town and its country on the board, in art pixels
+const mapCv = document.createElement('canvas');
+const mapAt = ([u, v, z]) => [(isoX(u, v) - MAP.x) / MAP.w, (isoY(u, v, z) - MAP.y) / MAP.h];
+function queueMap() {
+  mapWhole = !jobs.length; mapTook = performance.now(); mapQueue = [];
+  const [cw, ch] = MAP.cut, px = isoX(player.u, player.v) - MAP.x, py = isoY(player.u, player.v) - MAP.y;
+  for (let y = 0; y < MAP.h; y += ch) for (let x = 0; x < MAP.w; x += cw) mapQueue.push({ x, y, d: hyp(x + cw / 2 - px, y + ch / 2 - py) });
+  mapQueue.sort((a, b) => a.d - b.d);
+}
+// a few pieces, inside one frame, the city's own view put back before the screen is painted
+function shootMap(ms) {
+  const t0 = performance.now(), was = { x: cam.x, y: cam.y, free: cam.free }, to = mapCv.getContext('2d');
+  try {
+    [BW, BH] = MAP.cut;
+    for (const c of [cv, off, glowCv]) { c.width = BW; c.height = BH; }
+    for (const g of [main, octx, gctx]) g.imageSmoothingEnabled = false;
+    shot = true;
+    while (mapQueue.length && performance.now() - t0 < ms) {
+      const q = mapQueue.shift();
+      cam.x = q.x + MAP.x; cam.y = q.y + MAP.y;
+      drawCity();
+      to.drawImage(cv, q.x, q.y);
+    }
+  } finally {
+    shot = false; ctx = main;
+    cam.free = true; layout();
+    Object.assign(cam, was); draw();
+  }
+}
+// a frame with the map up: its pieces, and on a first visit, the city still being made, again every second or so
+// until the last of it is, so the buildings rise on the map as they are
+function stepMap() {
+  if (mapQueue.length) shootMap(12);
+  else if (!mapWhole && (!jobs.length || performance.now() - mapTook > 1500)) queueMap();
+}
+const mapDot = (k) => { const d = devicePixelRatio || 1; return Math.max(1, Math.round(k * d)) / d; };      // an art pixel in whole device pixels
+function paintMapTown() {
+  const box = $('#mapTown'), roam = $('#mapRoam'), scale = Math.max(innerWidth / MAP.w, innerHeight / MAP.h), W = MAP.w * scale, H = MAP.h * scale, k = mapDot(1.5);
+  box.style.width = W + 'px'; box.style.height = H + 'px';
+  box.replaceChildren(mapCv);
+  // you, where you stand
+  const [mx, my] = mapAt([player.u, player.v, 0]), s = miniSpr(home ? home.mini : seededMini(me.id), 'stand', false, false), ink = inkBox(s), q = mapDot(1);
+  const at = document.createElement('i'), you = document.createElement('canvas');
+  at.className = 'map-you-at'; at.style.left = mx * W + 'px'; at.style.top = my * H + 'px';
+  you.width = ink.w; you.height = ink.h; you.getContext('2d').drawImage(s, ink.x, ink.y, ink.w, ink.h, 0, 0, ink.w, ink.h);
+  you.className = 'map-you'; you.style.cssText = `width:${ink.w * q}px;height:${ink.h * q}px;left:${mx * W - ink.w * q / 2}px;top:${my * H - ink.h * q}px`;
+  box.append(at);
+  // the signs, each over its place with its name under it (Mini Heights' up by its roof here, clear of the sundial's
+  // and of you at its door), eased apart where two would touch
+  const pins = badgesNow().map((B, i) => {
+    const lot = B.li != null ? lotsNow[B.li] : null, a = badgeArt(B.icon, B.ink), b = document.createElement('button'), c = document.createElement('canvas'), n = document.createElement('span');
+    c.width = a.width; c.height = a.height; c.getContext('2d').drawImage(a, 0, 0);
+    c.style.width = a.width * k + 'px'; c.style.height = a.height * k + 'px'; c.style.setProperty('--i', i);
+    n.textContent = lot ? lot.L.name : B.P.name;
+    b.type = 'button'; b.className = 'map-pin'; b.dataset.at = B.key; b.setAttribute('aria-label', `Go to ${n.textContent}`);
+    b.append(c, n); box.append(b);
+    const [x, y] = mapAt(lot ? [B.at[0], B.at[1], LOBBY + lot.floors * STOREY * 0.8] : B.at);
+    return { b, x: x * W, y: y * H - BADGE.H * k / 2 + 10, w: b.offsetWidth, h: b.offsetHeight };
+  });
+  // (you are one of them, and never move)
+  pins.push({ me: true, x: mx * W, y: my * H - ink.h * q / 2, w: ink.w * q, h: ink.h * q });
+  for (let n = 0; n < 90; n++) for (let i = 0; i < pins.length; i++) for (let j = i + 1; j < pins.length; j++) {
+    const a = pins[i], b = pins[j], ox = (a.w + b.w) / 2 + 4 - Math.abs(b.x - a.x), oy = (a.h + b.h) / 2 + 2 - Math.abs(b.y - a.y);
+    if (ox <= 0 || oy <= 0) continue;
+    const [k, o] = ox < oy ? ['x', ox] : ['y', oy], f = o * (b[k] < a[k] ? -1 : 1);
+    if (b.me) a[k] -= f; else { a[k] -= f / 2; b[k] += f / 2; }
+  }
+  for (const p of pins) if (p.b) { p.b.style.left = p.x + 'px'; p.b.style.top = p.y + 'px'; }
+  box.append(you);
+  roam.scrollLeft = mx * W - innerWidth / 2; roam.scrollTop = my * H - innerHeight / 2;
+}
+function openMap() {
+  if (!player || mapOpen) return;
+  closeCard(); $('#toast').classList.remove('show'); player.goal = null;
+  mapCv.width = MAP.w; mapCv.height = MAP.h;
+  mapOpen = true; $('#map').hidden = false;
+  paintMapTown(); queueMap();
+}
+function closeMap(quiet) {
+  mapOpen = false; mapQueue = []; $('#map').hidden = true; input.keys.clear();
+  $('#mapTown').replaceChildren(); mapCv.width = mapCv.height = 0;
+  if (!quiet) buzz('select');
+  draw();
+}
+// to a place's door, facing it, your Kin beside you
+function mapGo(key) {
+  const B = badgesNow().find(x => x.key === key); if (!B) return;
+  const L = B.li != null ? lotsNow[B.li].L : null, P = B.P;
+  let [u, v] = L ? [L.cu, L.fv + 22] : key === 'sundial' ? [PLAZA.cu, PLAZA.cv + SUN_R + 8] : key === 'commons' ? [FOUNTAIN.cu, FOUNTAIN.cv + 44] : [P.cu + P.door, frontV(P) + 12];   // (a door's own spot in findTarget, so no passerby is nearer)
+  for (let n = 0; n < 12 && blocked(u, v); n++) v += 4;
+  if (blocked(u, v)) { const N = NODES[nearestNode(u, v)]; u = N.u; v = N.v; }
+  Object.assign(player, { u, v, face: faceFor(0, -1), goal: null, moving: false });
+  myKinF = null;
+  cam.free = false; Object.assign(cam, camTarget()); clampCam(); sortJobs(); keepPos();
+  buzz('place'); closeMap(true);
+}
+$('#mapX').addEventListener('click', () => closeMap());
+$('#mapTown').addEventListener('click', (e) => { const b = e.target.closest('[data-at]'); if (b) mapGo(b.dataset.at); });
+addEventListener('resize', () => { if (mapOpen) paintMapTown(); });
 let cardOpen = false;
 // a card: the name, a small line, a sentence, and its buttons, each [key, label] (a place's `go`)
 // (`quiet`: no buzz of its own, for a card that rises out of a save, which buzzed already)
@@ -15019,7 +15159,7 @@ async function start(city) {
   if (WATCH) { draw(); say({ cd: 'live' }); keepWatch.every ||= setInterval(() => { if (!watchOff) keepWatch(); }, 6000); return; }
   if (!home) setTimeout(() => openMaker(true), 350);
   // told once on this phone: how to get about
-  else try { if (!localStorage.getItem('triacity.hint.pad2')) { localStorage.setItem('triacity.hint.pad2', '1'); setTimeout(() => { if (!cardOpen && $('#maker').hidden && $('#kinMaker').hidden) toast('Drag the pad to walk. Push it to the edge to run.'); }, 900); } } catch { /* private */ }
+  else try { if (!localStorage.getItem('triacity.hint.pad2')) { localStorage.setItem('triacity.hint.pad2', '1'); setTimeout(() => { if (!cardOpen && !mapOpen && $('#maker').hidden && $('#kinMaker').hidden) toast('Drag the pad to walk. Push it to the edge to run.'); }, 900); } } catch { /* private */ }
 }
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
@@ -15105,6 +15245,7 @@ if (DEV) window.TC = {
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
   jobsLeft: () => jobs.length, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
+  openMap, closeMap, mapGo, mapLeft: () => mapQueue.length, target: () => target,
   roomMini, goHome: () => goHome(), goCity: () => goCity(), openMaker, tryOn, play, saveMaker, seedWalkers, NODES, home: () => home,
   kmTest: (sp, fm) => { kmSet('species', sp); kmSet('form', fm); },   // the maker's sweep: a species and form, as picked
   kinSpr, kinPixels, KIN_SPECIES, KIN_FAMILIES, kinRigOf, cleanKin, freshKin, kinsNow, openKinMaker, kinCharmShot, tapKin, kinTreat, kinZoomies, myKin: () => myKinF, setKin: (K) => { home.kin = cleanKinHome(K); keepHome(); setDock(); },
