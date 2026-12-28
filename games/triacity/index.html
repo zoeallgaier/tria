@@ -10761,8 +10761,10 @@ const kinParse = (pose) => { const [vb, ...mods] = pose.split('+'), i = vb.index
 // iris, W the glint, L the low glint, R a ring, . nothing. `ringed`: the iris goes all round, so its dark stays dark on
 // a black coat; `lash`: a flick at the outer corner. The glint is on the light's side of both eyes, never mirrored
 const KIN_EYE_ART = {
-  // an Umbra's, a tall lit oval all round a tall pupil
-  lamp: { s: ['III', 'IPI', 'III'], b: ['.II.', 'IWPI', 'IPPI', 'IPPI', '.II.'], ringed: true },
+  // an Umbra's, big and tall, a rim of its own light round a wide dark pupil with a glint, with its
+  // own Sparkle and Big (`st`), ringed as well; and a pale one's, the same with no rim (umbraEye)
+  lamp: { s: ['III', 'IPI', 'III'], b: ['.III.', 'IWWPI', 'IPPPI', 'IPPPI', 'IPPPI', '.III.'], ringed: true, st: { Sparkle: { b: ['.III.', 'IWPPI', 'IWWPI', 'IPPPI', 'IPPWI', '.III.'] }, Big: { b: ['..III..', '.IWWPI.', 'IPWWPPI', 'IPPPPPI', 'IPPPWPI', '.IPPPI.', '..III..'] } } },
+  bead: { s: ['PP', 'II'], b: ['.PP.', 'PWPP', 'PPPP', 'PPPP', '.II.'] },
   button: { s: ['PP', 'II'], b: ['.PP.', 'PWPP', 'PPPP', '.II.'] },
   small: { s: ['P', 'I'], b: ['PP', 'II'] },
   doe: { s: ['PP', 'II'], b: ['.PP.', 'PWPP', 'PPPP', '.II.'], lash: true },
@@ -10799,7 +10801,7 @@ const KIN_EYE_OF = {
   Butterfly: ['small'], Moth: ['small'], Bee: ['bug'], Dragonfly: ['bug', '#3aa89a'], Firefly: ['bug'], Spider: ['bug'],
   Dragon: ['slit', '#f0c23a'], Xeno: ['small'], Umbra: ['lamp', '#fff2b8'], Goblin: ['goggle', '#ffe066'],
 };
-const kinEyeKind = (k) => { const a = KIN_EYE_OF[k.species] || ['button'], [art, iris] = (a[2] && a[2][k.form]) || a; return { art: KIN_EYE_ART[art], iris: iris || null }; };
+const kinEyeKind = (k) => { if (k.species === 'Umbra') return umbraEye(k); const a = KIN_EYE_OF[k.species] || ['button'], [art, iris] = (a[2] && a[2][k.form]) || a; return { art: KIN_EYE_ART[art], iris: iris || null }; };
 // the head an eye goes on is a grown animal's (a primate is drawn small and scaled up, so its eye is a small one)
 const kinEyeBig = (k) => kinGrow(k) > 1 && k.species !== 'Primate';
 // THE STYLES over it: Dot is the animal's own (shown as Natural), Sparkle two white glints, Big rounder and taller,
@@ -10847,7 +10849,7 @@ function kinEye(p, x, y, k, has, bg, eyeC, wink, dir = -1) {
     return;
   }
   const st = KIN_EYE_STYLE[k.eyes];
-  const rows = dino ? (st ? st.d : (dir > 0 && kind.art.far) || kind.art.d || KIN_EYE_DINO) : (st || kind.art)[big ? 'b' : 's'], w = rows[0].length, x0 = from(w), y0 = y + 2 - rows.length;
+  const rows = dino ? (st ? st.d : (dir > 0 && kind.art.far) || kind.art.d || KIN_EYE_DINO) : ((kind.art.st && kind.art.st[k.eyes]) || st || kind.art)[big ? 'b' : 's'], w = rows[0].length, x0 = from(w), y0 = y + 2 - rows.length;
   // a small bead wears a glint in its corner on a dark coat only: on a pale one the white eats the bead's own corner
   const spark = !big && !st && rows === KIN_EYE_ART.button.s && lum(bg) < 0.36;
   rows.forEach((row, j) => { for (let i = 0; i < w; i++) if (C[row[i]]) put(x0 + i, y0 + j, spark && !i && !j ? KIN_WHITE : C[row[i]]); });
@@ -13891,8 +13893,6 @@ function dinoPaint(p, G, D, parts, o) {
         if (pat === 'scales') { const j = Math.floor(a / 1.5), q = l / 2.4 + (j % 2) * 0.5, u = (q - Math.floor(q)) * 2.4, w = a - j * 1.5; if (w > 0.35 && w < 1.05 && u < 1) c = tone(C, lum(C) > 0.8 ? -0.16 : 0.24); }
         else if (pat === 'ribs' && P.m === 'coat' && !P.bare && P.reg === KR.body && up < 0.62 && ((s % 1.8) + 1.8) % 1.8 < 0.85) c = C2;
         else if (pat === 'bands' && P.m === 'coat' && !P.bare && P.reg === KR.body && up > -0.3 && ((s % 3.4) + 3.4) % 3.4 < 1) c = C2;
-        // an Umbra's lights on a flank: one row of round ones, each in a dim ring (an upright one's are umbraMarks)
-        else if (pat === 'glow' && P.m === 'coat' && !P.bare && P.reg === KR.body) { const e = Math.hypot(((s % 2.9) + 2.9) % 2.9 - 1.45, (up - 0.18) * 2.6); if (e < 0.62) c = tone(C2, 0.2); else if (e < 1.05) c = mix(C, C2, 0.4); }
       }
       else if (P.m === 'limb' || P.m === 'coat') {
         const strong = pat === 'stripes', reach = P.m === 'limb' ? 1 : up;
@@ -13911,7 +13911,7 @@ function dinoPaint(p, G, D, parts, o) {
     if (o.warts && c === C && (P.m === 'coat' || P.m === 'jaw') && o.warts(mx, my, mz, P.reg === KR.head)) c = tone(C, lum(C) > 0.7 ? -0.24 : -0.3);
     if (P.raw) { p.put(x, y, c, P.reg); continue; }
     // each shade is a flat band; only in the thin strip where two meet do their pixels alternate
-    v += (x + y) & 1 ? 0.035 : -0.035;
+    if (!P.clean) v += (x + y) & 1 ? 0.035 : -0.035;
     if (!P.smooth) v += (hash(Math.floor((mx + mz) * D.u / 3), Math.floor(my * D.u / 2), 17) - 0.5) * 0.07;
     const slope = Math.min(6, Math.sqrt(1 - Math.min(1, sz * sz)) / Math.max(0.05, sz)) / D.u * 1.5;
     // in the shadow of what hangs over it, and the far side in shadow
@@ -13958,9 +13958,9 @@ const DINO_SHAPE = {
   Queen: { myth: true, u: 2.3, hip: 12.8, tilt: -0.72, rump: [-0.2, 0, 2.8, 2.5, 2.1], rib: [4.6, -0.1, 4.2, 2.8, 2.4], leg: [5.4, 6, 4.4], th: 1.7, sh: 0.8, neck: [3.2, 3.4], nr: [1.8, 1.3, 1.35], skull: 'queen', sk: 7.6, skh: 5.8, skw: 2, tail: 21, tr: 1.6, lash: true, pipes: true, arm: 'xeno', toe: 2.4, stride: 3.5, room: 30, turn: 0.92, look: -0.3, hat: [4, 8.4] },
   // the Umbra (umbraRig), nothing of the dinosaurs' but the tracing: `head` `body` half sizes (ahead, down, out), `lift`
   // how far the body is off the ground, `ears` a line of points in the head's own sizes and `earR` its girths
-  Lantern: { myth: true, kind: 'lantern', u: 2.2, yaw: 0.4, head: [5, 4.7, 5.6], body: [3.4, 4.1, 3.6], lift: 1.8, ears: [[-0.1, -0.62, 0.56], [-0.2, -1.2, 0.86], [-0.34, -1.72, 1.04]], earR: [1.9, 1.35, 0.34], stalk: 1, stride: 1.7, room: 44, turn: 1.35, look: 0.2, hat: [5, 8.6] },
-  Halo: { myth: true, kind: 'halo', u: 2.2, yaw: 0.4, head: [4.6, 4.4, 5.1], body: [2.9, 4.4, 3], lift: 5, hover: 1, ears: [[-0.3, -0.4, 0.7], [-0.5, -0.42, 1.2], [-0.7, 0.1, 1.5], [-0.8, 0.8, 1.44]], earR: [1.25, 1.1, 0.85, 0.5], bead: 0.85, ring: 7, stride: 2.4, room: 30, turn: 1.35, look: 0.2, hat: [4.6, 8] },
-  Prowler: { myth: true, kind: 'prowl', u: 2.2, yaw: 0.3, head: [3.9, 3.8, 4.5], hy: 7.4, bl: 4.5, ears: [[-0.1, -0.5, 0.56], [-0.16, -1.24, 0.8], [-0.26, -2, 0.94]], earR: [1.8, 1.3, 0.3], stride: 2.3, room: 28, turn: 1.12, look: 0.4, hat: [4.4, 8] },
+  Lantern: { myth: true, kind: 'lantern', u: 1.8, yaw: 0.45, head: [4.5, 4, 5.1], body: [2.3, 2.5, 2.5], lift: 0.9, ears: [[-0.1, -0.7, 0.6], [-0.14, -1.12, 0.8], [-0.2, -1.42, 0.92]], earR: [1.5, 1.15, 0.6], stalk: 1, stride: 1.3, room: 30, turn: 1.4, look: 0.17, hat: [4, 6.6] },
+  Halo: { myth: true, kind: 'halo', u: 1.8, yaw: 0.45, head: [4.3, 3.9, 4.9], body: [2.1, 2.3, 2.3], lift: 3.6, hover: 1, ears: [[-0.15, -0.5, 0.74], [-0.25, -0.3, 1.08], [-0.3, 0.12, 1.24], [-0.3, 0.5, 1.2]], earR: [1.1, 1.15, 1.1, 0.8], bead: 0.85, ring: 3.2, over: 3.1, stride: 1.8, room: 26, turn: 1.4, look: 0.17, hat: [4, 6.6] },
+  Prowler: { myth: true, kind: 'prowl', u: 1.8, yaw: 0.35, head: [4.1, 3.7, 4.7], hy: 3.7, bl: 2.2, ears: [[-0.1, -0.62, 0.6], [-0.14, -1.2, 0.78], [-0.2, -1.62, 0.88]], earR: [1.7, 1.05, 0.35], stride: 1.5, room: 26, turn: 1.25, look: 0.32, hat: [4, 6.6] },
   // the Goblin (goblinRig): `hip` its hip's height, `gut` its belly [half length, depth, width], `sk` a head as big as the rest of it
   Goblin: { myth: true, imp: true, u: 2, hip: 3.7, gut: [3.4, 3.1, 3.3], th: 1.15, sh: 0.85, skull: 'goblin', sk: 6.8, skh: 7, skw: 3.9, stride: 2.3, room: 24, turn: 1.34, look: 0, hat: [4.6, 8.6] },
   // the sea (dinoSwim, dinoAnomalo), `yaw` how far each turns to you
@@ -14918,153 +14918,157 @@ function xenoTail(S, tail, tr, g, P, C, C2) {
   S.sheet({ g: DG.gear, reg: KR.tail, smooth: true, m: (x, y) => (Math.abs((x - e[0]) * -f[1] + (y - e[1]) * f[0]) < 0.3 ? tone(C2, 0.12) : tone(C2, 0.34)) }, [at(-0.4, 0), at(0.6, 1.2), at(4.6, 0.2), at(5.2, -0.3), at(1, -1)], 0.28);
 }
 
-/* THE UMBRA (2026-12-28, its own shape since Zoe's "make the umbras less dino like"): Tria's own night creature, soft and
-   round, nothing of a dinosaur in it: no snout, no jaw, no neck, no bird's legs, no claws, no fins. A round face that looks
-   straight at you with two lit eyes, soft ears tipped in light, and a light of its own in the second colour. The Lantern
-   is small and upright, its lamp on a stalk over its brow; the Halo has no legs, it floats, trailing off in wisps, a ring
-   of light behind its head; the Prowler goes on four slim legs like a cat, its lamp on its tail. Lights are `raw`, they
-   take no shade. Their build is DINO_SHAPE's: `kind`, `head` its three half sizes (ahead, down, out), `yaw` how far it is
-   turned to you side on */
-const umbraLamp = (S, o, q, r, C2) => { q = [q[0], Math.min(q[1], -r), q[2]]; S.egg({ ...o, m: C2, raw: true }, dinoFrame(q), [0, 0, 0], r, r, r); S.egg({ ...o, g: o.g + 1, m: tone(C2, 0.6), raw: true }, dinoFrame(q), [r * 0.3, -r * 0.3, r * 0.45], r * 0.62, r * 0.62, r * 0.62); };
+/* THE UMBRA (2026-12-28, redrawn small for Zoe's "smaller and cuter and more polished"): Tria's own night creature, all
+   head, a bun of a face on a body half its height, two big lit eyes low on it, and one light of its own in the second
+   colour. Nothing of a dinosaur: no snout, no jaw, no neck, no bird's legs, no claws, no fins. The Lantern is upright
+   on two round feet, its lamp bobbing over its head; the Halo has no legs, it floats, its foot drifting off in a curl,
+   its ring over its head like an angel's; the Prowler is a kitten on four short paws, its lamp on its tail. Lights are
+   `raw`, they take no shade, and every part is `smooth`, no grain at this size. Their build is DINO_SHAPE's: `kind`,
+   `head` its three half sizes (ahead, down, out), `yaw` how far it is turned to you side on */
+const umbraLamp = (S, o, q, r, C2) => { q = [q[0], Math.min(q[1], -r), q[2]]; S.egg({ ...o, m: C2, raw: true }, dinoFrame(q), [0, 0, 0], r, r, r); S.egg({ ...o, g: o.g + 1, m: tone(C2, 0.6), raw: true }, dinoFrame(q), [r * 0.3, -r * 0.3, r * 0.45], r * 0.6, r * 0.6, r * 0.6); };
+// the rim of its eye is its own light, paled; a pale coat's has none (a pink one looked sore), only a glow low in the dark
+const umbraEye = (k) => { const c = kinHex(KIN_SPECIES.Umbra, k.coat2); return lum(kinHex(KIN_SPECIES.Umbra, k.coat)) < 0.5 ? { art: KIN_EYE_ART.lamp, iris: tone(c, 0.1) } : { art: KIN_EYE_ART.bead, iris: tone(c, -0.2) }; };
 // nothing goes under the ground
 const umbraSoil = (pts, rs) => pts.map((q, i) => [q[0], Math.min(q[1], -rs[i]), q[2]]);
-// its markings on an upright body: a few round lights like a constellation (`stars`: how far round from its front, how
-// far down, how big), or bands round it
-function umbraMarks(P, F, C, C2, stars, gap) {
+// its markings: a few round lights, each in a dim ring (`lights`: a place on the body and a size), or bands round it
+// along the frame's own line (`ax` 0 ahead, 1 down)
+function umbraMarks(P, F, C, C2, lights, ax, gap, wide) {
   const pat = P.k.pattern;
-  if (pat === 'glow') return (x, y, z) => { const q = F.inv(x, y, z), t = Math.atan2(Math.abs(q[2]), q[0]); for (const [a, b, r] of stars) { const d = Math.hypot((t - a) * Math.hypot(q[0], q[2]), q[1] - b); if (d < r) return tone(C2, 0.2); if (d < r + 0.42) return mix(C, C2, 0.4); } return null; };
-  if (pat === 'bands') return (x, y, z) => { const q = F.inv(x, y, z), t = (q[1] + 40) % gap; return t < 0.95 ? C2 : null; };
+  if (pat === 'glow') return (x, y, z) => { let c = null; const q = F.inv(x, y, z); for (const [a, b, w, r] of lights) { const d = Math.hypot(q[0] - a, q[1] - b, Math.abs(q[2]) - w); if (d < r) return tone(C2, 0.28); if (d < r + 0.5) c = mix(C, C2, 0.42); } return c; };
+  if (pat === 'bands') return (x, y, z) => { const t = (F.inv(x, y, z)[ax] + 40) % gap; return t < wide ? C2 : null; };
   return null;
 }
 function umbraHead(S, H, g, P, C, C2) {
-  const [a, b, w] = g.head, o = { g: DG.body, m: 'coat', reg: KR.head, k: 1.2, bare: true }, lie = P.base === 'lie' || P.base === 'sleep' || P.belly;
-  S.egg(o, H, [0, 0, 0], a, b, w);
-  // full cheeks, low on the face
-  for (const s of [-1, 1]) S.egg(o, H, [a * 0.28, b * 0.3, s * w * 0.36], a * 0.62, b * 0.5, w * 0.5);
+  const [a, b, w] = g.head, o = { g: DG.body, m: 'coat', reg: KR.head, k: 1.4, bare: true, smooth: true, clean: true }, lie = P.base === 'lie' || P.base === 'sleep' || P.belly, fr = P.front && !P.belly;
+  // a bun: round on top, fuller low down
+  S.egg(o, H, [0, 0, 0], a, b, w); S.egg(o, H, [a * 0.02, b * 0.3, 0], a * 1.02, b * 0.68, w * 1.05);
   if (g.ring) {
-    // (turned part way to you side on, or it would be a bare pole)
-    const R = g.ring, yw = P.front ? 0 : 0.5, at = (t) => { const q = H([-a * 0.75 - Math.sin(t) * R * Math.sin(yw), -b * 0.5 - Math.cos(t) * R, Math.sin(t) * R * Math.cos(yw)]); return [q[0], Math.min(q[1], -0.6), q[2]]; }, n = 24, ring = [];
+    // the ring lies flat over its head, tipped to you so it reads as one, brighter along the front
+    const R = g.ring, at = (t) => { const f = Math.cos(t), s = Math.sin(t); return H([f * R - 0.3, -b - g.over + (P.front ? f : s) * R * 0.36, s * R]); }, n = 20, ring = [];
     for (let i = 0; i <= n; i++) ring.push(at(i / n * Math.PI * 2));
-    S.tube({ g: DG.gear, m: C2, reg: KR.tail, raw: true }, ring, ring.map(() => 0.4));
-    for (let i = -2; i <= 2; i++) umbraLamp(S, { g: DG.gear + 2, reg: KR.tail }, at(i * 0.72), i ? 0.75 : 1.05, C2);
+    const y0 = H([-0.3, -b - g.over, 0])[1];
+    S.tube({ g: DG.gear, m: (x, y) => (y > y0 + R * 0.1 ? tone(C2, 0.5) : C2), reg: KR.tail, raw: true }, ring, ring.map(() => 0.42));
   }
-  // its ears, the light running into their tips
-  const perk = P.has('happy') ? 0.6 : 0, flop = lie ? 0.7 : 0;
+  // its ears, short and soft, the light running into their tips
+  const perk = P.has('happy') ? 0.3 : 0, flop = lie ? 0.5 : 0;
   for (const s of [-1, 1]) {
-    const pts = g.ears.map(([x, y, z], i) => H([x * a, (y + (i ? flop * 0.16 * i : 0)) * b - perk * i * 0.5, (z + (i ? flop * 0.1 * i : 0)) * w * s])), rs = g.earR, tip = pts[pts.length - 1], root = pts[0], l = Math.hypot(...tip.map((v, i) => v - root[i])) || 1;
-    S.tube({ g: DG.body, reg: KR.ear, k: 0.7, smooth: true, dim: s < 0 && !P.front ? 0.2 : 0, m: (x, y, z) => { const d = Math.hypot(x - tip[0], y - tip[1], z - tip[2]) / l; return d < 0.3 ? C2 : d < 0.42 ? mix(C, C2, 0.5) : C; } }, umbraSoil(pts, rs), rs);
+    const pts = g.ears.map(([x, y, z], i) => H([x * a, (y + flop * 0.16 * i) * b - perk * i, (z + flop * 0.1 * i) * w * s])), rs = g.earR, tip = pts[pts.length - 1], root = pts[0], l = Math.hypot(...tip.map((v, i) => v - root[i])) || 1, lit = g.bead ? 0 : 0.36;
+    S.tube({ g: DG.body, reg: KR.ear, k: 0.9, smooth: true, clean: true, dim: s < 0 && !P.front ? 0.2 : 0, m: (x, y, z) => { const d = Math.hypot(x - tip[0], y - tip[1], z - tip[2]) / l; return d < lit ? C2 : d < lit + 0.16 ? mix(C, C2, 0.5) : C; } }, umbraSoil(pts, rs), rs);
     if (g.bead) umbraLamp(S, { g: DG.gear + 4, reg: KR.ear }, tip, g.bead, C2);
   }
   if (g.stalk) {
-    // the lamp it is named for, out over its brow and nodding
-    const k = g.stalk, dr = lie ? 1.2 : 0, F = [[a * 0.3, -b * 0.86, 0], [a * 0.5, -b * 0.95 - 3.2 * k, 0.5], [a * 0.95, -b * 0.95 - 5 * k + dr, 0.8], [a * 1.5, -b * 0.95 - 4.6 * k + dr, 0.6], [a * 1.75, -b * 0.95 - 3 * k + dr, 0.2]].map((q) => H(q));
-    S.tube({ g: DG.gear + 6, m: tone(C, 0.14), reg: KR.ear, k: 0.2, smooth: true }, F, [0.62, 0.48, 0.42, 0.38, 0.36]);
-    umbraLamp(S, { g: DG.gear + 8, reg: KR.ear }, F[4], 1.6, C2);
+    // the lamp it is named for, on a short stalk off its crown
+    const dr = lie ? 0.8 : 0, F = [[0, -b * 0.9, 0], [0.1, -b - 1.4, 0.1], [0.9, -b - 2.5 + dr, 0.3], [1.9, -b - 2.6 + dr, 0.4]].map((q) => H(q));
+    S.tube({ g: DG.gear + 6, m: tone(C, 0.16), reg: KR.ear, k: 0.2, smooth: true, clean: true }, F, [0.6, 0.46, 0.42, 0.4]);
+    umbraLamp(S, { g: DG.gear + 8, reg: KR.ear }, F[3], 1.4, C2);
   }
   // a place on the face, `t` round from its middle and `d` down
-  const on = (t, d, out = 1) => { const c = Math.sqrt(Math.max(0, 1 - d * d)) * out; return [a * c * Math.cos(t), b * d, w * c * Math.sin(t)]; };
-  return { umbra: true, H, eyes: [on(g.eyeAt || 0.62, 0.08), on(-(g.eyeAt || 0.62), 0.08)], lip: on(0.02, 0.46), snout: on(0, 0.5), sl: w * 0.42, open: P.open, crown: [0, -b * 0.92, 0], bow: [a * 0.2, -b * 0.72, w * 0.62] };
+  const on = (t, d, out = 1) => { const c = Math.sqrt(Math.max(0, 1 - d * d)) * out; return [a * c * Math.cos(t), b * d, w * c * Math.sin(t)]; }, e = fr ? 0.52 : 0.78;
+  return { umbra: true, side: !fr, H, eyes: [on(e, 0.2), on(-e, 0.2)], lip: on(fr ? 0 : 0.34, 0.6), snout: on(0, 0.5), sl: w * 0.42, open: P.open, crown: [0, -b * 0.9, 0], bow: [a * 0.2, -b * 0.74, w * 0.6] };
 }
 /* THE BUILD of all three. Gives the face, the line markings are measured along, and where a collar and a vest go */
 function umbraRig(S, g, P, C, C2) {
   const { base, has, ph } = P, sleep = base === 'sleep', lying = base === 'lie' || sleep || P.belly, sit = base === 'sit', beg = base === 'beg', bow = base === 'bow', sniff = base === 'sniff', walk = base === 'walk', up = beg || (has('happy') && !lying), T = Math.PI * 2;
-  const br = P.breath ? 0.035 : 0, o = { g: DG.body, m: 'coat', reg: KR.body, k: 2 }, limb = (s) => ({ g: s > 0 ? DG.near : DG.far, m: 'limb', bare: true, reg: s > 0 ? KR.near : KR.far, k: 0.8, dim: s > 0 || P.front ? 0 : 0.36 }), hd = g.head;
-  const paw = (l, q, r, a = 0) => S.egg({ ...l, k: 0.8 }, dinoFrame([q[0], Math.min(q[1], -r * 0.62), q[2]], a), [r * 0.3, 0, 0], r * 1.25, r * 0.66, r * 0.98);
+  const br = P.breath ? 0.035 : 0, o = { g: DG.body, m: 'coat', reg: KR.body, k: 1.6, bare: true, smooth: true, clean: true }, limb = (s) => ({ g: s > 0 ? DG.near : DG.far, m: 'limb', bare: true, smooth: true, clean: true, reg: s > 0 ? KR.near : KR.far, k: 0.8, dim: s > 0 || P.front ? 0 : 0.3 }), hd = g.head;
+  const paw = (l, q, r, a = 0) => S.egg({ ...l, k: 0.8 }, dinoFrame([q[0], Math.min(q[1], -r * 0.7), q[2]], a), [r * 0.2, 0, 0], r * 1.15, r * 0.74, r);
   if (g.kind === 'prowl') return umbraProwl(S, g, P, C, C2, { o, limb, paw, br, sleep, lying, sit, beg, bow, sniff, walk, up, T });
-  const halo = g.kind === 'halo', bob = walk ? Math.cos(ph * T * (halo ? 1 : 2)) * (halo ? 0.5 : 0.35) : 0, sq = lying ? 0.66 : 1;
-  // THE BODY, a soft pear, or a Halo's, trailing away beneath it
-  const [ba, bb, bw] = g.body, lift = lying ? 0 : sit ? (halo ? 1 : 0) : g.lift, a = (bow ? 0.42 : sniff ? 0.24 : beg ? -0.1 : 0.02) + (walk ? 0.08 : 0), foot = [0, -lift + bob - (base === 'hop' ? -0.5 : 0), 0];
-  let N, F, mid, stars;
+  const halo = g.kind === 'halo', bob = walk ? Math.cos(ph * T * (halo ? 1 : 2)) * (halo ? 0.5 : 0.3) : 0, sq = lying ? 0.72 : 1;
+  // THE BODY, a small bean, or a Halo's, trailing away beneath it
+  const [ba, bb, bw] = g.body, lift = lying ? (halo ? 0.3 : 0) : sit ? (halo ? g.lift * 0.5 : 0) : g.lift, a = (bow ? 0.4 : sniff ? 0.24 : beg ? -0.1 : 0.02) + (walk ? 0.08 : 0), foot = [0, -lift + bob, 0];
+  let N, F, mid;
   if (P.belly) {
     // on its back, its feet and its hands in the air
-    F = dinoFrame([0, -bw * 0.9, 0], 0); S.egg({ ...o, over: umbraMarks(P, F, C, C2, [], 99) }, F, [0, 0, 0], bb * 1.1, bw * 0.9, bw); mid = F([0, 0, 0]);
-    if (halo) S.tube({ ...o, k: 1.4 }, umbraSoil([F([-bb * 0.7, 0, 0]), F([-bb * 1.5, 1, 0.6]), F([-bb * 2.2, 0.4, 1.4])], [2, 1.1, 0.3]), [2, 1.1, 0.3]);
-    for (const s of [-1, 1]) { const l = limb(s), k = has('wag') ? s * 0.5 : 0; if (!halo) { S.tube(l, [F([-bb * 0.7, -bw * 0.4, s * 1.7]), F([-bb * 0.8 + k, -bw * 0.9 - 1.8, s * 1.9])], [1.3, 1.15]); } S.tube(l, [F([bb * 0.5, -bw * 0.5, s * 2]), F([bb * 0.4 - k, -bw * 0.9 - 1.7, s * 2.5])], [0.95, 0.85]); }
-    N = [bb * 1.02 + hd[0] * 0.6, -hd[1] * 0.96, 0];
+    F = dinoFrame([0, -bw * 0.92, 0], 0); S.egg({ ...o, over: umbraMarks(P, F, C, C2, [], 0, 2.4, 0.9) }, F, [0, 0, 0], bb * 1.15, bw * 0.92, bw); mid = F([0, 0, 0]);
+    if (halo) { const pts = umbraSoil([F([-bb * 0.6, 0, 0]), F([-bb * 1.3, 0.8, 0.5]), F([-bb * 1.8, 0.2, 1.2])], [1.7, 0.9, 0.35]), e = pts[2]; S.tube({ ...o, over: (x, y, z) => (Math.hypot(x - e[0], y - e[1], z - e[2]) < 1.2 ? C2 : null) }, pts, [1.7, 0.9, 0.35]); }
+    for (const s of [-1, 1]) { const l = limb(s), k = has('wag') ? s * 0.5 : 0; if (!halo) S.tube(l, [F([-bb * 0.7, -bw * 0.4, s * 1.2]), F([-bb * 0.8 + k, -bw * 0.9 - 1, s * 1.4])], [1.05, 1.05]); S.tube(l, [F([bb * 0.4, -bw * 0.5, s * 1.4]), F([bb * 0.3 - k, -bw * 0.9 - 0.9, s * 1.8])], [0.8, 0.8]); }
+    N = [bb * 0.95 + hd[0] * 0.66, -hd[1] * 0.98, 0];
   } else {
-    F = dinoFrame(foot, a); const cy = -bb * sq * 0.98;
-    stars = [[0, cy - bb * 0.3, 0.62], [0.5, cy + bb * 0.02, 0.5], [0, cy + bb * 0.34, 0.8], [0.8, cy + bb * 0.42, 0.55], [1.9, cy - bb * 0.06, 0.55], [2.3, cy + bb * 0.4, 0.75]];
-    const O = { ...o, bare: true, over: umbraMarks(P, F, C, C2, stars, 2.3) }, fat = sq < 1 ? 1.22 : 1;
+    F = dinoFrame(foot, a); const cy = -bb * sq * 0.98, fat = lying ? 1.16 : 1;
+    const O = { ...o, over: umbraMarks(P, F, C, C2, [[ba * fat, cy + bb * 0.12, 0, 0.95], [-ba * 0.35, cy + bb * 0.3, bw * fat, 0.6]], 1, 2, 0.8) };
     S.egg(O, F, [0, cy, 0], ba * fat, bb * sq * (1 + br), bw * fat * (1 + br));
+    // the light in its chest is a light, the head's shadow never falls on it
+    if (P.k.pattern === 'glow' && !lying) S.egg({ g: DG.body + 0.5, m: tone(C2, 0.28), reg: KR.body, raw: true }, F, [ba * 0.92, cy + bb * 0.12, 0], 0.75, 0.72, 0.8);
     if (halo) {
-      // no legs: it narrows and drifts off behind in wisps that ride one slow wave
-      const w = (walk ? ph * T : P.breath ? 1.2 : 0), sway = walk ? 1 : 0.5, wisp = (z, l, r, dn) => {
-        const pts = [], rs = [], y0 = cy + bb * 0.3, y1 = lying ? -0.7 : -1.3 * dn; // (dn: how much higher its point ends than the ground)
-        for (let i = 0; i <= 7; i++) { const t = i / 7; pts.push([foot[0] - l * t ** 1.7, y0 + foot[1] + (y1 - y0 - foot[1]) * Math.sin(t * 1.75) / 0.984, z * (0.35 + 0.9 * t) + Math.sin(w - t * 3) * sway * t]); rs.push(r * (1 - t) ** 0.85 + 0.24); }
-        const e = pts[7], ov = (x, y, zz) => { const d = Math.hypot(x - e[0], y - e[1], zz - e[2]); return d < 1.7 ? C2 : d < 2.6 ? mix(C, C2, 0.45) : O.over && O.over(x, y, zz); };
-        S.tube({ ...O, k: 1.2, over: ov }, umbraSoil(pts, rs), rs);
+      // no legs: a little bell of a body whose hem drifts off in three points, their ends lit, riding a slow wave
+      const w = walk ? ph * T : P.breath ? 1.2 : 0, sway = walk ? 0.6 : 0.3, wisp = (z, l, r, dn) => {
+        const pts = [], rs = [], y0 = foot[1] + cy + bb * 0.1, y1 = lying ? -0.6 : foot[1] + dn;
+        for (let i = 0; i <= 6; i++) { const t = i / 6; pts.push([0.2 - l * t ** 1.6, y0 + (y1 - y0) * t, z * (0.45 + 0.55 * t) + Math.sin(w - t * 3) * sway * t]); rs.push(r * (1 - t) ** 0.9 + 0.36); }
+        const e = pts[6]; S.tube({ ...O, k: 1, over: (x, y, z) => (Math.hypot(x - e[0], y - e[1], z - e[2]) < 1 ? C2 : O.over && O.over(x, y, z)) }, umbraSoil(pts, rs), rs);
       };
-      wisp(0, 4.4, bw * 0.74, 1); wisp(4, 2.4, bw * 0.46, 2.7); wisp(-4, 2.8, bw * 0.46, 2.2);
+      wisp(0, 2, bw * 0.6, 2.3); wisp(2.8, 1.3, bw * 0.42, 1.3); wisp(-2.8, 1.3, bw * 0.42, 1.3);
     } else {
-      S.egg(O, F, [-0.1, cy + bb * sq * 0.34, 0], ba * 1.1 * fat, bb * sq * 0.66, bw * 1.1 * fat);
-      // two short legs and round feet; sitting and lying they poke out in front
+      S.egg(O, F, [0, cy + bb * sq * 0.34, 0], ba * 1.08 * fat, bb * sq * 0.64, bw * 1.1 * fat);
+      // two round feet right under it; sitting and lying they poke out in front
       for (const s of [-1, 1]) {
-        const l = limb(s), z = s * bw * 0.5; let fx = 0.3, up1 = 0;
-        if (walk) [fx, up1] = dinoStep(ph + (s > 0 ? 0 : 0.5), g.stride, 1.3);
-        if (sit || lying) { S.tube(l, [[1, -1.4, z], [ba * 1.1 * fat, -1.1, z * 1.35]], [1.3, 1.1]); paw(l, [ba * 1.15 * fat, -0.9, z * 1.35], 1.25, -0.5); continue; }
-        S.tube(l, [F([0, -1.6, z]), [fx * 0.7 + 0.1, -1.2 - up1, z]], [1.45, 1.15]); paw(l, [fx, -0.8 - up1, z], 1.35, up1 ? 0.25 : 0);
+        const l = limb(s), z = s * bw * 0.52; let fx = 0.2, up1 = 0;
+        if (walk) [fx, up1] = dinoStep(ph + (s > 0 ? 0 : 0.5), g.stride, 1);
+        if (sit || lying) { paw(l, [ba * 0.98 * fat, -0.8, z * 1.3], 1.15, -0.4); continue; }
+        S.tube(l, [F([0, -0.9, z]), [fx * 0.7, -1 - up1, z]], [1.15, 1.05]); paw(l, [fx, -0.8 - up1, z], 1.15, up1 ? 0.25 : 0);
       }
-      // and a wisp of a tail, curled up at the end
-      const wg = P.wag * 1.6 + (walk ? Math.sin(ph * T) * 0.8 : 0), pts = (lying ? [[-3.4, -1.4, 0], [-5.4, -1, 0.8], [-6.8, -1.2, 2], [-7, -1.8, 3]] : [[-ba * 0.8, -2.2 - lift, 0], [-ba - 1.9, -1.9 - lift * 0.6, wg * 0.3], [-ba - 3.6, -3.4 - lift * 0.6, wg * 0.7], [-ba - 3.4, -5.6 - lift * 0.6, wg]]).map((q) => (P.front ? [q[0], q[1], q[2] - (q[0] + ba * 0.8) * 1.1] : q)), rs = [1.5, 1.15, 0.75, 0.34], e = pts[3];
-      S.tube({ g: DG.body, reg: KR.tail, k: 0.8, smooth: true, m: (x, y, z) => (Math.hypot(x - e[0], y - e[1], z - e[2]) < 1.5 ? C2 : C) }, umbraSoil(pts, rs), rs);
+      // and a tuft of a tail, its tip lit
+      const wg = P.wag * 1.1 + (walk ? Math.sin(ph * T) * 0.5 : 0), pts = (lying ? [[-2.2, -1.2, 0], [-3.8, -1, 0.8], [-4.6, -1.3, 1.8]] : [[-ba * 0.8, -1.5 - lift, 0], [-ba - 1.3, -1.5 - lift, wg * 0.4], [-ba - 2.2, -2.9 - lift, wg]]).map((q) => (P.front ? [q[0], q[1], q[2] - (q[0] + ba * 0.8) * 1.15] : q)), rs = [1.1, 0.95, 0.5], e = pts[2];
+      S.tube({ g: DG.body, reg: KR.tail, k: 0.8, smooth: true, clean: true, m: (x, y, z) => (Math.hypot(x - e[0], y - e[1], z - e[2]) < 1.1 ? C2 : C) }, umbraSoil(pts, rs), rs);
     }
-    // small soft arms, a mitten at the end, up when it's happy
+    // two nubs of arms, up when it's happy
     for (const s of [-1, 1]) {
-      const l = { ...limb(s), g: s > 0 ? DG.arm : DG.armF }, sw = walk ? Math.sin((ph + (s > 0 ? 0.5 : 0)) * T) * 0.8 : 0, J = F([ba * 0.25, cy - bb * sq * 0.42, s * bw * 0.84]);
-      const Hn = up ? F([ba * 0.5, cy - bb * 0.95, s * (bw + 2.6)]) : lying ? [ba * 1.5, -0.9, s * bw * 0.7] : bow ? F([ba * 1.1, cy + bb * 0.1, s * bw * 1.05]) : F([ba * 0.62 + sw, cy + bb * (halo ? 0.34 : 0.2), s * bw * 1.12]);
-      S.tube(l, [J, lerp3(J, Hn, 0.55), Hn], [0.95, 0.86, 1]);
+      const l = { ...limb(s), g: s > 0 ? DG.arm : DG.armF }, sw = walk ? Math.sin((ph + (s > 0 ? 0.5 : 0)) * T) * 0.6 : 0, J = F([ba * 0.2, cy - bb * sq * 0.3, s * bw * 0.86]);
+      const Hn = up ? F([ba * 0.6, cy - bb * 0.62, s * (bw + 1.9)]) : lying ? [ba * 1.5, -0.8, s * bw * 0.8] : bow ? F([ba * 1.1, cy + bb * 0.1, s * bw]) : F([ba * 0.5 + sw, cy + bb * 0.3, s * bw * 1.12]);
+      S.tube(l, [J, Hn], [0.8, 0.86]);
     }
-    mid = F([0, cy, 0]); N = F([0.35, -bb * sq * 1.86 - hd[1] * (lying ? 0.4 : 0.72), 0]);
-    if (lying) N = [ba * 0.9, Math.min(-hd[1] * 0.98, N[1] + 1.4), 0];
-    if (sniff) { N[0] += 1.4; N[1] += 1.2; } if (P.breath) N[1] -= 0.25; if (up) N[1] -= 0.3;
+    mid = F([0, cy, 0]); N = F([0.3, -bb * sq * 1.7 - hd[1] * 0.74, 0]);
+    if (lying) N = [ba * 0.7, -hd[1] * 1.0, 0];
+    if (sniff) { N[0] += 0.9; N[1] += 0.7; } if (P.breath) N[1] -= 0.25; if (up) N[1] -= 0.3;
   }
-  const H = dinoFrame(N, (sleep ? 0.2 : bow ? 0.3 : sniff ? 0.3 : up ? -0.12 : 0) - P.open * 0.2, P.look), face = umbraHead(S, H, g, P, C, C2), nk = P.belly ? [bb * 0.8, -bw * 0.9, 0] : [(N[0] + mid[0]) / 2, N[1] + hd[1] * 0.9, 0];
-  return { face, spine: [mid, N], shin: 0, body: [mid, P.front ? bw * 1.7 : ba * 1.2, bb * sq], neck: P.belly ? [nk, [nk[0] + 1, nk[1], 0], bw * 0.7] : [nk, [nk[0], nk[1] - 1, 0], (P.front ? bw : ba) * 0.84] };
+  const H = dinoFrame(N, (sleep ? 0.16 : bow ? 0.26 : sniff ? 0.24 : up ? -0.1 : 0) - P.open * 0.16, P.look), face = umbraHead(S, H, g, P, C, C2), nk = P.belly ? [bb * 0.8, -bw * 0.9, 0] : [(N[0] + mid[0]) / 2, N[1] + hd[1] * 0.98, 0];
+  return { face, spine: [mid, N], shin: 0, body: [mid, P.front ? bw * 1.7 : ba * 1.2, bb * sq], neck: P.belly ? [nk, [nk[0] + 1, nk[1], 0], bw * 0.7] : [nk, [nk[0], nk[1] - 1, 0], (P.front ? bw : ba) * 0.9] };
 }
-// THE PROWLER: a slim cat of a thing, deep in the chest, high on soft paws, its tail a long curl with the lamp on it
+// THE PROWLER: a kitten of a thing, a loaf on four short paws, its tail straight up with the lamp on the end
 function umbraProwl(S, g, P, C, C2, M) {
-  const { o, limb, paw, br, sleep, lying, sit, beg, bow, sniff, walk, up, T } = M, { ph } = P, hd = g.head, bl = g.bl, bob = walk ? Math.cos(ph * T * 2) * 0.2 : 0, rise = beg ? 3 : 0;
-  let hy = -g.hy + bob, sy = -g.hy - 0.5 - bob; if (sit || beg) { hy = -2.7; sy -= 0.4 + rise; } if (lying) { hy = -2.5; sy = -2.6; } if (bow) sy = -4; if (P.base === 'hop') { hy += 0.8; sy += 0.8; }
-  const hx = sit || beg ? -bl * 0.66 : -bl, sx = sit || beg ? bl * 0.62 : bl, B = dinoFrame([(hx + sx) / 2, (hy + sy) / 2, 0], Math.atan2(sy - hy, sx - hx)), hl = Math.hypot(sx - hx, sy - hy) / 2;
-  S.egg(o, B, [0, -0.1, 0], hl + 1.6, 2.3 * (1 + br), 2.2 * (1 + br)); S.egg(o, B, [-hl, 0, 0], 2.7, 2.65, 2.4); S.egg(o, B, [hl, 0.1, 0], 2.5, 2.8, 2.5);
+  const { o, limb, paw, br, sleep, lying, sit, beg, bow, sniff, walk, up, T } = M, { ph } = P, hd = g.head, bl = g.bl, bob = walk ? Math.cos(ph * T * 2) * 0.2 : 0, rise = beg ? 1.6 : 0;
+  let hy = -g.hy + bob, sy = -g.hy - 0.2 - bob; if (sit || beg) { hy = -2.1; sy -= 0.3 + rise; } if (lying) { hy = -2; sy = -2; } if (bow) sy = -2.6; if (P.base === 'hop') { hy += 0.5; sy += 0.5; }
+  const hx = sit || beg ? -bl * 0.7 : -bl, sx = sit || beg ? bl * 0.6 : bl, B = dinoFrame([(hx + sx) / 2, (hy + sy) / 2, 0], Math.atan2(sy - hy, sx - hx)), hl = Math.hypot(sx - hx, sy - hy) / 2;
+  const O = { ...o, over: umbraMarks(P, B, C, C2, [[-hl * 0.85, -0.5, 1.95, 0.85], [hl + 1.9, 0.5, 0, 0.8]], 0, 2.2, 0.8) };
+  S.egg(O, B, [0, 0, 0], hl + 1.5, 2 * (1 + br), 2 * (1 + br)); S.egg(O, B, [-hl, 0, 0], 2.1, 2.1, 2.1); S.egg(O, B, [hl, 0, 0], 2, 2.1, 2);
   // the tail, and the lamp it carries
-  const wg = P.wag * 1.8 + (walk ? Math.sin(ph * T) * 1.1 : P.breath ? 0.5 : 0), t0 = B([-hl - 2, -0.6, 0]), k = P.front ? 1.4 : 0;
-  const pts = (lying ? [[0, 0, 0], [-2.6, 1.4, 1], [-4.2, 2, 3], [-3.6, 2, 5], [-1.4, 2, 5.8]] : [[0, 0, 0], [-2.8, 0.9, 0], [-5, -0.8, wg * 0.4], [-5.6, -4.4, wg * 0.8], [-4, -7.4, wg], [-1.8, -8, wg]]).map(([x, y, z]) => [t0[0] + x, t0[1] + y, z - x * k]), rs = pts.map((_, i) => 1.15 - i * 0.12), e = pts[pts.length - 1];
-  S.tube({ g: DG.tail, m: 'coat', bare: true, reg: KR.tail, k: 1 }, umbraSoil(pts, rs), rs); umbraLamp(S, { g: DG.gear + 10, reg: KR.tail }, e, 1.65, C2);
-  // four slim legs on round paws
+  const wg = P.wag * 1.4 + (walk ? Math.sin(ph * T) * 0.7 : P.breath ? 0.4 : 0), t0 = B([-hl - 1.4, -0.7, 0]), k = P.front ? 2 : 0;
+  const pts = (lying ? [[0, 0, 0], [-1.8, 1, 0.8], [-2.8, 1.4, 2.2], [-2, 1.4, 3.6]] : [[0, 0, 0], [-1.7, -0.3, 0], [-2.7, -2.2, wg * 0.4], [-2.4, -4.2, wg * 0.8], [-1.5, -5.4, wg]]).map(([x, y, z], i) => (P.front && !lying && i > 2 ? [x - (i - 2) * 0.75, y * 0.72, z] : [x, y, z])).map(([x, y, z]) => [t0[0] + x, t0[1] + y, z - x * k]), rs = pts.map((_, i) => 0.95 - i * 0.1), e = pts[pts.length - 1];
+  S.tube({ g: DG.tail, m: 'coat', bare: true, smooth: true, clean: true, reg: KR.tail, k: 1 }, umbraSoil(pts, rs), rs); umbraLamp(S, { g: DG.gear + 10, reg: KR.tail }, e, 1.3, C2);
+  // four short legs, round paws
   for (const s of [-1, 1]) for (const hind of [true, false]) {
-    const l = limb(s), z = s * (P.front ? 1.95 : 1.4), J = B([hind ? -hl : hl, 0.6, z]), ph1 = (hind ? 0 : 0.25) + (s > 0 ? 0 : 0.5);
-    if (P.belly) { const q = [J[0] + 0.4, J[1] - 5.2 + (hind ? 0.5 : 0), z * 1.2]; S.tube({ ...l, dim: s < 0 ? 0.2 : 0 }, [J, q], [1.3, 0.95]); continue; }
-    if (hind && (sit || beg || lying)) { S.egg({ ...l, k: 1.4 }, dinoFrame([J[0] + 0.7, -2, s * 2.1]), [0, 0, 0], 2.6, 1.95, 1.2); paw(l, [J[0] + 2.6, -0.8, s * 2.4], 1.2); continue; }
-    if (lying) { S.tube(l, [J, [J[0] + 2.8, -1, z * 1.3]], [1.3, 1]); paw(l, [J[0] + 3.4, -0.8, z * 1.3], 1.2); continue; }
-    if (!hind && (beg || (up && s > 0 && P.front))) { const q = [J[0] + 2.6, J[1] + 0.8, z * 1.3]; S.tube(l, [J, [J[0] + 1.2, J[1] + 1.8, z * 1.2], q], [1.3, 1.05, 0.9]); paw(l, q, 1.1, -0.4); continue; }
-    let fx = s > 0 ? -0.5 : 0.9, h = 0; if (walk) [fx, h] = dinoStep(ph + ph1, g.stride, 1.5); if (bow && !hind) fx += 2.4;
-    const A = [J[0] + fx, -0.95 - h, z], len = -J[1] * 0.505, K = dinoBend(J, A, len, len, hind ? 1 : -1);
-    S.tube(l, [J, K, A], [hind ? 1.7 : 1.35, 1.02, 0.86]); paw(l, [A[0] + 0.2, A[1] + 0.2, z], 1.2, h ? 0.3 : 0);
+    const l = limb(s), z = s * (P.front ? 1.35 : 1.15), J = B([hind ? -hl : hl, 0.5, z]), ph1 = (hind ? 0 : 0.25) + (s > 0 ? 0 : 0.5);
+    if (P.belly) { S.tube({ ...l, dim: s < 0 ? 0.2 : 0 }, [J, [J[0] + 0.3, J[1] - 3.2 + (hind ? 0.4 : 0), z * 1.3]], [1.05, 0.95]); continue; }
+    if (hind && (sit || beg || lying)) { S.egg({ ...l, k: 1.2 }, dinoFrame([J[0] + 0.4, -1.5, s * 1.5]), [0, 0, 0], 1.8, 1.45, 1); paw(l, [J[0] + 1.7, -0.7, s * 1.8], 1); continue; }
+    if (lying) { paw(l, [J[0] + 2, -0.7, z * 1.3], 1.05); continue; }
+    if (!hind && (beg || (up && s > 0 && P.front))) { const q = [J[0] + 1.7, J[1] + 0.2, z * 1.5]; S.tube(l, [J, q], [1, 0.95]); continue; }
+    let fx = s > 0 ? -0.2 : 0.5, h = 0; if (walk) [fx, h] = dinoStep(ph + ph1, g.stride, 1); if (bow && !hind) fx += 1.3;
+    S.tube(l, [J, [J[0] + fx, -0.95 - h, z]], [1.15, 0.95]); paw(l, [J[0] + fx + 0.1, -0.75 - h, z], 1.08, h ? 0.3 : 0);
   }
-  // the head up off its shoulders, a ruff between
-  let N = [sx + 2.5, sy - hd[1] * 0.92, 0]; if (sit || beg) N[0] -= 0.7; if (lying) N = [sx + 3.6, -hd[1] * 0.98, 0]; if (bow || sniff) N = [sx + 4, -hd[1] * (sniff ? 1.1 : 1.02), 0];
-  if (P.breath || up) N[1] -= 0.25; if (P.front && !P.belly) N[1] -= 0.8;
-  const nk = lerp3([sx + 0.6, sy - 0.8, 0], N, 0.34);
-  S.tube({ ...o, bare: true, k: 1.6 }, [[sx, sy, 0], N], [2.4, 2.1]);
-  const H = dinoFrame(N, (sleep ? 0.16 : sniff ? 0.24 : bow ? 0.1 : up ? -0.1 : 0) - P.open * 0.2, P.look), face = umbraHead(S, H, g, P, C, C2), mid = B([0, 0, 0]);
-  return { face, spine: [B([-hl - 2.6, 0, 0]), mid, B([hl + 2, 0, 0])], shin: 0, body: [mid, hl + 1.4, 2.4], neck: [nk, lerp3(nk, N, 0.2), 2.3] };
+  // the head sits right on its shoulders
+  let N = [sx + 1.3, sy - hd[1] * 0.86, 0]; if (sit || beg) N[0] -= 0.5; if (lying) N = [sx + 1.9, -hd[1] * 1.0, 0]; if (bow || sniff) N = [sx + 2.2, -hd[1] * (sniff ? 1.14 : 1.02), 0];
+  if (P.breath || up) N[1] -= 0.25; if (P.belly) N[0] += 1.6;
+  const H = dinoFrame(N, (sleep ? 0.14 : sniff ? 0.2 : bow ? 0.1 : up ? -0.1 : 0) - P.open * 0.16, P.look), face = umbraHead(S, H, g, P, C, C2), mid = B([0, 0, 0]), nk = [sx + 0.5, Math.min(-1.6, N[1] + hd[1] * 1.0), 0];
+  return { face, spine: [B([-hl - 2, 0, 0]), mid, B([hl + 2, 0, 0])], shin: 0, body: [mid, hl + 1.4, 2], neck: [nk, [nk[0], nk[1] - 1, 0], 2] };
 }
-/* ITS FACE, painted: two lit eyes facing you (the near one side on), and a small mouth in the middle, a smile shut and a
-   little round o open; never a jaw */
-function umbraFace(p, D, G, F, k, S, has, C, keepC, front) {
+/* ITS FACE, painted: two big lit eyes facing you (the near one side on), and a small mouth tucked between them, a smile
+   shut and a little round o open; never a jaw */
+function umbraFace(p, D, G, F, k, S, has, C, keepC) {
+  const front = !F.side; // (on its back it lies side on)
   const at = (q) => { const v = D.at(F.H(q)); return [Math.round(v[0]), Math.round(v[1]), v[2]]; }, ok = (x, y) => x >= 0 && y >= 0 && x < p.W && y < p.H && [KR.head, KR.dot].includes(p.reg[y * p.W + x]);
-  const put = (x, y, c) => { if (ok(x, y)) p.put(x, y, c, KR.dot); }, ink = lum(C) < 0.3 ? tone(C, 0.55) : tone(C, -0.6), shut = (m) => m === 'blink' || has(m), eyeC = lum(C) < 0.5 ? KIN_EYE_LIGHT[1] : KIN_EYE; // (lit on any dark coat, so a shut eye shows too)
+  const put = (x, y, c) => { if (ok(x, y)) p.put(x, y, c, KR.dot); }, ink = lum(C) < 0.3 ? tone(C, 0.62) : tone(C, -0.6), shut = (m) => m === 'blink' || has(m), eyeC = lum(C) < 0.5 ? KIN_EYE_LIGHT[1] : KIN_EYE; // (lit on any dark coat, so a shut eye shows too)
   if (k.body === 'Grey muzzle') { const c = at(F.snout), r = F.sl * D.u; kinTint(p, [KR.head], (x, y) => (x - c[0]) ** 2 + ((y - c[1]) * 1.25) ** 2 < r * r, (x, y, col) => mix(col, '#dcd9d2', 0.55)); for (let i = 0; i < p.col.length; i++) if (p.reg[i] === KR.head) p.was[i] = p.col[i]; }
-  F.eyes.slice(0, front ? 2 : 1).forEach((q, i) => { const [x, y] = at(q), dir = i ? 1 : -1; kinEye(p, x, y, k, k.body === 'One eye' && !i ? shut : has, C, eyeC, k.eyes === 'Wink' && i === (front ? 1 : 0), dir); kinCheek({ put }, x + (front ? dir : 1), y + 4, k, dir); });
-  const [x, y] = at(F.lip), l = front ? 0 : -1;
-  if (F.open) { const r = F.open > 0.3 ? 2 : 1; for (let j = 0; j <= r + 1; j++) for (let i = -r; i <= r; i++) if (!(Math.abs(i) === r && (j === 0 || j === r + 1))) put(x + l + i, y + j, j > r - 1 && Math.abs(i) < r ? KIN_TONGUE : KIN_MOUTH); }
+  const E = F.eyes.slice(0, front ? 2 : 1).map(at), cx = front ? Math.round((E[0][0] + E[1][0]) / 2) : 0;
+  // facing you, the eyes sit the same way off the middle and on one row
+  if (front) { const d = Math.round(Math.abs(E[1][0] - E[0][0]) / 2), a = Math.sign(E[1][0] - E[0][0]), y = Math.min(E[0][1], E[1][1]); E[0] = [cx - a * d, y]; E[1] = [cx + a * d, y]; }
+  E.forEach(([x, y], i) => { const dir = front ? Math.sign(x - cx) || 1 : -1; kinEye(p, x, y - (['happy', 'blink', 'sleep', 'yawn'].some(has) ? 1 : 0), k, k.body === 'One eye' && !i ? shut : has, C, eyeC, k.eyes === 'Wink' && i === (front ? 1 : 0), dir); for (const j of k.cheeks === 'Blush' || !k.cheeks ? [0, 1] : [0]) kinCheek({ put }, x + dir * (front ? 2 + j : 1 + j), y + 3, k, dir); });
+  const [lx, y] = front ? [cx, E[0][1] + 2] : at(F.lip), x = lx;
+  if (F.open) { const r = F.open > 0.3 ? 1 : 0; for (let j = 0; j <= r + 1; j++) for (let i = -1; i <= 1; i++) if (!(i && j === r + 1)) put(x + i, y + j, j > r - (r ? 0 : -1) && !i ? KIN_TONGUE : KIN_MOUTH); }
   else {
-    put(x + l - 2, y, ink); put(x + l - 1, y + 1, ink); put(x + l, y + 1, ink); put(x + l + 1, y + 1, ink); put(x + l + 2, y, ink);
-    if (has('tongue') || k.mouth === 'Blep') put(x + l, y + 2, KIN_PINK);
-    else if (k.mouth === 'Tongue out') { put(x + l, y + 2, KIN_PINK); put(x + l + 1, y + 2, KIN_PINK); put(x + l, y + 3, KIN_TONGUE); put(x + l + 1, y + 3, KIN_TONGUE); }
-    else if (k.mouth === 'Grin') for (const i of [-1, 0, 1]) { put(x + l + i, y, ink); put(x + l + i, y + 1, KIN_WHITE); put(x + l + i, y + 2, ink); }
-    else if (k.mouth === 'Fang') { put(x + l + 1, y + 2, KIN_WHITE); }
+    // side on, the far half of the smile goes round the cheek
+    put(x - 1, y, ink); put(x, y + 1, ink); put(x + 1, y, ink);
+    if (has('tongue') || k.mouth === 'Blep') put(x, y + 2, KIN_PINK);
+    else if (k.mouth === 'Tongue out') { put(x, y + 2, KIN_PINK); put(x + 1, y + 2, KIN_PINK); put(x, y + 3, KIN_TONGUE); put(x + 1, y + 3, KIN_TONGUE); }
+    else if (k.mouth === 'Grin') { for (const i of [-1, 0, 1]) { put(x + i, y, ink); put(x + i, y + 1, KIN_WHITE); put(x + i, y + 2, ink); } put(x - 2, y, ink); put(x + 2, y, ink); }
+    else if (k.mouth === 'Fang') put(x + 1, y + 1, KIN_WHITE);
   }
   keepC.push(ink, eyeC, KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_TONGUE, kinIrisHex(k), '#a8664a', '#f6b8c6');
 }
@@ -15193,9 +15197,9 @@ function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
   if (!belly) {
     const [n0, n1, nr] = A.neck, a0 = D.at(n0), a1 = D.at(n1), L = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1, px = -(a1[1] - a0[1]) / L * nr * u, py = (a1[0] - a0[0]) / L * nr * u, [c, rx, ry] = A.body, bc = D.at(c);
     // what goes round the neck goes under the jaw, the arms and a frill
-    const over = ['Collar', 'Bell', 'Bandana', 'Scarf'].includes(k.wear) ? [...p.reg].map((r, i) => ([KR.head, KR.dot, KR.ear].includes(r) || (r === KR.near && g.skull !== 'cera') || (r === KR.tail && g.skull === 'cera') ? [i, p.col[i], r] : 0)).filter(Boolean) : [];
+    const over = ['Collar', 'Bell', 'Bandana', 'Scarf'].includes(k.wear) ? [...p.reg].map((r, i) => ([KR.head, KR.dot, KR.ear].includes(r) || (r === KR.near && g.skull !== 'cera' && !g.kind) || (r === KR.tail && g.skull === 'cera') ? [i, p.col[i], r] : 0)).filter(Boolean) : [];
     const crown = D.at(A.face.H(A.face.crown)), bow = D.at(A.face.H(A.face.bow));
-    kinWearAt(p, k, { front, s: 1.7, neck: [a0[0] + px, a0[1] + py, a0[0] - px, a0[1] - py].map(Math.round), top: [crown[0], crown[1], ...g.hat], ear: bow,
+    kinWearAt(p, k, { front, s: g.kind ? 1.2 : 1.7, neck: [a0[0] + px, a0[1] + py, a0[0] - px, a0[1] - py].map(Math.round), top: [crown[0], crown[1], ...g.hat], ear: bow,
       vest: (x, y) => Math.abs(x - bc[0] - (front ? rx * u * 0.1 : 0)) < rx * u * (front ? 0.36 : 0.5) && y < bc[1] + ry * u * 0.72, vdot: [Math.round(bc[0]), Math.round(bc[1] - ry * u * 0.4)] }, keepC);
     for (const [i, col, r] of over) { p.col[i] = col; p.reg[i] = r; }
   }
