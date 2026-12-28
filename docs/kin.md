@@ -1,5 +1,25 @@
 # Kin, your Mini's companion
 
+## The other theropods, redrawn (2026-12-27)
+
+Zoe, of the T. rex below: "now give the other therapods the same treatment". The
+Utahraptor, the Velociraptor and the Allosaurus, on the T. rex's build and each its own animal.
+
+- **One skull builder, a profile each** (`DINO_SKULL`: `rex`, `allo`, `raptor`, drawn by
+  `dinoRexSkull`). The Allosaurus's is longer and lower with a horn before each eye; a
+  raptor's has a round braincase and a slender, scooped snout.
+- **The raptors are feathered** (`plume`): a crest swept back, a folded wing a shade darker
+  than the coat with its ends in the second colour, a barred frond at the tail's end. The
+  sickle claw is pale and held up. The feathers are `KR.ear`, so the coat never tints them.
+- **The Allosaurus's arms** (`arm: 'claws'`) are strong, three fingers each, clawed.
+- **The Velociraptor is modelled at 1.25** (`KIN_GROW_OWN`), it was 1: too few pixels for a
+  face. Still clearly the smaller raptor (the Utahraptor is 1.5).
+- Under stripes and spots their undersides are a paler shade of the coat (`dinoUnder`).
+- No brow over a happy eye, the T. rex's too: together they drew an X.
+- New ones start with Big eyes; a kept one keeps its own.
+- The hadrosaurs share the rig but not the look, and the Archaeopteryx is on the birds' rig.
+  Neither was touched, nor any other dinosaur.
+
 ## The T. rex, redrawn (2026-12-27)
 
 Zoe: "redesign the trex kin. id like for its features to be clearer and for it to be
@@ -19,7 +39,7 @@ refderences". It was a small wedge of a head on a lizard's body, its arms lost i
 - **Facing you** the body turns further and the head less (`turn`, `look`), so its snout
   shows and both eyes do. A new one starts with Big eyes; a kept one keeps its own.
 - A collar or scarf goes under its jaw; its Santa hat is cut to its head (`A.top`'s fourth).
-- The other dinosaurs are pixel for pixel as they were. They want the same treatment.
+- The other theropods followed the same day (above). The rest want the same treatment.
 
 ## The gynandromorph (2026-12-27)
 
