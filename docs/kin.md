@@ -299,8 +299,9 @@ animal (`kmSet('family', …)`); the family you're in does nothing.
 Before (2026-12-20 to 2026-12-22): a full-width pill (`.km-fam`) with the
 family's glyph and a chevron that raised a sheet of the families, each with a
 line of who's in it (`kmFams`, `kinFamilyLine`). Before that, pills of names.
-The glyphs are `KIN_FAMILY_GLYPH`, Tria's line icons: a paw, a songbird, a
-tortoise, a frog, a fish, a sauropod, a butterfly, a sparkle for Mythical. A new
+The glyphs are `KIN_FAMILY_GLYPH`, Tria's line icons: a paw, a round songbird, a
+tortoise, a frog, a fish, a T. rex (both redrawn 2026-12-27, Zoe: "redesign
+birds and dinosaurs icon"; they were a thinner bird and a sauropod), a butterfly, a sparkle for Mythical. A new
 family needs its glyph there, or it wears the sparkle.
 
 ## The big cats' coats, redrawn (2026-12-22)
