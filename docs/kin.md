@@ -1,5 +1,29 @@
 # Kin, your Mini's companion
 
+## The four-legged ones, redrawn, and no Parasaurolophus (2026-12-27)
+
+Zoe: "now maiasaur, trike and brachi, and remove parasaurolophus", and "since their four
+legged that may need a sligtly different approach". So not the T. rex's build: a rig of
+their own, `dinoFour` (`fx` `cera`, `hadro`, `sauro`).
+
+- **The body** is a barrel with a rump and a chest (`rump`, `chest`), the pale underside
+  modelled chin to tail, and four legs you can count: the far two stand off the near ones
+  (`stance`), a foreleg its own thickness (`lf`), each leg bending (`bend`).
+- **The skulls** are profiles in `DINO_SKULL` on `dinoRexSkull`, with no teeth and a horn
+  `beak` where there is one.
+- **The Triceratops**: the frill is a real shield (`DINO_FRILL`, `dinoFrill`), a fan side on
+  and a full round behind the face, bone knobs round it, its panel the second colour. Facing
+  you it tips its face up and the frill stands back up behind it, or it scowled at its feet.
+  Its hat and bow sit on the frill, a scarf goes under it.
+- **The Maiasaura** walks on all fours now: a long gentle face, a broad pale bill, a small
+  solid crest. Its species `plan` is still `biped`, so its patterns and wear are the same.
+- **The Brachiosaurus**: a curved neck, tall forelegs and a sloping back, a dome over the
+  eyes with its nose on it, round dapples (`dinoRexCoat`'s `round`).
+- New ones start with Big eyes; a kept one keeps its own.
+- **The Parasaurolophus is gone.** A kept one comes back a Maiasaura, the other duckbill,
+  its name, coat and eyes kept (`KIN_RENAMED`). 77 species now.
+- The Stegosaurus and the Ankylosaurus are still on the old rig (`dinoGiant`), not redrawn.
+
 ## The other theropods, redrawn (2026-12-27)
 
 Zoe, of the T. rex below: "now give the other therapods the same treatment". The
@@ -17,8 +41,7 @@ Utahraptor, the Velociraptor and the Allosaurus, on the T. rex's build and each 
 - Under stripes and spots their undersides are a paler shade of the coat (`dinoUnder`).
 - No brow over a happy eye, the T. rex's too: together they drew an X.
 - New ones start with Big eyes; a kept one keeps its own.
-- The hadrosaurs share the rig but not the look, and the Archaeopteryx is on the birds' rig.
-  Neither was touched, nor any other dinosaur.
+- The Archaeopteryx is on the birds' rig and wasn't touched.
 
 ## The T. rex, redrawn (2026-12-27)
 
