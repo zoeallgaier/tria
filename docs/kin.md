@@ -1,5 +1,18 @@
 # Kin, your Mini's companion
 
+## The dinosaurs' legs, apart (2026-12-28)
+
+Zoe: "dino legs are too close together on the fron45deg view", "they all need a thigh gap essentially lol". Facing
+you, the near foot stepped towards the far one, which used up the width of the hips, and on four legs the far
+hind leg landed right beside the near fore one, a clump. Now they are set apart as the camera sees them (`apart`):
+
+- **On two legs** (`dinoThero`, the flyers too): `hipD` and `footD` are how far a hip and a foot are to their side on
+  screen, the near leg back and the far one ahead, the thighs a fifth slimmer. Daylight from the ankles up.
+- **On four** (`dinoFour`): each pair is far enough apart that the far hind leg falls in line behind the near fore
+  one, so three clear columns show.
+- **The Quetzalcoatlus** stands on its hands too: they are set wider, its feet between them.
+- Facing you only. Side on, sitting and lying are as they were.
+
 ## An animal's fact, off the Species step (2026-12-28)
 
 Zoe: "remove the fun facts from the species page and style them like the 'i' on mini heights. make the I icon a
