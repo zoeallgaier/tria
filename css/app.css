@@ -10808,34 +10808,6 @@ html[data-chrome="native"] .nb-head { --nb-up: max(0px, var(--native-postbar-lif
   animation: nb-idle 4.2s step-end infinite;
 }
 .nb-mini-px.is-waving { animation: nb-wave 1.9s 0.4s step-end; }
-/* THEIR KIN beside them (2026-12-27), at the Mini's own scale, its feet on the
-   same ground. It stands off the head's foot, not its top, so it stays whole
-   as the keys come up. Four frames: sitting, a blink, happy, happy with a wag
-   (the city's KIN_CARD_FRAMES). */
-.nb-kin {
-  flex: 0 0 auto; align-self: flex-end;
-  display: flex; align-items: flex-end; justify-content: center;
-  min-width: 44px; min-height: 44px; border: 0; background: none;
-  margin: 0 0 0 calc(-0.9rem - 6px);   /* the head's gap and most of the Mini's air */
-  padding: 0 0 calc(var(--nb-air) + max(95px, var(--mh) * 2px) - var(--mh) * 2px);
-  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
-  animation: nb-rise 0.36s 0.18s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
-}
-.nb-kin:focus { outline: none; }
-.nb-kin:focus-visible { outline: 2px solid var(--heart); outline-offset: -2px; border-radius: 12px; }
-.nb-kin-px {
-  display: block; width: calc(var(--kw) * 2px); height: calc(var(--kh) * 2px);
-  background: 0 0 / 400% 100% no-repeat;
-  image-rendering: pixelated;
-  animation: nb-kin-idle 4.2s 1.3s step-end infinite;
-}
-.nb-kin-px.is-glad { animation: nb-kin-glad 1.5s 0.6s step-end; }
-@keyframes nb-kin-idle { 0%, 100% { background-position-x: 0; } 94% { background-position-x: 33.3333%; } 97.5% { background-position-x: 0; } }
-@keyframes nb-kin-glad {
-  0%, 24%, 48%, 72% { background-position-x: 66.6667%; }
-  12%, 36%, 60%, 84% { background-position-x: 100%; }
-  100% { background-position-x: 0; }
-}
 .nb-name {
   margin: 0;
   font-family: var(--font-title); font-style: italic; font-size: 1.5rem; line-height: 1.15;
@@ -10847,9 +10819,7 @@ html[data-chrome="native"] .nb-head { --nb-up: max(0px, var(--native-postbar-lif
 /* the slant of a first letter leans out of its box, which the ellipsis clips */
 .nb-name { margin-left: -4px; padding-left: 4px; }
 .nb-who > * { flex-shrink: 0; }
-/* one line of them: beside a wide Kin a stat with no room goes whole */
-.nb-head .nb-stats { margin: 0.15rem 0; height: 1.3rem; overflow: hidden; row-gap: 0.5rem; align-items: flex-start; }
-.nb-kin ~ .nb-who .nb-stats { column-gap: 0.65rem; }
+.nb-head .nb-stats { margin: 0.15rem 0; }
 /* in the middle while there is room, from the top once there isn't */
 .nb-who {
   flex: 1 1 auto; min-width: 0; align-self: flex-start;
@@ -10869,9 +10839,8 @@ html[data-chrome="native"] .nb-head { --nb-up: max(0px, var(--native-postbar-lif
 }
 /* the arm up and still, as in the city */
 @media (prefers-reduced-motion: reduce) {
-  .nb-mini, .nb-kin, .nb-who, .nb-mini-px, .nb-mini-px.is-waving, .nb-kin-px, .nb-kin-px.is-glad { animation: none; }
+  .nb-mini, .nb-who, .nb-mini-px, .nb-mini-px.is-waving { animation: none; }
   .nb-mini-px { background-position-x: 75%; }
-  .nb-kin-px { background-position-x: 66.6667%; }
 }
 .nb-profile {
   position: absolute; top: 0; right: -0.4rem;

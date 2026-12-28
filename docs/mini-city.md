@@ -360,11 +360,7 @@ and shrinks as the keys come up. The same day (Zoe: "make the mini smaller and m
 header is a better size") it went from three times its size, cut at the hips, to twice, whole, and the profile's info
 came back small beside it (`.nb-who`): name, @handle and pronouns, the stat line, the bio in one line. `--nb-air` (10px) is
 the room under it all, over the line (Zoe: "fix up bottom header padding"), and the Mini has 10px more on each side
-(`.nb-mini`, Zoe: "give the minis more side padding"). **The Kin they have out stands beside their Mini**
-(2026-12-27, Zoe: "make sure kin are included on the mini city chat headers"): the hi carries it as `kin` (`hiKin`,
-its card's `kinStrip`), drawn at the Mini's own scale with its feet on the same ground (`.nb-kin`), glad once as they
-wave, then blinking; a tap pets it. It stands off the head's foot, so it stays whole as the keys come up. No Kin out,
-no gap. The stat line is one line, and a stat with no room goes whole. No faces beside the messages. Their profile is
+(`.nb-mini`, Zoe: "give the minis more side padding"). No faces beside the messages. Their profile is
 an icon in the panel's top right (`.nb-profile`), then the DM as the chat page draws it (`threadHtml`,
 `patchThread`, `wireMessages`, its `.chat-head` hidden; their bubbles `--surface-2`, since a bubble's
 `--surface` is the sheet's own panel, Zoe 2026-12-12: "the other persons chats on mini menus are falling into the

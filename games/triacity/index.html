@@ -8896,10 +8896,6 @@ function hiStrip(m) {
     return { src: c.toDataURL('image/png'), w, h, n: S.length };
   } catch { return null; }
 }
-// their Kin for the same head: its card's strip (kinStrip) and its name; null with none out
-function hiKin(K) {
-  try { const k = outKin(K); return k ? { ...kinStrip(k), n: 4, name: k.name } : null; } catch { return null; }
-}
 function sayHi(w) {
   if (w.act.chat) endChat(w.act.chat, true);
   w.act.fid = null; waveOf(w.act, 1.4, true, 0.28); emote(w.act, 'hi', 2.4, 0.3);
@@ -8910,8 +8906,7 @@ function sayHi(w) {
   // the message bar standing where the pad is (openNeighbourSheet). Out of Tria, and for you, the card as before
   if (inTria && w.r.id !== me.id && w.r.username) {
     buzz('pick'); closeCard(); if (player) player.goal = null;
-    // and the Kin they have out beside them (Zoe, 2026-12-27: "make sure kin are included on the mini city chat headers")
-    say({ cd: 'person', username: w.r.username, act: 'hi', hi: hiStrip(w.mini), kin: hiKin(w.r.kin) });
+    say({ cd: 'person', username: w.r.username, act: 'hi', hi: hiStrip(w.mini) });
     return;
   }
   showResident(w.r);

@@ -24827,11 +24827,8 @@
      chat page draws it, and the chat page's message bar at the foot, standing where the pad was. What is sent is
      a message in your chat with them in Messages; no chat is made until the first one goes.
      `hi` is the city's hiStrip, `{src, w, h, n}`: n frames side by side, each w by h, in the order app.css's
-     nb-wave and nb-idle read them. Without one the name stands alone. A tap on the Mini waves again.
-     `pal` is the Kin they have out, the same way (hiKin, `{src, w, h, n, name}`, four frames for nb-kin-idle and
-     nb-kin-glad), standing beside their Mini at the same scale (Zoe, 2026-12-27: "make sure kin are included on
-     the mini city chat headers"). A tap pets it. */
-  function openNeighbourSheet(username, hi, pal, closed) {
+     nb-wave and nb-idle read them. Without one the name stands alone. A tap on the Mini waves again. */
+  function openNeighbourSheet(username, hi, closed) {
     const u = Store.user(username);
     if (!u || sheetOpen) return;
     const find = () => [...Store.chats(), ...Store.chatRequests()].find(c => c.kind === 'direct' && c.other === username) || null;
@@ -24842,20 +24839,13 @@
     const posts = Store.isPrivate(username) && !Store.isFriend(username) ? -1 : Store.postsBy(username).length;
     const stat = (ico, n, one, many) => `<span class="account-stat">${statIco(ico, n === 1 ? one : many)}<span class="account-stat-num">${n}</span></span>`;
     const side = (v) => Number.isInteger(v) && v > 0 && v <= 96;
-    const strip = (s, n) => s && typeof s === 'object' && side(s.w) && side(s.h) && s.n === n
-      && typeof s.src === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(s.src) && s.src.length < 200e3 ? s : null;
-    const mini = strip(hi, 5), kin = mini && strip(pal, 4);
-    const kinName = kin && typeof kin.name === 'string' && kin.name.trim().slice(0, 40) || 'their Kin';
+    const mini = hi && typeof hi === 'object' && side(hi.w) && side(hi.h) && hi.n === 5
+      && typeof hi.src === 'string' && /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(hi.src) && hi.src.length < 200e3 ? hi : null;
     const head =
       `<div class="nb-head"${mini ? ` style="--mw:${mini.w};--mh:${mini.h}"` : ''}>` +
         (mini
           ? `<button class="nb-mini" type="button" aria-label="Wave to ${esc(u.name)}">` +
               `<span class="nb-mini-px is-waving" style="background-image:url('${mini.src}')"></span>` +
-            `</button>`
-          : '') +
-        (kin
-          ? `<button class="nb-kin" type="button" aria-label="Pet ${esc(kinName)}" style="--kw:${kin.w};--kh:${kin.h}">` +
-              `<span class="nb-kin-px is-glad" style="background-image:url('${kin.src}')"></span>` +
             `</button>`
           : '') +
         // who they are, small beside it (Zoe, 2026-12-25: "make the mini smaller and maybe include the
@@ -24906,17 +24896,14 @@
         list = scrim.querySelector('.nb-thread');
         // out of the scroller, so the Mini and the name stay put over the messages
         items.before(scrim.querySelector('.nb-head'));
-        // each plays its greeting once, and again on a tap: the Mini waves, the Kin is glad
-        for (const [sel, on, anim] of [['.nb-mini-px', 'is-waving', 'nb-wave'], ['.nb-kin-px', 'is-glad', 'nb-kin-glad']]) {
-          const px = scrim.querySelector(sel);
-          px?.addEventListener('animationend', (e) => { if (e.animationName === anim) px.classList.remove(on); });
-          px?.parentElement.addEventListener('click', () => {
-            px.classList.remove(on);
-            void px.offsetWidth;                       // replay on a tap midway
-            px.classList.add(on);
-            hapticPick();
-          });
-        }
+        const px = scrim.querySelector('.nb-mini-px');
+        px?.addEventListener('animationend', (e) => { if (e.animationName === 'nb-wave') px.classList.remove('is-waving'); });
+        px?.parentElement.addEventListener('click', () => {
+          px.classList.remove('is-waving');
+          void px.offsetWidth;                       // replay on a tap mid-wave
+          px.classList.add('is-waving');
+          hapticPick();
+        });
         wire();
         chatLive = () => repaint(false);
         if (c && c.status === 'member') Store.markChatRead(c.id).then(syncNavDot, () => {});
@@ -34489,8 +34476,8 @@
         if (!who || who === Store.session() || Store.isBlocked(who)) return;
         // Say hi: their profile and your DM in a sheet over the city (openNeighbourSheet)
         // (as it closes the city is told, so they wave goodbye: {tria: bye})
-        // `hi` is their Mini waving, a strip of frames (the city's hiStrip), `kin` their Kin's (hiKin)
-        if (m.act === 'hi') openNeighbourSheet(who, m.hi, m.kin, () => post({ tria: 'bye', username: who }));
+        // `hi` is their Mini waving, a strip of frames (the city's hiStrip)
+        if (m.act === 'hi') openNeighbourSheet(who, m.hi, () => post({ tria: 'bye', username: who }));
         else if (m.act === 'message' && canMessage(who)) messageUser(who);
         else go('#/u/' + encodeURIComponent(who));
       } else if (m.cd === 'mini' && g.city) {
