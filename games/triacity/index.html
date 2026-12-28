@@ -2978,8 +2978,11 @@ const BOTTOM = ['Baggy', 'Flares', 'Cargo', 'Straight', 'Parachute', 'Track pant
 const WEAR = ['Clean', 'Ripped', 'Cuffed', 'Ripped + cuffed'];
 const SOCKS = ['None', 'White crew', 'Black crew', 'Striped', 'Frilly', 'Knee-high', 'Leg warmers'];
 const SHOES = ['Sneakers', 'Dad shoes', 'Court', 'Canvas', 'High-tops', 'Platforms', 'Checkers', 'Skate', 'Terrace', 'Runners', 'Boots', 'Cowboy boots', 'Loafers', 'Mary Janes', 'Ballet flats', 'Clogs', 'Shearling', 'Slides'];
-// a Mini keeps indices, so a new option only ever goes on the end (Santa, 2026-12-19)
-const HAT = ['None', 'Headphones', 'Ear defenders', 'Beanie', 'Cap', 'Backwards', 'Trucker', 'Bucket', 'Bandana', 'Durag', 'Hijab', 'Headwrap', 'Turban', 'Kippah', 'Santa'];
+// a Mini keeps indices, so a new option only ever goes on the end, and one taken out keeps its place: the last was the
+// Santa hat until 2026-12-28 (Zoe: "remove santa hat from kin and minis"). `gone` reads as None (`keptIx`), `order` is the row
+const HAT = ['None', 'Headphones', 'Ear defenders', 'Beanie', 'Cap', 'Backwards', 'Trucker', 'Bucket', 'Bandana', 'Durag', 'Hijab', 'Headwrap', 'Turban', 'Kippah', 'Retired'];
+HAT.gone = [14];
+HAT.order = HAT.map((_, i) => i).filter(i => !HAT.gone.includes(i));
 const GLASSES = ['None', 'Round', 'Square', 'Slim', 'Cat eye', 'Shades', 'Tinted'];
 const EARS = ['None', 'Studs', 'Hoops', 'Huggies', 'Stacked', 'Dangles'];
 const PIERCING = ['None', 'Nose stud', 'Nose ring', 'Septum', 'Lip ring', 'Brow bar', 'Snake bites', 'Bindi'];
@@ -3002,6 +3005,8 @@ const LISTS = {
 };
 const MINI_KEYS = Object.keys(LISTS);
 const MINI_OPTS = Object.fromEntries(MINI_KEYS.map(k => [k, LISTS[k].length]));
+// an index as kept: -1 when it's no option at all, None for one taken out
+const keptIx = (k, n) => !Number.isInteger(n) || n < 0 || n >= MINI_OPTS[k] ? -1 : LISTS[k].gone && LISTS[k].gone.includes(n) ? 0 : n;
 const optName = (k, i) => { const o = LISTS[k][i]; return Array.isArray(o) ? o[1] : o; };
 const optIx = (k, name) => LISTS[k].findIndex(o => (Array.isArray(o) ? o[1] : o) === name);
 const COLOUR_KEYS = new Set(MINI_KEYS.filter(k => Array.isArray(LISTS[k][0])));
@@ -3060,7 +3065,7 @@ const outfitOf = (m) => ({ set: Object.fromEntries(FIT_KEYS.map(k => [k, m[k]]))
 function cleanOutfits(list) {
   if (!Array.isArray(list)) return [];
   return list.filter(o => o && typeof o === 'object').slice(0, RACK_MAX)
-    .map(o => ({ set: Object.fromEntries(FIT_KEYS.map(k => [k, Number.isInteger(o[k]) && o[k] >= 0 && o[k] < MINI_OPTS[k] ? o[k] : 0])) }));
+    .map(o => ({ set: Object.fromEntries(FIT_KEYS.map(k => [k, Math.max(0, keptIx(k, o[k]))])) }));
 }
 const rackJson = (rack) => rack.map(f => f.set);
 
@@ -3151,7 +3156,7 @@ function fromNames(o, seed) {
 function cleanMini(m, seed) {
   if (m && typeof m === 'object' && m.v !== 3 && Number.isInteger(m.skin)) m = fromNames(m.v === 2 ? namesV2(m) : namesV1(m), seed);
   const s = seededMini(seed), out = { v: 3 };
-  for (const k of MINI_KEYS) { const n = m && Number.isInteger(m[k]) ? m[k] : -1; out[k] = n >= 0 && n < MINI_OPTS[k] ? n : s[k]; }
+  for (const k of MINI_KEYS) { const n = m ? keptIx(k, m[k]) : -1; out[k] = n >= 0 ? n : s[k]; }
   return out;
 }
 const miniKey = (m) => MINI_KEYS.map(k => m[k]).join('.');
@@ -3177,7 +3182,7 @@ function look(m) {
   L.bare = L.skirt || L.short;
   L.pants = !L.bare;
   L.hairHidden = HIDES_HAIR.includes(L.hat);
-  L.covers = ['Beanie', 'Cap', 'Backwards', 'Trucker', 'Bucket', 'Santa'].includes(L.hat) || L.hairHidden;
+  L.covers = ['Beanie', 'Cap', 'Backwards', 'Trucker', 'Bucket'].includes(L.hat) || L.hairHidden;
   L.sleeved = L.outer !== 'None' && L.outer !== 'Puffer vest';
   L.big = ['Hoodie', 'Sweater', 'Stripes', 'Jersey', 'Rugby', 'Kurta'].includes(L.top) || L.outer !== 'None';
   L.long = ['Hoodie', 'Sweater', 'Stripes', 'Button-up', 'Rugby', 'Turtleneck', 'Layered tee', 'Sweater vest', 'Kurta'].includes(L.top) || L.sleeved;
@@ -4099,26 +4104,6 @@ function miniPixels(m, pose = 'stand') {
       }
     }
     if (hat === 'Kippah') for (let y = -1; y <= 1; y++) for (let x = 8; x <= 15; x++) if (inE(x, y, 12, 0.8, 3.6, 1.8)) set(x, y, y === 1 ? tone(hcC, 0.24) : (x + y) % 3 === 0 ? tone(hcC, -0.16) : hcC);
-    if (hat === 'Santa') {
-      // (2026-12-19, Zoe: "add a santa hat for christmas") the beanie's crown in the hat's colour, lit up on the
-      // left, its tip rising to the right and flopping over the side to a fur pompom by the temple, and a thick
-      // fur cuff round the brow, white with a soft dither so it reads as fur and not a band. Any colour; red
-      // when it's picked (the maker)
-      const SANTA_TIP = { '-3': [14, 18], '-2': [11, 20], '-1': [8, 21], '0': [16, 21] };
-      for (let y = -3; y <= 2; y++) for (let x = 4; x <= 21; x++) {
-        const t = SANTA_TIP[y], crown = y >= -1 && inE(x, y, 12, 4.5, 7.8, 6.2);
-        if (!crown && !(t && x >= t[0] && x <= t[1])) continue;
-        set(x, y, (x <= 9 && y <= 1 && y >= -1) || (y === -3 && x <= 15) ? tone(hcC, 0.14) : (x >= 17 && y >= 1) || (y === 0 && x >= 19) ? tone(hcC, -0.2) : hcC);
-      }
-      const furC = (x, y) => (x + y * 2) % 4 === 0 ? '#e4ded3' : '#f8f5ef';
-      for (let y = 3; y <= 5; y++) for (let x = 4; x <= 19; x++) {
-        if ((y === 3 && (x < 5 || x > 18)) || (y === 5 && (x === 4 || x === 19) )) continue;
-        set(x, y, y === 5 && x % 2 ? '#d9d2c5' : furC(x, y));
-      }
-      // the pompom, round, lit up on its left
-      for (const [x, y] of [[20, 0], [21, 0], [19, 1], [20, 1], [21, 1], [22, 1], [19, 2], [20, 2], [21, 2], [22, 2], [20, 3], [21, 3]])
-        set(x, y, (x === 20 && y <= 1) || (x === 19 && y === 1) ? '#ffffff' : (x >= 21 && y >= 2) || y === 3 ? '#ddd6ca' : '#f4f0e8');
-    }
   }
   /* 19, EARS: earrings, hearing aids and a cochlear implant, over the hair (not under a hijab) */
   // (2026-12-16) not under a headphone's cup either: earrings and aids had been drawn on top of the cups
@@ -4429,8 +4414,6 @@ function tinyPixels(m, pose = 'stand') {
   if (hat === 'Headwrap') for (let y = -2; y <= 2; y++) for (let x = 1; x <= 8; x++) if (Math.abs(x + 0.5 - 5) <= [1.5, 2.5, 3.5, 4, 4][y + 2]) set(x, y, (x === 4 || x === 5) && y === 0 ? tone(hcC, 0.24) : (x + y) % 3 === 0 ? tone(hcC, -0.18) : hcC);
   if (hat === 'Turban') { for (let y = -2; y <= 2; y++) for (let x = 1; x <= 8; x++) if (Math.abs(x + 0.5 - 5) <= [2.5, 3.5, 4, 4, 4][y + 2]) set(x, y, y === 2 && (x === 4 || x === 5) ? tone(hcC, -0.22) : (Math.floor(y + Math.abs(x + 0.5 - 5) * 0.8) % 2 === 0) ? tone(hcC, -0.16) : hcC); set(1, 3, hcC); set(8, 3, hcC); }
   if (hat === 'Kippah') { set(4, 0, hcC); set(5, 0, hcC); }
-  // the Santa hat (2026-12-19): the crown, a tip leaning right to a pompom over the ear, a white cuff
-  if (hat === 'Santa') { for (let x = 2; x <= 8; x++) set(x, -1, x === 8 ? tone(hcC, -0.2) : hcC); for (let x = 1; x <= 8; x++) set(x, 0, x <= 2 ? tone(hcC, 0.14) : hcC); for (let x = 1; x <= 8; x++) set(x, 1, x % 3 === 0 ? '#e4ded3' : '#f8f5ef'); set(9, 0, '#f8f5ef'); set(9, 1, '#ddd6ca'); }
   if ((L.hearing !== 'None') && hat !== 'Hijab') set(1, 3, L.aidc);
   // a touch of the light: the right column of each run a step down
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = px[y * W + x]; if (c && (x === W - 1 || !px[y * W + x + 1]) && x > 4) px[y * W + x] = tone(c, -0.18); }
@@ -9860,7 +9843,6 @@ function mkPick(k, i) {
   const before = shown(), sw = GROUP_OF[k] && GROUP_OF[k][2] === 'sw';
   if (draft[k] === i) return;
   draft[k] = i;
-  if (k === 'hat' && optName('hat', draft.hat) === 'Santa') draft.hatC = optIx('hatC', 'Cherry');   // it comes red; recolour it after
   buzz('select'); changed(); tryOn(k, sw); paintMaker(true); mkHintNow();
   // a pick that shows or hides a section or a part (a graphic tee's print, a layer's colour, jewelry's metal)
   // redraws the pane where it stands, as does a colour (its pill names it)
@@ -10683,9 +10665,9 @@ const KIN_CHEEKS = ['Blush', 'Big blush', 'Freckles', 'None'];
 const KIN_CLAWS = ['None', 'Painted', 'Tips'];
 const KIN_POLISH = palRow([['#f6f2ea', 'White']]);
 const KIN_BODY = ['None', 'Three legs', 'Wheels', 'One eye', 'Grey muzzle'];
-const KIN_WEAR = { quad: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], float: ['None', 'Bow', 'Flower', 'Santa hat'],
-  biped: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], bird: ['None', 'Collar', 'Bell', 'Bow', 'Scarf', 'Flower', 'Santa hat'],
-  low: ['None', 'Collar', 'Bow', 'Scarf', 'Flower', 'Santa hat'], crab: ['None', 'Bow', 'Flower', 'Santa hat'], spider: ['None', 'Bow', 'Flower', 'Santa hat'], flutter: ['None', 'Bow', 'Flower', 'Santa hat'] };
+const KIN_WEAR = { quad: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Service vest'], float: ['None', 'Bow', 'Flower'],
+  biped: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Service vest'], bird: ['None', 'Collar', 'Bell', 'Bow', 'Scarf', 'Flower'],
+  low: ['None', 'Collar', 'Bow', 'Scarf', 'Flower'], crab: ['None', 'Bow', 'Flower'], spider: ['None', 'Bow', 'Flower'], flutter: ['None', 'Bow', 'Flower'] };
 // the plans with feet a polish can go on
 const KIN_CLAWED = ['quad', 'biped', 'low'];
 // a service vest is someone's own: Shuffle never takes it off (as a Mini's PROTECTED)
@@ -11138,12 +11120,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   else if (k.wear === 'Scarf') { p.line(nkx - 0.3, nky - 1.2, nkx + 1.6, nky + 0.8, 3, WC, KR.wear); p.line(nkx - 0.5, nky + 0.5, nkx - 1.8, nky + 4, 2, WC, KR.wear); }
   else if (k.wear === 'Bow') { p.ell(e1x - 1.3, e1y + 0.4, 1.3, 1, WC, KR.wear); p.ell(e1x + 1.3, e1y + 0.4, 1.3, 1, WC, KR.wear); p.put(e1x, e1y + 0.4, tone(WC, -0.3), KR.wear); }
   else if (k.wear === 'Flower') { p.ell(e1x + 1, e1y + 0.8, 1.4, 1.4, WC, KR.wear); p.put(e1x + 1, e1y + 0.8, '#f2d45a', KR.dot); }
-  else if (k.wear === 'Santa hat') {
-    const top = hy - f.hh;
-    p.poly([[hx - f.hw * 0.75, top + 1.8], [hx + f.hw * 0.6, top + 1.5], [hx - f.hw * 1.05, top - 3.4]], WC, KR.wear);
-    p.line(hx - f.hw * 0.8, top + 1.9, hx + f.hw * 0.65, top + 1.6, 2, '#f7f3ec', KR.wear);
-    p.ell(hx - f.hw * 1.08, top - 3.6, 1.2, 1.2, '#f7f3ec', KR.wear);
-  } else if (k.wear === 'Service vest') {
+  else if (k.wear === 'Service vest') {
     kinTint(p, [KR.body], (x, y) => x > bx - f.bw * 0.55 && x < bx + f.bw * 0.5 && y < by + f.bh * 0.55, WC);
     F.put(at(bx), at(by - f.bh * 0.3), '#f7f3ec', KR.dot); F.put(at(bx) - 1, at(by - f.bh * 0.3), '#f7f3ec', KR.dot);
   }
@@ -11254,11 +11231,6 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (trunk) { kinTrunk(p, G); kinTusks(F, G); kinTrunkMouth(p, G); }
   if (k.wear === 'Bow') { const bx = cx - f.hw * 0.55, by = top + 1.2; p.ell(bx - 1, by, 1.3, 1, WC, KR.wear); p.ell(bx + 1.2, by, 1.3, 1, WC, KR.wear); p.put(bx, by, tone(WC, -0.3), KR.wear); }
   else if (k.wear === 'Flower') { p.ell(cx + f.hw * 0.6, top + 1.4, 1.4, 1.4, WC, KR.wear); p.put(cx + f.hw * 0.6, top + 1.4, '#f2d45a', KR.dot); }
-  else if (k.wear === 'Santa hat') {
-    p.poly([[cx - f.hw * 0.85, top + 1.8], [cx + f.hw * 0.85, top + 1.8], [cx + f.hw * 1.05, top - 2.8]], WC, KR.wear);
-    p.line(cx - f.hw * 0.9, top + 1.9, cx + f.hw * 0.9, top + 1.9, 2, '#f7f3ec', KR.wear);
-    p.ell(cx + f.hw * 1.1, top - 3, 1.2, 1.2, '#f7f3ec', KR.wear);
-  }
   if (f.fx === 'yuzu') { p.ell(cx, top - 0.6, 1.7, 1.5, '#f2b632', KR.wear); p.put(cx + 1, top - 2, '#5e9a3a', KR.dot); keepC.push('#5e9a3a'); }
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_GOLD, eyeC, nose, '#f2d45a', kinIrisHex(k), KIN_POLISH_HEX(k), '#a8664a', '#f6b8c6', '#e07f98');
   F.fine = u > 1;
@@ -11682,7 +11654,8 @@ const kinFringe = (p, cx, cy, rx, ry, n, c, r, from = 0, to = Math.PI * 2, seed 
 };
 const kinWC = (k) => (CLOTH.find(c => c[1] === k.wearC) || CLOTH[16])[0];
 // WHAT IT WEARS, on any rig but the quad's own: A.neck [x0, y0, x1, y1] a collar's line, A.top [x, y, hw] a hat's
-// brim (its middle, half its width), A.ear [x, y] where a bow or a flower sits, A.vest (x, y) => bool over the body,
+// brim (its middle, half its width; unused since the Santa hat left, 2026-12-28, kept for the next one),
+// A.ear [x, y] where a bow or a flower sits, A.vest (x, y) => bool over the body,
 // A.vdot the vest's patch, A.front facing you
 function kinWearAt(p, k, A, keepC) {
   const WC = kinWC(k), w = k.wear, m = A.s || 1, thick = (n) => Math.round(n * (m > 1 ? 1.5 : 1));
@@ -11697,11 +11670,6 @@ function kinWearAt(p, k, A, keepC) {
     const [x, y] = A.ear;
     if (w === 'Bow') { p.ell(x - 1.3 * m, y, 1.3 * m, m, WC, KR.wear); p.ell(x + 1.3 * m, y, 1.3 * m, m, WC, KR.wear); if (m > 1) { p.put(x, y - 1, tone(WC, -0.3), KR.wear); p.put(x, y + 1, tone(WC, -0.3), KR.wear); } p.put(x, y, tone(WC, -0.3), KR.wear); }
     else { p.ell(x, y, 1.4 * m, 1.4 * m, WC, KR.wear); if (m > 1) p.ell(x, y, 1, 1, '#f2d45a', KR.dot); else p.put(x, y, '#f2d45a', KR.dot); }
-  } else if (A.top && w === 'Santa hat') {
-    const [x, y, hw, tall = 4.8] = A.top, tip = A.front ? x + hw * 1.05 : x - hw * 1.05;
-    p.poly([[x - hw * 0.85, y], [x + hw * 0.85, y - (A.front ? 0 : 0.3)], [tip, y - tall]], WC, KR.wear);
-    p.line(x - hw * 0.9, y + 0.1, x + hw * 0.9, y + 0.1, 2, '#f7f3ec', KR.wear);
-    p.ell(tip, y - tall - 0.2, tall / 4, tall / 4, '#f7f3ec', KR.wear);
   } else if (A.vest && w === 'Service vest') {
     kinTint(p, [KR.body], A.vest, WC);
     if (A.vdot) { p.put(A.vdot[0], A.vdot[1], '#f7f3ec', KR.dot); p.put(A.vdot[0] - 1, A.vdot[1], '#f7f3ec', KR.dot); }
@@ -13914,7 +13882,7 @@ function dinoPaint(p, G, D, parts, o) {
 
 /* THE BUILDS, in units (a T. rex is 36 long). `u` pixels to the unit. All: `skull` its profile (DINO_SKULL), `sk` `skh`
    `skw` the skull's length, height and half width, `tail` `tr` the tail's length and root, `turn` `look` how it turns to
-   you, `stride` half a step, `hat` its Santa hat's half width and height in pixels.
+   you, `stride` half a step, `hat` a hat's half width and height in pixels.
    A theropod's: `hip` the hip's height, `rump` and `rib` [ahead, down, half length, half depth, half width] off the hip,
    `leg` [thigh, shin, foot] lengths, `th` the thigh's girth, `sh` the shin's, `neck` [ahead, up] from the chest to the
    skull, `nr` its girths, `arm`, `claw`, `plume` a raptor's feathers, `wings` the two that fly.
@@ -15066,7 +15034,7 @@ function goblinFace(S, g, H, at, jaw, P, C) {
   S.tube({ g: DG.gear + 7, m: KIN_WHITE, reg: KR.dot, k: 0.1, smooth: true }, P.open ? [jaw(0.86, 0.36, 0.62), jaw(0.9, 0.12, 0.66)] : [at(...goblinOn(0.27, 0.4, 0.06)), at(...goblinOn(0.08, 0.42, 0.12))], [0.5, 0.36]);
   S.tube({ g: DG.gear + 7, m: KIN_WHITE, reg: KR.dot, k: 0.1, smooth: true }, P.open ? [jaw(0.86, 0.36, -0.5), jaw(0.9, 0.22, -0.5)] : [at(...goblinOn(0.26, -0.42, 0.06)), at(...goblinOn(0.18, -0.42, 0.1))], [0.4, 0.32]);
   // three hairs (none through a hat: the hat is in the drawing's key, kinDinoPixels)
-  if (P.k.wear !== 'Santa hat') for (const [f, d, w] of [[-0.1, -0.98, 0.1], [0.22, -1.06, 0.34], [0.44, -0.92, -0.3]]) S.tube({ g: DG.gear + 8, m: tone(C, -0.5), reg: KR.ear, k: 0.1, smooth: true }, [at(0.2, -0.6, 0), at(0.2 + (f - 0.2) * 0.4, -0.84, w * 0.5), at(f, d, w)], [0.36, 0.3, 0.24]);
+  for (const [f, d, w] of [[-0.1, -0.98, 0.1], [0.22, -1.06, 0.34], [0.44, -0.92, -0.3]]) S.tube({ g: DG.gear + 8, m: tone(C, -0.5), reg: KR.ear, k: 0.1, smooth: true }, [at(0.2, -0.6, 0), at(0.2 + (f - 0.2) * 0.4, -0.84, w * 0.5), at(f, d, w)], [0.36, 0.3, 0.24]);
 }
 function goblinRig(S, g, P, C, C2) {
   const { base, has, ph } = P, belly = P.belly, flat = base === 'lie' || base === 'sleep', sit = base === 'sit', walk = base === 'walk' && ph != null, bow = base === 'bow', sniff = base === 'sniff', hop = base === 'hop', beg = base === 'beg';
@@ -15143,7 +15111,7 @@ function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
   // (one box for both views, so the maker's stage holds either)
   const W = (Math.max(...fits.map((q) => q.w)) + (g.sweep ? 38 : g.room ? g.room : g.wings || g.swan ? 26 : g.at ? 26 : 14)) & ~1, H = Math.max(...fits.map((q) => q.h)) + (g.wings ? 26 : g.at ? 34 : 20), GY = H - (g.at ? 11 : 3); // (a swimmer's paddles reach below it)
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, D = dinoCam(u, turn, Math.round(W / 2 + fit.ox) + sh * 2, GY - fit.dn), p = painter(W, H), B = dinoSolid();
-  const A = rig(B, g, P, C, C2), gk = [name, view, base, P.wag, P.breath, P.open, sh, has('happy'), k.body, g.imp && k.wear === 'Santa hat'].join();
+  const A = rig(B, g, P, C, C2), gk = [name, view, base, P.wag, P.breath, P.open, sh, has('happy'), k.body].join();
   let G = DINO_KEPT.get(gk); if (!G) { if (DINO_KEPT.size > 90) DINO_KEPT.delete(DINO_KEPT.keys().next().value); G = dinoTrace(B.parts, D, W, H); DINO_KEPT.set(gk, G); }
   dinoPaint(p, G, D, B.parts, { C, C2, pat: k.pattern, pale: dinoPale(g, P, C, C2), myth: g.myth, own: f.fx === 'stego', spine: A.spine, shin: A.shin, belly, imp: g.imp, warts: k.pattern === 'warts' && A.warts });
   (A.face.umbra ? umbraFace : dinoFace)(p, D, G, A.face, k, S, belly ? (m) => m === 'happy' || has(m) : base === 'sleep' ? (m) => m === 'sleep' || has(m) : has, C, keepC, front);

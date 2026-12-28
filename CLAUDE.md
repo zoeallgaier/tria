@@ -228,7 +228,7 @@ The bullets below are what to know before you open it.
 - Everyone lives in Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each front corner, `drawLifts`); a home's number is its resident's signup number,
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).
-- A Santa hat (2026-12-19) is `HAT`'s last option; new options only go on the end.
+- **No Santa hat on Minis or Kin** (2026-12-28; the charm stays): its place in `HAT` is kept (`gone`, `keptIx`); new options only go on the end.
 - **Fourteen barbershop cuts** (2026-12-28): Low taper to High top, on the end of `HAIR`, shown by `HAIR.order`; a fade is a line in `FADES`.
 - **Outfits** (2026-12-22): the Mini maker's hanger, up to twelve saved outfits on
   your home (`home.outfits`, `rackHtml`); needs `outfits.sql` (`Store.outfitsReady`).
@@ -282,7 +282,7 @@ The bullets below are what to know before you open it.
 - **The ears, redrawn** (2026-12-23): one `kinEar` for all, sized to the head and in place of the
   animal's own (`kinEarsOf`); tint ears by `G.earAt`, never by region. No Ears chip on a dinosaur.
 - **No water orb** (2026-12-23): water Kin just float, in the edge every Kin wears, and
-  wear a Bow, Flower or Santa hat (`kinFloat`). Never bring the orb back.
+  wear a Bow or Flower (`kinFloat`). Never bring the orb back.
 - **Whales and sharks** (2026-12-22): a form's `rad` is half its box (12 for the rest); Whale, Shark, the Dolphin and the Orca are drawn at
   their size off a profile (`kinBigSwim`, `KIN_SWIM`), never scaled up.
 - **The big cats' coats, redrawn** (2026-12-22): each breed its own marks on the

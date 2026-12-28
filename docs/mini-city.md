@@ -251,12 +251,10 @@ numbers) is **history**.
   isometric apartment and office building tutorials (build to a module, floor height matched to the figure, true
   2:1 lines, reuse with variation).
 
-**THE SANTA HAT (2026-12-19)** (Zoe: "add a santa hat for christmas"). `HAT`'s last option, `'Santa'` (a Mini keeps
-indices, so a new option only ever goes on the end). On the big Mini: the beanie's crown in `hatC`, lit on the left,
-its tip rising right and flopping over the side (`SANTA_TIP`) to a fur pompom by the temple, and a three row fur cuff
-round the brow (white with a soft dither, a scalloped shadow under). The chibi has the crown, a white cuff and the
-pompom over its right ear. It is in `L.covers`, so buns and knots don't poke through. Picking it in the maker sets
-`hatC` to Cherry (recolour after). Wearable all year.
+**NO SANTA HAT (2026-12-28)** (Zoe: "remove santa hat from kin and minis"). It was `HAT`'s last option from
+2026-12-19. A Mini keeps indices, so its place (14) stays, named Retired: `HAT.gone` lists it, `HAT.order` leaves it
+out of the maker's row, and `keptIx` reads a Mini or a saved outfit still wearing it as None. The next hat goes on
+the end, after it. Do the same for any option taken out. The Santa hat charm is Tria's own and stays.
 
 **YOUR MINI AS A CHARM (2026-12-19)** (Zoe: "make it so I can make my mini a charm"). `charmShot(m)`: the big Mini's
 raw pixels cut at body row 18 (plus the seat for a chair), the shoulders' last two rows rounded off, then `pixCanvas`

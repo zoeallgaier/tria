@@ -1,5 +1,11 @@
 # Kin, your Mini's companion
 
+## No Santa hat (2026-12-28)
+
+Zoe: "remove santa hat from kin and minis". Gone from every plan's Wear (`KIN_WEAR`) and from the drawing; a Kin
+kept in one comes back wearing None (`cleanKin`). Where a hat would sit is still worked out on each body (`A.top`,
+a dinosaur's `hat`), unused, for the next one. The Santa hat charm stays.
+
 ## The Goblin (2026-12-28)
 
 Zoe: "add a silly little goblin mythical kin". One breed, so no Breed step: great leaf ears (a bite out of one), a droopy
@@ -13,7 +19,6 @@ colour is the Shorts.
 - **The eyes** are the kind `goggle`: `d` the near one, `far` the smaller one. Only its Natural eyes don't match.
 - **It has no tail, so its ears wag** (`perk`): up when it's happy, down when it lies down. Glad, it throws its hands up.
 - **Patterns**: Warts (each on a set spot of it, `warts`, never noise), Belly, Solid. Painted claws are its toenails.
-- Its three hairs go under a Santa hat, so the hat is in the drawing's key.
 
 Checked headless in WebKit: 1,231 drawings, none threw, none cut off, and all 243 other breeds the same pixel for pixel.
 
@@ -100,7 +105,6 @@ breed, pattern, colour and option is as it was. The Axolotl and the Sea turtle h
   - **Frogs and toads** sit up on their hands with their legs folded, and **go in leaps**: gather, push off, stretch out,
     reach for the ground (`leap0` to `leap3`, `kinLeapPose`, `kinLeapAt`). They swapped between two poses before.
 - **Their marks are placed** (`kinSkin`): never on an eye, and a wart is a bump with a light on it, no longer noise.
-- A Santa hat sits on top of a frog's eyes, and off the condor's.
 - A new low animal picks a body by `kind`; a new bird goes in `KIN_FLEDGED`. The Bat isn't a bird, and is as it was.
 
 Checked headless in WebKit: 22,540 drawings (every form in every pattern, wear, eye, claw and body), none threw, none newly
@@ -236,7 +240,7 @@ cut off, and the 237 other breeds the same pixel for pixel.
 
 Zoe: "add mososaurus, plesiosaurus, anomalocaris". The first two were taken out the day before (below) and
 come back redrawn, the third is new. Breeds of the Marine, solids as the dinosaurs are, always
-afloat (`float`'s life: no legs, no collar, a Bow, Flower or Santa hat):
+afloat (`float`'s life: no legs, no collar, a Bow or Flower):
 
 - **The reptiles** share `dinoSwim` (`fx` `swim`): one wave runs from nose to tail, and four paddles row, the
   hind pair half a stroke behind. The far pair reach ahead so they show. The Mosasaurus has a
@@ -244,8 +248,7 @@ afloat (`float`'s life: no legs, no collar, a Bow, Flower or Santa hat):
   raised neck, a small round head (`plesio`) and longer paddles.
 - **The Anomalocaris** (`dinoAnomalo`) is seen a little from over it (`dinoRoll`), or it is only an edge: a
   banded body, a row of flaps down each side with a wave along them (the second colour, called
-  Flaps), a tail fan, eyes on stalks, two jointed arms with spines that open for a treat. Its Santa
-  hat goes on the far eye.
+  Flaps), a tail fan, eyes on stalks, two jointed arms with spines that open for a treat.
 - **Its eyes** (`kinStalkEye`, Zoe: "fix the anomalo eyes"): the whole ball on each stalk is the eye, dark and glossy, its
   iris a low crescent, the coat a thin lid round it, and both show. It was a dinosaur's small eye on a coat-coloured ball, a
   pompom. Every eye style has its own drawing at that size (`KIN_EYE_STALK`).
@@ -590,7 +593,7 @@ refderences". It was a small wedge of a head on a lizard's body, its arms lost i
   belly over its hip). `dinoRexCoat` lights it and lays dark bars down its back.
 - **Facing you** the body turns further and the head less (`turn`, `look`), so its snout
   shows and both eyes do. A new one starts with Big eyes; a kept one keeps its own.
-- A collar or scarf goes under its jaw; its Santa hat is cut to its head (`A.top`'s fourth).
+- A collar or scarf goes under its jaw.
 - The other theropods followed the same day (above). The rest want the same treatment.
 
 ## The gynandromorph (2026-12-27)
@@ -668,8 +671,7 @@ minutes; one kept then comes back as its kind (`KIN_MERGED`).
 - **On its own**: a form may have its own `flav`. `semaphore` is its front legs
   waving (its back pair, facing you); a jumper's `pounce` is a crouch, a wiggle and a leap on the spot.
 - **Patterns**: Spots, Stripes, Two tone, Knees, Socks, Hourglass, Solid. Wear is
-  None, Bow, Flower, Santa hat (facing you the hat sits on the very top of it; on the
-  brow it was lost against its bottom). Its second colour is "Markings".
+  None, Bow, Flower. Its second colour is "Markings".
 
 Checked headless in WebKit (2026-12-27): every kind in every pattern, eye, cheek and
 wear in 21 poses (296,352 sprites, none threw or was cut off), and every other species unchanged.
@@ -682,7 +684,7 @@ side with a slightly bigger bob. Gone: the ball, its sand, weed and glint, the
 bubbles rising, the tints (`KIN_ORB`) and the swimmer's own inner outline; it
 wears the edge every Kin does (`KIN_EDGE`).
 
-- **Extras is Wear**, not Orb: None, Bow, Flower, Santa hat, as a flutterer's. It
+- **Extras is Wear**, not Orb: None, Bow, Flower, as a flutterer's. It
   sits on top of the head just behind the eye, found off what's drawn. A Kin saved
   with a tint comes back as None (`cleanKin`).
 - **Names**: a form's `orb` is `rad`, half the box it's drawn in; `kinOrbR` is
@@ -1913,8 +1915,7 @@ bubble, breathing). Now and then a stretch, a yawn, a scratch, a shake.
 
 **The world, laid over** (never drawn into the sprite): asleep at night on Utah's
 clock, a shake off after rain, snow dusting its back and a penguin's or husky's
-joy in it, a lizard or cat lying in the sun on a sunny day. A Santa hat in Wear
-(HAT parity, wearable all year).
+joy in it, a lizard or cat lying in the sun on a sunny day.
 
 **The action button** says Pet when your own Kin is the nearest thing.
 
@@ -1991,7 +1992,7 @@ Tabs, first draft:
   come first.
 - **Face**: eyes, eye colour, ears (where the species has a choice), and the
   form's own options (a mane, horns, a crest).
-- **Wear**: collar, bandana, bow, bell, harness, hat (the Santa hat), each with a
+- **Wear**: collar, bandana, bow, bell, harness, each with a
   colour.
 - **Name**: optional, up to 16 characters, shown on its card.
 
