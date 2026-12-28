@@ -21,12 +21,14 @@ switch keeps its glass pill.
 
 ## The zoom, and no map (2026-12-27)
 
-The city zooms out no further than its standard view (Zoe: "now we can cap the
-zoom out a bit lower for the standard min city view"): `NMIN` is 1.2 points an art
-pixel, was 1. Art pixels are whole device pixels, so on a phone or an iPad that is
-the standard view itself: a pinch goes in and back, never further out.
+The city zooms out to one art pixel a device pixel (`NMIN` is 1; Zoe: "lemme zoom
+out way more on mini city"): four times further out than the standard view on a 3x
+phone, three times on a 2x iPad. Art pixels are whole device pixels, so on a phone
+the steps out are 4, 3, 2, 1. It still opens at the standard view (`CITY` in
+`layout`, 1.2 points an art pixel or more). Earlier the same day the standard view
+was the furthest out ("now we can cap the zoom out a bit lower").
 
-The cap came with a full screen map of the town (a Map icon beside My Mini and My
+That cap came with a full screen map of the town (a Map icon beside My Mini and My
 Kin), built and taken out the same day (Zoe: "remove the map. I dont think its
 needed"). Don't bring it back. The code is in f86fbe5.
 

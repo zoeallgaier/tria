@@ -6979,9 +6979,11 @@ try { zoomN = +sessionStorage.getItem(ZOOM_KEY) || 0; } catch { /* private */ }
 function layout() {
   const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
   const base = Math.max(2, Math.min(4, Math.floor(Math.min(W / 190, H / 330))));
-  NDEF = Math.round(base * dpr); // (out no further than 1.2 points an art pixel since 2026-12-27, a phone's standard view)
-  NMIN = Math.ceil(dpr * 1.2); NMAX = Math.round((base + 1) * dpr);
-  const CITY = Math.max(NMIN, Math.round(base * dpr * 0.67));
+  NDEF = Math.round(base * dpr);
+  // out as far as an art pixel to a device pixel (Zoe, 2026-12-27: "lemme zoom out way more on mini city"), a
+  // phone's standard view three or four times over; it still opens at the standard view, 1.2 points or more
+  NMIN = 1; NMAX = Math.round((base + 1) * dpr);
+  const CITY = Math.max(Math.ceil(dpr * 1.2), Math.round(base * dpr * 0.67));
   // watching, about a visit's own distance (Zoe: "zoom out the view a bit"; it was 1.6 art px a point)
   const N = WATCH ? Math.max(1, Math.round(dpr * 1.25)) : scene === 'room' ? NDEF : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
   PX = N / dpr;
