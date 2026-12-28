@@ -17,6 +17,30 @@ are (`kmSwatchesHtml` is gone). The Mini maker keeps its lines, where one part s
 
 Checked headless in WebKit: all 240 breeds left the same pixel for pixel in eight poses, none threw.
 
+## The Western, the Wyvern and the Xeno, sculpted (2026-12-28)
+
+Zoe: "redesign wesrern and wyvern dragons like we did with dinosaurs", "and xeno". The Western,
+the Wyvern and the Xeno's Drone and Queen are solids now, on the dinosaurs' own machinery
+(see **The dinosaurs, sculpted**): a row each in `DINO_SHAPE` and `DINO_SKULL`, a rig by `fx` in `DINO_RIG`. Names,
+colours and patterns are as they were, so a kept one comes back as itself. `myth: true` on a shape gives it scales and a
+plated belly (ribs on a Xeno) in place of a dinosaur's bars.
+
+- **The Western and the Wyvern** (Zoe: "western and wyvern are awesome", so **leave their look alone**). The Western
+  (`drake`) goes on four legs with wings above them (`dinoFour`); the Wyvern on two, its wings its arms (`dinoThero`), a
+  spade on its tail. `drakeWing` is the wing (arm, fingers, skin scalloped between), `drakeCrest` the spikes,
+  `drakeHorns` the horns. They walk in eight drawings and fly in six.
+- **The Eastern and the Sea are as they were** (`kinLung`): both were redrawn that day and taken back out (Zoe: "they were
+  cute before", "movement was soooo much better on the previous versions", then "undo the sea and eastern chages"). They
+  have the water Kin's light and ripple in eight drawings (`kinMyth`, `beat0` to `beat7`), the same drawings underneath.
+  **Don't sculpt them**: their charm is the small size, and a ripple that grows toward the tail while the head glides.
+- **The Xeno** (`xeno`, `dinoThero`): a long glossy dome (`xenoDome`, its shine `xenoShine`), a silver grin, the inner jaw
+  when it opens (`xenoInner`), pipes off its back (`xenoPipes`), a jointed tail with a blade (`xenoTail`). The Queen has a
+  fan of a crest and is bigger.
+- In the maker a species with sculpted and little ones together (Mythical) keeps the little ones at their own scale.
+
+Checked headless in WebKit: 3,976 drawings of the four, none threw, none cut off, and every other breed the same
+pixel for pixel, the Eastern and the Sea too.
+
 ## The birds, the reptiles and the amphibians (2026-12-28)
 
 Zoe: "give amphibians reptiles and birds the same facelift weve given the other kin". Lit as the water Kin are (`kinLit`,
@@ -1387,15 +1411,16 @@ above, the neck's first take was `neck` 6.4 up at `nup` 1.2).
 
 ## Mythical and the Xeno (2026-12-20)
 
+(The Xeno was redrawn 2026-12-28, see **The Western, the Wyvern and the Xeno, sculpted**.)
+
 Zoe: "rename mini kin mini citys own to mythical. add a xenomorph and a
 minicitystyle walle esque robot". The family is **Mythical** (`KIN_FAMILY_LIST`):
 Dragon, Xeno, and two robots until 2026-12-28 (above).
 
-- **Xeno** (`fx: 'xeno'` on the biped's life, `kinXenoSide`, `kinXenoFront`): a
+- **Xeno** (`fx: 'xeno'` on the biped's life): a
   glossy alien crouched on digitigrade legs, a long dome of a head swept back
-  (a turned ellipse, `inR`) with a shine along it, chibi eyes, a silver grin,
-  three tubes off its back, a segmented whip of a tail with a blade
-  (`kinBlade`). Pattern Ribs puts the second colour across the body and neck.
+  with a shine along it, a silver grin,
+  tubes off its back, a segmented whip of a tail with a blade. Pattern Ribs puts the second colour across the body and neck.
   Open or a yawn shows the inner jaw. Two forms: Drone, and Queen with a crest
   like a crown. Claws paint its toes; wear is the biped's.
 
@@ -1513,7 +1538,7 @@ family shows once it has a Kin, so the list stays the one place to add one.
     legs out under the hips, the T. rex upright with its tail on the ground.
   - `bird` (`kinBirdSide`, `kinWing`, `kinBirdFront`): parrots, macaws, toucans,
     owls, songbirds, the condor, Pteranodon and Archaeopteryx, and the Dragon's
-    winged types (see **The Dragon, four types**).
+    winged types (sculpted since 2026-12-28).
     **Birds fly to catch up**: following past 20, `F.wantUp` lifts them 7 and
     the pose is `s-fly0`/`s-fly1`; stopped they land.
   - `low` (`kinLowSide`, `kinLowFront`): geckos, the bearded dragon, the
@@ -1544,17 +1569,13 @@ wings, and a red serpentine dragon with a cream mane, antlers, whiskers and a
 pearl): "redesign dragon kin heres some inspo add types". The old round chibi
 sky dragon is gone; a saved one comes back as a Western (`cleanKin` falls back
 to the first form), its colours kept, since the old coat names are still on the
-list.
+list. **The Western and the Wyvern were redrawn
+2026-12-28** (see **The Western, the Wyvern and the Xeno, sculpted**).
 
 - **The maker's row is Type** (`KM_BREED`), the second colour is "Wings and
-  crest" (`KM_SECOND`), patterns Belly, Scales (new, `kinScales`) and Solid.
-- **Western** (Moss, Petal) and **Wyvern** (Ember, Gold) are on the `bird` rig
-  (`kinWyrmSide`, `kinWyrmFront`, `f.kind`): they rear up on their hind legs,
-  the neck an S, the belly in light bands, two membrane wings raised behind
-  (`kinDragonWing`: a bony leading edge, scallops, a rib to each, the near wing
-  paler toward its edge, the far one deeper), a long whip of a tail. Happy
-  flares the wings, lying folds them, flight beats them. The wyvern has no arms
-  and a spade on its tail.
+  crest" (`KM_SECOND`), patterns Belly, Scales and Solid.
+- **Western** (Moss, Petal) and **Wyvern** (Ember, Gold) live as the birds do and
+  fly to catch up. Happy flares the wings, lying folds them.
 - **Eastern** (Crimson, Cream, Scales) and **Sea** (Deep, Mint) are on the
   `flutter` rig (`kinLung`), so they live as the swimmers do, aloft at
   your side: a serpent spine that ripples between `swim0` and `swim1`, a crest

@@ -10561,24 +10561,25 @@ const KIN_SPECIES = {
   ]),
   // MYTHICAL (it was Mini City's own until 2026-12-20, Zoe: "rename ... mini citys own to mythical")
   // four types (2026-12-20, Zoe's references: "redesign dragon kin heres some inspo add types"): the winged
-  // ones walk and fly to catch up, the serpents swim through the air at your side (kinWyrmSide, kinLung)
+  // ones walk and fly to catch up, sculpted as the dinosaurs are (2026-12-28, drakeWing and what follows it), the
+  // serpents swim through the air at your side (kinLung), as they were (Zoe: "undo the sea and eastern chages")
   Dragon: { plan: 'bird', sound: 'sparkle', treat: 'berry', flav: ['wag', 'groom', 'bow', 'yawn'], line: 'Tiny, fierce, and very fond of you.',
     coats: [['#8fb83a', 'Moss'], ['#f0808e', 'Petal'], ['#d8443a', 'Crimson'], ['#f2e2c0', 'Cream'], ['#e0603a', 'Ember'], ['#f2c94a', 'Gold'], ['#3a7ec4', 'Deep'], ['#c8ecd8', 'Mint'],
       ['#7ac4a0', 'Jade'], ['#b8a8e0', 'Moon'], ['#f2f2f6', 'Cloud'], ['#8ac4ea', 'Sky'], ['#f6c2d0', 'Rose'], ['#4a3a5a', 'Night']],
     patterns: ['belly', 'scales', 'solid'], names: ['Kumo', 'Ember', 'Mochi', 'Sora', 'Basil', 'Lychee', 'Nimbus', 'Puff'],
     forms: [
-      ['Western', KA({ kind: 'western' }), ['Moss', 'Petal', 'belly'], 'Western dragon'],
+      ['Western', KA({ fx: 'drake' }), ['Moss', 'Petal', 'belly'], 'Western dragon'],
       ['Eastern', KF({ kind: 'lung' }), ['Crimson', 'Cream', 'scales'], 'Eastern dragon'],
-      ['Wyvern', KA({ kind: 'wyvern' }), ['Ember', 'Gold', 'belly'], 'Wyvern'],
+      ['Wyvern', KA({ fx: 'wyvern' }), ['Ember', 'Gold', 'belly'], 'Wyvern'],
       ['Sea', KF({ kind: 'sea' }), ['Deep', 'Mint', 'belly'], 'Sea dragon'],
     ] },
-  // the Xeno (2026-12-20, Zoe: "add a xenomorph"): kinXenoSide.
+  // the Xeno (2026-12-20, Zoe: "add a xenomorph"), sculpted since 2026-12-28.
   Xeno: { plan: 'biped', sound: 'note', treat: 'bug', flav: ['groom', 'sniff', 'bow', 'yawn'], line: 'Acid for blood, a heart of gold.',
     coats: [['#262833', 'Black'], ['#3e4352', 'Graphite'], ['#46584e', 'Moss'], ['#54465f', 'Violet'], ['#7c838c', 'Chrome'], ['#d8d2c4', 'Bone'], ['#4a2c2c', 'Oxblood'], ['#5c6a7e', 'Steel']],
     patterns: ['ribs', 'solid'], names: ['Nyx', 'Inky', 'Sable', 'Gloop', 'Vex', 'Echo', 'Drool', 'Obsidian'],
     forms: [
       ['Drone', KB({ fx: 'xeno' }), ['Black', 'Steel', 'ribs'], 'Xeno drone'],
-      ['Queen', KB({ fx: 'xeno', kind: 'queen' }), ['Black', 'Graphite', 'ribs'], 'Xeno queen'],
+      ['Queen', KB({ fx: 'xeno' }), ['Black', 'Graphite', 'ribs'], 'Xeno queen'],
     ] },
 };
 const KIN_NAMES = Object.keys(KIN_SPECIES);
@@ -11196,6 +11197,10 @@ const KIN_BEATS = 8;
 // KIN_BEATS, and a spider's walk in KIN_WALKS, 'step0' to 'step7'. The Hummingbird has a bird's (kinFledged); the Bat shares their rig, not this
 const KIN_BUGS = ['butterfly', 'moth', 'bee', 'dragonfly', 'firefly'], KIN_WALKS = 8;
 const kinBug = (k) => kinRigOf(k) === 'flutter' && KIN_BUGS.includes(kinForm(k)[1].kind);
+/* THE MYTHICAL ONES' FINISH (2026-12-28, Zoe: "others need the treatment. update mythic kin"): the same drawings with the
+   water Kin's light, and their moves in eight. The serpents run on 'beat0' to 'beat7' as a swimmer does.
+   The Western, the Wyvern and the Xeno are sculpted */
+const kinMyth = (k) => k.species === 'Dragon' && !kinSculpted(k);
 // a foot at `w` round its stride: how far ahead it is (1 to -1), and how high while it swings forward (0 to 1)
 const kinGait = (w) => [Math.cos(w), Math.max(0, -Math.sin(w))];
 const kinStep = (base) => { const m = /^step(\d)$/.exec(base); return m ? m[1] / KIN_WALKS * Math.PI * 2 : null; };
@@ -11211,7 +11216,9 @@ const kinLeapAt = (s) => (s / 17) % 1;
 const kinLeapPose = (s) => { const q = kinLeapAt(s); return q < 0.18 ? 's-stand' : q < 0.32 ? 's-leap0' : q < 0.5 ? 's-leap1' : q < 0.76 ? 's-leap2' : 's-leap3'; };
 // how fast its wings go, in drawings a second: a hummingbird's a blur, a condor's slow
 const kinWingRate = (k) => (k.species === 'Condor' ? 13 : k.species === 'Toucan' || k.species === 'Owl' ? 19 : 25);
-const kinSmooth = (k) => k.species === 'Hummingbird' || kinBug(k) || (kinRigOf(k) === 'float' && !kinSculpted(k) && kinForm(k)[1].kind !== 'ammonite');
+const kinSmooth = (k) => k.species === 'Hummingbird' || kinBug(k) || (kinMyth(k) && kinRigOf(k) === 'flutter') || (kinRigOf(k) === 'float' && !kinSculpted(k) && kinForm(k)[1].kind !== 'ammonite');
+// `sheets`: regions that are flat, a butterfly's wings, so their shade is only a breath. `myth`, the Mythical ones': a
+// near-black coat is lit up from its own colour, or it sinks into the outline; a horn's shadow on the head is a light one
 function kinLit(p, sheets = [], myth = null) {
   const { W, H, col } = p, done = p.done;
   const night = (c, t) => tone(c, [0, -0.14, 0, 0.09, 0.26][t]);
@@ -12817,7 +12824,6 @@ function kinToucanBeak(p, f, x0, y0, len, open, keepC) {
 /* THE BIRD, SIDE ON, facing right: round, its wing folded on its side; 'fly0' 'fly1' the wings up and down, legs
    tucked (it flies to catch up). The Pteranodon and the Archaeopteryx are on the dinosaurs' model (dinoWing) */
 function kinBirdSide(k, S, f, base, has, C, C2, keepC) {
-  if (f.kind === 'western' || f.kind === 'wyvern') return kinWyrmSide(k, S, f, base, has, C, C2, keepC);
   const W = 32, H = 32, GY = 30, p = painter(W, H), bt = /^beat(\d)$/.exec(base), fly = base === 'fly0' || base === 'fly1' || !!bt;
   // `lift` where the wings are, 1 up to -1 down; `gait` how far round its stride it is
   const bw = bt ? bt[1] / KIN_BEATS * Math.PI * 2 : 0, lift = bt ? Math.cos(bw) : base === 'fly1' ? -1 : 1, gait = kinStep(base), bob = gait != null && Math.abs(Math.sin(gait)) > 0.7 ? 1 : 0;
@@ -12956,7 +12962,6 @@ function kinPlumes(p, r, c, x, y, a, band = null) {
 }
 // THE BIRD, FACING YOU: sit (stood for you), beg (wings up), belly (wings out wide, all fluffed up)
 function kinBirdFront(k, S, f, base, has, C, C2, keepC) {
-  if (f.kind === 'western' || f.kind === 'wyvern') return kinWyrmFront(k, S, f, base, has, C, C2, keepC);
   const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), wag = has('wag') ? 1 : 0;
   const up = base === 'beg', wide = base === 'belly', lc = f.lc || f.bc || '#d9a05a';
   const byF = GY - f.leg - f.bh + 1.6, hyF = byF - f.bh - f.hh + 3, top = hyF - f.hh, parts = f.parts || [];
@@ -13523,156 +13528,22 @@ function kinFlutter(k, S, f, base, has, C, C2, keepC) {
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, '#e9e2d0', kinIrisHex(k), '#a8664a', '#f6b8c6', '#e8704a');
   return kind === 'humming' ? kinLit(p, [], {}) : KIN_BUGS.includes(kind) ? kinLit(p, kind === 'butterfly' || kind === 'moth' ? [KR.far, KR.tail] : []) : p;
 }
-/* THE DRAGON, redrawn 2026-12-20 off Zoe's two pixel references ("redesign dragon kin heres some inspo add types"):
-   four types, two drawings. WESTERN and the WYVERN (the bird rig: they walk, and fly to catch up) rear up tall on
-   their hind legs, the neck an S, two big membrane wings raised behind in the second colour (the near one paler
-   toward its edge, the far one deeper), a long whip of a tail; the wyvern's wings are its arms and its tail ends in
-   a spade. EASTERN and the SEA DRAGON (the flutter rig: always aloft at your side) are long serpents that ripple as
-   they swim through the air, a crest down the back and a tuft at the tail's end in the second colour, a mane,
-   antlers, whiskers and a pearl; the sea dragon has fins for legs and frills for antlers */
-// a tapered tube from a to b, radius r0 to r1
-const kinTube = (p, a, b, r0, r1, c, r) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2) + 1; for (let i = 0; i <= n; i++) { const q = i / n, rr = r0 + (r1 - r0) * q; p.ell(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, rr, rr, c, r); } };
-// a membrane wing from the shoulder (sx, sy), drawn raised and turned by `ang`, scaled by `sc`: a bony leading edge
-// to a hooked tip, a scalloped trailing edge, a rib to each scallop; paler toward the edge when `pale`
-function kinDragonWing(p, sx, sy, ang, sc, C, M, r, pale) {
-  const ca = Math.cos(ang), sa = Math.sin(ang), T = (x, y) => [sx + (x * ca - y * sa) * sc, sy + (x * sa + y * ca) * sc];
-  const out = [[-8.4, -10.6], [-9.6, -4.6], [-8.4, 0.8]], wr = T(-1.4, -7.2), tip = T(-3, -14.6);
-  const edge = [[0, 0], [-1.4, -7.2], [-3, -14.6], out[0], [-6.8, -8.2], out[1], [-7.4, -2.6], out[2], [-4.6, 3]].map(([x, y]) => T(x, y));
-  p.poly(edge, M, r);
-  if (pale) kinTint(p, [r], (x, y) => p.inPoly(edge, x, y) && Math.hypot(x - wr[0], y - wr[1]) > 6.2 * sc, tone(M, 0.2));
-  for (const [x, y] of out) p.line(wr[0], wr[1], ...T(x, y), 1, tone(M, -0.22), r);
-  p.path([T(0, 0), wr, tip], (i) => (i === 1 ? 2 : 1), C, r);
-  p.path([tip, T(-3.8, -15.8), T(-2.8, -16.6)], 1, tone(C, -0.12), r);
-}
-// the belly side of a spine (a polyline, drawn tail to head): > 0 in front of it
-function kinFrontOf(pts, x, y) {
-  let best = 1e9, s = 0;
-  for (let i = 1; i < pts.length; i++) {
-    const [ax, ay] = pts[i - 1], [bx, by] = pts[i], vx = bx - ax, vy = by - ay, L = Math.hypot(vx, vy) || 1;
-    const q = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (L * L))), d = Math.hypot(x - ax - vx * q, y - ay - vy * q);
-    if (d < best) { best = d; s = ((x - ax) * -vy + (y - ay) * vx) / L; }
-  }
-  return s;
-}
-const kinScales = (p, rs, C) => kinTint(p, rs, (x, y) => y % 2 === 0 && (x + y * 2) % 5 === 0, tone(C, 0.22));
-// WESTERN and the WYVERN, side on, facing right
-function kinWyrmSide(k, S, f, base, has, C, C2, keepC) {
-  const W = 32, H = 32, GY = 30, p = painter(W, H), wyv = f.kind === 'wyvern', P = k.pattern;
-  const fly = base === 'fly0' || base === 'fly1', lying = base === 'lie' || base === 'sleep', sit = base === 'sit';
-  const d = base === 'walk0' ? 1 : base === 'walk1' ? -1 : 0, wag = has('wag') ? 1 : 0, sh = has('shake') ? 1 : has('shake2') ? -1 : 0, up = base === 'hop' ? 1 : 0;
-  const BL = tone(C, 0.26), DK = tone(C, -0.18), claw = KIN_HORN;
-  // the spine: hips, chest, the neck's bend, the head
-  let Hp = [11.5 + sh, 24 - up], Ch = [15 + sh, 17.4 - up], Nk = [17.2 + sh, 13 - up], Hd = [20.4 + sh, 9 - up];
-  if (sit) { Hp = [11.5, 25.6]; Ch = [14.6, 18.6]; Nk = [16.8, 14.2]; Hd = [20, 10.2]; }
-  if (base === 'bow') { Ch = [16, 18.4]; Nk = [19.4, 17]; Hd = [22.6, 17.4]; }
-  if (base === 'sniff') { Ch = [16, 18]; Nk = [19.6, 18.4]; Hd = [23, 21.4]; }
-  if (fly) { Hp = [10.6, 19.6]; Ch = [16.2, 16.2]; Nk = [19.4, 12.6]; Hd = [22.4, 10]; }
-  if (lying) { Hp = [10, 25.8]; Ch = [17, 25]; Nk = [20.4, 23.2]; Hd = base === 'sleep' ? [23.6, 25.4] : [23.4, 21.6]; }
-  const spine = [Hp, Ch, Nk];
-  // the wings, behind it all: raised, flared when happy, folded lying down, beating in the air
-  const Sh = [Ch[0] - 1.2, Ch[1] - 0.6], wsc = wyv ? 1.08 : 1;
-  const [wa, ws] = lying ? [-1.15, 0.62] : base === 'fly1' ? [-1.95, wsc] : base === 'fly0' ? [-0.2, wsc] : has('happy') || wag ? [-0.12, wsc] : sit ? [-0.42, 0.9] : [-0.3, wsc * 0.96];
-  kinDragonWing(p, Sh[0] + 3.4, Sh[1] - 1.4, wa + 0.18, ws * 0.86, DK, tone(C2, -0.16), KR.far, false);
-  // the far legs
-  if (!lying && !fly) p.line(Hp[0] - 1.2, Hp[1] + 2, Hp[0] - 1.6 - d, GY - 0.5, 2, DK, KR.far);
-  if (fly) p.line(Hp[0] - 0.6, Hp[1] + 1.6, Hp[0] - 4.6, Hp[1] + 4, 2, DK, KR.far);
-  if (!wyv && !lying) p.line(Ch[0] + 0.4, Ch[1] + 1.2, Ch[0] + 2, Ch[1] + 2.8, 1, DK, KR.far);
-  kinDragonWing(p, Sh[0], Sh[1], wa, ws, C, C2, KR.tail, true);
-  // the tail, a long whip (a wyvern's ends in a spade)
-  const tl = lying ? [Hp, [Hp[0] - 4, Hp[1] + 2.6], [Hp[0] - 7.6, Hp[1] + 2.4], [Hp[0] - 8.6, Hp[1] - 0.2 - wag]]
-    : fly ? [Hp, [Hp[0] - 4, Hp[1] + 1.4], [Hp[0] - 7.4, Hp[1] + 0.4 - wag], [Hp[0] - 9.6, Hp[1] - 1.6 - wag]]
-    : [Hp, [Hp[0] - 3.4, Hp[1] + 3.6], [Hp[0] - 7.4, GY - 0.8], [Hp[0] - 10, GY - 1.2 - wag], [Hp[0] - 10.8, GY - 3 - wag]];
-  p.path(tl, (i) => (i === 1 ? 3 : i === 2 ? 2 : 1), C, KR.tail);
-  const te = tl[tl.length - 1];
-  if (wyv) p.poly([[te[0] + 0.6, te[1] + 0.6], [te[0] - 1.8, te[1] - 0.4], [te[0] - 0.2, te[1] - 2.6]], C2, KR.tail);
-  // a frill of spines down the neck and back, behind it
-  for (const q of [0.25, 0.55, 0.85]) { const x = Nk[0] + (Hd[0] - Nk[0]) * q - 2, y = Nk[1] + (Hd[1] - Nk[1]) * q; p.put(x, y, tone(C2, -0.08), KR.tail); p.put(x - 1, y + 0.4, tone(C2, -0.08), KR.tail); }
-  for (const q of [0.3, 0.7]) p.put(Hp[0] + (Ch[0] - Hp[0]) * q - 3, Hp[1] + (Ch[1] - Hp[1]) * q - 0.6, tone(C2, -0.08), KR.tail);
-  // the body and the neck
-  kinTube(p, Hp, Ch, lying ? 3.2 : 3.4, 2.9, C, KR.body);
-  kinTube(p, Ch, Nk, 2.4, 2, C, KR.body);
-  kinTube(p, Nk, Hd, 2, 1.8, C, KR.body);
-  if (P === 'belly') kinTint(p, [KR.body], (x, y) => kinFrontOf(spine, x, y) > 0.9, (x, y) => (y % 2 ? BL : tone(BL, -0.07)));
-  // the near hind leg: a haunch, a shin, a foot with a claw
-  if (lying) p.ell(Hp[0] + 0.6, Hp[1] + 1, 2.8, 2.2, C, KR.near);
-  else if (fly) { p.ell(Hp[0] + 0.4, Hp[1] + 0.6, 2.6, 2.6, C, KR.near); p.line(Hp[0], Hp[1] + 2, Hp[0] - 3.6, Hp[1] + 4.6, 2, C, KR.near); }
-  else {
-    const fx = sit ? Hp[0] + 3.4 : Hp[0] + 1 + d;
-    p.ell(Hp[0] + 0.6, Hp[1] + 0.4, 3, 3.2, C, KR.near);
-    if (!sit) p.line(Hp[0] + 1.6, Hp[1] + 2.4, fx, GY - 1, 2, C, KR.near);
-    p.line(fx - 1, GY - 0.5, fx + 2, GY - 0.5, 1, C, KR.near); p.put(fx + 2.6, GY - 0.5, claw, KR.near);
-  }
-  // the arms, curled up in front of the chest (a wyvern has none)
-  if (!wyv) {
-    if (lying) p.ell(Ch[0] + 3.6, GY - 0.9, 1.8, 1, C, KR.near);
-    else { const e = [Ch[0] + 2.8, Ch[1] + 1.6], pw = base === 'bow' ? [Ch[0] + 4.6, GY - 1] : [Ch[0] + 3.4, Ch[1] - 0.4]; p.path([[Ch[0] + 0.8, Ch[1] + 0.2], e, pw], (i) => (i === 1 ? 2 : 1), C, KR.near); p.put(pw[0] + 1, pw[1], claw, KR.near); }
-  }
-  // the head: big, a long snout, horns swept back, a fin for an ear
-  p.poly([[Hd[0] - 2.6, Hd[1] + 0.4], [Hd[0] - 6, Hd[1] - 1.2], [Hd[0] - 3, Hd[1] + 2]], C2, KR.tail);
-  p.ell(Hd[0], Hd[1], 3.9, 3.4, C, KR.head);
-  p.ell(Hd[0] + 3.4, Hd[1] + 1.1, 2.7, 1.8, C, KR.head);
-  if (P === 'belly') kinTint(p, [KR.head], (x, y) => y > Hd[1] + 2 && x > Hd[0] - 1, BL);
-  if (P === 'scales') kinScales(p, [KR.body, KR.near, KR.tail], C);
-  p.put(Hd[0] + 5.6, Hd[1] + 0.4, tone(C, -0.4), KR.dot);
-  const hn = wyv ? [[Hd[0] - 0.6, Hd[1] - 3], [Hd[0] - 2.4, Hd[1] - 4.8]] : [[Hd[0] - 1.4, Hd[1] - 2.8], [Hd[0] - 3.2, Hd[1] - 4.6], [Hd[0] - 4.8, Hd[1] - 4.8]];
-  p.path(hn, 1, tone(KIN_HORN, -0.1), KR.ear);
-  if (!wyv) p.path([[Hd[0] + 0.6, Hd[1] - 3], [Hd[0] - 0.6, Hd[1] - 5.2], [Hd[0] - 2.2, Hd[1] - 6.2]], 1, KIN_HORN, KR.ear);
-  kinFaceSide(p, k, S, has, Hd[0] + 1, Hd[1] - 0.6, C, keepC, [Hd[0] + 4, Hd[1] + 2.4]);
-  kinWearAt(p, k, { neck: [Nk[0] - 1.4, Nk[1] - 0.6, Nk[0] + 1.6, Nk[1] + 0.8], top: [Hd[0] - 0.2, Hd[1] - 2.4, 3.1], ear: [Hd[0] - 1.8, Hd[1] - 2.8] }, keepC);
-  keepC.push(tone(C, -0.4), claw);
-  return p;
-}
-// WESTERN and the WYVERN, facing you: sit, beg (arms up), belly (wings wide)
-function kinWyrmFront(k, S, f, base, has, C, C2, keepC) {
-  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), wyv = f.kind === 'wyvern', P = k.pattern, wag = has('wag') ? 1 : 0;
-  const beg = base === 'beg', wide = base === 'belly', BL = tone(C, 0.26), DK = tone(C, -0.18);
-  // the wings behind, a pair
-  for (const dd of [-1, 1]) {
-    const X = (x) => cx + dd * x, lo = wide ? 3 : 0;
-    const edge = [[X(2.4), 18], [X(6.4), 2.6 + lo], [X(12.4), 6.6 + lo], [X(10.4), 9 + lo], [X(13.2), 13 + lo], [X(10.6), 15 + lo], [X(11.2), 19 + lo], [X(5.6), 20.4]];
-    p.poly(edge, C2, KR.far);
-    kinTint(p, [KR.far], (x, y) => Math.abs(x - cx) > 9.2 && p.inPoly(edge, x, y), tone(C2, 0.2));
-    for (const e of [edge[2], edge[4], edge[6]]) p.line(X(5.6), 8 + lo, e[0], e[1], 1, tone(C2, -0.22), KR.far);
-    p.path([[X(2.4), 18], [X(5.6), 8 + lo], [X(6.4), 2.6 + lo], [X(6), 1.4 + lo]], (i) => (i === 1 ? 2 : 1), C, KR.far);
-  }
-  // the tail, out to one side
-  p.path([[cx + 3, GY - 1.6], [cx + 7.4, GY - 0.8], [cx + 10.6, GY - 2.4 - wag], [cx + 11.6, GY - 4.2 - wag]], (i) => (i === 1 ? 3 : i === 2 ? 2 : 1), C, KR.tail);
-  if (wyv) p.poly([[cx + 11, GY - 3.6 - wag], [cx + 13, GY - 5 - wag], [cx + 11.4, GY - 6.6 - wag]], C2, KR.tail);
-  // the body, the haunches, the feet
-  p.ell(cx, 22.4, 4.4, 6, C, KR.body);
-  if (P === 'belly') kinTint(p, [KR.body], (x, y) => inE(x, y, cx, 23, 2.7, 5), (x, y) => (y % 2 ? BL : tone(BL, -0.07)));
-  for (const dd of [-1, 1]) { p.ell(cx + dd * 3.6, GY - 2.8, 2.4, 2.6, C, KR.near); p.ell(cx + dd * 4, GY - 0.7, 2, 1, C, KR.near); p.put(cx + dd * 5.6, GY - 0.5, KIN_HORN, KR.near); }
-  // the arms (a wyvern has none)
-  if (!wyv) for (const dd of [-1, 1]) {
-    if (beg) p.path([[cx + dd * 3, 19.4], [cx + dd * 4.8, 17], [cx + dd * 4.4, 14.6]], (i) => (i === 1 ? 2 : 1), C, KR.near);
-    else p.path([[cx + dd * 3, 19.4], [cx + dd * 3.6, 21.6], [cx + dd * 2.2, 22.6]], (i) => (i === 1 ? 2 : 1), C, KR.near);
-  }
-  // the head: fins for ears, horns, a broad snout
-  for (const dd of [-1, 1]) p.poly([[cx + dd * 4.2, 10], [cx + dd * 7.8, 8.2], [cx + dd * 4.8, 12.4]], C2, KR.tail);
-  p.ell(cx, 11.4, 5.2, 4.4, C, KR.head);
-  p.ell(cx, 14, 3, 2, C, KR.head);
-  if (P === 'belly') kinTint(p, [KR.head], (x, y) => y > 14.4 && Math.abs(x - cx) < 2.6, BL);
-  if (P === 'scales') kinScales(p, [KR.body, KR.near, KR.tail], C);
-  p.put(cx - 1, 13.4, tone(C, -0.4), KR.dot); p.put(cx + 1, 13.4, tone(C, -0.4), KR.dot);
-  for (const dd of [-1, 1]) {
-    if (!wyv) p.path([[cx + dd * 2.6, 7.6], [cx + dd * 3.8, 5.2], [cx + dd * 5.4, 4.2]], 1, KIN_HORN, KR.ear);
-    else p.path([[cx + dd * 2.2, 7.6], [cx + dd * 3.4, 5.6]], 1, KIN_HORN, KR.ear);
-  }
-  kinFaceFront(p, k, S, wide ? (m) => m === 'happy' || has(m) : has, cx, 10.8, 2.4, C, keepC, 15.4);
-  kinWearAt(p, k, { front: true, neck: [cx - 3, 16.4, cx + 3, 16.4], top: [cx, 7.6, 4.4], ear: [cx - 3, 7.8] }, keepC);
-  keepC.push(tone(C, -0.4), KIN_HORN);
-  return p;
-}
+/* THE LONG DRAGONS (2026-12-20, off Zoe's pixel reference: "redesign dragon kin heres some inspo add types"), on the
+   flutter rig, always aloft at your side: long serpents that ripple as they swim through the air, a crest down the back
+   and a tuft at the tail's end in the second colour, a mane, antlers, whiskers and a pearl; the sea dragon has fins for
+   legs and frills for antlers. (The Western and the Wyvern are sculpted, beside the dinosaurs) */
 // EASTERN and the SEA DRAGON, side on, facing right, always aloft: 'swim0' 'swim1' two beats of the ripple, 'sleep'
 // curled up in a coil
 function kinLung(k, S, f, base, has, C, C2, keepC) {
-  const W = 36, H = 28, p = painter(W, H), sea = f.kind === 'sea', sleep = base === 'sleep', fr = base === 'swim1' ? 1 : 0, P = k.pattern;
+  const W = 36, H = 28, p = painter(W, H), sea = f.kind === 'sea', sleep = base === 'sleep', P = k.pattern;
+  // `w` how far through a ripple it is: one runs the length of it, head to tail, in KIN_BEATS drawings
+  const beat = /^beat(\d)$/.exec(base), w = beat ? beat[1] / KIN_BEATS * Math.PI * 2 : base === 'swim1' ? 1.6 : 0, fr = beat ? (1 - Math.cos(w)) / 2 : w ? 1 : 0;
   const hs = (m) => has(m) || (sleep && m === 'sleep'), DK = tone(C, -0.18), happy = has('happy');
   // the spine, tail (t 0) to the neck (t 1): a ripple that grows toward the tail, rising to the head; asleep it
   // lies long and low, the ripple stilled
   const at = sleep
     ? (t) => { const x = 4 + t * 20.4; return [x, 21 + 0.9 * Math.sin(x * 0.45) - Math.max(0, x - 20) * 0.3]; }
-    : (t) => { const x = 4 + t * 21.6, amp = 1.1 + 1.9 * (1 - t); return [x, 15.4 + amp * Math.sin(x * 0.5 + (fr ? 1.6 : 0)) - Math.max(0, x - 18) * 0.82]; };
+    : (t) => { const x = 4 + t * 21.6, amp = 1.1 + 1.9 * (1 - t); return [x, 15.4 + amp * Math.sin(x * 0.5 + w) - Math.max(0, x - 18) * 0.82]; };
   const rad = (t) => 0.9 + t * 2.3, N = 140, pts = [];
   for (let i = 0; i <= N; i++) pts.push(at(i / N));
   // the back's side at a point
@@ -13680,15 +13551,15 @@ function kinLung(k, S, f, base, has, C, C2, keepC) {
     const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, ty = (b[1] - a[1]) / L;
     return [ty, -tx];
   };
-  const E = pts[N], hd = sleep ? [E[0] + 3.4, E[1] - 0.6] : [E[0] + 3.6, E[1] - 1.4 + (fr ? 0.4 : 0)];
+  const E = pts[N], hd = sleep ? [E[0] + 3.4, E[1] - 0.6] : [E[0] + 3.6, E[1] - 1.4 + fr * 0.4];
   // the crest down the back, in spikes, behind
   for (let i = 10; i < N - 8; i += 7) { const [x, y] = pts[i], [nx, ny] = nrm(i), r = rad(i / N), s = i % 14 ? 1.2 : 2; p.line(x + nx * r, y + ny * r, x + nx * (r + s), y + ny * (r + s), 1, C2, KR.far); }
   // the tuft at the tail's end, a little flame
   const T0 = pts[0], T1 = pts[6], bx = (T0[0] - T1[0]) * 0.3;
   for (const [ox, oy] of sea ? [[-2.6, -1.6], [-2.6, 1.6], [-3.2, 0]] : [[-2.4, -2.8], [-3.4, -0.6], [-2.6, 1.8], [-0.6, -3.6]]) p.line(T0[0], T0[1], T0[0] + ox + bx, T0[1] + oy, sea ? 2 : 1, C2, KR.far);
   // the far legs (a sea dragon's fins)
-  const legs = [0.84, 0.34], step = fr ? -0.8 : 0.8;
-  if (!sleep) for (const t of legs) { const [x, y] = pts[Math.round(t * N)], r = rad(t); if (sea) p.ell(x + 1.4, y + r + 0.6, 2, 0.9, tone(C2, -0.16), KR.far, 0.6); else p.line(x + 1.2, y + r - 0.6, x + 1.8 - step, y + r + 2.2, 1, DK, KR.far); }
+  const legs = [0.84, 0.34], row = (t) => (beat ? Math.cos(w - (t < 0.5 ? 1.6 : 0)) * 1.2 : fr ? -0.8 : 0.8);
+  if (!sleep) for (const t of legs) { const [x, y] = pts[Math.round(t * N)], r = rad(t); if (sea) p.ell(x + 1.4, y + r + 0.6, 2, 0.9, tone(C2, -0.16), KR.far, 0.6); else p.line(x + 1.2, y + r - 0.6, x + 1.8 - row(t), y + r + 2.2, 1, DK, KR.far); }
   // the mane behind the head (a sea dragon's frills)
   if (sea) for (const [ox, oy] of [[-3.6, -3.4], [-4.6, -0.6], [-3.8, 2.4]]) p.poly([[hd[0] - 1.6, hd[1]], [hd[0] + ox, hd[1] + oy], [hd[0] - 1, hd[1] + oy * 0.4 + 1]], C2, KR.tail);
   else { p.ell(hd[0] - 2.8, hd[1] + 0.8, 2.6, 3.2, C2, KR.tail); kinFringe(p, hd[0] - 2.8, hd[1] + 0.8, 2.6, 3.2, 9, C2, KR.tail, Math.PI * 0.4, Math.PI * 1.6, 5); }
@@ -13700,12 +13571,18 @@ function kinLung(k, S, f, base, has, C, C2, keepC) {
     const [nx, ny] = nrm(b);
     return (x - pts[b][0]) * nx + (y - pts[b][1]) * ny < -rad(b / N) * 0.2;
   }, tone(C2, 0.08));
-  if (P === 'scales') kinScales(p, [KR.body, KR.near], C);
+  // (scales sit along the spine, so they ride the ripple)
+  if (P === 'scales') kinTint(p, [KR.body], (x, y) => {
+    let b = 0, bd = 1e9;
+    pts.forEach((q, i) => { const dd = Math.hypot(x - q[0], y - q[1]); if (dd < bd) { bd = dd; b = i; } });
+    const [nx, ny] = nrm(b), v = Math.round((x - pts[b][0]) * nx + (y - pts[b][1]) * ny), s = Math.round(b / 5.6);
+    return s % 2 === 0 && (v + 40 + (s % 4 ? 1 : 0)) % 3 === 0;
+  }, tone(C, 0.22));
   // the near legs, claws out, paddling the air (fins for a sea dragon)
   if (!sleep) for (const t of legs) {
     const [x, y] = pts[Math.round(t * N)], r = rad(t);
     if (sea) p.ell(x - 0.4, y + r + 0.8, 2.2, 1, C2, KR.near, 0.5);
-    else { const fx = x - 0.4 + step, fy = y + r + 2.4; p.line(x, y + r - 0.6, fx, fy, 2, C, KR.near); p.put(fx + 1, fy + 0.6, KIN_HORN, KR.near); p.put(fx - 0.6, fy + 0.8, KIN_HORN, KR.near); }
+    else { const fx = x - 0.4 + row(t), fy = y + r + 2.4; p.line(x, y + r - 0.6, fx, fy, 2, C, KR.near); p.put(fx + 1, fy + 0.6, KIN_HORN, KR.near); p.put(fx - 0.6, fy + 0.8, KIN_HORN, KR.near); }
   }
   // a pearl it carries
   if (!sleep && !sea) { const px = hd[0] - 1.6, py = Math.min(H - 3, hd[1] + 8.4); p.ell(px, py, 1.6, 1.6, '#f4e6ee', KR.wear); p.put(px - 0.5, py - 0.6, KIN_WHITE, KR.dot); p.put(px - 2.2, py + 0.4, '#f2d45a', KR.dot); p.put(px + 2.2, py - 0.6, '#f2d45a', KR.dot); }
@@ -13726,7 +13603,7 @@ function kinLung(k, S, f, base, has, C, C2, keepC) {
   kinFaceSide(p, k, S, hs, hd[0] + 1, hd[1] - 0.6, C, keepC, [hd[0] + 3.8, hd[1] + 2.4]);
   kinWearAt(p, k, { top: [hd[0] - 0.4, hd[1] - 2.6, 3], ear: [hd[0] - 2, hd[1] - 3] }, keepC);
   keepC.push(tone(C, -0.4), KIN_HORN, '#f2d45a', '#f4e6ee', KIN_WHITE);
-  return p;
+  return kinLit(p, [], {});
 }
 
 // the rigs for a Kin that walks, [side on, facing you]
@@ -13880,7 +13757,7 @@ function dinoRamp(c) {
    pale underneath), 'jaw' (pale if anything is), a hex, or a function of the coat's colours. `spine` is the line the
    markings are measured along. Kept in p.shade: how lit each pixel is, so a vest or a grey muzzle takes the light too */
 function dinoPaint(p, G, D, parts, o) {
-  const { W, H } = G, { C, C2, pat, pale, own, spine, belly } = o, bar = tone(C, -0.26), N = W * H;
+  const { W, H } = G, { C, C2, pat, pale, own, spine, belly, myth } = o, bar = tone(C, -0.26), N = W * H;
   const run = [0]; spine.forEach((q, i) => i && run.push(run[i - 1] + Math.hypot(q[0] - spine[i - 1][0], q[1] - spine[i - 1][1], q[2] - spine[i - 1][2])));
   const along = (x, y, z) => { let b = 1e9, s = 0; for (let i = 1; i < spine.length; i++) { const a = spine[i - 1], e = spine[i], ux = e[0] - a[0], uy = e[1] - a[1], uz = e[2] - a[2], t = clamp01(((x - a[0]) * ux + (y - a[1]) * uy + (z - a[2]) * uz) / (ux * ux + uy * uy + uz * uz)), d = (x - a[0] - ux * t) ** 2 + (y - a[1] - uy * t) ** 2 + (z - a[2] - uz * t) ** 2; if (d < b) { b = d; s = run[i - 1] + (run[i] - run[i - 1]) * t; } } return s; };
   const c2of = own ? tone(C, -0.3) : C2;
@@ -13894,10 +13771,17 @@ function dinoPaint(p, G, D, parts, o) {
     let v = -0.26 * sx - 0.8 * sy + 0.54 * sz;
     let c = P.over && P.over(mx, my, mz) || P.m;
     if (c === 'coat' || c === 'limb' || c === 'jaw') {
-      const up = belly ? ny : -ny, low = belly ? -ny : ny * 0.93 + nx * 0.42, s = along(mx, my, mz), jag = hash(Math.floor(s * 1.6), 7, 3) - 0.5;
+      const up = belly ? ny : -ny, low = belly ? -ny : ny * 0.93 + nx * (myth ? 0.8 : 0.42), s = along(mx, my, mz), jag = hash(Math.floor(s * 1.6), 7, 3) - 0.5;
       const under = c === 'coat' && P.reg !== KR.head && low > 0.44 + jag * 0.12;
       c = C;
-      if (pale && (under || P.m === 'jaw')) c = pale;
+      if (pale && (under || P.m === 'jaw')) c = myth && under && ((s % 1.7) + 1.7) % 1.7 < 0.5 ? tone(pale, -0.13) : pale;
+      // a dragon's scales, a light tip to each, laid like bricks from the spine down; a Xeno's ribs, bars round the
+      // flank and the throat, never over its back
+      else if (myth) {
+        const a = P.m === 'limb' ? my + 40 : Math.acos(Math.max(-1, Math.min(1, up))) * 3.2 * (mz < 0 ? -1 : 1) + 40, l = P.m === 'limb' ? mx - mz * 0.5 + 40 : s;
+        if (pat === 'scales') { const j = Math.floor(a / 1.5), q = l / 2.4 + (j % 2) * 0.5, u = (q - Math.floor(q)) * 2.4, w = a - j * 1.5; if (w > 0.35 && w < 1.05 && u < 1) c = tone(C, lum(C) > 0.8 ? -0.16 : 0.24); }
+        else if (pat === 'ribs' && P.m === 'coat' && !P.bare && P.reg === KR.body && up < 0.62 && ((s % 1.8) + 1.8) % 1.8 < 0.85) c = C2;
+      }
       else if (P.m === 'limb' || P.m === 'coat') {
         const strong = pat === 'stripes', reach = P.m === 'limb' ? 1 : up;
         if (pat === 'spots') {
@@ -13922,6 +13806,7 @@ function dinoPaint(p, G, D, parts, o) {
     if (hang) v -= 0.5 - hang * 0.08;
     if (P.dim) v = v * 0.7 - P.dim;
     let t = v > 0.86 ? 4 : v > 0.3 ? 3 : v > -0.08 ? 2 : v > -0.46 ? 1 : 0;
+    if (P.cap && t > 3) t = 3;
     // the line where one part passes in front of another
     // (a surface that only curves away isn't one: what its own slope would give is taken off)
     let gap = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = zat(x + a, y + b); if (q > z) gap = Math.max(gap, q - z - slope + (parts[G.part[(y + b) * W + x + a]].g !== P.g ? 0.45 : 0)); }
@@ -13950,6 +13835,13 @@ function dinoPaint(p, G, D, parts, o) {
    `sho` half length, depth and width of the barrel and its two ends, `lw` `lf` a hind and a fore leg's girth, `reach`
    `rise` the head out and up from the shoulders, `nr` the neck's girths, `drop` `curl` the tail's sag and lift */
 const DINO_SHAPE = {
+  // THE MYTHICAL ONES (`myth`: scales, a plated belly or ribs for its markings, no dinosaur's bars). The Western walks on
+  // four clawed paws, wings off its shoulders; the Wyvern on two, its wings its arms, a spade on its tail
+  Western: { myth: true, u: 2.1, hy: 8.8, sy: 9.4, bl: 4, rib: [5.2, 3.5, 2.8], rump: [3.4, 3.3, 2.5], sho: [3.4, 3.7, 2.7], lw: 1.4, lf: 1.2, paw: true, reach: 4.6, rise: 8, nr: [2.7, 1.6], skull: 'drake', sk: 8.4, skh: 6.6, skw: 2.4, tail: 17, tr: 2.2, whip: 1.25, drop: 3.4, curl: 6, wings: 'drake', span: 1.16, soar: 16, spade: 0.8, stride: 2.4, turn: 0.86, look: -0.15, hat: [4.2, 8.6] },
+  Wyvern: { myth: true, u: 2.1, hip: 10.6, tilt: -0.5, rump: [-0.2, 0, 3.2, 2.9, 2.3], rib: [4, 0.2, 4.4, 3.4, 2.7], leg: [4.6, 4.8, 3.6], th: 2.2, sh: 1, neck: [4.4, 6.4], nr: [2.6, 1.8, 1.6], skull: 'wyvern', sk: 9, skh: 6.4, skw: 2.3, tail: 18, tr: 2, wings: 'drake', span: 1.12, coil: 5, soar: 15, spade: 1.2, toe: 2.2, stride: 2.9, turn: 0.92, look: -0.3, hat: [4.2, 8.6] },
+  // the Xeno: up on two long legs, narrow, long thin arms, a `lash` of a tail, `pipes` off its back; the Queen bigger
+  Drone: { myth: true, u: 2.1, hip: 11.6, tilt: -0.72, rump: [-0.2, 0, 2.6, 2.3, 1.9], rib: [4.4, -0.1, 3.9, 2.6, 2.2], leg: [5, 5.4, 4], th: 1.6, sh: 0.75, neck: [3, 3], nr: [1.7, 1.25, 1.3], skull: 'xeno', sk: 7, skh: 5.6, skw: 1.9, tail: 19, tr: 1.5, lash: true, pipes: true, arm: 'xeno', toe: 2.2, stride: 3.2, room: 28, turn: 0.92, look: -0.3, hat: [4, 8.4] },
+  Queen: { myth: true, u: 2.3, hip: 12.8, tilt: -0.72, rump: [-0.2, 0, 2.8, 2.5, 2.1], rib: [4.6, -0.1, 4.2, 2.8, 2.4], leg: [5.4, 6, 4.4], th: 1.7, sh: 0.8, neck: [3.2, 3.4], nr: [1.8, 1.3, 1.35], skull: 'queen', sk: 7.6, skh: 5.8, skw: 2, tail: 21, tr: 1.6, lash: true, pipes: true, arm: 'xeno', toe: 2.4, stride: 3.5, room: 30, turn: 0.92, look: -0.3, hat: [4, 8.4] },
   // the sea (dinoSwim, dinoAnomalo), `yaw` how far each turns to you
   Mosasaurus: { u: 2.1, yaw: 0.3, at: 10, bl: 5, rib: [7.6, 3.9, 3.7], rump: [4.4, 3, 2.7], sho: [4, 3.4, 3.1], reach: 3.4, rise: 1.2, nr: [3.1, 2.5], skull: 'mosa', sk: 11, skh: 6.4, skw: 2.6, tail: 19, tr: 2.5, lift: 1.6, droop: 3.4, sway: 2.2, fluke: true, ridge: true, edge: 6.6, pad: [[8.8, 4.2], [6.8, 3.6]], stride: 3, turn: 0.9, look: 0, hat: [3.6, 7.4] },
   Plesiosaurus: { u: 2.1, yaw: 0.3, at: 10, edge: 4.6, bl: 4.6, rib: [6.8, 4.2, 4.2], rump: [3.8, 3.2, 3], sho: [3.6, 3.5, 3.2], reach: 11.4, rise: 11, nr: [2.6, 1.2], skull: 'plesio', sk: 6, skh: 4.8, skw: 1.8, tail: 13, tr: 2, lift: 0.4, droop: 0.4, sway: 1.4, pad: [[10, 4.2], [8.6, 3.8]], stride: 3, turn: 0.9, look: 0, hat: [3, 6.4] },
@@ -13983,6 +13875,33 @@ const DINO_SHAPE = {
   Patagotitan: { u: 2.3, hy: 12.8, sy: 13.4, bl: 5.6, rib: [7.6, 5.7, 4.6], rump: [4.4, 4.7, 3.8], sho: [4.4, 5, 3.9], lw: 2.1, lf: 1.95, reach: 7.6, rise: 11.6, nr: [3.9, 1.6], skull: 'titan', sk: 6, skh: 4.6, skw: 1.9, tail: 14, tr: 3.1, drop: 4.6, curl: 1.4, stride: 2.4, turn: 0.86, look: -0.15, hat: [3, 6.4] },
 };
 const DINO_SKULL = {
+  // the dragons'. The Western's: a long face, its nose a little raised, two pairs of horns swept back and a fin for an ear
+  // [ahead, down, out] to a horn's points, then its girths
+  drake: { gape: true, narrow: 0.34, flare: 0.16, eye: [0.24, -0.16], nose: [0.84, -0.2], teeth: true, peek: [0.8], bow: [0.02, -0.46],
+    top: [[-0.13, -0.16], [-0.07, -0.4], [0.06, -0.52], [0.24, -0.54], [0.38, -0.44], [0.54, -0.28], [0.72, -0.26], [0.86, -0.3], [0.97, -0.18], [1.02, 0.02]],
+    lip: [[0.05, 0.08], [0.18, 0.18], [0.42, 0.13], [0.72, 0.18], [0.98, 0.12]],
+    jaw: [[0.94, 0.3], [0.8, 0.38], [0.5, 0.37], [0.2, 0.46], [0, 0.42], [-0.13, 0.28]],
+    horns: [{ at: [[0.08, -0.42, 0.5], [-0.24, -0.78, 0.8], [-0.66, -0.98, 1], [-1.02, -0.92, 1.05]], r: [0.95, 0.8, 0.56, 0.2] }, { at: [[-0.06, -0.12, 0.8], [-0.34, -0.2, 1.3], [-0.6, -0.12, 1.5]], r: [0.62, 0.46, 0.16] }],
+    ear: [[-0.02, -0.3, 0.8], [-0.52, -0.62, 1.7], [-0.76, -0.2, 1.8], [-0.5, 0.06, 1.5], [-0.06, 0.12, 0.9]] },
+  // the Wyvern's: leaner, a hooked nose, one pair of horns straight back, a frill of points behind the jaw
+  wyvern: { gape: true, narrow: 0.46, eye: [0.23, -0.17], nose: [0.8, -0.14], teeth: true, peek: [0.62, 0.84], bow: [0.02, -0.46],
+    top: [[-0.13, -0.16], [-0.07, -0.38], [0.05, -0.5], [0.22, -0.53], [0.38, -0.44], [0.56, -0.33], [0.74, -0.27], [0.9, -0.18], [1, 0], [1.02, 0.2]],
+    lip: [[0.05, 0.08], [0.18, 0.18], [0.42, 0.14], [0.72, 0.15], [0.99, 0.24]],
+    jaw: [[0.9, 0.31], [0.76, 0.34], [0.5, 0.35], [0.2, 0.44], [0, 0.41], [-0.13, 0.28]],
+    horns: [{ at: [[0.06, -0.42, 0.5], [-0.36, -0.66, 0.8], [-0.86, -0.74, 1]], r: [0.9, 0.62, 0.2] }, { at: [[0.62, -0.3, 0], [0.62, -0.52, 0], [0.55, -0.66, 0]], r: [0.62, 0.42, 0.18] }],
+    ear: [[0, -0.2, 0.85], [-0.6, -0.34, 1.6], [-0.34, -0.06, 1.3], [-0.6, 0.16, 1.5], [-0.24, 0.2, 1.2], [-0.34, 0.5, 1.2], [0.06, 0.3, 0.9]] },
+  // a Xeno's: a small face with silver teeth under a long smooth dome (`shell`: ahead, down, girth) swept up and back; the
+  // Queen's a shorter one under a great crest (`fan`)
+  xeno: { gape: true, narrow: 0.4, eye: [0.34, -0.12], bald: true, grin: true, inner: true, teeth: true, crown: [-0.1, -0.86], bow: [-0.5, -0.8],
+    top: [[-0.2, -0.1], [-0.14, -0.4], [0, -0.52], [0.2, -0.54], [0.4, -0.5], [0.58, -0.4], [0.76, -0.28], [0.9, -0.18], [0.98, -0.06], [1, 0.08]],
+    lip: [[0.1, 0.14], [0.24, 0.22], [0.44, 0.19], [0.7, 0.2], [0.98, 0.18]],
+    jaw: [[0.96, 0.4], [0.84, 0.48], [0.6, 0.46], [0.3, 0.46], [0.04, 0.4], [-0.16, 0.26]],
+    shell: [[0.62, -0.26, 0.8], [0.3, -0.5, 1.5], [-0.12, -0.72, 1.9], [-0.62, -0.96, 1.95], [-1.1, -1.12, 1.7], [-1.46, -1.16, 1.2]] },
+  queen: { gape: true, narrow: 0.4, eye: [0.34, -0.12], bald: true, grin: true, inner: true, teeth: true, crown: [0.1, -0.8], bow: [-0.5, -0.8],
+    top: [[-0.2, -0.1], [-0.14, -0.4], [0, -0.52], [0.2, -0.54], [0.4, -0.5], [0.58, -0.4], [0.76, -0.28], [0.9, -0.18], [0.98, -0.06], [1, 0.08]],
+    lip: [[0.1, 0.14], [0.24, 0.22], [0.44, 0.19], [0.7, 0.2], [0.98, 0.18]],
+    jaw: [[0.96, 0.4], [0.84, 0.48], [0.6, 0.46], [0.3, 0.46], [0.04, 0.4], [-0.16, 0.26]],
+    shell: [[0.62, -0.26, 0.8], [0.3, -0.5, 1.5], [-0.12, -0.74, 1.85], [-0.6, -0.96, 1.6], [-0.9, -1.08, 1.1]], fan: true },
   // the sea reptiles'. A Mosasaurus's: a long strong wedge, a monitor lizard's, teeth all along it
   mosa: { narrow: 0.42, eye: [0.24, -0.14], nose: [0.72, -0.2], teeth: true, peek: [0.5, 0.64, 0.78, 0.9],
     top: [[-0.14, -0.14], [-0.08, -0.36], [0.04, -0.47], [0.2, -0.5], [0.36, -0.42], [0.54, -0.33], [0.74, -0.26], [0.9, -0.16], [0.98, -0.04], [1.01, 0.08]],
@@ -14116,7 +14035,7 @@ const dinoBend = (a, b, l1, l2, way) => {
   const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.min(Math.hypot(dx, dy) || 0.01, (l1 + l2) * 0.995), q = clamp01((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d) * 0.5 + 0.5) * 2 - 1, r = Math.atan2(dy, dx) - way * Math.acos(q);
   return [a[0] + Math.cos(r) * l1, a[1] + Math.sin(r) * l1, (a[2] + b[2]) / 2];
 };
-const dinoPale = (g, P, C, C2) => (P.k.pattern === 'belly' || P.k.pattern === 'twotone' ? C2 : P.k.pattern === 'solid' ? mix(C, '#fff2dc', 0.2) : mix(C, '#fff2dc', 0.44));
+const dinoPale = (g, P, C, C2) => (g.myth ? (P.k.pattern === 'belly' ? mix(tone(C, 0.3), '#fff2dc', 0.3) : null) : P.k.pattern === 'belly' || P.k.pattern === 'twotone' ? C2 : P.k.pattern === 'solid' ? mix(C, '#fff2dc', 0.2) : mix(C, '#fff2dc', 0.44));
 const dinoQuill = (C, C2) => (C2 === C ? tone(C, -0.2) : C2);
 const dinoShell = (C, C2) => tone(C2, C2 === C ? -0.2 : -0.04);
 // groups: what melts together shares one
@@ -14132,14 +14051,14 @@ function dinoHead(S, H, g, P, C, C2, N) {
   const bill = K.bill || DINO_BEAK, b0 = K.beak ? Math.min(...K.beak.map((q) => q[0])) : 9, shell = dinoShell(C, C2);
   const mask = K.mask && tone(mix(C, dinoQuill(C, C2), 0.62), -0.12);
   const over = (F, o) => (K.beak || K.cap ? (x, y, z) => { const q = F.inv(x, y, z), f = (q[0] + o[0]) / L, d = (q[1] + o[1]) / h; if (mask && F === H && f <= b0 && f > -0.02 && Math.abs(d - K.eye[1] - 0.01) < Math.min(0.3, 0.3 * Math.sqrt((f + 0.02) / 0.1))) return mask; return f > b0 + (d < 0 ? 0.02 : 0) ? bill : K.cap && F === H && d < -0.16 - Math.max(0, f - 0.5) * 0.1 ? shell : null; } : null);
-  // open, a theropod's mouth is lined: the roof of it and the floor, inside the lips
-  const lipAt = (f) => { let i = 1; while (i < lip.length - 1 && lip[i][0] < f) i++; const [a, b] = lip[i - 1], [c, d] = lip[i]; return b + (d - b) * clamp01((f - a) / (c - a || 1)); };
-  const lined = (F, o) => { const was = over(F, o); return !jo || !K.gape ? was : (x, y, z) => { const q = F.inv(x, y, z), f = (q[0] + o[0]) / L, d = (q[1] + o[1]) / h - lipAt(f); return f > (F === H ? 0.12 : 0.1) && f < 0.95 && (F === H ? d > -0.05 : d < 0.06) && (Math.abs(q[2]) < half(f * L) * 0.72 || (F !== H && f < 0.3)) ? KIN_MOUTH : was && was(x, y, z); }; };
+  // open, a theropod's or a dragon's mouth is lined: the roof of it and the floor, inside the lips
+  const gape = jo && K.gape, lipAt = (f) => { let i = 1; while (i < lip.length - 1 && lip[i][0] < f) i++; const [a, b] = lip[i - 1], [c, d] = lip[i]; return b + (d - b) * clamp01((f - a) / (c - a || 1)); };
+  const lined = (F, o) => { const was = over(F, o); return !gape ? was : (x, y, z) => { const q = F.inv(x, y, z), f = (q[0] + o[0]) / L, d = (q[1] + o[1]) / h - lipAt(f); return f > (F === H ? 0.12 : 0.1) && f < 0.95 && (F === H ? d > -0.05 : d < 0.06) && (Math.abs(q[2]) < half(f * L) * 0.72 || (F !== H && f < 0.3)) ? KIN_MOUTH : was && was(x, y, z); }; };
   S.loft({ g: DG.body, m: 'coat', reg: KR.head, k: 0.7, bare: true, skull: true, over: lined(H, [0, 0]) }, H, sc(K.top), sc(lip), half);
   // the cheek swells over the jaw's hinge, and a ridge runs over the eye
   S.egg({ g: DG.body, m: 'coat', reg: KR.head, k: 0.8, bare: true, over: mask && over(H, [0, 0]) }, H, [L * 0.06, -h * 0.02, 0], L * 0.17, h * 0.34, g.skw * 1.04);
-  if (!K.beak && !g.wings) for (const s of [-1, 1]) S.egg({ g: DG.body, m: 'coat', reg: KR.head, k: 0.4, bare: true }, H, [L * K.eye[0] + 0.3, h * (K.eye[1] - 0.24), s * g.skw * 0.74], L * 0.12, h * 0.07, g.skw * 0.24);
-  const chin = [[-0.13, 0.26], ...[...K.jaw].reverse().slice(1), [1, K.jaw[0][1] - 0.08]].sort((a, b) => a[0] - b[0]).map(([f, d]) => [f, d + (jo && K.bill && g.wings === 'skin' && f > 0.4 ? 0.07 : 0) + (jo && K.gape ? 0.07 * clamp01((f - 0.1) / 0.3) : 0)]);
+  if (!K.beak && !K.bald && (!g.wings || g.myth)) for (const s of [-1, 1]) S.egg({ g: DG.body, m: 'coat', reg: KR.head, k: 0.4, bare: true }, H, [L * K.eye[0] + 0.3, h * (K.eye[1] - 0.24), s * g.skw * 0.74], L * 0.12, h * 0.07, g.skw * 0.24);
+  const chin = [[-0.13, 0.26], ...[...K.jaw].reverse().slice(1), [1, K.jaw[0][1] - 0.08]].sort((a, b) => a[0] - b[0]).map(([f, d]) => [f, d + (jo && K.bill && g.wings === 'skin' && f > 0.4 ? 0.07 : 0) + (gape ? 0.07 * clamp01((f - 0.1) / 0.3) : 0)]);
   const gum = lip.map(([f, d]) => [f, d + 0.015]);
   S.loft({ g: DG.jaw, m: 'jaw', reg: KR.head, k: 0.4, over: lined(J, hinge) }, J, jq(sc(gum)), jq(sc(chin)), (f) => half(f + hinge[0]) * 0.93);
   if (jo && g.wings === 'skin') {
@@ -14148,12 +14067,13 @@ function dinoHead(S, H, g, P, C, C2, N) {
     const w = K.bill ? 0.5 : 0.56, on = (F, o, z) => (f, d) => F([f * L - o[0], d * h - o[1], z]);
     for (const s of [-0.5, 0.5]) { const z = s * g.skw, u = on(H, [0, 0], z), l = on(J, hinge, z), A = u(w, 0.12), B = l(w - 0.04, 0.24), Q = u(0, 0.12), I = (t, k) => lerp3(lerp3(A, B, t), Q, k); S.sheet({ g: DG.mouth, m: KIN_MOUTH, reg: KR.dot, raw: true }, [Q, A, I(0.2, 0.2), I(0.5, 0.32), I(0.8, 0.2), B, l(0, 0.24)], 0.3); }
     const l = on(J, hinge, 0); S.tube({ g: DG.mouth, m: KIN_TONGUE, reg: KR.dot, raw: true }, [l(0.16, 0.14), l(w * 0.7, 0.1), l(w + 0.06, 0.08)], [g.skw * 0.42, g.skw * 0.36, 0.2]);
-  } else if (jo && K.gape) {
-    // a theropod's: the jaws open on air. The lining is only the back of the mouth, its edge curving in from lip to lip
+  } else if (gape) {
+    // a theropod's (and a dragon's): the jaws open on air. The lining is only the back of the mouth, its edge curving in from lip to lip
     // and darker down the throat, and a tongue lies along the jaw, its tip lifted (filled to the tips it was a red slab)
     const on = (F, o) => (f, d) => F([f * L - o[0], d * h - o[1], 0]), u = on(H, [0, 0]), l = on(J, hinge), A = u(0.66, 0.1), B = l(0.56, 0.2), Q = u(0.02, 0.12), I = (t, k) => lerp3(lerp3(A, B, t), Q, k);
     S.sheet({ g: DG.mouth, m: (x, y, z) => (H.inv(x, y, z)[0] < L * 0.3 ? tone(KIN_MOUTH, -0.36) : KIN_MOUTH), reg: KR.dot, raw: true }, [Q, A, I(0.2, 0.22), I(0.5, 0.34), I(0.8, 0.22), B, l(0.02, 0.24)], 0.3);
-    S.tube({ g: DG.mouth, m: KIN_TONGUE, reg: KR.dot, k: 0.3, smooth: true }, [l(0.2, 0.14), l(0.4, 0.1), l(0.58, 0.09), l(0.72, 0.01)], [0.4, 0.62, 0.55, 0.26]);
+    if (K.inner) xenoInner(S, l, u, C);
+    else S.tube({ g: DG.mouth, m: KIN_TONGUE, reg: KR.dot, k: 0.3, smooth: true }, [l(0.2, 0.14), l(0.4, 0.1), l(0.58, 0.09), l(0.72, 0.01)], [0.4, 0.62, 0.55, 0.26]);
   } else if (jo) {
     const a = (t) => H([L * t, h * 0.1, 0]), b = (t) => J([L * t - hinge[0], h * 0.17 - hinge[1], 0]);
     for (const s of [-0.62, 0, 0.62]) { const z = (q) => { const v = H.inv(...q); return H([v[0], v[1], s * g.skw]); }; S.sheet({ g: DG.mouth, m: KIN_MOUTH, reg: KR.dot, raw: true }, [H([0, h * 0.1, s * g.skw]), z(a(0.84)), z(b(0.8))], 0.3); }
@@ -14171,6 +14091,8 @@ function dinoHead(S, H, g, P, C, C2, N) {
   }
   if (K.crest) S.egg({ g: DG.body, m: tone(C, -0.24), reg: KR.ear, k: 0.3 }, H, [K.crest[0] * L, K.crest[1] * h - 0.2, 0], 1.2, 0.7, g.skw * 0.5);
   if (K.cheek) dinoFrill(S, H, g, P, C, C2);
+  if (K.horns) drakeHorns(S, at, K, C, C2);
+  if (K.shell) xenoDome(S, H, g, K, C);
   if (K.tube) {
     const c2 = dinoQuill(C, C2), dark = tone(c2, -0.28);
     // the brow runs up into it in the coat, then it takes its own colour
@@ -14187,9 +14109,9 @@ function dinoHead(S, H, g, P, C, C2, N) {
   if (K.cap) for (const s of [-1, 1]) for (const q of [[[0, -0.34], [-0.26, -0.66]], [[0.04, 0.2], [-0.2, 0.52]]]) S.tube({ g: DG.gear, m: KIN_HORN, reg: KR.ear, smooth: true }, [at(...q[0], s * 0.86), at(...q[1], s * 1.3)], [0.85, 0.2]);
   const w = half(L * 0.94), eye = (s) => [L * K.eye[0], h * K.eye[1], s * half(L * K.eye[0]) * 0.96];
   return {
-    H, mask, eyes: [eye(1), eye(-1)], lipC: K.bill && tone(K.bill, -0.4), open: jo > 0, teeth: K.teeth || !K.nose, peek: jo || !K.peek ? [] : K.peek.map((t) => [L * t, h * 0.24, half(L * t)]),
-    nostrils: [1, -1].map((s) => (K.nose ? [L * K.nose[0], h * K.nose[1], s * half(L * K.nose[0]) * 0.7] : [L * 0.88, -h * 0.16, s * w * 0.75])),
-    gape: jo && K.gape ? { up: [0.36, 0.5, 0.64, 0.78, 0.95].map((f) => H([f * L, lipAt(f) * h, half(f * L)])), low: [0.46, 0.6, 0.74, 0.86].map((f) => J([f * L - hinge[0], lipAt(f) * h - hinge[1], half(f * L) * 0.93])) } : null,
+    H, mask, eyes: [eye(1), eye(-1)], lipC: K.bill && tone(K.bill, -0.4), grin: K.grin, open: jo > 0, teeth: K.teeth || !K.nose, peek: jo || !K.peek ? [] : K.peek.map((t) => [L * t, h * 0.24, half(L * t)]),
+    nostrils: K.bald ? [] : [1, -1].map((s) => (K.nose ? [L * K.nose[0], h * K.nose[1], s * half(L * K.nose[0]) * 0.7] : [L * 0.88, -h * 0.16, s * w * 0.75])),
+    gape: gape ? { up: [0.36, 0.5, 0.64, 0.78, 0.95].map((f) => H([f * L, lipAt(f) * h, half(f * L)])), low: [0.46, 0.6, 0.74, 0.86].map((f) => J([f * L - hinge[0], lipAt(f) * h - hinge[1], half(f * L) * 0.93])) } : null,
     mouth: K.lip.map(([f, d]) => [f * L, d * h, half(f * L)]), mouthF: [...K.lip].reverse().map(([f, d]) => [f * L, d * h, -half(f * L)]), tip: [L * 1.02, K.lip[K.lip.length - 1][1] * h, 0],
     crown: K.cheek ? (P.front ? [-0.4, -h * 1.02, 0] : [-6.7, -h * 1.42, 0]) : K.crown ? [K.crown[0] * L, K.crown[1] * h, 0] : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? [-2.6, -h * (P.front ? 0.72 : 0.94), 4] : K.bow ? [K.bow[0] * L, K.bow[1] * h, g.skw * 0.8] : g.wings === 'skin' ? [-L * 0.02, -h * 0.1, g.skw] : [-L * 0.02, -h * 0.5, g.skw * 0.7], snout: [L * 0.8, 0, 0], sl: L * 0.32,
   };
@@ -14231,8 +14153,10 @@ function dinoFrill(S, HH, g, P, C, C2) {
   S.tube({ g: DG.body, m: KIN_HORN, reg: KR.ear, k: 0.2, smooth: true }, [[0.68, -0.18], [0.78, -0.42], [0.86, -0.56]].map(([f, d]) => HH([f * L, d * h, 0])), [0.9, 0.6, 0.25]);
 }
 // claws or nails: little horn points on the end of a toe
-const dinoClaw = (S, o, a, d, r = 0.42) => S.tube({ ...o, m: KIN_HORN, k: 0.1, smooth: true }, [a, [a[0] + d[0], a[1] + d[1], a[2] + d[2]]], [r, r * 0.5]);
+const dinoClaw = (S, o, a, d, r = 0.42) => S.tube({ ...o, m: o.claw || KIN_HORN, k: 0.1, smooth: true }, [a, [a[0] + d[0], a[1] + d[1], a[2] + d[2]]], [r, r * 0.5]);
 
+// THE THROAT: what shows of the neck behind an open mouth, dark, not the pale of its underside. `at` gives the head's frame
+const dinoThroat = (g, at, open) => (open ? (x, y, z) => { const q = at().inv(x, y, z); return q[0] > g.sk * 0.1 && q[1] > g.skh * 0.05 && q[1] < g.skh * 0.24 + q[0] * open ? tone(KIN_MOUTH, -0.36) : null; } : null);
 /* THE THEROPOD, and the two that fly: level on two bird legs, a deep chest, an S neck, the tail out behind for balance.
    It walks: each foot swings through and is set down heel over toe, the hips dip and rise twice a stride, the head
    holds level as a bird's does and the tail sways against the step */
@@ -14251,13 +14175,15 @@ function dinoThero(S, g, P, C, C2) {
   const t0 = B([-g.rump[2] * 0.55, -g.rump[3] * 0.1, 0]), tail = [], tr = [], n = 9, sway = walk ? Math.sin(ph * Math.PI * 2) * 1.7 : P.breath ? 0.6 : 0;
   for (let i = 0; i <= n; i++) {
     const t = i / n, r = g.tr * (1 - t) ** 1.12 + 0.3;
-    let y = t0[1] + g.tail * t * Math.sin(-a) * 0.5 + 1.1 * Math.sin(Math.PI * t * 0.9) - t * t * (0.5 + P.wag * 2.2);
+    let y = t0[1] + g.tail * t * Math.sin(-a) * 0.5 + 1.1 * Math.sin(Math.PI * t * 0.9) - t * t * (0.5 + P.wag * 2.2) - (fly ? 0 : g.coil || 0) * t ** 2.4;
     if (bow) y -= t * 1.4;
     if (low && t > 0.15) y += (-r - 0.05 - y) * Math.min(1, (t - 0.15) * 2.4);
     tail.push([t0[0] - g.tail * t * (P.front ? 0.86 : 1), Math.min(y, -r), (P.front ? 2.8 : 0) * t * t + sway * t * t * (P.front ? 1 : 0.6)]); tr.push(r);
   }
   if (walk || P.breath) tail.forEach((q, i) => { q[1] = Math.min(-tr[i], q[1] + Math.sin((walk ? ph * Math.PI * 2 : 1) - i * 0.5) * 0.32 * (i / n) * 2); });
-  S.tube(spot(0, { k: 1.4 }), tail, tr);
+  if (g.lash) xenoTail(S, tail, tr, g, P, C, C2);
+  else S.tube(spot(0, { k: 1.4 }), tail, tr);
+  if (g.spade) drakeSpade(S, tail, C2);
   if (g.plume || g.wings === 'quill') {
     // a raptor's tail ends in a fan of feathers; the Archaeopteryx's is feathered down both sides, barred, its end dark
     const from = g.plume ? 5 : 1, wd = (i) => (g.plume ? 0.7 + 1.1 * Math.sin(Math.PI * clamp01((i - from + 1) / (n - from + 1.6))) : 0.9 + 1.5 * Math.sin(Math.PI * (0.15 + 0.7 * i / n))), qc = g.plume ? C2 : dinoQuill(C, C2);
@@ -14275,6 +14201,7 @@ function dinoThero(S, g, P, C, C2) {
   if (lying) { N = [SH[0] + g.neck[0] * 1.05, -g.skh * 0.5, 0]; ha = 0; }
   if (bow) { N = [SH[0] + g.neck[0] * 0.9, -g.skh * 0.75, 0]; ha = 0.16; }
   if (sniff) { N = [SH[0] + g.neck[0] * 1.1, SH[1] + 3.2, 0]; ha = 0.5; }
+  if (g.lash && (bow || sniff)) { N[0] += bow ? 2.8 : 2; ha *= 0.5; }
   if (up) { N[1] -= 0.8; ha = -0.14; }
   if (fly) { N = [SH[0] + g.neck[0] * 0.95, SH[1] - g.neck[1] * 0.5, 0]; ha = 0.02; }
   if (P.front && !P.belly) { N[1] -= up ? 0.4 : 0.8; ha = -0.08; }
@@ -14283,7 +14210,7 @@ function dinoThero(S, g, P, C, C2) {
   if (g.stilts && (lying || fly)) N = [SH[0] + g.neck[1] * (lying ? 0.66 : 0.72), lying ? N[1] : SH[1] - 2.6, 0];
   const NM = [SH[0] + (N[0] - SH[0]) * (g.stilts ? 0.56 : 0.62), SH[1] + (N[1] - SH[1]) * (g.stilts ? 0.46 : 0.36), 0];
   // (what shows of the neck behind an open mouth is its throat, not the pale of its underside)
-  const gape = DINO_SKULL[g.skull].gape && P.open, throat = gape ? (x, y, z) => { const q = H.inv(x, y, z); return q[0] > g.sk * 0.1 && q[1] > g.skh * 0.05 && q[1] < g.skh * 0.24 + q[0] * gape ? tone(KIN_MOUTH, -0.36) : null; } : null;
+  const gape = DINO_SKULL[g.skull].gape && P.open, throat = dinoThroat(g, () => H, gape);
   if (g.swan) {
     // a long neck is one curve, up out of the chest and over into the head
     // (reaching down it goes well out ahead, clear of the claws)
@@ -14302,7 +14229,7 @@ function dinoThero(S, g, P, C, C2) {
   // rest along the body, the near leg back and the far one ahead. The thighs slim a little (`tk`) to leave it open
   const [l1, l2, l3] = g.leg, legs = [], apart = P.front && !low && !fly, tk = apart ? 0.8 : 1, tc = Math.cos(g.turn), ts = Math.sin(g.turn), hipD = g.th * tk + 0.35, footD = g.stilts ? 2.3 : Math.max(hipD + 0.2, g.sh + 1.75); // (on stilts its feet stand between its hands)
   for (const s of [-1, 1]) {
-    const z = s * g.rump[4] * 0.66, near = s > 0, o = { g: near ? DG.near : DG.far, m: 'limb', reg: near ? KR.near : KR.far, k: 0.8, dim: near || P.front ? (near ? 0 : 0.14) : 0.52 };
+    const z = s * g.rump[4] * 0.66, near = s > 0, o = { g: near ? DG.near : DG.far, m: 'limb', claw: g.arm === 'xeno' && (P.k.claws !== 'None' ? KIN_POLISH_HEX(P.k) : tone(C2, 0.18)), reg: near ? KR.near : KR.far, k: 0.8, dim: near || P.front ? (near ? 0 : 0.14) : 0.52 };
     const J = P.belly ? B([0.6, -g.rump[3] * 0.72, z]) : B([0.4, 0.3, z]), jx = J[0], fz = apart ? s * Math.max(g.rump[4] * 0.9, footD * 0.8) : z;
     if (apart) { J[2] = s * g.rump[4] * 0.8; J[0] += s * (Math.abs(J[2]) * ts - hipD) / tc; }
     let K, A, F, lift = 0, flat = 1;
@@ -14331,8 +14258,13 @@ function dinoThero(S, g, P, C, C2) {
     }
     if (g.claw === 'sickle' && flat === 1 && !low) S.tube({ ...o, m: KIN_HORN, k: 0.1, smooth: true, dim: near ? 0 : 0.3 }, [[F[0] + 0.5, F[1] - 0.7, z + s * 0.4], [F[0] + 1.2, F[1] - 1.7, z + s * 0.4], [F[0] + 1.9, F[1] - 1.5, z + s * 0.4]], [0.3, 0.32, 0.2]);
     legs.push(o.reg);
-    if (g.wings) dinoWing(S, B, g, s, { low, up, fly, wf, front: P.front, belly: P.belly, wag: P.wag, walk, ph }, C, C2);
+    if (g.wings === 'drake') drakeWing(S, B([g.rib[0] + g.rib[2] * 0.42, -g.rib[3] * 0.5, s * g.rib[4] * 0.62]), g, s, { base, low, lying, up, fly, ph, front: P.front, belly: P.belly, wag: P.wag }, C, C2);
+    else if (g.wings) dinoWing(S, B, g, s, { low, up, fly, wf, front: P.front, belly: P.belly, wag: P.wag, walk, ph }, C, C2);
     else dinoArm(S, B, g, s, up || P.belly, walk ? Math.sin((ph + (near ? 0 : 0.5)) * Math.PI * 2) * 0.35 : 0, C, C2, P);
+  }
+  if (g.myth && !P.belly) {
+    if (g.pipes) xenoPipes(S, B, g, C);
+    else drakeCrest(S, [...[0.86, 0.62, 0.36, 0.1].map((t) => [lerp3(NM, N, t), g.nr[2]]), [lerp3(SH, NM, 0.5), g.nr[0] * 0.92], ...[0.45, -0.1, -0.7].map((t) => [B([g.rib[0] + g.rib[2] * t, g.rib[1] - g.rib[3] * Math.sqrt(1 - t * t) * 0.96, 0]), 0]), ...tail.slice(1, 8).map((q, i) => [q, tr[i + 1]])], C2);
   }
   const mid = B([g.rib[0], g.rib[1], 0]);
   return { face, spine: [...[...tail].reverse(), B([0, -0.4, 0]), B([g.rib[0], g.rib[1] - 0.6, 0]), SH, NM, N, H([g.sk, 0, 0])], shin: -g.leg[2] - g.leg[1] * 0.45, body: [mid, g.rib[2], g.rib[3]], neck: [lerp3(SH, N, 0.42), lerp3(SH, N, 0.72), g.nr[1]] };
@@ -14361,12 +14293,13 @@ function dinoDown(S, B, g, nk, nr, C, P) {
 }
 // an arm off the chest: a T. rex's tiny two fingers, an Allosaurus's hooked three, a raptor's folded wing with a hand
 function dinoArm(S, B, g, s, up, sw, C, C2, P) {
-  const near = s > 0, o = { g: near ? DG.arm : DG.armF, m: 'limb', bare: true, reg: near ? KR.near : KR.far, k: 0.5, dim: near ? 0 : P.front ? 0.1 : 0.5 }, w = g.rib[4];
+  const near = s > 0, o = { g: near ? DG.arm : DG.armF, claw: g.arm === 'xeno' && (P.k.claws !== 'None' ? KIN_POLISH_HEX(P.k) : tone(C2, 0.18)), m: 'limb', bare: true, reg: near ? KR.near : KR.far, k: 0.5, dim: near ? 0 : P.front ? 0.1 : 0.5 }, w = g.rib[4];
   const J = B([g.rib[0] + g.rib[2] * 0.68, g.rib[1] + g.rib[3] * 0.34, s * w * 0.74]), fw = near ? 0 : 1.3;
   const go = (E, Hn, rs, tips, cl) => {
     S.tube(o, [J, E, Hn], rs); for (const t of tips) { const T = [Hn[0] + t[0], Hn[1] + t[1], Hn[2] + t[2]]; S.tube({ ...o, k: 0.2 }, [Hn, T], [rs[2] * 0.7, 0.32]); dinoClaw(S, o, T, [t[0] * cl, t[1] * cl + 0.25, 0], 0.36); }
   };
   if (g.arm === 'tiny') { const E = [J[0] - 0.4 + sw + fw, J[1] + (up ? 0.7 : 1.4), J[2] + s * 0.3], Hn = [E[0] + 1.5, E[1] + (up ? -0.8 : 0.5), J[2] + s * 0.2]; go(E, Hn, [1.05, 0.68, 0.5], [[0.8, 0.5, 0.25], [0.35, 0.95, -0.2]], 0.55); }
+  else if (g.arm === 'xeno') xenoArm(S, o, J, s, up, sw, near, P, g);
   else if (g.arm === 'scythe') {
     // held out in front, a fringe of feathers off the forearm, three claws as long as the arm, curved like scythes
     const soil = (q) => [q[0], Math.min(q[1], -0.45), q[2]];
@@ -14448,9 +14381,10 @@ function dinoWing(S, B, g, s, M, C, C2) {
    one side, then the other */
 function dinoFour(S, g, P, C, C2) {
   const { base, has, ph } = P, begs = base === 'beg', sit = base === 'sit' || begs, lying = base === 'lie' || base === 'sleep' || P.belly, hop = base === 'hop', bow = base === 'bow', down = bow || base === 'sniff', up = has('happy') && !lying, walk = base === 'walk';
-  const three = P.k.body === 'Three legs', wheels = P.k.body === 'Wheels', kind = g.skull, tall = g.rise > 5, bob = walk ? Math.cos(ph * Math.PI * 4) * 0.2 : 0, br = P.breath ? 0.03 : 0;
+  const three = P.k.body === 'Three legs', wheels = P.k.body === 'Wheels', kind = g.skull, tall = g.rise > 5, fly = !!g.wings && base === 'fly', wf = fly ? (1 - Math.cos(ph * Math.PI * 2)) / 2 : 0, bob = walk ? Math.cos(ph * Math.PI * 4) * 0.2 : 0, br = P.breath ? 0.03 : 0;
   let hy = -g.hy + bob, sy = -g.sy - bob;
-  if (hop) { hy += 1.3; sy += 1.3; } if (bow) sy += 2.4; if (sit) hy = -g.rump[1] * 1.02; if (begs) sy -= 1.4;
+  if (hop) { hy += 1.3; sy += 1.3; } if (bow) sy += 2.4; if (sit) hy = -g.rump[1] * 1.02; if (begs) sy -= g.wings ? 3.6 : 1.4;
+  if (fly) { hy = -g.soar + 0.8 - wf * 1.4; sy = hy - 0.8; }
   if (lying) { hy = -g.rump[1] * 0.98; sy = -g.sho[1] * 0.98; }
   const hx = -g.bl, sx = g.bl, a = Math.atan2(sy - hy, sx - hx), B = dinoFrame([0, (hy + sy) / 2, 0], a), o = { g: DG.body, m: 'coat', reg: KR.body, k: 2.4 };
   const Hp = B([-g.bl, 0, 0]), Sp = B([g.bl, 0, 0]);
@@ -14458,6 +14392,7 @@ function dinoFour(S, g, P, C, C2) {
   for (let i = 0; i <= n; i++) {
     const t = i / n, r = g.tr * (1 - t) ** (g.whip || 1.05) + 0.34;
     let y = t0[1] + g.drop * Math.sin(Math.PI * t * 0.62) - g.curl * t ** 3 - P.wag * t * t * 2.2;
+    if (fly) y = t0[1] + Math.sin(ph * Math.PI * 2 - t * 3) * 1.3 * t;
     if ((sit || lying) && t > 0.15) y += (-r - 0.1 - y) * Math.min(1, (t - 0.15) * 2);
     tail.push([t0[0] - g.tail * t * (P.front ? 0.84 : 1), Math.min(y, -r), (P.front ? 2.8 : 0) * t * t + sway * t * t]); tr.push(r);
   }
@@ -14470,17 +14405,20 @@ function dinoFour(S, g, P, C, C2) {
   if (down) { N = [SH[0] + g.reach * (tall ? 1.1 : 1), -low - (bow ? 0.6 : 0.1), 0]; ha = 0.34; }
   if (lying) { N = [SH[0] + g.reach * (tall ? 0.95 : 0.9), -low - (kind === 'cera' ? 0.6 : 0), 0]; ha = 0; }
   if (P.front && !P.belly && !tall) { N[1] -= kind === 'cera' ? 2 : 1.2; if (kind === 'cera') ha = -0.16; }
+  if (fly) { N = [SH[0] + g.reach * 1.45, SH[1] - g.rise * 0.55, 0]; ha = 0.04; }
   if (up || begs) { N[1] -= 0.7; ha = kind === 'cera' && P.front ? -0.22 : -0.08; }
   const k1 = [SH[0] + (N[0] - SH[0]) * 0.72, SH[1] - (N[1] < SH[1] ? 0.12 * Math.max(0, g.rise) : 1.2), 0], k2 = [N[0] - (tall ? 1.5 : 1), N[1] + (down || lying ? -1.6 : Math.max(0, g.rise) * 0.42), 0];
   const nk = [], nr = []; for (let i = 0; i <= 7; i++) { const t = i / 7, m = 1 - t; nk.push(SH.map((v, j) => m * m * m * v + 3 * m * m * t * k1[j] + 3 * m * t * t * k2[j] + t * t * t * N[j])); nr.push(g.nr[1] + (g.nr[0] - g.nr[1]) * m ** 1.5); }
-  S.tube({ ...o, k: 1.5 }, nk, nr);
-  const H = dinoFrame(N, ha, P.look), face = dinoHead(S, H, g, P, C, C2);
+  const gape = DINO_SKULL[g.skull].gape ? P.open : 0;
+  S.tube({ ...o, k: 1.5, over: dinoThroat(g, () => H, gape) }, nk, nr);
+  const H = dinoFrame(N, ha - gape * 0.35, P.look), face = dinoHead(S, H, g, P, C, C2);
   // facing you, each pair stands as far apart as the camera needs to see between them: far enough that the far hind leg
   // falls in line behind the near fore one, so three clear columns show, not a clump in the middle
   const apart = P.front && !lying && !sit, tc = Math.cos(g.turn), ts = Math.sin(g.turn), side = g.bl * tc;
   const legs = (s, hind) => {
     const near = s > 0, r = hind ? g.lw : g.lf, q = { g: (near ? DG.near : DG.far) + (hind ? 0 : 40), m: 'limb', reg: near ? KR.near : KR.far, k: 1.1, dim: near ? 0 : P.front ? 0.14 : 0.5 }, wd = (hind ? g.rump : g.sho)[2], z = s * wd * (apart ? 0.9 : 0.68), out = apart ? s * (Math.abs(z) * ts - side) / tc : 0, J0 = hind ? Hp : Sp, J = [J0[0] + out * 0.7, J0[1] + 0.6, z], len = -J[1];
-    const nails = (F, d) => { for (const w of [-0.6, 0, 0.6]) dinoClaw(S, q, [F[0] + r * (1.05 - Math.abs(w) * 0.3), F[1] + d, F[2] + w * r * 1.1], [0.35, 0.1, 0], 0.4); };
+    const nails = (F, d) => { if (g.paw) { for (const w of [-0.8, 0, 0.8]) { const a = [F[0] + r * 0.4, F[1] + d * 0.4, F[2] + w * r * 0.7], b = [F[0] + r * (1.7 - Math.abs(w) * 0.4), F[1] + d, F[2] + w * r * 1.2]; S.tube({ ...q, k: 0.3 }, [a, b], [r * 0.52, r * 0.4]); dinoClaw(S, q, b, [0.9, 0.12, w * 0.2], 0.4); } return; } for (const w of [-0.6, 0, 0.6]) dinoClaw(S, q, [F[0] + r * (1.05 - Math.abs(w) * 0.3), F[1] + d, F[2] + w * r * 1.1], [0.35, 0.1, 0], 0.4); };
+    if (fly) { const F = [J[0] - (hind ? 4.6 : 2), J[1] + (hind ? 2 : 3.4), z], K = [J[0] + (hind ? 0.2 : 1.6), J[1] + 2.2, z]; S.tube(q, [J, K, F], [r * 1.5, r * 1.05, r * 0.72]); S.tube(q, [F, [F[0] - (hind ? 1.7 : 0.4), F[1] + (hind ? 0.5 : 1.3), z]], [r * 0.72, r * 0.6]); for (const w of [-0.5, 0.5]) dinoClaw(S, q, [F[0] - (hind ? 2 : 0.4), F[1] + (hind ? 0.6 : 1.7), F[2] + w * r], hind ? [-0.8, 0.2, 0] : [0.2, 0.8, 0], 0.36); return; }
     if (P.belly) { const T = B([hind ? -g.bl : g.bl, -(hind ? g.rump : g.sho)[1] * 0.7, z]), F = [T[0] + 1.2, T[1] - 3.6, z]; S.tube(q, [T, [T[0] + 0.3, T[1] - 2, z], F], [r * 1.3, r * 1.05, r]); nails([F[0] - 0.2, F[1], z], -r * 0.7); return; }
     if (wheels && hind) { const R = Math.min(3.6, len * 0.36), c = [J[0], -R, z * 1.2], h = dinoFrame(c), w = ph == null ? 0 : ph * Math.PI * 2 / 5 * 2;
       S.tube({ ...q, m: 'coat', bare: true }, [J, [J[0], J[1] + len * 0.2, z]], [r * 1.5, r * 1.1]); S.tube({ ...q, g: 50, m: '#c4ccd1', smooth: true }, [[J[0], J[1] + len * 0.2, z * 1.1], [c[0], c[1], c[2] + s * 0.7]], [0.5, 0.5]);
@@ -14502,6 +14440,11 @@ function dinoFour(S, g, P, C, C2) {
   if (kind === 'stego') { if (!P.belly) dinoPlates(S, B, g, C2, tail, tr, nk, nr, P); for (const s of [-1, 1]) for (const [i, dx, dy] of [[7, 0.6, -5.4], [9, -2.8, -5]]) { const t = tail[i]; S.tube({ g: DG.gear, m: KIN_HORN, reg: s > 0 ? KR.ear : KR.tail, smooth: true, dim: s > 0 ? 0 : 0.3 }, [t, [t[0] + dx * 0.45, t[1] + dy * 0.5, t[2] + s * 1.1], [t[0] + dx - (s < 0 ? 1 : 0), t[1] + dy, t[2] + s * 1.9]], [0.7, 0.52, 0.16]); } }
   if (g.keel || g.spines) dinoSpines(S, B, g, C2, tail, tr, nk, nr, P);
   if (kind === 'ankylo') dinoArmour(S, B, g, C, C2, tail, P);
+  if (g.wings) {
+    for (const s of [-1, 1]) drakeWing(S, B([g.bl * 0.56, -g.sho[1] * 0.66, s * g.sho[2] * 0.55]), g, s, { base, low: sit || lying, lying, up: up || begs, fly, ph, front: P.front, belly: P.belly, wag: P.wag }, C, C2);
+    if (g.spade) drakeSpade(S, tail, C2);
+    if (!P.belly) drakeCrest(S, [...[7, 6, 5, 4, 3, 2].map((i) => [nk[i], nr[i]]), ...[1, 0.35, -0.35, -1].map((t) => [B([g.bl * t, -(Math.abs(t) === 1 ? (t > 0 ? g.sho : g.rump)[1] : g.rib[1]) * 0.94, 0]), 0]), ...tail.slice(2, 9).map((q, i) => [q, tr[i + 2]])], C2);
+  }
   const i0 = 3;
   return { face, spine: [...[...tail].reverse(), B([-g.bl, 0, 0]), B([0, 0, 0]), B([g.bl, 0, 0]), ...nk.slice(1), H([g.sk, 0, 0])], shin: -g.lw * 2.4, body: [B([0, 0, 0]), g.rib[0], g.rib[1]], neck: kind === 'cera' ? [B([g.bl + 0.6, 0.4, 0]), B([g.bl + 2.4, 0.9, 0]), g.sho[1] * 0.95] : tall ? [nk[i0], nk[i0 + 1], nr[i0]] : [nk[3], nk[5], nr[3]] };
 }
@@ -14577,7 +14520,7 @@ function kinStalkEye(p, x, y, k, has, C, keepC, wink) {
   else (KIN_EYE_STALK[k.eyes] || KIN_EYE_STALK.own).forEach((row, j) => { for (let i = 0; i < 7; i++) if (c[row[i]] && !(k.eyes === 'Sleepy' && j < 3)) put(i - 3, j - 3, k.eyes === 'Sleepy' && j === 3 ? ink : c[row[i]]); });
   if (k.eyes === 'Lashes') for (const [a, b] of [[-5, -3], [-4, -4], [-6, -1], [-5, -1]]) if (x + a >= 0 && y + b >= 0) { p.put(x + a, y + b, KIN_EYE, KR.dot); keepC.push(KIN_EYE); }
 }
-/* A THEROPOD'S TEETH, open: set along its lips on the pixels, so they keep one spacing and never land on a lip. The upper
+/* A MEAT EATER'S TEETH, open: set along its lips on the pixels, so they keep one spacing and never land on a lip. The upper
    ones are points, longest in the middle of the row; the lower ones are single and fewer, between them */
 function dinoTeeth(p, D, { up, low }) {
   const lining = dinoRamp(KIN_MOUTH), head = (x, y) => p.reg[y * p.W + x] === KR.head && !lining.includes(p.col[y * p.W + x]), row = (pts, down, each) => {
@@ -14602,7 +14545,7 @@ function dinoFace(p, D, G, F, k, S, has, C, keepC, front) {
   const M = [...F.mouth, F.tip, ...(front ? F.mouthF : [])].map((q) => seen(q, 1.3));
   if (F.open) {
     // small white teeth under the upper lip of a meat eater
-    if (F.gape) dinoTeeth(p, D, F.gape);
+    if (F.gape) { if (F.teeth) dinoTeeth(p, D, F.gape); }
     else if (F.teeth) {
       const up = []; for (let x = 0; x < p.W; x++) for (let y = 1; y < p.H; y++) if (p.reg[y * p.W + x] === KR.dot && p.reg[(y - 1) * p.W + x] === KR.head) { up.push([x, y]); break; }
       up.forEach(([x, y], i) => { if (i > 1 && i < up.length - 1 && i % 3 !== 2) { p.put(x, y, KIN_WHITE, KR.dot); if (i % 3 === 0) p.put(x, y + 1, KIN_WHITE, KR.dot); } });
@@ -14610,6 +14553,8 @@ function dinoFace(p, D, G, F, k, S, has, C, keepC, front) {
   } else {
     for (let i = 1; i < M.length; i++) { const [x0, y0, a] = M[i - 1], [x1, y1, b] = M[i]; if (!a && !b) continue; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let j = 0; j <= n; j++) dot(x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n, line); }
     if (M[0][2]) dot(M[0][0] - 1, M[0][1] - 1, line);
+    // a Xeno's teeth always show, silver, all along the lip
+    if (F.grin) { const seenX = new Set(); for (let i = 2; i < M.length; i++) { const [x0, y0] = M[i - 1], [x1, y1] = M[i]; for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) { if (seenX.has(x)) continue; seenX.add(x); const y = Math.round(y0 + (y1 - y0) * (x - x0) / (x1 - x0 || 1)); dot(x, y, x % 2 ? KIN_WHITE : XENO_SILVER, [KR.head, KR.dot]); if (x % 2) dot(x, y + 1, XENO_SILVER); } } }
     for (const t of F.peek || []) { const [x, y, a] = seen(t, 1.5); if (a) dot(x, y, KIN_WHITE, [KR.head, KR.dot]); }
   }
   const lip = M[4];
@@ -14729,7 +14674,122 @@ function dinoAnomalo(S, g, P, C, C2) {
   return { face, spine: [...spine, R([hx + 3, 0, 0])], shin: 0, body: [R([0, 0, 0]), 8, 2], neck: [R([5, 0, 0]), R([7, 0, 0]), 2] };
 }
 
-const DINO_RIG = { swim: dinoSwim, anomalo: dinoAnomalo, thero: dinoThero, ptero: dinoThero, archaeo: dinoThero, hadro: dinoFour, cera: dinoFour, sauro: dinoFour, stego: dinoFour, ankylo: dinoFour };
+/* ════ THE WESTERN, THE WYVERN AND THE XENO, SCULPTED (2026-12-28, Zoe: "redesign wesrern and wyvern dragons like we did
+   with dinosaurs", "and xeno"). They were flat shapes 32 pixels high; now they are solids on the dinosaurs' rigs, the
+   Western on dinoFour, the Wyvern and the Xeno on dinoThero, and these are what a dinosaur hasn't got. ════ */
+// A DRAGON'S WING, drawn flat once (back and down off the shoulder, one unit of `span`) and set in the air: `ang` turns it
+// in its own plane, `lift` lays it over from straight up (0) to out sideways (a quarter turn) and on down, `open` swings
+// its trailing edge out from along the back to across it, for facing you. The arm, a thumb claw, four fingers, and skin
+// between them in the second colour: paler at its edge, darker along each finger
+const DRAKE_ARM = [[0, 0], [-2.4, -4.4], [-0.6, -9.6]], DRAKE_TIP = [[-6.2, -16.4], [-11.6, -12], [-12.8, -6], [-10, -0.8]], DRAKE_ROOT = [-4.6, 1.8];
+function drakeWing(S, J, g, s, M, C, C2) {
+  const near = s > 0, w = (M.ph || 0) * Math.PI * 2;
+  if (M.belly && near) return; // on its back the near one lies flat along the ground, only an edge
+  let ang = 0.06, sc = 0.94, lift = 0.16, open = 0;
+  if (M.fly) { ang = -0.52; lift = 1.35 - 1.25 * Math.cos(w); sc = 1 - 0.1 * Math.max(0, -Math.sin(w)); }
+  else if (M.belly) { ang = -0.2; lift = 0.4; sc = 0.84; }
+  else if (M.lying) { ang = -0.5; sc = 0.62; lift = 0.14; }
+  else if (M.front) { open = near ? 1 : 1.95; lift = 0.12; ang = M.up ? 0.3 : 0.06; sc = M.up ? 1 : 0.86; }
+  else if (M.up) { ang = 0.3; sc = 1; }
+  else if (M.low) { ang = -0.12; sc = 0.86; }
+  ang += M.wag * 0.1; sc *= g.span;
+  const ca = Math.cos(ang) * sc, sa = Math.sin(ang) * sc, co = Math.cos(open), so = Math.sin(open), cl = Math.cos(lift), sl = Math.sin(lift);
+  const O = !near && !M.front && !M.fly && !M.belly ? [J[0] + (g.hip ? 2.4 : 1.8), J[1] - 0.6, J[2]] : J;
+  const T = ([x, y]) => { const X = x * ca - y * sa, Y = x * sa + y * ca; return [O[0] + X * co, O[1] + Y * cl, O[2] - s * (X * so + Y * sl)]; };
+  const [E, W] = [DRAKE_ARM[1], DRAKE_ARM[2]], edge = [];
+  const all = [...DRAKE_TIP, DRAKE_ROOT];
+  all.forEach((t, i) => { if (i) { const a = all[i - 1], m = [(a[0] + t[0]) / 2, (a[1] + t[1]) / 2]; edge.push([m[0] + (W[0] - m[0]) * 0.2, m[1] + (W[1] - m[1]) * 0.2]); } edge.push(t); });
+  const dim = near || M.front || M.belly ? 0 : 0.34, q = { g: near ? 30 : 31, reg: KR.ear, dim, smooth: true, cap: true }, bone = { ...q, g: q.g + 2, k: 0.3 }, c2 = dinoQuill(C, C2), deep = tone(c2, -0.24), pale = tone(c2, 0.2);
+  // where on the flat wing a point of it is
+  const X0 = [co, 0, -s * so], Y0 = [0, cl, -s * sl], d0 = X0[2] * Y0[2], det = 1 - d0 * d0 || 1e-6;
+  const flat = (x, y, z) => { x -= O[0]; y -= O[1]; z -= O[2]; const a = x * X0[0] + z * X0[2], b = y * Y0[1] + z * Y0[2], X = (a - b * d0) / det, Y = (b - a * d0) / det; return [(X * ca + Y * sa) / sc / sc, (Y * ca - X * sa) / sc / sc]; };
+  const skin = (x, y, z) => {
+    const [a, b] = flat(x, y, z), dx = a - W[0], dy = b - W[1], r = Math.hypot(dx, dy);
+    // how far round from one finger to the next, and how far out
+    const th = Math.atan2(dy, dx), A = all.map(([u, v]) => { let t = Math.atan2(v - W[1], u - W[0]); if (t > 0 && th < 0) t -= Math.PI * 2; if (t < 0 && th > 0) t += Math.PI * 2; return t; });
+    let n = 1e9; for (const t of A.slice(0, 4)) n = Math.min(n, Math.abs(th - t) * r);
+    return n < 0.62 ? deep : r > 8.2 ? pale : r < 3.4 ? tone(c2, -0.1) : c2;
+  };
+  S.sheet({ ...q, m: skin }, [DRAKE_ARM[0], E, W, ...edge].map(T), 0.18);
+  for (const [i, t] of DRAKE_TIP.entries()) { const m = [(W[0] + t[0]) / 2 + (i < 2 ? -0.5 : 0.2), (W[1] + t[1]) / 2 - 0.7]; S.tube({ ...bone, m: i ? tone(C, -0.12) : C }, [W, m, t].map(T), i ? [0.42, 0.32, 0.16] : [0.66, 0.46, 0.2]); }
+  S.tube({ ...bone, m: C }, DRAKE_ARM.map(T), g.arms || (g.hip ? [1.4, 1, 0.74] : [1.2, 0.86, 0.68]));
+  S.tube({ ...bone, m: KIN_HORN, k: 0.1 }, [W, [W[0] + 0.9, W[1] - 1], [W[0] + 1.1, W[1] - 2.1]].map(T), [0.5, 0.4, 0.16]);
+}
+// a dragon's crest in the second colour: fins that lean back, from its nape to the end of its tail, tallest at the neck and
+// the shoulders. `way` is that line [a point, how far its skin is above it], head first
+function drakeCrest(S, way, C2) {
+  const c = tone(C2, -0.08), run = [0]; way.forEach((q, i) => i && run.push(run[i - 1] + Math.hypot(q[0][0] - way[i - 1][0][0], q[0][1] - way[i - 1][0][1])));
+  const all = run[run.length - 1], on = (d) => { let i = 1; while (i < run.length - 1 && run[i] < d) i++; const t = clamp01((d - run[i - 1]) / (run[i] - run[i - 1] || 1)); return [lerp3(way[i - 1][0], way[i][0], t), way[i - 1][1] + (way[i][1] - way[i - 1][1]) * t]; };
+  for (let d = 0.5, i = 0; d < all - 0.6; i++) {
+    const t = d / all, h = 2.4 * (1 - t * 0.6), [q, r] = on(d), a = on(Math.max(0, d - 1))[0], b = on(Math.min(all, d + 1))[0], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, f = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [-f[1], f[0]];
+    const at = (u, v) => [q[0] + f[0] * u + n[0] * (r * 0.9 + v), q[1] + f[1] * u + n[1] * (r * 0.9 + v), q[2]];
+    S.sheet({ g: DG.gear, m: c, reg: KR.tail, smooth: true }, [at(-1, -0.6), at(0.9, h), at(1, -0.6)], 0.3);
+    d += 1.5 + h * 0.5;
+  }
+}
+// the spade on its tail, in the second colour, lying along the way the tail ends
+function drakeSpade(S, tail, C2) {
+  const e = tail[tail.length - 1], b = tail[tail.length - 2], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, f = [(e[0] - b[0]) / l, (e[1] - b[1]) / l], at = (u, v) => [e[0] + f[0] * u - f[1] * v, e[1] + f[1] * u + f[0] * v, e[2]];
+  S.sheet({ g: DG.gear, reg: KR.tail, smooth: true, m: tone(C2, -0.08) }, [at(-0.8, 0), at(-0.4, 1.9), at(1.3, 1.5), at(3.6, 0), at(1.3, -1.5), at(-0.4, -1.9)], 0.34);
+}
+// its horns, in bone, and the fin behind its jaw in the second colour
+function drakeHorns(S, at, K, C, C2) {
+  const c2 = dinoQuill(C, C2);
+  for (const s of [-1, 1]) {
+    for (const [i, h] of K.horns.entries()) if (h.at[0][2] || s > 0) S.tube({ g: DG.gear + 3 + i + (s > 0 ? 4 : 0), m: KIN_HORN, reg: KR.ear, k: 0.2, smooth: true, dim: s > 0 ? 0 : 0.2 }, h.at.map(([f, d, w]) => at(f, d, w * s)), h.r);
+    const E = K.ear.map(([f, d, w]) => at(f, d, w * s)), root = lerp3(E[0], E[E.length - 1], 0.5);
+    for (let i = 1; i < E.length; i++) S.sheet({ g: DG.gear + (s > 0 ? 1 : 2), m: (x, y, z) => (Math.hypot(x - root[0], y - root[1], z - root[2]) < 1.7 ? tone(c2, -0.22) : c2), reg: KR.tail, smooth: true, dim: s > 0 ? 0 : 0.2 }, [root, E[i - 1], E[i]], 0.24);
+  }
+}
+/* THE XENO (2026-12-20, Zoe: "add a xenomorph"): a glossy alien up on two long legs, a smooth dome of a head swept up and
+   back with a shine along it, a silver grin, pipes off its back, ribs in the second colour, a jointed whip of a tail with
+   a blade on the end; open wide, its inner jaw comes out for a look. The Queen wears a crest like a crown */
+const XENO_SILVER = '#c8ccd0', xenoShine = (C) => tone(C, lum(C) > 0.7 ? 0.5 : 0.4);
+function xenoDome(S, H, g, K, C) {
+  const L = g.sk, h = g.skh, Q = K.shell, HL = xenoShine(C);
+  const gloss = (x, y, z) => { const q = H.inv(x, y, z), f = q[0] / L; let i = 1; while (i < Q.length - 1 && Q[i][0] > f) i++; const [a, b] = [Q[i - 1], Q[i]], t = clamp01((a[0] - f) / (a[0] - b[0])), d = q[1] - (a[1] + (b[1] - a[1]) * t) * h, r = a[2] + (b[2] - a[2]) * t, v = -d / r; return f < 0.3 && f > Q[Q.length - 1][0] + 0.12 && v > 0.42 && v < 0.74 && q[2] > 0 ? HL : null; };
+  S.tube({ g: DG.body, m: 'coat', reg: KR.head, k: 0.8, bare: true, smooth: true, over: gloss }, Q.map(([f, d]) => H([f * L, d * h, 0])), Q.map((q) => q[2]));
+  if (!K.fan) return;
+  // the crest: four great points a side off the back of the dome, ribbed, folded back from the middle
+  const DK = tone(C, -0.1), at = (f, d, w) => H([f * L, d * h, w * g.skw]), m0 = at(0.1, -0.6, 0), m1 = at(-0.9, -1.2, 0), top = at(-0.72, -2.5, 0);
+  for (const s of [-1, 1]) {
+    const P = [top, at(-0.95, -1.95, 0.5 * s), at(-1.34, -2.45, 1.2 * s), at(-1.36, -1.8, 1.5 * s), at(-1.9, -2, 2.2 * s), at(-1.6, -1.44, 1.8 * s), at(-2.14, -1.4, 2.5 * s), at(-1.2, -0.95, 1.5 * s)];
+    for (let i = 1; i < P.length; i++) S.sheet({ g: DG.gear + (s > 0 ? 1 : 2), m: DK, reg: KR.tail, smooth: true, dim: s > 0 ? 0 : 0.14 }, [lerp3(m0, m1, 0.5), P[i - 1], P[i]], 0.3);
+    for (const e of [P[0], P[2], P[4], P[6]]) S.tube({ g: DG.gear + (s > 0 ? 1 : 2), m: tone(C, 0.2), reg: KR.tail, k: 0.2, smooth: true }, [lerp3(m0, m1, 0.5), e], [0.5, 0.22]);
+  }
+}
+// the inner jaw, out for a look
+function xenoInner(S, l, u, C) {
+  const a = lerp3(l(0.2, 0.1), u(0.2, 0.14), 0.4), b = lerp3(l(0.92, 0.06), u(0.92, 0.16), 0.45), at = (t) => lerp3(a, b, t);
+  S.tube({ g: DG.mouth + 1, m: tone(C, 0.3), reg: KR.dot, k: 0.2, smooth: true }, [at(0), at(0.72)], [0.7, 0.6]);
+  S.tube({ g: DG.mouth + 1, m: XENO_SILVER, reg: KR.dot, k: 0.2, smooth: true }, [at(0.74), at(1)], [0.72, 0.6]);
+}
+// long thin arms, held ahead of it, three long claws
+function xenoArm(S, o, J, s, up, sw, near, P, g) {
+  const fw = near ? 0 : 1.2, low = P.base === 'lie' || P.base === 'sleep' || P.base === 'sit', soil = (q) => [q[0], Math.min(q[1], -0.5), q[2]];
+  const E = soil([J[0] - 1 + sw * 2 + fw, J[1] + (up ? 1.6 : 3.8), J[2] + s * 1.1]), Hn = soil(P.base === 'bow' ? [J[0] - 0.6, -0.6, J[2] + s * 0.8] : [E[0] + 3.6, E[1] + (up ? -4 : low ? 1.4 : 0.8) - sw * 1.2, J[2] + s * 0.7]);
+  S.tube(o, [J, lerp3(J, E, 0.5), E], [0.95, 0.78, 0.66]); S.tube(o, [E, Hn], [0.66, 0.46]);
+  for (const [x, y, z] of up ? [[1, -1.6, 0.5], [1.6, -0.9, 0], [1.6, 0, -0.4]] : [[1.9, -0.1, 0.5], [1.8, 0.8, 0], [1.1, 1.5, -0.4]]) { const T = soil([Hn[0] + x, Hn[1] + y, Hn[2] + z]); S.tube({ ...o, k: 0.15 }, [Hn, T], [0.4, 0.32]); dinoClaw(S, o, T, [x * 0.5, y * 0.4 + 0.2, 0], 0.34); }
+}
+// two pairs of pipes off its back, and one between them, open at their ends
+function xenoPipes(S, B, g, C) {
+  const HL = tone(C, 0.3);
+  for (const [i, [t, w, a, b]] of [[0.62, 0.62, -2.6, -3.4], [-0.05, 0.62, -3, -3], [0.62, -0.62, -2.6, -3.4], [-0.05, -0.62, -3, -3], [-0.62, 0, -2.8, -2]].entries()) {
+    const q = [g.rib[0] + g.rib[2] * t, g.rib[1] - g.rib[3] * 0.72, g.rib[4] * w], s = Math.sign(w), e = [q[0] + a * 0.6, q[1] + b, q[2] + s * 0.9], f = [q[0] + a * 1.2, q[1] + b * 1.25, q[2] + s * 1.1], o = { g: DG.gear + 4 + i, reg: KR.tail, k: 0.2, smooth: true, dim: w < 0 ? 0.24 : 0 };
+    S.tube({ ...o, m: C }, [B(q), B(e), B(f)], [0.74, 0.62, 0.62]); S.egg({ ...o, m: HL }, B, f, 0.72, 0.72, 0.72);
+  }
+}
+// its tail: low, then up in a long curve, joint by joint, a blade on the end
+function xenoTail(S, tail, tr, g, P, C, C2) {
+  const n = tail.length - 1, low = P.base === 'lie' || P.base === 'sleep' || P.belly, hi = low ? 3 : 9 + P.wag * 1.4;
+  tail.forEach((q, i) => { const t = i / n; q[1] = Math.min(-tr[i], q[1] - hi * t ** 2.6); q[0] += (low ? 0.6 : 2.6) * t ** 3; });
+  const dark = tone(C, -0.34);
+  for (let i = 1; i <= n; i++) for (const k of [0, 0.5]) { const a = lerp3(tail[i - 1], tail[i], k), b = lerp3(tail[i - 1], tail[i], k + 0.5), r = tr[i - 1] + (tr[i] - tr[i - 1]) * k, on = i > 1 && k; S.tube({ g: DG.body, m: on ? dark : C, reg: KR.body, k: 0.3, smooth: true }, [a, b], [r * (on ? 0.8 : 1), (r + (tr[i] - tr[i - 1]) * 0.5) * (on ? 0.8 : 1)]); }
+  const e = tail[n], b = tail[n - 1], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, f = [(e[0] - b[0]) / l, (e[1] - b[1]) / l], at = (u, v) => [e[0] + f[0] * u - f[1] * v, e[1] + f[1] * u + f[0] * v, e[2]];
+  S.sheet({ g: DG.gear, reg: KR.tail, smooth: true, m: (x, y) => (Math.abs((x - e[0]) * -f[1] + (y - e[1]) * f[0]) < 0.3 ? tone(C2, 0.12) : tone(C2, 0.34)) }, [at(-0.4, 0), at(0.6, 1.2), at(4.6, 0.2), at(5.2, -0.3), at(1, -1)], 0.28);
+}
+
+const DINO_RIG = { drake: dinoFour, wyvern: dinoThero, xeno: dinoThero, swim: dinoSwim, anomalo: dinoAnomalo, thero: dinoThero, ptero: dinoThero, archaeo: dinoThero, hadro: dinoFour, cera: dinoFour, sauro: dinoFour, stego: dinoFour, ankylo: dinoFour };
 const DINO_WALK = 8, DINO_FLY = 6, DINO_SWIM = 8;
 // how far a build reaches, standing: every pose of a view is set on the same spot by it, so it never jumps
 const DINO_FIT = new Map(), DINO_KEPT = new Map();
@@ -14749,13 +14809,13 @@ function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
   }), fit = fits[+front];
   // room round the standing pose for a wag, an open jaw, a raised head, a beat of the wings
   // (one box for both views, so the maker's stage holds either)
-  const W = (Math.max(...fits.map((q) => q.w)) + (g.sweep ? 38 : g.wings || g.swan ? 26 : g.at ? 26 : 14)) & ~1, H = Math.max(...fits.map((q) => q.h)) + (g.wings ? 26 : g.at ? 34 : 20), GY = H - (g.at ? 11 : 3); // (a swimmer's paddles reach below it)
+  const W = (Math.max(...fits.map((q) => q.w)) + (g.sweep ? 38 : g.room ? g.room : g.wings || g.swan ? 26 : g.at ? 26 : 14)) & ~1, H = Math.max(...fits.map((q) => q.h)) + (g.wings ? 26 : g.at ? 34 : 20), GY = H - (g.at ? 11 : 3); // (a swimmer's paddles reach below it)
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, D = dinoCam(u, turn, Math.round(W / 2 + fit.ox) + sh * 2, GY - fit.dn), p = painter(W, H), B = dinoSolid();
   const A = rig(B, g, P, C, C2), gk = [name, view, base, P.wag, P.breath, P.open, sh, has('happy'), k.body].join();
   let G = DINO_KEPT.get(gk); if (!G) { if (DINO_KEPT.size > 90) DINO_KEPT.delete(DINO_KEPT.keys().next().value); G = dinoTrace(B.parts, D, W, H); DINO_KEPT.set(gk, G); }
-  dinoPaint(p, G, D, B.parts, { C, C2, pat: k.pattern, pale: dinoPale(g, P, C, C2), own: f.fx === 'stego', spine: A.spine, shin: A.shin, belly });
+  dinoPaint(p, G, D, B.parts, { C, C2, pat: k.pattern, pale: dinoPale(g, P, C, C2), myth: g.myth, own: f.fx === 'stego', spine: A.spine, shin: A.shin, belly });
   dinoFace(p, D, G, A.face, k, S, belly ? (m) => m === 'happy' || has(m) : base === 'sleep' ? (m) => m === 'sleep' || has(m) : has, C, keepC, front);
-  kinClaws(p, W, H, [KR.near, KR.far], k, belly);
+  if (g.arm !== 'xeno') kinClaws(p, W, H, [KR.near, KR.far], k, belly); // (a Xeno's own claws are painted, in xenoArm and its toes)
   if (!belly) {
     const [n0, n1, nr] = A.neck, a0 = D.at(n0), a1 = D.at(n1), L = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1, px = -(a1[1] - a0[1]) / L * nr * u, py = (a1[0] - a0[0]) / L * nr * u, [c, rx, ry] = A.body, bc = D.at(c);
     // what goes round the neck goes under the jaw, the arms and a frill
@@ -14765,6 +14825,8 @@ function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
       vest: (x, y) => Math.abs(x - bc[0] - (front ? rx * u * 0.1 : 0)) < rx * u * (front ? 0.36 : 0.5) && y < bc[1] + ry * u * 0.72, vdot: [Math.round(bc[0]), Math.round(bc[1] - ry * u * 0.4)] }, keepC);
     for (const [i, col, r] of over) { p.col[i] = col; p.reg[i] = r; }
   }
+  // lying down, nothing goes under the ground (a spade, a frill, a jaw)
+  if (g.myth) for (let x = 0; x < W; x++) { p.reg[(H - 1) * W + x] = -1; p.col[(H - 1) * W + x] = null; }
   keepC.push(KIN_HORN, KIN_POLISH_HEX(k));
   p.fine = true;
   return p;
@@ -14775,128 +14837,6 @@ const kinSculpted = (k) => !!DINO_RIG[kinForm(k)[1].fx];
 const kinBreath = (k, s) => (!reduce && kinSculpted(k) && s % 2.6 > 1.3 ? '+br' : '');
 // how far it goes to a drawing: a whole step, both feet, covers the ground its feet do
 const dinoPace = (k, run) => { const g = DINO_SHAPE[kinForm(k)[0]]; return g.stride * g.u * 2 / 0.58 / DINO_WALK * (run ? 1.35 : 1); };
-/* ════ THE XENO (2026-12-20, Zoe: "add a xenomorph"), in the Mythical family (`fx: 'xeno'`, the biped's life): a
-   glossy alien on digitigrade legs, a long smooth dome of a head swept back with a shine along it, a silver grin,
-   tubes off its back, a ribbed body and neck in the second colour, a long segmented whip of a tail ending in a blade;
-   when it opens wide its inner jaw peeks out. The Queen wears a crest like a crown.
-   THE SPROUTBOT (its own `bot` plan, lives as a quad) is further down. ════ */
-// a point in an ellipse turned by `a`
-const inR = (x, y, cx, cy, rx, ry, a) => { const dx = x - cx, dy = y - cy, ca = Math.cos(a), sa = Math.sin(a), u = dx * ca + dy * sa, v = -dx * sa + dy * ca; return (u / rx) ** 2 + (v / ry) ** 2 <= 1; };
-// a blade at the end of a tail, pointing on from b through a
-const kinBlade = (p, a, b, c, r) => { const L = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, ux = (a[0] - b[0]) / L, uy = (a[1] - b[1]) / L; p.poly([[a[0] + ux * 2.8, a[1] + uy * 2.8], [a[0] - uy * 1.4 - ux * 0.4, a[1] + ux * 1.4 - uy * 0.4], [a[0] + uy * 1.4 - ux * 0.4, a[1] - ux * 1.4 - uy * 0.4]], c, r); };
-// THE XENO side on, facing right
-function kinXenoSide(k, S, f, base, has, C, C2, keepC) {
-  const W = 34, H = 32, GY = 30, p = painter(W, H), P = k.pattern, queen = f.kind === 'queen';
-  const lying = base === 'lie' || base === 'sleep', d = base === 'walk0' ? 1 : base === 'walk1' ? -1 : 0;
-  const wag = has('wag') ? 1 : 0, sh = has('shake') ? 1 : has('shake2') ? -1 : 0, up = base === 'hop' ? 2 : 0, G = GY - up;
-  const DK = tone(C, -0.22), HL = tone(C, 0.36), claw = tone(C2, 0.18);
-  // the spine: hips, chest, neck, the face
-  let Hp = [12.6 + sh, G - 10.4], Ch = [17 + sh, G - 14.4], Nk = [19.4 + sh, G - 17.2], Hd = [22 + sh, G - 19];
-  if (base === 'bow') { Ch = [17.4, G - 12.4]; Nk = [20.4, G - 11]; Hd = [23.4, G - 9.2]; }
-  if (base === 'sniff') { Ch = [17.6, G - 12.8]; Nk = [20.8, G - 9.6]; Hd = [23.2, G - 5.6]; }
-  if (lying) { Hp = [11.6, GY - 3.4]; Ch = [17, GY - 3.6]; Nk = [19.6, GY - 4.2]; Hd = [22.4, base === 'sleep' ? GY - 3.4 : GY - 6]; }
-  const spine = [Hp, Ch, Nk], sl = Math.atan2(Ch[1] - Hp[1], Ch[0] - Hp[0]);
-  // the far leg and arm, behind it all
-  const leg = (dd, c, r, dx) => {
-    if (lying) { p.ell(Hp[0] + 1 + dx, Hp[1] + 0.4, 2.4, 2, c, r); p.line(Hp[0] + 2 + dx, GY - 0.5, Hp[0] + 5 + dx, GY - 0.5, 1, c, r); return; }
-    const K = [Hp[0] + 2.6 + dd + dx, Hp[1] + 3.6], A = [Hp[0] - 0.4 + dd * 0.6 + dx, G - 2.6], T = [Hp[0] + 2.6 + dd * 1.4 + dx, G - 0.5];
-    if (up) { K[0] += 1; K[1] -= 1; A[0] += 1; A[1] -= 1; T[1] -= 1; }
-    kinTube(p, Hp, K, 1.7, 1.1, c, r); p.line(K[0], K[1], A[0], A[1], 1, c, r); p.line(A[0], A[1], T[0], T[1], 1, c, r); p.put(T[0] + 1, T[1], c, r);
-  };
-  const arm = (c, r, dx) => {
-    const s = [Ch[0] + 0.6 + dx, Ch[1] + 1.2];
-    const e = base === 'bow' ? [s[0] + 1.6, s[1] + 3.2] : lying ? [s[0] + 2, GY - 1] : [s[0] + 0.6, s[1] + 3.4];
-    const h = base === 'bow' ? [s[0] + 3.4, G - 0.5] : lying ? [s[0] + 4.6, GY - 0.6] : [e[0] + 2.4, e[1] + 0.6];
-    p.path([s, e, h], 1, c, r); p.line(h[0], h[1], h[0] + 1.4, h[1] + 1, 1, claw, r); p.put(h[0] + 1.2, h[1] - 0.2, claw, r);
-  };
-  leg(-d, DK, KR.far, -1.4); arm(DK, KR.far, -1.2);
-  // the tubes off its back
-  for (const q of [0.5, 0.9, 1.25]) {
-    const x = Hp[0] + (Ch[0] - Hp[0]) * q, y = Hp[1] + (Ch[1] - Hp[1]) * q - 2;
-    const e = lying ? [x - 3.6, y - 1.6] : [x - 2.4, y - 3.6];
-    p.line(x, y, e[0], e[1], 1, DK, KR.far); p.put(e[0], e[1], HL, KR.far);
-  }
-  // the queen's crest, a crown behind the head
-  if (queen) {
-    const cr = [[Hd[0] - 2, Hd[1] - 2.4], [Hd[0] - 5.4, Hd[1] - 9], [Hd[0] - 8.4, Hd[1] - 9.6], [Hd[0] - 11, Hd[1] - 6.6], [Hd[0] - 10.4, Hd[1] - 3.4], [Hd[0] - 5, Hd[1] - 0.4]];
-    p.poly(cr, DK, KR.tail);
-    for (const e of [cr[1], cr[2], cr[3]]) p.line(Hd[0] - 4, Hd[1] - 2.4, e[0], e[1], 1, tone(DK, -0.18), KR.tail);
-  }
-  // the tail, a segmented whip with a blade on the end
-  const tl = lying ? [Hp, [Hp[0] - 4, GY - 1.2], [Hp[0] - 8, GY - 1.4], [Hp[0] - 10.2, GY - 3.6 - wag], [Hp[0] - 9.6, GY - 6.6 - wag]]
-    : [Hp, [Hp[0] - 3.6, Hp[1] + 2], [Hp[0] - 7.2, Hp[1] + 1.4], [Hp[0] - 9.8, Hp[1] - 1.8 - wag], [Hp[0] - 10.4, Hp[1] - 5.6 - wag * 1.4]];
-  p.path(tl, (i) => (i < 3 ? 2 : 1), C, KR.tail);
-  kinTint(p, [KR.tail], (x, y) => x % 2 === 0, DK);
-  kinBlade(p, tl[tl.length - 1], tl[tl.length - 2], HL, KR.tail);
-  // the body and the neck, ribbed
-  kinTube(p, Hp, Ch, lying ? 2.8 : 3, 2.6, C, KR.body);
-  kinTube(p, Ch, Nk, 1.6, 1.4, C, KR.body);
-  if (P === 'ribs') kinTint(p, [KR.body], (x, y) => Math.round((x - Hp[0]) * Math.cos(sl) + (y - Hp[1]) * Math.sin(sl)) % 2 === 0 && kinFrontOf(spine, x, y) > -1.2, C2);
-  leg(d, C, KR.near, 0);
-  // the head: the long dome swept back, the face, a long jaw
-  const D = [Hd[0] - 3.4, Hd[1] - 2.4], da = 0.6;
-  kinRows(p, (x, y) => { if (inR(x, y, D[0], D[1], 5.8, 2.9, da)) p.put(x, y, C, KR.head); });
-  p.ell(Hd[0] + 0.4, Hd[1] + 0.4, 3.1, 2.6, C, KR.head);
-  p.ell(Hd[0] + 2.8, Hd[1] + 1.3, 1.9, 1.4, C, KR.head);
-  kinTint(p, [KR.head], (x, y) => inR(x, y, D[0] + 0.3, D[1] - 1.2, 3.6, 0.8, da), HL);
-  arm(C, KR.near, 0);
-  const open = has('open') || has('yawn');
-  if (open) {
-    // the inner jaw, out for a look
-    p.line(Hd[0] + 1.6, Hd[1] + 2, Hd[0] + 3.8, Hd[1] + 2, 1, KIN_MOUTH, KR.dot);
-    p.line(Hd[0] + 3.6, Hd[1] + 2, Hd[0] + 5.4, Hd[1] + 2, 1, tone(C, 0.2), KR.dot); p.put(Hd[0] + 6, Hd[1] + 2, KIN_WHITE, KR.dot);
-  } else for (let x = 1; x <= 4; x++) p.put(Hd[0] + x, Hd[1] + 1.8, x % 2 ? KIN_WHITE : '#c8ccd0', KR.dot);
-  kinFaceSide(p, k, S, has, Hd[0] + 0.6, Hd[1] - 1, C, keepC, has('chomp') ? [Hd[0] + 3, Hd[1] + 2] : null);
-  kinClaws(p, W, H, [KR.near, KR.far], k, false);
-  kinWearAt(p, k, { neck: [Nk[0] - 1.2, Nk[1] - 0.6, Nk[0] + 1.2, Nk[1] + 0.8], top: [Hd[0] - 1, Hd[1] - 3, 2.8], ear: [Hd[0] - 3, Hd[1] - 3.4],
-    vest: (x, y) => kinFrontOf(spine, x, y) < 2.6 && x < Ch[0] + 1, vdot: [Math.round((Hp[0] + Ch[0]) / 2), Math.round((Hp[1] + Ch[1]) / 2 - 1.6)] }, keepC);
-  keepC.push(KIN_WHITE, '#c8ccd0', HL, claw, tone(C, 0.2), KIN_POLISH_HEX(k));
-  return p;
-}
-// THE XENO facing you: sit (crouched), beg (claws up), belly (on its back, feet up)
-function kinXenoFront(k, S, f, base, has, C, C2, keepC) {
-  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), P = k.pattern, queen = f.kind === 'queen';
-  const belly = base === 'belly', beg = base === 'beg', wag = has('wag') ? 1 : 0;
-  const DK = tone(C, -0.22), HL = tone(C, 0.36), claw = tone(C2, 0.18), hy = belly ? 21 : 14, by = belly ? GY - 3.4 : 21.6;
-  if (queen) { p.poly([[cx - 2, hy - 3], [cx - 9.4, hy - 9], [cx - 7, hy - 12.6], [cx, hy - 10.4], [cx + 7, hy - 12.6], [cx + 9.4, hy - 9], [cx + 2, hy - 3]], DK, KR.far); for (const dd of [-1, 1]) p.line(cx, hy - 4, cx + dd * 7.4, hy - 11.4, 1, tone(DK, -0.18), KR.far); }
-  // the tubes behind its shoulders, the tail out to one side
-  if (!belly) for (const dd of [-1, 1]) for (const [x0, y0, x1, y1] of [[2.6, by - 3.2, 6.4, by - 8.4], [3.2, by - 1.8, 7.6, by - 5.4]]) { p.line(cx + dd * x0, y0, cx + dd * x1, y1, 1, DK, KR.far); p.put(cx + dd * x1, y1, HL, KR.far); }
-  const tl = belly ? [[cx + 3, GY - 2], [cx + 7, GY - 1], [cx + 10.4, GY - 2.4 - wag], [cx + 11.4, GY - 5.4 - wag]] : [[cx + 2, GY - 1.6], [cx + 6.6, GY - 0.8], [cx + 10.4, GY - 2.8 - wag], [cx + 11, GY - 6.6 - wag]];
-  p.path(tl, (i) => (i < 2 ? 2 : 1), C, KR.tail);
-  kinTint(p, [KR.tail], (x, y) => x % 2 === 0, DK);
-  kinBlade(p, tl[3], tl[2], HL, KR.tail);
-  // the legs: haunches out wide, long shins, long feet (up in the air on its back)
-  for (const dd of [-1, 1]) {
-    if (belly) { p.line(cx + dd * 3, by - 1, cx + dd * 4.6, by - 6.4, 2, C, KR.near); p.line(cx + dd * 4.6, by - 6.4, cx + dd * 6, by - 7, 1, C, KR.near); continue; }
-    p.ell(cx + dd * 4.2, 25.4, 2, 2.6, C, KR.near);
-    p.line(cx + dd * 5, 27, cx + dd * 4.6, GY - 0.5, 1, C, KR.near); p.line(cx + dd * 3, GY - 0.5, cx + dd * 6.2, GY - 0.5, 1, C, KR.near);
-  }
-  // the body and neck, ribbed
-  p.ell(cx, by, belly ? 4.6 : 3.4, belly ? 3 : 4.6, C, KR.body);
-  if (!belly) p.ell(cx, 17.8, 1.6, 1.6, C, KR.body);
-  if (P === 'ribs') kinTint(p, [KR.body], (x, y) => y % 2 === 0 && Math.abs(x - cx) < 2.8, C2);
-  // the arms, long and thin, a claw of fingers
-  for (const dd of [-1, 1]) {
-    const s = [cx + dd * 3, by - 3], e = beg ? [cx + dd * 5, by - 5.6] : belly ? [cx + dd * 5.4, by - 2.4] : [cx + dd * 4.4, by + 0.2], h = beg ? [cx + dd * 4.2, by - 8.4] : belly ? [cx + dd * 6.8, by - 4.6] : [cx + dd * 3, by + 2.6];
-    p.path([s, e, h], 1, C, KR.near);
-    p.put(h[0] - dd, h[1] + (beg ? -1 : 1), claw, KR.near); p.put(h[0], h[1] + (beg ? -1 : 1), claw, KR.near);
-  }
-  // the head: the dome rising behind, a shine down it, the face, the jaw
-  p.ell(cx, hy - 4.6, 3.6, 5, C, KR.head);
-  p.ell(cx, hy, 4, 3.2, C, KR.head);
-  p.ell(cx, hy + 2.4, 2.8, 1.2, C, KR.head);
-  kinTint(p, [KR.head], (x, y) => x === cx - 1 && y > hy - 8.4 && y < hy - 3, HL);
-  kinTint(p, [KR.head], (x, y) => x === cx - 2 && y > hy - 7 && y < hy - 5, HL);
-  const open = has('open') || has('yawn') || has('chomp');
-  if (open) { p.ell(cx, hy + 2.4, 1.6, 1, KIN_MOUTH, KR.dot); if (!has('chomp')) { p.put(cx, hy + 2.4, tone(C, 0.2), KR.dot); p.put(cx, hy + 3, KIN_WHITE, KR.dot); } }
-  else for (let x = -2; x <= 2; x++) p.put(cx + x, hy + 2, x % 2 ? '#c8ccd0' : KIN_WHITE, KR.dot);
-  kinFaceFront(p, k, S, belly ? (m) => m === 'happy' || has(m) : has, cx, hy - 1, 2, C, keepC, null);
-  kinClaws(p, W, H, [KR.near], k, belly);
-  if (!belly) kinWearAt(p, k, { front: true, neck: [cx - 2, 18.4, cx + 2, 18.4], top: [cx, hy - 7.6, 3.4], ear: [cx - 2.6, hy - 7], vest: (x, y) => y > 18.4, vdot: [cx, by - 1] }, keepC);
-  else kinWearAt(p, k, { front: true, top: [cx, hy - 7.6, 3.4], ear: [cx - 2.6, hy - 7] }, keepC);
-  keepC.push(KIN_WHITE, '#c8ccd0', HL, claw, tone(C, 0.2), KIN_POLISH_HEX(k));
-  return p;
-}
 const KIN_RIG = { biped: [kinBipedSide, kinBipedFront], bird: [kinBirdSide, kinBirdFront], low: [kinLowSide, kinLowFront], crab: [kinCrab, kinCrab], spider: [kinSpiderSide, kinSpiderFront] };
 
 /* GROWN (2026-12-21, Zoe: "no hatchlings or anything. They can be as big as minis"): the animals bigger than a person
@@ -14924,14 +14864,13 @@ function kinPixels(k, pose) {
   let { base } = kinParse(pose);
   // a dinosaur on its legs stands for you where anyone else sits (2026-12-20, Zoe: "make default view standing not
   // sitting"): the maker's stage, the thumbnails, the charm, and a still Kin in the city before it lies down
-  if (view === 'f' && base === 'sit' && S.coats === DINO_COATS && f[1].fx) base = 'stand';
+  if (view === 'f' && base === 'sit' && kinSculpted(k)) base = 'stand';
   const C = kinHex(S, k.coat), C2 = kinHex(S, k.coat2);
   let p;
   const rig = kinRigOf(k);
   if (rig === 'float' && !kinSculpted(k)) p = kinFloat(k, S, f, base, has, C, C2, keepC);
-  else if (rig === 'flutter') p = kinFlutter(k, S, f[1], base === 'swim1' || base === 'sleep' || (kinBug(k) && /^beat\d$/.test(base)) ? base : 'swim0', has, C, C2, keepC);
+  else if (rig === 'flutter') p = kinFlutter(k, S, f[1], base === 'swim1' || base === 'sleep' || (kinSmooth(k) && /^beat\d$/.test(base)) ? base : 'swim0', has, C, C2, keepC);
   else if (DINO_RIG[f[1].fx]) p = kinDinoPixels(k, S, f[1], view, base, has, C, C2, keepC);
-  else if (f[1].fx === 'xeno') p = (view === 'f' ? kinXenoFront : kinXenoSide)(k, S, f[1], base, has, C, C2, keepC);
   else if (KIN_RIG[rig]) p = KIN_RIG[rig][view === 'f' ? 1 : 0](k, S, f[1], base, has, C, C2, keepC);
   else {
     p = (view === 'f' ? kinQuadFront : kinQuadSide)(k, S, kinChibi(f[1]), base, has, C, C2, keepC);
@@ -15230,7 +15169,7 @@ function kinPoseF(F, given) {
   // a bird rises to fly and comes down to land, wings beating while it's up
   if (F.rig === 'bird') {
     F.alt = (F.alt || 0) + ((given ? 0 : F.wantUp || 0) - (F.alt || 0)) * Math.min(1, (F.dt || 0.016) * 6);
-    if (F.alt > 0.6 && !given) { F.up = Math.max(F.up, Math.round(F.alt)); pose = kinFledged(F.k) ? 's-beat' + Math.floor(F.swimT * kinWingRate(F.k)) % KIN_BEATS : 's-fly' + (kinSculpted(F.k) ? Math.floor(F.swimT * 11) % DINO_FLY : Math.floor(F.swimT * 9) % 2); }
+    if (F.alt > 0.6 && !given) { F.up = Math.max(F.up, Math.round(F.alt)); pose = kinEight(F.k) ? 's-beat' + Math.floor(F.swimT * kinWingRate(F.k)) % KIN_BEATS : 's-fly' + (kinSculpted(F.k) ? Math.floor(F.swimT * 11) % DINO_FLY : Math.floor(F.swimT * 9) % 2); }
   }
   // a leaper caught in the air as it stops comes down to land, never a snap; on the ground it scuttles
   const hop = kinHop(F.k), leap = hop === 'leap';
@@ -15679,7 +15618,9 @@ function kmDrawGroups(box) {
       // (a wide one among others shrinks by itself, the Mosasaurus on the Species step)
       const big = Math.max(...(alone ? sides.filter(s => s <= KM_WIDE) : sides));
       const sc = big > KM_WIDE ? 2 / 3 : Math.max(1, Math.min(4, Math.floor(KM_PIC * 2 / big) / 2));
-      g.idx.forEach((i, j) => btns[j] && drawKinThumb(btns[j], kmPics[i], alone && sides[j] > KM_WIDE ? 2 / 3 : sc < 1 && inkBox(kinSpr(kmPics[i], kinRest(kmPics[i]), false)).w < 44 ? 1 : sc)); continue;
+      // (sculpted and little ones in one group, the Mythical: the little ones keep the scale they'd have by themselves)
+      const lil = g.idx.map((i) => !kinSculpted(kmPics[i])), mixed = lil.includes(true) && lil.includes(false), ls = mixed ? Math.max(sc, Math.min(2, Math.floor(KM_PIC * 2 / Math.max(...sides.filter((_, j) => lil[j]))) / 2)) : sc;
+      g.idx.forEach((i, j) => btns[j] && drawKinThumb(btns[j], kmPics[i], mixed && lil[j] ? ls : alone && sides[j] > KM_WIDE ? 2 / 3 : sc < 1 && inkBox(kinSpr(kmPics[i], kinRest(kmPics[i]), false)).w < 44 ? 1 : sc)); continue;
     }
     const { cv, box: b } = kmCrop(g.idx.map(i => kmPics[i])), side = Math.max(b.w, b.h), k = side > 44 && kinSculpted(kmPics[g.idx[0]]) ? (side > KM_WIDE ? 2 / 3 : Math.max(1, Math.floor(KM_PIC * 3 / side) / 3)) : Math.max(2, Math.min(5, Math.floor(KM_PIC / side)));
     btns.forEach((c, j) => {

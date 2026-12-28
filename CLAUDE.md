@@ -246,6 +246,8 @@ The bullets below are what to know before you open it.
 
 - **The water Kin's finish** (2026-12-28): the same drawings, lit in the dinosaurs' five shades (`kinLit`), swimming in eight (`KIN_BEATS`). A finish, never a redesign.
   The bugs have it too (`kinBug`, a spider's walk `KIN_WALKS`); flat wings take only a breath of shade (`sheets`).
+- **The Western, the Wyvern and the Xeno, sculpted** (2026-12-28): solids as the dinosaurs are (`drakeWing`, `xenoDome`, `myth`). Zoe loves the
+  Western and Wyvern, leave them. **The Eastern and Sea stay as they were** (`kinLung`): sculpting them was tried and undone.
 - **The birds, reptiles and amphibians** (2026-12-28): the same light, moves in eight (`kinEight`). Birds (`KIN_FLEDGED`) got feathers
   (`kinWing`, `kinPlumes`); the low ones are redrawn (`kinLowSide`, `kinLowFront`, `kinScutes`), and frogs leap (`kinLeapPose`).
 - **The coats are placed, never noise** (2026-12-28): `kinMarks` is every four-legged Kin's coat but a big cat's, its marks in
@@ -312,7 +314,7 @@ The bullets below are what to know before you open it.
 - **A Kin is never hidden behind its Mini** (2026-12-20): `kinCover` measures it
   off the sprites each frame (`F.hid`), so a new body plan is covered for free;
   stopped it settles at `KIN_SPOTS`, walking it heels out (`F.heel`).
-- **Mythical** (2026-12-20, was "Mini City's own"): Dragon, Xeno (`kinXenoSide`).
+- **Mythical** (2026-12-20, was "Mini City's own"): Dragon, Xeno.
   **No Farmbot, no Microduck** (2026-12-28): a kept one is a Firefly or a Duck (`KIN_RENAMED`).
 - **No label line over a group in the Kin maker** (2026-12-28): `kmGroup`'s `label` is only for VoiceOver.
 
