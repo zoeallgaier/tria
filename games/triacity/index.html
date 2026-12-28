@@ -109,6 +109,9 @@ html.face body{display:none}
 .card-sub{margin:0;font-size:.9rem;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .card-sub b{font-weight:700;color:var(--text)}
 .card-sub b.you{color:var(--heart)}
+/* a card's fun fact, under its description: an i in your colour, room over it and no line (Zoe, 2026-12-27: "no div line just extra padding") */
+.card-fact{margin:14px 0 0;display:flex;align-items:flex-start;gap:9px;font-size:.86rem;line-height:1.4;color:var(--text)}
+.card-fact svg{flex:none;width:19px;height:19px;margin-top:.02rem;fill:none;stroke:var(--heart);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .card-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .card-acts .pill{min-height:44px;flex:1 1 0;font-size:.95rem}
 .card-x{flex:none;align-self:flex-start;width:36px;height:36px;margin:-4px -2px 0 0}
@@ -9115,16 +9118,18 @@ function follow(k) {
 // A at a place goes straight in, to its first door (a tap on it still shows the card)
 const enter = (P) => P.go && P.go.length ? () => (feedOf(P) ? showPlace(P) : follow('go:' + P.go[0][0])) : () => showPlace(P);
 const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
+// a card's fun fact, after its description (Zoe, 2026-12-27: "lets have description and funn fact ... an 'i' fun fact")
+const factHtml = (s) => `<p class="card-fact"><svg viewBox="0 0 24 24" role="img" aria-label="Fun fact"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.3M12 7.6v.01"/></svg><span>${s}</span></p>`;
 function showLot(li) {
   const lot = lotsNow[li], L = lot.L;
   const ppl = lot.people;
   const names = ppl.slice(0, 3).map(r => r.id === me.id ? `<b class="you">You</b>` : `<b>${esc(nameOf(r))}</b>`);
   const more = ppl.length > 3 ? ` and ${ppl.length - 3} more` : '';
   const on = ppl.filter(r => r.on !== false).length;
-  const sub = `${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '') +
-    // how the lights work (Zoe, 2026-12-27: "add some copy bout how the lights work on mini heights on it's card")
-    '</p><p class="card-sub">A window glows in its resident’s color if they’ve opened Tria today or yesterday.';
+  const sub = `${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '');
   showCard(L.name, `${lot.floors} floors`, sub, null);
+  // how the lights work (Zoe, 2026-12-27: "add some copy bout how the lights work on mini heights on it's card")
+  stage.querySelector('.card-main').insertAdjacentHTML('beforeend', factHtml('A window glows in its resident’s color if they’ve opened Tria today or yesterday.'));
 }
 function showResident(r) {
   const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : LOTS[0].name;
