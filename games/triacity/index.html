@@ -9964,7 +9964,7 @@ const kinDino = (plan, line, forms) => ({ plan, sound: 'note', treat: 'leaf', fl
 const KIN_SPECIES = {
   Dog: { plan: 'quad', sound: 'woof', treat: 'bone', flav: ['wag', 'bow', 'tongue', 'sniff', 'yawn', 'ear'], line: 'Loves a walk, a pet and a treat.',
     coats: [['#d9a066', 'Biscuit'], ['#f2e3c6', 'Cream'], ['#d9803c', 'Red'], ['#f6f2ea', 'White'], ['#2c2a2d', 'Black'], ['#6e4630', 'Chocolate'], ['#8e949c', 'Grey'], ['#e5c690', 'Fawn'], ['#c08a52', 'Tan'], ['#e2a64e', 'Gold'], ['#b4562a', 'Rust'], ['#8a5a36', 'Brindle']],
-    patterns: ['solid', 'twotone', 'husky', 'saddle', 'blaze', 'tricolor', 'patches', 'eyepatch', 'spots', 'ticked', 'merle', 'brindle', 'mask', 'socks'],
+    patterns: ['solid', 'twotone', 'patches', 'spots', 'mask', 'blaze', 'tricolor', 'brindle'],
     names: ['Biscuit', 'Mochi', 'Pickles', 'Bean', 'Waffles', 'Pepper', 'Noodle', 'Toast', 'Juniper', 'Scout', 'Maple', 'Olive'],
     forms: [
       ['Mutt', KQ({ ear: 'floppy' }), ['Biscuit', 'Cream', 'twotone'], 'Mutt'],
@@ -9972,7 +9972,7 @@ const KIN_SPECIES = {
       ['Corgi', KQ({ es: 1.25, tail: 'stub', leg: 2, bw: 6.5 }), ['Red', 'White', 'twotone'], 'Corgi'],
       ['Pug', KQ({ ear: 'round', es: 0.9, tail: 'curl', sn: 0, hw: 5.8 }), ['Fawn', 'Black', 'mask'], 'Pug'],
       ['Beagle', KQ({ ear: 'floppy', es: 1.2 }), ['White', 'Tan', 'patches'], 'Beagle'],
-      ['Husky', KQ({ sn: 1.5 }), ['Grey', 'White', 'husky'], 'Husky'],
+      ['Husky', KQ({ sn: 1.5 }), ['Grey', 'White', 'twotone'], 'Husky'],
       ['Dalmatian', KQ({ ear: 'floppy' }), ['White', 'Black', 'spots'], 'Dalmatian'],
       ['Golden', KQ({ ear: 'floppy', es: 1.1, tail: 'bushy', sn: 1.4 }), ['Gold', 'Cream', 'twotone'], 'Golden retriever'],
       ['Lab', KQ({ ear: 'floppy', sn: 1.4 }), ['Black', 'Black', 'solid'], 'Labrador'],
@@ -9988,7 +9988,7 @@ const KIN_SPECIES = {
     ] },
   Cat: { plan: 'quad', sound: 'purr', treat: 'fish', flav: ['wag', 'groom', 'yawn', 'ear', 'sniff'], line: 'Sits with you, on its own terms.', nose: KIN_PINK,
     coats: [['#a7896a', 'Brown'], ['#6b5240', 'Dark brown'], ['#9aa0aa', 'Grey'], ['#e39a4c', 'Orange'], ['#c06c28', 'Ginger'], ['#2b2a2e', 'Black'], ['#f4efe6', 'White'], ['#efe3cf', 'Cream'], ['#5a4034', 'Seal'], ['#7f8aa0', 'Blue'], ['#f0c2b0', 'Peach']],
-    patterns: ['solid', 'tabby', 'marbled', 'rosettes', 'tuxedo', 'twotone', 'calico', 'tortie', 'patches', 'van', 'points', 'socks'],
+    patterns: ['solid', 'tabby', 'tuxedo', 'calico', 'points', 'twotone'],
     names: ['Miso', 'Tofu', 'Luna', 'Pumpkin', 'Sardine', 'Clover', 'Ash', 'Dumpling', 'Fig', 'Mittens', 'Nori', 'Sesame'],
     forms: [
       ['Tabby', KQ({ es: 0.85, tail: 'long', sn: 0.3, hw: 5.6 }), ['Brown', 'Dark brown', 'tabby'], 'Tabby cat'],
@@ -10005,11 +10005,11 @@ const KIN_SPECIES = {
     ] },
   Bunny: { plan: 'quad', hop: true, sound: 'heart', treat: 'carrot', flav: ['binky', 'ear', 'sniff', 'groom'], line: 'Does a happy hop when it’s glad.', nose: KIN_PINK,
     coats: [['#f6f3ee', 'White'], ['#a9aab0', 'Grey'], ['#9b7a5c', 'Brown'], ['#ead9bc', 'Cream'], ['#35323a', 'Black'], ['#cdb48e', 'Sand']],
-    patterns: ['solid', 'twotone', 'dutch', 'butterfly', 'patches', 'harlequin', 'points'],
+    patterns: ['solid', 'twotone', 'patches'],
     names: ['Clover', 'Bun', 'Thistle', 'Mallow', 'Pip', 'Hazel', 'Cocoa', 'Daisy', 'Basil', 'Puff'],
     forms: [
       ['Lop', KQ({ ear: 'lop', es: 0.85, tail: 'cotton', sn: 0.3, leg: 1.4, bw: 4.4, bh: 3.2, hw: 4.1, hh: 3.8, hs: 0.8 }), ['Sand', 'White', 'twotone'], 'Lop bunny'],
-      ['Dutch', KQ({ ear: 'long', tail: 'cotton', sn: 0.3, leg: 1.4, bw: 4.4, bh: 3.2, hw: 4.1, hh: 3.8, hs: 0.8 }), ['Black', 'White', 'dutch'], 'Dutch bunny'],
+      ['Dutch', KQ({ ear: 'long', tail: 'cotton', sn: 0.3, leg: 1.4, bw: 4.4, bh: 3.2, hw: 4.1, hh: 3.8, hs: 0.8 }), ['Black', 'White', 'twotone'], 'Dutch bunny'],
       ['Snow', KQ({ ear: 'long', tail: 'cotton', sn: 0.3, leg: 1.4, bw: 4.4, bh: 3.2, hw: 4.1, hh: 3.8, hs: 0.8 }), ['White', 'Grey', 'solid'], 'Snow bunny'],
       ['Wild', KQ({ ear: 'long', tail: 'cotton', sn: 0.3, leg: 1.4, bw: 4.4, bh: 3.2, hw: 4.1, hh: 3.8, hs: 0.8 }), ['Brown', 'Cream', 'twotone'], 'Wild bunny'],
     ] },
@@ -10031,16 +10031,16 @@ const KIN_SPECIES = {
     ] },
   Fox: { plan: 'quad', sound: 'paw', treat: 'berry', flav: ['wag', 'sniff', 'ear', 'bow', 'yawn'], line: 'Quick, curious, and very fluffy.',
     coats: [['#d46a2c', 'Red'], ['#f6f2ea', 'White'], ['#f2f0ea', 'Snow'], ['#d8d4cc', 'Silver'], ['#e8cc9a', 'Sand'], ['#3a3236', 'Black']],
-    patterns: ['stockings', 'twotone', 'cross', 'solid'],
+    patterns: ['twotone', 'solid'],
     names: ['Rowan', 'Saffron', 'Kit', 'Ember', 'Juniper', 'Sorrel'],
     forms: [
-      ['Red', KQ({ es: 1.25, tail: 'bushy', sn: 1.8 }), ['Red', 'White', 'stockings'], 'Red fox'],
+      ['Red', KQ({ es: 1.25, tail: 'bushy', sn: 1.8 }), ['Red', 'White', 'twotone'], 'Red fox'],
       ['Arctic', KQ({ es: 1.05, tail: 'bushy', sn: 1.5 }), ['Snow', 'Silver', 'twotone'], 'Arctic fox'],
       ['Fennec', KQ({ es: 1.8, tail: 'bushy', sn: 1.2, hw: 5.2 }), ['Sand', 'White', 'twotone'], 'Fennec fox'],
     ] },
   Bear: { plan: 'quad', sound: 'paw', treat: 'honey', flav: ['yawn', 'sniff', 'ear', 'wag'], line: 'Big, soft and up for a nap anywhere.',
     coats: [['#8a5a3a', 'Brown'], ['#2e2a2b', 'Black'], ['#f4f1ea', 'White'], ['#f3f0e6', 'Polar'], ['#c79a6a', 'Tan'], ['#e8dcc4', 'Cream'], ['#e7b25a', 'Honey']],
-    patterns: ['solid', 'panda', 'crescent', 'spectacles'],
+    patterns: ['solid', 'panda', 'crescent'],
     names: ['Bruno', 'Honey', 'Bao', 'Mochi', 'Kodi', 'Teddy'],
     forms: [
       ['Brown', KQ({ ear: 'round', tail: 'stub', sn: 1.2, hw: 5.8, bw: 6.4, bh: 4.4 }), ['Brown', 'Tan', 'solid'], 'Brown bear'],
@@ -10118,7 +10118,7 @@ const KIN_SPECIES = {
   // DEER (antlers on the ones you'd know by them)
   Deer: { plan: 'quad', sound: 'heart', treat: 'apple', flav: ['ear', 'sniff', 'yawn', 'wag'], line: 'Soft ears, spindly legs, a gentle soul.',
     coats: [['#b98a5a', 'Fawn'], ['#8a6440', 'Brown'], ['#5c4330', 'Dark'], ['#9a8c7c', 'Grey'], ['#ecdcc0', 'Cream'], ['#f4eee2', 'White'], ['#e9e4da', 'Snow']],
-    patterns: ['fawn', 'twotone', 'patches', 'solid'], names: ['Bramble', 'Fern', 'Willow', 'Acorn', 'Hazel', 'Sage'],
+    patterns: ['fawn', 'twotone', 'solid'], names: ['Bramble', 'Fern', 'Willow', 'Acorn', 'Hazel', 'Sage'],
     forms: [
       ['Mule deer', KQ({ ...DEER, es: 1.6 }), ['Fawn', 'White', 'fawn'], 'Mule deer', 'Utah’s own deer.'],
       ['Reindeer', KQ({ ...DEER, es: 1, parts: ['antlers'], antler: 'branch' }), ['Grey', 'Snow', 'twotone'], 'Reindeer', 'Reindeer are vulnerable in the wild.'],
@@ -10137,7 +10137,7 @@ const KIN_SPECIES = {
   // THE FARM: the barn's animals on four legs, the birds on two
   Pig: { plan: 'quad', sound: 'heart', treat: 'apple', flav: ['wag', 'sniff', 'yawn', 'ear'], line: 'Rolls in the mud, then wants a hug.',
     coats: [['#f2b3b8', 'Pink'], ['#e48f9c', 'Rose'], ['#2e2a2c', 'Black'], ['#f6efe8', 'White'], ['#d88a50', 'Ginger'], ['#3a3234', 'Spot']],
-    patterns: ['solid', 'spots', 'patches', 'socks', 'belted'], names: ['Truffle', 'Petunia', 'Rosie', 'Peaches', 'Hammy', 'Button'],
+    patterns: ['solid', 'spots', 'socks'], names: ['Truffle', 'Petunia', 'Rosie', 'Peaches', 'Hammy', 'Button'],
     forms: [
       ['Pink', KQ({ ear: 'floppy', es: 0.9, sn: 0, parts: ['pigsnout'], tail: 'piggy', hw: 5.6, bh: 4.4, bw: 6.2, leg: 2.2, hoof: true, nonose: true }), ['Pink', 'Rose', 'solid'], 'Pig'],
       ['Spotted', KQ({ ear: 'floppy', es: 1.1, sn: 0, parts: ['pigsnout'], tail: 'piggy', hw: 5.6, bh: 4.4, bw: 6.2, leg: 2.2, hoof: true, nonose: true }), ['Pink', 'Spot', 'spots'], 'Spotted pig'],
@@ -10145,7 +10145,7 @@ const KIN_SPECIES = {
     ] },
   Sheep: { plan: 'quad', sound: 'heart', treat: 'apple', flav: ['wag', 'sniff', 'ear', 'yawn'], line: 'A cloud with legs.',
     coats: [['#f5f0e6', 'White'], ['#ece0c8', 'Cream'], ['#a9a6a2', 'Grey'], ['#2f2b2c', 'Black'], ['#7a5a44', 'Brown']],
-    patterns: ['solid', 'points', 'patches', 'spots'], names: ['Cotton', 'Woolly', 'Dolly', 'Marsh', 'Puff', 'Nimbus'],
+    patterns: ['solid', 'points', 'patches'], names: ['Cotton', 'Woolly', 'Dolly', 'Marsh', 'Puff', 'Nimbus'],
     forms: [
       ['Merino', KQ({ ear: 'side', es: 0.9, sn: 0.6, parts: ['wool', 'topknot'], tail: 'stub', hoof: true, bh: 4.6, bw: 6.2 }), ['White', 'Cream', 'solid'], 'Merino sheep'],
       ['Black-faced', KQ({ ear: 'side', es: 0.9, sn: 0.6, parts: ['wool', 'topknot'], tail: 'stub', hoof: true, bh: 4.6, bw: 6.2 }), ['White', 'Black', 'points'], 'Black-faced sheep'],
@@ -10153,7 +10153,7 @@ const KIN_SPECIES = {
     ] },
   Goat: { plan: 'quad', sound: 'note', treat: 'apple', flav: ['bow', 'wag', 'sniff', 'ear'], line: 'Climbs everything, then smiles about it.',
     coats: [['#f4f0e8', 'White'], ['#8a5e3c', 'Brown'], ['#2f2a2a', 'Black'], ['#c48a52', 'Caramel'], ['#ead9bc', 'Cream'], ['#9d9893', 'Grey']],
-    patterns: ['solid', 'twotone', 'patches', 'saddle', 'blaze', 'spots', 'belted'], names: ['Billy', 'Juniper', 'Caper', 'Nibbles', 'Feta', 'Sprout'],
+    patterns: ['solid', 'twotone', 'patches'], names: ['Billy', 'Juniper', 'Caper', 'Nibbles', 'Feta', 'Sprout'],
     forms: [
       ['Pygmy', KQ({ ear: 'side', es: 1.1, sn: 1.2, parts: ['horns', 'beard'], tail: 'stub', hoof: true, leg: 3, bh: 4.2 }), ['Grey', 'White', 'twotone'], 'Pygmy goat'],
       ['Nubian', KQ({ ear: 'floppy', es: 1.4, sn: 1.4, parts: ['beard'], tail: 'stub', hoof: true, leg: 3.6, bh: 3.9 }), ['Caramel', 'White', 'patches'], 'Nubian goat'],
@@ -10161,7 +10161,7 @@ const KIN_SPECIES = {
     ] },
   Cow: { plan: 'quad', sound: 'note', treat: 'apple', flav: ['ear', 'wag', 'sniff', 'yawn'], line: 'Big eyes, a soft nose, all heart.',
     coats: [['#f6f2ea', 'White'], ['#2b2828', 'Black'], ['#c99a64', 'Fawn'], ['#c4703a', 'Ginger'], ['#7a4e30', 'Brown'], ['#efe0c4', 'Cream']],
-    patterns: ['patches', 'solid', 'twotone', 'belted', 'blaze'], names: ['Daisy', 'Moo', 'Clover', 'Buttercup', 'Cookie', 'Maple'],
+    patterns: ['patches', 'solid', 'twotone'], names: ['Daisy', 'Moo', 'Clover', 'Buttercup', 'Cookie', 'Maple'],
     forms: [
       ['Holstein', KQ({ ear: 'side', es: 1.05, ew: 1.75, hw: 6.2, hh: 5.2, sn: 1, parts: ['nubs', 'cowsnout'], tail: 'tuft', hoof: true, leg: 2.8, bh: 4, bw: 6.4, nonose: true }), ['White', 'Black', 'patches'], 'Holstein cow'],
       ['Highland', KQ({ ear: 'side', es: 1.05, ew: 1.75, hw: 6.2, hh: 5.2, sn: 1, parts: ['horns', 'cowsnout', 'fringe', 'fluff'], tail: 'tuft', hoof: true, leg: 2.6, bh: 4.2, bw: 6.4, nonose: true }), ['Ginger', 'Cream', 'solid'], 'Highland cow'],
@@ -10169,7 +10169,7 @@ const KIN_SPECIES = {
     ] },
   Horse: { plan: 'quad', sound: 'note', treat: 'apple', flav: ['bow', 'ear', 'wag', 'sniff'], line: 'All legs, and ready to run.',
     coats: [['#9a5a34', 'Bay'], ['#b0643a', 'Chestnut'], ['#e0b56a', 'Palomino'], ['#a9a5a2', 'Grey'], ['#f4f0ea', 'White'], ['#2c2828', 'Black'], ['#f2e6cc', 'Cream']],
-    patterns: ['solid', 'socks', 'blaze', 'patches', 'spots', 'dapple'], names: ['Clover', 'Dusty', 'Sugar', 'Apple', 'Pony', 'Sundance'],
+    patterns: ['solid', 'socks', 'spots'], names: ['Clover', 'Dusty', 'Sugar', 'Apple', 'Pony', 'Sundance'],
     forms: [
       ['Bay', KQ({ ear: 'pointy', es: 0.85, sn: 2.2, hh: 4.6, hw: 4.8, parts: ['horsemane'], tail: 'horse', leg: 4.8, bh: 3.8, hoof: true }), ['Bay', 'Black', 'socks'], 'Bay horse'],
       ['Palomino', KQ({ ear: 'pointy', es: 0.85, sn: 2.2, hh: 4.6, hw: 4.8, parts: ['horsemane'], tail: 'horse', leg: 4.8, bh: 3.8, hoof: true }), ['Palomino', 'Cream', 'solid'], 'Palomino horse'],
@@ -10178,24 +10178,24 @@ const KIN_SPECIES = {
     ] },
   Alpaca: { plan: 'quad', sound: 'heart', treat: 'apple', flav: ['ear', 'sniff', 'wag', 'yawn'], line: 'Fluffy, curious, a bit dramatic.',
     coats: [['#f5f0e6', 'White'], ['#d6b48a', 'Fawn'], ['#8a6244', 'Brown'], ['#a29d98', 'Grey'], ['#2f2b2c', 'Black'], ['#ece0c8', 'Cream']],
-    patterns: ['solid', 'twotone', 'patches', 'points'], names: ['Pom', 'Fluff', 'Paco', 'Quinoa', 'Cocoa', 'Andes'],
+    patterns: ['solid', 'twotone'], names: ['Pom', 'Fluff', 'Paco', 'Quinoa', 'Cocoa', 'Andes'],
     forms: [
       ['Huacaya', KQ({ ear: 'long', es: 0.55, sn: 1, neck: 5, parts: ['wool', 'topknot'], tail: 'stub', leg: 4, bh: 4.2, hoof: true }), ['Fawn', 'Cream', 'solid'], 'Alpaca'],
       ['White', KQ({ ear: 'long', es: 0.55, sn: 1, neck: 5, parts: ['wool', 'topknot'], tail: 'stub', leg: 4, bh: 4.2, hoof: true }), ['White', 'Cream', 'solid'], 'White alpaca'],
     ] },
   Chicken: { plan: 'biped', sound: 'note', treat: 'seed', flav: ['sniff', 'wag', 'groom'], line: 'Clucks, pecks and follows you everywhere.',
     coats: [['#f4d35e', 'Yellow'], ['#f2e6c4', 'Cream'], ['#b8642e', 'Rust'], ['#f6f2ea', 'White'], ['#2c2a2e', 'Black'], ['#8a5a36', 'Brown']],
-    patterns: ['solid', 'spots', 'barred'], names: ['Nugget', 'Peep', 'Henrietta', 'Sunny', 'Omelet', 'Pip'],
+    patterns: ['solid', 'spots'], names: ['Nugget', 'Peep', 'Henrietta', 'Sunny', 'Omelet', 'Pip'],
     forms: [
       ['Hen', KB({ beak: 'small', bc: '#f29a3a', lc: '#f2a93a', lw: 1, arm: 'wing', tail: 'fluff', crest: 'comb', hw: 4.8, hh: 4.6, bw: 5, bh: 4.6, leg: 2.6 }), ['Rust', 'Cream', 'solid'], 'Hen'],
       ['Silkie', KB({ beak: 'small', bc: '#5a5a66', lc: '#5a5a66', lw: 1, arm: 'wing', tail: 'fluff', crest: 'puff', hw: 5, hh: 4.8, bw: 4.8, bh: 4.6, leg: 2.2 }), ['White', 'Cream', 'solid'], 'Silkie'],
     ] },
   Duck: { plan: 'biped', sound: 'note', treat: 'seed', flav: ['sniff', 'wag', 'groom'], line: 'Waddles behind you in a little line.',
     coats: [['#f4d35e', 'Yellow'], ['#8a6a40', 'Brown'], ['#f6f2ea', 'White'], ['#a8a49c', 'Grey'], ['#7a7a44', 'Olive']],
-    patterns: ['solid', 'twotone', 'hood'], names: ['Puddle', 'Waddles', 'Quackers', 'Dabble', 'Nugget', 'Drizzle'],
+    patterns: ['solid', 'twotone'], names: ['Puddle', 'Waddles', 'Quackers', 'Dabble', 'Nugget', 'Drizzle'],
     forms: [
       ['Pekin', KB({ beak: 'duck', bc: '#f29a3a', lc: '#f29a3a', lw: 1, arm: 'wing', tail: 'fluff', hw: 5, hh: 4.6, bw: 4.8, bh: 4.2, leg: 2 }), ['White', 'Yellow', 'solid'], 'Pekin duck'],
-      ['Mallard', KB({ beak: 'duck', bc: '#3a3633', lc: '#f29a3a', lw: 1, arm: 'wing', tail: 'fluff', hw: 5, hh: 4.6, bw: 4.8, bh: 4.2, leg: 2 }), ['Brown', 'Forest', 'hood'], 'Mallard'],
+      ['Mallard', KB({ beak: 'duck', bc: '#3a3633', lc: '#f29a3a', lw: 1, arm: 'wing', tail: 'fluff', hw: 5, hh: 4.6, bw: 4.8, bh: 4.2, leg: 2 }), ['Brown', 'Yellow', 'twotone'], 'Mallard'],
       ['Goose', KB({ beak: 'duck', bc: '#3a3633', lc: '#3a3633', lw: 1, arm: 'wing', tail: 'fluff', hw: 5, hh: 4.8, bw: 5, bh: 4.4, leg: 2.4 }), ['Grey', 'White', 'twotone'], 'Goose'],
     ] },
   // SMALL FRIENDS
@@ -10208,14 +10208,14 @@ const KIN_SPECIES = {
     ] },
   Hamster: { plan: 'quad', sound: 'heart', treat: 'seed', flav: ['groom', 'sniff', 'yawn'], line: 'Stuffs its cheeks and naps all day.', nose: KIN_PINK,
     coats: [['#e2a45a', 'Gold'], ['#f6f0e6', 'White'], ['#a7a6a8', 'Grey'], ['#efdcbe', 'Cream'], ['#3a3536', 'Black']],
-    patterns: ['twotone', 'dorsal', 'belted', 'patches', 'solid'], names: ['Peanut', 'Nibbles', 'Cheeks', 'Popcorn', 'Biscuit', 'Hazel'],
+    patterns: ['twotone', 'solid'], names: ['Peanut', 'Nibbles', 'Cheeks', 'Popcorn', 'Biscuit', 'Hazel'],
     forms: [
       ['Golden', KQ({ ear: 'round', es: 0.7, sn: 0.4, tail: 'none', leg: 0.6, bw: 3.5, bh: 2.9, hw: 3.6, hh: 3.2, hs: 0.66, parts: ['cheeks'] }), ['Gold', 'White', 'twotone'], 'Golden hamster'],
       ['Winter white', KQ({ ear: 'round', es: 0.7, sn: 0.4, tail: 'none', leg: 0.6, bw: 3.5, bh: 2.9, hw: 3.6, hh: 3.2, hs: 0.66, parts: ['cheeks'] }), ['Grey', 'White', 'twotone'], 'Winter white hamster'],
     ] },
   'Guinea pig': { plan: 'quad', sound: 'note', treat: 'carrot', flav: ['sniff', 'groom', 'binky'], line: 'Squeaks hello every single time.', nose: KIN_PINK,
     coats: [['#d48a4a', 'Ginger'], ['#f6f0e6', 'White'], ['#7a5a40', 'Brown'], ['#2f2b2c', 'Black'], ['#efdcbe', 'Cream']],
-    patterns: ['patches', 'twotone', 'dutch', 'belted', 'tortie', 'solid'], names: ['Potato', 'Pickle', 'Squeak', 'Cinnamon', 'Muffin', 'Toffee'],
+    patterns: ['patches', 'twotone', 'solid'], names: ['Potato', 'Pickle', 'Squeak', 'Cinnamon', 'Muffin', 'Toffee'],
     forms: [
       ['American', KQ({ ear: 'round', es: 0.65, sn: 0.8, tail: 'none', leg: 0.6, bw: 4.6, bh: 3.1, hw: 3.9, hh: 3.4, hs: 0.74 }), ['Ginger', 'White', 'patches'], 'Guinea pig'],
       ['Abyssinian', KQ({ ear: 'round', es: 0.65, sn: 0.8, tail: 'none', leg: 0.6, bw: 4.6, bh: 3.1, hw: 3.9, hh: 3.4, hs: 0.74, parts: ['fluff'] }), ['White', 'Ginger', 'patches'], 'Abyssinian guinea pig'],
@@ -10223,7 +10223,7 @@ const KIN_SPECIES = {
     ] },
   Ferret: { plan: 'quad', sound: 'paw', treat: 'bone', flav: ['bow', 'sniff', 'wag', 'binky'], line: 'Does a happy little war dance.',
     coats: [['#efe2c8', 'Cream'], ['#4a3a32', 'Sable'], ['#d9bf8f', 'Sand'], ['#f6f2ea', 'White']],
-    patterns: ['bandit', 'points', 'socks', 'solid'], names: ['Bandit', 'Noodle', 'Slinky', 'Mocha', 'Ziggy', 'Pip'],
+    patterns: ['bandit', 'solid'], names: ['Bandit', 'Noodle', 'Slinky', 'Mocha', 'Ziggy', 'Pip'],
     forms: [
       ['Ferret', KQ({ ear: 'round', es: 0.7, sn: 1.2, tail: 'long', leg: 1.1, bw: 6, bh: 2.5, hw: 4, hh: 3.5, hs: 0.78 }), ['Cream', 'Sable', 'bandit'], 'Ferret'],
       ['Black-footed', KQ({ ear: 'round', es: 0.75, sn: 1.2, tail: 'long', leg: 1.1, bw: 6, bh: 2.5, hw: 4, hh: 3.5, hs: 0.78 }), ['Sand', 'Sable', 'bandit'], 'Black-footed ferret', 'Black-footed ferrets are endangered, and back in Utah’s wild.'],
@@ -10242,7 +10242,7 @@ const KIN_SPECIES = {
     forms: [['Raccoon', KQ({ ear: 'pointy', es: 0.85, sn: 1.3, tail: 'ringed', hw: 5.6, bh: 4.2 }), ['Grey', 'Dark', 'bandit'], 'Raccoon']] },
   Otter: { plan: 'quad', sound: 'paw', treat: 'fish', flav: ['groom', 'wag', 'sniff', 'yawn'], line: 'Holds your hand so you don’t drift off.',
     coats: [['#7a5236', 'Brown'], ['#4e3628', 'Dark'], ['#e6d2b4', 'Cream'], ['#a8805a', 'Tan']],
-    patterns: ['solid', 'twotone'], names: ['Pebble', 'Ripple', 'Kelp', 'Otis', 'Splash', 'Mochi'],
+    patterns: ['solid'], names: ['Pebble', 'Ripple', 'Kelp', 'Otis', 'Splash', 'Mochi'],
     forms: [
       ['River', KQ({ ear: 'tiny', sn: 1, hw: 5, hh: 4.4, tail: 'otter', leg: 1.8, bw: 7, bh: 3.6, parts: ['whiskers'] }), ['Brown', 'Cream', 'solid'], 'River otter'],
       ['Sea', KQ({ ear: 'tiny', sn: 0.9, hw: 5.4, hh: 4.6, tail: 'otter', leg: 1.6, bw: 6.6, bh: 3.8, parts: ['whiskers'] }), ['Dark', 'Cream', 'solid'], 'Sea otter', 'Sea otters are endangered in the wild.'],
@@ -10284,7 +10284,7 @@ const KIN_SPECIES = {
     ] },
   Owl: { plan: 'bird', sound: 'note', treat: 'seed', flav: ['groom', 'ear', 'yawn'], line: 'Wide awake at night, sleepy by day.',
     coats: [['#f4f2ec', 'White'], ['#d9a060', 'Gold'], ['#9a7250', 'Brown'], ['#f2e6cc', 'Cream'], ['#4a3a30', 'Dark'], ['#a8a098', 'Grey']],
-    patterns: ['spots', 'barred', 'solid'], names: ['Hoot', 'Luna', 'Twit', 'Pip', 'Sage', 'Midnight'],
+    patterns: ['spots', 'solid'], names: ['Hoot', 'Luna', 'Twit', 'Pip', 'Sage', 'Midnight'],
     forms: [
       ['Snowy', KA({ face: 'owl', fc: '#fbf9f4', bc: '#2b2a30', bw: 5.4, bh: 5, hw: 5, hh: 4.6, leg: 1.6 }), ['White', 'Dark', 'spots'], 'Snowy owl', 'Snowy owls are vulnerable in the wild.'],
       ['Barn', KA({ face: 'heart', fc: '#fbf6ee', bc: '#e8d8c0', bw: 5.4, bh: 5, hw: 5, hh: 4.6, leg: 2 }), ['Gold', 'Grey', 'solid'], 'Barn owl'],
@@ -10318,7 +10318,7 @@ const KIN_SPECIES = {
   // REPTILES AND FROGS, low to the ground
   Gecko: { plan: 'low', sound: 'heart', treat: 'bug', flav: ['sniff', 'yawn', 'groom'], line: 'Licks its own eyes. Proudly.',
     coats: [['#f2cf6a', 'Yellow'], ['#c9b4e0', 'Lavender'], ['#e8904a', 'Orange'], ['#efe2c8', 'Cream'], ['#8cc85a', 'Green'], ['#4a3a34', 'Spot']],
-    patterns: ['spots', 'bands', 'stripes', 'solid'], names: ['Gizmo', 'Lemon', 'Sticky', 'Pickle', 'Ziggy', 'Mango'],
+    patterns: ['spots', 'bands', 'solid'], names: ['Gizmo', 'Lemon', 'Sticky', 'Pickle', 'Ziggy', 'Mango'],
     forms: [
       ['Leopard', KL({ tail: 'fat' }), ['Yellow', 'Spot', 'spots'], 'Leopard gecko'],
       ['Crested', KL({ parts: ['crest'] }), ['Orange', 'Cream', 'solid'], 'Crested gecko'],
@@ -10346,7 +10346,7 @@ const KIN_SPECIES = {
     ] },
   Frog: { plan: 'low', hop: true, sound: 'note', treat: 'bug', flav: ['sniff', 'yawn', 'binky'], line: 'Ribbits a little tune after rain.',
     coats: [['#6cc45a', 'Green'], ['#a6d84a', 'Lime'], ['#3a7fd0', 'Blue'], ['#e0443a', 'Red'], ['#e88a3a', 'Orange'], ['#efe6c4', 'Cream'], ['#2b2a30', 'Black']],
-    patterns: ['belly', 'spots', 'stripes', 'solid'], names: ['Ribbit', 'Lily', 'Pond', 'Puddle', 'Hopper', 'Moss'],
+    patterns: ['belly', 'spots', 'solid'], names: ['Ribbit', 'Lily', 'Pond', 'Puddle', 'Hopper', 'Moss'],
     forms: [
       ['Tree frog', KL({ kind: 'frog' }), ['Green', 'Cream', 'belly'], 'Tree frog'],
       ['Poison dart', KL({ kind: 'frog' }), ['Blue', 'Black', 'spots'], 'Poison dart frog'],
@@ -10364,7 +10364,7 @@ const KIN_SPECIES = {
     ] },
   Salamander: { plan: 'low', sound: 'heart', treat: 'bug', flav: ['sniff', 'yawn', 'groom'], line: 'Lives under a log and likes it there.',
     coats: [['#2b2a30', 'Black'], ['#f2d04a', 'Yellow'], ['#8a8a52', 'Olive'], ['#e0443a', 'Red'], ['#e88a3a', 'Orange'], ['#6e4630', 'Brown'], ['#8e949c', 'Grey']],
-    patterns: ['spots', 'bands', 'stripes', 'belly', 'solid'], names: ['Sally', 'Ember', 'Drizzle', 'Fig', 'Mander', 'Soot'],
+    patterns: ['spots', 'bands', 'belly', 'solid'], names: ['Sally', 'Ember', 'Drizzle', 'Fig', 'Mander', 'Soot'],
     forms: [
       ['Tiger', KL({ bw: 6.2, bh: 2.6, hw: 4.4, hh: 3.4 }), ['Olive', 'Yellow', 'bands'], 'Tiger salamander'],
       ['Fire', KL({ bw: 6.2, bh: 2.6, hw: 4.4, hh: 3.4 }), ['Black', 'Yellow', 'spots'], 'Fire salamander'],
@@ -10591,9 +10591,7 @@ const KIN_NAMES = Object.keys(KIN_SPECIES);
 const KIN_PATTERN_NAME = { solid: 'Solid', twotone: 'Two tone', patches: 'Patches', spots: 'Spots', mask: 'Mask', tabby: 'Tabby', tuxedo: 'Tuxedo', calico: 'Calico', points: 'Points', socks: 'Socks', muzzle: 'Muzzle', panda: 'Panda',
   stripes: 'Stripes', rosettes: 'Rosettes', fawn: 'Fawn spots', crescent: 'Crescent', tricolor: 'Tricolor', blaze: 'Blaze', bandit: 'Bandit', brindle: 'Brindle', mane: 'Mane', spines: 'Spines',
   belly: 'Belly', hood: 'Hood', ringed: 'Ringed', cap: 'Cap', breast: 'Breast', bands: 'Bands', shell: 'Shell', veins: 'Veins', border: 'Border', eyespots: 'Eyespots', glow: 'Glow', throat: 'Throat', wings: 'Wings', scales: 'Scales',
-  ribs: 'Ribs', band: 'Band', stickers: 'Stickers', warts: 'Warts', tips: 'Fin tips', knees: 'Knees', hourglass: 'Hourglass',
-  husky: 'Husky', saddle: 'Saddle', eyepatch: 'Eye patch', ticked: 'Ticked', merle: 'Merle', marbled: 'Marbled', tortie: 'Tortie', van: 'Van', dutch: 'Dutch', butterfly: 'Butterfly', harlequin: 'Harlequin',
-  barred: 'Barred', stockings: 'Stockings', cross: 'Cross', spectacles: 'Spectacles', belted: 'Belted', dapple: 'Dapples', dorsal: 'Back stripe' };
+  ribs: 'Ribs', band: 'Band', stickers: 'Stickers', warts: 'Warts', tips: 'Fin tips', knees: 'Knees', hourglass: 'Hourglass' };
 // THE FACE AND THE PAWS, as deep as a Mini's (Zoe, 2026-12-20: "I need to be able to customize eyes and floppy
 // ears and a silly lil tongue sticking out and painted claws and stuff"). 'Natural' is the form's own
 const KIN_EYES = ['Dot', 'Sparkle', 'Big', 'Sleepy', 'Happy', 'Wink', 'Lashes'];
@@ -10734,7 +10732,7 @@ const KIN_EYE_OF = {
   Gecko: ['slit', '#e8923a', { Crested: ['slit', '#c8b89a'] }], 'Bearded dragon': ['button'], Chameleon: ['turret'], Newt: ['button'],
   Whale: ['button', null, { Sperm: ['small'] }],
   Crab: ['fish'], Goldfish: ['fish'], Pufferfish: ['fish'], Seahorse: ['fish'],
-  Theropod: ['round', '#e0a030'], Sauropod: ['doe', '#8a4e22'], Ornithischian: ['doe', '#8a4e22'], Pterosaur: ['round', '#d9601e'], Marine: ['bar', '#f0c23a', { Mosasaurus: ['round', '#e0a030'], Plesiosaurus: ['doe', '#8a4e22'], Anomalocaris: ['button', '#c06a2a'] }],
+  Theropod: ['round', '#e0a030'], Sauropod: ['doe', '#8a4e22'], Ornithischian: ['doe', '#8a4e22'], Pterosaur: ['round', '#d9601e'], Marine: ['bar', '#f0c23a', { Mosasaurus: ['round', '#e0a030'], Plesiosaurus: ['doe', '#8a4e22'] }],
   Butterfly: ['small'], Moth: ['small'], Bee: ['bug'], Dragonfly: ['bug', '#3aa89a'], Firefly: ['bug'], Spider: ['bug'],
   Dragon: ['slit', '#f0c23a'], Xeno: ['small'], Farmbot: ['small'], Microduck: ['small'],
 };
@@ -10914,11 +10912,7 @@ function kinEarCoat(p, G, kinds) {
   const seen = (i, d) => G.ears[i] === d && F.reg[i] === G.earReg(d), line = [];
   kinRows(F, (x, y, i) => {
     const d = G.ears[i]; if (!d || !seen(i, d)) return;
-    const ink = G.earInk && G.earInk[d], hung = kinHangs(kinds[d < 0 ? 0 : 1][0]);
-    if (ink) F.col[i] = tone(ink, s && d < 0 ? -0.14 : hung ? -0.08 : 0);
-    else if (dark) F.col[i] = s && d < 0 ? tone(C2, -0.14) : C2; else if (s && d < 0) F.col[i] = tone(C, -0.14);
-    // a dark tip (a red fox's)
-    if (G.earTip && y / G.u < G.hy - f.hh - (s ? 0.6 : 0.2)) { F.col[i] = G.earTip; return; }
+    if (dark) F.col[i] = s && d < 0 ? tone(C2, -0.14) : C2; else if (s && d < 0) F.col[i] = tone(C, -0.14);
     const kind = kinds[d < 0 ? 0 : 1][0]; if (kinHangs(kind) || (s && d < 0)) return;
     const dn = i + F.W, low = y + 1 < F.H && (seen(dn, d) || (kind !== 'side' && F.reg[dn] === KR.head));
     if (x > 0 && x < F.W - 1 && y > 0 && seen(i - 1, d) && seen(i + 1, d) && seen(i - F.W, d) && low) line.push(i);
@@ -11018,11 +11012,16 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   // the coat's pattern
   const isLeg = (r) => r === KR.far || r === KR.near, muzzle = (x, y) => x > hx + f.hw * 0.25 && y > hy + 0.2;
   const P = k.pattern;
-  if ((k.species !== 'Big cat' && kinMarks(p, P, G)) || (u > 1 && kinFineCoat(p, P, G))) { /* placed, or drawn at the grown size */ }
-  else if (P === 'twotone') {
+  if (u > 1 && kinFineCoat(p, P, G)) { /* drawn at the grown size */ }
+  else if (P === 'twotone' || P === 'tuxedo') {
     kinTint(p, [KR.body], (x, y) => y > by + f.bh * 0.15 || x > bx + f.bw * 0.45, C2);
     kinTint(p, [KR.far, KR.near], (x, y) => y >= GY - 0.5, C2);
-  }
+  } else if (P === 'mask') { kinTint(p, [KR.head], (x, y) => x > hx + f.hw * 0.45 && y > hy + 0.5, C2); kinTint(p, [KR.ear], () => true, C2); }
+  else if (P === 'points') { kinTint(p, [KR.ear, KR.tail], () => true, C2); kinTint(p, [KR.head], (x) => x > hx + 0.5, C2); kinTint(p, [KR.far, KR.near], (x, y) => y > by + f.bh * 0.5, C2); }
+  else if (P === 'tabby') { kinTint(p, [KR.body, KR.tail], (x, y) => (x + (y >> 1)) % 3 === 0 && y < by + f.bh * 0.3, C2); kinTint(p, [KR.head], (x, y) => y < hy - 1.5 && x % 2 === 0, C2); }
+  else if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.near, KR.far], (x, y) => hash(x, y, 77) < 0.13, C2);
+  else if (P === 'patches') kinTint(p, [KR.body, KR.head], (x, y) => hash(x >> 1, y >> 1, 91) < 0.3, C2);
+  else if (P === 'calico') kinTint(p, [KR.body, KR.head, KR.tail], (x, y) => hash(x >> 1, y >> 1, 91) < 0.42, (x, y) => (hash(x >> 1, y >> 1, 91) < 0.22 ? C2 : '#e08a3a'));
   else if (P === 'panda') { kinTint(p, [KR.ear, KR.far, KR.near], () => true, C2); kinTint(p, [KR.body], (x) => x > bx + f.bw * 0.3, C2); }
   else if (P === 'socks') { kinTint(p, [KR.far, KR.near], () => true, C2); kinTint(p, [KR.body], (x, y) => y > by + f.bh * 0.35, C2); }
   else if (P !== 'solid' && P !== 'muzzle') kinQuadCoat(p, P, G);
@@ -11030,7 +11029,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   if (k.body === 'Grey muzzle') kinTint(p, [KR.head], muzzle, (x, y, c) => mix(c, '#dcd9d2', 0.6));
   // the face: an eye, its blush, the nose, the mouth
   const ex = Math.round(hx + f.hw * (capy ? 0.5 : 0.36)), ey = Math.round(hy - (capy ? 1.4 : 0.8));
-  if (P === 'panda') { kinTint(p, [KR.head], (x, y) => ((x - ex + 0.1) / 2.3) ** 2 + ((y - ey - 0.5 - (ex - x) * 0.35) / 2.2) ** 2 <= 1, C2); }
+  if (P === 'panda') { kinTint(p, [KR.head], (x, y) => inE(x, y, ex - 0.3, ey + 0.6, 1.6, 1.5), C2); }
   // the face on the real pixels (kinFine): the eye, the nose and the mouth one pixel each, grown or not
   const EX = at(hx + f.hw * (capy ? 0.5 : 0.36)), EY = at(hy - (capy ? 1.4 : 0.8));
   const trunk = (f.parts || []).includes('trunk');
@@ -11122,8 +11121,16 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   for (const n of [-1, 1]) if (hung(n)) kinEar(p, G, n, kinds[n < 0 ? 0 : 1], tone(C, -0.16), KR.ear);
   // the pattern
   const P = k.pattern, muzzle = (x, y) => y >= hyF + 0.6 && Math.abs(x - cx) <= f.hw * 0.55, chest = (x) => Math.abs(x - cx) <= f.bw * 0.45;
-  if ((k.species !== 'Big cat' && kinMarks(p, P, G)) || (u > 1 && kinFineCoat(p, P, G))) { /* placed, or drawn at the grown size */ }
-  else if (P === 'twotone') { kinTint(p, [KR.body], chest, C2); kinTint(p, [KR.near], () => true, C2); }
+  if (u > 1 && kinFineCoat(p, P, G)) { /* drawn at the grown size */ }
+  else if (P === 'twotone' || P === 'tuxedo') {
+    kinTint(p, [KR.body], chest, C2); kinTint(p, [KR.near], () => true, C2);
+    if (P === 'tuxedo') kinTint(p, [KR.head], (x, y) => Math.abs(x - cx) <= 0.5 && y > hyF - 2.5, C2);
+  } else if (P === 'mask') { kinTint(p, [KR.head], (x, y) => y >= hyF + 1 && Math.abs(x - cx) <= f.hw * 0.45, C2); }
+  else if (P === 'points') { kinTint(p, [KR.head], (x, y) => inE(x, y, cx, hyF + 1.2, f.hw * 0.65, f.hh * 0.6), C2); kinTint(p, [KR.near, KR.tail], () => true, C2); }
+  else if (P === 'tabby') { kinTint(p, [KR.head], (x, y) => y < hyF - 1.5 && Math.abs(x - cx) <= 2 && (x - cx) % 2 === 0, C2); kinTint(p, [KR.body, KR.far], (x, y) => y % 3 === 0 && Math.abs(x - cx) > f.bw * 0.3, C2); kinTint(p, [KR.tail], (x, y) => y % 3 === 0 && y > hyF + 2, C2); }
+  else if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.near, KR.far], (x, y) => hash(x, y, 77) < 0.13, C2);
+  else if (P === 'patches') kinTint(p, [KR.body, KR.head, KR.far], (x, y) => hash(x >> 1, y >> 1, 91) < 0.3, C2);
+  else if (P === 'calico') kinTint(p, [KR.body, KR.head, KR.far], (x, y) => hash(x >> 1, y >> 1, 91) < 0.42, (x, y) => (hash(x >> 1, y >> 1, 91) < 0.22 ? C2 : '#e08a3a'));
   else if (P === 'panda') { kinTint(p, [KR.near, KR.far], () => true, C2); kinTint(p, [KR.body], (x, y) => y < byF - f.bh * 0.5, C2); }
   else if (P === 'socks') { kinTint(p, [KR.near, KR.far], () => true, C2); kinTint(p, [KR.body], chest, C2); }
   else if (P !== 'solid' && P !== 'muzzle') kinQuadCoat(p, P, G);
@@ -11131,7 +11138,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (k.body === 'Grey muzzle') kinTint(p, [KR.head], muzzle, (x, y, c) => mix(c, '#dcd9d2', 0.6));
   // the face
   const exL = cx - Math.round(f.hw * (capy ? 0.72 : 0.48)), exR = cx + Math.round(f.hw * (capy ? 0.72 : 0.48)), ey = Math.round(hyF - (capy ? 1.4 : 0.4));
-  if (P === 'panda') for (const [x, d] of [[exL, -1], [exR, 1]]) kinTint(p, [KR.head], (X, Y) => ((X - x - d * 0.2) / 2.2) ** 2 + ((Y - ey - 0.4 - (X - x) * d * 0.4) / 2.2) ** 2 <= 1, C2);
+  if (P === 'panda') for (const x of [exL, exR]) kinTint(p, [KR.head], (X, Y) => inE(X, Y, x, ey + 0.6, 1.6, 1.5), C2);
   // the face on the real pixels (kinFine), mirrored on the middle column
   const EXL = CX - at(f.hw * (capy ? 0.72 : 0.48)), EXR = 2 * CX - EXL, EY = at(hyF - (capy ? 1.4 : 0.4));
   const ny = capy ? hyF + f.hh * 0.55 : hyF + 1.2 + (f.nonose ? (S === KIN_SPECIES.Cow ? 1 : 1.4) : 0), NY = at(ny);
@@ -11139,10 +11146,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (u > 1) kinQuadFine(p, 'coat', G);
   const bgEye = F.col[EY * F.W + EXL] || C, eyeC = kinEyeOn(bgEye, S), happy = has('happy') || belly ? (m) => m === 'happy' || has(m) : has;
   kinEye(F, EXL, EY, k, happy, bgEye, eyeC);
-  // a patch over one eye: each eye is drawn for the coat it lies on
-  const bgR = F.col[EY * F.W + EXR] || C, eyeR = kinEyeOn(bgR, S);
-  kinEye(F, EXR, EY, k, k.body === 'One eye' ? (m) => m === 'blink' : happy, bgR, eyeR, k.eyes === 'Wink', 1);
-  keepC.push(eyeR);
+  kinEye(F, EXR, EY, k, k.body === 'One eye' ? (m) => m === 'blink' : happy, bgEye, eyeC, k.eyes === 'Wink', 1);
   if (S.fx === 'redpanda') { F.put(EXL, EY - 2, '#f4eee4', KR.dot); F.put(EXR, EY - 2, '#f4eee4', KR.dot); }
   kinCheek(F, EXL - 1, EY + 2, k, -1); kinCheek(F, EXR + 1, EY + 2, k, 1);
   const nose = kinNoseHex(k, S);
@@ -12229,266 +12233,6 @@ function kinQuadTailF(p, G) {
   else if (t === 'horse') p.path([[cx + 3.6, by - 0.6], [cx + 5.4, by + 1.6], [cx + 5.6 + wag, GY - 0.6]], 2, C2, KR.tail);
   else if (t === 'pom') { p.path([[cx + 4.5, GY - 2], [cx + 6.6, GY - 4.4]], 2, C, KR.tail); p.ell(cx + 7 + wag * 0.5, GY - 6, 1.7, 1.7, C, KR.tail); }
 }
-/* THE MARKS (2026-12-28, Zoe: "polish and update and maybe add more coat patterns for kin"): every four-legged Kin's
-   coat but the big cats' (kinCatCoat) and a cow's patches. It was a random speckle on anything pet sized; now each mark
-   is PLACED, in fractions of the head (`hd`) and the body (`bd`), so it is a mark a real animal wears, it holds still
-   from pose to pose, and it keeps off the eyes and nose unless it means to be there. Side on you see the animal's
-   right, which facing you is the LEFT of the picture: an eye patch is on that side in both (`NR`, `ear(1, c)`).
-   A new pattern is a branch here, a name in KIN_PATTERN_NAME and a place in a species' `patterns`. False: not one of these */
-const KIN_ORANGE = '#e08a3a', KIN_INK = '#2a2022', KIN_CREAM = '#f6f1e8';
-function kinMarks(p, P, G) {
-  const { f, C, C2, s, hx, hy, bx, by, GY, cx, k, u } = G, F = p.px, at = p.at, sp = k.species;
-  const legs = [KR.far, KR.near], H = [KR.head], B = [KR.body], NR = -1;
-  const o = (x, y, a, b, rx, ry) => ((x - a) / rx) ** 2 + ((y - b) / ry) ** 2 <= 1;
-  const hw = s ? f.hw : f.hw + 0.9, bw = s ? f.bw : f.bw * 0.82, bh = s ? f.bh : f.fy;
-  // blots: [x, y, rx, ry] in fractions of the head or the body
-  const hd = (list, c) => kinTint(p, H, (x, y) => list.some(([a, b, w, h]) => o(x, y, hx + a * hw, hy + b * f.hh, w * hw, h * f.hh)), c);
-  const bd = (list, c, rs = B) => kinTint(p, rs, (x, y) => list.some(([a, b, w, h]) => o(x, y, bx + a * bw, by + b * bh, w * bw, h * bh)), c);
-  // the tail; a long one facing you lies along the ground in the paws' region, so it is told from them by where it is
-  const low = !s && f.tail === 'long' && !f.curl && G.base !== 'belly', isTail = (x) => low && x > cx + 3.6;
-  const tail = (fn, c) => { kinTint(p, [KR.tail], (x, y) => !G.earAt(x, y) && fn(x, y), c); if (low) kinTint(p, [KR.near], (x, y) => isTail(x) && fn(x, y), c); };
-  // the ears' own colour: 1 the ear on the side you see side on, -1 the other
-  const ear = (n, c) => { (G.earInk ||= {})[s ? n : -n] = c; };
-  const ears = (c) => { ear(1, c); ear(-1, c); };
-  const all = () => true, paw = (n, c) => kinTint(p, s ? legs : [KR.near], (x, y) => (s ? y >= GY - n : !isTail(x)), c);
-  // a few real pixels, [x, y, wide, tall], where they land on `rs`; `z` grows them with a grown animal
-  const px = (rs, list, c, z = 1) => { for (const [x, y, w = 1, h = 1] of list) for (let a = 0; a < Math.round(w * z); a++) for (let b = 0; b < Math.round(h * z); b++) { const X = at(x) + a, Y = at(y) + b, i = Y * F.W + X; if (X >= 0 && Y >= 0 && X < F.W && Y < F.H && rs.includes(F.reg[i])) F.col[i] = c; } };
-  // the face: the muzzle and cheeks, the front of the face as a blaze (its profile, side on)
-  const muzzle = (c, q = 1) => hd(s ? [[0.95, 0.5, 0.62 * q + f.sn * 0.14, 0.52 * q]] : [[0, 0.52, 0.48 * q, 0.5 * q]], c);
-  const blaze = (c, top = 0.5) => {
-    if (s) kinRows(F, (x, y, i) => { if (F.reg[i] !== KR.head || y / u > hy + f.hh * 0.1) return; let n = 1; while (n <= Math.round(1.6 * u) && x + n < F.W && F.reg[i + n] === KR.head) n++; if (n <= Math.round(1.6 * u) && x / u > hx - f.hw * 0.1) F.col[i] = c; });
-    else kinTint(p, H, (x, y) => Math.abs(x - cx) <= (y < hy - 1.6 ? top : y < hy + 0.6 ? 0.7 : 1.3) && y < hy + f.hh * 0.5, c);
-  };
-  // the front: a bib down the chest, and the belly side on
-  const bib = (c, q = 1) => (s ? kinTint(p, B, (x, y) => o(x, y, bx + bw * 0.95, by + bh * 0.25, bw * 0.62 * q, bh * 0.95 * q) || y > by + bh * 0.55, c) : bd([[0, -0.15, 0.56 * q, 1.02 * q]], c));
-  // an even field of flecks over `rs`, hung on the body so it moves with it; `q` how many
-  const flecks = (rs, ox, oy, dx, dy, q, seed, c, big = 0, ok = all) => {
-    for (let j = -6; j <= 6; j++) for (let i = -6; i <= 6; i++) {
-      if (hash(i, j, seed) > q) continue;
-      const x = ox + (i + (j & 1) * 0.5) * dx, y = oy + j * dy, w = hash(i, j, seed + 1) < big ? 2 : 1;
-      if (ok(x, y)) px(rs, [[x, y, w, w > 1 && hash(i, j, seed + 2) < 0.6 ? 2 : 1]], c);
-    }
-  };
-  // off the eyes and the muzzle
-  const eX = s ? [hx + f.hw * 0.36] : [cx - f.hw * 0.48, cx + f.hw * 0.48], eY = hy - (s ? 0.8 : 0.4);
-  const clear = (x, y) => !eX.some(e => Math.abs(x - e) < 2.1 && y > eY - 2.6 && y < eY + 2.8) && !(s ? x > hx + f.hw * 0.5 && y > hy - 0.5 : Math.abs(x - cx) < f.hw * 0.42 && y > hy - 0.4);
-  // the patch over the eye you see, and its ear
-  const eyePatch = (c) => { hd(s ? [[0.2, -0.3, 0.5, 0.56]] : [[NR * 0.5, -0.22, 0.4, 0.52]], c); ear(1, c); };
-  const pale = '#f6efe0';
-
-  if (P === 'twotone') {
-    // a pale (or dark) underside: the cheeks and chin, the chest and belly, the paws, inside the tail
-    if (sp === 'Deer' || sp === 'Cow') return false;
-    if (s) hd([[0.62, 0.72, 0.66 + f.sn * 0.12, 0.42]], C2);
-    else hd([[-0.42, 0.66, 0.46, 0.4], [0.42, 0.66, 0.46, 0.4], [0, 0.58, 0.4, 0.42]], C2);
-    bib(C2); paw(s ? 0.5 : 9, C2);
-    return true;
-  }
-  if (P === 'tuxedo') {
-    if (s) { hd([[0.95, 0.72, 0.5 + f.sn * 0.1, 0.38]], C2); bib(C2, 0.9); }
-    else { hd([[0, 0.62, 0.36, 0.42]], C2); kinTint(p, H, (x, y) => Math.abs(x - cx) <= 0.5 && y > hy - 0.8, C2); bib(C2, 0.92); }
-    paw(s ? 1.5 : 9, C2);
-    return true;
-  }
-  if (P === 'mask') {
-    muzzle(C2, 1.02);
-    if (!s) hd([[-0.42, 0.02, 0.2, 0.2], [0.42, 0.02, 0.2, 0.2]], (x, y, c) => mix(c, C2, 0.4));
-    return true;
-  }
-  if (P === 'points') {
-    // the colour comes up at the ends, a softer ring of it where it meets the coat
-    const soft = (x, y, c) => (c === C2 ? null : mix(c, C2, 0.45)), q = sp === 'Sheep' ? 1.25 : 1;
-    if (s) { hd([[0.9, 0.2, 0.86 * q, 0.84 * q]], soft); hd([[1, 0.25, 0.66 * q + f.sn * 0.1, 0.66 * q]], C2); kinTint(p, legs, (x, y) => y > by + f.bh * 0.5, C2); }
-    else { hd([[0, 0.26, 0.66 * q, 0.74 * q]], soft); hd([[0, 0.32, 0.48 * q, 0.56 * q]], C2); paw(9, C2); }
-    tail(all, C2);
-    return true;
-  }
-  if (P === 'socks') {
-    if (sp === 'Red panda' || sp === 'Horse') return false;
-    if (s) paw(1.5, C2); else { paw(9, C2); kinTint(p, [KR.far], (x, y) => y >= GY - 0.5, C2); }
-    if (sp === 'Pig') muzzle(C2, 0.7);
-    return true;
-  }
-  if (P === 'spots') {
-    if (s) {
-      px(H, [[hx + f.hw * 0.05, hy - f.hh * 0.72, 2, 1], [hx - f.hw * 0.62, hy - f.hh * 0.2, 2, 2], [hx - f.hw * 0.1, hy + f.hh * 0.58, 2, 1], [hx + f.hw * 0.72, hy - f.hh * 0.4, 1, 1]], C2, u);
-      px([...B, KR.tail, KR.near], [[bx - bw * 0.95, by - bh * 0.35, 2, 2], [bx - bw * 0.35, by - bh * 0.85, 2, 2], [bx - bw * 0.3, by + bh * 0.2, 2, 2], [bx + bw * 0.2, by - bh * 0.3, 2, 1], [bx + bw * 0.45, by + bh * 0.45, 2, 2], [bx - bw * 0.95, by + bh * 0.75, 1, 2], [G.tx - 2, by - f.bh * 0.4 - 3, 2, 1]], C2, u);
-    } else {
-      px(H, [[cx - hw * 0.34, hy - f.hh * 0.74, 2, 1], [cx + hw * 0.3, hy - f.hh * 0.62, 2, 2], [cx - hw * 0.84, hy - f.hh * 0.2, 1, 2], [cx + hw * 0.8, hy + f.hh * 0.34, 1, 2], [cx - hw * 0.52, hy + f.hh * 0.66, 2, 1]], C2, u);
-      px([...B, KR.far], [[cx - bw * 0.72, by - bh * 0.25, 2, 2], [cx + bw * 0.36, by + bh * 0.05, 2, 2], [cx - bw * 0.15, by + bh * 0.5, 1, 1], [cx - 5.4, GY - 2, 2, 1], [cx + 4.6, GY - 2.4, 1, 2]], C2, u);
-    }
-    if (kinHangs(G.kinds[0][0])) ears(C2);
-    return true;
-  }
-  if (P === 'ticked') {
-    // a cattle dog's: fine flecks close and even all over, the ears the full colour
-    if (s) { flecks(H, hx, hy, 2, 1.6, 0.6, 141, C2, 0, clear); flecks([...B, KR.tail], bx, by, 2, 1.6, 0.72, 143, C2); flecks(legs, bx, GY, 2, 1.6, 0.5, 145, C2); }
-    else { flecks(H, cx, hy, 2, 1.6, 0.55, 141, C2, 0, clear); flecks([...B, KR.far], cx, by, 2, 1.6, 0.6, 143, C2); }
-    ears(C2);
-    return true;
-  }
-  if (P === 'eyepatch') { eyePatch(C2); bd(s ? [[-0.95, -0.5, 0.62, 0.7]] : [[0.95, 0.5, 0.45, 0.6]], C2, [...B, KR.far]); tail((x) => (s ? x > G.tx - 2 : x < cx + 7), C2); return true; }
-  if (P === 'patches' || P === 'calico') {
-    if (sp === 'Cow') return false;
-    // big soft patches: over an eye and its ear, a saddle, the rump and the tail's root; a calico's in two colours
-    const A = P === 'calico' ? KIN_ORANGE : C2;
-    eyePatch(A);
-    if (P === 'calico') { hd(s ? [[-0.72, 0.1, 0.36, 0.6]] : [[0.72, -0.5, 0.44, 0.5]], C2); ear(-1, C2); }
-    else hd(s ? [] : [[0.95, 0.35, 0.28, 0.36]], C2);
-    if (s) { bd([[0.12, -0.75, 0.5, 0.62]], A); bd([[-0.98, 0.05, 0.52, 0.72]], C2, [...B, KR.near]); }
-    else { bd([[0.72, -0.35, 0.5, 0.62]], A); bd([[-0.95, 0.55, 0.55, 0.55]], C2, [...B, KR.far]); }
-    tail((x, y) => (P === 'calico' ? (Math.floor((s ? y : x) / 2) & 1) === 0 : s ? x > G.tx - 2.2 : x < cx + 7), P === 'calico' ? A : C2);
-    return true;
-  }
-  if (P === 'tortie' || P === 'harlequin') {
-    // the face split down the middle, a tortoiseshell's ragged and flecked through, a harlequin's clean
-    const rag = P === 'tortie';
-    if (s) hd([[0.35, -0.1, 0.62, 0.95]], C2); else kinTint(p, H, (x, y) => x < cx - (rag ? (hash(0, at(y), 151) < 0.5 ? 1 : 0) : 0), C2);
-    ear(1, rag ? C2 : C); ear(-1, rag ? C : C2);
-    if (rag) {
-      if (s) { bd([[-0.75, -0.55, 0.42, 0.5], [-0.15, 0.25, 0.4, 0.42], [0.3, -0.8, 0.32, 0.4], [-1, 0.6, 0.3, 0.3]], C2, [...B, KR.near]); hd([[-0.65, 0.35, 0.2, 0.26], [-0.45, -0.6, 0.2, 0.2]], C2); hd([[0.1, -0.72, 0.16, 0.2]], C); }
-      else { hd([[0.62, 0.42, 0.24, 0.24], [0.4, -0.72, 0.2, 0.18]], C2); hd([[-0.6, -0.6, 0.2, 0.2], [-0.72, 0.5, 0.18, 0.2]], C); bd([[-0.5, 0.4, 0.42, 0.42], [0.45, -0.4, 0.45, 0.42], [1, 0.7, 0.35, 0.4]], C2, [...B, KR.far]); }
-      tail((x, y) => hash(at(x) >> 1, at(y) >> 1, 153) < 0.45, C2);
-    } else if (s) { kinTint(p, B, (x) => ((Math.floor((x - bx) / 2.4) % 2) + 2) % 2 === 0, C2); kinTint(p, [KR.far], all, C2); }
-    else { kinTint(p, B, (x, y) => (x < cx) !== (y > by), C2); kinTint(p, legs, (x) => x > cx, C2); }
-    return true;
-  }
-  if (P === 'tabby' || P === 'marbled') {
-    // the M on the brow, lines back off the cheeks, a pale chin, a ringed tail; bars down the side, or a marbled one's whorl
-    muzzle((x, y, c) => mix(c, pale, 0.5), 0.8);
-    const T = hy - f.hh, e = f.hw * 0.36;
-    if (s) { px(H, [[hx + e - 0.6, T + 1, 1, 2], [hx + e - 2.6, T + 1, 1, 3], [hx + e - 4.6, T + 2, 1, 2]], C2); px(H, [[hx - f.hw + 1, hy + 0.8, 3, 1], [hx - f.hw + 1.6, hy + 2.6, 3, 1]], C2); }
-    else { px(H, [[cx, T + 1, 1, 3], [cx - 2, T + 1, 1, 2], [cx + 2, T + 1, 1, 2]], C2); for (const y of [0.8, 2.4]) px(H, [[cx - hw + 0.4, hy + y, 2, 1], [cx + hw - 1.4, hy + y, 2, 1]], C2); }
-    tail((x, y) => at(s ? y : low ? x : y + x * 0.5) % 3 === 0, C2);
-    if (P === 'tabby') {
-      if (s) kinTint(p, B, (x, y) => { const q = ((at(x - bx) % 3) + 3) % 3, i = Math.floor(at(x - bx) / 3); return q === 0 && y < by + bh * (i & 1 ? 0.55 : 0.1); }, C2);
-      else kinTint(p, [KR.body, KR.far], (x, y) => ((at(y - by) % 3) + 3) % 3 === 0 && Math.abs(x - cx) > f.bw * 0.34, C2);
-    } else if (s) {
-      kinTint(p, B, (x, y) => { const d = Math.hypot((x - bx + bw * 0.3) / 1.15, y - by); return d < 0.7 || (d > 1.7 && d < 2.6) || (d > 3.5 && y < by); }, C2);
-    } else kinTint(p, [KR.body, KR.far], (x, y) => { const a = Math.abs(x - cx), d = Math.hypot(a - bw * 0.95, y - by - 0.6); return a > f.bw * 0.3 && (d < 0.7 || (d > 1.7 && d < 2.6)); }, C2);
-    kinTint(p, s ? legs : [KR.near], (x, y) => at(y) === GY - (s ? 2 : 1) && !isTail(x), C2);
-    return true;
-  }
-  if (P === 'rosettes') {
-    // a Bengal's: broken rings two pixels wide with a warm middle, bars on the brow, a ringed tail
-    if (u > 1) return false;
-    const mid = mix(C, C2, 0.35), ring = (x, y) => { px(B.concat(KR.far), [[x, y, 3, 2]], C2); px(B.concat(KR.far), [[x + 1, y, 1, 1]], mid); };
-    const T = hy - f.hh, e = f.hw * 0.36;
-    muzzle((x, y, c) => mix(c, pale, 0.5), 0.8);
-    if (s) { for (const [a, b] of [[-1, -0.35], [-0.35, -0.75], [-0.45, 0.25], [0.25, -0.1]]) ring(bx + a * bw, by + b * bh); px(H, [[hx + e - 1, T + 1, 1, 2], [hx + e - 3, T + 1, 1, 2], [hx - f.hw * 0.7, hy - 0.4, 1, 1], [hx - f.hw * 0.45, hy + 1.6, 2, 1]], C2); }
-    else { for (const [a, b] of [[-3, by - bh * 0.3], [1, by - bh * 0.3], [-6, GY - 2], [4, GY - 2]]) ring(cx + a, b); px(H, [[cx, T + 1, 1, 2], [cx - 2, T + 1, 1, 2], [cx + 2, T + 1, 1, 2], [cx - hw + 1, hy + 1.6, 1, 1], [cx + hw - 1, hy + 1.6, 1, 1]], C2); }
-    tail((x, y) => at(s ? y : low ? x : y + x * 0.5) % 3 === 0, C2);
-    return true;
-  }
-  if (P === 'van') {
-    // colour on the crown and the tail and nowhere else, a white line between
-    if (s) hd([[-0.05, -0.85, 0.62, 0.42]], C2); else kinTint(p, H, (x, y) => Math.abs(x - cx) > 0.6 && (o(x, y, cx - hw * 0.5, hy - f.hh * 0.8, hw * 0.4, f.hh * 0.42) || o(x, y, cx + hw * 0.5, hy - f.hh * 0.8, hw * 0.4, f.hh * 0.42)), C2);
-    ears(C2); tail(all, C2);
-    return true;
-  }
-  if (P === 'blaze' || P === 'tricolor') {
-    const W = sp === 'Horse' ? KIN_CREAM : C2, rust = '#b4562a';
-    if (sp === 'Horse') { blaze(W); return true; }
-    if (P === 'tricolor') {
-      // the tan between the dark and the white: the cheeks, a dot over each eye, the tops of the socks
-      if (s) hd([[0.55, 0.55, 0.5, 0.44]], rust); else hd([[-0.52, 0.55, 0.34, 0.36], [0.52, 0.55, 0.34, 0.36]], rust);
-      kinTint(p, s ? legs : [KR.far], (x, y) => (s ? y >= GY - 2.5 : y >= GY - 1.5), rust);
-    }
-    if (sp === 'Cow') kinTint(p, H, s ? (x, y) => y < hy + 0.2 && x > hx + f.hw * 0.5 : (x, y) => Math.abs(x - cx) <= 1.4 + (y - hy + f.hh) * 0.12 && y < hy + 0.6, W);
-    else { muzzle(W, P === 'tricolor' ? 0.72 : 0.86); blaze(W); }
-    bib(W);
-    if (P === 'tricolor') { const E = s ? [at(hx + f.hw * 0.36)] : [G.CX - at(f.hw * 0.48), G.CX + at(f.hw * 0.48)], Y = at(eY) - 2; for (const x of E) if (F.reg[Y * F.W + x] === KR.head) F.col[Y * F.W + x] = rust; }
-    paw(s ? 0.5 : 9, W); tail((x, y) => (s ? y < by - f.bh * 0.4 - 3.4 || x < G.tx - 3.4 : x > cx + 7), W);
-    return true;
-  }
-  if (P === 'brindle') {
-    // streaks slanting down the side in the coat's own dark, short and long in turn, a clean chest and chin
-    const dk = (x, y, c) => tone(c, lum(C) < 0.25 ? 0.2 : -0.34), bar = (X, Y, n) => { const q = at(X) + Math.floor(at(Y) / 2) + 60; return q % 3 === 0 && hash(Math.floor(q / 3), at(Y) >> 1, 8) < n; };
-    kinTint(p, [KR.body, KR.near, KR.far], (x, y) => bar(s ? x - bx : Math.abs(x - cx), y - by, 0.78), dk);
-    kinTint(p, H, (x, y) => clear(x, y) && bar(s ? x - hx : Math.abs(x - cx), y - hy, 0.7), dk);
-    muzzle(C2, 0.62); s ? kinTint(p, B, (x, y) => o(x, y, bx + bw, by + bh * 0.4, bw * 0.45, bh * 0.7), C2) : bd([[0, -0.3, 0.42, 0.7]], C2);
-    paw(s ? 0.5 : 9, C2);
-    return true;
-  }
-  if (P === 'merle') {
-    // a marbled dog: ragged blots of the coat's own dark, a white blaze, bib and socks
-    const dk = tone(C, lum(C) < 0.25 ? 0.24 : -0.42), rag = (x, y) => hash(at(x), at(y), 161) < 0.86;
-    const blot = (rs, ox, oy, a, b, list) => kinTint(p, rs, (x, y) => rag(x - ox, y - oy) && list.some(([X, Y, w, h]) => o(x, y, ox + X * a, oy + Y * b, w * a, h * b)), dk);
-    if (s) { blot(H, hx, hy, hw, f.hh, [[-0.5, -0.35, 0.34, 0.36], [0.2, -0.75, 0.26, 0.26], [-0.25, 0.55, 0.3, 0.28]]); blot([...B, KR.tail, KR.near], bx, by, bw, bh, [[-0.95, -0.2, 0.36, 0.42], [-0.3, -0.7, 0.3, 0.36], [-0.35, 0.35, 0.28, 0.3], [0.3, -0.25, 0.28, 0.4]]); }
-    else { blot(H, cx, hy, hw, f.hh, [[-0.66, -0.4, 0.3, 0.36], [0.45, -0.72, 0.28, 0.26], [0.82, 0.3, 0.24, 0.34]]); blot([...B, KR.far], cx, by, bw, bh, [[-0.8, 0, 0.32, 0.4], [0.85, 0.5, 0.36, 0.42]]); }
-    blaze(C2); muzzle(C2, 0.8); bib(C2); paw(s ? 0.5 : 9, C2); ear(1, dk);
-    return true;
-  }
-  if (P === 'saddle') {
-    // a dark blanket over the back, up the nape and along the tail; the ears and the muzzle to match
-    if (s) { kinTint(p, B, (x, y) => y < by + bh * 0.12 - (x > bx + bw * 0.5 ? 1.4 : 0) || o(x, y, bx - bw * 0.75, by - bh * 0.1, bw * 0.4, bh * 0.75), C2); hd([[-0.62, -0.15, 0.46, 0.8]], C2); tail((x) => x > G.tx - 2.4, C2); }
-    else { kinTint(p, [KR.body], (x) => Math.abs(x - cx) > bw * 0.52, C2); kinTint(p, [KR.far], (x, y) => y < GY - 1.5, C2); hd([[0, -1, 0.72, 0.42]], C2); tail(all, C2); }
-    ears(C2);
-    return true;
-  }
-  if (P === 'husky') {
-    // a white face under a dark cap that comes to a peak between the eyes, a pale dot at each brow; white below
-    if (s) hd([[0.72, 0.28, 0.72 + f.sn * 0.12, 0.72]], C2);
-    else kinTint(p, H, (x, y) => { const a = Math.abs(x - cx); return o(x, y, cx, hy + f.hh * 0.34, hw * 0.84, f.hh * 0.72) && !(a < 1.6 - (y - hy + 1.6) * 0.75 && y < hy + 0.8); }, C2);
-    bib(C2, 1.1); paw(s ? 1.5 : 9, C2); tail((x) => (s ? x < G.tx - 1.6 : x > cx + 7), C2);
-    return true;
-  }
-  if (P === 'dutch') {
-    // a white wedge up the face, a white collar and forequarters, the cheeks, ears and hindquarters dark
-    if (s) { muzzle(C2, 0.86); blaze(C2); kinTint(p, B, (x) => x > bx - bw * 0.05, C2); kinTint(p, legs, (x, y) => x > bx || y >= GY - 0.5, C2); }
-    else { kinTint(p, H, (x, y) => Math.abs(x - cx) <= Math.max(0.5, 0.5 + (y - hy + f.hh * 0.55) * 0.34), C2); kinTint(p, B, (x, y) => y < by + bh * 0.5, C2); paw(9, C2); }
-    return true;
-  }
-  if (P === 'butterfly') {
-    // an English spot's: a butterfly on the nose, a ring at each eye, dark ears, a line down the spine and a chain of spots
-    if (s) { hd([[0.95, 0.42, 0.34 + f.sn * 0.1, 0.34]], C2); hd([[0.36, -0.16, 0.36, 0.4]], C2); const top = new Array(F.W).fill(-1); kinRows(F, (x, y, i) => { if (F.reg[i] === KR.body && top[x] < 0) top[x] = y; }); kinFineTint(F, (x, y, c, r) => (r === KR.body && y - top[x] < Math.round(u) ? C2 : null)); px(B, [[bx + bw * 0.1, by, 1, 1], [bx - bw * 0.4, by + bh * 0.3, 1, 1], [bx - bw * 0.85, by + bh * 0.1, 2, 1], [bx - bw * 0.7, by + bh * 0.75, 1, 1]], C2); }
-    else { hd([[-0.24, 0.5, 0.24, 0.26], [0.24, 0.5, 0.24, 0.26]], C2); hd([[-0.44, -0.08, 0.28, 0.32], [0.44, -0.08, 0.28, 0.32]], C2); px([...B, KR.far], [[cx - bw * 0.8, by, 1, 1], [cx + bw * 0.8, by, 1, 1], [cx - bw * 0.95, by + bh * 0.6, 1, 1], [cx + bw * 0.95, by + bh * 0.6, 1, 1]], C2); }
-    ears(C2);
-    return true;
-  }
-  if (P === 'stockings') {
-    // the red fox's: white cheeks and bib, black stockings, black at the ears' backs
-    kinMarks(p, 'twotone', G);
-    if (s) kinTint(p, legs, (x, y) => y >= GY - 2.2, KIN_INK); else { paw(9, KIN_INK); }
-    G.earTip = KIN_INK;
-    return true;
-  }
-  if (P === 'cross') {
-    // a cross fox: a dark stripe down the spine and another over the shoulders, a dark brow, ears and stockings; pale below
-    const dk = mix(C, KIN_INK, 0.84); kinMarks(p, 'twotone', G);
-    if (s) { kinTint(p, B, (x, y) => y < by - bh * 0.3 || (Math.abs(x - bx - bw * 0.25) < 1.3 && y < by + bh * 0.5), dk); kinTint(p, legs, (x, y) => y >= GY - 2.2, dk); hd([[-0.55, -0.5, 0.5, 0.5]], dk); }
-    else { kinTint(p, B, (x, y) => Math.abs(x - cx) > bw * 0.56, dk); paw(9, dk); hd([[0, -1, 0.36, 0.7]], dk); }
-    ears(dk); tail((x) => (s ? x > G.tx - 4.3 : x <= cx + 7.6), (x, y, c) => mix(c, dk, 0.5));
-    return true;
-  }
-  if (P === 'belted') {
-    // one broad band round the middle
-    if (s) { const o = hw > bw * 0.8 && f.leg < 1.6 ? 0.34 : 0; kinTint(p, B, (x) => x > bx - bw * (0.52 + o) && x < bx + bw * (0.42 - o), C2); }
-    else kinTint(p, [KR.body], (x, y) => y > by - bh * 0.62 && y < by + bh * 0.42, C2);
-    return true;
-  }
-  if (P === 'spectacles') {
-    // the Andean bear's: a ring round each eye, down the cheeks and over the muzzle to a bib
-    const ring = (x, y, e) => o(x, y, e, eY + 0.1, 2.5, 2.4) && !o(x, y, e, eY, 1.5, 1.5);
-    kinTint(p, H, (x, y) => eX.some(e => ring(x, y, e)), C2); muzzle(C2, 0.95);
-    if (s) kinTint(p, B, (x, y) => o(x, y, bx + bw * 0.95, by, bw * 0.42, bh * 0.8), C2); else bd([[0, -0.55, 0.5, 0.42]], C2);
-    return true;
-  }
-  if (P === 'dapple') {
-    // soft pale rounds in rows over the barrel and the quarters, a step off the coat and no more
-    const lt = tone(C, lum(C) > 0.7 ? -0.1 : 0.24), W = Math.round(1.4 * u);
-    for (let j = -3; j <= 3; j++) for (let i = -4; i <= 4; i++) px(B.concat(KR.far), [[(s ? bx : cx - W / u / 2 + 0.5) + (i + (j & 1) * 0.5) * 3, by + j * 2.2, W, hash(i, j, 171) < 0.5 ? W : 1]], lt);
-    return true;
-  }
-  if (P === 'dorsal') {
-    // a dwarf hamster's: one dark line over the crown and down the back, pale cheeks and belly
-    const dk = tone(C, lum(C) < 0.25 ? 0.24 : -0.5); kinMarks(p, 'twotone', G);
-    if (s) { const top = new Array(F.W).fill(-1); kinRows(F, (x, y, i) => { if ((F.reg[i] === KR.body || F.reg[i] === KR.head) && top[x] < 0) top[x] = y; }); kinFineTint(F, (x, y, c, r) => ((r === KR.body || r === KR.head) && x / u < hx + f.hw * 0.3 && y - top[x] < Math.round(u) ? dk : null)); }
-    else kinTint(p, H, (x, y) => Math.abs(x - cx) <= 0.7 && y < hy - 0.6, dk);
-    return true;
-  }
-  return false;
-}
 // the new coats on a quad: stripes, rosettes, a fawn's spots, a sun bear's crescent, tricolor, a blaze, brindle,
 // a bandit's mask
 function kinQuadCoat(p, P, G) {
@@ -12533,14 +12277,6 @@ function kinQuadCoat(p, P, G) {
   }
 }
 
-// FLECKS for the rigs that are not a quad (2026-12-28; it was a random speckle, clumped here and bare there): one to a
-// cell of three, a little off its middle, some two wide, counted from the body (`ox`, `oy`) so they hold still as it moves
-const kinFleck = (x, y, ox, oy, seed = 77, wide = 0.4) => {
-  const Y = y - Math.round(oy) + 60, j = Math.floor(Y / 3), X = x - Math.round(ox) + 60 + (j & 1), i = Math.floor(X / 3);
-  if (hash(i, j, seed) < 0.14) return false;
-  const h = hash(i, j, seed + 1), a = X - i * 3, b = Y - j * 3, c = h < 0.5 ? 0 : 1;
-  return b === (hash(i, j, seed + 2) < 0.5 ? 0 : 1) && (a === c || (a === c + 1 && hash(i, j, seed + 3) < wide));
-};
 /* THE BIPED, SIDE ON, facing right: monkeys and apes, penguins, chicks and ducklings, the theropods. `lean` 0 stands
    up (its tail on the ground behind), 1 is level (a raptor, its tail straight out) */
 function kinBipedSide(k, S, f, base, has, C, C2, keepC) {
@@ -12642,10 +12378,9 @@ function kinBipedSide(k, S, f, base, has, C, C2, keepC) {
   if (P === 'belly' || P === 'twotone') {
     kinTint(p, [KR.body], belly, C2);
     kinTint(p, [KR.head], (x, y) => (f.sn > 0 ? y > sny + 0.2 : y > hy + f.hh * 0.35) && x > hx - f.hw * 0.4, C2);
-  } else if (P === 'hood') { kinTint(p, [KR.head], () => true, C2); if (k.species === 'Duck') kinTint(p, [KR.body], (x, y) => y < hy + f.hh + 0.6 && x > hx - f.hw, KIN_CREAM); }
+  } else if (P === 'hood') kinTint(p, [KR.head], () => true, C2);
   else if (P === 'stripes') p.tint((x, y, c, r) => ((r === KR.body && q(x, y) < -rh * 0.1) || r === KR.tail || (r === KR.head && y < hy - 0.6 && x < hx + f.hw * 0.4)) && (x + (y >> 2)) % 3 === 0 ? C2 : null);
-  else if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.tail, KR.near, KR.far], (x, y) => kinFleck(x, y, bx, by), C2);
-  else if (P === 'barred') kinTint(p, [KR.body, KR.tail, KR.near], (x, y) => (y - Math.round(by) + 60) % 3 === 0, C2);
+  else if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.tail, KR.near, KR.far], (x, y) => hash(x, y, 77) < 0.13, C2);
   else if (P === 'ringed') kinTint(p, [KR.head], (x, y) => inE(x, y, hx + f.hw * 0.42, hy - 0.4, 1.5, 1.5), C2);
   if (f.face && (P === 'hood' || P === 'belly')) kinTint(p, [KR.head], (x, y) => inE(x, y, hx + f.hw * 0.35, hy + 0.5, f.hw * 0.62, f.hh * 0.62), f.face);
   if (f.teeth) for (const t of [0, 1.6]) p.put(snx + f.sn * 0.3 - t, sny + Math.max(1.5, f.hh * 0.45) - 0.6, KIN_WHITE, KR.dot);
@@ -12722,10 +12457,9 @@ function kinBipedFront(k, S, f, base, has, C, C2, keepC) {
   else if (ec === 'horns') for (const dd of [-1, 1]) p.path([[cx + dd * f.hw * 0.45, top + 1.4], [cx + dd * f.hw * 0.7, top - 0.6]], 2, KIN_HORN, KR.ear);
   const P = k.pattern;
   if (P === 'belly' || P === 'twotone') { kinTint(p, [KR.body], (x, y) => inE(x, y, cx, byF + 0.6, f.bw * 0.6, f.bh * 0.78), C2); kinTint(p, [KR.head], (x, y) => y > hyF + (f.sn > 0.5 ? 1.6 : 1) && Math.abs(x - cx) < f.hw * 0.62, C2); }
-  else if (P === 'hood') { kinTint(p, [KR.head], () => true, C2); if (k.species === 'Duck') kinTint(p, [KR.body], (x, y) => y < hyF + f.hh + 0.6, KIN_CREAM); }
+  else if (P === 'hood') kinTint(p, [KR.head], () => true, C2);
   else if (P === 'stripes') { kinTint(p, [KR.body], (x, y) => y % 3 === 0 && Math.abs(x - cx) > f.bw * 0.35, C2); kinTint(p, [KR.head], (x, y) => y < hyF - 1.6 && (x - cx) % 2 === 0, C2); }
-  else if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => kinFleck(x, y, cx, byF) && !(Math.abs(x - cx) < f.hw * 0.7 && y > hyF - 2 && y < hyF + 2.5), C2);
-  else if (P === 'barred') kinTint(p, [KR.body, KR.near], (x, y) => (y - Math.round(byF) + 60 + (Math.abs(x - cx) > 2 ? 1 : 0)) % 3 === 0, C2);
+  else if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => hash(x, y, 77) < 0.13, C2);
   else if (P === 'ringed') for (const dd of [-1, 1]) kinTint(p, [KR.head], (x, y) => inE(x, y, cx + dd * f.hw * 0.5, hyF - 0.2, 1.5, 1.5), C2);
   if (f.face && (P === 'hood' || P === 'belly')) kinTint(p, [KR.head], (x, y) => inE(x, y, cx, hyF + 0.7, f.hw * 0.78, f.hh * 0.68), f.face);
   let my = f.sn > 0.5 ? hyF + 2.6 : hyF + 1.6;
@@ -12863,8 +12597,7 @@ function kinBirdSide(k, S, f, base, has, C, C2, keepC) {
   } else if (P === 'cap') kinTint(p, [KR.head], () => true, C2);
   else if (P === 'belly') { kinTint(p, [KR.body], (x, y) => y > by + 0.2 || x > bx + f.bw * 0.4, C2); kinTint(p, [KR.head], (x, y) => y > hy + f.hh * 0.4, C2); }
   else if (P === 'breast') { kinTint(p, [KR.body], (x, y) => x > bx - 0.4 && y < by + f.bh * 0.55, C2); kinTint(p, [KR.head], (x, y) => y > hy + f.hh * 0.45 && x > hx - 0.6, C2); }
-  else if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => kinFleck(x, y, bx, by) && !inE(x, y, hx + f.hw * 0.3, hy + 0.3, f.hw * 0.66, f.hh * 0.72), C2);
-  else if (P === 'barred') kinTint(p, [KR.body, KR.near, KR.tail], (x, y) => (y - Math.round(by) + 60 + (x & 1)) % 3 === 0, C2);
+  else if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => hash(x, y, 77) < 0.14 && !inE(x, y, hx + f.hw * 0.3, hy + 0.3, f.hw * 0.66, f.hh * 0.72), C2);
   if (parts.includes('fuzz')) kinTint(p, [KR.body, KR.near], (x, y) => hash(x, y, 13) < 0.22, (x, y, c) => tone(c, 0.18));
   if (parts.includes('bald') && !con) p.ell(hx - f.hw * 0.4, hy + f.hh * 0.9, 2.4, 1.4, tone(C2, 0.05), KR.head);
   if (parts.includes('cheek')) kinTint(p, [KR.head], (x, y) => inE(x, y, hx + f.hw * 0.3, hy + 1.4, 1.4, 1.1), '#f08a4a');
@@ -12929,8 +12662,7 @@ function kinBirdFront(k, S, f, base, has, C, C2, keepC) {
     kinTint(p, [KR.body], (x, y) => y > byF + f.bh * 0.8 && Math.abs(x - cx) < 1.2, '#d8443a');
   } else if (P === 'cap') kinTint(p, [KR.head], () => true, C2);
   else if (P === 'belly' || P === 'breast') { kinTint(p, [KR.body], (x, y) => inE(x, y, cx, byF + (P === 'breast' ? -0.6 : 0.6), f.bw * 0.55, f.bh * 0.72), C2); kinTint(p, [KR.head], (x, y) => y > hyF + f.hh * 0.45 && Math.abs(x - cx) < f.hw * 0.6, C2); }
-  else if (P === 'spots') kinTint(p, [KR.body, KR.near], (x, y) => kinFleck(x, y, cx, byF), C2);
-  else if (P === 'barred') kinTint(p, [KR.body, KR.near], (x, y) => (y - Math.round(byF) + 60 + (Math.abs(x - cx) & 1)) % 3 === 0, C2);
+  else if (P === 'spots') kinTint(p, [KR.body, KR.near], (x, y) => hash(x, y, 77) < 0.14, C2);
   if (parts.includes('fuzz')) kinTint(p, [KR.body, KR.near], (x, y) => hash(x, y, 13) < 0.22, (x, y, c) => tone(c, 0.18));
   if (parts.includes('bald')) p.ell(cx, hyF + f.hh, 3, 1.2, tone(C2, 0.05), KR.head);
   if (parts.includes('cheek')) for (const dd of [-1, 1]) kinTint(p, [KR.head], (x, y) => inE(x, y, cx + dd * (dx + 0.6), hyF + 1.6, 1.2, 1), '#f08a4a');
@@ -13014,11 +12746,9 @@ function kinLowSide(k, S, f, base, has, C, C2, keepC) {
   }
   // the coat
   const P = k.pattern;
-  if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.tail], (x, y) => kinFleck(x, y, bx, by, 77, 0.6), C2);
-  // two lines from the nose to the tail
-  else if (P === 'stripes') { const at = Math.round(by - f.bh * 0.35); kinTint(p, [KR.body, KR.tail], (x, y) => y === at || (y === at + 1 && x < bx - f.bw * 0.5), C2); kinTint(p, [KR.head], (x, y) => y === Math.round(hy - f.hh * 0.35) && x < hx - 0.5, C2); }
+  if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.tail], (x, y) => hash(x, y, 77) < 0.15, C2);
   else if (P === 'warts') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => hash(x, y, 91) < 0.2, C2);
-  else if (P === 'bands') kinTint(p, [KR.body, KR.tail], (x, y) => (x - Math.round(bx) + 60) % 5 < 2 && y < by + f.bh * 0.45, C2);
+  else if (P === 'bands') kinTint(p, [KR.body, KR.tail], (x, y) => (x >> 1) % 2 === 0 && x % 2 === 0, C2);
   else if (P === 'belly') { kinTint(p, [KR.body], (x, y) => y > by + 0.6, C2); kinTint(p, [KR.head], (x, y) => y > hy + 1, C2); }
   else if (P === 'shell') kinTint(p, [KR.ear], (x, y) => (x + ((y >> 1) & 1) * 2) % 4 === 0 || y % 3 === 0 || y >= Math.round(by + f.bh * 0.6), (x, y, c) => tone(c, -0.2));
   // the face: an eye (a chameleon's in its turret), its smile
@@ -13060,8 +12790,7 @@ function kinLowFront(k, S, f, base, has, C, C2, keepC) {
   if (kind === 'beardie') for (let i = -1; i <= 1; i++) p.poly([[cx + i * 1.6 - 0.8, hyF + f.hh * 0.6], [cx + i * 1.6, hyF + f.hh + 1], [cx + i * 1.6 + 0.8, hyF + f.hh * 0.6]], tone(C, -0.2), KR.head);
   if ((f.parts || []).includes('crest')) for (const dd of [-1, 1]) { p.put(cx + dd * (f.hw * 0.6), hyF - f.hh * 0.8 - 0.6, C, KR.head); p.put(cx + dd * (f.hw * 0.9), hyF - f.hh * 0.6 - 0.6, C, KR.head); }
   const P = k.pattern;
-  if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.far], (x, y) => kinFleck(x, y, cx, byF, 77, 0.6), C2);
-  else if (P === 'stripes') kinTint(p, [KR.head], (x, y) => Math.abs(x - cx) === 2 && y < hyF + 0.4, C2);
+  if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.far], (x, y) => hash(x, y, 77) < 0.15, C2);
   else if (P === 'warts') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => hash(x, y, 91) < 0.2, C2);
   else if (P === 'bands') kinTint(p, [KR.body, KR.tail], (x, y) => y % 3 === 0, C2);
   else if (P === 'belly' || belly) kinTint(p, [KR.body], (x, y) => inE(x, y, cx, byF + 0.6, f.bw * 0.45, f.bh * 0.7), P === 'belly' ? C2 : tone(C, 0.2));
@@ -14390,6 +14119,21 @@ function dinoArmour(S, B, g, C, C2, tail, P) {
   for (const x of rows) S.egg({ g: DG.gear + 1, m: bone, reg: KR.ear, k: 0.15, smooth: true }, B, on(x, 1, 1), 0.7, 0.7, 0.6);
 }
 
+/* AN EYE ON A STALK, the Anomalocaris's (2026-12-28, Zoe: "fix the anomalo eyes"): the whole ball is the eye, dark and
+   glossy with its iris a low crescent, the coat only a thin lid round it. (It was a dinosaur's small eye set on a
+   coat-coloured ball, a pompom.) (x, y) the ball's middle; the styles are the shared ones, at its own size */
+const KIN_EYE_STALK = {
+  own: ['..PPP..', '.PWWPP.', 'PPWWPPP', 'PPPPPPP', 'PPPPPPP', '.IIIIP.', '..LLI..'],
+  Sparkle: ['..PPP..', '.PWPPP.', 'PWWWPPP', 'PPWPPPP', 'PPPPPWP', '.IIIWW.', '..LLI..'],
+  Big: ['.PPPPP.', 'PWWWPPP', 'PWWWPPP', 'PWWPPPP', 'PPPPPWP', 'PIIIIPP', '.ILLLI.'],
+};
+function kinStalkEye(p, x, y, k, has, C, keepC, wink) {
+  const asleep = has('sleep'), happy = has('happy') || (!asleep && !has('blink') && (k.eyes === 'Happy' || wink)), shut = happy || asleep || has('blink') || has('yawn'), iris = k.iris && k.iris !== 'Natural' ? kinIrisHex(k) : '#c06a2a', ink = lum(C) < 0.4 ? KIN_WHITE : KIN_EYE;
+  const c = { P: KIN_EYE, I: iris, L: tone(iris, 0.3), W: KIN_WHITE }, put = (a, b, col) => { a += x; b += y; if (a >= 0 && b >= 0 && a < p.W && b < p.H && p.reg[b * p.W + a] >= 0) { p.put(a, b, col, KR.dot); keepC.push(col); } };
+  if (shut) for (let a = -2; a <= 2; a++) put(a, happy ? (a * a > 1 ? 1 : 0) : asleep ? (a * a > 1 ? 0 : 1) : 1, ink);
+  else (KIN_EYE_STALK[k.eyes] || KIN_EYE_STALK.own).forEach((row, j) => { for (let i = 0; i < 7; i++) if (c[row[i]] && !(k.eyes === 'Sleepy' && j < 3)) put(i - 3, j - 3, k.eyes === 'Sleepy' && j === 3 ? ink : c[row[i]]); });
+  if (k.eyes === 'Lashes') for (const [a, b] of [[-5, -3], [-4, -4], [-6, -1], [-5, -1]]) if (x + a >= 0 && y + b >= 0) { p.put(x + a, y + b, KIN_EYE, KR.dot); keepC.push(KIN_EYE); }
+}
 /* A DINOSAUR'S FACE over its head: the lips a dark line that turns up at the corner, teeth only when it opens wide, a
    nostril, the eye set in a shadowed socket, the cheeks. Nothing lands on what stands in front of the head */
 function dinoFace(p, D, G, F, k, S, has, C, keepC, front) {
@@ -14416,8 +14160,10 @@ function dinoFace(p, D, G, F, k, S, has, C, keepC, front) {
   // one eye facing you too, the near one, as side on (2026-12-28, Zoe: "get rid of the second eye on the front view of
   // dinosaurs"); a Wink facing you is that one
   const shut = (m) => m === 'blink' || has(m);
-  // (an Anomalocaris's stand on stalks, so both show)
-  F.eyes.slice(0, F.both ? 2 : 1).forEach((q) => {
+  if (F.stalks) {
+    F.stalks.forEach((q, i) => { const v = D.at(F.H(q)); kinStalkEye(p, Math.round(v[0]), Math.round(v[1]), k, has, C, keepC, i && k.eyes === 'Wink'); });
+    const v = D.at(F.H(F.cheek)); kinCheek(safe, Math.round(v[0]), Math.round(v[1]), k, 1);
+  } else F.eyes.slice(0, 1).forEach((q) => {
     const [x, y] = seen(q), bg = (p.wasReg[y * p.W + x] === KR.head && dinoRamp(F.mask || C)[3]) || C, eyeC = kinEyeOn(bg, S), dir = -1;
     // the socket: a shade round the eye, darkest over it as a brow
     const calm = !(has('happy') || k.eyes === 'Happy' || has('blink') || has('sleep'));
@@ -14505,7 +14251,7 @@ function dinoAnomalo(S, g, P, C, C2) {
   S.egg(head, R, [hx, 0, 0], 3, 2.3, 2.9);
   S.egg({ g: DG.gear, m: q2, reg: KR.ear, k: 0.4 }, R, [hx - 0.3, -1.1, 0], 2.2, 1.7, 1.9);
   const ball = (s) => [hx + 1, -2.6 + (up ? -0.3 : 0), s * 4.1];
-  for (const s of [-1, 1]) { const b = ball(s), q = { ...head, g: s > 0 ? DG.near : DG.far, dim: s > 0 ? 0 : 0.14, k: 0.5 }; S.tube(q, [R([hx + 0.2, -0.6, s * 1.6]), R([b[0], b[1] + 0.6, b[2] - s * 0.6])], [0.9, 0.8]); S.egg(q, R, b, 2.05, 2.05, 1.9); }
+  for (const s of [-1, 1]) { const b = ball(s), q = { ...head, g: s > 0 ? DG.near : DG.far, dim: s > 0 ? 0 : 0.14, k: 0.5 }; S.tube(q, [R([hx + 0.2, -0.6, s * 1.6]), R([b[0], b[1] + 0.6, b[2] - s * 0.6])], [0.9, 0.8]); S.egg({ ...q, m: lum(C) < 0.4 ? tone(C, 0.3) : C }, R, b, 2.05, 2.05, 2.05); }
   // the great arms
   const open = P.open * 1.5, cu = Math.sin(w + 1) * 0.07 * amp;
   for (const s of [-1, 1]) {
@@ -14517,7 +14263,7 @@ function dinoAnomalo(S, g, P, C, C2) {
       p = q; a += 0.27 - open * 0.17 + cu;
     }
   }
-  const face = { H: R, both: true, eyes: [1, -1].map((s) => { const b = ball(s); return [b[0] + (s > 0 ? 0.1 : 0.4), b[1] - 0.9, b[2] + 1.6]; }), open: false, teeth: false, peek: [], nostrils: [],
+  const face = { H: R, eyes: [], stalks: [ball(1), ball(-1)], cheek: [hx + 2.1, -1.2, 0.2], open: false, teeth: false, peek: [], nostrils: [],
     mouth: [[hx - 1.2, 0.9, 2.5], [hx - 0.5, 1.3, 2.35], [hx + 0.2, 1.45, 2.25], [hx + 0.9, 1.35, 2.1], [hx + 1.5, 1, 1.95]], mouthF: [], tip: [hx + 1.5, 1, 1.95], crown: [hx + 0.8, -4.4, -4.1], bow: [hx - 3, -1.7, 0.4], snout: [hx + 2, 0, 0], sl: 2 };
   if (P.open) S.egg({ g: DG.mouth, m: KIN_MOUTH, reg: KR.dot, raw: true }, R, [hx + 0.6, 1.1, 2.1], 1.1, 0.9, 0.7);
   return { face, spine: [...spine, R([hx + 3, 0, 0])], shin: 0, body: [R([0, 0, 0]), 8, 2], neck: [R([5, 0, 0]), R([7, 0, 0]), 2] };

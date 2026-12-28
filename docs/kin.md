@@ -1,32 +1,5 @@
 # Kin, your Mini's companion
 
-## The coats, placed, and eighteen new patterns (2026-12-28)
-
-Zoe: "polish and update and maybe add more coat patterns for kin". The big cats, bears and cows had
-hand-made marks; everything pet sized wore a random speckle for Spots, Patches, Calico, Tabby and Brindle.
-
-- **`kinMarks`** is now every four-legged Kin's coat but a big cat's (`kinCatCoat`), a cow's patches, a deer's
-  fawn spots and a few one-animal ones (panda, crescent, bandit). Each mark is placed in fractions of the head
-  (`hd`) and body (`bd`), so it is one a real animal wears and holds still from pose to pose. **Never noise.**
-- **Side on you see the animal's right, which facing you is the picture's left**: a patch over one eye, and its
-  ear (`ear(1, c)`, `G.earInk`), is on that side in both views. Facing you, each eye is lit for the coat it lies on.
-- **Redrawn**: Two tone (cheeks and chin too), Patches, Calico, Spots, Tabby, Tuxedo, Points, Mask, Socks (paws
-  only; a red panda's and a horse's are as they were), Blaze, Tricolor, Brindle. The panda's eye patches show
-  round its eyes. A cat's tail facing you no longer goes white with its paws.
-- **New**: Husky, Saddle, Eye patch, Ticked, Merle (dogs); Marbled, Tortie, Van (cats); Dutch, Butterfly,
-  Harlequin (bunnies); Stockings, Cross (foxes); Spectacles (bears); Belted (pigs, goats, cows, hamsters, guinea
-  pigs); Dapples (horses); Back stripe (hamsters); Barred (hens, owls). Older ones went to more animals too
-  (Rosettes on a cat, Patches on a deer or horse, a duck's Hood, Stripes on a frog, gecko or salamander).
-- The Husky, Dutch bunny, Red fox and Mallard START in their own new one. A kept Kin keeps the pattern it was
-  saved with, drawn the new way. On an older build a new pattern shows as the breed's own.
-- A stocking, a cross fox's dark and a hamster's back stripe are fixed darks; the second colour is the pale part.
-- Birds, frogs, lizards and hens: Spots are `kinFleck`, one to a cell, counted from the body.
-
-A new pattern is a branch in `kinMarks`, a name in `KIN_PATTERN_NAME` and a place in a species' `patterns`.
-
-Checked headless in WebKit: 97,326 drawings (every form, pattern, 18 poses, seven sets of ears, bodies and wear),
-none threw, no outline changed, and the big cats and dinosaurs the same pixel for pixel.
-
 ## The Parasaurolophus and the Pachycephalosaurus (2026-12-28)
 
 Zoe: "add parasaurolophus kin and another unique ornithiscian you feel confident designing
@@ -59,8 +32,11 @@ afloat (`float`'s life: no legs, no collar, a Bow, Flower or Santa hat):
   raised neck, a small round head (`plesio`) and longer paddles.
 - **The Anomalocaris** (`dinoAnomalo`) is seen a little from over it (`dinoRoll`), or it is only an edge: a
   banded body, a row of flaps down each side with a wave along them (the second colour, called
-  Flaps), a tail fan, eyes on stalks, two jointed arms with spines that open for a treat. Both its eyes
-  show, since they stand out on stalks (`both`); its Santa hat goes on the far one.
+  Flaps), a tail fan, eyes on stalks, two jointed arms with spines that open for a treat. Its Santa
+  hat goes on the far eye.
+- **Its eyes** (`kinStalkEye`, Zoe: "fix the anomalo eyes"): the whole ball on each stalk is the eye, dark and glossy, its
+  iris a low crescent, the coat a thin lid round it, and both show. It was a dinosaur's small eye on a coat-coloured ball, a
+  pompom. Every eye style has its own drawing at that size (`KIN_EYE_STALK`).
 - **Eight frames a stroke** (`DINO_SWIM`), `yaw` how far each is turned to you, `at` how high it hangs. A form's
   `rad` is only the room it takes; it settles further off than a walker, being side on.
 - `pats` is a form's own patterns where its group's differ (Belly, Stripes, Spots, Solid; the
