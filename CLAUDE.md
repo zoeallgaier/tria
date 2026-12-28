@@ -246,6 +246,7 @@ The bullets below are what to know before you open it.
 
 - **The dinosaurs, sculpted** (2026-12-28): all fourteen are solids traced a pixel at a time (`dinoSolid`, `dinoTrace`, `dinoPaint`),
   five shades, an eight-frame walk; a new one is a row in `DINO_SHAPE` and `DINO_SKULL`. Teeth only with the mouth open.
+- **Three more pterosaurs** (2026-12-28): Tupandactylus, Quetzalcoatlus, Tropeognathus, their crests a skull's `fins`.
 - **The dinosaurs are five groups** (2026-12-28): Theropod, Sauropod, Ornithischian, Pterosaur, Marine; an animal
   is a breed of its group (`kinDino`, `kinds`), a kept one is moved by `KIN_MERGED`. 71 species.
   Four sauropods since that day (`dinoSpines`, `whip`).

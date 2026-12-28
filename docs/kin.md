@@ -1,5 +1,27 @@
 # Kin, your Mini's companion
 
+## Three more pterosaurs (2026-12-28)
+
+Zoe: "add tupandactylus and hazegzopteryx and tropeognathus", then "swap hzegs for
+quetzacoatlas and design it correctly" (no Hatzegopteryx ever shipped). Breeds of the Pterosaur, on the
+Pteranodon's rig (`fx` `ptero`: skin wings, on its hands, flies to catch up), each a build and a skull:
+
+- **Tupandactylus**: a short head and a down-turned bill under a sail taller than its body,
+  a spike out behind. The sail is banded in shades of the second colour. Blue and Red to start.
+- **Quetzalcoatlus**: the giant, tall as a giraffe: a small body on long limbs, a long stiff
+  neck, a slender toothless bill, a small crest swept back over the eye. `stilts` keeps it on all
+  fours facing you too (the others stand up and half open their wings), and puts its neck out
+  ahead of it in the air; `span` is its bigger wings. Cream and Blue (a red crest was a rooster's comb).
+- **Tropeognathus**: long jaws with small teeth always showing (`peek`), a round keel on the
+  end of each; the lower one swings with the jaw. Forest and Yellow. Taller keels read as a clown's nose.
+
+A skull's `fins` are its crests, thin plates off the skull or the jaw (`low`), one with an `eye`
+banded round it out to `rim`. The second colour is called Crest in the maker (Crests for the
+Tropeognathus), and can be picked on a Solid coat, the Pteranodon's too now (`KM_SECOND_OF`).
+
+Checked headless in WebKit: each in 35 poses in every pattern, with each wear and eye (567
+drawings, none threw, none cut off), and every other Kin the same pixel for pixel.
+
 ## The dinosaurs, sculpted (2026-12-28)
 
 Zoe: "redesign the dinosaurs to look more detailed like this posts animations", a dinosaur
@@ -122,7 +144,7 @@ eleven species are five now, each animal a breed of its group, as the big cats a
 - **Theropod**: T. rex, Allosaurus, Utahraptor, Velociraptor, Archaeopteryx
 - **Sauropod**: Brachiosaurus, Diplodocus, Amargasaurus, Patagotitan
 - **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura
-- **Pterosaur**: Pteranodon
+- **Pterosaur**: Pteranodon, Tupandactylus, Quetzalcoatlus, Tropeognathus
 - **Marine**: Ammonite
 
 A new animal is a form in its group. A form's `plan` and `flav` are its own where the
