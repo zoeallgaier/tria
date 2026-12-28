@@ -1,5 +1,34 @@
 # Kin, your Mini's companion
 
+## The Pteranodon, the Archaeopteryx and the Ammonite, redrawn (2026-12-28)
+
+Zoe: "Now the archaepteryx and the pteranodon and the ammonite". The last of the
+Dinosaurs family. The first two left the birds' rig for the theropods' model
+(`dinoThero`, `fx` `ptero` and `archaeo`), their species `plan` still `bird`, so they fly to
+catch up and their patterns and wear are the same.
+
+- **One wing for both** (`dinoWing`, a form's `wings`): shoulder, elbow, wrist, tip and
+  trailing edge, posed folded, half open facing you, up when happy, flung out on its back,
+  and beating (`fly0`, `fly1`, only for a form with `wings`; `soar` is the hip's height
+  then). `skin` is a membrane in scallops with the long finger along its front; `quill` is
+  three rows of feathers ending in points, laid by the camera's `flats` in the order given
+  (each its own depth and the near wing hid its own paler rows).
+- **The Pteranodon**: a long toothless `bill`, a crest swept back in the second colour
+  (`sail`), wings tipped in it. Side on it walks on its hands, wings folded up behind. It is
+  drawn at 1.5 now, it was 1. Its bow sits behind the eye, clear of the crest.
+- **The Archaeopteryx**: a bird's round head and a short gold bill with a tooth in it
+  (`peek`), a feathered cap (`tuft`), wings and a long barred tail in the second colour
+  (`dinoQuill`), clawed hands. Drawn at 1.25. Without the bill and the cap it read as a crocodile.
+- **The Ammonite** (`kinAmmonite`, `rad` 15, it was 12): each pixel is asked where it is on
+  the spiral, so the seam and the ribs are a rule. The whorl comes round underneath so its
+  mouth faces forward; the other way the head hung off it. The animal is the second colour;
+  the ribs rock as it drifts. A hat or a bow sits on top of the shell. A new one is
+  Sand and Pink (was Sand and Brown), and its line is "Rocks gently in its spiral shell."
+- Stripes show on the first two now; the birds' rig never drew them.
+- New ones start with Big eyes; a kept one keeps its own eyes and colours.
+- The birds' rig lost what only these two used (membrane wing, `ptero` crest, `long`,
+  `teeth` and `snout` beaks).
+
 ## The Stegosaurus and the Ankylosaurus, redrawn (2026-12-27)
 
 Zoe: "now do the stegosaurus and ankylosaurus". On the four-legged rig below (`dinoFour`),
@@ -58,7 +87,7 @@ Utahraptor, the Velociraptor and the Allosaurus, on the T. rex's build and each 
 - Under stripes and spots their undersides are a paler shade of the coat (`dinoUnder`).
 - No brow over a happy eye, the T. rex's too: together they drew an X.
 - New ones start with Big eyes; a kept one keeps its own.
-- The Archaeopteryx is on the birds' rig and wasn't touched.
+- The Archaeopteryx was on the birds' rig then (redrawn the day after, above).
 
 ## The T. rex, redrawn (2026-12-27)
 

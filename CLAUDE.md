@@ -248,6 +248,8 @@ The bullets below are what to know before you open it.
   (`DINO_SKULL`, `dinoRexSkull`, `dinoRexCoat`); never copy the other dinosaurs, Zoe calls them poorly designed.
 - **The four-legged dinosaurs, redrawn** (2026-12-27): Triceratops, Maiasaura, Brachiosaurus, Stegosaurus, Ankylosaurus on a rig
   of their own (`dinoFour`, then `dinoFrill`, `dinoPlates`, `dinoArmour`). No Parasaurolophus since that day.
+- **The Pteranodon, Archaeopteryx and Ammonite, redrawn** (2026-12-28): the first two on the theropods' model with one
+  shared wing (`dinoWing`, skin or quill), still `plan: 'bird'`; the Ammonite a real spiral (`kinAmmonite`).
 - **The spiders** (redrawn 2026-12-27 to match the other bugs): Spider, nine kinds, its own rig (`kinSpiderFront`),
   a bee's size with the bugs' shared face (`kinEye`), eight one-pixel legs; no eyes of its own, no fangs.
   Only the jumpers leap (a form's `hop: 'leap'`, `kinHop`).
