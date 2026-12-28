@@ -10560,13 +10560,6 @@ const KIN_SPECIES = {
     ['Ammonite', { kind: 'ammonite', rad: 15 }, ['Sand', 'Pink', 'solid'], 'Ammonite', 'A shelled cousin of the octopus, not a dinosaur.'],
   ]),
   // MYTHICAL (it was Mini City's own until 2026-12-20, Zoe: "rename ... mini citys own to mythical")
-  Farmbot: { plan: 'flutter', sound: 'sparkle', treat: 'bolt', glow: '#a8f0dc', line: 'One of the farm’s helpers, off duty.',
-    coats: [['#f2f4f2', 'White'], ['#2ab0a8', 'Teal'], ['#f2c94a', 'Sun'], ['#7ac45a', 'Leaf'], ['#8ac4ea', 'Sky'], ['#f0a05a', 'Tangerine'], ['#3e4352', 'Graphite']],
-    patterns: ['bands', 'solid'], names: ['Sprout', 'Bolt', 'Pip', 'Dewdrop', 'Gizmo', 'Sunny'],
-    forms: [
-      ['Drone', KF({ kind: 'bot' }), ['White', 'Teal', 'bands'], 'Farm drone'],
-      ['Sunny', KF({ kind: 'bot', sun: 1 }), ['White', 'Sun', 'bands'], 'Sunny drone'],
-    ] },
   // four types (2026-12-20, Zoe's references: "redesign dragon kin heres some inspo add types"): the winged
   // ones walk and fly to catch up, the serpents swim through the air at your side (kinWyrmSide, kinLung)
   Dragon: { plan: 'bird', sound: 'sparkle', treat: 'berry', flav: ['wag', 'groom', 'bow', 'yawn'], line: 'Tiny, fierce, and very fond of you.',
@@ -10579,8 +10572,7 @@ const KIN_SPECIES = {
       ['Wyvern', KA({ kind: 'wyvern' }), ['Ember', 'Gold', 'belly'], 'Wyvern'],
       ['Sea', KF({ kind: 'sea' }), ['Deep', 'Mint', 'belly'], 'Sea dragon'],
     ] },
-  // the Xeno (2026-12-20, Zoe: "add a xenomorph"): kinXenoSide. The Microduck (2026-12-21, Mini City's own robot
-  // duck in the farm robots' look: kinBotSide; it was the Sproutbot, and the Tidybot before that, KIN_RENAMED)
+  // the Xeno (2026-12-20, Zoe: "add a xenomorph"): kinXenoSide.
   Xeno: { plan: 'biped', sound: 'note', treat: 'bug', flav: ['groom', 'sniff', 'bow', 'yawn'], line: 'Acid for blood, a heart of gold.',
     coats: [['#262833', 'Black'], ['#3e4352', 'Graphite'], ['#46584e', 'Moss'], ['#54465f', 'Violet'], ['#7c838c', 'Chrome'], ['#d8d2c4', 'Bone'], ['#4a2c2c', 'Oxblood'], ['#5c6a7e', 'Steel']],
     patterns: ['ribs', 'solid'], names: ['Nyx', 'Inky', 'Sable', 'Gloop', 'Vex', 'Echo', 'Drool', 'Obsidian'],
@@ -10588,10 +10580,6 @@ const KIN_SPECIES = {
       ['Drone', KB({ fx: 'xeno' }), ['Black', 'Steel', 'ribs'], 'Xeno drone'],
       ['Queen', KB({ fx: 'xeno', kind: 'queen' }), ['Black', 'Graphite', 'ribs'], 'Xeno queen'],
     ] },
-  Microduck: { plan: 'bot', sound: 'sparkle', treat: 'seed', glow: '#cdeeff', flav: ['wag', 'sniff', 'bow'], line: 'Waddles the plaza, bill first, picking up whatever looks interesting.',
-    coats: [['#f7e6cb', 'Cream'], ['#6c6a68', 'Graphite'], ['#bfa9cf', 'Lavender'], ['#a9dbe8', 'Sky'], ['#f3f1ea', 'White'], ['#ef6c2c', 'Orange'], ['#f6c03a', 'Yellow'], ['#8fae8a', 'Sage'], ['#e8a0a8', 'Blush'], ['#3fc6c0', 'Teal']],
-    patterns: ['solid', 'stickers', 'band'], names: ['Pip', 'Quack', 'Sprocket', 'Puddle', 'Nugget', 'Bolt', 'Waddles', 'Bloop'],
-    forms: [['Microduck', {}, ['Cream', 'Orange', 'solid'], 'Microduck']] },
 };
 const KIN_NAMES = Object.keys(KIN_SPECIES);
 const KIN_PATTERN_NAME = { solid: 'Solid', twotone: 'Two tone', patches: 'Patches', spots: 'Spots', mask: 'Mask', tabby: 'Tabby', tuxedo: 'Tuxedo', calico: 'Calico', points: 'Points', socks: 'Socks', muzzle: 'Muzzle', panda: 'Panda',
@@ -10616,7 +10604,7 @@ const KIN_POLISH = palRow([['#f6f2ea', 'White']]);
 const KIN_BODY = ['None', 'Three legs', 'Wheels', 'One eye', 'Grey muzzle'];
 const KIN_WEAR = { quad: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], float: ['None', 'Bow', 'Flower', 'Santa hat'],
   biped: ['None', 'Collar', 'Bell', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat', 'Service vest'], bird: ['None', 'Collar', 'Bell', 'Bow', 'Scarf', 'Flower', 'Santa hat'],
-  low: ['None', 'Collar', 'Bow', 'Scarf', 'Flower', 'Santa hat'], bot: ['None', 'Bandana', 'Bow', 'Scarf', 'Flower', 'Santa hat'], crab: ['None', 'Bow', 'Flower', 'Santa hat'], spider: ['None', 'Bow', 'Flower', 'Santa hat'], flutter: ['None', 'Bow', 'Flower', 'Santa hat'] };
+  low: ['None', 'Collar', 'Bow', 'Scarf', 'Flower', 'Santa hat'], crab: ['None', 'Bow', 'Flower', 'Santa hat'], spider: ['None', 'Bow', 'Flower', 'Santa hat'], flutter: ['None', 'Bow', 'Flower', 'Santa hat'] };
 // the plans with feet a polish can go on
 const KIN_CLAWED = ['quad', 'biped', 'low'];
 // a service vest is someone's own: Shuffle never takes it off (as a Mini's PROTECTED)
@@ -10629,12 +10617,13 @@ const newKinId = () => 'k' + Date.now().toString(36) + Math.floor(Math.random() 
 // a Kin's rig is its form's plan, else its species'; its LIFE is how it moves through the city: everything that
 // walks lives as a quad does (the same poses, each rig drawing its own), everything always aloft as a swimmer does
 const kinRigOf = (k) => kinForm(k)[1].plan || KIN_SPECIES[k.species].plan;
-const KIN_LIFE = { quad: 'quad', biped: 'quad', bot: 'quad', bird: 'quad', low: 'quad', crab: 'quad', spider: 'quad', float: 'float', flutter: 'float' };
+const KIN_LIFE = { quad: 'quad', biped: 'quad', bird: 'quad', low: 'quad', crab: 'quad', spider: 'quad', float: 'float', flutter: 'float' };
 const kinPlan = (k) => KIN_LIFE[kinRigOf(k)] || 'quad';
 const kinWearOf = (k) => KIN_WEAR[kinRigOf(k)];
 // a species renamed: a Kin kept under the old name comes back as the new one (its coat its form's own when the old
-// one is gone). The Tidybot became the Sproutbot, 2026-12-20, and the Sproutbot the Microduck, 2026-12-21
-const KIN_RENAMED = { Tidybot: 'Microduck', Sproutbot: 'Microduck' };
+// one is gone). The robots left on 2026-12-28 (Zoe: "remove microduck and farmbots kin"): a kept Farmbot is a Firefly, which hovers
+// and glows as it did, and a Microduck (or the Sproutbot and Tidybot it had been) a Duck
+const KIN_RENAMED = { Farmbot: 'Firefly', Microduck: 'Duck', Sproutbot: 'Duck', Tidybot: 'Duck' };
 // species folded into another as its breeds: the old form's new name (its coat and pattern kept). The big cats became
 // one species on 2026-12-21, and the primates the same day
 const KIN_MERGED = {
@@ -10742,7 +10731,7 @@ const KIN_EYE_OF = {
   Crab: ['fish'], Goldfish: ['fish'], Pufferfish: ['fish'], Seahorse: ['fish'],
   Theropod: ['round', '#e0a030', { Therizinosaurus: ['doe', '#8a4e22'] }], Sauropod: ['doe', '#8a4e22'], Ornithischian: ['doe', '#8a4e22'], Pterosaur: ['round', '#d9601e'], Marine: ['bar', '#f0c23a', { Mosasaurus: ['round', '#e0a030'], Plesiosaurus: ['doe', '#8a4e22'] }],
   Butterfly: ['small'], Moth: ['small'], Bee: ['bug'], Dragonfly: ['bug', '#3aa89a'], Firefly: ['bug'], Spider: ['bug'],
-  Dragon: ['slit', '#f0c23a'], Xeno: ['small'], Farmbot: ['small'], Microduck: ['small'],
+  Dragon: ['slit', '#f0c23a'], Xeno: ['small'],
 };
 const kinEyeKind = (k) => { const a = KIN_EYE_OF[k.species] || ['button'], [art, iris] = (a[2] && a[2][k.form]) || a; return { art: KIN_EYE_ART[art], iris: iris || null }; };
 // the head an eye goes on is a grown animal's (a primate is drawn small and scaled up, so its eye is a small one)
@@ -10839,10 +10828,10 @@ function kinMouthSide(p, nx, ny, k) {
 }
 // a near-black coat gets an eye lit from inside (kinEye draws it), so a black cat's eyes still show; a brown coat,
 // however dark, keeps the dark eye every other Kin has (it reads on anything at or over KIN_DARK). Gold for the
-// animals whose eyes are gold (the cats, the frog, the owl), honey for the rest; a screen's eyes glow, `S.glow`
+// animals whose eyes are gold (the cats, the frog, the owl), honey for the rest
 const KIN_EYE_LIGHT = ['#f0c64a', '#dca45e'], KIN_DARK = 0.22;
 const kinGoldEyed = (S) => ['Cat', 'Big cat', 'Frog', 'Toad', 'Owl'].some(n => KIN_SPECIES[n] === S);
-const kinEyeOn = (bg, S) => (lum(bg) < KIN_DARK ? (S.glow || KIN_EYE_LIGHT[kinGoldEyed(S) ? 0 : 1]) : KIN_EYE);
+const kinEyeOn = (bg, S) => (lum(bg) < KIN_DARK ? KIN_EYE_LIGHT[kinGoldEyed(S) ? 0 : 1] : KIN_EYE);
 // recolour the pixels of region `r` (or any of `rs`) where `fn(x, y)` holds
 const kinTint = (p, rs, fn, c) => p.tint((x, y, col, r) => (rs.includes(r) && fn(x, y) ? (typeof c === 'function' ? c(x, y, col) : c) : null));
 
@@ -13427,7 +13416,6 @@ function kinSpiderSide(k, S, f, base, has, C, C2, keepC) {
    right, those a touch bigger as a female's are, its markings dark on both (cream on a dark wing); kinSpr never mirrors it */
 function kinFlutter(k, S, f, base, has, C, C2, keepC) {
   if (f.kind === 'lung' || f.kind === 'sea') return kinLung(k, S, f, base, has, C, C2, keepC);
-  if (f.kind === 'bot') return kinFarmbot(k, S, f, base, has, C, C2, keepC);
   const W = 28, H = 28, cx = 14, cy = 12, p = painter(W, H), kind = f.kind, sleep = base === 'sleep';
   // how far through a beat the wings are, 0 to 1 and back; `go` is a place between the beat's two ends
   const beat = /^beat(\d)$/.exec(base), fr = beat ? (1 - Math.cos(beat[1] / KIN_BEATS * Math.PI * 2)) / 2 : base === 'swim1' ? 1 : 0, go = (a, b) => a + (b - a) * fr;
@@ -13534,83 +13522,6 @@ function kinFlutter(k, S, f, base, has, C, C2, keepC) {
   if (hat) kinWearAt(p, k, { front: kind !== 'dragonfly' && kind !== 'firefly' && kind !== 'humming', top: hat, ear: [hat[0] - hat[2] * 0.5, hat[1] + 0.4] }, keepC);
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, '#e9e2d0', kinIrisHex(k), '#a8664a', '#f6b8c6', '#e8704a');
   return kind === 'humming' ? kinLit(p, [], {}) : KIN_BUGS.includes(kind) ? kinLit(p, kind === 'butterfly' || kind === 'moth' ? [KR.far, KR.tail] : []) : p;
-}
-/* THE FARMBOT, redrawn 2026-12-22 (Zoe: "redesign farmbot kin", "bigger more detail better design pls"): the farm's
-   crop drone off duty, in the city drone's look (droneO) and about twice its old size, on a canvas of its own. A
-   round dome of a body in the coat, a band of the second colour round its middle with three vents, a wide dark
-   visor for a face (the Kin's eyes glow in it, S.glow), four rotors: two small ones behind on thin arms, two big
-   ones in front on thick arms in guards of the second colour, a nav light on each front pod (red left, green right,
-   as a plane's). Under it a glass tank of water with a mister that sprays on the beat, two landing skids. The Drone
-   wears a sprout on its antenna (the rovers' leaf); Sunny (`f.sun`) a solar panel on a mast instead. Asleep it
-   settles on its skids, rotors still, nothing misting. Faces you in every pose, as every flutterer does */
-const FARMBOT_SCREEN = '#1f3238', FARMBOT_METAL = '#8a9aa0', FARMBOT_BLADE = '#eef4f5', FARMBOT_WATER = '#5aa8d8',
-  FARMBOT_MIST = '#bfe4f4', FARMBOT_RED = '#ee5a5a', FARMBOT_GREEN = '#5ad07a', FARMBOT_LEAF = '#7ac45a',
-  FARMBOT_SOLAR = '#2c4a7a', FARMBOT_CELL = '#5a86c0';
-function kinFarmbot(k, S, f, base, has, C, C2, keepC) {
-  const W = 38, H = 32, cx = 19, p = painter(W, H), fr = base === 'swim1' ? 1 : 0, sleep = base === 'sleep';
-  const cy = sleep ? 19 : 16, hs = (m) => has(m) || (sleep && m === 'sleep'), M = FARMBOT_METAL, band = k.pattern !== 'solid';
-  // a rotor's blades: one long blade, the blur of it turning, or stopped and canted asleep
-  const blades = (x, y, rx, r) => {
-    if (sleep) p.line(x - rx * 0.6, y + 0.4, x + rx * 0.6, y - 0.4, 1, FARMBOT_BLADE, r);
-    else if (fr) p.ell(x, y, rx, 0.8, tone(KIN_GLASS, -0.06), r);
-    else p.line(x - rx, y, x + rx, y, 1, FARMBOT_BLADE, r);
-  };
-  // behind: the skids, the tank and its water, the small rotors on their thin arms
-  for (const dd of [-1, 1]) {
-    p.line(cx + dd * 5, cy + 5, cx + dd * 6, cy + 9.6, 1, M, KR.far);
-    p.line(cx + dd * 3, cy + 10, cx + dd * 8.6, cy + 10, 1, tone(M, -0.12), KR.far);
-    p.put(cx + dd * 9, cy + 9.4, tone(M, -0.12), KR.far);
-    p.line(cx + dd * 7, cy - 3.6, cx + dd * 10.4, cy - 5.6, 1, M, KR.far);
-    p.ell(cx + dd * 11, cy - 6, 1.2, 0.9, tone(C, -0.08), KR.far);
-    blades(cx + dd * 11, cy - 7.2, 4, KR.far);
-  }
-  p.ell(cx, cy + 7, 3.6, 2.8, KIN_GLASS, KR.tail);
-  kinTint(p, [KR.tail], (x, y) => y >= cy + 7 && y < cy + 10, FARMBOT_WATER);
-  kinTint(p, [KR.tail], (x, y) => y === cy + 6 && x === cx - 2, KIN_WHITE);
-  p.line(cx, cy + 9.6, cx, cy + 10.4, 1, M, KR.tail);
-  // Sunny's solar panel up on its mast, behind the dome
-  if (f.sun) {
-    p.line(cx, cy - 6.6, cx, cy - 8.6, 1, M, KR.far);
-    const pan = [[cx - 7, cy - 8.4], [cx + 7, cy - 8.4], [cx + 5.6, cy - 12.2], [cx - 5.6, cy - 12.2]];
-    p.poly(pan, FARMBOT_SOLAR, KR.tail);
-    kinTint(p, [KR.tail], (x, y) => p.inPoly(pan, x, y) && (Math.abs(x - cx) % 3 === 1 || y === cy - 10), FARMBOT_CELL);
-  }
-  // the dome, the band and its vents, a seam under
-  p.ell(cx, cy, 8.2, 7, C, KR.body);
-  p.poly([[cx - 8.2, cy + 1], [cx + 8.2, cy + 1], [cx + 7.4, cy + 4.6], [cx - 7.4, cy + 4.6]], C, KR.body);
-  kinTint(p, [KR.body], (x, y) => y <= cy - 6 && Math.abs(x - cx) < 3, tone(C, 0.1));
-  if (band) kinTint(p, [KR.body], (x, y) => y >= cy + 2 && y <= cy + 3, C2);
-  for (const dx of [-2, 0, 2]) p.put(cx + dx, cy + 2.5, tone(band ? C2 : C, -0.28), KR.dot);
-  p.line(cx - 6.6, cy + 4.6, cx + 6.6, cy + 4.6, 1, tone(C, -0.18), KR.body);
-  // the visor: a wide rounded screen, a glint in its corner
-  p.ell(cx, cy - 2, 5.2, 3, FARMBOT_SCREEN, KR.head);
-  p.put(cx + 3.4, cy - 4, tone(FARMBOT_SCREEN, 0.3), KR.dot); p.put(cx + 4.2, cy - 3, tone(FARMBOT_SCREEN, 0.3), KR.dot);
-  const eyeC = kinEyeOn(FARMBOT_SCREEN, S), ey = cy - 2;
-  kinEye(p, cx - 2, ey, k, hs, FARMBOT_SCREEN, eyeC);
-  kinEye(p, cx + 2, ey, k, hs, FARMBOT_SCREEN, eyeC, k.eyes === 'Wink', 1);
-  p.put(cx, cy, has('open') || has('chomp') ? KIN_MOUTH : tone(FARMBOT_SCREEN, 0.4), KR.dot);
-  kinCheek(p, cx - 5, cy + 0.4, k, -1); kinCheek(p, cx + 5, cy + 0.4, k, 1);
-  // the Drone's antenna and its sprout, off to one side so a hat still sits on the dome
-  if (!f.sun) {
-    p.line(cx + 2, cy - 6.8, cx + 2, cy - 10.6, 1, tone(FARMBOT_LEAF, -0.2), KR.ear);
-    p.ell(cx + 3.8, cy - 11.4, 1.9, 0.9, FARMBOT_LEAF, KR.ear, -0.6);
-    p.ell(cx + 0.6, cy - 9.8, 1.5, 0.8, tone(FARMBOT_LEAF, 0.12), KR.ear, 0.6);
-  }
-  // in front: the big rotors on short arms, each pod with its nav light, each rotor in its guard
-  for (const dd of [-1, 1]) {
-    const rx = cx + dd * 13.4, ry = cy - 1.4;
-    p.line(cx + dd * 7.6, cy, rx - dd * 1.4, ry + 0.4, 2, M, KR.near);
-    p.ell(rx, ry, 1.8, 1.5, C, KR.near);
-    p.ell(rx, ry - 1.4, 1.1, 0.6, C2, KR.near);
-    p.put(rx, ry + 0.6, dd < 0 ? FARMBOT_RED : FARMBOT_GREEN, KR.dot);
-    blades(rx, ry - 2.2, 4.6, KR.ear);
-    for (let i = 0; i < 44; i++) { const a = i / 44 * Math.PI * 2; p.put(rx + Math.cos(a) * 5.4, ry - 2 + Math.sin(a) * 1.6, C2, KR.ear); }
-  }
-  kinWearAt(p, k, { front: true, top: f.sun ? [cx, cy - 12.2, 4] : [cx - 1, cy - 7, 3.6], ear: [cx - 4.4, cy - 6] }, keepC);
-  keepC.push(FARMBOT_SCREEN, tone(FARMBOT_SCREEN, 0.3), tone(FARMBOT_SCREEN, 0.4), FARMBOT_WATER, FARMBOT_RED, FARMBOT_GREEN,
-    FARMBOT_BLADE, KIN_GLASS, tone(KIN_GLASS, -0.06), FARMBOT_SOLAR, FARMBOT_CELL, eyeC,
-    KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, kinIrisHex(k), '#a8664a', '#f6b8c6');
-  return p;
 }
 /* THE DRAGON, redrawn 2026-12-20 off Zoe's two pixel references ("redesign dragon kin heres some inspo add types"):
    four types, two drawings. WESTERN and the WYVERN (the bird rig: they walk, and fly to catch up) rear up tall on
@@ -14986,145 +14897,6 @@ function kinXenoFront(k, S, f, base, has, C, C2, keepC) {
   keepC.push(KIN_WHITE, '#c8ccd0', HL, claw, tone(C, 0.2), KIN_POLISH_HEX(k));
   return p;
 }
-/* ════ THE MICRODUCK (2026-12-21, Zoe: "make sprout bot a mini city style microduck", then, with Pollen Robotics'
-   Microduck for the look, "more like this"). A little walking robot duck, its own `bot` plan, living as a quad. A loaf
-   of a head (rounded on top, flat under) with a grey face panel and one camera eye in a yellow ring (the Kin's eye
-   drawn in the lens, glowing in `S.glow`, so blinks, winks and happy eyes still read), a red REC light; the bill is a
-   strip in the Trim along the head's flat underside that drops open to eat, yawn or chomp. A thin neck of stacked dark
-   motors, a small box of a body, dark hips, crouched legs (a shell panel over each thigh, a motor for a shin) on
-   chunky feet in the Trim with yellow soles, swapping as it waddles. It bows its head, dips its bill to the ground
-   to sniff (it grabs that way), stands on one foot to beg (a flamingo), sits down with its feet out in front to lie,
-   its head drooping asleep. Patterns Solid, Stickers (a heart and a star stuck on its shell) and Band. It was the
-   Sproutbot (a flowerpot on wheels) and before that the Tidybot: a kept one of either comes back as a Microduck
-   (KIN_RENAMED). Keep it clear of WALL-E: no treads, no binocular eyes ════ */
-const BOT_SERVO = '#2e3033', BOT_BRACKET = '#a9afb4', BOT_PANEL = '#c3c6c8', BOT_RING = '#f4b42c', BOT_SOLE = '#f6c544',
-  BOT_REC = '#e5484d', BOT_SCREEN = '#22343b', BOT_MOUTH = '#4a2a20', BOT_HEART = '#f06a8a', BOT_STAR = '#f6d04a';
-// the head side on, facing right, its local (0, 0) the middle of its flat underside, turned by `a` (nose down +)
-const BOT_LOAF = [[-5.4, 0], [5.6, 0], [5.9, -3.6], [5.3, -5.2], [3.9, -6.3], [1.2, -6.8], [-2, -6.8], [-4, -6.1], [-5.3, -4.8], [-5.8, -2.6]];
-function kinDuckHeadSide(p, k, S, has, ox, oy, a, C, C2, P, open, keepC) {
-  const ca = Math.cos(a), sa = Math.sin(a), T = (x, y) => [ox + x * ca - y * sa, oy + x * sa + y * ca], TP = (pts) => pts.map(([x, y]) => T(x, y));
-  p.poly(TP(BOT_LOAF), tone(C, 0.04), KR.head);
-  if (P === 'stickers') { const [sx, sy] = T(-2.6, -4.4); p.put(sx, sy, BOT_HEART, KR.dot); p.put(sx + 1, sy, BOT_HEART, KR.dot); p.put(sx + 0.5, sy + 1, BOT_HEART, KR.dot); }
-  // the face panel on its front, the ring, the lens, the REC light
-  p.poly(TP([[1.2, -0.4], [5.6, -0.4], [5.6, -4.8], [4.4, -5.6], [1.6, -5.6], [1.2, -4.8]]), BOT_PANEL, KR.ear);
-  const [ex, ey] = T(3.4, -2.8).map(Math.round);
-  kinDuckEye(p, ex, ey);
-  const [rx, ry] = T(1.9, -4.8); p.put(rx, ry, BOT_REC, KR.dot);
-  // the bill along the underside, dropped open at its front, the mouth showing in the gap
-  if (open) p.poly(TP([[-1, 0], [5.8, 0], [5.8, open + 0.6], [-1, 0.6]]), BOT_MOUTH, KR.dot);
-  p.poly(TP([[-4.8, 0.1], [6.4, 0.1 + open], [6.8, 1.8 + open], [-4.8, 1.7]]), C2, KR.ear);
-  kinFaceSide(p, k, S, has, ex, ey, BOT_SCREEN, keepC, null);
-  return T;
-}
-// the one eye: a round ring (a 5 by 5 with its corners off) round a 3 by 3 lens
-function kinDuckEye(p, ex, ey) {
-  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) if (Math.abs(x) + Math.abs(y) < 4) p.put(ex + x, ey + y, Math.abs(x) < 2 && Math.abs(y) < 2 ? BOT_SCREEN : BOT_RING, Math.abs(x) < 2 && Math.abs(y) < 2 ? KR.dot : KR.ear);
-}
-// a leg side on, hung right off the hip: a shell plate over the thigh down to a knee bent back like a bird's, a motor for a shin, a foot in the Trim with a yellow sole
-function kinDuckLeg(p, hip, knee, ank, G, C, C2, near) {
-  const r = near ? KR.near : KR.far, sh = near ? 0 : -0.2;
-  p.line(knee[0], knee[1], ank[0], ank[1], 2, tone(BOT_SERVO, sh / 2), r);
-  p.poly([[hip[0] - 1.8, hip[1] - 0.4], [hip[0] + 1.8, hip[1] - 0.4], [hip[0] + 1.4, hip[1] + 1.2], [knee[0] + 1, knee[1] + 0.8], [knee[0] - 0.6, knee[1] + 0.6], [knee[0] - 1, knee[1] - 0.6]], tone(C, sh - 0.04), r);
-  p.put((hip[0] + knee[0]) / 2 + 0.4, (hip[1] + knee[1]) / 2, tone(C, sh - 0.22), KR.dot);
-  const fy = ank[1] + 0.4;
-  p.poly([[ank[0] - 1.6, fy], [ank[0] + 2.4, fy], [ank[0] + 2.8, fy + 1.6], [ank[0] - 1.6, fy + 1.6]], tone(C2, sh), r);
-  p.line(ank[0] - 1.6, fy + 2, ank[0] + 2.8, fy + 2, 1, tone(BOT_SOLE, sh), r);
-}
-// the body: a little box, its top lit, the band or a star of a sticker
-function kinDuckBody(p, bx, by, w, P, C, C2) {
-  p.poly([[bx - w + 0.4, by - 4], [bx + w - 0.4, by - 4], [bx + w, by - 3.4], [bx + w, by - 0.6], [bx + w - 0.6, by], [bx - w + 0.6, by], [bx - w, by - 0.6], [bx - w, by - 3.4]], C, KR.body);
-  kinTint(p, [KR.body], (x, y) => y <= by - 3.5, tone(C, 0.1));
-  kinTint(p, [KR.body], (x, y) => y >= by - 0.5, tone(C, -0.14));
-  if (P === 'band') kinTint(p, [KR.body], (x, y) => y === Math.round(by - 2), C2);
-  if (P === 'stickers') { const sx = Math.round(bx - 1), sy = Math.round(by - 2); for (const [dx, dy] of [[0, -1], [-1, 0], [0, 0], [1, 0], [0, 1]]) p.put(sx + dx, sy + dy, BOT_STAR, KR.dot); }
-}
-// THE MICRODUCK side on, facing right: stand, sit, walk0/walk1, hop, bow, sniff (the bill to the ground), lie, sleep
-function kinBotSide(k, S, f, base, has, C, C2, keepC) {
-  const W = 30, H = 32, GY = 30, p = painter(W, H), P = k.pattern;
-  const folded = base === 'lie' || base === 'sleep', asleep = base === 'sleep', walk = base === 'walk0' || base === 'walk1', ph = base === 'walk1' ? 1 : 0;
-  const hs = (m) => (m === 'sleep' && asleep) || has(m);
-  const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, up = base === 'hop' ? 2 : 0, G = GY - up, x0 = 5 + sh;
-  const bx = x0 + 8, by = folded ? GY - 1 : G - 9;
-  // the legs: crouched, swapping as it waddles; straighter in a hop; folded out in front sitting down
-  const legs = (near) => {
-    if (folded) { const d = near ? 0 : -1.2; kinDuckLeg(p, [bx + 1 + d, by - 1], [bx + 4 + d, by - 4], [bx + 6.4 + d, GY - 2.4], GY, C, C2, near); return; }
-    const hip = [bx + (near ? 0.4 : -0.8), by + 1.6];
-    let fwd = 0, lift = 0;
-    if (walk) { const out = near ? ph === 0 : ph === 1; fwd = out ? 1.8 : -1.8; lift = out ? 0 : 1; }
-    const knee = up ? [hip[0] - 1.2, by + 4.4] : [hip[0] - 1.6 + fwd * 0.4, G - 5 - lift], ank = [hip[0] + 0.6 + fwd, G - 2.4 - lift];
-    kinDuckLeg(p, hip, knee, ank, G, C, C2, near);
-  };
-  legs(false);
-  // the head's place: up on its neck, a tilt with a wag; bowed; the bill down to the ground; low, sat down
-  let ox = x0 + 11.4, oy = by - 8.6 - (has('happy') ? 1 : 0), a = has('wag') ? -0.16 : 0;
-  if (folded) { ox = x0 + 11; oy = by - 7.4; a = asleep ? 0.28 : 0; if (asleep) oy += 1; }
-  if (base === 'bow') { ox = x0 + 13.4; oy = by - 4.4; a = 0.36; }
-  if (base === 'sniff') { ox = x0 + 14.6; oy = G - 7.2; a = 0.62; }
-  // the hips, the body, the near leg, the neck
-  if (!folded) p.poly([[bx - 2.8, by - 0.4], [bx + 2.6, by - 0.4], [bx + 2.6, by + 1.4], [bx - 2.8, by + 1.4]], BOT_SERVO, KR.far);
-  else p.ell(bx - 0.2, by + 0.4, 2.8, 1.2, BOT_SERVO, KR.far);
-  kinDuckBody(p, bx, by, 3.4, P, C, C2);
-  legs(true);
-  const nb = [bx + 1.4, by - 3.6], nt = [ox - 0.4, oy + 0.4];
-  p.line(nb[0], nb[1], nt[0], nt[1], 2, BOT_SERVO, KR.near);
-  const nm = [(nb[0] + nt[0]) / 2, (nb[1] + nt[1]) / 2];
-  p.put(nm[0], nm[1], BOT_BRACKET, KR.dot);
-  const open = has('open') || has('yawn') ? 2 : has('chomp') ? 1 : 0;
-  const T = kinDuckHeadSide(p, k, S, hs, ox, oy, a, C, C2, P, open, keepC);
-  const top = T(0, -6.8), ear = T(-3.4, -6);
-  kinWearAt(p, k, { neck: [nm[0] - 1.6, nm[1], nm[0] + 1.4, nm[1] + 0.4], top: [top[0], top[1], 3], ear: [ear[0], ear[1]] }, keepC);
-  keepC.push(BOT_SCREEN, BOT_RING, BOT_REC, BOT_MOUTH, BOT_HEART, BOT_STAR, BOT_SERVO, BOT_PANEL);
-  return p;
-}
-// THE MICRODUCK facing you: sit, stand, beg (on one foot, a flamingo), belly (sat down, feet out to you, happy)
-function kinBotFront(k, S, f, base, has, C, C2, keepC) {
-  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), P = k.pattern, beg = base === 'beg', folded = base === 'belly';
-  const happy = folded ? (m) => m === 'happy' || has(m) : has;
-  const by = folded ? GY - 3 : GY - 9, hy = by - 9 - (!folded && has('happy') ? 1 : 0), a = has('wag') ? 0.12 : 0;
-  // the legs hung right off the hips, splayed: the hip motors under the body, a shell plate on the outside of each
-  // thigh down to the knee, a motor shin back in to the foot (one up to beg)
-  if (!folded) {
-    p.poly([[cx - 2.8, by - 0.4], [cx + 2.8, by - 0.4], [cx + 2.8, by + 1.8], [cx - 2.8, by + 1.8]], BOT_SERVO, KR.far);
-    for (const dd of [-1, 1]) {
-      const lift = beg && dd === 1 ? 3 : 0, kx = cx + dd * 3.6, ky = by + 4.2 - lift * 0.5, ax = cx + dd * 3, ay = GY - 2.4 - lift;
-      p.line(kx, ky, ax, ay, 2, BOT_SERVO, KR.far);
-      p.line(cx + dd * 2, by + 1, cx + dd * 3.4, by + 1, 1, BOT_BRACKET, KR.far);
-      p.poly([[cx + dd * 2.6, by - 0.2], [cx + dd * 4.6, by - 0.2], [cx + dd * 4.9, by + 3], [cx + dd * 4, ky + 0.8], [cx + dd * 2.8, by + 2.8]], tone(C, -0.06), KR.near);
-      p.put(cx + dd * 3.9, by + 1.2, tone(C, -0.24), KR.dot);
-      p.poly([[ax - 2.2, ay + 0.4], [ax + 2.2, ay + 0.4], [ax + 2.2, ay + 2], [ax - 2.2, ay + 2]], C2, KR.near);
-      p.line(ax - 2.2, ay + 2.4, ax + 2.2, ay + 2.4, 1, BOT_SOLE, KR.near);
-    }
-  } else p.ell(cx, by + 0.8, 2.8, 1.3, BOT_SERVO, KR.far);
-  kinDuckBody(p, cx, by, 3.4, P, C, C2);
-  if (folded) for (const dd of [-1, 1]) {
-    const ax = cx + dd * 3.4;
-    p.poly([[ax - 2.2, GY - 2], [ax + 2.2, GY - 2], [ax + 2.2, GY - 0.4], [ax - 2.2, GY - 0.4]], C2, KR.near);
-    p.line(ax - 2.2, GY, ax + 2.2, GY, 1, BOT_SOLE, KR.near);
-  }
-  // the neck, then the head: the loaf, its panel, the one eye in its ring, the sensor slot, the REC light, the bill
-  p.line(cx - 0.5, by - 3.6, cx - 0.5, hy + 0.4, 2, BOT_SERVO, KR.near);
-  p.put(cx + 1, (by - 3.6 + hy) / 2, BOT_BRACKET, KR.near);
-  const ca = Math.cos(a), sa = Math.sin(a), T = (x, y) => [cx + x * ca - y * sa, hy + x * sa + y * ca], TP = (pts) => pts.map(([x, y]) => T(x, y));
-  p.poly(TP([[-6, 0], [6, 0], [6, -4.6], [5, -6.4], [3, -7], [-3, -7], [-5, -6.4], [-6, -4.6]]), tone(C, 0.04), KR.head);
-  if (P === 'stickers') { const [sx, sy] = T(3.6, -6.2); p.put(sx, sy, BOT_HEART, KR.dot); p.put(sx + 1, sy, BOT_HEART, KR.dot); p.put(sx + 0.5, sy + 1, BOT_HEART, KR.dot); }
-  p.poly(TP([[-4.6, -0.4], [4.6, -0.4], [4.6, -5.6], [-4.6, -5.6]]), BOT_PANEL, KR.ear);
-  const [ex, ey] = T(-1, -3).map(Math.round);
-  kinDuckEye(p, ex, ey);
-  for (const s of [[2.6, -3], [3.4, -3]]) { const [x, y] = T(...s); p.put(x, y, BOT_SCREEN, KR.dot); }
-  { const [x, y] = T(3.6, -4.8); p.put(x, y, BOT_REC, KR.dot); }
-  const open = has('open') || has('yawn') ? 2 : has('chomp') ? 1 : 0;
-  if (open) p.poly(TP([[-5, 0], [5, 0], [5, open + 0.4], [-5, open + 0.4]]), BOT_MOUTH, KR.dot);
-  p.poly(TP([[-6.6, open], [6.6, open], [6.6, open + 1.8], [-6.6, open + 1.8]]), C2, KR.ear);
-  { const [x0, y0] = T(-6.4, open + 1.6), [x1, y1] = T(6.4, open + 1.6); p.line(x0, y0, x1, y1, 1, tone(C2, -0.16), KR.ear); }
-  const eyeC = kinEyeOn(BOT_SCREEN, S);
-  kinEye(p, ex, ey, k, happy, BOT_SCREEN, eyeC);
-  kinCheek(p, ex - 3, ey + 2, k, -1); kinCheek(p, ex + 5, ey + 2, k, 1);
-  const top = T(0, -7), ear = T(-4.2, -6.2);
-  kinWearAt(p, k, { front: true, neck: folded ? null : [cx - 1.6, (by - 3.6 + hy) / 2, cx + 1.6, (by - 3.6 + hy) / 2], top: [top[0], top[1], 5], ear: [ear[0], ear[1]] }, keepC);
-  keepC.push(BOT_SCREEN, BOT_RING, BOT_REC, BOT_MOUTH, BOT_HEART, BOT_STAR, BOT_SERVO, BOT_PANEL,
-    KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, eyeC, kinIrisHex(k), '#a8664a', '#f6b8c6');
-  return p;
-}
 const KIN_RIG = { biped: [kinBipedSide, kinBipedFront], bird: [kinBirdSide, kinBirdFront], low: [kinLowSide, kinLowFront], crab: [kinCrab, kinCrab], spider: [kinSpiderSide, kinSpiderFront] };
 
 /* GROWN (2026-12-21, Zoe: "no hatchlings or anything. They can be as big as minis"): the animals bigger than a person
@@ -15160,7 +14932,6 @@ function kinPixels(k, pose) {
   else if (rig === 'flutter') p = kinFlutter(k, S, f[1], base === 'swim1' || base === 'sleep' || (kinBug(k) && /^beat\d$/.test(base)) ? base : 'swim0', has, C, C2, keepC);
   else if (DINO_RIG[f[1].fx]) p = kinDinoPixels(k, S, f[1], view, base, has, C, C2, keepC);
   else if (f[1].fx === 'xeno') p = (view === 'f' ? kinXenoFront : kinXenoSide)(k, S, f[1], base, has, C, C2, keepC);
-  else if (rig === 'bot') p = (view === 'f' ? kinBotFront : kinBotSide)(k, S, f[1], base, has, C, C2, keepC);
   else if (KIN_RIG[rig]) p = KIN_RIG[rig][view === 'f' ? 1 : 0](k, S, f[1], base, has, C, C2, keepC);
   else {
     p = (view === 'f' ? kinQuadFront : kinQuadSide)(k, S, kinChibi(f[1]), base, has, C, C2, keepC);
@@ -15585,10 +15356,8 @@ const KIN_FACTS = {
   Theropod: { 'T. rex': 'Lived closer in time to us than to Stegosaurus.', Velociraptor: 'About the size of a turkey, with feathers.', Archaeopteryx: 'A feathered dinosaur, and one of the first birds.' },
   Sauropod: { Brachiosaurus: 'Its front legs were longer than its back ones.' },
   Ornithischian: { Triceratops: 'Its name means three-horned face.', Ankylosaurus: 'Its tail club could break bones.' },
-  Farmbot: { Drone: 'Off duty from the Mini City farm.', Sunny: 'Runs on sunshine.' },
   Dragon: { Western: 'Four legs and two wings, as the old tales have it.', Eastern: 'Brings rain and good luck in old stories.', Wyvern: 'Two legs, two wings. That’s how you tell.', Sea: 'Old maps drew them out where the maps ran out.' },
   Xeno: { Drone: 'In space, no one can hear you purr.', Queen: 'Lays a lot of eggs. Best not to look inside.' },
-  Microduck: { Microduck: 'Based on a real little walking robot.' },
 };
 function kinStatus(k) { const f = kinForm(k); return (KIN_FACTS[k.species] || {})[f[0]] || f[4] || KIN_SPECIES[k.species].status || ''; }
 // its picture on the card: four frames side by side, as hiStrip's, each centred on its feet
@@ -15729,7 +15498,7 @@ const KIN_FAMILY_LIST = [
   ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog', 'Toad', 'Salamander', 'Newt']],
   ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish', 'Seahorse', 'Octopus', 'Crab', 'Dolphin', 'Orca', 'Whale', 'Shark']],
   ['Dinosaurs', ['Theropod', 'Sauropod', 'Ornithischian', 'Pterosaur', 'Marine']],
-  ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly', 'Spider']], ['Mythical', ['Dragon', 'Xeno', 'Farmbot', 'Microduck']]];
+  ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly', 'Spider']], ['Mythical', ['Dragon', 'Xeno']]];
 const KIN_FAMILIES = KIN_FAMILY_LIST.filter(f => f[1].some(n => KIN_SPECIES[n]));
 const kinFamily = (sp) => (KIN_FAMILIES.find(f => f[1].includes(sp)) || KIN_FAMILIES[0]);
 // a glyph a family, Tria's line icons (24 grid, round ends): a paw, a songbird, a tortoise, a frog, a fish, a
@@ -15753,7 +15522,7 @@ const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph').repl
 const kinDefault = (sp) => { const S = KIN_SPECIES[sp], f = S.forms[0]; return cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] }); };
 // a dinosaur's by its animal, its group holding several
 const KM_SECOND_OF = { Mosasaurus: 'Ridge and fin', Plesiosaurus: 'Markings', Anomalocaris: 'Flaps', Pteranodon: 'Crest', Tupandactylus: 'Crest', Quetzalcoatlus: 'Crest', Tropeognathus: 'Crests', Spinosaurus: 'Sail', Therizinosaurus: 'Feathers', Triceratops: 'Frill', Stegosaurus: 'Plates', Parasaurolophus: 'Crest', Pachycephalosaurus: 'Dome', Diplodocus: 'Spines', Amargasaurus: 'Spines' };
-const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Farmbot: 'Band', Xeno: 'Ribs', Microduck: 'Trim', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Crab: 'Spots' };
+const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Xeno: 'Ribs', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Crab: 'Spots' };
 function openKinMaker(id) {
   if (!home) { openMaker(true); return; }
   closeCard(); $('#toast').classList.remove('show');
@@ -15850,26 +15619,21 @@ function kmSwatchSets(key) {
   return [['', rowOf('topC').map(i => c3(CLOTH[i]))]];
 }
 const kmSwatchLabel = (key) => (kinForm(kmDraft)[1].half && { coat: 'Left wings', coat2: 'Right wings' }[key]) || ({ coat: kinPlan(kmDraft) === 'float' ? 'Color' : 'Coat', coat2: KM_SECOND_OF[kmDraft.form] || KM_SECOND[kmDraft.species] || 'Second color', clawC: 'Polish', iris: 'Eye color', wearC: 'Wear color' })[key];
-function kmSwatchesHtml(key) {
-  const cur = kmDraft[key], sets = kmSwatchSets(key), many = sets.length > 1;
-  return sets.map(([h, list]) => (many ? `<p class="mk-cs-k">${esc(h)}</p>` : '') + `<div class="mk-sws" role="radiogroup" aria-label="${esc(h || kmSwatchLabel(key))}">` +
-    list.map(([v, l, x]) => `<button class="sw-n" type="button" role="radio" data-kk="${esc(key)}" data-v="${esc(v)}" aria-checked="${v === cur}" aria-label="${esc(l)}"><span class="sw" aria-hidden="true" style="--c:${x}"><i></i></span><span aria-hidden="true">${esc(l)}</span></button>`).join('') + '</div>').join('');
-}
-// a Kin colour as a row for the dock (was a picker pill); its sets run on in one row, a gap between
 function kmColHtml(key) {
   const sets = kmSwatchSets(key), cur = kmDraft[key], c = sets.flatMap(s => s[1]).find(x => x[0] === cur);
   return crHtml(kmSwatchLabel(key), c ? c[1] : cur, sets.flatMap(([, list], si) => list.map(([v, l, x], i) => ({ attr: `data-kk="${esc(key)}" data-v="${esc(v)}"`, on: v === cur, hex: x, name: l, gap: si > 0 && i === 0 }))));
 }
-// a group of pictures of your Kin wearing each; `crop` cuts them all to where they differ
-function kmGroup(key, label, items, cur, shown, crop = true, aria = '') {
-  const hid = `km-${esc(key)}-${kmPics.length}`, head = label ? `<span class="mk-k" id="${hid}">${esc(label)} <b>${esc(shown != null ? shown : (items.find(x => x[0] === cur) || [0, ''])[1])}</b></span>` : '';
+// a group of pictures of your Kin wearing each; `crop` cuts them all to where they differ. No line over it saying what it is
+// and what's picked (taken out 2026-12-28, Zoe: "and this eyebrow across the editor"): the chip and the ringed cell say so,
+// and `label` is only what VoiceOver calls the group
+function kmGroup(key, label, items, cur, crop = true) {
   const g = { crop, idx: [] };
   const body = items.map(([v, l, x]) => {
     kmPics.push(x); g.idx.push(kmPics.length - 1);
     return `<button class="opt" type="button" role="radio" data-kk="${esc(key)}" data-v="${esc(v)}" data-pic="${kmPics.length - 1}" aria-checked="${v === cur}" aria-label="${esc(l)}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(l)}</span></button>`;
   }).join('');
   kmGroups.push(g);
-  return `<div class="mk-group">${head}<div class="mk-grid" role="radiogroup" ${label ? `aria-labelledby="${hid}"` : `aria-label="${esc(aria || key)}"`}>${body}</div></div>`;
+  return `<div class="mk-group"><div class="mk-grid" role="radiogroup" aria-label="${esc(label)}">${body}</div></div>`;
 }
 /* THE CROP THAT CHANGES: a group's pictures are each drawn on one canvas (bottom and middle lined up, as the stage
    stands them), and the box round every pixel that differs from the first is the crop for them all, padded and
@@ -15943,7 +15707,7 @@ function kmFindGrid() {
   return kmGroup('find', 'Found', hits.map(([sp, fm, l]) => {
     const S = KIN_SPECIES[sp], f = S.forms.find(x => x[0] === fm) || S.forms[0];
     return [sp + KM_SEP + (fm || ''), l, cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] })];
-  }), k.species + KM_SEP + (hits.some(h => h[0] === k.species && h[1] === k.form) ? k.form : ''), '', false);
+  }), k.species + KM_SEP + (hits.some(h => h[0] === k.species && h[1] === k.form) ? k.form : ''), false);
 }
 function kmPaint(fresh = true) {
   if (!kmTabOn(kmTab)) kmTab = 'kind';
@@ -15969,33 +15733,27 @@ function kmPaint(fresh = true) {
   let h = '', cols = '';
   if (p.id === 'animal') {
     if (kmFind == null) {
-      // the families are the dock's chips (above); the family's name heads its animals
-      h += kmGroup('species', fam[0], fam[1].filter(n => KIN_SPECIES[n]).map(n => [n, n, kinDefault(n)]), k.species, null, false, fam[0]);
+      // the families are the dock's chips (above)
+      h += kmGroup('species', fam[0], fam[1].filter(n => KIN_SPECIES[n]).map(n => [n, n, kinDefault(n)]), k.species, false);
     } else {
       h += `<div class="km-find-row"><input class="km-find-in" id="kmFindIn" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Find an animal or breed" aria-label="Find an animal or breed" value="${esc(kmFind)}">` +
         `<button class="km-find-b" type="button" data-km="unfind" aria-label="Stop finding"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="kmFindRes">${kmFindGrid()}</div>`;
     }
   } else if (p.id === 'breed') {
     // the fact over them, an eyebrow: under a long list (the dogs) nobody would see it
-    h += stNote + kmGroup('form', p.label, S.forms.map(f => [f[0], kmFormName(f[0]), as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, kinForm(k)[3], false);
+    h += stNote + kmGroup('form', p.label, S.forms.map(f => [f[0], kmFormName(f[0]), as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, false);
   } else if (p.id === 'coat') {
     const pats = kinForm(k)[1].pats || S.patterns, pat = pats.length > 1, second = k.pattern !== 'solid' || fl || !!KM_SECOND_OF[k.form];
-    if (pat) {
-      cols = kmColHtml('coat') + (second ? kmColHtml('coat2') : '');
-      h += kmGroup('pattern', 'Pattern', pats.map(x => [x, KIN_PATTERN_NAME[x], as({ pattern: x })]), k.pattern);
-    } else {
-      // no pictures in this part: its colours lie open in the pane
-      const lab = (key) => { const c = kmSwatchSets(key).flatMap(s => s[1]).find(x => x[0] === k[key]); return `<span class="mk-k">${esc(kmSwatchLabel(key))} <b>${esc(c ? c[1] : k[key])}</b></span>`; };
-      h += `<div class="mk-group">${lab('coat')}${kmSwatchesHtml('coat')}</div>`;
-      if (second) h += `<div class="mk-group">${lab('coat2')}${kmSwatchesHtml('coat2')}</div>`;
-    }
+    // (one pattern has no pictures to choose from: its colours are the dock's all the same)
+    cols = kmColHtml('coat') + (second ? kmColHtml('coat2') : '');
+    if (pat) h += kmGroup('pattern', 'Pattern', pats.map(x => [x, KIN_PATTERN_NAME[x], as({ pattern: x })]), k.pattern);
     // its fact heads its breeds; an animal of one breed has no Breed step, so it heads this part (never on Species)
     if (!kmHasBreed(k)) h = stNote + h;
   } else if (p.id === 'claws') {
     if (k.claws !== 'None') cols = kmColHtml('clawC');
     h += kmGroup('claws', 'Claws', KIN_CLAWS.map(c => [c, c, as({ claws: c, clawC: k.clawC })]), k.claws);
   } else if (p.id === 'body') {
-    h += kmGroup('body', 'Body', KIN_BODY.map(b => [b, b === 'None' ? 'Typical' : b, as({ body: b })]), k.body, null, false);
+    h += kmGroup('body', 'Body', KIN_BODY.map(b => [b, b === 'None' ? 'Typical' : b, as({ body: b })]), k.body, false);
     h += `<p class="mk-note">A Kin in any body.</p>`;
   } else if (p.id === 'eyes') {
     cols = kmColHtml('iris'); h += kmGroup('eyes', 'Eyes', KIN_EYES.map(e => [e, e === 'Dot' ? 'Natural' : e, as({ eyes: e })]), k.eyes);

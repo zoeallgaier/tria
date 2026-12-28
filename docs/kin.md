@@ -1,5 +1,22 @@
 # Kin, your Mini's companion
 
+## No Farmbot, no Microduck, and no label line in the maker (2026-12-28)
+
+Zoe: "remove microduck and farmbots kin". Both species are gone, and what only they drew (`kinFarmbot`, the `bot` plan,
+`kinBotSide`, `kinBotFront`, `kinDuck*`, `S.glow`). In git before this date. Mythical is the Dragon and the Xeno, 69
+species in all. The city's own farmbots (`BOTS`) are scenery, not Kin, and stay.
+
+**A kept one comes back as its nearest** (`KIN_RENAMED`), name kept, a coat and a wear kept where the new one has them:
+a Farmbot as a Firefly, which hovers and glows as it did; a Microduck (and the Sproutbot and Tidybot it was) as a Duck.
+
+Zoe, on "Aquatic Goldfish" over the grid: "and this eyebrow across the editor". The line over every group in the Kin maker
+(what it is, what's picked) is gone; the chip and the ringed cell already say both. `kmGroup`'s `label` is what
+VoiceOver calls the group. The fact with its i stays, and so do the names on the dock's colour rows, which tell two rows
+apart. A Kin with one pattern (the bee) had its colours in the pane under such lines; they are in the dock as everyone's
+are (`kmSwatchesHtml` is gone). The Mini maker keeps its lines, where one part stacks several groups.
+
+Checked headless in WebKit: all 240 breeds left the same pixel for pixel in eight poses, none threw.
+
 ## The birds, the reptiles and the amphibians (2026-12-28)
 
 Zoe: "give amphibians reptiles and birds the same facelift weve given the other kin". Lit as the water Kin are (`kinLit`,
@@ -310,7 +327,7 @@ and no different on an owl, a goat or a cat. Still one function, `kinEye`, now d
 | Kind | Who |
 |---|---|
 | button (a round dark bead) | dogs, bears, bunnies, rodents, raccoon, otter, most birds, dolphin, sharks; anything not listed |
-| small (one wide) | pig, pangolin, capybara, tortoise, axolotl, jellyfish, sperm whale, butterflies, moths, and the glowing ones (Xeno, Farmbot, Microduck) |
+| small (one wide) | pig, pangolin, capybara, tortoise, axolotl, jellyfish, sperm whale, butterflies, moths, and the Xeno |
 | doe (its outer corner filled, a lash) | deer, cow, horse, alpaca, elephant |
 | round (a dark pupil over its iris) | big cats, hen, goose, African grey, macaws |
 | slit | cats, foxes, geckos, dragons |
@@ -738,23 +755,6 @@ Checked headless in WebKit: every form of every swimmer in every pattern, ten
 poses and five face and orb options (3,950 sprites, none threw), the Kin maker's
 Aquatic grid and stage at 390, and a humpback out in the city.
 
-## The Farmbot, redrawn (2026-12-22)
-
-Zoe, 2026-12-22: "redesign farmbot kin", then "bigger more detail better design
-pls". It was a 9px drone in `kinFlutter`; now it is its own drawing,
-**`kinFarmbot`**, on a 38 by 32 canvas (the Eastern dragon's is 36 by 28), about
-three times as wide, in the city drone's look (`droneO`). A dome in the coat,
-a band of the second colour with three vents (pattern Bands, or Solid without
-it), a seam under; a wide dark visor for a face (`FARMBOT_SCREEN`), the Kin's
-eyes glowing in it (`S.glow`); four rotors, two small ones tucked behind the
-two big front ones, each front rotor in a guard of the second colour, its pod
-lit red on the left and green on the right; a glass water tank with a nozzle
-under it, two landing skids. The **Drone** wears a sprout on a stem; **Sunny**
-(`f.sun`) a solar panel on a mast instead. Asleep it settles onto its skids,
-the blades still and canted. Coats Tangerine and Graphite were added. A mist
-under the tank was tried and taken out: every droplet got the outline and read
-as noise.
-
 ## Three more amphibians (2026-12-22)
 
 Zoe, 2026-12-22: "add 3 more amphibians to kin". **Toad** (Western, American,
@@ -1168,8 +1168,7 @@ swimming in big boxes; Natural and Bright two lists of one choice.
   button is `Next: <step>` (`kmNext`, `data-foot="next"`) until Extras, then
   Done; a saved Kin always says Done. Shuffle on Breed picks a breed.
 - **The levels never repeat**: step, part chip (only where a step has more than
-  one), section line (grey, what's picked), cells. Species has no section line
-  (the family pill names the set); the "More in Breed, up top" note is gone.
+  one), cells (a grey line of what's picked sat between them until 2026-12-28); the "More in Breed, up top" note is gone.
   The Body tab's Body chip is **Traits** (same `body` key).
 - **THE GRID** (`#kinMaker` CSS): `--km-g` (Tria's `--gutter`, 14) each side,
   `--km-gap` 8 between cells, `--km-cols` 4 on a phone and 6 at 760 and up.
@@ -1386,56 +1385,11 @@ form gives them, so the other theropods are as they were. When their turn
 comes, they get the same two keys (the T. rex's numbers are in the section
 above, the neck's first take was `neck` 6.4 up at `nup` 1.2).
 
-## The Microduck takes the Sproutbot's place (2026-12-21)
-
-Zoe: "make sprout bot a mini city style microduck", then, sending Pollen
-Robotics' Microduck (pollen-robotics.com/microduck), "more like this". **The
-Sproutbot is now the Microduck**, a little walking robot duck, still the `bot`
-plan (`kinBotSide`, `kinBotFront`, living as a quad). The first take that
-morning was a round duck in the farm robots' look (a banded shell, a visor);
-the second follows the real one:
-
-- **A loaf of a head**, rounded on top and flat under, with a grey face panel
-  and **one camera eye** in a yellow ring (`kinDuckEye`, a 5 by 5 ring round a
-  3 by 3 lens). The Kin's own eye is drawn in the lens, glowing in `S.glow`, so
-  blinks, winks, happy and Big eyes still read. A red REC light; facing you a
-  sensor slot beside the eye.
-- **The bill is a strip in the Trim** along the head's flat underside; it drops
-  open at the front to eat, yawn or chomp (the mouth shows in the gap).
-- A thin neck of stacked dark motors with a bracket, a small box of a body
-  (`kinDuckBody`), and **the legs hung right off the hips** (`kinDuckLeg`) on
-  chunky feet in the Trim with yellow soles, swapping as it waddles. Zoe, the
-  same day: "the legs need to be higher up attached to the hips". So a band of
-  dark hip motors sits right under the body; side on a shell plate runs from the
-  hip down to a knee bent back like a bird's, a motor for a shin; facing you the
-  shells hang off the outside of the hips, splayed, the shins coming back in to
-  the feet, as in the photos. The neck is longer (the head a step higher).
-- Poses: a wag tilts the head, happy lifts it, a bow tips it forward, a sniff
-  dips the bill to the ground (the real one grabs that way), beg stands on one
-  foot (a flamingo), lying it sits with its feet out in front, asleep its head
-  droops. Belly is sat down, feet out to you, happy.
-- Coats are the real colourways first (Cream, Graphite, Lavender, Sky), then
-  White, Orange, Yellow, Sage, Blush, Teal. It starts Cream with Orange trim.
-  Patterns Solid, **Stickers** (a heart on the head, a star on the body, as the
-  real ones wear) and Band. No sprout any more.
-
-**A kept Sproutbot or Tidybot comes back as a Microduck** (`KIN_RENAMED`), name
-kept, a coat still on the list kept, the rest its form's own. Still clear of
-WALL-E: no treads, no binocular eyes.
-
-**The name and look are Pollen Robotics' product**, so this one is a homage
-by request; if it ever needs to owe nobody (as the Sproutbot was redrawn for
-Disney's sake), rename it and add the old name to `KIN_RENAMED`.
-
-Checked headless in WebKit: 22 poses in six looks (each pattern, Big eyes, a
-Santa hat, a bandana, a renamed Sproutbot), none threw.
-
-## Mythical, the Xeno and the Sproutbot (2026-12-20)
+## Mythical and the Xeno (2026-12-20)
 
 Zoe: "rename mini kin mini citys own to mythical. add a xenomorph and a
 minicitystyle walle esque robot". The family is **Mythical** (`KIN_FAMILY_LIST`):
-Dragon, Xeno, Farmbot, Sproutbot (the Microduck since 2026-12-21, see
-above).
+Dragon, Xeno, and two robots until 2026-12-28 (above).
 
 - **Xeno** (`fx: 'xeno'` on the biped's life, `kinXenoSide`, `kinXenoFront`): a
   glossy alien crouched on digitigrade legs, a long dome of a head swept back
@@ -1444,23 +1398,6 @@ above).
   (`kinBlade`). Pattern Ribs puts the second colour across the body and neck.
   Open or a yawn shows the inner jaw. Two forms: Drone, and Queen with a crest
   like a crown. Claws paint its toes; wear is the biped's.
-- **Sproutbot** (its own plan `bot`, living as a quad: `KIN_LIFE.bot`,
-  `KIN_WEAR.bot`, not in `KIN_CLAWED`; `kinBotSide`, `kinBotFront`). It was the
-  Tidybot, a box on treads with binoculars for a head, until Zoe the same day:
-  "redesign the mini city walle robot so I dont get sued by disney. come up
-  with a tria mini city robot that uses similar mechanics". **Keep it clear of
-  WALL-E: no treads, no binocular eyes, no box, no compacting into a cube.**
-  Now Mini City's garden helper: a flowerpot of a body (`kinBotPot`, a lip
-  round the rim) on two wheels whose spokes turn a plus, then a cross, as it
-  rolls; a coil of a neck (`kinBotCoil`); a rounded head whose face is a dark
-  screen (`kinBotHead`), the eyes and smile glowing in `S.glow` (read by
-  `kinEyeOn`); a sprout on top (`kinBotSprout`) that wiggles with a wag, grows
-  happy and droops asleep; mittens in the second colour. It eats from a seed
-  drawer that slides out of the pot; lying down it sinks into its pot, wheels
-  tucked, its screen peeking over the rim (dimmed asleep); its belly rub is
-  that, happy. Patterns Rim, Dots and Solid, the second colour the Trim. **A
-  kept Tidybot comes back as a Sproutbot** (`KIN_RENAMED` in `cleanKin`, its
-  coat its form's own), so nobody's saved one vanishes.
 
 Checked headless in WebKit: every form of all 85 species in 18 poses with a
 Santa hat (none threw), and sheets of both new Kin in every pose, pattern,
@@ -1559,7 +1496,7 @@ frill, every outline thick and dark.
 **81 species, about 200 forms**, every one in the maker's field-guide families
 (`KIN_FAMILY_LIST`): Mammals, Birds, Reptiles, Amphibians, Aquatic (the
 swimmers and the crab), Dinosaurs (with the prehistoric sea's
-ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Farmbot, the Dragon, the Xeno, the Microduck). A
+ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Dragon and the Xeno). A
 family shows once it has a Kin, so the list stays the one place to add one.
 
 - **A rig a body** (`kinRigOf(k)`: a form's `plan` over its species'):
@@ -1584,7 +1521,7 @@ family shows once it has a Kin, so the list stays the one place to add one.
   - `crab` (`kinCrab`): four crabs, the hermit in its shell.
   - `flutter` (`kinFlutter`), always in the air at your shoulder on the swimmers'
     life: butterflies, moths, bees, dragonflies, the firefly (it glows at night
-    in its second colour, `drawKinOver`), hummingbirds, bats, the Farmbot.
+    in its second colour, `drawKinOver`), hummingbirds, bats.
   - `float` added the seahorse, octopus (and dumbo), sea turtle, dolphin and
     orca and ammonite to `float`.
   - `KIN_LIFE` maps a rig to a life: flutter lives as float, the rest as quad.

@@ -261,7 +261,7 @@ The bullets below are what to know before you open it.
 - **The sea** (2026-12-28): Mosasaurus and Plesiosaurus (back, `dinoSwim`) and Anomalocaris (`dinoAnomalo`), Marine breeds, sculpted
   and always afloat, eight frames a stroke (`DINO_SWIM`).
 - **The dinosaurs are five groups** (2026-12-28): Theropod, Sauropod, Ornithischian, Pterosaur, Marine; an animal
-  is a breed of its group (`kinDino`, `kinds`), a kept one is moved by `KIN_MERGED`. 71 species.
+  is a breed of its group (`kinDino`, `kinds`), a kept one is moved by `KIN_MERGED`. 69 species.
   Four sauropods since that day (`dinoSpines`, `whip`).
 - **Their rigs**: `dinoThero` (the Pteranodon and Archaeopteryx too, `dinoWing`, still `plan: 'bird'`) and `dinoFour`
   (`dinoFrill`, `dinoPlates`, `dinoSpines`, `dinoArmour`). The Ammonite is its own spiral (`kinAmmonite`).
@@ -278,8 +278,6 @@ The bullets below are what to know before you open it.
   wear a Bow, Flower or Santa hat (`kinFloat`). Never bring the orb back.
 - **Whales and sharks** (2026-12-22): a form's `rad` is half its box (12 for the rest); Whale, Shark, the Dolphin and the Orca are drawn at
   their size off a profile (`kinBigSwim`, `KIN_SWIM`), never scaled up.
-- **The Farmbot, redrawn** (2026-12-22): its own drawing (`kinFarmbot`, 38 by 32), the
-  city drone's look: dome, band, visor face, four rotors in guards, tank, skids; Sunny a solar panel.
 - **The big cats' coats, redrawn** (2026-12-22): each breed its own marks on the
   grown pixels (`kinCatCoat`, `KIN_ROSE`, `KIN_DOT`); the lion's mane is lobed
   locks (`kinCatMane`). No mark on the muzzle, belly, eyes, feet or mane.
@@ -296,7 +294,7 @@ The bullets below are what to know before you open it.
   sheet), every grid wraps,
   Kin pictures cut to what changes (`kmCrop`), Find an animal, hold to see before.
 - **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): every
-  species on the list, 71 since the dinosaurs were grouped, on eight rigs (`kinRigOf`: `spider`, `quad`, `biped`, `bird`,
+  species on the list, 69 since the dinosaurs were grouped and the robots left, on eight rigs (`kinRigOf`: `spider`, `quad`, `biped`, `bird`,
   `low`, `crab`, `flutter`, and water Kin afloat on `float`), in
   field-guide families (`KIN_FAMILY_LIST`). Never "pet". **A Kin needs nothing** (no meter, no
   decay, no count), is never guessed, kept by NAME. Up to three saved and named (2026-12-22, was twelve),
@@ -314,10 +312,9 @@ The bullets below are what to know before you open it.
 - **A Kin is never hidden behind its Mini** (2026-12-20): `kinCover` measures it
   off the sprites each frame (`F.hid`), so a new body plan is covered for free;
   stopped it settles at `KIN_SPOTS`, walking it heels out (`F.heel`).
-- **Mythical** (2026-12-20, was "Mini City's own"): Dragon, Xeno (`kinXenoSide`),
-  Farmbot, Microduck (2026-12-21, a walking robot duck after Pollen Robotics'
-  Microduck, its own `bot` plan, `kinBotSide`; it was the Sproutbot, and the Tidybot redrawn off
-  WALL-E, so keep it clear of treads and binoculars; both rename to it).
+- **Mythical** (2026-12-20, was "Mini City's own"): Dragon, Xeno (`kinXenoSide`).
+  **No Farmbot, no Microduck** (2026-12-28): a kept one is a Firefly or a Duck (`KIN_RENAMED`).
+- **No label line over a group in the Kin maker** (2026-12-28): `kmGroup`'s `label` is only for VoiceOver.
 
 ### Elsewhere
 
