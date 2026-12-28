@@ -246,6 +246,7 @@ The bullets below are what to know before you open it.
 
 - **The dinosaurs, sculpted** (2026-12-28): all fourteen are solids traced a pixel at a time (`dinoSolid`, `dinoTrace`, `dinoPaint`),
   five shades, an eight-frame walk; a new one is a row in `DINO_SHAPE` and `DINO_SKULL`. Teeth only with the mouth open.
+- **The Parasaurolophus and the Pachycephalosaurus** (2026-12-28): Ornithischian breeds, a skull's `tube` (crest) and `dome`, the second colour.
 - **The Spinosaurus** (2026-12-28): a Theropod breed, its sail and finned tail `dinoSail` (`mast`), the second colour.
 - **Three more pterosaurs** (2026-12-28): Tupandactylus, Quetzalcoatlus, Tropeognathus, their crests a skull's `fins`.
 - **The sea** (2026-12-28): Mosasaurus and Plesiosaurus (back, `dinoSwim`) and Anomalocaris (`dinoAnomalo`), Marine breeds, sculpted
@@ -254,7 +255,7 @@ The bullets below are what to know before you open it.
   is a breed of its group (`kinDino`, `kinds`), a kept one is moved by `KIN_MERGED`. 71 species.
   Four sauropods since that day (`dinoSpines`, `whip`).
 - **Their rigs**: `dinoThero` (the Pteranodon and Archaeopteryx too, `dinoWing`, still `plan: 'bird'`) and `dinoFour`
-  (`dinoFrill`, `dinoPlates`, `dinoSpines`, `dinoArmour`). No Parasaurolophus. The Ammonite is its own spiral (`kinAmmonite`).
+  (`dinoFrill`, `dinoPlates`, `dinoSpines`, `dinoArmour`). The Ammonite is its own spiral (`kinAmmonite`).
 - **The spiders** (redrawn 2026-12-27 to match the other bugs): Spider, nine kinds, its own rig (`kinSpiderFront`),
   a bee's size with the bugs' shared face (`kinEye`), eight one-pixel legs; no eyes of its own, no fangs.
   Only the jumpers leap (a form's `hop: 'leap'`, `kinHop`).
@@ -286,7 +287,7 @@ The bullets below are what to know before you open it.
   sheet), every grid wraps,
   Kin pictures cut to what changes (`kmCrop`), Find an animal, hold to see before.
 - **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): every
-  species on the list, 71 since the dinosaurs were grouped (no Parasaurolophus since 2026-12-27), on eight rigs (`kinRigOf`: `spider`, `quad`, `biped`, `bird`,
+  species on the list, 71 since the dinosaurs were grouped, on eight rigs (`kinRigOf`: `spider`, `quad`, `biped`, `bird`,
   `low`, `crab`, `flutter`, and water Kin afloat on `float`), in
   field-guide families (`KIN_FAMILY_LIST`). Never "pet". **A Kin needs nothing** (no meter, no
   decay, no count), is never guessed, kept by NAME. Up to three saved and named (2026-12-22, was twelve),

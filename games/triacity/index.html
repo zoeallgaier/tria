@@ -10533,6 +10533,10 @@ const KIN_SPECIES = {
     ['Stegosaurus', KQ({ ear: 'none', fx: 'stego' }), ['Green', 'Orange', 'spots'], 'Stegosaurus', 'Found right here in Utah.'],
     ['Ankylosaurus', KQ({ ear: 'none', fx: 'ankylo' }), ['Sand', 'Brown', 'solid'], 'Ankylosaurus'],
     ['Maiasaura', KB({ fx: 'hadro' }), ['Green', 'Cream', 'twotone'], 'Maiasaura', 'Montana’s state fossil.'],
+    // (2026-12-28, Zoe: "add parasaurolophus kin and another unique ornithiscian") the Maiasaura's rig under a long
+    // crest, and a bonehead up on two legs, on the theropods' rig
+    ['Parasaurolophus', KB({ fx: 'hadro' }), ['Orange', 'Blue', 'solid'], 'Parasaurolophus', 'Its crest worked like a trombone.'],
+    ['Pachycephalosaurus', KB({ fx: 'thero' }), ['Yellow', 'Red', 'spots'], 'Pachycephalosaurus', 'Its skull was nine inches thick.'],
   ]),
   Pterosaur: kinDino('bird', 'Glides beside you on big soft wings.', [
     ['Pteranodon', KA({ fx: 'ptero', flav: ['groom', 'sniff', 'wag'] }), ['Sand', 'Orange', 'solid'], 'Pteranodon', 'A flying reptile, not a dinosaur.'],
@@ -10639,8 +10643,8 @@ const KIN_MERGED = {
   Brachiosaurus: ['Sauropod', {}, 'Brachiosaurus'], Pteranodon: ['Pterosaur', {}, 'Pteranodon'], Ammonite: ['Marine', {}, 'Ammonite'],
   Triceratops: ['Ornithischian', {}, 'Triceratops'], Stegosaurus: ['Ornithischian', {}, 'Stegosaurus'], Ankylosaurus: ['Ornithischian', {}, 'Ankylosaurus'], Maiasaura: ['Ornithischian', {}, 'Maiasaura'],
   // and the ones taken out before that, to their nearest left: Dilophosaurus on 2026-12-20, Carnotaurus and Therizinosaurus
-  // on the 21st, Plesiosaurus, Mosasaurus and Parasaurolophus on the 27th
-  Dilophosaurus: ['Ornithischian', {}, 'Maiasaura'], Therizinosaurus: ['Ornithischian', {}, 'Maiasaura'], Parasaurolophus: ['Ornithischian', {}, 'Maiasaura'],
+  // on the 21st, Plesiosaurus and Mosasaurus on the 27th (the Parasaurolophus too, back as a breed on the 28th)
+  Dilophosaurus: ['Ornithischian', {}, 'Maiasaura'], Therizinosaurus: ['Ornithischian', {}, 'Maiasaura'], Parasaurolophus: ['Ornithischian', {}, 'Parasaurolophus'],
   Carnotaurus: ['Theropod', {}, 'Allosaurus'], Plesiosaurus: ['Marine', {}, 'Plesiosaurus'], Mosasaurus: ['Marine', {}, 'Mosasaurus'],
 };
 // a form renamed: the young went on 2026-12-21 (Zoe: "no hatchlings or anything"), the ones that were only ever young
@@ -13578,6 +13582,9 @@ const DINO_SHAPE = {
   Tropeognathus: { u: 2.1, hip: 7.6, tilt: -0.5, rump: [-0.2, 0, 2.4, 2, 1.7], rib: [3.1, 0, 3.8, 3, 2.4], leg: [2.8, 3.4, 2.4], th: 1.2, sh: 0.62, neck: [3.8, 4], nr: [2.2, 1.8, 1.8], skull: 'tropeo', sk: 14, skh: 6, skw: 2, tail: 2.4, tr: 0.9, wings: 'skin', soar: 11, toe: 1.5, stride: 2, turn: 0.92, look: -0.3, hat: [3, 6] },
   Triceratops: { u: 2.3, hy: 10, sy: 8.8, bl: 5.2, rib: [6.8, 4.6, 4], rump: [4.2, 4.3, 3.4], sho: [4.2, 4.2, 3.6], lw: 1.8, lf: 1.6, reach: 4.4, rise: -0.4, nr: [3.5, 2], skull: 'cera', sk: 9, skh: 6.4, skw: 2.8, tail: 10, tr: 2.5, drop: 3.6, curl: 0.4, stride: 2.4, turn: 0.9, look: -0.05, hat: [5, 10] },
   Maiasaura: { u: 2.3, hy: 11.4, sy: 9.8, bl: 5, rib: [6.4, 4.1, 3.1], rump: [4, 4, 2.9], sho: [3.4, 3.2, 2.6], lw: 1.55, lf: 1.05, reach: 6, rise: 4, nr: [2.6, 1.8], skull: 'hadro', sk: 7.8, skh: 5.4, skw: 2, tail: 15, tr: 2.7, drop: 1.6, curl: 0.8, stride: 2.8, turn: 0.92, look: -0.25, hat: [3.4, 7] },
+  Parasaurolophus: { u: 2.3, hy: 11.8, sy: 10, bl: 5, rib: [6.3, 4.2, 3.1], rump: [4, 4.1, 2.9], sho: [3.4, 3.2, 2.6], lw: 1.55, lf: 1.05, reach: 5.8, rise: 5, nr: [2.6, 1.8], skull: 'para', sk: 8, skh: 5.2, skw: 1.9, tail: 15, tr: 2.8, drop: 1.6, curl: 0.8, stride: 2.8, turn: 0.92, look: -0.25, hat: [3.2, 6.6] },
+  // a theropod's build, stout: a big round belly over wide hips, a short neck, small arms
+  Pachycephalosaurus: { u: 2.3, hip: 11, rump: [-0.4, 0, 3.9, 3.7, 3.2], rib: [4.3, 0.5, 4.5, 4, 3.4], leg: [4.8, 4.9, 3.6], th: 2.6, sh: 1.2, neck: [3.4, 5], nr: [2.7, 2, 1.9], skull: 'pachy', sk: 7, skh: 6.4, skw: 2.4, tail: 14, tr: 2.9, arm: 'tiny', toe: 2.1, stride: 3.1, turn: 0.92, look: -0.3, hat: [3.6, 7] },
   Stegosaurus: { u: 2.3, hy: 11.8, sy: 8.2, bl: 5.2, rib: [6.6, 4.4, 3.1], rump: [4.4, 4.5, 2.9], sho: [3.6, 3.4, 2.5], lw: 1.7, lf: 1.35, reach: 5.8, rise: -1, nr: [2.4, 1.5], skull: 'stego', sk: 6.2, skh: 4.4, skw: 1.6, tail: 12.6, tr: 2.5, drop: 2, curl: 3.4, stride: 2.2, turn: 0.86, look: 0.1, hat: [3, 6.4] },
   Ankylosaurus: { u: 2.3, hy: 7.2, sy: 6.6, bl: 5, rib: [7.6, 3.8, 5], rump: [4, 3.4, 4.2], sho: [4, 3.4, 4], lw: 1.75, lf: 1.6, reach: 5.6, rise: 0.2, nr: [2.8, 2.3], skull: 'ankylo', sk: 6.6, skh: 5.2, skw: 2.9, tail: 11, tr: 1.9, drop: 1, curl: 1.4, stride: 1.8, turn: 0.86, look: 0.2, hat: [3.6, 7] },
   Brachiosaurus: { u: 2.1, hy: 12, sy: 14.2, bl: 5, rib: [6.6, 5, 3.9], rump: [3.9, 4, 3.2], sho: [4, 4.5, 3.4], lw: 1.65, lf: 1.55, reach: 6.4, rise: 14, nr: [3.2, 1.35], skull: 'sauro', sk: 6, skh: 4.8, skw: 1.7, tail: 14, tr: 2.5, drop: 4.6, curl: 1.4, stride: 2.6, turn: 0.86, look: -0.15, hat: [3, 6.4] },
@@ -13663,6 +13670,21 @@ const DINO_SKULL = {
     lip: [[0.04, 0.1], [0.2, 0.19], [0.42, 0.15], [0.7, 0.18], [0.96, 0.24]],
     jaw: [[0.88, 0.34], [0.76, 0.33], [0.5, 0.34], [0.2, 0.44], [0, 0.4], [-0.13, 0.26]],
     beak: [[0.7, -0.11], [0.96, -0.01], [1.05, 0.14], [1.02, 0.26], [0.7, 0.19]], under: [[0.7, 0.18], [0.99, 0.25], [0.92, 0.35], [0.7, 0.34]] },
+  // a Parasaurolophus's: the same bill on a slimmer face, and a long hollow crest (`tube`, in the
+  // second colour) swept up off the brow and back over the neck, banded, round at its end
+  para: { narrow: 0.38, flare: 0.3, eye: [0.2, -0.12], nose: [0.72, -0.02], crown: [0.36, -0.44],
+    top: [[-0.13, -0.12], [-0.07, -0.36], [0.04, -0.48], [0.18, -0.52], [0.32, -0.46], [0.46, -0.3], [0.6, -0.17], [0.78, -0.1], [0.96, 0], [1.04, 0.14]],
+    lip: [[0.04, 0.1], [0.2, 0.19], [0.42, 0.15], [0.7, 0.18], [0.96, 0.24]],
+    jaw: [[0.88, 0.34], [0.76, 0.33], [0.5, 0.34], [0.2, 0.44], [0, 0.4], [-0.13, 0.26]],
+    beak: [[0.7, -0.11], [0.96, -0.01], [1.05, 0.14], [1.02, 0.26], [0.7, 0.19]], under: [[0.7, 0.18], [0.99, 0.25], [0.92, 0.35], [0.7, 0.34]],
+    tube: [[0.5, -0.24, 0.5], [0.24, -0.5, 1.15], [-0.12, -0.8, 1.3], [-0.5, -1.03, 1.2], [-0.86, -1.13, 1.05], [-1.12, -1.08, 0.8]] },
+  // a Pachycephalosaurus's: short and deep, a great smooth `dome` in the second colour over the eyes [ahead, down, half
+  // length, half height], bone knobs in a ring round the back of it and nubs on the nose
+  pachy: { narrow: 0.5, eye: [0.32, -0.04], nose: [0.8, -0.04], dome: [0.16, -0.36, 0.44, 0.54], crown: [0.14, -0.82], bow: [-0.22, -0.3],
+    top: [[-0.13, -0.16], [-0.08, -0.38], [0.06, -0.5], [0.26, -0.5], [0.42, -0.4], [0.56, -0.28], [0.72, -0.2], [0.88, -0.12], [0.98, 0.04], [1, 0.2]],
+    lip: [[0.06, 0.12], [0.2, 0.21], [0.42, 0.17], [0.7, 0.2], [0.96, 0.26]],
+    jaw: [[0.86, 0.38], [0.74, 0.4], [0.5, 0.4], [0.2, 0.46], [0, 0.42], [-0.13, 0.26]],
+    beak: [[0.86, -0.13], [0.9, -0.1], [0.99, 0.04], [1.01, 0.2], [0.95, 0.28], [0.86, 0.22]], under: [[0.86, 0.22], [0.95, 0.26], [0.88, 0.38], [0.86, 0.38]] },
   // a Brachiosaurus's: a tall dome over the eyes, its nose on it, a short soft muzzle
   sauro: { narrow: 0.3, eye: [0.2, -0.12], nose: [0.6, -0.2],
     top: [[-0.13, -0.1], [-0.1, -0.36], [0.02, -0.58], [0.18, -0.72], [0.36, -0.7], [0.5, -0.46], [0.64, -0.26], [0.84, -0.2], [0.98, -0.06], [1.03, 0.1]],
@@ -13744,13 +13766,26 @@ function dinoHead(S, H, g, P, C, C2, N) {
   }
   if (K.crest) S.egg({ g: DG.body, m: tone(C, -0.24), reg: KR.ear, k: 0.3 }, H, [K.crest[0] * L, K.crest[1] * h - 0.2, 0], 1.2, 0.7, g.skw * 0.5);
   if (K.cheek) dinoFrill(S, H, g, P, C, C2);
+  if (K.tube) {
+    const c2 = dinoQuill(C, C2), dark = tone(c2, -0.28);
+    // the brow runs up into it in the coat, then it takes its own colour
+    S.tube({ g: DG.body, reg: KR.ear, k: 0.6, smooth: true, m: (x, y, z) => { const f = H.inv(x, y, z)[0] / L; return f > 0.2 ? C : f < -1.02 || (f < -0.24 && f > -0.94 && ((f + 2.02) % 0.32) < 0.11) ? dark : c2; } }, K.tube.map(([f, d]) => H([f * L, d * h, 0])), K.tube.map((q) => q[2]));
+  }
+  if (K.dome) {
+    // tipped forward, so it runs down into the brow; its foot shades into the coat
+    const [f, d, a, b] = K.dome, c2 = dinoQuill(C, C2), w = g.skw * 0.94, T = H.sub([f * L, d * h, 0], 0.3), rim = (t, s, e) => T([Math.cos(t) * a * L * e, h * 0.04 - (e - 1) * 1.2, s * Math.sin(t) * w * e]);
+    S.egg({ g: DG.body, reg: KR.ear, k: 0.9, smooth: true, m: (x, y, z) => { const v = T.inv(x, y, z)[1] / (b * h); return v > -0.14 ? C : v > -0.34 ? mix(C, c2, 0.5) : c2; } }, T, [0, 0, 0], a * L, b * h, w);
+    const knob = (q, e, r) => S.tube({ g: DG.body, m: KIN_HORN, reg: KR.ear, k: 0.1, smooth: true }, [q, e], [r, r * 0.55]);
+    for (const s of [-1, 1]) { for (const [t, r] of [[1.4, 0.36], [2.05, 0.42], [2.65, 0.46]]) knob(rim(t, s, 1), rim(t, s, 1.24), r); const n = [L * 0.68, -h * 0.25, s * g.skw * 0.3]; knob(H(n), H([n[0] + 0.2, n[1] - 0.4, n[2]]), 0.42); }
+    knob(rim(Math.PI, 1, 1), rim(Math.PI, 1, 1.24), 0.46);
+  }
   if (K.cap) for (const s of [-1, 1]) for (const q of [[[0, -0.34], [-0.26, -0.66]], [[0.04, 0.2], [-0.2, 0.52]]]) S.tube({ g: DG.gear, m: KIN_HORN, reg: KR.ear, smooth: true }, [at(...q[0], s * 0.86), at(...q[1], s * 1.3)], [0.85, 0.2]);
   const w = half(L * 0.94), eye = (s) => [L * K.eye[0], h * K.eye[1], s * half(L * K.eye[0]) * 0.96];
   return {
     H, mask, eyes: [eye(1), eye(-1)], lipC: K.bill && tone(K.bill, -0.4), open: jo > 0, teeth: K.teeth || !K.nose, peek: jo || !K.peek ? [] : K.peek.map((t) => [L * t, h * 0.24, half(L * t)]),
     nostrils: [1, -1].map((s) => (K.nose ? [L * K.nose[0], h * K.nose[1], s * half(L * K.nose[0]) * 0.7] : [L * 0.88, -h * 0.16, s * w * 0.75])),
     mouth: K.lip.map(([f, d]) => [f * L, d * h, half(f * L)]), mouthF: [...K.lip].reverse().map(([f, d]) => [f * L, d * h, -half(f * L)]), tip: [L * 1.02, K.lip[K.lip.length - 1][1] * h, 0],
-    crown: K.cheek ? (P.front ? [-0.4, -h * 1.02, 0] : [-5.8, -h * 1.12, 0]) : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? [-2.6, -h * 0.72, 4] : g.wings === 'skin' ? [-L * 0.02, -h * 0.1, g.skw] : [-L * 0.02, -h * 0.5, g.skw * 0.7], snout: [L * 0.8, 0, 0], sl: L * 0.32,
+    crown: K.cheek ? (P.front ? [-0.4, -h * 1.02, 0] : [-5.8, -h * 1.12, 0]) : K.crown ? [K.crown[0] * L, K.crown[1] * h, 0] : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? [-2.6, -h * 0.72, 4] : K.bow ? [K.bow[0] * L, K.bow[1] * h, g.skw * 0.8] : g.wings === 'skin' ? [-L * 0.02, -h * 0.1, g.skw] : [-L * 0.02, -h * 0.5, g.skw * 0.7], snout: [L * 0.8, 0, 0], sl: L * 0.32,
   };
 }
 // A TRICERATOPS'S FRILL AND HORNS: a round shield swept up and back off the brow, two halves folded along a ridge down
@@ -15081,10 +15116,10 @@ const kmKey = (k) => kinKey(k) + '|' + k.name;
 const kmDirty = () => !!kmDraft && kmKey(kmDraft) !== kmSaved;
 const myKinHome = () => cleanKinHome(home && home.kin);
 // a breed's name on its tile: a word too long for one breaks at a soft hyphen (the kept name has none)
-const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph').replace('Archaeopteryx', 'Archaeo\u00adpteryx').replace('Brachiosaurus', 'Brachio\u00adsaurus').replace('Amargasaurus', 'Amarga\u00adsaurus').replace('Spinosaurus', 'Spino\u00adsaurus').replace('Tupandactylus', 'Tupan\u00addactylus').replace('Quetzalcoatlus', 'Quetzal\u00adcoatlus').replace('Tropeognathus', 'Tropeo\u00adgnathus');
+const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph').replace('Archaeopteryx', 'Archaeo\u00adpteryx').replace('Brachiosaurus', 'Brachio\u00adsaurus').replace('Amargasaurus', 'Amarga\u00adsaurus').replace('Spinosaurus', 'Spino\u00adsaurus').replace('Parasaurolophus', 'Parasau\u00adrolophus').replace('Pachycephalosaurus', 'Pachy\u00adcephalo\u00adsaurus').replace('Tupandactylus', 'Tupan\u00addactylus').replace('Quetzalcoatlus', 'Quetzal\u00adcoatlus').replace('Tropeognathus', 'Tropeo\u00adgnathus');
 const kinDefault = (sp) => { const S = KIN_SPECIES[sp], f = S.forms[0]; return cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] }); };
 // a dinosaur's by its animal, its group holding several
-const KM_SECOND_OF = { Mosasaurus: 'Ridge and fin', Plesiosaurus: 'Markings', Anomalocaris: 'Flaps', Pteranodon: 'Crest', Tupandactylus: 'Crest', Quetzalcoatlus: 'Crest', Tropeognathus: 'Crests', Spinosaurus: 'Sail', Triceratops: 'Frill', Stegosaurus: 'Plates', Diplodocus: 'Spines', Amargasaurus: 'Spines' };
+const KM_SECOND_OF = { Mosasaurus: 'Ridge and fin', Plesiosaurus: 'Markings', Anomalocaris: 'Flaps', Pteranodon: 'Crest', Tupandactylus: 'Crest', Quetzalcoatlus: 'Crest', Tropeognathus: 'Crests', Spinosaurus: 'Sail', Triceratops: 'Frill', Stegosaurus: 'Plates', Parasaurolophus: 'Crest', Pachycephalosaurus: 'Dome', Diplodocus: 'Spines', Amargasaurus: 'Spines' };
 const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Farmbot: 'Band', Xeno: 'Ribs', Microduck: 'Trim', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Crab: 'Spots' };
 function openKinMaker(id) {
   if (!home) { openMaker(true); return; }

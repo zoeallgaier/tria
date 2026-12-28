@@ -1,5 +1,25 @@
 # Kin, your Mini's companion
 
+## The Parasaurolophus and the Pachycephalosaurus (2026-12-28)
+
+Zoe: "add parasaurolophus kin and another unique ornithiscian you feel confident designing
+well". Breeds of the Ornithischian, both a biped's plan for what they wear, as the Maiasaura is:
+
+- **The Parasaurolophus** (back after 2026-12-27, a new drawing): the Maiasaura's rig (`fx` `hadro`),
+  a slimmer face and the long crest, a skull's `tube` (ahead, down, girth). The brow runs up into it in
+  the coat, then it is banded in the second colour. All one thickness and colour it was a snorkel.
+  Orange and Blue to start. One kept from before comes back as itself (`KIN_MERGED`); one saved again
+  since the 27th was saved as a Maiasaura and stays one.
+- **The Pachycephalosaurus**: up on two legs, the theropods' rig (`fx` `thero`), stout, with small
+  arms and a beak. Its `dome` is the second colour, tipped forward into the brow and shaded into the coat
+  at its foot, with separate bone knobs round the back and on the nose. A level rim was a hard hat, and
+  knobs that touched were a headband. Yellow and Red, spotted, to start.
+- The second colour is called Crest and Dome in the maker and can be picked on a Solid coat.
+- A skull's own `crown` and `bow` are where its hat and bow go.
+
+Checked headless in WebKit: 1,766 drawings (every pose, pattern, wear, eye and body), none threw, none
+cut off, and the 237 other breeds the same pixel for pixel.
+
 ## The Mosasaurus, the Plesiosaurus and the Anomalocaris (2026-12-28)
 
 Zoe: "add mososaurus, plesiosaurus, anomalocaris". The first two were taken out the day before (below) and
@@ -208,7 +228,7 @@ eleven species are five now, each animal a breed of its group, as the big cats a
 
 - **Theropod**: T. rex, Allosaurus, Spinosaurus, Utahraptor, Velociraptor, Archaeopteryx
 - **Sauropod**: Brachiosaurus, Diplodocus, Amargasaurus, Patagotitan
-- **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura
+- **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura, Parasaurolophus, Pachycephalosaurus
 - **Pterosaur**: Pteranodon, Tupandactylus, Quetzalcoatlus, Tropeognathus
 - **Marine**: Ammonite, Mosasaurus, Plesiosaurus, Anomalocaris
 
@@ -290,7 +310,7 @@ their own, `dinoFour` (`fx` `cera`, `hadro`, `sauro`).
 - **The Brachiosaurus**: a curved neck, tall forelegs and a sloping back, a dome over the
   eyes with its nose on it, round dapples (`dinoRexCoat`'s `round`).
 - New ones start with Big eyes; a kept one keeps its own.
-- **The Parasaurolophus is gone.** A kept one comes back a Maiasaura, the other duckbill,
+- **The Parasaurolophus is gone** (it came back 2026-12-28, at the top). A kept one comes back a Maiasaura, the other duckbill,
   its name, coat and eyes kept (`KIN_RENAMED`). 77 species now.
 
 ## The other theropods, redrawn (2026-12-27)
