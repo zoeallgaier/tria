@@ -245,6 +245,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The Goblin** (2026-12-28): Mythical, one breed, on its own upright rig (`goblinRig`, `goblinFace`, `goblinOn`); its second
+  colour is its shorts, its ears wag. 71 species.
 - **The Umbra** (2026-12-28) is Tria's own night creature, beside the Xeno: Lantern, Halo, Prowler, on its own rig
   (`umbraRig`), a round face, soft ears, a light. Nothing of a dinosaur in it: no snout, jaw, neck, claws or fins. 70 species.
 - **The water Kin's finish** (2026-12-28): the same drawings, lit in the dinosaurs' five shades (`kinLit`), swimming in eight (`KIN_BEATS`). A finish, never a redesign.
@@ -317,7 +319,7 @@ The bullets below are what to know before you open it.
 - **A Kin is never hidden behind its Mini** (2026-12-20): `kinCover` measures it
   off the sprites each frame (`F.hid`), so a new body plan is covered for free;
   stopped it settles at `KIN_SPOTS`, walking it heels out (`F.heel`).
-- **Mythical** (2026-12-20, was "Mini City's own"): Dragon, Xeno, Umbra.
+- **Mythical** (2026-12-20, was "Mini City's own"): Dragon, Xeno, Umbra, Goblin.
   **No Farmbot, no Microduck** (2026-12-28): a kept one is a Firefly or a Duck (`KIN_RENAMED`).
 - **No label line over a group in the Kin maker** (2026-12-28): `kmGroup`'s `label` is only for VoiceOver.
 

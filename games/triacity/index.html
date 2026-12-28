@@ -10653,6 +10653,14 @@ const KIN_SPECIES = {
       ['Halo', KB({ fx: 'umbra' }), ['Plum', 'Amber', 'glow'], 'Halo umbra'],
       ['Prowler', KB({ fx: 'umbra' }), ['Abyss', 'Rose', 'glow'], 'Prowler umbra'],
     ] },
+  // the Goblin (2026-12-28, Zoe: "add a silly little goblin"): all ears, nose and feet, in scruffy shorts (the second
+  // colour), on a rig of its own (goblinRig)
+  Goblin: { plan: 'biped', sound: 'note', treat: 'bug', flav: ['tongue', 'groom', 'sniff', 'bow', 'yawn', 'wag'], line: 'Took your left sock. Left you a shiny rock.',
+    coats: [['#86b84a', 'Pickle'], ['#5f8f4e', 'Bog'], ['#b4c65a', 'Slime'], ['#5fa58c', 'Pond'], ['#c98f6a', 'Clay'], ['#a78bb8', 'Turnip'], ['#e0cfa6', 'Mushroom'], ['#8a5a3c', 'Sack'], ['#c2553a', 'Rust'], ['#dba83c', 'Mustard'], ['#5a6a94', 'Denim']],
+    patterns: ['warts', 'belly', 'solid'], names: ['Pickle', 'Grub', 'Snaggle', 'Boggle', 'Nib', 'Gubbins', 'Mugwort', 'Turnip'],
+    forms: [
+      ['Goblin', KB({ fx: 'goblin' }), ['Pickle', 'Sack', 'warts'], 'Goblin'],
+    ] },
 };
 const KIN_NAMES = Object.keys(KIN_SPECIES);
 const KIN_PATTERN_NAME = { solid: 'Solid', twotone: 'Two tone', patches: 'Patches', spots: 'Spots', mask: 'Mask', tabby: 'Tabby', tuxedo: 'Tuxedo', calico: 'Calico', points: 'Points', socks: 'Socks', muzzle: 'Muzzle', panda: 'Panda',
@@ -10784,6 +10792,7 @@ const KIN_EYE_ART = {
   fish: { s: ['.R.', 'RPR', '.R.'], b: ['.R.', 'RPR', '.R.'], ringed: true },
   turret: { s: ['.R.', 'RPR', '.R.'], b: ['.R.', 'RPR', '.R.'], ringed: true },
   bug: { s: ['PP', 'PP', 'II'], b: ['PP', 'PP', 'II'] },
+  goggle: { s: ['III', 'IPI', 'III'], b: ['III', 'IPI', 'III'], d: ['.II.', 'IPPI', 'IPPI', '.II.'], far: ['III', 'IPI', 'III'], ringed: true },
 };
 // a dinosaur's, on its own narrower head: three wide, whatever its kind
 const KIN_EYE_DINO = ['WPP', 'PPP', 'III'];
@@ -10806,7 +10815,7 @@ const KIN_EYE_OF = {
   Crab: ['fish'], Goldfish: ['fish'], Pufferfish: ['fish'], Seahorse: ['fish'],
   Theropod: ['round', '#e0a030', { Therizinosaurus: ['doe', '#8a4e22'] }], Sauropod: ['doe', '#8a4e22'], Ornithischian: ['doe', '#8a4e22'], Pterosaur: ['round', '#d9601e'], Marine: ['bar', '#f0c23a', { Mosasaurus: ['round', '#e0a030'], Plesiosaurus: ['doe', '#8a4e22'] }],
   Butterfly: ['small'], Moth: ['small'], Bee: ['bug'], Dragonfly: ['bug', '#3aa89a'], Firefly: ['bug'], Spider: ['bug'],
-  Dragon: ['slit', '#f0c23a'], Xeno: ['small'], Umbra: ['lamp', '#fff2b8'],
+  Dragon: ['slit', '#f0c23a'], Xeno: ['small'], Umbra: ['lamp', '#fff2b8'], Goblin: ['goggle', '#ffe066'],
 };
 const kinEyeKind = (k) => { const a = KIN_EYE_OF[k.species] || ['button'], [art, iris] = (a[2] && a[2][k.form]) || a; return { art: KIN_EYE_ART[art], iris: iris || null }; };
 // the head an eye goes on is a grown animal's (a primate is drawn small and scaled up, so its eye is a small one)
@@ -10842,7 +10851,7 @@ function kinEye(p, x, y, k, has, bg, eyeC, wink, dir = -1) {
   const lash = k.eyes === 'Lashes';
   // where a width starts: an odd one on the eye's middle, an even one growing outward, so two eyes mirror
   const from = (w) => (w % 2 ? x - (w >> 1) : dir < 0 ? x - w / 2 : x - w / 2 + 1);
-  const n = big && !dino ? 4 : 3, a = from(n), out = dir < 0 ? 0 : n - 1;
+  const n = big && (!dino || (kind.art.far && dir < 0)) ? 4 : 3, a = from(n), out = dir < 0 ? 0 : n - 1;
   if (happy || closed) {
     // an arch when it's happy, a line for a blink, a sagging curve asleep; wider on a big head
     for (let i = 0; i < n; i++) { const end = !i || i === n - 1; put(a + i, y + (happy ? (end ? 1 : 0) : asleep ? (end ? 0 : 1) : 1), ink); }
@@ -10856,7 +10865,7 @@ function kinEye(p, x, y, k, has, bg, eyeC, wink, dir = -1) {
     return;
   }
   const st = KIN_EYE_STYLE[k.eyes];
-  const rows = dino ? (st ? st.d : KIN_EYE_DINO) : (st || kind.art)[big ? 'b' : 's'], w = rows[0].length, x0 = from(w), y0 = y + 2 - rows.length;
+  const rows = dino ? (st ? st.d : (dir > 0 && kind.art.far) || kind.art.d || KIN_EYE_DINO) : (st || kind.art)[big ? 'b' : 's'], w = rows[0].length, x0 = from(w), y0 = y + 2 - rows.length;
   // a small bead wears a glint in its corner on a dark coat only: on a pale one the white eats the bead's own corner
   const spark = !big && !st && rows === KIN_EYE_ART.button.s && lum(bg) < 0.36;
   rows.forEach((row, j) => { for (let i = 0; i < w; i++) if (C[row[i]]) put(x0 + i, y0 + j, spark && !i && !j ? KIN_WHITE : C[row[i]]); });
@@ -13848,7 +13857,7 @@ function dinoPaint(p, G, D, parts, o) {
       const up = belly ? ny : -ny, low = belly ? -ny : ny * 0.93 + nx * (myth ? 0.8 : 0.42), s = along(mx, my, mz), jag = hash(Math.floor(s * 1.6), 7, 3) - 0.5;
       const under = c === 'coat' && P.reg !== KR.head && low > 0.44 + jag * 0.12;
       c = C;
-      if (pale && (under || P.m === 'jaw')) c = myth && under && ((s % 1.7) + 1.7) % 1.7 < 0.5 ? tone(pale, -0.13) : pale;
+      if (pale && (under || P.m === 'jaw')) c = myth && !o.imp && under && ((s % 1.7) + 1.7) % 1.7 < 0.5 ? tone(pale, -0.13) : pale;
       // a dragon's scales, a light tip to each, laid like bricks from the spine down; a Xeno's ribs, bars round the
       // flank and the throat, never over its back
       else if (myth) {
@@ -13873,6 +13882,7 @@ function dinoPaint(p, G, D, parts, o) {
         }
       }
     } else if (typeof c === 'function') c = c(mx, my, mz, nx, ny, nz) || C;
+    if (o.warts && c === C && (P.m === 'coat' || P.m === 'jaw') && o.warts(mx, my, mz, P.reg === KR.head)) c = tone(C, lum(C) > 0.7 ? -0.24 : -0.3);
     if (P.raw) { p.put(x, y, c, P.reg); continue; }
     // each shade is a flat band; only in the thin strip where two meet do their pixels alternate
     v += (x + y) & 1 ? 0.035 : -0.035;
@@ -13925,6 +13935,8 @@ const DINO_SHAPE = {
   Lantern: { myth: true, kind: 'lantern', u: 2.2, yaw: 0.4, head: [5, 4.7, 5.6], body: [3.4, 4.1, 3.6], lift: 1.8, ears: [[-0.1, -0.62, 0.56], [-0.2, -1.2, 0.86], [-0.34, -1.72, 1.04]], earR: [1.9, 1.35, 0.34], stalk: 1, stride: 1.7, room: 44, turn: 1.35, look: 0.2, hat: [5, 8.6] },
   Halo: { myth: true, kind: 'halo', u: 2.2, yaw: 0.4, head: [4.6, 4.4, 5.1], body: [2.9, 4.4, 3], lift: 5, hover: 1, ears: [[-0.3, -0.4, 0.7], [-0.5, -0.42, 1.2], [-0.7, 0.1, 1.5], [-0.8, 0.8, 1.44]], earR: [1.25, 1.1, 0.85, 0.5], bead: 0.85, ring: 7, stride: 2.4, room: 30, turn: 1.35, look: 0.2, hat: [4.6, 8] },
   Prowler: { myth: true, kind: 'prowl', u: 2.2, yaw: 0.3, head: [3.9, 3.8, 4.5], hy: 7.4, bl: 4.5, ears: [[-0.1, -0.5, 0.56], [-0.16, -1.24, 0.8], [-0.26, -2, 0.94]], earR: [1.8, 1.3, 0.3], stride: 2.3, room: 28, turn: 1.12, look: 0.4, hat: [4.4, 8] },
+  // the Goblin (goblinRig): `hip` its hip's height, `gut` its belly [half length, depth, width], `sk` a head as big as the rest of it
+  Goblin: { myth: true, imp: true, u: 2, hip: 3.7, gut: [3.4, 3.1, 3.3], th: 1.15, sh: 0.85, skull: 'goblin', sk: 6.8, skh: 7, skw: 3.9, stride: 2.3, room: 24, turn: 1.34, look: 0, hat: [4.6, 8.6] },
   // the sea (dinoSwim, dinoAnomalo), `yaw` how far each turns to you
   Mosasaurus: { u: 2.1, yaw: 0.3, at: 10, bl: 5, rib: [7.6, 3.9, 3.7], rump: [4.4, 3, 2.7], sho: [4, 3.4, 3.1], reach: 3.4, rise: 1.2, nr: [3.1, 2.5], skull: 'mosa', sk: 11, skh: 6.4, skw: 2.6, tail: 19, tr: 2.5, lift: 1.6, droop: 3.4, sway: 2.2, fluke: true, ridge: true, edge: 6.6, pad: [[8.8, 4.2], [6.8, 3.6]], stride: 3, turn: 0.9, look: 0, hat: [3.6, 7.4] },
   Plesiosaurus: { u: 2.1, yaw: 0.3, at: 10, edge: 4.6, bl: 4.6, rib: [6.8, 4.2, 4.2], rump: [3.8, 3.2, 3], sho: [3.6, 3.5, 3.2], reach: 11.4, rise: 11, nr: [2.6, 1.2], skull: 'plesio', sk: 6, skh: 4.8, skw: 1.8, tail: 13, tr: 2, lift: 0.4, droop: 0.4, sway: 1.4, pad: [[10, 4.2], [8.6, 3.8]], stride: 3, turn: 0.9, look: 0, hat: [3, 6.4] },
@@ -13995,6 +14007,11 @@ const DINO_SKULL = {
     top: [[-0.14, -0.1], [-0.1, -0.36], [0.02, -0.54], [0.2, -0.6], [0.38, -0.52], [0.56, -0.36], [0.74, -0.25], [0.9, -0.16], [1, -0.02], [1.03, 0.1]],
     lip: [[0.06, 0.1], [0.22, 0.2], [0.44, 0.16], [0.7, 0.18], [1, 0.14]],
     jaw: [[0.95, 0.3], [0.78, 0.36], [0.5, 0.37], [0.22, 0.43], [0, 0.4], [-0.13, 0.26]] },
+  // a Goblin's: a wide flat turnip of a face, an underbite (goblinFace: its ears, its nose, its two odd teeth)
+  goblin: { gape: true, narrow: 0.42, eye: [0.66, -0.2], bald: true, nose: [0.9, 0], crown: [0.36, -0.62], bow: [0.1, -0.5], goblin: true,
+    top: [[-0.24, 0], [-0.2, -0.34], [-0.02, -0.56], [0.24, -0.66], [0.5, -0.64], [0.74, -0.5], [0.9, -0.28], [0.98, -0.04], [1, 0.12]],
+    lip: [[0.5, 0.02], [0.6, 0.12], [0.74, 0.22], [0.88, 0.29], [0.98, 0.31]],
+    jaw: [[1, 0.4], [0.86, 0.5], [0.56, 0.54], [0.2, 0.5], [0, 0.4], [-0.18, 0.24]] },
   rex: { gape: true, narrow: 0.34, eye: [0.27, -0.2],
     top: [[-0.13, -0.2], [-0.05, -0.42], [0.09, -0.53], [0.29, -0.54], [0.37, -0.47], [0.47, -0.36], [0.7, -0.38], [0.87, -0.31], [0.97, -0.17], [1, 0]],
     lip: [[0.04, 0.07], [0.2, 0.17], [0.42, 0.13], [0.7, 0.18], [0.97, 0.12]],
@@ -14128,7 +14145,7 @@ const DINO_BEAK = '#ead29c', KIN_TONGUE = '#e07f98';
 /* A HEAD in the frame H: the skull lofted on its profile and melted into the neck, a jaw that swings on its hinge, the
    dark of the mouth between them and a tongue, then each kind's own. Gives the face its places */
 function dinoHead(S, H, g, P, C, C2, N) {
-  const L = g.sk, h = g.skh, K = DINO_SKULL[g.skull], jo = P.open * (g.wings === 'skin' ? 0.55 : 1), sc = (q) => q.map(([f, d]) => [f * L, d * h]);
+  const L = g.sk, h = g.skh, K = DINO_SKULL[g.skull], jo = P.open * (g.wings === 'skin' ? 0.55 : K.goblin ? 0.8 : 1), sc = (q) => q.map(([f, d]) => [f * L, d * h]);
   const half = (f) => g.skw * (1 - K.narrow * clamp01((f / L - 0.3) / 0.28) + (K.flare || 0) * clamp01((f / L - 0.66) / 0.2));
   const lip = [[-0.13, 0.12], ...K.lip, [1, K.lip[K.lip.length - 1][1]]], hinge = [-0.02 * L, 0.1 * h, 0], J = H.sub(hinge, jo), jq = (q) => q.map(([f, d]) => [f - hinge[0], d - hinge[1]]);
   const bill = K.bill || DINO_BEAK, b0 = K.beak ? Math.min(...K.beak.map((q) => q[0])) : 9, shell = dinoShell(C, C2);
@@ -14143,7 +14160,7 @@ function dinoHead(S, H, g, P, C, C2, N) {
   if (!K.beak && !K.bald && (!g.wings || g.myth)) for (const s of [-1, 1]) S.egg({ g: DG.body, m: 'coat', reg: KR.head, k: 0.4, bare: true }, H, [L * K.eye[0] + 0.3, h * (K.eye[1] - 0.24), s * g.skw * 0.74], L * 0.12, h * 0.07, g.skw * 0.24);
   const chin = [[-0.13, 0.26], ...[...K.jaw].reverse().slice(1), [1, K.jaw[0][1] - 0.08]].sort((a, b) => a[0] - b[0]).map(([f, d]) => [f, d + (jo && K.bill && g.wings === 'skin' && f > 0.4 ? 0.07 : 0) + (gape ? 0.07 * clamp01((f - 0.1) / 0.3) : 0)]);
   const gum = lip.map(([f, d]) => [f, d + 0.015]);
-  S.loft({ g: DG.jaw, m: 'jaw', reg: KR.head, k: 0.4, over: lined(J, hinge) }, J, jq(sc(gum)), jq(sc(chin)), (f) => half(f + hinge[0]) * 0.93);
+  S.loft({ g: K.goblin && !jo ? DG.body : DG.jaw, m: 'jaw', reg: KR.head, k: 0.4, over: lined(J, hinge) }, J, jq(sc(gum)), jq(sc(chin)), (f) => half(f + hinge[0]) * 0.93);
   if (jo && g.wings === 'skin') {
     // a bill opens on air: the lining is only at the back, a web of cheek between the two halves whose edge curves in,
     // with a short pointed tongue lying on the lower one (stretched to the tips it was a red slab with a square front)
@@ -14176,6 +14193,7 @@ function dinoHead(S, H, g, P, C, C2, N) {
   if (K.cheek) dinoFrill(S, H, g, P, C, C2);
   if (K.horns) drakeHorns(S, at, K, C, C2);
   if (K.shell) xenoDome(S, H, g, K, C);
+  if (K.goblin) goblinFace(S, g, H, at, (f, d, w) => J([f * L - hinge[0], d * h - hinge[1], w * g.skw]), P, C);
   if (K.tube) {
     const c2 = dinoQuill(C, C2), dark = tone(c2, -0.28);
     // the brow runs up into it in the coat, then it takes its own colour
@@ -14191,11 +14209,12 @@ function dinoHead(S, H, g, P, C, C2, N) {
   }
   if (K.cap) for (const s of [-1, 1]) for (const q of [[[0, -0.34], [-0.26, -0.66]], [[0.04, 0.2], [-0.2, 0.52]]]) S.tube({ g: DG.gear, m: KIN_HORN, reg: KR.ear, smooth: true }, [at(...q[0], s * 0.86), at(...q[1], s * 1.3)], [0.85, 0.2]);
   const w = half(L * 0.94), eye = (s) => [L * K.eye[0], h * K.eye[1], s * half(L * K.eye[0]) * 0.96];
+  const grin = K.goblin && ((t) => { const [f, d, w] = goblinOn(0.29 - 0.19 * t * t, t * 0.74); return [f * L, d * h, w * g.skw]; });
   return {
-    H, mask, eyes: [eye(1), eye(-1)], lipC: K.bill && tone(K.bill, -0.4), grin: K.grin, open: jo > 0, teeth: K.teeth || !K.nose, peek: jo || !K.peek ? [] : K.peek.map((t) => [L * t, h * 0.24, half(L * t)]),
+    H, mask, both: K.goblin, eyes: grin ? [0.5, -0.5].map((w) => { const [f, d, z] = goblinOn(-0.16, w); return [f * L, d * h, z * g.skw]; }) : [eye(1), eye(-1)], lipC: K.bill && tone(K.bill, -0.4), grin: K.grin, open: jo > 0, teeth: K.teeth || !K.nose, peek: jo || !K.peek ? [] : K.peek.map((t) => [L * t, h * 0.24, half(L * t)]),
     nostrils: K.bald ? [] : [1, -1].map((s) => (K.nose ? [L * K.nose[0], h * K.nose[1], s * half(L * K.nose[0]) * 0.7] : [L * 0.88, -h * 0.16, s * w * 0.75])),
     gape: gape ? { up: [0.36, 0.5, 0.64, 0.78, 0.95].map((f) => H([f * L, lipAt(f) * h, half(f * L)])), low: [0.46, 0.6, 0.74, 0.86].map((f) => J([f * L - hinge[0], lipAt(f) * h - hinge[1], half(f * L) * 0.93])) } : null,
-    mouth: K.lip.map(([f, d]) => [f * L, d * h, half(f * L)]), mouthF: [...K.lip].reverse().map(([f, d]) => [f * L, d * h, -half(f * L)]), tip: [L * 1.02, K.lip[K.lip.length - 1][1] * h, 0],
+    mouth: grin ? [0.95, 0.75, 0.55, 0.35, 0.18].map(grin) : K.lip.map(([f, d]) => [f * L, d * h, half(f * L)]), mouthF: grin ? [-0.18, -0.35, -0.55, -0.75, -0.95].map(grin) : [...K.lip].reverse().map(([f, d]) => [f * L, d * h, -half(f * L)]), tip: grin ? grin(0) : [L * 1.02, K.lip[K.lip.length - 1][1] * h, 0],
     crown: K.cheek ? (P.front ? [-0.4, -h * 1.02, 0] : [-6.7, -h * 1.42, 0]) : K.crown ? [K.crown[0] * L, K.crown[1] * h, 0] : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? [-2.6, -h * (P.front ? 0.72 : 0.94), 4] : K.bow ? [K.bow[0] * L, K.bow[1] * h, g.skw * 0.8] : g.wings === 'skin' ? [-L * 0.02, -h * 0.1, g.skw] : [-L * 0.02, -h * 0.5, g.skw * 0.7], snout: [L * 0.8, 0, 0], sl: L * 0.32,
   };
 }
@@ -14651,13 +14670,13 @@ function dinoFace(p, D, G, F, k, S, has, C, keepC, front) {
   if (F.stalks) {
     F.stalks.forEach((q, i) => { const v = D.at(F.H(q)); kinStalkEye(p, Math.round(v[0]), Math.round(v[1]), k, has, C, keepC, i && k.eyes === 'Wink'); });
     const v = D.at(F.H(F.cheek)); kinCheek(safe, Math.round(v[0]), Math.round(v[1]), k, 1);
-  } else F.eyes.slice(0, 1).forEach((q) => {
-    const [x, y] = seen(q), bg = (p.wasReg[y * p.W + x] === KR.head && dinoRamp(F.mask || C)[3]) || C, eyeC = kinEyeOn(bg, S), dir = -1;
+  } else F.eyes.slice(0, F.both && front ? 2 : 1).forEach((q, i) => {
+    const [x, y] = seen(q), bg = (p.wasReg[y * p.W + x] === KR.head && dinoRamp(F.mask || C)[3]) || C, eyeC = kinEyeOn(bg, S), dir = i ? 1 : -1;
     // the socket: a shade round the eye, darkest over it as a brow
     const calm = !(has('happy') || k.eyes === 'Happy' || has('blink') || has('sleep'));
     for (let b = -2; b <= 2; b++) for (let a = -2; a <= 3; a++) { const j = (y + b) * p.W + x + a; if (p.reg[j] !== KR.head || (a - 0.5) ** 2 / 6.6 + b * b / 5 > 1) continue; const cc = p.col[j] === p.was[j] ? dinoRamp(F.mask || C)[b < -1 && calm ? 1 : 2] : null; if (cc) { p.col[j] = p.was[j] = cc; } }
-    kinEye(p, x, y, k, k.body === 'One eye' ? shut : has, bg, eyeC, front && k.eyes === 'Wink', dir);
-    kinCheek(safe, x - 1, y + 3, k, dir);
+    kinEye(p, x, y, k, k.body === 'One eye' ? shut : has, bg, eyeC, front && k.eyes === 'Wink' && (F.both ? i === 1 : true), dir);
+    kinCheek(safe, x + dir, y + 3, k, dir);
     keepC.push(eyeC);
   });
   if (k.body === 'Grey muzzle') { const c = D.at(F.H(F.snout)), r = F.sl * D.u; kinTint(p, [KR.head], (x, y) => (x - c[0]) ** 2 + (y - c[1]) ** 2 < r * r, (x, y, col) => mix(col, '#dcd9d2', 0.55)); for (let i = 0; i < p.col.length; i++) if (p.reg[i] === KR.head) p.was[i] = p.col[i]; }
@@ -15023,7 +15042,86 @@ function umbraFace(p, D, G, F, k, S, has, C, keepC, front) {
   keepC.push(ink, eyeC, KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_TONGUE, kinIrisHex(k), '#a8664a', '#f6b8c6');
 }
 
-const DINO_RIG = { drake: dinoFour, wyvern: dinoThero, xeno: dinoThero, umbra: umbraRig, swim: dinoSwim, anomalo: dinoAnomalo, thero: dinoThero, ptero: dinoThero, archaeo: dinoThero, hadro: dinoFour, cera: dinoFour, sauro: dinoFour, stego: dinoFour, ankylo: dinoFour };
+/* THE GOBLIN (2026-12-28, Zoe: "add a silly little goblin"): knee high and half of it head. Great leaf ears, a long
+   droopy nose, two odd teeth up out of an underbite, a pot belly in scruffy shorts, long arms and bare feet too big for
+   it. It stands up straight, so it has a rig of its own: one frame at the hips that leans, everything above set in it.
+   It has no tail, so what wags is its ears */
+// the round front of its face (its jaw hangs off it when it opens): where (down, out) lands on it, as dinoHead's `at` has it
+const GOBLIN_EGG = [0.42, -0.04, 0.55, 0.56];
+const goblinOn = (d, w, r = 0) => [GOBLIN_EGG[0] + GOBLIN_EGG[2] * Math.sqrt(Math.max(0.02, 1 - ((d - GOBLIN_EGG[1]) / GOBLIN_EGG[3]) ** 2 - w * w)) + r, d, w];
+function goblinFace(S, g, H, at, jaw, P, C) {
+  const lie = P.base === 'lie' || P.base === 'sleep', perk = P.wag ? 0.34 : P.has('happy') || P.base === 'beg' ? 0.2 : lie ? -0.3 : 0, pink = mix(C, '#f59aa0', 0.72);
+  const [f0, d0, a0, b0] = GOBLIN_EGG, L = g.sk, h = g.skh, o = { g: DG.body, m: 'coat', reg: KR.head, k: 1, bare: true };
+  if (P.open) S.egg(o, H, [f0 * L, -0.2 * h, 0], a0 * L, 0.4 * h, g.skw); else S.egg(o, H, [f0 * L, d0 * h, 0], a0 * L, b0 * h, g.skw);
+  for (const s of [-1, 1]) {
+    // an ear: a long leaf out and back, a paler pink hollow in it, and a bite out of the near one
+    const e = DG.gear + (s > 0 ? 2 : 0), dim = s < 0 && !P.front ? 0.2 : 0, q = (f, d, w) => at(f - (P.front ? 0 : 0.3 * (w - 0.8)), d - (perk + (P.front ? 0 : 0.16)) * (w - 0.8), w * s);
+    const leaf = [q(0.42, -0.3, 0.84), q(0.24, -0.5, 1.3), q(0.02, -0.6, 1.8), q(-0.2, -0.62, 2.45), q(-0.02, -0.26, 1.98), ...(s > 0 ? [q(0.04, -0.24, 1.76), q(0.08, -0.04, 1.62)] : []), q(0.16, 0.04, 1.36), q(0.36, 0.16, 0.86)];
+    S.sheet({ g: e, m: C, reg: KR.ear, smooth: true, dim }, leaf, 0.42);
+    S.sheet({ g: e + 1, m: pink, reg: KR.ear, raw: true }, [q(0.5, -0.2, 0.96), q(0.36, -0.38, 1.36), q(0.1, -0.5, 2), q(0.24, -0.14, 1.5), q(0.46, 0.02, 0.98)], 0.3);
+  }
+  // its nose, down and a bit to one side
+  S.tube({ g: DG.gear + 5, m: mix(C, '#e8806a', 0.22), reg: KR.ear, k: 0.6, smooth: true }, [at(0.88, -0.16, 0), at(1.12, -0.12, 0), at(1.28, 0.02, 0)], [0.95, 0.88, 1.1]);
+  // one tooth and a bit of another, up over its lip
+  S.tube({ g: DG.gear + 7, m: KIN_WHITE, reg: KR.dot, k: 0.1, smooth: true }, P.open ? [jaw(0.86, 0.36, 0.62), jaw(0.9, 0.12, 0.66)] : [at(...goblinOn(0.27, 0.4, 0.06)), at(...goblinOn(0.08, 0.42, 0.12))], [0.5, 0.36]);
+  S.tube({ g: DG.gear + 7, m: KIN_WHITE, reg: KR.dot, k: 0.1, smooth: true }, P.open ? [jaw(0.86, 0.36, -0.5), jaw(0.9, 0.22, -0.5)] : [at(...goblinOn(0.26, -0.42, 0.06)), at(...goblinOn(0.18, -0.42, 0.1))], [0.4, 0.32]);
+  // three hairs (none through a hat: the hat is in the drawing's key, kinDinoPixels)
+  if (P.k.wear !== 'Santa hat') for (const [f, d, w] of [[-0.1, -0.98, 0.1], [0.22, -1.06, 0.34], [0.44, -0.92, -0.3]]) S.tube({ g: DG.gear + 8, m: tone(C, -0.5), reg: KR.ear, k: 0.1, smooth: true }, [at(0.2, -0.6, 0), at(0.2 + (f - 0.2) * 0.4, -0.84, w * 0.5), at(f, d, w)], [0.36, 0.3, 0.24]);
+}
+function goblinRig(S, g, P, C, C2) {
+  const { base, has, ph } = P, belly = P.belly, flat = base === 'lie' || base === 'sleep', sit = base === 'sit', walk = base === 'walk' && ph != null, bow = base === 'bow', sniff = base === 'sniff', hop = base === 'hop', beg = base === 'beg';
+  const up = beg || hop || (has('happy') && !flat && !sit), w = (ph || 0) * Math.PI * 2, [ga, gb, gw] = g.gut, br = P.breath ? 1.05 : 1;
+  const hy = flat ? -2.7 : sit ? -2 : -g.hip + (walk ? Math.cos(w * 2) * 0.34 : 0) - (beg ? 0.3 : 0), lean = flat ? 1.4 : bow ? 0.72 : sniff ? 0.46 : walk ? 0.14 : sit ? -0.06 : 0;
+  // hips and belly, one skin; below its waist (and up one brace) it is shorts
+  const B = dinoFrame([flat ? -3.4 : bow ? -1.4 : 0, hy, 0], lean), shorts = (x, y, z) => { const q = B.inv(x, y, z); return q[1] > -0.9 + Math.sin(q[2] * 2.4 + q[0]) * 0.18 ? (q[1] < -0.35 ? tone(C2, -0.26) : C2) : null; };
+  // (what shows of it through an open mouth is its throat)
+  const o = { g: DG.body, m: 'coat', reg: KR.body, k: 1.6, bare: true }, throat = dinoThroat(g, () => H, P.open), skin = (x, y, z) => (throat && throat(x, y, z)) || shorts(x, y, z);
+  S.egg({ ...o, over: shorts }, B, [-0.2, 0, 0], ga * 0.86, 1.9, gw * 0.94);
+  S.egg({ ...o, over: skin }, B, [0.25, -2.3, 0], ga * br, gb, gw * br);
+  // the head sits right on its shoulders (on the ground, ahead of them)
+  const sway = walk ? Math.sin(w) * 0.05 : 0, SH = B([0, -4.4, 0]), N = flat ? [SH[0] + 0.4, -g.skh * 0.55, 0] : B([-2.7 + (bow || sniff ? 0.8 : 0), -7.4 - (up ? 0.3 : 0) - P.open * 3.4 - (P.breath ? 0.25 : 0), 0]);
+  const H = dinoFrame(N, (flat ? 0 : lean * 0.6) + sway - (up ? 0.1 : 0) - P.open * 0.3, P.look);
+  S.tube({ ...o, over: throat }, [SH, flat ? H([1.4, 0.6, 0]) : B([0, -5.6, 0])], [1.7, 1.6]);
+  const face = dinoHead(S, H, g, P, C, C2);
+  for (const s of [-1, 1]) {
+    const near = s > 0, dim = near ? 0 : P.front ? 0.08 : 0.42, q = { g: near ? DG.near : DG.far, m: 'limb', reg: near ? KR.near : KR.far, k: 0.6, bare: true, dim }, nail = P.k.claws !== 'None' && KIN_POLISH_HEX(P.k), swing = walk ? Math.sin(w + (near ? 0 : Math.PI)) : 0;
+    // a leg, in its shorts to the knee, and a great flat foot with three toes. `T` is the way the foot points
+    const J = B([0, 0.5, s * 1.4]); let F, T = [1, 0], fz = s * (P.front ? 2 : 1.6), lift = 0;
+    if (belly) { F = [J[0] - 0.6 + (near ? 0 : 1.4), -6 - (near ? 0.8 : 0), fz]; T = [0.35, -0.94]; }
+    else if (flat) { F = [J[0] - 3.4, -0.9, fz]; T = [-0.96, 0.1]; }
+    else if (sit) { F = [J[0] + 3.4, -1.1, s * 2.3]; T = [0.5, -0.87]; }
+    else { let fx = near ? -0.5 : 0.7; if (P.front) fx = 0; if (walk) [fx, lift] = dinoStep(ph + (near ? 0 : 0.5), g.stride, 2.4); if (hop) lift = near ? 0.4 : 0.9; F = [(bow ? -1.4 : 0) + fx, -0.85 - lift, fz]; if (lift) T = [0.94, -0.34 + lift * 0.1]; }
+    const K = dinoBend(J, F, 1.9, 1.9, 1);
+    S.tube({ ...q, m: (x, y, z) => ((x - J[0]) ** 2 + (y - J[1]) ** 2 + (z - J[2]) ** 2 > 3.6 ? tone(C2, -0.26) : C2) }, [J, K], [g.th * 1.16, g.th * 1.12]);
+    S.tube(q, [K, F], [g.sh, g.sh * 0.86]);
+    const foot = (a, b, c) => [F[0] + T[0] * a - T[1] * b, Math.min(F[1] + T[1] * a + T[0] * b, -0.35), F[2] + c];
+    S.tube({ ...q, k: 0.9 }, [foot(-0.7, 0.1, 0), foot(1.5, 0.2, s * 0.2)], [0.86, 0.95]);
+    for (const c of [-0.85, 0, 0.85]) S.egg({ ...q, k: 0.2, m: nail || 'limb' }, dinoFrame(foot(c ? 2.2 : 1.9, 0.05, c + s * 0.2)), [0, 0, 0], 0.62, 0.56, 0.5);
+    // an arm, long and thin, and a big hand
+    const A = B([0.4, -3.9, s * gw * 0.86]), r = { ...q, g: near ? DG.arm : DG.armF }; let E, Q;
+    if (belly) { E = [A[0] + 0.4, -5.2, s * 3.2]; Q = [A[0] + 1, -7.4, s * 3.8]; }
+    else if (flat) { E = [A[0] + 1.6, -0.9, s * 4]; Q = [A[0] + 4.6, -0.8, s * 3.6]; }
+    else if (up) { E = [A[0] + 0.6, A[1] + 0.9, s * 5]; Q = [A[0] + 1.4, A[1] - 1.7 - (near ? 0.7 : 0), s * 6.6]; }
+    else if (sit) { E = [A[0] + 0.6, A[1] + 1.8, s * 3.6]; Q = [A[0] + 2.6, A[1] + 2.6, s * 2]; }
+    else if (bow) { E = [A[0] - (near ? 1.4 : -1), A[1] + 1.4, s * 3.8]; Q = near ? [A[0] - 3.6, A[1] - 0.6, s * 4] : [A[0] + 1.4, -1.6, s * 2.6]; }
+    else { E = [A[0] - 0.5 + swing * 1.3, A[1] + 1.9, s * 3.9]; Q = [E[0] + 0.7 + swing * 1.2, E[1] + 1.7 - Math.abs(swing) * 0.5, s * 4.1]; }
+    S.tube(r, [A, E, Q], [0.86, 0.68, 0.62]);
+    S.egg({ ...r, k: 0.5 }, dinoFrame(Q), [0.1, 0.1, 0], 0.95, 0.95, 0.8);
+    const y = up || belly ? -1 : 1; for (const [a, b, c] of [[0.8, 0.5, 0.5], [0.3, 1.1, 0], [-0.4, 0.8, -0.4]]) S.tube({ ...r, k: 0.2 }, [Q, [Q[0] + a * 1.2, Math.min(Q[1] + b * y * 1.2, -0.35), Q[2] + c * s]], [0.5, 0.38]);
+  }
+  // its warts, each on the same spot of it whatever it does: on the front of its face [out, down], on a side of its head
+  // [ahead, down, which side], and on its belly [out, down]
+  const near = (a, b, r) => a * a + b * b < r * r, L = g.sk, h = g.skh, k = g.skw;
+  const warts = (x, y, z, head) => {
+    const [f, d, w] = (head ? H : B).inv(x, y, z);
+    if (!head) return f > 0 && ([[1.5, -3.5, 0.62], [-0.9, -2.1, 0.5]].some(([a, b, r]) => near(w - a, d - b, r)) || (w > 0 && near(f - 0.7, d + 3.9, 0.55)));
+    return (f > L * 0.6 && [[0.5, -0.46, 0.66], [0.3, -0.5, 0.4], [-0.62, 0.12, 0.55]].some(([a, b, r]) => near(w - a * k, d - b * h, r))) || (f < L * 0.6 && [[0.3, 0.2, 1, 0.6], [0.14, -0.5, 1, 0.55], [0.3, -0.5, -1, 0.6]].some(([a, b, s, r]) => w * s > 0 && near(f - a * L, d - b * h, r)));
+  };
+  const mid = B([0.25, -2.3, 0]);
+  return { face, warts, spine: [B([0, 1, 0]), B([0, -2, 0]), SH, H([L, 0, 0])], shin: 0, body: [mid, ga, gb], neck: [B([0.6, -3.9, 0]), B([0.6, -4.9, 0]), 2.7] };
+}
+
+const DINO_RIG = { drake: dinoFour, wyvern: dinoThero, xeno: dinoThero, umbra: umbraRig, goblin: goblinRig, swim: dinoSwim, anomalo: dinoAnomalo, thero: dinoThero, ptero: dinoThero, archaeo: dinoThero, hadro: dinoFour, cera: dinoFour, sauro: dinoFour, stego: dinoFour, ankylo: dinoFour };
 const DINO_WALK = 8, DINO_FLY = 6, DINO_SWIM = 8;
 // how far a build reaches, standing: every pose of a view is set on the same spot by it, so it never jumps
 const DINO_FIT = new Map(), DINO_KEPT = new Map();
@@ -15045,11 +15143,11 @@ function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
   // (one box for both views, so the maker's stage holds either)
   const W = (Math.max(...fits.map((q) => q.w)) + (g.sweep ? 38 : g.room ? g.room : g.wings || g.swan ? 26 : g.at ? 26 : 14)) & ~1, H = Math.max(...fits.map((q) => q.h)) + (g.wings ? 26 : g.at ? 34 : 20), GY = H - (g.at ? 11 : 3); // (a swimmer's paddles reach below it)
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, D = dinoCam(u, turn, Math.round(W / 2 + fit.ox) + sh * 2, GY - fit.dn), p = painter(W, H), B = dinoSolid();
-  const A = rig(B, g, P, C, C2), gk = [name, view, base, P.wag, P.breath, P.open, sh, has('happy'), k.body].join();
+  const A = rig(B, g, P, C, C2), gk = [name, view, base, P.wag, P.breath, P.open, sh, has('happy'), k.body, g.imp && k.wear === 'Santa hat'].join();
   let G = DINO_KEPT.get(gk); if (!G) { if (DINO_KEPT.size > 90) DINO_KEPT.delete(DINO_KEPT.keys().next().value); G = dinoTrace(B.parts, D, W, H); DINO_KEPT.set(gk, G); }
-  dinoPaint(p, G, D, B.parts, { C, C2, pat: k.pattern, pale: dinoPale(g, P, C, C2), myth: g.myth, own: f.fx === 'stego', spine: A.spine, shin: A.shin, belly });
+  dinoPaint(p, G, D, B.parts, { C, C2, pat: k.pattern, pale: dinoPale(g, P, C, C2), myth: g.myth, own: f.fx === 'stego', spine: A.spine, shin: A.shin, belly, imp: g.imp, warts: k.pattern === 'warts' && A.warts });
   (A.face.umbra ? umbraFace : dinoFace)(p, D, G, A.face, k, S, belly ? (m) => m === 'happy' || has(m) : base === 'sleep' ? (m) => m === 'sleep' || has(m) : has, C, keepC, front);
-  if (g.arm !== 'xeno') kinClaws(p, W, H, [KR.near, KR.far], k, belly); // (a Xeno's own claws are painted, in xenoArm and its toes)
+  if (g.arm !== 'xeno' && !g.imp) kinClaws(p, W, H, [KR.near, KR.far], k, belly); // (a Xeno's own claws are painted, in xenoArm and its toes)
   if (!belly) {
     const [n0, n1, nr] = A.neck, a0 = D.at(n0), a1 = D.at(n1), L = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1, px = -(a1[1] - a0[1]) / L * nr * u, py = (a1[0] - a0[0]) / L * nr * u, [c, rx, ry] = A.body, bc = D.at(c);
     // what goes round the neck goes under the jaw, the arms and a frill
@@ -15530,6 +15628,7 @@ const KIN_FACTS = {
   Sauropod: { Brachiosaurus: 'Its front legs were longer than its back ones.' },
   Ornithischian: { Triceratops: 'Its name means three-horned face.', Ankylosaurus: 'Its tail club could break bones.' },
   Dragon: { Western: 'Four legs and two wings, as the old tales have it.', Eastern: 'Brings rain and good luck in old stories.', Wyvern: 'Two legs, two wings. That’s how you tell.', Sea: 'Old maps drew them out where the maps ran out.' },
+  Goblin: { Goblin: 'Didn’t steal it. Found it, in your pocket.' },
   Umbra: { Lantern: 'Keeps its lamp lit so you can find your way home.', Halo: 'Its ring is brightest when it’s happy.', Prowler: 'Walks on moonlight, or says it does.' },
   Xeno: { Drone: 'In space, no one can hear you purr.', Queen: 'Lays a lot of eggs. Best not to look inside.' },
 };
@@ -15672,7 +15771,7 @@ const KIN_FAMILY_LIST = [
   ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog', 'Toad', 'Salamander', 'Newt']],
   ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish', 'Seahorse', 'Octopus', 'Crab', 'Dolphin', 'Orca', 'Whale', 'Shark']],
   ['Dinosaurs', ['Theropod', 'Sauropod', 'Ornithischian', 'Pterosaur', 'Marine']],
-  ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly', 'Spider']], ['Mythical', ['Dragon', 'Xeno', 'Umbra']]];
+  ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly', 'Spider']], ['Mythical', ['Dragon', 'Xeno', 'Umbra', 'Goblin']]];
 const KIN_FAMILIES = KIN_FAMILY_LIST.filter(f => f[1].some(n => KIN_SPECIES[n]));
 const kinFamily = (sp) => (KIN_FAMILIES.find(f => f[1].includes(sp)) || KIN_FAMILIES[0]);
 // a glyph a family, Tria's line icons (24 grid, round ends): a paw, a songbird, a tortoise, a frog, a fish, a
@@ -15696,7 +15795,7 @@ const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph').repl
 const kinDefault = (sp) => { const S = KIN_SPECIES[sp], f = S.forms[0]; return cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] }); };
 // a dinosaur's by its animal, its group holding several
 const KM_SECOND_OF = { Mosasaurus: 'Ridge and fin', Plesiosaurus: 'Markings', Anomalocaris: 'Flaps', Pteranodon: 'Crest', Tupandactylus: 'Crest', Quetzalcoatlus: 'Crest', Tropeognathus: 'Crests', Spinosaurus: 'Sail', Therizinosaurus: 'Feathers', Triceratops: 'Frill', Stegosaurus: 'Plates', Parasaurolophus: 'Crest', Pachycephalosaurus: 'Dome', Diplodocus: 'Spines', Amargasaurus: 'Spines' };
-const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Xeno: 'Ribs', Umbra: 'Glow', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Crab: 'Spots' };
+const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Xeno: 'Ribs', Umbra: 'Glow', Goblin: 'Shorts', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Crab: 'Spots' };
 function openKinMaker(id) {
   if (!home) { openMaker(true); return; }
   closeCard(); $('#toast').classList.remove('show');

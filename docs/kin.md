@@ -1,5 +1,22 @@
 # Kin, your Mini's companion
 
+## The Goblin (2026-12-28)
+
+Zoe: "add a silly little goblin mythical kin". One breed, so no Breed step: great leaf ears (a bite out of one), a droopy
+nose, two eyes that don't match, a snaggletoothed grin, a pot belly in scruffy shorts and feet too big for it. Its second
+colour is the Shorts.
+
+- **A rig of its own** (`goblinRig`, `fx: 'goblin'`), as nothing else stands up straight: one frame at the hips that leans,
+  with everything above set in it. It is still a solid like the dinosaurs (a row in `DINO_SHAPE` and `DINO_SKULL`).
+- **The face** (`goblinFace`) is one round egg (`GOBLIN_EGG`); `goblinOn` says where a spot down and across lands on it, and the
+  eyes, the grin and the teeth are all laid on by it. Facing you it shows both eyes (`both`), where a dinosaur shows one.
+- **The eyes** are the kind `goggle`: `d` the near one, `far` the smaller one. Only its Natural eyes don't match.
+- **It has no tail, so its ears wag** (`perk`): up when it's happy, down when it lies down. Glad, it throws its hands up.
+- **Patterns**: Warts (each on a set spot of it, `warts`, never noise), Belly, Solid. Painted claws are its toenails.
+- Its three hairs go under a Santa hat, so the hat is in the drawing's key.
+
+Checked headless in WebKit: 1,231 drawings, none threw, none cut off, and all 243 other breeds the same pixel for pixel.
+
 ## The Umbra (2026-12-28)
 
 Tria's own, beside the Xeno, which is as it was (Zoe wanted a Xeno facelift; this had replaced it for an afternoon, and
