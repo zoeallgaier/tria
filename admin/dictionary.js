@@ -147,7 +147,7 @@ window.TRIA_DICTIONARY = [
       { name: 'THE LIGHT', code: '--wash-* in tokens.css', say: 'One set of numbers for every colour that falls on the page, so all of it is equally bright.' },
       { name: 'Glass', code: '--glass-*', say: 'A thin fill, a blur and one hairline. Menus, the nav, floating pills.' },
       { name: 'The sheet', code: 'openSheet', say: 'Every secondary menu: iOS share sheet shape, one surface, a centred serif title, no Cancel.' },
-      { name: 'Tip', code: '.tip, TIPS', say: 'A dashed card in your colour that teaches one thing, by the thing. Dashed means tip and nothing else.' },
+      { name: 'Tip', code: '.tip, TIPS', say: 'A dotted card in your colour that teaches one thing, by the thing. Dotted means tip and nothing else.' },
       { name: 'The gutter', code: '--gutter', say: '14px, every page\'s side inset on a phone.' },
       { name: 'Soft corner', code: '--radius-soft', say: '24px, every flat card in a page.' },
       { name: 'Type', code: 'Instrument Serif, Oxygen', say: 'Italic Instrument Serif for titles and sheets, Oxygen for everything else.' },

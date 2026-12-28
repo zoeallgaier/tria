@@ -6147,8 +6147,8 @@ button.poll-option:disabled { cursor: default; }
 
 /* ── TIPS (tipHtml, 2026-11-08) ──────────────────────────────────────────────
    The tutorial card, Zoe's: "the users color preference (color itself not
-   bg) and the dotted line soft cta stuff". The dashed edge an empty slot is
-   drawn with, in the reader's --heart (a pick's mark, Tria's green, grey for
+   bg) and the dotted line soft cta stuff". A dotted edge (dashed until
+   2026-12-27), in the reader's --heart (a pick's mark, Tria's green, grey for
    None), and nothing filled: the page's own paper shows through, so on the
    coloured paper it reads as the same colour, deeper. The glyph is the
    heart too, a mark at mark weight; the kicker's WORDS take --mention-ink,
@@ -6161,10 +6161,23 @@ button.poll-option:disabled { cursor: default; }
   flex-direction: column;
   gap: 0.3rem;
   padding: 0.85rem 1rem 0.95rem;
-  border: 1.5px dashed color-mix(in srgb, var(--heart) 72%, transparent);
+  border: 2px solid transparent;   /* the dots' room, drawn below */
   border-radius: var(--radius-soft);
   animation: rise var(--dur-slow) var(--ease) both;
   transition: opacity var(--dur-quick) var(--ease), transform var(--dur-quick) var(--ease);
+}
+/* The dots, round: WebKit draws a 2px dotted border as squares, which reads
+   as short dashes. An SVG line with round caps and no length, as a mask over
+   the heart. Its rx is --radius-soft less half a dot, kept equal by hand. */
+.tip::before {
+  --tip-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect style='x:1px;y:1px;width:calc(100%25 - 2px);height:calc(100%25 - 2px)' rx='23' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-dasharray='0 5'/%3E%3C/svg%3E");
+  content: '';
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--heart) 85%, transparent);
+  -webkit-mask: var(--tip-dots) 0 0 / 100% 100% no-repeat;
+          mask: var(--tip-dots) 0 0 / 100% 100% no-repeat;
 }
 .tip.is-leaving { opacity: 0; transform: scale(0.98); }
 /* The title is a note's H2 (Zoe: "italic instrument h2 to the card
@@ -6218,7 +6231,7 @@ button.poll-option:disabled { cursor: default; }
 .profile-tip:not([hidden]) + .profile-tabs,
 .community-tip:not([hidden]) + .profile-tabs { margin-top: calc(var(--account-gap, 1.5rem) - 12px); }
 /* Explore circles' floats at the field's foot, over the discs, so it takes
-   the sheet's solid paper under its dashed edge. */
+   the sheet's solid paper under its dotted edge. */
 .cx-tip {
   position: fixed;
   z-index: 40;
@@ -13597,7 +13610,7 @@ body.circles-live .topbar--bare::before { opacity: 1; }
 .community-card-fav:active svg { transform: scale(0.86); }
 .community-card.has-fav .community-card-info { padding-right: 28px; }
 
-/* A dashed card is a tip now (.tip): the circle's dashed Start card and an
+/* A dotted card is a tip now (.tip): the circle's dashed Start card and an
    empty room's dashed first post both went (2026-11-08). */
 a.daily-answer { text-decoration: none; }
 

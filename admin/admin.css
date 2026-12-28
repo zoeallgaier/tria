@@ -15,7 +15,7 @@
 
    Three chart styles, no more (Zoe, 2026-11-12): THE LINE for anything over
    time, THE BARS for anything across kinds, THE HEATMAP for weekday by hour.
-   One hue, Tria's green, with words in ink. No dashed cards: dashed means a
+   One hue, Tria's green, with words in ink. No dotted cards: dotted means a
    tip. */
 
 *, *::before, *::after { box-sizing: border-box; }

@@ -187,7 +187,7 @@ native drags (`dragstart`, `-webkit-user-drag`): one that began on a link or
 the face's image was the browser's and took the pointer. A click on the scrim
 within 450ms of a lift is the lifting tap's own (WebKit hit-tests a touch's
 click after it) and is dropped (`firstClick`). **"Swipe to explore, pinch to zoom, tap a circle to peek." (Zoe's words and the tap; without the pinch once it is learnt or the field already fits) is
-a tip card at the field's foot since 2026-11-08** (it was the app's toast; see "Tips are dashed cards" in profiles.md), after the rise, on every visit until a first drag on this
+a tip card at the field's foot since 2026-11-08** (it was the app's toast; see "Tips are dotted cards" in profiles.md), after the rise, on every visit until a first drag on this
 device (`tria:circles-dragged`), gone at a drag or a lift. **New circle is the bar's, always** (Zoe: "a perma button
 like dailies top right"); the bar's band shows from the first frame here
 (`body.circles-live`). `circlesOff` stops the frame loop in route(). **A circle opened from the field

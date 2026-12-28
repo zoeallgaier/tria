@@ -447,11 +447,17 @@ null), and step one shows that as an empty Display name field, an empty one
 keeping the handle. The Apple/Google claim screen is handle only too, a
 provider's name kept as the display name.
 
-## Tips are dashed cards in your colour (2026-11-08)
+## Tips are dotted cards in your colour (2026-11-08)
+
+**The edge is dotted since 2026-12-27** (Zoe: "those should be dotted intead of
+dashed lines methinks"): 2px round dots, an SVG mask on `.tip::before`, since
+WebKit draws a thin `dotted` border as squares. It was 1.5px dashes.
+2.6.1 adds no new tip: one for the rail's places was written and taken out the
+same day (Zoe: "no places tutorial").
 
 **A tip is `.tip` (`tipHtml`)** (Zoe: "a tutorial category of cards that
 combines the users color preference (color itself not bg) and the dotted
-line soft cta stuff ... small dismissable tutorials"): a dashed edge in
+line soft cta stuff ... small dismissable tutorials"): a dotted edge in
 `--heart`, no fill (the paper shows through), the glyph in `--heart`, the
 title in a note's H2 (italic Instrument Serif, Zoe: "italic instrument h2 to
 the card titles") in `--mention-ink`, one short line in ink, and an x.
@@ -462,7 +468,7 @@ the thing, one short line of how, never where to find it** (Zoe: "use as
 little words to get the point across"). **A tip next to buttons keeps the
 head's gap** (`--account-gap` over it; the feed or tabs under it bring their
 own, the tabs 12px less since their glyphs stand in by that much).
-**A dashed card means a tip and nothing else**: the empty circle's dashed
+**A dotted card means a tip and nothing else**: the empty circle's dashed
 first post went the same day. Each is told once per device and reader
 (`tria:tip:<key>:<me>`, `tipSeen`, `spendTip`), spent by its x (a LIGHT
 tap) or quietly by doing the thing it teaches, and **a page shows one at a

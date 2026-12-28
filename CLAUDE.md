@@ -120,8 +120,8 @@ The bullets below are what to know before you open it.
   anything but a key, 'default', 'none' or null to `users.accent`.
 - **The app icon comes in every accent** (`node gen-alt-icons.js`, rerun after
   redrawing the icon); My theme follows the profile by default.
-- **Tips** are dashed cards in `--heart`, no button, one a page, by what they
-  teach (`TIPS`, `tipHtml`). **A dashed card means a tip and nothing else.**
+- **Tips** are dotted cards in `--heart`, no button, one a page, by what they
+  teach (`TIPS`, `tipHtml`). **A dotted card means a tip and nothing else.**
 - First run (`#/welcome`, `needsWelcome`), the new friend's stars, and your own
   profile's back when a link pushed you there (`selfPushed`).
 
