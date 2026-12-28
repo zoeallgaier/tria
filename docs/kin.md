@@ -1,5 +1,30 @@
 # Kin, your Mini's companion
 
+## The dinosaurs in five groups (2026-12-28)
+
+Zoe: "lets reorganize dinosaur kin. do therapods sauropods ornithcians, pterasaurs and
+marine ... so then the subcats can go in the other fllter pill". The Dinosaurs family's
+eleven species are five now, each animal a breed of its group, as the big cats are:
+
+- **Theropod**: T. rex, Allosaurus, Utahraptor, Velociraptor, Archaeopteryx
+- **Sauropod**: Brachiosaurus
+- **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura
+- **Pterosaur**: Pteranodon
+- **Marine**: Ammonite
+
+A new animal is a form in its group. A form's `plan` and `flav` are its own where the
+group's differ (the Archaeopteryx flies to catch up, the Maiasaura wears what a biped does).
+`kinds` on a species keeps the Breed step open on a group of one, since that is where the
+animal is named. The Maiasaura's Belly is the group's Two tone, the same paint.
+The second colour's name goes by the animal (`KM_SECOND_OF`: Frill, Plates).
+
+A kept Kin comes back as its animal in its group, everything else as it was (`KIN_MERGED`,
+which also took over the dinosaurs `KIN_RENAMED` held). A phone on an older build doesn't
+know the groups and leaves out a dinosaur saved since. 71 species now, the same animals.
+
+Checked headless in WebKit: every old dinosaur in every pattern in nine poses, 414 drawings,
+the same pixel for pixel after the move.
+
 ## The Pteranodon, the Archaeopteryx and the Ammonite, redrawn (2026-12-28)
 
 Zoe: "Now the archaepteryx and the pteranodon and the ammonite". The last of the

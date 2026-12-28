@@ -244,6 +244,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The dinosaurs are five groups** (2026-12-28): Theropod, Sauropod, Ornithischian, Pterosaur, Marine; an animal
+  is a breed of its group (`kinDino`, `kinds`), a kept one is moved by `KIN_MERGED`. 71 species.
 - **The theropods, redrawn** (2026-12-27): T. rex, both raptors (feathered), Allosaurus, a skull profile each
   (`DINO_SKULL`, `dinoRexSkull`, `dinoRexCoat`); never copy the other dinosaurs, Zoe calls them poorly designed.
 - **The four-legged dinosaurs, redrawn** (2026-12-27): Triceratops, Maiasaura, Brachiosaurus, Stegosaurus, Ankylosaurus on a rig
@@ -284,7 +286,7 @@ The bullets below are what to know before you open it.
   sheet), every grid wraps,
   Kin pictures cut to what changes (`kmCrop`), Find an animal, hold to see before.
 - **Built 2026-12-20** in the moodboard's chibi look (`KIN_EDGE` outline): every
-  species on the list, 77 (no Mosasaurus, Plesiosaurus or Parasaurolophus since 2026-12-27), on eight rigs (`kinRigOf`: `spider`, `quad`, `biped`, `bird`,
+  species on the list, 71 since the dinosaurs were grouped (no Mosasaurus, Plesiosaurus or Parasaurolophus since 2026-12-27), on eight rigs (`kinRigOf`: `spider`, `quad`, `biped`, `bird`,
   `low`, `crab`, `flutter`, and water Kin afloat on `float`), in
   field-guide families (`KIN_FAMILY_LIST`). Never "pet". **A Kin needs nothing** (no meter, no
   decay, no count), is never guessed, kept by NAME. Up to three saved and named (2026-12-22, was twelve),

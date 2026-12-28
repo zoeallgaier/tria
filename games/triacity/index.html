@@ -9954,10 +9954,11 @@ const BIGCAT = { ear: 'round', es: 0.95, tail: 'long', curl: true, sn: 0.9, hw: 
 const DEER = { ear: 'side', es: 1.3, tail: 'stub', sn: 1.6, hw: 5, hh: 4.8, leg: 4, bh: 3.8, hoof: true };
 const ELE = { ear: 'none', parts: ['trunk', 'bigear'], sn: 0, hw: 6, hh: 5.4, bw: 6.6, bh: 4.8, leg: 3, tail: 'tuft', nonose: true };
 const DINO_COATS = [['#6cb85a', 'Green'], ['#e88a3a', 'Orange'], ['#4a8ad0', 'Blue'], ['#f08aa0', 'Pink'], ['#9a6ac0', 'Purple'], ['#c9a272', 'Sand'], ['#8a6a4a', 'Brown'], ['#e8c34a', 'Yellow'], ['#3e6a4a', 'Forest'], ['#f4e6c4', 'Cream'], ['#5a4a6a', 'Night'], ['#c8502e', 'Red']];
-// a dinosaur: one form, grown, on the shared coats
-const kinDino = (plan, form, coat, line, status, o = {}) => ({ plan, sound: 'note', treat: 'leaf', flav: plan === 'bird' ? ['groom', 'sniff', 'wag'] : ['wag', 'sniff', 'yawn', 'bow'], line, coats: DINO_COATS,
+// the dinosaurs' groups (2026-12-28): each a species, its animals its breeds, grown, on the shared coats. `kinds` keeps
+// the Breed step open on a group of one, which is where its animal is named
+const kinDino = (plan, line, forms) => ({ plan, sound: 'note', treat: 'leaf', flav: ['wag', 'sniff', 'yawn', 'bow'], line, coats: DINO_COATS, eyes: 'Big', kinds: true,
   patterns: plan === 'quad' ? ['twotone', 'stripes', 'spots', 'solid'] : plan === 'float' ? ['solid', 'spots'] : ['belly', 'stripes', 'spots', 'solid'],
-  names: ['Pebble', 'Fern', 'Rex', 'Clover', 'Sprout', 'Mossy', 'Boulder', 'Juniper'], forms: [[form[0], form[1], coat, form[2], status]], ...o });
+  names: ['Pebble', 'Fern', 'Rex', 'Clover', 'Sprout', 'Mossy', 'Boulder', 'Juniper'], forms });
 // a form: [key, proportions, [coat, coat2, pattern], label, status line]
 const KIN_SPECIES = {
   Dog: { plan: 'quad', sound: 'woof', treat: 'bone', flav: ['wag', 'bow', 'tongue', 'sniff', 'yawn', 'ear'], line: 'Loves a walk, a pet and a treat.',
@@ -10507,24 +10508,32 @@ const KIN_SPECIES = {
       ['Little brown', KF({ kind: 'bat' }), ['Brown', 'Dark', 'wings'], 'Little brown bat', 'Little brown bats are endangered in the wild.'],
     ] },
   // DINOSAURS, grown, feathered where they were (and the sea and sky reptiles of their time, who say so)
-  'T. rex': kinDino('biped', ['T. rex', KB({ fx: 'thero' }), 'T. rex'], ['Green', 'Yellow', 'belly'], 'Tiny arms, enormous hugs.', undefined, { eyes: 'Big' }),
-  Raptor: { ...kinDino('biped', ['Utahraptor', KB({ fx: 'thero' }), 'Utahraptor'], ['Sand', 'Red', 'stripes'], 'Feathered, fast and loyal.', 'Utah’s state dinosaur.', { eyes: 'Big' }),
-    forms: [
-      ['Utahraptor', KB({ fx: 'thero' }), ['Sand', 'Red', 'stripes'], 'Utahraptor', 'Utah’s state dinosaur.'],
-      ['Velociraptor', KB({ fx: 'thero' }), ['Brown', 'Cream', 'belly'], 'Velociraptor'],
-    ] },
-  Allosaurus: kinDino('biped', ['Allosaurus', KB({ fx: 'thero' }), 'Allosaurus'], ['Orange', 'Cream', 'stripes'], 'Big grin, bigger heart.', 'Utah’s state fossil.', { eyes: 'Big' }),
-  // a hadrosaur, a duck's bill and a little solid crest over the eyes, on all fours (2026-12-20, Zoe: "remove dilophosaurus and add a
-  // maiasaurus"; it took the Dilophosaurus's place, KIN_RENAMED)
-  Maiasaura: kinDino('biped', ['Maiasaura', KB({ fx: 'hadro' }), 'Maiasaura'], ['Green', 'Cream', 'belly'], 'A good mother lizard, it tucks you in.', 'Montana’s state fossil.', { eyes: 'Big' }),
-  Triceratops: kinDino('quad', ['Triceratops', KQ({ plan: 'quad', ear: 'none', fx: 'cera' }), 'Triceratops'], ['Blue', 'Cream', 'twotone'], 'Three horns, zero grumps.', undefined, { eyes: 'Big' }),
-  Stegosaurus: kinDino('quad', ['Stegosaurus', KQ({ plan: 'quad', ear: 'none', fx: 'stego' }), 'Stegosaurus'], ['Green', 'Orange', 'spots'], 'Plates on its back, spikes on its tail.', 'Found right here in Utah.', { eyes: 'Big' }),
-  Ankylosaurus: kinDino('quad', ['Ankylosaurus', KQ({ plan: 'quad', ear: 'none', fx: 'ankylo' }), 'Ankylosaurus'], ['Sand', 'Brown', 'solid'], 'Built like a tank, soft as a pillow.', undefined, { eyes: 'Big' }),
-  Brachiosaurus: kinDino('quad', ['Brachiosaurus', KQ({ plan: 'quad', ear: 'none', fx: 'sauro' }), 'Brachiosaurus'], ['Green', 'Forest', 'spots'], 'Peeks over every fence in town.', undefined, { eyes: 'Big' }),
-  // the two that fly (redrawn 2026-12-28) are on the theropods' model with wings of their own (dinoWing)
-  Pteranodon: kinDino('bird', ['Pteranodon', KA({ fx: 'ptero' }), 'Pteranodon'], ['Sand', 'Orange', 'solid'], 'Glides beside you on big soft wings.', 'A flying reptile, not a dinosaur.', { eyes: 'Big' }),
-  Archaeopteryx: kinDino('bird', ['Archaeopteryx', KA({ fx: 'archaeo' }), 'Archaeopteryx'], ['Night', 'Blue', 'solid'], 'Half bird, half dinosaur, all feathers.', undefined, { eyes: 'Big' }),
-  Ammonite: kinDino('float', ['Ammonite', { kind: 'ammonite', rad: 15 }, 'Ammonite'], ['Sand', 'Pink', 'solid'], 'Rocks gently in its spiral shell.', 'A shelled cousin of the octopus, not a dinosaur.', { eyes: 'Big' }),
+  // five groups, their animals the breeds (2026-12-28, Zoe: "lets reorganize dinosaur kin"); each animal was a species
+  // until then (KIN_MERGED). A form's `plan` and `flav` are its own where its group's differ
+  Theropod: kinDino('biped', 'Tiny arms, enormous hugs.', [
+    ['T. rex', KB({ fx: 'thero' }), ['Green', 'Yellow', 'belly'], 'T. rex'],
+    ['Allosaurus', KB({ fx: 'thero' }), ['Orange', 'Cream', 'stripes'], 'Allosaurus', 'Utah’s state fossil.'],
+    ['Utahraptor', KB({ fx: 'thero' }), ['Sand', 'Red', 'stripes'], 'Utahraptor', 'Utah’s state dinosaur.'],
+    ['Velociraptor', KB({ fx: 'thero' }), ['Brown', 'Cream', 'belly'], 'Velociraptor'],
+    // on the theropods' model with wings of its own (dinoWing), and it flies to catch up as a bird does
+    ['Archaeopteryx', KA({ fx: 'archaeo', flav: ['groom', 'sniff', 'wag'] }), ['Night', 'Blue', 'solid'], 'Archaeopteryx'],
+  ]),
+  Sauropod: kinDino('quad', 'Peeks over every fence in town.', [
+    ['Brachiosaurus', KQ({ ear: 'none', fx: 'sauro' }), ['Green', 'Forest', 'spots'], 'Brachiosaurus'],
+  ]),
+  // the plant eaters with beaks. The Maiasaura is a biped's plan (its wear), its pale belly the others' Two tone
+  Ornithischian: kinDino('quad', 'Horns, plates and zero grumps.', [
+    ['Triceratops', KQ({ ear: 'none', fx: 'cera' }), ['Blue', 'Cream', 'twotone'], 'Triceratops'],
+    ['Stegosaurus', KQ({ ear: 'none', fx: 'stego' }), ['Green', 'Orange', 'spots'], 'Stegosaurus', 'Found right here in Utah.'],
+    ['Ankylosaurus', KQ({ ear: 'none', fx: 'ankylo' }), ['Sand', 'Brown', 'solid'], 'Ankylosaurus'],
+    ['Maiasaura', KB({ fx: 'hadro' }), ['Green', 'Cream', 'twotone'], 'Maiasaura', 'Montana’s state fossil.'],
+  ]),
+  Pterosaur: kinDino('bird', 'Glides beside you on big soft wings.', [
+    ['Pteranodon', KA({ fx: 'ptero', flav: ['groom', 'sniff', 'wag'] }), ['Sand', 'Orange', 'solid'], 'Pteranodon', 'A flying reptile, not a dinosaur.'],
+  ]),
+  Marine: kinDino('float', 'Rocks gently in its spiral shell.', [
+    ['Ammonite', { kind: 'ammonite', rad: 15 }, ['Sand', 'Pink', 'solid'], 'Ammonite', 'A shelled cousin of the octopus, not a dinosaur.'],
+  ]),
   // MYTHICAL (it was Mini City's own until 2026-12-20, Zoe: "rename ... mini citys own to mythical")
   Farmbot: { plan: 'flutter', sound: 'sparkle', treat: 'bolt', glow: '#a8f0dc', line: 'One of the farm’s helpers, off duty.',
     coats: [['#f2f4f2', 'White'], ['#2ab0a8', 'Teal'], ['#f2c94a', 'Sun'], ['#7ac45a', 'Leaf'], ['#8ac4ea', 'Sky'], ['#f0a05a', 'Tangerine'], ['#3e4352', 'Graphite']],
@@ -10597,12 +10606,8 @@ const KIN_LIFE = { quad: 'quad', biped: 'quad', bot: 'quad', bird: 'quad', low: 
 const kinPlan = (k) => KIN_LIFE[kinRigOf(k)] || 'quad';
 const kinWearOf = (k) => KIN_WEAR[kinRigOf(k)];
 // a species renamed: a Kin kept under the old name comes back as the new one (its coat its form's own when the old
-// one is gone). The Tidybot became the Sproutbot, 2026-12-20, and the Sproutbot the Microduck, 2026-12-21; the
-// Dilophosaurus left for the Maiasaura on the 20th; the Carnotaurus and the Therizinosaurus went on the 21st, to their
-// nearest left (Zoe: "remove carnotaurus, therizinosaurus"); the Plesiosaurus and the Mosasaurus on the 27th, to the
-// Ammonite, the last of the old seas, in the same coats (Zoe: "remove mososaurus and plesiosaurus"); the
-// Parasaurolophus that evening, to the other duckbill (Zoe: "remove parasaurolophus")
-const KIN_RENAMED = { Tidybot: 'Microduck', Sproutbot: 'Microduck', Dilophosaurus: 'Maiasaura', Carnotaurus: 'Allosaurus', Therizinosaurus: 'Maiasaura', Plesiosaurus: 'Ammonite', Mosasaurus: 'Ammonite', Parasaurolophus: 'Maiasaura' };
+// one is gone). The Tidybot became the Sproutbot, 2026-12-20, and the Sproutbot the Microduck, 2026-12-21
+const KIN_RENAMED = { Tidybot: 'Microduck', Sproutbot: 'Microduck' };
 // species folded into another as its breeds: the old form's new name (its coat and pattern kept). The big cats became
 // one species on 2026-12-21, and the primates the same day
 const KIN_MERGED = {
@@ -10614,6 +10619,14 @@ const KIN_MERGED = {
   Cheetah: ['Big cat', { King: 'King cheetah' }, 'Cheetah'],
   Leopard: ['Big cat', { Amur: 'Amur leopard', African: 'Leopard' }, 'Leopard'],
   Jaguar: ['Big cat', { Black: 'Black jaguar' }, 'Jaguar'],
+  // the dinosaurs into their groups, 2026-12-28
+  'T. rex': ['Theropod', {}, 'T. rex'], Raptor: ['Theropod', {}, 'Utahraptor'], Allosaurus: ['Theropod', {}, 'Allosaurus'], Archaeopteryx: ['Theropod', {}, 'Archaeopteryx'],
+  Brachiosaurus: ['Sauropod', {}, 'Brachiosaurus'], Pteranodon: ['Pterosaur', {}, 'Pteranodon'], Ammonite: ['Marine', {}, 'Ammonite'],
+  Triceratops: ['Ornithischian', {}, 'Triceratops'], Stegosaurus: ['Ornithischian', {}, 'Stegosaurus'], Ankylosaurus: ['Ornithischian', {}, 'Ankylosaurus'], Maiasaura: ['Ornithischian', {}, 'Maiasaura'],
+  // and the ones taken out before that, to their nearest left: Dilophosaurus on 2026-12-20, Carnotaurus and Therizinosaurus
+  // on the 21st, Plesiosaurus, Mosasaurus and Parasaurolophus on the 27th
+  Dilophosaurus: ['Ornithischian', {}, 'Maiasaura'], Therizinosaurus: ['Ornithischian', {}, 'Maiasaura'], Parasaurolophus: ['Ornithischian', {}, 'Maiasaura'],
+  Carnotaurus: ['Theropod', {}, 'Allosaurus'], Plesiosaurus: ['Marine', {}, 'Ammonite'], Mosasaurus: ['Marine', {}, 'Ammonite'],
 };
 // a form renamed: the young went on 2026-12-21 (Zoe: "no hatchlings or anything"), the ones that were only ever young
 // grown into a breed of their own
@@ -14260,7 +14273,7 @@ const KIN_RIG = { biped: [kinBipedSide, kinBipedFront], bird: [kinBirdSide, kinB
    fineness; only the fill is scaled, every other row and column doubled (Zoe looked at 2x, even but chunkier, and
    picked 1.5x). A breed of a species is named where the rest stay small (the Velociraptor, the Shetland pony, the
    small primates) */
-const KIN_GROWN = { 'T. rex': 1, Raptor: ['Utahraptor'], Allosaurus: 1, Maiasaura: 1, Triceratops: 1, Stegosaurus: 1, Ankylosaurus: 1, Brachiosaurus: 1, Pteranodon: 1,
+const KIN_GROWN = { Theropod: 1, Sauropod: 1, Ornithischian: 1, Pterosaur: 1,
   Elephant: 1, Bear: 1, 'Big cat': 1, Deer: 1, Cow: 1, Horse: ['Bay', 'Palomino', 'Appaloosa'], Primate: ['Orangutan', 'Gorilla'] };
 const KIN_GROW_BY = 1.5;
 // a small one that is still modelled at its own size, so its face has the pixels to read (2026-12-27)
@@ -14776,7 +14789,7 @@ const KM_TAB_ICO = {
   face: '<path d="M4.5 3.8 9 6.4a9 9 0 0 1 6 0l4.500-2.600v7.700c.6 1 .9 2 .9 3 0 3.500-3.800 6-8.400 6s-8.400-2.500-8.400-6c0-1 .3-2 .9-3Z"/><path d="M8.6 12.3v.6M15.4 12.3v.6"/><path d="M9.8 16c.5.9 1.8.9 2.2-.2.4 1.1 1.7 1.1 2.2.2"/>',
   extras: TAB_ICO.extras,
 };
-const kmHasBreed = (k) => KIN_SPECIES[k.species].forms.length > 1;
+const kmHasBreed = (k) => KIN_SPECIES[k.species].forms.length > 1 || !!KIN_SPECIES[k.species].kinds;
 const kmTabOn = (t) => t !== 'breed' || kmHasBreed(kmDraft);
 // the step after this one that has something in it, or null on the last
 const kmNext = () => { const i = KM_TABS.findIndex(t => t[0] === kmTab); const n = KM_TABS.slice(i + 1).find(t => kmTabOn(t[0])); return n || null; };
@@ -14789,7 +14802,7 @@ const KIN_FAMILY_LIST = [
   ['Birds', ['Chicken', 'Duck', 'Parrot', 'Songbird', 'Owl', 'Toucan', 'Penguin', 'Condor', 'Shoebill', 'Hummingbird']],
   ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog', 'Toad', 'Salamander', 'Newt']],
   ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish', 'Seahorse', 'Octopus', 'Crab', 'Dolphin', 'Orca', 'Whale', 'Shark']],
-  ['Dinosaurs', ['T. rex', 'Raptor', 'Allosaurus', 'Maiasaura', 'Triceratops', 'Stegosaurus', 'Ankylosaurus', 'Brachiosaurus', 'Pteranodon', 'Archaeopteryx', 'Ammonite']],
+  ['Dinosaurs', ['Theropod', 'Sauropod', 'Ornithischian', 'Pterosaur', 'Marine']],
   ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly', 'Spider']], ['Mythical', ['Dragon', 'Xeno', 'Farmbot', 'Microduck']]];
 const KIN_FAMILIES = KIN_FAMILY_LIST.filter(f => f[1].some(n => KIN_SPECIES[n]));
 const kinFamily = (sp) => (KIN_FAMILIES.find(f => f[1].includes(sp)) || KIN_FAMILIES[0]);
@@ -14810,9 +14823,11 @@ const kmKey = (k) => kinKey(k) + '|' + k.name;
 const kmDirty = () => !!kmDraft && kmKey(kmDraft) !== kmSaved;
 const myKinHome = () => cleanKinHome(home && home.kin);
 // a breed's name on its tile: a word too long for one breaks at a soft hyphen (the kept name has none)
-const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph');
+const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph').replace('Archaeopteryx', 'Archaeo\u00adpteryx').replace('Brachiosaurus', 'Brachio\u00adsaurus');
 const kinDefault = (sp) => { const S = KIN_SPECIES[sp], f = S.forms[0]; return cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] }); };
-const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Stegosaurus: 'Plates', Farmbot: 'Band', Xeno: 'Ribs', Microduck: 'Trim', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Triceratops: 'Frill', Crab: 'Spots' };
+// a dinosaur's by its animal, its group holding several
+const KM_SECOND_OF = { Triceratops: 'Frill', Stegosaurus: 'Plates' };
+const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Farmbot: 'Band', Xeno: 'Ribs', Microduck: 'Trim', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Crab: 'Spots' };
 function openKinMaker(id) {
   if (!home) { openMaker(true); return; }
   closeCard(); $('#toast').classList.remove('show');
@@ -14908,7 +14923,7 @@ function kmSwatchSets(key) {
   if (key === 'iris') return [['', KIN_IRIS.map(c => [c[0], c[0], c[1]])]];
   return [['', rowOf('topC').map(i => c3(CLOTH[i]))]];
 }
-const kmSwatchLabel = (key) => (kinForm(kmDraft)[1].half && { coat: 'Left wings', coat2: 'Right wings' }[key]) || ({ coat: kinPlan(kmDraft) === 'float' ? 'Color' : 'Coat', coat2: KM_SECOND[kmDraft.species] || 'Second color', clawC: 'Polish', iris: 'Eye color', wearC: 'Wear color' })[key];
+const kmSwatchLabel = (key) => (kinForm(kmDraft)[1].half && { coat: 'Left wings', coat2: 'Right wings' }[key]) || ({ coat: kinPlan(kmDraft) === 'float' ? 'Color' : 'Coat', coat2: KM_SECOND_OF[kmDraft.form] || KM_SECOND[kmDraft.species] || 'Second color', clawC: 'Polish', iris: 'Eye color', wearC: 'Wear color' })[key];
 function kmSwatchesHtml(key) {
   const cur = kmDraft[key], sets = kmSwatchSets(key), many = sets.length > 1;
   return sets.map(([h, list]) => (many ? `<p class="mk-cs-k">${esc(h)}</p>` : '') + `<div class="mk-sws" role="radiogroup" aria-label="${esc(h || kmSwatchLabel(key))}">` +
