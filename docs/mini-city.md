@@ -4,6 +4,18 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The regular header (2026-12-27)
+
+Zoe: "make the mini city header more standard with the regular header bg. that
+will look better than pills for the given content". The city's bar and the map's
+(`.map-top`) wear Tria's header band (`.bar::before`: 60% paper, a 20px blur, one
+hairline), 60 tall under the notch, edge to edge. The back, the title and the
+three icons sit plain on it, no glass of their own; the title is the header's
+bold body face over the residents, on the left, since three icons leave no room
+to centre it. This replaces the capsules (THE CRUMB, 2026-12-12) and the bar with
+no band (2026-12-03). The makers' bars already had the band; their Mini | Kin
+switch keeps its glass pill.
+
 ## The map (2026-12-27)
 
 Zoe: "add a map icon to mini city along with the kin and mini icons. tapping it
@@ -13,7 +25,7 @@ more on brand". The bar's right is now Map, My Mini, My Kin (Map is there before
 you have a home too). Its glyph (`ICON_MAP`) is a folded map with every corner and
 fold soft ("old icon but rounder"; a pin with three rings was tried the same day). It opens `#map`, edge to edge: the
 town and the country round it, your Mini where you stand, and every place's sign
-bobbing over it with its name; only a glass X and "Map" float over it. (For an
+bobbing over it with its name; only the header (an X and "Map") lies over it. (For an
 hour it had a card a place under a small map. Don't bring them back.)
 
 - **The city zooms out less since the map** (Zoe: "now we can cap the zoom out a bit

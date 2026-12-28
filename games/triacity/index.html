@@ -48,7 +48,7 @@ html.face body{display:none}
    the title centred over a quiet line of what the place holds */
 .bar{flex:none;position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;
   padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 8px;isolation:isolate}
-.bar::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 60%,transparent);
+.bar::before,.map-top::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 60%,transparent);
   backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border-bottom:0.5px solid var(--rule)}
 .disc{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;cursor:pointer;color:var(--text);
   background:var(--glass-bg);border:var(--glass-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));
@@ -60,34 +60,25 @@ html.face body{display:none}
 .bar-stats{margin:0;display:flex;gap:12px;justify-content:center;font-size:.8rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar-stats b{font-weight:700;color:var(--text)}
 .bar-stats b.you{color:var(--heart)}
-/* OVER THE CITY THE BAR HAS NO BAND (Zoe, 2026-12-03: "fix the black bar issue above Tria city"): the city
-   fills the screen edge to edge since it went isometric, so the band was always over it, and 60% of a dark
-   paper read as a black bar across the top. Here the back disc floats alone and the title and its line ride a
-   glass capsule of the card's material, as a map's controls do. The maker, on paper, keeps its band */
-.app > .bar::before{content:none}
-/* THE BAR, AUDITED (2026-12-12, Zoe: "do a uxui audit and fix the header"): the line under the title ran wider than
-   its capsule (residents, your room, the season and the weather), so it spilled under the back disc and off the
-   capsule's end, the capsule stood taller than the disc, and the bar's right side was empty. Now it is three pieces of
-   ONE material at ONE height (44): the back disc, the title over a short line (the residents), and THE SKY
-   on the right, the weather's glyph and temperature, a tap its card. The middle never runs past its room */
-.app > .bar{grid-template-columns:minmax(0,auto) 1fr auto;column-gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
-/* THE CRUMB (2026-12-12, Zoe: "combine the center and left header and make it left, pretty it up"): the back and the
-   title are one capsule on the left, the back a soft round inset at its start, the name in the serif's italic over
-   the residents; the sky answers it on the right at the same height */
-.crumb,.sky,.tops,.mk-seg{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
-.crumb{grid-column:1;justify-self:start;min-width:0;display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 5px;border-radius:999px}
-.crumb-back{flex:none;position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--text);
-  background:color-mix(in srgb,var(--text) 9%,transparent);transition:transform var(--dur-quick) var(--ease),background var(--dur-quick) var(--ease)}
-.crumb-back::after{content:"";position:absolute;inset:-6px}
-.crumb-back:active{transform:scale(.9);background:color-mix(in srgb,var(--text) 13%,transparent)}
-.crumb-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* OVER THE CITY, THE REGULAR HEADER (2026-12-27, Zoe: "make the mini city header more standard with the regular header
+   bg. that will look better than pills"): the band above, Tria's own (60 tall under the notch), the back, the title
+   over the residents and the icons plain on it, no glass of their own. It had no band from 2026-12-03, and glass
+   capsules from 2026-12-12. The map's header (.map-top) is the same one */
+.app > .bar,.map-top{height:calc(env(safe-area-inset-top,0px) + 60px);padding:env(safe-area-inset-top,0px) 6px 0}
+.app > .bar{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+.sky,.mk-seg{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
+.crumb{min-width:0;display:flex;align-items:center;gap:4px}
+.crumb-back{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--text);
+  background:transparent;transition:transform var(--dur-quick) var(--ease)}
+.crumb-back:active{transform:scale(.9);background:color-mix(in srgb,var(--text) 9%,transparent)}
+.crumb-back svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .app > .bar .bar-mid{min-width:0;align-items:flex-start;text-align:left;gap:0}
-.app > .bar .bar-title{font:italic 400 1.42rem/1.05 'Instrument Serif',Georgia,serif;letter-spacing:.005em}
-.app > .bar .bar-stats{gap:0;max-width:100%;justify-content:flex-start;line-height:1.3;font-size:.76rem}
+.app > .bar .bar-title,.map-top h2{margin:0;font:700 1.05rem/1.3 var(--font-body,'Oxygen',system-ui,sans-serif)}
+.app > .bar .bar-stats{gap:0;color:var(--text);max-width:100%;justify-content:flex-start;line-height:1.3;font-size:.76rem}
 .app > .bar .bar-stats:empty{display:none}
 .sky{grid-column:3;justify-self:end;display:flex;align-items:center;gap:5px;height:52px;min-width:52px;padding:0 13px 0 11px;border-radius:999px;cursor:pointer;color:var(--text);
   font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums;transition:transform var(--dur-quick) var(--ease)}
-.tops{grid-column:3;justify-self:end;display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
+.tops{display:flex;align-items:center;gap:2px}
 .tops[hidden]{display:none}
 .top-b{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;color:var(--text);transition:transform var(--dur-quick) var(--ease)}
 .top-b:active{transform:scale(.9);background:color-mix(in srgb,var(--text) 9%,transparent)}
@@ -206,8 +197,7 @@ html.face body{display:none}
 .map-roam::-webkit-scrollbar{display:none}
 .map-town{position:relative;overflow:hidden}
 .map-town > canvas:first-child{display:block;width:100%;height:100%}
-.map-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);left:14px;padding-right:20px}
-.map-top h2{margin:0;font:italic 400 1.42rem/1.05 var(--font-title,'Instrument Serif',Georgia,serif)}
+.map-top{position:absolute;inset:0 0 auto;isolation:isolate}
 .map-pin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:1px;margin:0;padding:0;border:0;background:none;color:var(--text);cursor:pointer;transform:translate(-50%,-50%)}
 .map-pin canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;animation:map-bob 2.9s ease-in-out infinite;animation-delay:calc(var(--i)*-.37s)}
 .map-pin:active canvas{animation:none;transform:scale(.92)}
@@ -441,7 +431,7 @@ html.face body{display:none}
 .mk-cs-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 10px}
 .mk-cs-list .mk-sws{padding:2px 4px}
 .ask-sheet.still{animation:none}
-/* THE SWITCH: Mini | Kin, the two icons in the bar's corner, the city's own corner pill (.tops: glass, 52 tall, 44px
+/* THE SWITCH: Mini | Kin, the two icons in the bar's corner, a glass pill (52 tall, 44px
    round buttons). The thumb is one ::before that slides only on a switch (.maker.instant), from the side you left. */
 .mk-seg{grid-column:3;justify-self:end;position:relative;display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
 .mk-seg::before{content:"";position:absolute;left:4px;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent)}
