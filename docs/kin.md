@@ -1,5 +1,25 @@
 # Kin, your Mini's companion
 
+## The T. rex, redrawn (2026-12-27)
+
+Zoe: "redesign the trex kin. id like for its features to be clearer and for it to be
+obviously a trex", then of a first take (a better head on the old body) "thats better but
+needs an overhaul still", and "other dinos are poorly dsiged too so best not to use them as
+refderences". It was a small wedge of a head on a lizard's body, its arms lost in its belly.
+
+- **A skull of its own** (`dinoRexSkull`, `skull: 'rex'` in `DINO_SHAPE`): longer than its
+  body, deep at the cheeks, a dip after the brow, a blunt snout, a curved lip, a heavy jaw
+  with a pale chin. Lips still cover its teeth till it opens wide (her rule of 2026-12-20).
+- **The body**: a deep chest, heavy drumsticks, big three-toed feet, one foot ahead when it
+  stands (`stance`), a thick level tail. Two-fingered arms held clear of the chest; side on
+  only the near one is drawn. Claws are pale (`KIN_HORN`), so they read on the dark edge.
+- **Its pale underside is modelled**, chin to tail, not tinted by column (that ran an arch of
+  belly over its hip). `dinoRexCoat` lights it and lays dark bars down its back.
+- **Facing you** the body turns further and the head less (`turn`, `look`), so its snout
+  shows and both eyes do. A new one starts with Big eyes; a kept one keeps its own.
+- A collar or scarf goes under its jaw; its Santa hat is cut to its head (`A.top`'s fourth).
+- The other dinosaurs are pixel for pixel as they were. They want the same treatment.
+
 ## The gynandromorph (2026-12-27)
 
 Zoe: "add a gynandromorphic butterfly type for kin". The Butterfly's fourth breed, half
@@ -1204,8 +1224,9 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   your first).
 - **The charm** (`kinCharmShot`, `{tria: kincharm}` in the `?face` frame; in
   Tria `makeKinCharm`, `refreshKinCharms`, `useKinAsCharm`,
-  `tria:kin-charm:<uid>` keyed by the Kin's id): Make it a charm on your Kin's
-  card after Done and on its own card. With two charms on it asks which one
+  `tria:kin-charm:<uid>` keyed by the Kin's id): **no button makes one since
+  2026-12-27**, when the card after Done went (its last way in, `go:kincharm`,
+  still answers); charms already made still follow their Kin. With two charms on it asks which one
   it replaces (`wearMadeCharm`, the Mini's too, 2026-12-27). Each charm follows its own Kin; a name isn't
   drawn, so a rename redraws nothing. **Not built yet**: a My Kin tile in Edit
   profile's Charms, an earned sheet for the first Kin.
@@ -1509,8 +1530,8 @@ a guide dog without asking.
   on the phone you made it on, is a sticker that counts toward the fifty, and is
   **earned by meeting your first Kin** (`earnKinCharm`, a New charm sheet, once a
   phone).
-- **Share**: Done in the Kin maker ends on the same card as a Mini's (Share, then
-  Post, Make it a charm, More ways, friends). A Kin and its Mini together
+- **Done ends on no card** (2026-12-27, Zoe: "remove the kin customization after
+  card"): the maker closes on your Kin saying hello. A Kin and its Mini together
   (`kinShot` with the Mini beside it) is the picture worth posting.
 
 ## Kept where

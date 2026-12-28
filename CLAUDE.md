@@ -244,6 +244,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The T. rex, redrawn** (2026-12-27): its own skull and coat (`dinoRexSkull`, `dinoRexCoat`), a pale
+  underside that is modelled; never copy the other dinosaurs, Zoe calls them poorly designed too.
 - **The spiders** (redrawn 2026-12-27 to match the other bugs): Spider, nine kinds, its own rig (`kinSpiderFront`),
   a bee's size with the bugs' shared face (`kinEye`), eight one-pixel legs; no eyes of its own, no fangs.
   Only the jumpers leap (a form's `hop: 'leap'`, `kinHop`).
