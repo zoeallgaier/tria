@@ -166,7 +166,7 @@ The bullets below are what to know before you open it.
   pull down to close, pull up to Reply (a DM), sideways a page drag. Nothing
   advances by itself. Photos and clips edge to edge with a folded caption.
 - **The rail holds three places**: Mini Heights (2026-12-19), the game's own art
-  (`node gen-rail-buildings.mjs` into `games/rail/`), seven storeys, then CyberDefense's Base (back 2026-12-27), then Circles,
+  (`node gen-rail-buildings.mjs` into `games/rail/`), seven storeys, then CyberDefense's Railgun, its app icon's, angled as Mini Heights is (2026-12-27), then Circles,
   three glass orbs (2026-12-24, `RAIL_CIRCLES`, `.np-glass`). **They come first**
   (2026-12-20): the places, then your people, then you, only with one up (2026-12-27),
   in an 84 cell; seen wears a thin grey ring. A hold takes a
@@ -222,7 +222,7 @@ The bullets below are what to know before you open it.
   script: **a sprite is a pure function of the code, never bake the hour, the
   weather, a person or a colour into a model.** Seasons, weather (Open-Meteo for
   Provo) and the day lay over the art.
-- Everyone lives in Mini Heights (two homes deep since 2026-12-27, `HOME_D`, windows on the front only, a glass lift with a moving car at each front corner, `drawLifts`); a home's number is its resident's signup number,
+- Everyone lives in Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each front corner, `drawLifts`); a home's number is its resident's signup number,
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **No map** (2026-12-27, built and taken out that day); the city zooms out no further than its standard view (`NMIN`).
 - A Santa hat (2026-12-19) is `HAT`'s last option; new options only go on the end.

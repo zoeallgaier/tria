@@ -1,15 +1,17 @@
-// gen-rail-buildings.mjs: the two buildings at the head of the Moments rail, out of the games themselves.
+// gen-rail-buildings.mjs: the two pieces at the head of the Moments rail, out of the games themselves.
 //
 //   python3 -m http.server 8765     (from the repo root, in another shell)
 //   node gen-rail-buildings.mjs
 //
 // Opens each game headless (Playwright, Chromium) and takes its own sprite, so the rail's building is the
-// game's: CyberDefense's Base (SPR.base[0], the first frame of its loop, `?test`: window.__cd) and Mini City's
+// game's: CyberDefense's Railgun as its app icon has it
+// (HERO, through the game's own renderer, turned to run along Mini Heights' front; the Base until 2026-12-27, Zoe: "the
+// railgun. like the app icon itself", "angle the railgun the same way as mini heights"), and Mini City's
 // Mini Heights (towerModel through renderISteps, exactly the job the city runs, `?dev`: window.TC), at
 // STOREYS: shorter than the twelve it first had, standing over the Base beside it but never towering (Zoe,
 // 2026-12-19: "make the tower a little shorter and resize for better size compared to the base", then of five
 // storeys at 80 points, "find a happy medium", "not that short").
-// The Base is the game's own pixels, untouched, drawn three device pixels an art pixel. Mini Heights is far
+// The Railgun is drawn at the icon's pixels, then fitted to a face's width (GUN_BOX) as Mini Heights is. Mini Heights is far
 // bigger than a face, so it is fitted into BOX at a phone's three device pixels a point, each pixel the area
 // average of the art under it put back on the nearest colour the art itself uses: the arch and the outline
 // stay whole and nothing is painted that the game doesn't paint. Lossless WebP (a third of the PNG).
@@ -77,10 +79,45 @@ mkdirSync('games/rail', { recursive: true });
 for (const f of readdirSync('games/rail')) unlinkSync('games/rail/' + f);
 const out = { cyberdefense: null, minicity: null };
 
-// CYBERDEFENSE: the Base, the first frame of its loop
-await page.goto(`${HOST}/games/cyberdefense/index.html?test`);
-await page.waitForFunction(() => window.__cd && window.__cd.SPR);
-const cd = await page.evaluate(`(${TRIM})(window.__cd.SPR.base[0])`);
+// CYBERDEFENSE: the app icon's Railgun: its long rails with three lit coils (make-icon.mjs's heroHead), the brown plinth
+// it stands on there (the game's own Railgun has a solar garden now), and the purple ring round it. AIM is its heading:
+// the icon's is -PI / 2, up to the right; PI runs it up to the left, along Mini Heights' front, lit from the same side
+const GUN_BOX = [74, 74], AIM = Math.PI;
+const HERO = `(() => {
+  const S = 2.5, RAIL_LEN = 17;
+  const base = (u, v, z) => {
+    const au = Math.abs(u), av = Math.abs(v), r = Math.hypot(u, v);
+    if (z < 3) {
+      if (au >= 7 || av >= 7 || au + av >= 12.5) return;
+      if (z >= 2 && au + av > 9) return mod(Math.floor((u - v) / 1.5), 2) ? 'gold@1' : 'slab+';
+      if (z >= 1 && z < 2) return u > 6 && av < 1 || v > 6 && au < 1 ? 'gold' : 'slab-';
+      return 'slab';
+    }
+    if (z < 4 && au >= 4.5 && au < 6 && av >= 4.5 && av < 6) return 'steel';
+    if (z < 5 && r < 4.4) return z >= 4 ? 'steel+' : 'steel';
+  };
+  const hero = (u, v, z) => {
+    const av = Math.abs(v);
+    if (u >= 1 && u < RAIL_LEN && Math.abs(av - 1.4) < 0.5 && z >= 7.5 && z < 10.5) return u >= RAIL_LEN - 1 ? 'wire+' : z >= 10 ? 'steel+' : 'steel';
+    for (const cu of [5, 9.5, 14]) if (Math.abs(u - cu) < 0.5 && av < 2.3 && z >= 7 && z < 11) return 'gold';
+    if (u >= 1 && u < RAIL_LEN - 1 && av < 0.9 && z >= 8.5 && z < 9.5) return 'gold@3';
+    if (u >= -5 && u < 2 && av < 3.2 && z >= 11 && z < 12) return u >= -3.5 && u < 0.5 && av < 0.6 ? 'gold' : u >= -4 && u < 1 && av < 2.2 ? 'steel' : 'steel+';
+    return u < 1 ? railHead(u, v, z) : undefined;
+  };
+  const scaled = m => (u, v, z) => m(u / S, v / S, z / S);
+  const gun = stack(paint(trace(voxelize(scaled(base), 8 * S, 6 * S, 1))), paint(trace(voxelize(scaled(hero), (RAIL_LEN + 1) * S, 13 * S, 1), ${AIM})));
+  const w = gun.width, h = gun.height, a = gun.getContext('2d').getImageData(0, 0, w, h).data, on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 0;
+  const c = document.createElement('canvas'); c.width = w + 2; c.height = h + 2;
+  const g = c.getContext('2d'); g.fillStyle = '#34205a';
+  for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++) if (!on(x, y) && (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1))) g.fillRect(x + 1, y + 1, 1, 1);
+  g.drawImage(gun, 1, 1);
+  return c;
+})()`;
+const game = await (await fetch(`${HOST}/games/cyberdefense/index.html`)).text();
+const open = game.indexOf('<script>\n(() =>');
+await page.setContent(game.slice(0, open) + '</body></html>');
+await page.addScriptTag({ content: `(() => {${game.slice(game.indexOf('(() => {', open) + 8, game.indexOf('/* ART:END */'))}\nwindow.__gun = (${FIT})(${HERO}, ${GUN_BOX[0] * 3}, ${GUN_BOX[1] * 3});\n})();` });
+const cd = await page.evaluate(() => window.__gun);
 writeFileSync('games/rail/cyberdefense.webp', bytes(cd.webp));
 out.cyberdefense = [cd.w, cd.h];
 
@@ -99,4 +136,4 @@ writeFileSync('games/rail/minicity.webp', bytes(s.webp));
 out.minicity = [s.w, s.h];
 await b.close();
 writeFileSync('games/rail/rail.json', JSON.stringify({ storeys: STOREYS, ...out }) + '\n');
-console.log(`games/rail: the Base ${cd.w}x${cd.h}; Mini Heights ${STOREYS} storeys, ${s.w}x${s.h} device pixels`);
+console.log(`games/rail: the Railgun ${cd.w}x${cd.h}; Mini Heights ${STOREYS} storeys, ${s.w}x${s.h} device pixels`);

@@ -18101,8 +18101,8 @@
         `<span class="np-place-art" aria-hidden="true">${img}</span>` +
         `<span class="np-song">${name}</span>` +
       `</button>`;
-    // Mini Heights is drawn at a phone's three device pixels a point (srcset's 3x sizes it); the Base is
-    // the game's own pixels, three device pixels each, kept square (.np-place-px)
+    // Both are drawn at a phone's three device pixels a point. CyberDefense's is the Railgun off its app
+    // icon (Zoe, 2026-12-27: "the railgun. like the app icon itself"), the Base until then (.np-place-px)
     // CIRCLES (Zoe, 2026-12-20: "add circles to the moments bar with the tri circle thing we have on the
     // current card"): the Explore circles card's own Venn, smaller, floating as it does there, and a tap goes
     // to the field. Only while there are circles to explore, as the card.

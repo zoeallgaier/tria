@@ -1136,7 +1136,7 @@ const bedAt = (x, y, z, top, seed, box = 'timber@2') => {
    laid over it as the city draws (WINDOWS), so a light coming on never rebuilds the tower. No turbines: they stand
    in the Wind Meadow (Zoe: "put the wind turbines in a field or meadow elsewhere not on tria tower").
    TWO HOMES DEEP since 2026-12-27 (Zoe: "make mini heights 2x depth instead of 1 apt"; it was one, 72): HOME_D each,
-   a green seam between them down the east end. It grew back toward the sea, its front where it was, and everyone's
+   the east end the front's own windows and slabs carried round. It grew back toward the sea, its front where it was, and everyone's
    window stays on the front, the side the view shows, ten a storey —— */
 const HOME_D = 72;
 // the wings: five bays each, PAD_IN from the gap's edge (GAP_H from the middle), a turret of CYL_R round CYL_X
@@ -1155,6 +1155,9 @@ const bayAt = (x) => {
   const b = Math.min(WING - 1, Math.floor(a / BAY));
   return { b, dx: Math.abs(a - BAY * (b + 0.5)), pier: Math.abs(a - BAY * Math.round(a / BAY)), k: Math.round(a / BAY) };
 };
+// the east end's face, and its bays: the front's own, two a home deep. The first is behind the lift, so three show
+const SIDE_X = CYL_X - 4, SIDE_BAYS = [1, 2, 3];
+const sideBay = (a) => { const b = Math.floor(a / BAY), k = Math.round(a / BAY); return { b, k, dx: Math.abs(a - BAY * (b + 0.5)), pier: Math.abs(a - BAY * k) }; };
 /* THE SKY LIFTS (Zoe, 2026-12-27: "the rounded edges of the front look wack. polish those up and make them solarpunk
    elevators"; they were garden turrets, shaded face by face so the curve broke into streaks, in ragged planters). A glass
    shaft at each front corner, standing LIFT_Y out so both show, a car riding in each (drawLifts, laid over as the city
@@ -1263,23 +1266,34 @@ function towerModel(T, floors) {
       if (y < -17.5) return 'pearl';
       return mod(x + 3, 9) < 1.2 ? 'pearl@3' : mod(x * 0.7 + zz, 19) < 1.6 ? 'aero@4' : 'aero@2!';
     }
+    // THE EAST END (Zoe, 2026-12-27: "make the mini heights side windows match the front better"): the front's own
+    // storey carried round behind the lift, slab, planter, shrubs and vines, at the front's bays
+    if (x > SIDE_X && y < 0 && y > -D) {
+      const a = -y, o = x - SIDE_X, sy = slabY(a, f + 2), B = sideBay(a), n = B.k * 7 + f;
+      if (f >= 0 && B.k < 4 && B.pier < 1.6 && Math.abs(o - sy - 0.3) <= 0.8 && hash(n, 3, 525) > 0.3 && zz < SLAB0 && SLAB0 - zz < 5 + hash(n, 3, 525) * 17) return 'sprout~+';
+      if (o > sy - Math.max(0, 5 - (D - a)) * 0.9) return null;
+      if (zz >= SLAB0 && zz < SLAB1) return 'pearl@4';
+      if (o < sy - 3.4 || zz < SLAB1) return null;
+      if (zz < BOX1) return o > sy - 0.8 ? 'pearl@4' : 'pearl+';
+      if (o > sy - 0.3) return null;
+      const shrub = B.k < 4 && hyp(B.pier, (zz - BOX1 - 6) * 0.8) < 4;
+      return shrub ? 'sprout~' : zz < BOX1 + 2 + vnoise(a / 3, f * 5, 526) * 2.5 ? leaf(a, zz + f * 9, 522) : null;
+    }
     // A STOREY'S FACE: a home's glass in each bay, set back, white between, a green wall up the gap's sides
     if (!inBlock(x, y)) return null;
     if (y < -3.5) {
       // THE SIDES the view shows (2026-12-03): the west wing's face onto the gap is a green wall, storey by storey;
-      // the east wing's end, behind its turret, has the corner homes' side windows, a planter under each
-      const gapFace = x < 0 && ax - GAP_H < 3.6, endFace = x > 0 && CYL_X - 4 - ax < 3.6 && y < LIFT_Y - CYL_R - 1;
-      if (!gapFace && !endFace) return 'pearl';
-      const a = -y, rec = (gapFace ? ax - GAP_H : CYL_X - 4 - ax) < 1.3;
+      // the east wing's end, behind its lift, is the front's glass at the front's bays (SIDE_BAYS), set as deep
+      const gapFace = x < 0 && ax - GAP_H < 3.6, s = SIDE_X - ax, a = -y;
+      if (x > 0 && s < 4.6 && y < LIFT_Y - CYL_R - 1) {
+        const B = sideBay(a);
+        if (B.b > 0 && B.dx < PANE_W / 2 && zz >= PANE_Z && zz < PANE_Z + PANE_H) return s < 3 ? null : 'aero@1';
+        return 'pearl+';
+      }
+      if (!gapFace) return 'pearl';
       if (zz >= SLAB0 && zz < SLAB1) return 'pearl@4';
       if (zz >= SLAB1 && zz < BOX1) return 'pearl+';
-      if (gapFace) return zz < BOX1 + 2 ? leaf(a, zz + f * 9, 520) : livingAt(a, z, 521);
-      if (zz < BOX1 + 2) return leaf(a, zz + f * 9, 522);
-      // the seam between the front home and the one behind it, a living wall; then the back home's own windows
-      if (a >= HOME_D - 4 && a < HOME_D + 6) return livingAt(a, z, 524);
-      const w0 = a < HOME_D ? 46 : HOME_D + 6;
-      if (zz >= PANE_Z && zz < PANE_Z + PANE_H && a < D - 4 && mod(a - w0, 20) > 2.4) return rec ? null : hash(Math.floor((a - w0) / 20) + (a < HOME_D ? 0 : 5), f, 523) > 0.45 ? 'cream@3!' : glassAt(a, z, f * 7);
-      return 'pearl+';
+      return zz < BOX1 + 2 ? leaf(a, zz + f * 9, 520) : livingAt(a, z, 521);
     }
     if (ax < GAP_H + PAD_IN - 1) return leaf(x * 1.3, z, 444).replace('~+', '@3').replace('~', '@2');
     const B = bayAt(x);
@@ -1328,6 +1342,8 @@ function towerModel(T, floors) {
 }
 // where a home's pane is, in the tower's frame: its left, its top, and its size (the WINDOWS art's)
 const paneAt = (T, f, slot) => ({ x: bayX0(slot) + (BAY - PANE_W) / 2, z: LOBBY + f * STOREY + PANE_Z + PANE_H, y: -3 });
+// the same on the east end: its FAR edge, since the art is laid there mirrored (drawSide)
+const sidePaneAt = (f, b) => ({ x: SIDE_X - 3, y: -(BAY * b + (BAY + PANE_W) / 2), z: LOBBY + f * STOREY + PANE_Z + PANE_H });
 /* A LIFT'S CAR, laid over its shaft: a capsule of warm light behind the shaft's own mullions, a white floor and roof, a
    teal line under the roof, ferns along its foot. Painted down the curve a column at a time (the shaft's front edge
    at each), and cut where a landing passes before it and, on the west shaft, where the wing stands before it */
@@ -7264,6 +7280,10 @@ function poolsNow() {
 function drawFace(g, art, x, y, ox = 0, oy = 0) {
   g.save(); g.transform(1, 0.5, 0, 1, x - ox, y - oy - ox * 0.5); g.drawImage(art, 0, 0); g.restore();
 }
+// the same, on an east face: mirrored, its left edge the far one, so the reveal's shade falls where it shows
+function drawSide(g, art, x, y) {
+  g.save(); g.transform(-1, 0.5, 0, 1, x, y); g.drawImage(art, 0, 0); g.restore();
+}
 // the same, for art lying on the ground (a shadow seen from above): u across it, v down it
 function drawFlat(g, art, x, y) {
   g.save(); g.transform(1, 0.5, -1, 0.5, x, y); g.drawImage(art, -art.ax, -art.ay); g.restore();
@@ -7597,6 +7617,17 @@ function drawItem(it, L, beat, glows, glowing) {
         if (edge) { g.save(); g.beginPath(); g.rect(w.x - 1, w.y - 4, edge - w.x + 1, PANE_H + PANE_W + 8); g.clip(); }
         g.globalAlpha = a; drawFace(g, face, w.x, w.y);
         if (edge) g.restore(); else if (g === gctx) g.globalAlpha = 1;
+      }
+    }
+    // the east end's: the nearest is the corner home's other window, so it shows what theirs does; behind it nobody yet
+    for (let f = 0; f < SPR.towers[it.li].floors; f++) for (const b of SIDE_BAYS) {
+      const slot = T.per - 1, k = b === 1 ? lightOf(it.li, f + 1, slot) : 0, who = b === 1 && homeAt(it.li, f + 1, slot), art = windowArt(k, who && who.ink), p = sidePaneAt(f, b), w = scr(T.cu + p.x, T.fv + p.y, p.z);
+      if (w.y > BH || w.y + PANE_H + PANE_W < 0 || w.x - PANE_W > BW || w.x < 0) continue;
+      const edge = b === 1 ? scr(T.cu + CYL_X, T.fv + LIFT_Y).x + LIFT_W + 1 : 0;   // the lift stands before the first
+      for (const [g, face] of art.glow && glowing ? [[ctx, art], [gctx, art.glow]] : [[ctx, art]]) {
+        g.save(); g.globalAlpha = a;
+        if (edge) { g.beginPath(); g.rect(edge, w.y - 4, w.x - edge + 1, PANE_H + PANE_W + 8); g.clip(); }
+        drawSide(g, face, w.x, w.y); g.restore();
       }
     }
     drawLifts(T, SPR.towers[it.li].floors, a, glowing);

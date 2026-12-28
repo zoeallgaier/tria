@@ -738,11 +738,15 @@ shadow), so a curve runs smooth instead of streaking. A landing with a clipped h
 square, a head of eight solar petals. A car rides in each, resting 4s and gliding 6s (`liftZ`, `drawLifts`, off the clock,
 parked under Reduce Motion), laid over the sprite and cut by the landings, never baked in.)
 (Mini Heights is TWO HOMES DEEP since 2026-12-27, Zoe: "make mini heights 2x depth instead of 1 apt": `HOME_D` 72
-each, `D` 144, grown back toward the sea with its front where it was; a living wall seam between the two homes down the
-east end, more trees on the west roof and in the gap, the back garden's trees drawn in to the beach. Still ten homes a
+each, `D` 144, grown back toward the sea with its front where it was; more trees on the west roof and in the gap, the back garden's trees drawn in to the beach. Still ten homes a
 storey, every window on the front, where the view shows it.)
+(**The east end is the front carried round**, 2026-12-27, Zoe: "make the mini heights side windows match the front
+better": the same waving slab, planter, shrubs and vines, at the front's bays (`sideBay`, `SIDE_BAYS`, two a home deep,
+three showing past the lift), the glass set as deep. The windows are the front's own art laid on mirrored (`drawSide`,
+`sidePaneAt`): the nearest is the corner home's, so it shows what their front window does, the two behind are nobody
+yet's. Before it they were narrow baked panes, some lit at random, with a living wall seam.)
 **Tria Tower**: the west wing's face onto the gap is a green wall storey by storey, the east wing's end
-(behind its turret) has the corner homes' side windows, and the podium's glass goes round its east end.
+(behind its turret) has the front's windows carried round, and the podium's glass goes round its east end.
 **The Town Hall, the Library (stacks, then timber fins, then a living wall, tier by tier) and the
 terminal** carry their facades round; the terminal's doors were drawn behind its wall and now show.
 **The Gallery's rotunda was cut at −D** (the wing's depth, 72, while the rotunda reaches 107 back): its

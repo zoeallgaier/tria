@@ -14,11 +14,24 @@ opening it and its + making another. The slot had gone on 2026-12-23 ("get rid o
 share a moment placeholder") and come back that day as Your moments, your face in
 a seen ring (`.np-mine--face`, gone). Every slot for you below is history.
 
+## CyberDefense's icon is the Railgun (2026-12-27)
+
+Zoe: "make the cyberdefense places icon the turret", then "no, the railgun. like
+the app icon itself", then "angle the railgun the same way as mini heights."
+**The place is CyberDefense's app icon's Railgun**: the long rails with three lit
+coils, the brown plinth, the purple ring, no ground, beam or eyes. **It runs along
+Mini Heights' front**, up to the left (`AIM` in gen-rail-buildings.mjs; the icon's
+own goes up to the right), rendered turned, never mirrored, so its light agrees
+with the building's. A face's 74 wide by 61.67, on the faces' foot line. The model
+(`HERO`) is in the script, since the game's own Railgun stands on a solar garden
+now; the renderer and palette are the game's. The Base below is history on the
+rail; in Mini City it is as it was.
+
 ## CyberDefense back on the rail (2026-12-27)
 
 Zoe: "add cyberdefense to places." **The rail's places are Mini City,
 CyberDefense and Circles**, in that order, and Places on Moments lists the
-three. It is the Base's own art (`games/rail/cyberdefense.webp`,
+three. It was the Base's own art (`games/rail/cyberdefense.webp`,
 `.np-place-px`), and a tap raises `openGameSheet`. It was off from 2026-12-23
 ("remove cyberdefense"). The Base in Mini City still opens the same sheet. A
 phone that had taken it off before keeps it off.
