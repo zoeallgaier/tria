@@ -387,10 +387,12 @@ at belonged to `.filter`, the old chip row, which stopped being rendered when th
 dial replaced it in 1.3 and whose 17 rules were deleted with it. Measured live at
 390px, the controls under the floor are `.tag` (52×26), the composer's
 `.rt-attach` (40×40) and `.aud-lock` (81×34), `.pf-photo-edit` / `.pf-photo-accent`
-(40×40), `.push-toggle` (40×24), and Updates' `.request-accept` (78×36) /
+(40×40), and Updates' `.request-accept` (78×36) /
 `.request-ignore` (58×34). All predate 1.3 and all shipped through two approved
 builds, so this is a backlog and not a release blocker — but don't read the rule
-above as a claim that it is already applied everywhere.
+above as a claim that it is already applied everywhere. (`.push-toggle` and
+`.music-pick` got their 44px `::after` on 2026-12-27; an off switch is a plain grey,
+3:1 on the paper.)
 
 **Toolbar buttons are the counter-example and they are drawn at 44.**
 `--toolbar-btn` has been 44px since 1.3 and the disc IS the target: no invisible

@@ -948,7 +948,10 @@ itself, so it keeps Mountain time and daylight saving; `lightNow` blends five sk
 (2026-12-20, Zoe: "night and overcast on mini city need more contrast or something it looks washed out"):
 `WASH_MUL` of it multiplies through a mask in the layer's shape (`washCv`, so the sky is never painted),
 and only `WASH_VEIL` (a quarter) lies over it as a flat veil; when it was all a flat `source-atop` veil it
-lifted every black to navy at night. Stars and a moon after
+lifted every black to navy at night. **People and Kin keep some of their own light** (2026-12-27, the
+2.6.1 audit: a deep skinned face went to black and lost its eyes): `FIGURE_LIGHT` of every Mini and Kin,
+all alike and never by skin, is laid back over the wash by as much as it is night, through `relCv`, their
+shape cut by whatever stands in front (`markFigure`). The town itself is as dark as before. Stars and a moon after
 dark; a material key ending in `!` shines after dark (`paint` keeps it on the sprite's
 `glow` canvas, drawn at the night's strength, `EMIT` its colour by ramp): lived-in windows
 warm, yours teal, the lobbies, lamps, the halo and turbine beacons, the ferry's cabin.

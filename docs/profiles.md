@@ -70,7 +70,8 @@ then), a tap uploads and wears it. Hidden while you hold it (`syncMini`), back
 when you delete it. With no Mini it says Make your Mini, In Mini City, and goes
 there. Your Mini charm's tile is named My Mini; to everyone else it is a
 sticker. **Mini City's Share sheet** has **Make it a charm** (`useMiniAsCharm`,
-worn at once, "Your Mini is a charm now."). **It follows your Mini** on this
+worn at once, "Your Mini is a charm now."; with two on, a sheet asks which one it
+replaces, `wearMadeCharm`, 2026-12-27). **It follows your Mini** on this
 phone: `tria:mini-charm:<id>` keeps the sticker key and what it was drawn from;
 a Mini saved in the city (`refreshMiniCharm`, next to `refreshMiniFace`) checks
 Storage still has it, draws the new one, uploads it, swaps it where worn and

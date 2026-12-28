@@ -8207,6 +8207,13 @@ section.daily-stack > .daily-hint { display: block; margin: 0.5rem 0 0; font-siz
 @media (max-width: 359px) { .daily-ans.is-mid .quoted-note { font-size: 1.25rem; } }
 .daily-ans.is-words .quoted-title + .quoted-note { font-size: 1.12rem; line-height: 1.45; margin-top: 0.5rem; -webkit-line-clamp: 6; line-clamp: 6; }
 @media (max-width: 359px) { .daily-ans.is-words .quoted-note { -webkit-line-clamp: 6; line-clamp: 6; } }
+/* With a picture among the answers the box is 4:5, and words fill it by being set
+   bigger (2026-12-27): at the square's sizes they sat in a mostly empty tile. */
+.daily-deck.is-tall .is-words .quoted-title { font-size: clamp(1.8rem, 9vw, 2.3rem); line-height: 1.12; }
+.daily-deck.is-tall .is-words .quoted-note { font-size: clamp(1.12rem, 5.4vw, 1.35rem); -webkit-line-clamp: 10; line-clamp: 10; }
+.daily-deck.is-tall .is-short .quoted-note { font-size: clamp(2.1rem, 11vw, 2.75rem); line-height: 1.16; }
+.daily-deck.is-tall .is-mid .quoted-note { font-size: clamp(1.45rem, 7.6vw, 1.9rem); line-height: 1.28; -webkit-line-clamp: 8; line-clamp: 8; }
+.daily-deck.is-tall .is-words .quoted-title + .quoted-note { font-size: clamp(1.12rem, 5.2vw, 1.3rem); line-height: 1.45; -webkit-line-clamp: 6; line-clamp: 6; }
 /* The carousel's scrim is for a photo; on a tile of words the same badge, in the
    same place, is a tint of the ink. */
 .daily-deck.is-words .deck-count {
@@ -9330,6 +9337,8 @@ section.daily-stack > .daily-hint { display: block; margin: 0.5rem 0 0; font-siz
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+.music-pick { position: relative; }
+.music-pick::after { content: ''; position: absolute; inset: -9px -8px -9px -20px; }      /* 44px to hit */
 .music-pick svg {
   width: 17px;
   height: 17px;
@@ -9343,10 +9352,12 @@ section.daily-stack > .daily-hint { display: block; margin: 0.5rem 0 0; font-siz
   height: 24px;
   border: none;
   border-radius: var(--radius-pill);
-  background: var(--surface-2);
+  /* off is a plain grey, 3:1 on the paper: --surface-2 all but vanished in light */
+  background: color-mix(in srgb, var(--text) 48%, var(--bg));
   transition: background var(--dur-quick) var(--ease);
   flex: none;
 }
+.push-toggle::after { content: ''; position: absolute; inset: -10px -8px; }      /* 44px to hit */
 .push-toggle[aria-checked="true"] { background: var(--accent); }
 .push-toggle-knob {
   position: absolute;

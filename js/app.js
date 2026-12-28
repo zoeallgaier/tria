@@ -16846,7 +16846,7 @@
         `<h2 class="daily-prompt">${esc(occ.prompt)}</h2>` +
         (occ.hint ? `<p class="daily-hint">${esc(occ.hint)}</p>` : '') +
         (n
-          ? `<div class="deck daily-deck" role="group" aria-label="Answers" tabindex="0" ` +
+          ? `<div class="deck daily-deck${list.some(p => p.image) ? ' is-tall' : ''}" role="group" aria-label="Answers" tabindex="0" ` +
                 // a picture gets a feed Frame's box; words alone a square one
                 `style="aspect-ratio:${list.some(p => p.image) ? '4 / 5' : '1'}">` +
               (n > 1 ? `<span class="deck-count" aria-hidden="true"></span>` : '') +
@@ -22490,6 +22490,9 @@
      share a name (two sticker charms, both "Your charm") are one row, which
      replaces the one on longest, the picker's rule (Zoe, 2026-10-25: "I
      don't need to see it twice"). */
+  const charmSwapRows = (worn, run) => worn.map((k, i) => ({
+    label: `Wear it instead of ${charmOf(k).name}`, icon: 'profile', run: run(i),
+  })).filter((it, i, all) => all.findIndex(o => o.label === it.label) === i);
   function openCharmUnlock(key) {
     const c = charmOf(key);
     if (!c) return;
@@ -22497,10 +22500,7 @@
     const wear = (list) => async () => { if (await wearCharms(list)) { hapticTap('LIGHT'); repaintOwnCharms(); } };
     const items = worn.length < 2
       ? [{ label: 'Add to my photo', icon: 'profile', run: wear([...worn, key]) }]
-      : worn.map((k, i) => ({
-          label: `Wear it instead of ${charmOf(k).name}`, icon: 'profile',
-          run: wear(worn.map((x, j) => (j === i ? key : x))),
-        })).filter((it, i, all) => all.findIndex(o => o.label === it.label) === i);
+      : charmSwapRows(worn, (i) => wear(worn.map((x, j) => (j === i ? key : x))));
     items.push({ label: 'Not now', icon: 'close' });
     openSheet({
       title: 'New charm',
@@ -34192,6 +34192,36 @@
       return makeMiniCharm(mini, list).then((k) => { if (k) repaintOwnCharms(); });
     }).catch(() => {});
   }
+  /* MADE A CHARM, THEN WORN (2026-12-27): with room it goes straight on your
+     photo; with two on, a sheet asks which it replaces, as an unlock does (it
+     took the oldest off without a word before). Not now keeps it in Charms. */
+  async function wearMadeCharm(k, name) {
+    const worn = Store.currentUser()?.charms || [];
+    const on = () => { repaintOwnCharms(); toast(`${name} is a charm now.`); };
+    if (worn.includes(k)) { on(); return true; }
+    if (worn.length < 2) {
+      if (!(await wearCharms([...worn, k]))) return false;
+      on();
+      return true;
+    }
+    if (sheetOpen) { toast(`${name} is in your Charms.`); return true; }
+    openSheet({
+      title: 'New charm',
+      head:
+        `<div class="charm-unlock">` +
+          charmSvg(k, 'charm--hero') +
+          `<p class="charm-unlock-name">${esc(name)}</p>` +
+          `<p class="charm-unlock-got">You’re wearing two. It’s in your Charms either way.</p>` +
+        `</div>`,
+      items: [
+        ...charmSwapRows(worn, (i) => async () => {
+          if (await wearCharms(worn.map((x, j) => (j === i ? k : x)))) { hapticTap('LIGHT'); on(); }
+        }),
+        { label: 'Not now', icon: 'close' },
+      ],
+    });
+    return true;
+  }
   // Mini City's Share sheet: your Mini made a charm and worn. True or false on every path.
   async function useMiniAsCharm(mini) {
     try {
@@ -34202,11 +34232,7 @@
       const have = (await Store.myStickers()) || stickersSeen(me.id);
       const k = await makeMiniCharm(m, have);
       if (!k) return false;
-      const worn = Store.currentUser()?.charms || [];
-      if (!worn.includes(k) && !(await wearCharms([...worn, k].slice(-2)))) return false;
-      repaintOwnCharms();
-      toast('Your Mini is a charm now.');
-      return true;
+      return await wearMadeCharm(k, 'Your Mini');
     } catch {
       return false;
     }
@@ -34238,10 +34264,7 @@
       };
       const items = worn.length < 2
         ? [{ label: 'Add to my photo', icon: 'profile', run: wear((w, k) => [...w, k]) }]
-        : worn.map((x, i) => ({
-            label: `Wear it instead of ${charmOf(x).name}`, icon: 'profile',
-            run: wear((w, k) => w.map((y, j) => (j === i ? k : y))),
-          })).filter((it, i, all) => all.findIndex(o => o.label === it.label) === i);
+        : charmSwapRows(worn, (i) => wear((w, k) => w.map((y, j) => (j === i ? k : y))));
       items.push({ label: 'Not now', icon: 'close' });
       openSheet({
         title: 'New charm',
@@ -34334,12 +34357,7 @@
       const have = (await Store.myStickers()) || stickersSeen(me.id);
       const k = await makeKinCharm(kin, have);
       if (!k) return false;
-      const worn = Store.currentUser()?.charms || [];
-      if (!worn.includes(k) && !(await wearCharms([...worn, k].slice(-2)))) return false;
-      repaintOwnCharms();
-      const name = typeof kin.name === 'string' && kin.name.trim() ? kin.name.trim().slice(0, 16) : 'Your Kin';
-      toast(`${name} is a charm now.`);
-      return true;
+      return await wearMadeCharm(k, typeof kin.name === 'string' && kin.name.trim() ? kin.name.trim().slice(0, 16) : 'Your Kin');
     } catch {
       return false;
     }

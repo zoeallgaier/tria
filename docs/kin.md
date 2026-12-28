@@ -1191,7 +1191,8 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
 - **The charm** (`kinCharmShot`, `{tria: kincharm}` in the `?face` frame; in
   Tria `makeKinCharm`, `refreshKinCharms`, `useKinAsCharm`,
   `tria:kin-charm:<uid>` keyed by the Kin's id): Make it a charm on your Kin's
-  card after Done and on its own card. Each charm follows its own Kin; a name isn't
+  card after Done and on its own card. With two charms on it asks which one
+  it replaces (`wearMadeCharm`, the Mini's too, 2026-12-27). Each charm follows its own Kin; a name isn't
   drawn, so a rename redraws nothing. **Not built yet**: a My Kin tile in Edit
   profile's Charms, an earned sheet for the first Kin.
 - **On the account** (`supabase/kin.sql`, `Store.probeKin`, `Store.kinReady`):

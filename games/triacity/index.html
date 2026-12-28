@@ -6964,7 +6964,7 @@ function layout() {
   const N = WATCH ? Math.max(1, Math.round(dpr * 1.25)) : scene === 'room' ? NDEF : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
   PX = N / dpr;
   BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
-  cv.width = BW; cv.height = BH; off.width = BW; off.height = BH; glowCv.width = BW; glowCv.height = BH;
+  cv.width = BW; cv.height = BH; off.width = BW; off.height = BH; glowCv.width = BW; glowCv.height = BH; relCv.width = BW; relCv.height = BH;
   cv.style.width = BW * PX + 'px'; cv.style.height = BH * PX + 'px';
   main.imageSmoothingEnabled = false; octx.imageSmoothingEnabled = false; gctx.imageSmoothingEnabled = false;
   const bar = $('.bar').getBoundingClientRect(), pad = $('#pad').getBoundingClientRect();
@@ -7433,6 +7433,8 @@ function drawCity() {
     }
   }
   drawList = [];
+  figs.length = 0;
+  if (glowing) rctx.clearRect(0, 0, BW, BH);
   const order = depthOrder(items), drawn = [];
   kinCover(order, meIt);
   for (const it of order) {
@@ -7440,12 +7442,15 @@ function drawCity() {
     // a building gone see-through so you can see a Mini behind it lets that Mini through its light too: its
     // windows and lobby glow are laid on the glow layer over everything, and lit glass read as on top of them
     if (glowing && it.big && it.a < 1) for (const o of drawn) if ((o.kind === 'mini' || o.kind === 'me') && boxesMeet(o, it)) cutGlow(o);
+    if (glowing) markFigure(it);
     drawn.push(it);
   }
   drawSkyBirds(L);
   // the goal of a tap
   if (player.goal) { const c = scr(player.goal.u, player.goal.v), k = Math.floor(t * 6) % 2; ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 4 - 2 * k, c.y, 2, 1); ctx.fillRect(c.x + 3 + 2 * k, c.y, 2, 1); ctx.fillRect(c.x, c.y - 2 - k, 1, 1); ctx.fillRect(c.x, c.y + 2 + k, 1, 1); }
+  if (figs.length) { rctx.globalCompositeOperation = 'source-in'; rctx.drawImage(off, 0, 0); rctx.globalCompositeOperation = 'source-over'; }
   washLayer(L);
+  if (figs.length) { octx.globalAlpha = FIGURE_LIGHT * Math.min(1, night); octx.drawImage(relCv, 0, 0); octx.globalAlpha = 1; }
   ctx = main; ctx.drawImage(off, 0, 0);
   // after dark, what shines (each behind whatever stands in front of it): lived-in windows warm, yours teal,
   // the lobbies, the lamps, the signs
@@ -7506,12 +7511,27 @@ function depthOrder(items) {
   }
   return out;
 }
+// an item's sprite where it stands, on another layer
+function stampOn(g, it) {
+  const s = it.s;
+  if (it.flip) { g.save(); g.translate(it.c.x, 0); g.scale(-1, 1); g.drawImage(s, -s.ax, it.y); g.restore(); } else g.drawImage(s, it.x, it.y);
+}
 // what stands here hides whatever shines behind it on the glow layer
 function cutGlow(it) {
-  const s = it.s;
-  gctx.globalCompositeOperation = 'destination-out';
-  if (it.flip) { gctx.save(); gctx.translate(it.c.x, 0); gctx.scale(-1, 1); gctx.drawImage(s, -s.ax, it.y); gctx.restore(); } else gctx.drawImage(s, it.x, it.y);
-  gctx.globalCompositeOperation = 'source-over';
+  gctx.globalCompositeOperation = 'destination-out'; stampOn(gctx, it); gctx.globalCompositeOperation = 'source-over';
+}
+/* PEOPLE KEEP SOME OF THEIR OWN LIGHT AFTER DARK (2026-12-27, the 2.6.1 audit). The night's wash multiplies, and
+   it fell on a Mini as hard as on a wall, so a deep skinned face went to black and lost its eyes and mouth. The
+   town is as dark as it was; every Mini and Kin (all alike, never by skin) has FIGURE_LIGHT of itself unwashed
+   laid back over it, by as much as it is night. `relCv` is their shape, cut by whatever stands in front */
+const FIGURE_LIGHT = 0.6, figs = [];
+const relCv = document.createElement('canvas'), rctx = relCv.getContext('2d');
+function markFigure(it) {
+  if (figs.some(o => boxesMeet(o, it))) {
+    rctx.globalCompositeOperation = 'destination-out'; rctx.globalAlpha = it.a; stampOn(rctx, it);
+    rctx.globalAlpha = 1; rctx.globalCompositeOperation = 'source-over';
+  }
+  if (it.kind === 'mini' || it.kind === 'me' || it.kind === 'kin') { stampOn(rctx, it); figs.push(it); }
 }
 // one thing on the board: its sprite (its shadow first if a Mini's, its crown leaning in the breeze if a tree's),
 // what is laid over it (a tower's windows, a shop's moving parts, a turbine's blades), and what it hides of the
