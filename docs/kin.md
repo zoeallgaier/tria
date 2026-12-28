@@ -41,6 +41,13 @@ refderences". It was a small wedge of a head on a lizard's body, its arms lost i
 - A collar or scarf goes under its jaw; its Santa hat is cut to its head (`A.top`'s fourth).
 - The other theropods followed the same day (above). The rest want the same treatment.
 
+## On Say hi's head (2026-12-27)
+
+Zoe: "make sure kin are included on the mini city chat headers". The Kin a neighbour has out
+stands beside their waving Mini at the top of the Say hi sheet, a tap pets it. `KIN_CARD_FRAMES`
+is read there too: `nb-kin-idle` and `nb-kin-glad` in app.css are `kc-idle` and `kc-glad` again,
+kept equal by hand. The rest is in [mini-city.md](mini-city.md) (SAY HI).
+
 ## The gynandromorph (2026-12-27)
 
 Zoe: "add a gynandromorphic butterfly type for kin". The Butterfly's fourth breed, half
