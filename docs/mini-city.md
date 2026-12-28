@@ -1068,6 +1068,7 @@ links `css/tokens.css` and copies Tria's root custom properties (your band,
 heart, paper) off the parent frame before first paint; the bar is Tria's
 blur and hairline with a glass back disc and a centred title over a stat line,
 the dock is THE BUTTON (`.pill`, `.pill.go` washed in `--pill-band`), the card
-is panel glass with an italic Instrument Serif name, the toast is Tria's ink
+is solid `--surface` (not glass since 2026-12-12; 3307592 put the glass back by
+accident on 2026-12-20, undone in the 2.6.1 audit, 2026-12-27) with an italic Instrument Serif name, the toast is Tria's ink
 pill, the maker is laid out as Edit profile (round swatches, quiet pills).
 The art keeps Tria teal; the chrome wears the reader's colour.

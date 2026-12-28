@@ -24,7 +24,9 @@ upload, not in the fifty. **Earned by a tap on the animal** in the city:
 the first time (else the next look, `noticeCharms`). Lines: "You spotted a fox
 in Mini City.", "Ava spotted a fox in Mini City.", "Spot a fox in Mini City."
 on a locked tile. The picker shows them as their own group under yours,
-**Spotted in Mini City** (`.charm-grid--city`). **They need
+**Spotted in Mini City** (`.charm-grid--city`). There a locked tile says only
+"Spot a rabbit." (the heading has the place; 2026-12-27), and a worn tile's check
+sits in the corner, clear of the art. **They need
 `supabase/animal-charms.sql`** (`Store.animalCharmsReady`, asking
 `charms_valid(['fox'], <zero uuid>)`; checked false on 2026-12-20): until it
 runs they are hidden and a tap earns nothing.

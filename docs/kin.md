@@ -441,8 +441,9 @@ stays, any other just leaves it.
 
 **Your saved Kin sit where Shuffle was** (2026-12-22, Zoe: "put my saved kin
 where shuffle was", "with an icon"): the strip under the bar (`#kmYours`) is
-gone. Once you have a Kin the foot leads with a paw (`data-foot="mine"`, the
-Mammals glyph), which raises the colour sheet's material titled Your Kin
+gone. Once you have a Kin the foot leads with the header's Kin face
+(`data-foot="mine"`, `ICON_DOG`; the Mammals paw until 2026-12-27, when the
+2.6.1 audit found it standing right under the Species tab's own paw), which raises the colour sheet's material titled Your Kin
 (`kmMine`, `kmYoursHtml`, `kmYoursDraw`): your faces and a + wrapping, the
 one out wearing its dot. A pick closes it and loads that Kin, asking first if
 you have changes; the dim or Escape closes it.

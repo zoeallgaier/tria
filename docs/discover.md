@@ -28,7 +28,8 @@ tile** (`quotedCardEl`, by `dailyAnswerEl`, with a heart) in **the feed
 carousel's box** (`.deck`, its gap, clip and "1/5"). The face and words lead
 every tile, the picture under them to its foot, so the face holds its place
 through a swipe. The box is 4:5 when any answer has a picture, square when all
-are words. The whole tile opens the post, as a quote's does. No tilt, no peek,
+are words. Words alone come in three sizes by length (`is-short` to 60, `is-mid`
+to 140 since 2026-12-27, then the reading size). The whole tile opens the post, as a quote's does. No tilt, no peek,
 no `DECK_TILT`.
 
 ## The daily is a stack of cards (2026-12-24, drawn differently since; its Yesterday and its suggest field are gone)

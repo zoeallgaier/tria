@@ -16804,7 +16804,8 @@
       }
       const sub = TILE_SUB[p.type] ? TILE_SUB[p.type](p) : '';
       if (sub) card.querySelector('.quoted-pad').insertAdjacentHTML('beforeend', `<p class="quoted-meta daily-sub">${esc(sub)}</p>`);
-      if (saidOf(p).length <= 60) card.classList.add('is-short');
+      const long = saidOf(p).length;
+      if (long <= 140) card.classList.add(long <= 60 ? 'is-short' : 'is-mid');
     }
     who.insertAdjacentHTML('beforeend', tileLikeHtml(p));
     return card;
@@ -22567,7 +22568,8 @@
         (has ? svgIcon('check', 'charm-tile-check') : '') +
         charmSvg(c.key, '', null, !has) +
         `<span class="charm-tile-name">${esc(c.custom && c.key === miniK() ? 'My Mini' : c.name)}</span>` +
-        (has ? '' : `<span class="charm-tile-how">${esc(c.how)}</span>`) +
+        // (an animal's group is headed Spotted in Mini City, so its line needn't say where again)
+        (has ? '' : `<span class="charm-tile-how">${esc(c.city ? `Spot ${c.a}.` : c.how)}</span>`) +
       `</button>`;
     };
     openSheet({
@@ -24777,7 +24779,7 @@
     // the thread, or what stands in for it before there is one
     const threadOf = () => c
       ? threadHtml(c)
-      : `<li class="msg-empty">${can ? `Say hi. It lands in your chat with ${esc(u.name)} in Messages.`
+      : `<li class="msg-empty">${can ? `Say hi. It lands in your chat with ${esc(u.name)}.`
         : Store.isAuthed() ? `You can message friends, and people you follow.` : ''}</li>`;
     const bar = can && (!c || (c.status === 'member' && !c.archived));
     let items = null, list = null, wired = false;
