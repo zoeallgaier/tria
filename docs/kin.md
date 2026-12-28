@@ -1,5 +1,30 @@
 # Kin, your Mini's companion
 
+## The Mosasaurus, the Plesiosaurus and the Anomalocaris (2026-12-28)
+
+Zoe: "add mososaurus, plesiosaurus, anomalocaris". The first two were taken out the day before (below) and
+come back redrawn, the third is new. Breeds of the Marine, solids as the dinosaurs are, always
+afloat (`float`'s life: no legs, no collar, a Bow, Flower or Santa hat):
+
+- **The reptiles** share `dinoSwim` (`fx` `swim`): one wave runs from nose to tail, and four paddles row, the
+  hind pair half a stroke behind. The far pair reach ahead so they show. The Mosasaurus has a
+  monitor lizard's long toothed jaws (`DINO_SKULL.mosa`), a low `ridge` and a `fluke`; the Plesiosaurus a long
+  raised neck, a small round head (`plesio`) and longer paddles.
+- **The Anomalocaris** (`dinoAnomalo`) is seen a little from over it (`dinoRoll`), or it is only an edge: a
+  banded body, a row of flaps down each side with a wave along them (the second colour, called
+  Flaps), a tail fan, eyes on stalks, two jointed arms with spines that open for a treat. Both its eyes
+  show, since they stand out on stalks (`both`); its Santa hat goes on the far one.
+- **Eight frames a stroke** (`DINO_SWIM`), `yaw` how far each is turned to you, `at` how high it hangs. A form's
+  `rad` is only the room it takes; it settles further off than a walker, being side on.
+- `pats` is a form's own patterns where its group's differ (Belly, Stripes, Spots, Solid; the
+  Ammonite keeps its two).
+- They are the widest Kin (up to 98 pixels), so a tile over `KM_WIDE` is drawn at two device pixels to one.
+- A Kin still kept as a Mosasaurus or a Plesiosaurus from before the 27th comes back as itself
+  (`KIN_MERGED`); one saved since as an Ammonite stays an Ammonite.
+
+Checked headless in WebKit: 2,322 drawings of the three, none threw, none cut off, and 11,202 of every
+other Kin the same pixel for pixel. 10 to 22 ms for a new pose on a Mac, not timed on a phone.
+
 ## The Spinosaurus (2026-12-28)
 
 Zoe: "add spinosaurus kin". A breed of the Theropod, on the T. rex's rig (`dinoThero`, `fx` `thero`),
@@ -175,7 +200,7 @@ eleven species are five now, each animal a breed of its group, as the big cats a
 - **Sauropod**: Brachiosaurus, Diplodocus, Amargasaurus, Patagotitan
 - **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura
 - **Pterosaur**: Pteranodon, Tupandactylus, Quetzalcoatlus, Tropeognathus
-- **Marine**: Ammonite
+- **Marine**: Ammonite, Mosasaurus, Plesiosaurus, Anomalocaris
 
 A new animal is a form in its group. A form's `plan` and `flav` are its own where the
 group's differ (the Archaeopteryx flies to catch up, the Maiasaura wears what a biped does).
@@ -317,6 +342,8 @@ male and half female, split down the middle: a form flag, `half`, in `kinFlutter
   each time it turned round.
 
 ## No Mosasaurus, no Plesiosaurus (2026-12-27)
+
+*Both came back 2026-12-28, redrawn (top of this page).*
 
 Zoe: "remove mososaurus and plesiosaurus". Both are gone from `KIN_SPECIES`, the
 Dinosaurs family and the `float` rig (`'mosa'`, `'plesio'`). A kept one comes back as an
