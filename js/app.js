@@ -8874,7 +8874,8 @@
       host.innerHTML = html;
       host.querySelector('[data-np="edit"]')?.addEventListener('click', () => goListening('#/'));
       host.querySelectorAll('[data-np="add"]').forEach(b => b.addEventListener('click', shareMoment));
-      // THE PLACES (railPlacesHtml): Mini City goes straight in, Circles opens Explore circles
+      // THE PLACES (railPlacesHtml): Mini City goes straight in, CyberDefense raises its sheet, Circles
+      // opens Explore circles
       host.querySelectorAll('.np-place').forEach(b => b.addEventListener('click', () => {
         if (b.dataset.game === 'circles') { goKept('#/circles'); return; }
         const g = gameOf(b.dataset.game);
@@ -18118,11 +18119,12 @@
     // A place held and taken off stays off on this phone until Edit profile's Places on Moments puts it
     // back (railOff, wireRailHold).
     // Circles left the rail the day it came and is back since 2026-12-23 (Zoe: "put circles in the moments
-    // row after cyberdef using the triple circle icon on the card"). CyberDefense left the same day (Zoe: "remove cyberdefense"): its way in
-    // is the Base in Mini City. Its art and .np-place-px are kept, unused.
+    // row after cyberdef using the triple circle icon on the card"). CyberDefense left the same day and is back
+    // between the two since 2026-12-27 (Zoe: "add cyberdefense to places").
     // The Daily was a third for an evening (2026-12-23) and left (Zoe: "remove dailies from moments bar").
     const off = railOff();
     return (off.has('triacity') ? '' : place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`)) +
+      (off.has('cyberdefense') ? '' : place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`)) +
       (off.has('circles') || !exploreList().length ? '' : place('circles', 'Circles', RAIL_CIRCLES));
   }
   /* CIRCLES' MARK (Zoe, 2026-12-24: "make the mini city and circles icon the same visual family and make it
@@ -18138,7 +18140,7 @@
      circles, allow me to remove it (or add back from profile settings)"). A hold on a place raises a
      sheet with Remove from Moments; Edit profile's Places on Moments row puts any back. Kept on the
      device, per account (tria:rail-off:<me>), as the other device settings are. */
-  const RAIL_PLACES = [['triacity', 'Mini City'], ['circles', 'Circles']];
+  const RAIL_PLACES = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense'], ['circles', 'Circles']];
   const railOffKey = () => 'tria:rail-off:' + (Store.session() || '');
   const railOff = () => {
     try { return new Set(JSON.parse(localStorage.getItem(railOffKey()) || '[]')); } catch { return new Set(); }
@@ -31216,14 +31218,12 @@
      the waves held, the run's footnotes) and Tria offers it as the Mini's
      sheet does: Post (the card, with the run in words to start the post),
      More ways to share, then friends. */
-  function openRunShare({ card, waves, best, mate }) {
+  function openRunShare({ card, waves, best }) {
     const me = Store.currentUser();
     if (!me) return;
     const photo = { src: card, dims: { w: 1080, h: 1080 } };
     const n = `${waves} ${waves === 1 ? 'wave' : 'waves'}`;
-    const words = mate
-      ? `${n} held in CyberDefense with ${displayNameOf(mate)}.`
-      : best ? `A new best: ${n} held in CyberDefense.` : `${n} held in CyberDefense.`;
+    const words = best ? `A new best: ${n} held in CyberDefense.` : `${n} held in CyberDefense.`;
     sendPictureSheet({
       title: 'Share your run',
       photo: async () => photo,
@@ -33778,26 +33778,24 @@
      page, add Mini City and CyberDefense to the sidebar menu instead"): the
      sidebar has a row per game. Mini City goes straight in; CyberDefense
      raises THE STANDARD SHEET (openGameSheet) with your best, your friends',
-     Play, Play with a friend and a room code. An old #/games lands on My
+     and Play. An old #/games lands on My
      Circle. Triassic Park has no row (hidden for now) but plays at its link.
 
      #/games/<slug> (renderGame) plays one: the game is its own page in a
      frame (games/<slug>/index.html, same origin, bundled with the app), with
      Tria's bar and tab bar away and the game's own back leading out. Tria
-     holds what the game can't: the account, the room, the haptics. They talk
+     holds what the game can't: the account and the haptics. They talk
      in postMessage, `{tria: …}` in and `{cd: …}` out (THE BRIDGE below).
 
-     TWO PLAYERS (CyberDefense): `?room=CODE` is a room (Store.openRoom). The
-     host opens it (`&host=1`) and invites friends who are in Tria right now
-     (Store.inviteToGame), or shares the code. The room shows who is in it,
-     and Start waits for two: both connected at the same time is the rule, and
-     the game keeps it from then on (it holds still while one is out of reach,
-     and a partner gone 45 seconds ends the run). The host's Start sends the
-     run's seed; each phone plays the same run (THE LOCKSTEP in the game). */
+     THERE IS NO TWO PLAYER since 2026-12-27 (Zoe: "remove multiplayer
+     cyberdef, its too buggy"): the sheet's Play with a friend and its code,
+     the room, its lobby and the invites are gone. An old ?room= link plays
+     alone. The game's own half (DUO, THE LOCKSTEP) is still in its page,
+     never asked for. */
   const GAMES = [
-    { slug: 'cyberdefense', name: 'CyberDefense', live: true, duo: true, unit: ['wave', 'waves'],
+    { slug: 'cyberdefense', name: 'CyberDefense', live: true, unit: ['wave', 'waves'],
       line: 'Hold the base against waves of bots.',
-      about: 'Build out from the Base with servers, turrets and missiles. Play alone, or with a friend holding the other half of the board.' },
+      about: 'Build out from the Base with servers, turrets and missiles. See how many waves you can hold.' },
     // TRIASSIC PARK is its own game, nothing to do with CyberDefense: the park
     // builder, games/triassicpark, a verbatim copy of the draft that Tria dresses
     // from outside (dressPark), so a fresh copy of the draft is the whole of an
@@ -33816,14 +33814,14 @@
   let gamesOff = null;
   // the address the live game was mounted at (see route's first line)
   let gameAt = '';
-  // the best this phone has seen, alone and in two (the game keeps them under these keys)
-  const localBest = (slug, mode) => {
-    try { return +localStorage.getItem(`${slug}.best${mode === 'duo' ? '.duo' : ''}`) || 0; } catch { return 0; }
+  // the best this phone has seen (the game keeps it under this key)
+  const localBest = (slug) => {
+    try { return +localStorage.getItem(`${slug}.best`) || 0; } catch { return 0; }
   };
   const scoreWords = (g, n) => `${n} ${g.unit ? g.unit[n === 1 ? 0 : 1] : ''}`.trim();
 
   // A game's sheet: what it is, your best (this phone's and the account's), your friends' bests,
-  // and the ways in. Signed out on the web you can play alone; two takes an account.
+  // and the way in. It plays signed out on the web too.
   function openGameSheet(g, onClose) {
     const authed = Store.isAuthed();
     const mineLine = () => {
@@ -33839,13 +33837,11 @@
         return `<p class="gx-best"><span>${esc(s.name.slice(0, 40))}</span>` +
           (flo ? ` · ${flo} ${flo === 1 ? 'age' : 'ages'} flourishing` : ' · waiting for you') + `</p>`;
       }
-      const solo = Math.max(localBest(g.slug, 'solo'), mineOn.solo), duo = Math.max(localBest(g.slug, 'duo'), mineOn.duo);
-      if (!solo && !duo) return `<p class="gx-best">No runs yet. Your best lands here.</p>`;
-      return `<p class="gx-best"><span>Your best</span>` +
-        (solo ? ` ${esc(scoreWords(g, solo))} alone` : '') + (solo && duo ? ' ·' : '') +
-        (duo ? ` ${esc(scoreWords(g, duo))} together` : '') + `</p>`;
+      const best = Math.max(localBest(g.slug), mineOn);
+      if (!best) return `<p class="gx-best">No runs yet. Your best lands here.</p>`;
+      return `<p class="gx-best"><span>Your best</span> ${esc(scoreWords(g, best))}</p>`;
     };
-    const mineOn = { solo: 0, duo: 0 };
+    let mineOn = 0;
     openSheet({
       title: g.name,
       scrimClass: 'sheet-scrim--game',
@@ -33858,13 +33854,7 @@
           (g.live
             ? `<div class="gx-acts">` +
                 `<button class="auth-submit publish-fill" type="button" data-act="solo">${g.city ? 'Go to the city' : 'Play'}</button>` +
-                (g.duo ? `<button class="pill-quiet" type="button" data-act="duo">Play with a friend</button>` : '') +
-              `</div>` +
-              (g.duo && authed
-                ? `<form class="gx-join" autocomplete="off">` +
-                    `<input class="gx-code" name="code" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="7" placeholder="Have a code?" aria-label="Room code">` +
-                    `<button class="pill-quiet" type="submit">Join</button>` +
-                  `</form>` : '')
+              `</div>`
             : `<p class="gx-soon">Still being dug up. It lands here when it’s ready.</p>`) +
         `</div>`,
       wire: (scrim, close) => {
@@ -33872,15 +33862,7 @@
         root.addEventListener('click', (e) => {
           const b = e.target.closest('[data-act]');
           if (!b) return;
-          if (b.dataset.act === 'solo') return close(() => goKept(`#/games/${g.slug}`));
-          if (!authed) return close(() => go('#/join'));
-          close(() => goKept(`#/games/${g.slug}?room=${Store.newRoomCode()}&host=1`));
-        });
-        root.querySelector('.gx-join')?.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const code = Store.roomCode(e.target.code.value);
-          if (!code) { toast('That code is six letters and numbers.'); return; }
-          close(() => goKept(`#/games/${g.slug}?room=${code}`));
+          close(() => goKept(`#/games/${g.slug}`));
         });
         // the board, once it answers: your account's bests, then each friend's
         const list = root.querySelector('.gx-board');
@@ -33889,13 +33871,13 @@
           if (!rows || !list.isConnected) return;
           const me = Store.session();
           const own = rows.find(r => r.username === me);
-          if (own) { mineOn.solo = own.solo; mineOn.duo = own.duo; root.querySelector('.gx-mine').innerHTML = mineLine(); }
-          const friends = rows.filter(r => r.username !== me).sort((a, b) => Math.max(b.solo, b.duo) - Math.max(a.solo, a.duo)).slice(0, 8);
+          if (own) { mineOn = own.score; root.querySelector('.gx-mine').innerHTML = mineLine(); }
+          const friends = rows.filter(r => r.username !== me).sort((a, b) => b.score - a.score).slice(0, 8);
           list.innerHTML = friends.map(r => {
             const u = Store.user(r.username);
             return `<li class="gx-row">${avatarEl(u, { cls: 'gx-face' })}` +
               `<span class="gx-who">${esc(displayNameOf(r.username))}</span>` +
-              `<span class="gx-score">${r.solo ? esc(scoreWords(g, r.solo)) : ''}${r.solo && r.duo ? ' · ' : ''}${r.duo ? esc(scoreWords(g, r.duo)) + ' together' : ''}</span></li>`;
+              `<span class="gx-score">${esc(scoreWords(g, r.score))}</span></li>`;
           }).join('');
         }, () => {});
       },
@@ -33904,7 +33886,7 @@
 
   /* THE GAME'S PAGE. The frame is the page; while it plays, Tria's chrome is
      away (no bar, no tab bar) and the edges are the game's (TriaViewController
-     claims them on #/games/). A room shows its lobby first. */
+     claims them on #/games/). */
   const GAME_HAPTIC = { select: 'pick', pick: 'pick', place: 'LIGHT', arm: 'MEDIUM', impact: 'LIGHT', burst: 'HEAVY',
     deny: 'WARNING', wave: 'WARNING', held: 'SUCCESS', lost: 'ERROR' };
   /* DRESSING THE PARK. games/triassicpark is the draft copied as it is (so an update
@@ -34418,19 +34400,16 @@
       }
     }, () => { clearTimeout(later); send(null); });
   }
-  function renderGame(slug, hash) {
+  function renderGame(slug) {
     const g = gameOf(slug);
     if (!g || !g.live) { replaceHash('#/'); return; }
-    const q = new URLSearchParams(hash.split('?')[1] || '');
-    const code = Store.isAuthed() ? Store.roomCode(q.get('room')) : '';
-    const hosting = !!code && q.get('host') === '1';
     view.innerHTML = `<section class="view view--game"><h1 class="visually-hidden">${esc(g.name)}</h1><div class="gm" id="gm"></div></section>`;
     document.body.classList.add('game-live');
     const root = view.querySelector('#gm');
-    let frame = null, room = null, seat = hosting ? 0 : -1, mate = null, run = 0, live = false, goTimer = 0, heardRun = 0;
+    let frame = null;
     let lastBuzz = 0;
     const leaveTo = () => {
-      // out to wherever you came in from (the sidebar's page, an invite's), else My Circle:
+      // out to wherever you came in from (the page you were on), else My Circle:
       // there is no games menu since 2026-12-02
       if (navTrail[1]) history.back(); else go('#/');
     };
@@ -34462,7 +34441,7 @@
         if (Store.isAuthed() && typeof m.kind === 'string') foundAnimal(m.kind);
       } else if (m.cd === 'go' && g.city) {
         // the Base (Zoe, 2026-12-03: "this will be where users can play the game"): CyberDefense's own sheet
-        // over the city, Play, Play with a friend and a room code; its back steps back to the city
+        // over the city; its back steps back to the city
         if (m.to === 'cyberdefense') { openGameSheet(gameOf('cyberdefense')); return; }
         // the sundial: today's daily in a sheet over the city (openDailySheet)
         if (m.to === 'daily' && todaysDaily()) { openDailySheet(); return; }
@@ -34492,12 +34471,9 @@
         // a run's end card's Share (openRunShare): the game's own square card, a JPEG
         if (!Store.isAuthed()) { toast('Join Tria to share your run.'); return; }
         if (typeof m.card !== 'string' || !m.card.startsWith('data:image/jpeg') || m.card.length > 4e6) return;
-        openRunShare({ card: m.card, waves: Math.max(0, m.waves | 0), best: !!m.best, mate: m.mode === 'duo' ? mate : null });
+        openRunShare({ card: m.card, waves: Math.max(0, m.waves | 0), best: !!m.best });
       } else if (m.cd === 'ready') {
-        const best = Math.max(localBest(g.slug, live ? 'duo' : 'solo'), 0);
-        post({ tria: 'init', seed: run ? runSeed : undefined, intro: run ? runIntro : undefined, mate: { name: mate ? displayNameOf(mate) : '' }, best });
-      } else if (m.cd === 'net') {
-        if (room && live) room.send({ n: run, m: m.m });
+        post({ tria: 'init', best: localBest(g.slug) });
       } else if (m.cd === 'haptic') {
         const kind = GAME_HAPTIC[m.kind];
         const now = performance.now();
@@ -34508,21 +34484,13 @@
         else if (kind === 'LIGHT' || kind === 'MEDIUM' || kind === 'HEAVY') hapticTap(kind);
         else hapticEvent(kind);
       } else if (m.cd === 'over') {
-        Store.saveRun({ game: g.slug, mode: m.mode === 'duo' ? 'duo' : 'solo', score: m.waves,
-          partner: m.mode === 'duo' ? mate : null, detail: { kills: m.kills | 0, mined: m.mined | 0 } });
+        Store.saveRun({ game: g.slug, score: m.waves, detail: { kills: m.kills | 0, mined: m.mined | 0 } });
       } else if (m.cd === 'exit') {
-        if (room) { unmount(); lobby(); }
-        else leaveTo();
+        leaveTo();
       }
     }
     window.addEventListener('message', onFrame);
-    let runSeed = 0, runIntro = false;
-    // still in the game's first runs together (the game's own count, THE TUTORIAL in its page: keep the key equal)
-    const introWanted = () => {
-      const id = Store.currentUser()?.id;
-      try { return (+localStorage.getItem(`${g.slug}.tutorial.duo${id ? '.' + id : ''}`) || 0) < 3; } catch { return false; }
-    };
-    function mount(duo) {
+    function mount() {
       root.innerHTML = '';
       frame = document.createElement('iframe');
       frame.className = 'gm-frame';
@@ -34530,8 +34498,7 @@
       frame.setAttribute('allow', 'autoplay');
       // (?test on Tria's own address hands the game its test handle, for the headless checks)
       // (me: whose first runs these are, so a game's tutorial counts per account, not per phone)
-      const qs = [duo && 'duo=1', duo && `seat=${seat}`,
-        Store.currentUser()?.id && `me=${encodeURIComponent(Store.currentUser().id)}`,
+      const qs = [Store.currentUser()?.id && `me=${encodeURIComponent(Store.currentUser().id)}`,
         new URLSearchParams(location.search).has('test') && 'test'].filter(Boolean).join('&');
       // ENTERING: the page stands on your paper while the game loads, then the game
       // fades up over it once it has drawn (or after 2.5s whatever it's doing), so
@@ -34559,172 +34526,18 @@
       requestAnimationFrame(() => { try { frame.focus(); } catch { /* fine */ } });
     }
     function unmount() {
-      if (live && room) room.send({ n: run, m: { s: seat, bye: 1 } });
-      live = false; clearInterval(goTimer);
       frame?.remove(); frame = null;
       root.querySelector('.gsplash')?.remove();
     }
 
-    // ── the room ──
-    let peers = [];
-    const others = () => peers.filter(p => p.id !== room.me);
-    function lobby() {
-      if (!room) return;
-      const mine = room.seat();
-      const other = others().find(p => Store.seatOf(peers, p.id) >= 0);
-      mate = other ? other.username : mate;
-      const full = mine < 0 && peers.length > 1;
-      const friends = Store.friends().filter(u => !Store.isBlocked(u)).sort((a, b) => displayNameOf(a).localeCompare(displayNameOf(b)));
-      const seatHtml = (who, label) => {
-        const u = who && Store.user(who);
-        return `<div class="gm-seat${who ? ' is-in' : ''}">` +
-          (who ? avatarEl(u, { cls: 'gm-face' }) : `<span class="gm-face gm-face--empty" aria-hidden="true"></span>`) +
-          `<span class="gm-seat-k">${label}</span>` +
-          `<span class="gm-seat-v">${who ? esc(who === Store.session() ? 'You' : displayNameOf(who)) : 'Waiting…'}</span>` +
-        `</div>`;
-      };
-      const hostP = peers.find(p => p.host), guestP = peers.filter(p => !p.host).sort((a, b) => a.at - b.at)[0];
-      const ready = !!hostP && !!guestP;
-      root.innerHTML =
-        `<div class="gm-lobby">` +
-          `<div class="gm-bar">` +
-            `<button class="gm-back" type="button" aria-label="Leave the room">${svgIcon('chevron')}</button>` +
-            `<span class="gm-eyebrow">Two players</span>` +
-          `</div>` +
-          `<div class="gm-card">` +
-            `<h2 class="gm-name">${esc(g.name)}</h2>` +
-            `<p class="gm-line">You share the Base and the waves. The host holds the bottom half, their friend the top.</p>` +
-            (full
-              ? `<p class="gm-note">This room already has two players.</p>`
-              : `<div class="gm-seats">${seatHtml(hostP && hostP.username, 'Bottom half')}${seatHtml(guestP && guestP.username, 'Top half')}</div>` +
-                `<div class="gm-code"><span class="gm-code-k">Room code</span><span class="gm-code-v">${esc(room.code)}</span>` +
-                  `<button class="gm-copy" type="button">Copy</button></div>` +
-                (mine === 0
-                  ? `<button class="gm-start" type="button"${ready ? '' : ' disabled'}>${ready ? 'Start' : 'Waiting for a second player'}</button>`
-                  : `<p class="gm-note">${hostP ? `Waiting for ${esc(displayNameOf(hostP.username))} to start.` : 'Waiting for the host.'}</p>`)) +
-          `</div>` +
-          (mine === 0 && !ready && friends.length
-            ? `<div class="gm-card gm-invite"><h3 class="gm-k">Ask a friend in</h3>` +
-                `<p class="gm-line">They see it if they have Tria open. Or send them the code.</p>` +
-                `<ul class="gm-friends">${friends.map(u => `<li class="gm-friend">${avatarEl(Store.user(u), { cls: 'gm-face' })}` +
-                  `<span class="gm-who">${esc(displayNameOf(u))}</span>` +
-                  `<button class="gm-ask" type="button" data-u="${esc(u)}"${asked.has(u) ? ' disabled' : ''}>${asked.has(u) ? 'Asked' : 'Ask'}</button></li>`).join('')}</ul>` +
-              `</div>` : '') +
-        `</div>`;
-    }
-    const asked = new Set();
-    root.addEventListener('click', async (e) => {
-      if (e.target.closest('.gm-back')) { hapticPick(); return leaveTo(); }
-      if (e.target.closest('.gm-copy')) {
-        try { await navigator.clipboard.writeText(room.code); toast('Code copied.'); } catch { toast(room.code); }
-        return;
-      }
-      const ask = e.target.closest('.gm-ask');
-      if (ask) {
-        ask.disabled = true;
-        const r = await Store.inviteToGame(ask.dataset.u, { game: g.slug, code: room.code });
-        if (r.ok) { asked.add(ask.dataset.u); ask.textContent = 'Asked'; hapticPick(); }
-        else { ask.disabled = false; toast('That didn’t send. Try again?'); }
-        return;
-      }
-      const start = e.target.closest('.gm-start');
-      if (start && !start.disabled) {
-        // the run: its seed, and a number so a late message from the last run is never taken for this one
-        runSeed = (crypto.getRandomValues(new Uint32Array(1))[0]) >>> 0;
-        // a tutorial run (a clear board, a one bot wave 1) when either player is still new to playing together
-        // (the host's own read fresh, the guest's as it joined)
-        runIntro = introWanted() || peers.some(p => !p.host && Store.seatOf(peers, p.id) === 1 && p.intro);
-        run = (run + 1) + Math.floor(Math.random() * 1000) * 1000;
-        hapticTap('MEDIUM');
-        begin();
-        // the guest may miss one broadcast: say it again until its game is heard from
-        clearInterval(goTimer);
-        const say = () => room.ctl({ k: 'go', run, seed: runSeed, intro: runIntro });
-        say(); goTimer = setInterval(() => { if (heardRun === run || !live) clearInterval(goTimer); else say(); }, 1000);
-      }
-    });
-    function begin() {
-      seat = room.seat();
-      if (seat < 0) return;
-      live = true;
-      mount(true);
-    }
-    if (code) {
-      room = Store.openRoom(g.slug, code, {
-        host: hosting,
-        intro: introWanted(),
-        on: {
-          peers(list) {
-            peers = list;
-            const other = others().find(p => Store.seatOf(peers, p.id) >= 0);
-            if (frame && live) post({ tria: 'peer', here: !!other });
-            if (!frame) lobby();
-          },
-          ctl(c) {
-            // (the host says it again until it hears back, so a run already played is ignored)
-            if (!c || c.k !== 'go' || room.seat() !== 1 || frame || !Number.isFinite(c.run) || c.run === run) return;
-            run = c.run; runSeed = c.seed >>> 0; runIntro = !!c.intro;
-            begin();
-          },
-          net(p) {
-            if (!p || p.n !== run || !live) return;
-            heardRun = run;
-            post({ tria: 'net', m: p.m });
-          },
-          status(s) {
-            if ((s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') && !frame) toast('The room isn’t answering. Check your connection.');
-          },
-        },
-      });
-      if (!room) { replaceHash(`#/games/${g.slug}`); return; }
-      lobby();
-    } else {
-      mount(false);
-    }
+    mount();
     gameAt = location.hash;
     gamesOff = () => {
       gameAt = '';
       unmount();
-      room?.leave(); room = null;
-      clearInterval(goTimer);
       window.removeEventListener('message', onFrame);
       document.body.classList.remove('game-live');
     };
-  }
-
-  /* AN INVITE, wherever you are in Tria: a friend asking you into their
-     room. Shown only from a mutual friend you haven't blocked, only while
-     it's fresh (five minutes), and never over a game you're playing. A glass
-     card at the top with their face, Join and Not now; it goes by itself. */
-  let inviteCard = null;
-  function onGameInvite(p) {
-    const g = p && gameOf(p.game);
-    const code = p && Store.roomCode(p.code);
-    if (!g || !g.live || !code || typeof p.from !== 'string') return;
-    if (!Store.friends().includes(p.from) || Store.isBlocked(p.from)) return;
-    if (!(Date.now() - (+p.at || 0) < 5 * 60e3)) return;
-    if (document.body.classList.contains('game-live')) return;
-    inviteCard?.remove();
-    const el = document.createElement('div');
-    el.className = 'game-invite';
-    el.setAttribute('role', 'alertdialog');
-    el.setAttribute('aria-label', `${displayNameOf(p.from)} asked you to play ${g.name}`);
-    el.innerHTML =
-      avatarEl(Store.user(p.from), { cls: 'game-invite-face' }) +
-      `<span class="game-invite-text"><b>${esc(displayNameOf(p.from))}</b> wants to play ${esc(g.name)}.</span>` +
-      `<span class="game-invite-acts">` +
-        `<button class="pill-quiet game-invite-no" type="button">Not now</button>` +
-        `<button class="auth-submit publish-fill game-invite-go" type="button">Join</button>` +
-      `</span>`;
-    document.body.appendChild(el);
-    inviteCard = el;
-    hapticEvent('SUCCESS');
-    const gone = () => { if (inviteCard === el) inviteCard = null; el.classList.add('is-gone'); setTimeout(() => el.remove(), 260); };
-    const t = setTimeout(gone, 30e3);
-    el.addEventListener('click', (e) => {
-      if (e.target.closest('.game-invite-go')) { clearTimeout(t); gone(); goKept(`#/games/${g.slug}?room=${code}`); }
-      else if (e.target.closest('.game-invite-no')) { clearTimeout(t); gone(); }
-    });
   }
 
   /* ── The public site (signed out, web only) ──────────────────────────────────
@@ -34745,9 +34558,9 @@
     if (path === '#/discover') return renderDiscover();
     // The field reads signed out too: sizes, and no overlaps (no rosters).
     if (path === '#/circles') return renderExploreCircles();
-    // Minigames play signed out (alone); two players takes an account.
+    // Minigames play signed out.
     if (path === '#/games') return replaceHash('#/');   // the games menu is gone (2026-12-02)
-    if (path.startsWith('#/games/')) return renderGame(decodeURIComponent(path.slice(8)), hash);
+    if (path.startsWith('#/games/')) return renderGame(decodeURIComponent(path.slice(8)));
     if (path.startsWith('#/city/')) {
       const key = path.slice(7);
       return Object.hasOwn(CITY_LISTS, key) ? renderDiscover(CITY_LISTS[key]) : replaceHash(CITY_HOME);
@@ -34863,11 +34676,8 @@
     stopPreview();   // a song preview belongs to the page it was played on
     // The circles' field runs a frame loop and holds the window's listeners.
     circlesOff?.(); circlesOff = null;
-    // So do Minigames' field and a game's page (its frame, and its room: leaving
-    // a run in two tells the partner and gives up the seat).
+    // So does a game's page (its frame).
     gamesOff?.(); gamesOff = null;
-    // A friend can ask you into a game from anywhere in Tria (onGameInvite).
-    if (Store.isAuthed()) Store.startGameInbox(onGameInvite);
 
     // A SHEET IS NOT A HISTORY ENTRY, so the back gesture walks out from under
     // one: the page behind it re-renders and the panel is left floating over a
@@ -35097,7 +34907,7 @@
       // A minigame lives at #/games/<slug> (?room=CODE for two players), the
       // menu at #/games. Neither has a tab bar: they are somewhere you went.
       if (path.startsWith('#/games/')) {
-        renderGame(decodeURIComponent(path.slice(8)), hash);
+        renderGame(decodeURIComponent(path.slice(8)));
         return;
       }
       // A place in Tria City, #/city/<key>: Discover narrowed to its posts, somewhere you went

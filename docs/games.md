@@ -4,11 +4,22 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
-## CyberDefense off the Moments rail (2026-12-23)
+## No two player CyberDefense (2026-12-27)
 
-Zoe: "remove cyberdefense." Its way in is the Base in Mini City, whose card
-raises `openGameSheet`; a friend's invite still opens its room. Below, the
-rail as CyberDefense's way in is history.
+Zoe: "remove multiplayer cyberdef, its too buggy." **CyberDefense is solo.** Gone
+from Tria: the sheet's Play with a friend and code field, the lobby, the invites
+(`onGameInvite`, `games-inbox`), the rooms (`Store.openRoom`, `seatOf`,
+`inviteToGame`) and their styles, all in git before this date. An old `?room=`
+link plays alone. The board and Your best count solo runs only; the old `duo`
+rows stay in `game_runs`, unread. **The game's own half is still in its page**
+(`DUO`, `Net`, THE LOCKSTEP, `S.w[seat]`), reached only by `?duo=1`, which Tria
+never sends: the solo run shares that simulation, so it was left alone. Every
+line below about two players, rooms, seats and invites is history.
+
+## CyberDefense back on the Moments rail (2026-12-27)
+
+Zoe: "add cyberdefense to places." It has two ways in, its place on the rail and
+the Base in Mini City, and both raise `openGameSheet`. It was off the rail from 2026-12-23 ("remove cyberdefense").
 
 ## No game rows in the sidebar (2026-12-20)
 

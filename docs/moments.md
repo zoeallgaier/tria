@@ -4,6 +4,15 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## CyberDefense back on the rail (2026-12-27)
+
+Zoe: "add cyberdefense to places." **The rail's places are Mini City,
+CyberDefense and Circles**, in that order, and Places on Moments lists the
+three. It is the Base's own art (`games/rail/cyberdefense.webp`,
+`.np-place-px`), and a tap raises `openGameSheet`. It was off from 2026-12-23
+("remove cyberdefense"). The Base in Mini City still opens the same sheet. A
+phone that had taken it off before keeps it off.
+
 ## Circles in glass (2026-12-24)
 
 Zoe: "make the mini city and circles icon the same visual family and make it on
@@ -24,8 +33,7 @@ room for all elements in the row": **the rail's gap is 14px**, the gutter's, fro
 
 ## The daily off the rail (2026-12-23)
 
-Zoe: "remove dailies from moments bar." **The rail's places are Mini City and
-Circles**, then you, then your people. The Daily was a third for an evening
+Zoe: "remove dailies from moments bar." The Daily was a third for an evening
 ("put the daily in the moments row"), its sun in the Venn's discs. The daily is
 on Discover, and its mark is still the ring and eight dots (`ICONS.daily`; Zoe,
 same day: "redesign the daily icon everywhere. something more on brand. match it
@@ -49,13 +57,6 @@ You and a tap opens the viewer. "No Share a moment slot" below is history.
 Zoe: "go back to the size before I asked for smallr." **The cell is 84 on every
 phone**, a face 74, as before; the 76 below is history. `--np-cell` and `--np-k`
 on `.nowplaying` stay as the dial.
-
-## CyberDefense off the rail (2026-12-23)
-
-Zoe: "remove cyberdefense." **The rail's places are Mini City and Circles**, and
-Places on Moments lists those two. CyberDefense is played from the Base in Mini
-City (its card raises `openGameSheet`). Its art in `games/rail/` and
-`.np-place-px` are kept, unused.
 
 ## No Share a moment slot (2026-12-23)
 
