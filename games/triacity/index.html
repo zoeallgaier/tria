@@ -15316,7 +15316,74 @@ function tapKin(F) {
   } else kinPlay(F, R.pet, 'heart');
   if (!(cardOpen && cardKin === F)) showKinCard(F);
 }
-function kinStatus(k) { const f = kinForm(k); return f[4] || KIN_SPECIES[k.species].status || ''; }
+// EVERY KIN'S FACT (2026-12-28, Zoe: "add I fun facts for every kin"): one short line a breed, true, no numbers we'd have to
+// keep up. A breed not here has its own on its row (f[4]) or its species' (status), the endangered ones above all
+const KIN_FACTS = {
+  Dog: { Mutt: 'One of a kind. No two are quite alike.', Shiba: 'Does a famous yell called the Shiba scream.', Corgi: 'Its name is Welsh for dwarf dog.', Pug: 'A group of pugs is called a grumble.', Beagle: 'The white tip of its tail is called a flag.', Husky: 'Can have one blue eye and one brown.', Dalmatian: 'Born plain white. The spots come later.', Golden: 'Bred in Scotland to fetch birds from the water.', Lab: 'It comes from Newfoundland, not Labrador.', Dachshund: 'Its name is German for badger dog.', Poodle: 'Its fancy haircut was for swimming.', Frenchie: 'Its ancestors were little bulldogs from England.', 'Border collie': 'One named Chaser learned over 1,000 words.', 'Pit bull': 'The name covers several breeds, not one.', Greyhound: 'The fastest dog, and a champion napper.', Chihuahua: 'Named for a state in Mexico.', Bernese: 'Used to pull milk carts in Switzerland.', Boxer: 'Likes to play with its front paws up.' },
+  Cat: { Tabby: 'Most tabbies wear an M on their forehead.', Orange: 'About four in five orange cats are boys.', Tuxedo: 'Tuxedo is a pattern, not a breed.', Calico: 'Almost every calico is a girl.', Siamese: 'Its coat is darker where its skin is cooler.', Void: 'Some black cats rust to brown in the sun.', Blue: 'Its kittens often start out with faint stripes.', 'Maine coon': 'The state cat of Maine.', Sphynx: 'Not quite bald. It feels like warm suede.', Persian: 'Starred at London’s first big cat show, in 1871.', 'Scottish fold': 'They all trace back to a barn cat named Susie.' },
+  Bunny: { Lop: 'Its ears stand up at first, then flop over.', Dutch: 'Bred in England, despite the name.', Snow: 'A happy bunny leaps and twists. It’s called a binky.', Wild: 'It can see almost all the way around itself.' },
+  'Red panda': { Chinese: 'It was called a panda before the giant panda was.' },
+  Capybara: { Capybara: 'The biggest rodent in the world.', Yuzu: 'Capybaras soak in yuzu baths at zoos in Japan.' },
+  Fox: { Red: 'Can hear a mouse moving under the snow.', Arctic: 'Its white coat turns brown for the summer.', Fennec: 'The smallest fox. Its big ears keep it cool.' },
+  Bear: { Brown: 'Can smell food from miles away.', Black: 'Not always black. Some are cinnamon, a few are white.' },
+  Axolotl: { Leucistic: 'Can regrow a lost leg, and even parts of its heart.', Golden: 'It never quite grows up, and keeps its gills for life.', Melanoid: 'Named for Xolotl, an Aztec god.' },
+  Goldfish: { Comet: 'Bred in the United States in the 1800s.', Calico: 'Goldfish can remember things for months.', 'Black moor': 'Those big eyes don’t see very well.', Ranchu: 'It has no fin on its back.' },
+  Jellyfish: { Moon: 'Has no brain, no heart and no bones.', Pink: 'A group of jellyfish is called a smack.', Sea: 'Jellyfish are older than the dinosaurs.', 'Lion’s mane': 'Its tentacles can grow over 100 feet long.' },
+  Pufferfish: { Puffer: 'Puffs up by gulping water.', Spotted: 'Its teeth never stop growing.', Blush: 'One kind of puffer draws circles in the sand for love.' },
+  'Big cat': { 'White lion': 'Not an albino. Its pale coat is a rare gene.', 'Golden tiger': 'Its color is a rare gene, not its own species.', 'King cheetah': 'One changed gene turns its spots to stripes and blotches.', 'Black jaguar': 'Look closely and its rosettes still show.' },
+  Deer: { Elk: 'Utah’s state animal.', Moose: 'A strong swimmer that dives for its dinner.' },
+  Pig: { Pink: 'Smart enough to play a simple video game.', Spotted: 'Pigs roll in mud to keep cool.', Berkshire: 'One of England’s oldest pig breeds.' },
+  Sheep: { Merino: 'Its wool never stops growing.', 'Black-faced': 'Sheep remember faces for years.', Jacob: 'Can grow four horns, sometimes six.' },
+  Goat: { Pygmy: 'Its pupils are rectangles, to see all around.', Nubian: 'One of the most talkative goats.', Alpine: 'Comes from the French Alps.' },
+  Cow: { Holstein: 'No two have the same spots.', Highland: 'Its long bangs are called a dossan.', Jersey: 'Its milk is extra rich and creamy.' },
+  Horse: { Bay: 'Horses can sleep standing up.', Palomino: 'Its gold can change shade with the seasons.', Appaloosa: 'Bred by the Nez Perce people.', Pony: 'Small but strong. It once hauled coal.' },
+  Alpaca: { Huacaya: 'Hums to its friends.', White: 'Walks on two soft toes per foot.' },
+  Chicken: { Hen: 'Talks to its chicks before they hatch.', Silkie: 'Under the fluff it has black skin and five toes.' },
+  Duck: { Pekin: 'Its family came from China in the 1870s.', Mallard: 'The ancestor of nearly every farm duck.', Goose: 'Flies in a V to save energy.' },
+  Hedgehog: { Hedgehog: 'Wears about 5,000 spines.', Snowflake: 'Baby hedgehogs are called hoglets.' },
+  Hamster: { Golden: 'Carries dinner home in its cheeks.', 'Winter white': 'Turns white when the days get short.' },
+  'Guinea pig': { American: 'Jumps for joy. It’s called popcorning.', Abyssinian: 'Its swirls of fur are called rosettes.', Teddy: 'Not a pig, and not from Guinea.' },
+  Ferret: { Ferret: 'Its happy hop is called a weasel war dance.' },
+  Raccoon: { Raccoon: 'Its front paws feel what its eyes can’t see.' },
+  Otter: { River: 'Slides on its belly through snow and mud.' },
+  Primate: { Capuchin: 'Cracks nuts with stone tools.', 'Snow monkey': 'Soaks in hot springs to stay warm.' },
+  Parrot: { Budgie: 'In the wild, nearly all of them are green.', Cockatiel: 'Its crest shows its mood.', 'Scarlet macaw': 'Usually picks one mate for life.', 'Blue-and-gold macaw': 'It can blush.' },
+  Songbird: { Robin: 'Starts singing before the sun is up.', Crow: 'Remembers faces, kind ones and mean ones.', Bluebird: 'Its blue is a trick of the light, not pigment.' },
+  Owl: { Barn: 'Screeches instead of hooting.', Burrowing: 'Nests underground, often in old prairie dog holes.', 'Great horned': 'Those aren’t horns or ears, just feathers.' },
+  Toucan: { Toco: 'Its giant bill helps it cool off.', 'Keel-billed': 'The national bird of Belize.' },
+  Penguin: { Emperor: 'Dads keep the egg warm on their feet.' },
+  Gecko: { Leopard: 'One of the few geckos that can blink.', Crested: 'Thought to be extinct until 1994.' },
+  'Bearded dragon': { Classic: 'Slowly waves an arm at other dragons.', Citrus: 'Its beard can turn black when it’s upset.' },
+  Chameleon: { Veiled: 'Each eye looks around on its own.', Panther: 'Changes color with tiny crystals in its skin.' },
+  Tortoise: { Sulcata: 'The biggest mainland tortoise in the world.' },
+  Frog: { 'Tree frog': 'Sticky toes let it climb glass.', 'Poison dart': 'It gets its poison from the bugs it eats.', Tomato: 'Oozes sticky goo when it’s scared.' },
+  Toad: { Western: 'Walks more than it hops.', American: 'Its song is one long, musical trill.', 'Fire-bellied': 'Flashes its bright belly to say back off.' },
+  Salamander: { Tiger: 'Spends most of its life in a burrow.', Fire: 'People once thought it was born from fire.', Red: 'Has no lungs. It breathes through its skin.' },
+  Newt: { Eastern: 'Spends its teen years on land, bright orange.', 'Rough-skinned': 'Carries the same toxin as a pufferfish.', 'Great crested': 'Males grow a jagged crest every spring.' },
+  Crab: { Red: 'Walks sideways because that’s how its knees bend.', Blue: 'Its scientific name calls it a beautiful swimmer.', Ghost: 'Named for how well it vanishes into the sand.', Hermit: 'They line up by size to trade shells.' },
+  Seahorse: { Yellow: 'The dads carry the babies.', Pygmy: 'Shorter than a paper clip.' },
+  Octopus: { Common: 'Has three hearts and blue blood.', Dumbo: 'Named for the fins that look like ears.' },
+  'Sea turtle': { Green: 'Cries to get rid of extra salt.' },
+  Dolphin: { Bottlenose: 'Has its own whistle, a bit like a name.', Spotted: 'Born plain. The spots come with age.' },
+  Orca: { Orca: 'The biggest dolphin of all.' },
+  Whale: { Humpback: 'Males sing long songs that change over the years.', Beluga: 'Sailors called it the canary of the sea.', Narwhal: 'That’s not a horn. It’s a tooth.' },
+  Spider: { 'Bold jumper': 'Its jaws shimmer green.', 'Regal jumper': 'One of the biggest jumping spiders.', 'Zebra jumper': 'Leaps many times its own length.', Peacock: 'Dances to impress a mate.', Tarantula: 'Females can live more than 20 years.', Pinktoe: 'Lives up in the trees, on pink tiptoes.', 'Black widow': 'Shy. It would rather hide than bite.', Garden: 'Weaves a zigzag into its web.', Wolf: 'Carries its babies on its back.' },
+  Butterfly: { 'Blue morpho': 'Flashes blue in flight, then vanishes when its wings close.', Swallowtail: 'Its caterpillars pop out stinky orange horns.' },
+  Moth: { Luna: 'Has no working mouth, and lives about a week.', 'Rosy maple': 'It really is pink and yellow in the wild.' },
+  Bee: { Bumblebee: 'Buzzes flowers to shake the pollen loose.', Honeybee: 'Utah’s state insect, and a very good dancer.' },
+  Dragonfly: { 'Blue dasher': 'Catches most of the bugs it chases.', Red: 'Dragonflies were here before the dinosaurs.' },
+  Firefly: { Firefly: 'Not a fly. It’s a beetle.' },
+  Hummingbird: { 'Broad-tailed': 'The males’ wings trill as they fly.', Rufous: 'Some fly from Mexico to Alaska and back.' },
+  Bat: { 'Fruit bat': 'Helps forests grow by spreading seeds.' },
+  Theropod: { 'T. rex': 'Lived closer in time to us than to Stegosaurus.', Velociraptor: 'About the size of a turkey, with feathers.', Archaeopteryx: 'A feathered dinosaur, and one of the first birds.' },
+  Sauropod: { Brachiosaurus: 'Its front legs were longer than its back ones.' },
+  Ornithischian: { Triceratops: 'Its name means three-horned face.', Ankylosaurus: 'Its tail club could break bones.' },
+  Farmbot: { Drone: 'Off duty from the Mini City farm.', Sunny: 'Runs on sunshine.' },
+  Dragon: { Western: 'Four legs and two wings, as the old tales have it.', Eastern: 'Brings rain and good luck in old stories.', Wyvern: 'Two legs, two wings. That’s how you tell.', Sea: 'Old maps drew them out where the maps ran out.' },
+  Xeno: { Drone: 'In space, no one can hear you purr.', Queen: 'Lays a lot of eggs. Best not to look inside.' },
+  Microduck: { Microduck: 'Based on a real little walking robot.' },
+};
+function kinStatus(k) { const f = kinForm(k); return (KIN_FACTS[k.species] || {})[f[0]] || f[4] || KIN_SPECIES[k.species].status || ''; }
 // its picture on the card: four frames side by side, as hiStrip's, each centred on its feet
 const KIN_CARD_FRAMES = { quad: ['f-sit', 'f-sit+blink', 'f-sit+happy', 'f-sit+happy+wag'], float: ['s-swim0', 's-swim0+blink', 's-swim0+happy', 's-swim1+happy'], flutter: ['f-swim0', 'f-swim0+blink', 'f-swim0+happy', 'f-swim1+happy'] };
 function kinStrip(k) {
@@ -15702,7 +15769,8 @@ function kmPaint(fresh = true) {
         `<button class="km-find-b" type="button" data-km="unfind" aria-label="Stop finding"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="kmFindRes">${kmFindGrid()}</div>`;
     }
   } else if (p.id === 'breed') {
-    h += kmGroup('form', p.label, S.forms.map(f => [f[0], kmFormName(f[0]), as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, kinForm(k)[3], false) + stNote;
+    // the fact over them, an eyebrow: under a long list (the dogs) nobody would see it
+    h += stNote + kmGroup('form', p.label, S.forms.map(f => [f[0], kmFormName(f[0]), as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, kinForm(k)[3], false);
   } else if (p.id === 'coat') {
     const pats = kinForm(k)[1].pats || S.patterns, pat = pats.length > 1, second = k.pattern !== 'solid' || fl || !!KM_SECOND_OF[k.form];
     if (pat) {
@@ -15714,7 +15782,7 @@ function kmPaint(fresh = true) {
       h += `<div class="mk-group">${lab('coat')}${kmSwatchesHtml('coat')}</div>`;
       if (second) h += `<div class="mk-group">${lab('coat2')}${kmSwatchesHtml('coat2')}</div>`;
     }
-    // its fact is under its breeds; an animal of one breed has no Breed step, so it heads this part (never on Species)
+    // its fact heads its breeds; an animal of one breed has no Breed step, so it heads this part (never on Species)
     if (!kmHasBreed(k)) h = stNote + h;
   } else if (p.id === 'claws') {
     if (k.claws !== 'None') cols = kmColHtml('clawC');

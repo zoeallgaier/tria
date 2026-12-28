@@ -17,8 +17,13 @@ hind leg landed right beside the near fore one, a clump. Now they are set apart 
 
 Zoe: "remove the fun facts from the species page and style them like the 'i' on mini heights. make the I icon a
 smaller eyebrow style tho", "and text". A form's or a species' status line (`kinStatus`) is Mini Heights' fact
-row (`factHtml`, an i in `--heart`) at an eyebrow's size (`.card-fact.sm`, 14px and .74rem, muted). It shows
-under the breeds, and heads Body for an animal with only one breed, which has no Breed step. Never on Species.
+row (`factHtml`, an i in `--heart`) at an eyebrow's size (`.card-fact.sm`, 14px and .74rem, muted). It heads
+the breeds (under a long list like the dogs' nobody would see it), and heads Body for an animal with only one breed, which has no Breed step. Never on Species.
+
+**Every breed has one** (Zoe: "add I fun facts for every kin", "or at least the niche kin"): `KIN_FACTS`, by species
+and breed, one short line. A breed not in it uses its own row's (`f[4]`) or its species' `status`; those are mostly
+the endangered and vulnerable notes, kept as they were. A new breed gets a line in one place or the other. They were
+written from memory, only ones widely agreed on. The Mythical ones are ours.
 
 The Mosasaurus is Marine's first breed, so it is the group's picture on the Species step and what picking Marine starts
 you on (Zoe: "use mososaursu as the species representative"). Being wide, its tile shrinks alone there (`KM_WIDE`).
