@@ -4,6 +4,16 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Mini City from the front (2026-12-27)
+
+Zoe: "make the mini city moments icon a front view of the building." **Mini
+Heights is seen straight on**, its arch, both wings, the sky bridges and the
+door, where it was the city's isometric view. Still the game's own model:
+`gen-rail-buildings.mjs` has its own camera for it (`FRONT`), shaded as the city
+shades a south face, and the city itself is untouched. Seven storeys as before.
+It is nearly square, so it draws 62 by 68 (was 57 by 74), made at exactly that
+size (`BOX`, kept equal to `.np-place-art img`), in the same 67 cell.
+
 ## Circles in glass (2026-12-24)
 
 Zoe: "make the mini city and circles icon the same visual family and make it on
