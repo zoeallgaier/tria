@@ -2,17 +2,24 @@
 
 ## The Umbra (2026-12-28)
 
-Tria's own, with its own name, shape and colors, beside the Xeno, which is as it was (Zoe wanted a Xeno facelift; this had
-replaced it for an afternoon, and she picked having both). A dark, soft night creature that carries its own light, in the second colour (called Glow).
+Tria's own, beside the Xeno, which is as it was (Zoe wanted a Xeno facelift; this had replaced it for an afternoon, and
+she picked having both). A dark, soft night creature that carries its own light, in the second colour (called Glow).
 
-- **Three types**: the **Lantern** (two legs, `umbra` on `dinoThero`), the **Halo** (taller, a long neck, a ring of light
-  behind its head, `ring`) and the **Prowler**, the new one, low on four paws (`prowl` on `dinoFour`).
-- **What they share**: a round face with a small mouth, a light over each eye and two feelers (`umbraFace`), leaves of light
-  down the back (`umbraFins`), a tail that curls up to a lamp (`umbraTail`, `glim`). A light is `umbraLamp`, `raw`, so it
-  takes no shade. Side on, the ring is turned part way to you, or it is a bare pole.
-- **Patterns**: Glow (round lights in a row down the flank), Bands, Solid. Midnight, Abyss, Plum and more, with four glows.
+**Redrawn the same day, Zoe: "make the umbras less dino like".** The first ones were on the theropod's and the four-legged
+dinosaur's rigs and looked it: a level body, a neck, a snout with a jaw, bird's legs, claws, back fins. They have a rig of
+their own now (`umbraRig`), sharing only the tracing. **Keep all of those off it.**
 
-Checked headless in WebKit: 1,882 drawings of the three, none threw, none cut off, and 872 of every other breed the same
+- **What they share** (`umbraHead`, `umbraFace`): a round head that looks straight at you, two tall lit eyes (`lamp` in
+  `KIN_EYE_ART`; both show facing you, unlike a dinosaur's one), a small smile that opens to a round o, never a jaw, and
+  soft ears whose tips are light. A light is `umbraLamp`, `raw`, so it takes no shade.
+- **Lantern**: small and upright, two short legs, mitten hands, a curl of a tail, its lamp on a stalk over its brow.
+- **Halo**: no legs, it floats (`hover`), trailing off in three wisps, long lop ears with a bead each, the ring of light
+  behind its head (`ring`). Side on, the ring is turned part way to you, or it is a bare pole.
+- **Prowler**: a slim cat of a thing on four soft paws (`umbraProwl`), tall ears, the lamp on its long curled tail.
+- **Patterns**: Glow (lights on the chest like a constellation, `umbraMarks`, or in a row down a Prowler's flank), Bands,
+  Solid. Names, colours and patterns are as they were, so a kept one comes back as itself.
+
+Checked headless in WebKit: 930 drawings of the three, none threw, none cut off, and 880 of every other breed the same
 pixel for pixel.
 
 ## No Farmbot, no Microduck, and no label line in the maker (2026-12-28)

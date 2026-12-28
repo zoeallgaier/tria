@@ -245,8 +245,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
-- **The Umbra** (2026-12-28) is Tria's own night creature, beside the Xeno: Lantern, Halo, Prowler (`umbraFace`,
-  `umbraTail`, `glim`). 70 species.
+- **The Umbra** (2026-12-28) is Tria's own night creature, beside the Xeno: Lantern, Halo, Prowler, on its own rig
+  (`umbraRig`), a round face, soft ears, a light. Nothing of a dinosaur in it: no snout, jaw, neck, claws or fins. 70 species.
 - **The water Kin's finish** (2026-12-28): the same drawings, lit in the dinosaurs' five shades (`kinLit`), swimming in eight (`KIN_BEATS`). A finish, never a redesign.
   The bugs have it too (`kinBug`, a spider's walk `KIN_WALKS`); flat wings take only a breath of shade (`sheets`).
 - **The Western, the Wyvern and the Xeno, sculpted** (2026-12-28): solids as the dinosaurs are (`drakeWing`, `xenoDome`, `myth`). Zoe loves the
