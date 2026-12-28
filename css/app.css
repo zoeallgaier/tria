@@ -8143,21 +8143,23 @@ button.card-song-play:active { transform: scale(0.9); }
 }
 .daily-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .daily-stack .daily-kicker { margin: 0; font-size: 0.86rem; }
-/* Suggest a daily: a 44px target whose glyph ends on the column's edge. */
+/* Suggest a daily: the kicker's own quiet ink and size, as the line's other end
+   (Zoe, 2026-12-27: "more like the daily 3h left text"). Still a 44px target,
+   its glyph ending on the column's edge. */
 .daily-idea {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-inline-end: -14px;
+  margin-inline-end: -17px;
   padding: 0;
-  color: var(--text);
+  color: var(--muted);
   background: none;
   border: 0;
   border-radius: 50%;
   cursor: pointer;
 }
-.daily-idea svg { width: 24px; height: 24px; }
+.daily-idea svg { width: 18px; height: 18px; }
 section.daily-stack > .daily-prompt { margin: 0; font-size: clamp(1.7rem, 7vw, 2.1rem); text-wrap: balance; overflow-wrap: anywhere; }
 section.daily-stack > .daily-hint { display: block; margin: 0.5rem 0 0; font-size: 0.86rem; }
 

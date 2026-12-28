@@ -10,7 +10,9 @@ Zoe: "make suggest an icon and remove yesterday. clean up the design with uxui
 standards for a cleaner polished design". Over the question: "Daily · 5h left"
 and a bulb (`.daily-idea`) that opens **Suggest a daily** as a sheet
 (`openSuggestSheet`: a two line field, Send, Return sends; it rides the keyboard
-by `--suggest-lift`, and unsent words are kept). It shows every day, the Friday
+by `--suggest-lift`, and unsent words are kept). **The bulb is the
+kicker's own grey and size** (2026-12-27, Zoe: "more like the daily 3h left text"),
+18px in `--muted`, still a 44px target. It shows every day, the Friday
 ask included. **Under the answers there is only Add yours.** The Today and
 Yesterday tabs and `dailyPicked` are gone; a closed daily still opens, to read,
 from an answer's chip. The 1/5 is one badge in one place, a tint of ink over
