@@ -229,8 +229,10 @@ heaped at the back and the neck coming through it, and half a frill facing you.
 - **A round shield swept back off the brow**, two halves either side of a ridge. `DINO_FRILL` is its
   outline laid flat (along the ridge, out from it) and `lay` in `dinoFrill` folds it into place, so a
   half is truly flat. Change the shape there, never point by point in the round.
-- **`up` and `fold`** are how steep the ridge is and how far the halves fall from it: low and swept side on,
-  up and open facing you. `out` holds it off the neck (more lying down), and the neck under it is slimmer.
+- **`up` and `fold`** are how steep the ridge is and how far the halves fall from it: side on `up` is 0.75, standing
+  up off the neck and still swept back (it was 0.44, lying along the neck, Zoe: "triceratops side view frill is angled
+  too low"); up and open facing you. Belly up keeps the 0.44. Turn `up` and the hat (`crown`) and the bow and flower
+  (`bow`, in `dinoHead`) have to follow, they sit on its edge. `out` holds it off the neck (more lying down), and the neck under it is slimmer.
 - **Seven bone points a side**, evenly spaced by the rim's own length. The panel (the second colour) keeps
   the rim's shape (`dinoFrillAt`).
 - Side on the far half isn't drawn: it only doubled the edge. The eye stays clear of the frill.

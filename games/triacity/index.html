@@ -14099,7 +14099,7 @@ function dinoHead(S, H, g, P, C, C2, N) {
     nostrils: [1, -1].map((s) => (K.nose ? [L * K.nose[0], h * K.nose[1], s * half(L * K.nose[0]) * 0.7] : [L * 0.88, -h * 0.16, s * w * 0.75])),
     gape: jo && K.gape ? { up: [0.36, 0.5, 0.64, 0.78, 0.95].map((f) => H([f * L, lipAt(f) * h, half(f * L)])), low: [0.46, 0.6, 0.74, 0.86].map((f) => J([f * L - hinge[0], lipAt(f) * h - hinge[1], half(f * L) * 0.93])) } : null,
     mouth: K.lip.map(([f, d]) => [f * L, d * h, half(f * L)]), mouthF: [...K.lip].reverse().map(([f, d]) => [f * L, d * h, -half(f * L)]), tip: [L * 1.02, K.lip[K.lip.length - 1][1] * h, 0],
-    crown: K.cheek ? (P.front ? [-0.4, -h * 1.02, 0] : [-5.8, -h * 1.12, 0]) : K.crown ? [K.crown[0] * L, K.crown[1] * h, 0] : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? [-2.6, -h * 0.72, 4] : K.bow ? [K.bow[0] * L, K.bow[1] * h, g.skw * 0.8] : g.wings === 'skin' ? [-L * 0.02, -h * 0.1, g.skw] : [-L * 0.02, -h * 0.5, g.skw * 0.7], snout: [L * 0.8, 0, 0], sl: L * 0.32,
+    crown: K.cheek ? (P.front ? [-0.4, -h * 1.02, 0] : [-6.7, -h * 1.42, 0]) : K.crown ? [K.crown[0] * L, K.crown[1] * h, 0] : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? [-2.6, -h * (P.front ? 0.72 : 0.94), 4] : K.bow ? [K.bow[0] * L, K.bow[1] * h, g.skw * 0.8] : g.wings === 'skin' ? [-L * 0.02, -h * 0.1, g.skw] : [-L * 0.02, -h * 0.5, g.skw * 0.7], snout: [L * 0.8, 0, 0], sl: L * 0.32,
   };
 }
 // A TRICERATOPS'S FRILL AND HORNS: a round shield swept up and back off the brow, two halves folded along a ridge down
@@ -14121,7 +14121,7 @@ function dinoFrill(S, HH, g, P, C, C2) {
   const facing = P.front && !P.belly, H = facing ? HH.sub([0, 0, 0], 0.42) : HH, L = g.sk, h = g.skh;
   // the ridge runs from the brow at `up`; the halves fall away from it by `fold` (flatter when it faces
   // you), standing `out` from it side on, clear of the neck
-  const root = [facing ? 1.2 : -0.5, -h * 0.46], up = facing ? 0.72 : 0.44, fold = facing ? 1.1 : 0.7, out = facing ? 0 : P.base === 'lie' || P.base === 'sleep' ? 2.9 : 1.9, cu = Math.cos(up), su = Math.sin(up), cf = Math.cos(fold), sf = Math.sin(fold);
+  const root = [facing ? 1.2 : -0.5, -h * 0.46], up = facing ? 0.72 : P.front ? 0.44 : 0.75, fold = facing ? 1.1 : 0.7, out = facing ? 0 : P.base === 'lie' || P.base === 'sleep' ? 2.9 : 1.9, cu = Math.cos(up), su = Math.sin(up), cf = Math.cos(fold), sf = Math.sin(fold);
   const lay = (t, r, s) => [root[0] - t * cu - r * cf * su, root[1] - t * su + r * cf * cu, (r * sf + out) * s];
   // evenly spaced points round the rim, by its length
   const run = [0]; DINO_FRILL.forEach((q, i) => i && run.push(run[i - 1] + Math.hypot(q[0] - DINO_FRILL[i - 1][0], q[1] - DINO_FRILL[i - 1][1])));
