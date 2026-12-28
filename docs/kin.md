@@ -154,6 +154,25 @@ afloat (`float`'s life: no legs, no collar, a Bow, Flower or Santa hat):
 Checked headless in WebKit: 2,322 drawings of the three, none threw, none cut off, and 11,202 of every
 other Kin the same pixel for pixel. 10 to 22 ms for a new pose on a Mac, not timed on a phone.
 
+## The Therizinosaurus (2026-12-28)
+
+Zoe: "add therizinosaurus kin". It was a species until 2026-12-21; it comes back redrawn, a breed of the
+Theropod on the T. rex's rig (`dinoThero`, `fx` `thero`):
+
+- **Held upright** (`tilt`), a big round belly over wide hips, a short tail with a raptor's fan.
+- **A long neck** (`swan`), one curve from chest to head. Bowing, sniffing and lying down it reaches well ahead,
+  clear of the claws, so its drawing has more room at the sides, as a winged one's does.
+- **The arms** (`arm: 'scythe'`, in `dinoArm`): a fringe of feathers and three curved claws as long as the arm,
+  raised when it's happy. They never go under the ground (`soil`). Painted claws paint them.
+- **Down** (`dinoDown`): tufts along the nape and back, the coat a shade deeper. Not drawn on its back.
+- **The head** (`DINO_SKULL.theri`): small, a round brow, a leaf eater's beak, no teeth and no crest, a doe's eye.
+- The feathers are the second colour, called Feathers in the maker (`KM_SECOND_OF`), so they can be picked on a
+  Solid coat. Red and Cream to start.
+- **One kept from before comes back as itself** (`KIN_MERGED`); one saved since as a Maiasaura stays a Maiasaura.
+
+Checked headless in WebKit: 722 drawings (every pose in every pattern, wear, claw and eye), none threw, none cut
+off, and 242 other breeds the same pixel for pixel.
+
 ## The Spinosaurus (2026-12-28)
 
 Zoe: "add spinosaurus kin". A breed of the Theropod, on the T. rex's rig (`dinoThero`, `fx` `thero`),
@@ -337,7 +356,7 @@ Zoe: "lets reorganize dinosaur kin. do therapods sauropods ornithcians, pterasau
 marine ... so then the subcats can go in the other fllter pill". The Dinosaurs family's
 eleven species are five now, each animal a breed of its group, as the big cats are:
 
-- **Theropod**: T. rex, Allosaurus, Spinosaurus, Utahraptor, Velociraptor, Archaeopteryx
+- **Theropod**: T. rex, Allosaurus, Spinosaurus, Therizinosaurus, Utahraptor, Velociraptor, Archaeopteryx
 - **Sauropod**: Brachiosaurus, Diplodocus, Amargasaurus, Patagotitan
 - **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura, Parasaurolophus, Pachycephalosaurus
 - **Pterosaur**: Pteranodon, Tupandactylus, Quetzalcoatlus, Tropeognathus
@@ -1105,7 +1124,7 @@ therizinosaurus"). Both are gone from `KIN_SPECIES` and the Dinosaurs family,
 and with them what only they drew on the theropod rig: the `'claw'` arm, the
 `'horns'` and `'fluff'` crests and the `fluff` body. A kept one comes back as
 its nearest left, name and all (`KIN_RENAMED`): a Carnotaurus as an
-Allosaurus, a Therizinosaurus as a Maiasaura. 81 species now (83 before).
+Allosaurus, a Therizinosaurus as a Maiasaura (as itself since 2026-12-28, when it came back). 81 species now (83 before).
 
 **The Kin maker, five steps on one grid** (2026-12-20, Zoe: "combine all colors
 instead of natural and bright", "bright screen flashes when I switch from mini to

@@ -253,6 +253,7 @@ The bullets below are what to know before you open it.
   A theropod's open mouth is `gape` on its skull, its teeth `dinoTeeth`: jaws open on air, never a filled slab.
 - **Facing you, their legs stand apart** (2026-12-28): `apart` in `dinoThero` and `dinoFour`, measured on screen. Keep the gap on a new one.
 - **The Parasaurolophus and the Pachycephalosaurus** (2026-12-28): Ornithischian breeds, a skull's `tube` (crest) and `dome`, the second colour.
+- **The Therizinosaurus** (2026-12-28): a Theropod breed, back redrawn: `swan` (its neck), `down`, arm `scythe`; the feathers are the second colour.
 - **The Spinosaurus** (2026-12-28): a Theropod breed, its sail and finned tail `dinoSail` (`mast`), the second colour.
 - **Three more pterosaurs** (2026-12-28): Tupandactylus, Quetzalcoatlus, Tropeognathus, their crests a skull's `fins`.
 - **The sea** (2026-12-28): Mosasaurus and Plesiosaurus (back, `dinoSwim`) and Anomalocaris (`dinoAnomalo`), Marine breeds, sculpted
