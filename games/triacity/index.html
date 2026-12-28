@@ -15099,7 +15099,6 @@ function kmSave() {
   closeKinMaker(true); buzz(first ? 'held' : 'place');
   syncKins();
   if (myKinF) { myKinF.poof = 0; kinPlay(myKinF, KIN_REACT[myKinF.plan].hello, KIN_SPECIES[k.species].sound); }
-  showCard(k.name, first ? 'Your first Kin' : 'Out with you', 'Tap your Kin to pet it. Its card has a treat and play.', inTria && me.username ? [['kincharm', 'Make it a charm']] : null, false, true);
 }
 addEventListener('resize', () => { if (!$('#kinMaker').hidden) { kmShown = ''; kmTick(0); } });
 
