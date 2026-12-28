@@ -60,26 +60,27 @@ html.face body{display:none}
 .bar-stats{margin:0;display:flex;gap:12px;justify-content:center;font-size:.8rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar-stats b{font-weight:700;color:var(--text)}
 .bar-stats b.you{color:var(--heart)}
-/* OVER THE CITY, THE REGULAR HEADER (2026-12-27, Zoe: "make the mini city header more standard with the regular header
-   bg. that will look better than pills"): the band above, Tria's own, the back, the title over the residents and the
-   icons plain on it, no glass of their own. It had no band from 2026-12-03, and glass capsules from 2026-12-12.
-   Its height and right edge are the makers' bar's, and .tops is .mk-seg's box without the glass, so the two icons
-   sit exactly where the makers' switch has them (Zoe the same day): change one, change the other. */
-.app > .bar{height:calc(env(safe-area-inset-top,0px) + 66px);padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 8px 6px}
-.app > .bar{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
-.sky,.mk-seg{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
-.crumb{min-width:0;display:flex;align-items:center;gap:4px}
-.crumb-back{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--text);
-  background:transparent;transition:transform var(--dur-quick) var(--ease)}
-.crumb-back:active{transform:scale(.9);background:color-mix(in srgb,var(--text) 9%,transparent)}
-.crumb-back svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* OVER THE CITY, PILLS (2026-12-28, Zoe: "lets go back to the pill headers for mini city"): no band, the city runs to the
+   top of the screen, and the bar is two glass capsules at one height (52). THE CRUMB on the left is the back, a soft
+   round inset, with the name in the title face over the residents; .tops on the right is My Mini and My Kin. (It wore
+   the regular header's band for a day, 2026-12-27.) The bar's height and edges are the makers' bar's and .tops is
+   .mk-seg's box, so the two icons sit exactly where the makers' switch has them: change one, change the other. */
+.app > .bar::before{content:none}
+.app > .bar{height:calc(env(safe-area-inset-top,0px) + 66px);grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+.crumb,.sky,.tops,.mk-seg{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
+.crumb{justify-self:start;min-width:0;max-width:100%;display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 5px;border-radius:999px}
+.crumb-back{flex:none;position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--text);
+  background:color-mix(in srgb,var(--text) 9%,transparent);transition:transform var(--dur-quick) var(--ease),background var(--dur-quick) var(--ease)}
+.crumb-back::after{content:"";position:absolute;inset:-6px}
+.crumb-back:active{transform:scale(.9);background:color-mix(in srgb,var(--text) 13%,transparent)}
+.crumb-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app > .bar .bar-mid{min-width:0;align-items:flex-start;text-align:left;gap:0}
-.app > .bar .bar-title{margin:0;font:700 1.05rem/1.3 var(--font-body,'Oxygen',system-ui,sans-serif)}
-.app > .bar .bar-stats{gap:0;color:var(--text);max-width:100%;justify-content:flex-start;line-height:1.3;font-size:.76rem}
+.app > .bar .bar-title{font:italic 400 1.42rem/1.05 var(--font-title,'Instrument Serif',Georgia,serif);letter-spacing:.005em}
+.app > .bar .bar-stats{gap:0;max-width:100%;justify-content:flex-start;line-height:1.3;font-size:.76rem}
 .app > .bar .bar-stats:empty{display:none}
 .sky{grid-column:3;justify-self:end;display:flex;align-items:center;gap:5px;height:52px;min-width:52px;padding:0 13px 0 11px;border-radius:999px;cursor:pointer;color:var(--text);
   font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums;transition:transform var(--dur-quick) var(--ease)}
-.tops{display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border:var(--glass-edge);border-color:transparent}
+.tops{display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
 .tops[hidden]{display:none}
 .top-b{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;color:var(--text);transition:transform var(--dur-quick) var(--ease)}
 .top-b:active{transform:scale(.9);background:color-mix(in srgb,var(--text) 9%,transparent)}

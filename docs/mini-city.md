@@ -24,20 +24,20 @@ for everyone, like every piece, so nothing in the maker says men's.
 Checked headless: every style in six poses with every hat and dye, none threw;
 the 26 before them the same pixel for pixel.
 
-## The regular header (2026-12-27)
+## The pill header (2026-12-28)
 
-Zoe: "make the mini city header more standard with the regular header bg. that
-will look better than pills for the given content". The city's bar
-wears Tria's header band (`.bar::before`: 60% paper, a 20px blur, one
-hairline), edge to edge. The back, the title and the two icons (My Mini, My Kin)
-sit plain on it, no glass of their own; the title is the header's bold body face
-over the residents, on the left. The icons sit exactly where the makers' Mini |
-Kin switch has them (Zoe: "put the icons in the same place as they are on the
-switcher on the editor interfaces"): the bar is the makers' 66 under the notch,
-and `.tops` is `.mk-seg`'s box without the glass, so going in and out of a maker
-moves neither icon. This replaces the capsules (THE CRUMB, 2026-12-12) and the bar with
-no band (2026-12-03). The makers' bars already had the band; their Mini | Kin
-switch keeps its glass pill.
+Zoe: "lets go back to the pill headers for mini city". The city's bar has no
+band, so the city runs to the top of the screen, and it is two glass capsules,
+52 tall. On the left the crumb: the back as a soft round inset, the name in the
+title face over the residents. On the right `.tops`: My Mini and My Kin. The two
+icons still sit exactly where the makers' Mini | Kin switch has them (Zoe,
+2026-12-27: "put the icons in the same place as they are on the switcher on the
+editor interfaces"): the bar is the makers' 66 under the notch, and `.tops` is
+`.mk-seg`'s box. The makers' bars, on paper, keep their band.
+
+For a day (2026-12-27) the city wore Tria's regular header instead, a blurred
+band with a hairline and plain icons on it, and before that these same capsules
+(THE CRUMB, 2026-12-12).
 
 ## The zoom, and no map (2026-12-27)
 
