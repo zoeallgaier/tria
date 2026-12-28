@@ -5,8 +5,7 @@
 //
 // Opens each game headless (Playwright, Chromium) and takes its own sprite, so the rail's building is the
 // game's: CyberDefense's Base (SPR.base[0], the first frame of its loop, `?test`: window.__cd) and Mini City's
-// Mini Heights (the city's own towerModel, `?dev`: window.TC) seen STRAIGHT ON (Zoe, 2026-12-27: "make the
-// mini city moments icon a front view of the building"; it was the city's isometric view), by FRONT below, at
+// Mini Heights (towerModel through renderISteps, exactly the job the city runs, `?dev`: window.TC), at
 // STOREYS: shorter than the twelve it first had, standing over the Base beside it but never towering (Zoe,
 // 2026-12-19: "make the tower a little shorter and resize for better size compared to the base", then of five
 // storeys at 80 points, "find a happy medium", "not that short").
@@ -25,7 +24,7 @@ catch { ({ chromium } = createRequire(process.env.PLAYWRIGHT_FROM || '/Users/ty/
 
 const HOST = process.env.HOST || 'http://localhost:8765';
 const STOREYS = +(process.env.STOREYS || 7);                       // Mini Heights' storeys in the rail
-const BOX = (process.env.BOX || '62,68').split(',').map(Number);  // its box in the rail, in points: exactly what .np-place-art img draws
+const BOX = (process.env.BOX || '92,92').split(',').map(Number);  // its box in the rail, in points: the Base is 98 by 72
 const b = await chromium.launch();
 const page = await b.newPage();
 page.on('pageerror', e => console.log('page error:', e.message));
@@ -73,47 +72,6 @@ const FIT = `(c, BW, BH) => {
   const out = document.createElement('canvas'); out.width = W; out.height = H; out.getContext('2d').putImageData(img, 0, 0);
   return { w: W, h: H, webp: out.toDataURL('image/webp', 1) };
 }`;
-// in the page: a model seen from the front, a pixel a unit, x across and z up, shaded as the city's
-// renderISteps shades a south face (its ramps, its cast shadows, its round parts, its outline)
-const FRONT = `(model, { u0, u1, v0, v1, z1 }) => {
-  const { matId, MATS, RAMP, LIGHT: L, SHADE_STEPS, hexInt, K } = window.__mat;
-  const W = u1 - u0 + 2, H = z1 + 1, NV = v1 - v0, memo = new Map();
-  const at = (u, v, z) => {
-    if (z < 0 || z >= z1 || u < u0 || u >= u1 || v < v0 || v >= v1) return 0;
-    const key = ((z * NV + (v - v0)) * W) + (u - u0);
-    let m = memo.get(key);
-    if (m === undefined) { const k = model(u + 0.5, v + 0.5, z + 0.5); m = k ? matId(k) + 1 : 0; memo.set(key, m); }
-    return m;
-  };
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d'), im = x.createImageData(W, H), d = im.data;
-  const set = (i, hex) => { const n = hexInt(hex); d[i * 4] = n >> 16; d[i * 4 + 1] = (n >> 8) & 255; d[i * 4 + 2] = n & 255; d[i * 4 + 3] = 255; };
-  for (let z = 0; z < z1; z++) for (let u = u0; u < u1; u++) {
-    let v = v1 - 1; while (v >= v0 && !at(u, v, z)) v--;
-    if (v < v0) continue;
-    const M = MATS[at(u, v, z) - 1];
-    let s;
-    if (M.round) {
-      let nu = 0, nv = 0, nz = 0;
-      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (let q = -2; q <= 2; q++) if (!at(u + a, v + b, z + q)) { nu += a; nv += b; nz += q; }
-      s = Math.round(1.6 + (nu * L[0] + nv * L[1] + nz * L[2]) / (Math.hypot(nu, nv, nz) || 1) * 2.2) + M.shift;
-    } else if (M.idx >= 0) s = M.idx;
-    else s = 2 + M.shift + (at(u, v, z + 1) ? 0 : 1);     // a lip of light along a top edge
-    if (!M.emit) {
-      if (SHADE_STEPS.some(t => at(Math.floor(u + 0.5 + L[0] * t), Math.floor(v + 1.5 + L[1] * t), Math.floor(z + 0.5 + L[2] * t)))) s -= 1;
-      if (z < 2) s -= 1;
-    }
-    set((H - 1 - z) * W + u - u0 + 1, RAMP[M.ramp][Math.max(0, Math.min(4, s))]);
-  }
-  const op = i => d[i * 4 + 3] > 0, o = [];
-  for (let y = 0; y < H; y++) for (let X = 0; X < W; X++) {
-    const i = y * W + X; if (op(i)) continue;
-    if ((X > 0 && op(i - 1)) || (X < W - 1 && op(i + 1)) || (y > 0 && op(i - W)) || (y < H - 1 && op(i + W))) o.push(i);
-  }
-  for (const i of o) set(i, K);
-  x.putImageData(im, 0, 0);
-  return c;
-}`;
 const bytes = (url) => Buffer.from(url.split(',')[1], 'base64');
 mkdirSync('games/rail', { recursive: true });
 for (const f of readdirSync('games/rail')) unlinkSync('games/rail/' + f);
@@ -126,20 +84,16 @@ const cd = await page.evaluate(`(${TRIM})(window.__cd.SPR.base[0])`);
 writeFileSync('games/rail/cyberdefense.webp', bytes(cd.webp));
 out.cyberdefense = [cd.w, cd.h];
 
-// MINI CITY: Mini Heights, the city's own model at STOREYS. FRONT needs the city's materials, which its
-// ?dev handle doesn't carry, so they are handed out in the copy this page is served, never in the game
+// MINI CITY: Mini Heights, the city's own tower job (towerJob in the game) at STOREYS
 const src = await (await fetch(`${HOST}/games/triacity/index.html`)).text();
 const HW = +src.match(/TOWER_HW = (\d+)/)[1];
-const HANDLE = 'if (DEV) window.TC = {';
-if (!src.includes(HANDLE)) throw new Error('the city no longer has its ?dev handle where this script looks');
-await page.route('**/games/triacity/index.html?dev', r => r.fulfill({ contentType: 'text/html; charset=utf-8',
-  body: src.replace(HANDLE, 'window.__mat = { matId, MATS, RAMP, LIGHT, SHADE_STEPS, hexInt, K };\n' + HANDLE) }));
 await page.goto(`${HOST}/games/triacity/index.html?dev`);
 await page.waitForFunction(() => window.TC && window.TC.towerModel);
 const s = await page.evaluate(`(() => {
   const TC = window.TC, T = TC.LOTS[0], floors = ${STOREYS}, hw = ${HW}, H = TC.LOBBY + floors * TC.STOREY;
-  const c = (${FRONT})(TC.towerModel(T, floors), { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: H + TC.CROWN_Z });
-  return (${FIT})(c, ${BOX[0] * 3}, ${BOX[1] * 3});
+  const it = TC.renderISteps(TC.towerModel(T, floors), { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: H + TC.CROWN_Z });
+  let r = it.next(); while (!r.done) r = it.next();
+  return (${FIT})(r.value, ${BOX[0] * 3}, ${BOX[1] * 3});
 })()`);
 writeFileSync('games/rail/minicity.webp', bytes(s.webp));
 out.minicity = [s.w, s.h];
