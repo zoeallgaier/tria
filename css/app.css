@@ -5849,12 +5849,12 @@ button.poll-option:disabled { cursor: default; }
    rail is about what is being played; you find out who after you've been
    interested. */
 .nowplaying {
-  /* THE CELL, 70 on every phone since 2026-12-27 (Zoe: "make the row smaller
-     so my friends' are visible", then of 60, "not that small of a row"), from
-     84: the places, you and a whole friend on a 402 phone. --np-k is the cell
-     over 84, for the art. */
-  --np-cell: 70px;
-  --np-k: 0.8333;
+  /* THE CELL, 76 on every phone since 2026-12-28 (Zoe: "make the moments row a
+     bit larger"), from 70 the day before ("make the row smaller so my friends'
+     are visible") and 84 before that: the places, you and most of a friend on
+     a 402 phone. --np-k is the cell over 84, for the art. */
+  --np-cell: 76px;
+  --np-k: 0.9048;
   max-width: var(--feed-width);
   /* 2rem below, matching .daily-card's own 2rem above the rail — the same
      balance argument runs the other way too. At 1.1rem the rail sat more than
@@ -5867,7 +5867,7 @@ button.poll-option:disabled { cursor: default; }
 }
 .np-strip {
   display: flex;
-  /* 10 in the 70 cell; it was the gutter's 14 in the 84 (Zoe, 2026-12-24: "a
+  /* 10 in the 76 cell; it was the gutter's 14 in the 84 (Zoe, 2026-12-24: "a
      bit more breathing room for all elements in the row"). */
   gap: 10px;
   overflow-x: auto;
@@ -6008,7 +6008,7 @@ button.poll-option:disabled { cursor: default; }
   user-select: none;
 }
 .np-art.np-avatar {
-  /* 60 in the 70 cell; it was 74 in an 84, and 92 in a 104 before that. */
+  /* 66 in the 76 cell; it was 60 in a 70, 74 in an 84, and 92 in a 104 before that. */
   width: calc(var(--np-cell) - 10px);
   height: calc(var(--np-cell) - 10px);
   /* Room for the ring: 2px of paper, then 3px of band. */
@@ -6058,7 +6058,7 @@ button.poll-option:disabled { cursor: default; }
    moving it to the top right was tried and undone, "its just my profile"). */
 .np-add {
   position: absolute;
-  /* 1px past the cell's corner. 24 on a 60 face, from 26 on a 74. */
+  /* 1px past the cell's corner. 24 on a 66 face, from 26 on a 74. */
   top: calc(var(--np-cell) - 23px);
   left: calc(var(--np-cell) - 23px);
   z-index: 2;
