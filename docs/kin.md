@@ -10,6 +10,22 @@ under the breeds, and heads Body for an animal with only one breed, which has no
 The Mosasaurus is Marine's first breed, so it is the group's picture on the Species step and what picking Marine starts
 you on (Zoe: "use mososaursu as the species representative"). Being wide, its tile shrinks alone there (`KM_WIDE`).
 
+## The bugs' finish, and the humpback's flippers (2026-12-28)
+
+Zoe: "humpback whale fins look too large; extend the design updates to bugs". The water Kin's finish (below), on the
+Butterfly, Moth, Bee, Dragonfly, Firefly and Spider: the same drawings, sizes, patterns and options.
+
+- **The light** is `kinLit`'s. A butterfly's or moth's wings are flat sheets, so theirs is only a breath (`sheets`);
+  shaded round like a body they went muddy. Their fore wings are a region of their own (`KR.tail`), over the hind ones.
+- **Wings beat in eight drawings** (`KIN_BEATS`, `kinBug`), `swim0` and `swim1` still the two ends.
+- **A spider walks in eight** (`KIN_WALKS`, `step0` to `step7`), every other foot up and reaching while the rest push
+  back; the jumpers still leap. `walk0` and `walk1` are still there.
+- The Hummingbird and the Bat share the flying rig but aren't bugs, and are as they were.
+- **The humpback's long flipper** is about a third shorter and a pixel slimmer. Its flukes are as they were.
+
+Checked headless in WebKit: 9,750 drawings of the bugs, none threw, none cut off; every other breed the same pixel for
+pixel but the Humpback.
+
 ## The theropods' open mouths, redrawn (2026-12-28)
 
 Zoe: "open mouths of therapods look like ass pls redesign". The mouth was one flat red slab with a square front,
