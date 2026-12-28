@@ -13986,14 +13986,16 @@ function dinoFace(p, D, G, F, k, S, has, C, keepC, front) {
   else if (k.mouth === 'Fang') { dot(lip[0] - 3, lip[1] + 1, KIN_WHITE, [KR.head, KR.dot]); dot(lip[0] - 3, lip[1] + 2, KIN_WHITE); }
   else if (k.mouth === 'Grin') for (const i of [1, 2, 3]) dot(M[i][0], M[i][1] + 1, KIN_WHITE);
   for (const q of F.nostrils) { const [x, y, a] = seen(q, 1.2); if (a) dot(x, y, F.lipC || ml); }
-  const shut = (m) => m === 'blink' || has(m), n = front ? 2 : 1;
-  F.eyes.slice(0, n).forEach((q, i) => {
-    const [x, y] = seen(q), bg = (p.wasReg[y * p.W + x] === KR.head && dinoRamp(C)[3]) || C, eyeC = kinEyeOn(bg, S), dir = front && i === 1 ? 1 : -1;
+  // one eye facing you too, the near one, as side on (2026-12-28, Zoe: "get rid of the second eye on the front view of
+  // dinosaurs"); a Wink facing you is that one
+  const shut = (m) => m === 'blink' || has(m);
+  F.eyes.slice(0, 1).forEach((q) => {
+    const [x, y] = seen(q), bg = (p.wasReg[y * p.W + x] === KR.head && dinoRamp(C)[3]) || C, eyeC = kinEyeOn(bg, S), dir = -1;
     // the socket: a shade round the eye, darkest over it as a brow
     const calm = !(has('happy') || k.eyes === 'Happy' || has('blink') || has('sleep'));
     for (let b = -2; b <= 2; b++) for (let a = -2; a <= 3; a++) { const j = (y + b) * p.W + x + a; if (p.reg[j] !== KR.head || (a - 0.5) ** 2 / 6.6 + b * b / 5 > 1) continue; const cc = p.col[j] === p.was[j] ? dinoRamp(C)[b < -1 && calm ? 1 : 2] : null; if (cc) { p.col[j] = p.was[j] = cc; } }
-    kinEye(p, x, y, k, k.body === 'One eye' && i === n - 1 ? shut : has, bg, eyeC, front && i === 1 && k.eyes === 'Wink', dir);
-    kinCheek(safe, x - dir * 0 + (dir > 0 ? 2 : -1), y + 3, k, dir);
+    kinEye(p, x, y, k, k.body === 'One eye' ? shut : has, bg, eyeC, front && k.eyes === 'Wink', dir);
+    kinCheek(safe, x - 1, y + 3, k, dir);
     keepC.push(eyeC);
   });
   if (k.body === 'Grey muzzle') { const c = D.at(F.H(F.snout)), r = F.sl * D.u; kinTint(p, [KR.head], (x, y) => (x - c[0]) ** 2 + (y - c[1]) ** 2 < r * r, (x, y, col) => mix(col, '#dcd9d2', 0.55)); for (let i = 0; i < p.col.length; i++) if (p.reg[i] === KR.head) p.was[i] = p.col[i]; }

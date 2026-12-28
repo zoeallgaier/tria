@@ -72,6 +72,8 @@ and no different on an owl, a goat or a cat. Still one function, `kinEye`, now d
 - Dinosaurs start with Big as before (`d`, their own size); `KIN_EYE_DINO` is their Natural.
 - A swimmer or octopus in black gets the honey eye too; it was a cream of its own.
 - An eye never draws off the Kin's edge.
+- **A dinosaur facing you shows one eye**, the near one, as side on (the same day, Zoe: "get rid of
+  the second eye on the front view of dinosaurs"). A Wink facing you is that eye. Never bring the far one back.
 
 Supersedes the shapes in the two 2026-12-21 eye sections below; near-black coats still
 light from inside as written there. Checked headless in WebKit: every form in each
