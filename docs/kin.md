@@ -1,5 +1,23 @@
 # Kin, your Mini's companion
 
+## The water Kin's finish (2026-12-28)
+
+Zoe: "we just did an overhaul of all the dinosaurs, give the aquatic animals the same updated treatment", then
+"dont overdo it though", they were "in a much better spot" than the dinosaurs had been. So a finish, not a redesign:
+every design, size, marking and option is as it was. The swimmers (`kinFloat`, `kinBigSwim`) and the crabs. Not
+the Ammonite, redrawn the same day, nor the sculpted sea Kin.
+
+- **Lit as the dinosaurs are** (`kinLit`): each part is rounded up from its own edges, and the light goes round it in
+  `dinoRamp`'s five shades. A pale belly only dims a little, or it goes muddy at this size. No checker
+  between shades: this small it was speckle.
+- **Eight drawings a beat** where there were two (`KIN_BEATS`, `beat0` to `beat7`, `kinSmooth`); on the big swimmers
+  it runs from the head to the tail. `swim0` and `swim1` are still its two ends, for the reactions.
+- A sea turtle's front flippers are regions of their own, so they stand off the shell.
+- The crabs have the light only; their walk is as it was.
+
+Checked headless in WebKit: 7,728 drawings (every form in every pattern, wear and eye), none threw, none cut
+off, and the 204 other breeds the same pixel for pixel. A third of a millisecond a drawing on a Mac.
+
 ## The coats, placed, and eighteen new patterns (2026-12-28)
 
 Zoe: "polish and update and maybe add more coat patterns for kin". The big cats, bears and cows had

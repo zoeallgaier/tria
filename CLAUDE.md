@@ -244,6 +244,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The water Kin's finish** (2026-12-28): the same drawings, lit in the dinosaurs' five shades (`kinLit`), swimming in eight (`KIN_BEATS`). A finish, never a redesign.
 - **The coats are placed, never noise** (2026-12-28): `kinMarks` is every four-legged Kin's coat but a big cat's, its marks in
   fractions of the head and body; eighteen new patterns. A new one is a branch there, a name and a species' `patterns`.
 - **The dinosaurs, sculpted** (2026-12-28): all fourteen are solids traced a pixel at a time (`dinoSolid`, `dinoTrace`, `dinoPaint`),

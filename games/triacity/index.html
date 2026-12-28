@@ -11192,32 +11192,66 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
 // A form's `rad` is half the box it's drawn in (KIN_SWIM_R, 12, for everyone else), and one with its own is drawn at
 // that size by kinBigSwim. KIN_SWIM_TOP is headroom in the box, for a hat
 const KIN_SWIM_R = 12, KIN_SWIM_TOP = 5;
+/* THEIR FINISH (2026-12-28, Zoe: "give the aquatic animals the same updated treatment", then "dont overdo it"): the same
+   drawings at the same sizes, lit as the dinosaurs are. Each part is rounded up from its own edges (kinLit), so the light
+   goes round it in the five shades of dinoRamp. A part that something passes in front of carries on behind it. What's worn
+   and the face are lit as they always were. And they swim in KIN_BEATS drawings, 'beat0' to 'beat7', where they had two */
+const KIN_BEATS = 8;
+const kinSmooth = (k) => kinRigOf(k) === 'float' && !kinSculpted(k) && kinForm(k)[1].kind !== 'ammonite';
+function kinLit(p) {
+  const { W, H, reg, col } = p, done = p.done;
+  p.done = (soft, keep) => {
+    const out = done(soft, keep), kept = new Set(keep), h = new Float32Array(W * H), parts = [...new Set(reg)].filter((r) => r >= 0 && r < KR.wear);
+    const id = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : reg[y * W + x]);
+    for (const r of parts) {
+      // how far each pixel is from the part's edge, and so how high it stands
+      const off = []; for (let y = -1; y <= H; y++) for (let x = -1; x <= W; x++) if (id(x, y) < r && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => id(x + a, y + b) >= r)) off.push([x, y]);
+      const D = new Float32Array(W * H); let m = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (reg[i] < r) continue; let d = 1e9; for (const [a, b] of off) d = Math.min(d, (a - x) ** 2 + (b - y) ** 2); D[i] = Math.sqrt(d); if (reg[i] === r) m = Math.max(m, D[i]); }
+      m = Math.min(m, 9) + 0.5;
+      for (let i = 0; i < D.length; i++) { const d = Math.min(D[i], m); h[i] = D[i] ? Math.sqrt(d * (2 * m - d)) : 0; }
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const i = y * W + x; if (reg[i] !== r || kept.has(col[i])) continue;
+        const at = (a, b) => (x + a < 0 || y + b < 0 || x + a >= W || y + b >= H ? 0 : h[(y + b) * W + x + a]);
+        const gx = (at(1, 0) - at(-1, 0)) / 3 + (at(1, 1) + at(1, -1) - at(-1, 1) - at(-1, -1)) / 12, gy = (at(0, 1) - at(0, -1)) / 3 + (at(1, 1) + at(-1, 1) - at(1, -1) - at(-1, -1)) / 12, l = Math.hypot(gx, gy, 1);
+        const v = (0.26 * gx + 0.8 * gy + 0.54) / l, t = v > 0.86 ? 4 : v > 0.3 ? 3 : v > -0.12 ? 2 : 1;
+        const under = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const n = id(x + a, y + b); return n > r && n < KR.wear; });
+        // a pale belly only dims a little, or it goes muddy at this size
+        out.px[i] = lum(col[i]) > 0.62 && t < 3 && !under ? tone(col[i], t === 2 ? -0.07 : -0.17) : dinoRamp(col[i])[under ? (lum(col[i]) > 0.62 ? 2 : 1) : t];
+      }
+    }
+    return out;
+  };
+  return p;
+}
 const kinSwimR = (k) => kinForm(k)[1].rad || KIN_SWIM_R;
 function kinFloat(k, S, f, base, has, C, C2, keepC) {
   const r = f[1].rad || KIN_SWIM_R, big = r > KIN_SWIM_R, W = 2 * r + 4, H = W + KIN_SWIM_TOP, cx = r + 1.5, cy = r + 1.5 + KIN_SWIM_TOP, p = painter(W, H);
-  const fr = base === 'swim1' ? 1 : 0, dx = base === 'sleep' ? 0 : fr, kind = f[1].kind, R = 3;
+  // `fr` how far through a beat it is, 0 to 1 and back, and `w` the same as an angle
+  const step = /^beat(\d)$/.exec(base), w = step ? step[1] / KIN_BEATS * Math.PI * 2 : base === 'swim1' ? Math.PI : 0, fr = (1 - Math.cos(w)) / 2, go = (a, b) => a + (b - a) * fr;
+  const dx = Math.round(fr), kind = f[1].kind, R = 3;
   const sleep = base === 'sleep';
   let eye = null, mouth = null, eyeOn = null, hat = null;
   if (kind === 'ammonite') ({ eye, mouth, eyeOn, hat } = kinAmmonite(p, k, cx, cy, fr, sleep, has, C, C2, keepC));
-  else if (big) ({ eye, mouth, eyeOn } = kinBigSwim(p, k, S, f[1], cx, cy, r, fr, sleep, has, C, C2, keepC));
+  else if (big) ({ eye, mouth, eyeOn } = kinBigSwim(p, k, S, f[1], cx, cy, r, w, sleep, has, C, C2, keepC));
   else if (kind === 'axolotl') {
-    p.ell(cx - 6 + dx, cy + 1.5, 3.4, 1.4, tone(C, 0.15), R, fr ? 0.15 : -0.15);
+    p.ell(cx - 6 + dx, cy + 1.5, 3.4, 1.4, tone(C, 0.15), R, go(-0.15, 0.15));
     p.ell(cx - 0.5 + dx, cy + 1.5, 4.6, 2.2, C, R);
     p.ell(cx + 3.8 + dx, cy + 0.4, 3.2, 2.7, C, R);
     for (const [a, b, c2, d2] of [[2.4, -1.6, 1, -3.8], [3.2, -1.9, 2.8, -4.4], [2.2, -0.6, 0.2, -1.8]]) p.line(cx + a + dx, cy + b, cx + c2 + dx, cy + d2, 1, C2, R);
     p.put(cx - 2.5 + dx, cy + 4, C, R); p.put(cx + 1.5 + dx, cy + 4, C, R);
     eye = [cx + 5 + dx, cy - 0.6]; mouth = [cx + 5.5 + dx, cy + 1.8];
   } else if (kind === 'goldfish') {
-    const fl = fr ? 1 : 0;
+    const fl = fr;
     p.poly([[cx - 3.5 + dx, cy + 0.5], [cx - 7.5 + dx, cy - 3 + fl], [cx - 6.4 + dx, cy + 0.5], [cx - 7.5 + dx, cy + 4 - fl]], C2, R);
     p.ell(cx + 0.5 + dx, cy + 0.5, 4.6, 3.4, C, R);
     if (!f[1].cap) p.poly([[cx - 1.5 + dx, cy - 2.4], [cx + 0.5 + dx, cy - 5], [cx + 2.2 + dx, cy - 2.6]], C2, R);
     else p.ell(cx + 3 + dx, cy - 1.6, 2.2, 1.6, C2, R);
     eye = [cx + 3 + dx, cy - 0.8]; mouth = [cx + 5 + dx, cy + 1];
   } else if (kind === 'jelly') {
-    const sq = fr ? 0.6 : 0, bell = cy - 1.8 + sq;
+    const sq = 0.6 * fr, bell = cy - 1.8 + sq;
     for (const [x0, w2] of [[-3.6, 1], [-1.1, 2], [1.1, 2], [3.6, 1]]) {
-      const wv = (fr ? 0.8 : -0.8) * (x0 < 0 ? 1 : -1), x = cx + x0;
+      const wv = go(-0.8, 0.8) * (x0 < 0 ? 1 : -1), x = cx + x0;
       p.path([[x, bell + 2], [x + wv, bell + 4.5], [x - wv, bell + 7], [x + wv * 0.5, bell + (w2 > 1 ? 8.5 : 10)]], w2, w2 > 1 ? tone(C2, 0.1) : C2, R);
     }
     p.ell(cx, bell, 5.6 + sq, 4.4 - sq, C, R);
@@ -11256,9 +11290,9 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
     if (f[1].dumbo) {
       p.ell(cx, cy + 2.6, 5.4, 2.4 - fr * 0.4, tone(C, -0.06), R);
       for (let i = -2; i <= 2; i++) p.put(cx + i * 2.2, cy + 5 - fr * 0.4, tone(C, -0.06), R);
-      for (const s of [-1, 1]) p.ell(cx + s * 4.6, hy - 2, 1.8, 1.2, C2, R, s * (fr ? 0.6 : 0.1));
+      for (const s of [-1, 1]) p.ell(cx + s * 4.6, hy - 2, 1.8, 1.2, C2, R, s * go(0.1, 0.6));
     } else for (let i = 0; i < 6; i++) {
-      const x = cx - 4 + i * 1.6, s = x < cx ? -1 : 1, w = (fr ? 0.6 : -0.6) * (i % 2 ? 1 : -1);
+      const x = cx - 4 + i * 1.6, s = x < cx ? -1 : 1, w = go(-0.6, 0.6) * (i % 2 ? 1 : -1);
       p.path([[x, cy + 1], [x + s * 0.6 + w, cy + 3.4], [x + s * 1.4 - w, cy + 5.4], [x + s * 2.4, cy + 6]], (j) => (j < 2 ? 2 : 1), C, R);
     }
     p.ell(cx, hy, 4.4, 4.2, C, R);
@@ -11272,28 +11306,13 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
     // gliding right: the domed shell, the head out front, a long front flipper that strokes
     const y0 = cy + fr * 0.4;
     p.ell(cx - 4.4, y0 + 2, 1.8, 1, C, R, 0.5);
-    p.ell(cx + 1.6, y0 + 2 - fr * 1.6, 3.4, 1.1, tone(C, -0.12), R, fr ? -0.3 : 0.6);
+    p.ell(cx + 1.6, y0 + 2 - fr * 1.6, 3.4, 1.1, tone(C, -0.12), KR.body, go(0.6, -0.3));
     p.ell(cx + 5, y0 - 0.2, 2.4, 2, C, R);
     p.ell(cx - 0.4, y0 + 0.2, 5, 3.4, C2, R);
     kinTint(p, [R], (x, y) => y > y0 + 1.8 && inE(x, y, cx - 0.4, y0 + 0.2, 5, 3.4), tone(C, 0.28));
     kinTint(p, [R], (x, y) => y <= y0 + 1.8 && inE(x, y, cx - 0.4, y0 + 0.2, 5, 3.4) && ((x + ((y >> 1) & 1) * 2) % 4 === 0 || y % 3 === 0), tone(C2, -0.2));
-    p.ell(cx + 1, y0 + 2.6, 3.6, 1.2, C, R, fr ? -0.4 : 0.55);
+    p.ell(cx + 1, y0 + 2.6, 3.6, 1.2, C, KR.head, go(0.55, -0.4));
     eye = [cx + 5.6, y0 - 0.8]; mouth = [cx + 7, y0 + 0.6];
-  } else if (kind === 'dolphin' || kind === 'orca') {
-    // a dolphin's beak and smile, an orca's round head, tall fin and white patches; the flukes beat up and down
-    const orca = kind === 'orca', river = f[1].river, y0 = cy + 0.6, tl = fr ? -1.4 : 1.4;
-    p.path([[cx - 2, y0], [cx - 7.6, y0 + tl * 0.7]], (i) => 3, C, R);
-    p.ell(cx - 8.4, y0 + tl, 2.2, 0.9, C, R, tl > 0 ? 0.5 : -0.5);
-    p.ell(cx, y0, 5.2, 2.9, C, R);
-    if (orca) p.ell(cx + 4, y0 - 0.2, 3, 2.6, C, R);
-    else { p.ell(cx + 3.6, y0 - 0.4, river ? 3 : 2.8, river ? 2.8 : 2.4, C, R); p.line(cx + 5.6, y0 + 0.8, cx + 7.6 + (river ? 1 : 0), y0 + 1, 2, C, R); }
-    if (orca) p.poly([[cx - 1.8, y0 - 2.4], [cx - 0.8, y0 - 6.8], [cx + 1, y0 - 2.6]], C, R);
-    else if (river) p.ell(cx - 1, y0 - 2.6, 1.6, 0.8, C, R);
-    else p.poly([[cx - 1.6, y0 - 2.4], [cx - 0.6, y0 - 5], [cx + 1.4, y0 - 2.6]], C, R);
-    p.ell(cx + 1.6, y0 + 2.6, 1.6, 0.9, tone(C, -0.12), R, 0.5);
-    kinTint(p, [R], (x, y) => y > y0 + (orca ? 1 : 0.8) && x > cx - (orca ? 3 : 5) && x < cx + 7, (x, y, c) => (c === C ? C2 : null));
-    if (orca) { kinTint(p, [R], (x, y) => inE(x, y, cx + 3, y0 - 1.6, 1.4, 0.8), C2); kinTint(p, [R], (x, y) => inE(x, y, cx - 2.8, y0 - 2, 1.6, 0.7), mix(C, C2, 0.5)); }
-    eye = orca ? [cx + 4.4, y0 - 0.2] : [cx + 4.4, y0 - 0.6]; mouth = orca ? [cx + 6.4, y0 + 1] : [cx + 6.6, y0 + 1.4];
   }
   // its pattern (a big swimmer's is its own)
   if (!big) {
@@ -11312,7 +11331,7 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
   }
   kinWearAt(p, k, { top: [hx, hy, hat[1]], ear: [hx - 0.5, hy - (kind === 'ammonite' ? 2 : 1)] }, keepC);
   keepC.push(KIN_BLUSH, KIN_EYE, KIN_MOUTH, '#e9e2d0', KIN_WHITE, kinIrisHex(k), '#a8664a', '#f6b8c6');
-  return p;
+  return kind === 'ammonite' ? p : kinLit(p);
 }
 /* THE AMMONITE (redrawn 2026-12-28, Zoe: "now the archaepteryx and the pteranodon and the ammonite"): a flat coil, each
    pixel asked where it is on the spiral: how far round (`q`) and how far across its whorl (`t`, 0 the seam, 1 the
@@ -11380,11 +11399,11 @@ const KIN_SWIM = {
 };
 // the profiles are the animals' own; a Kin is chibi, so every one is drawn a fifth deeper
 const KIN_SWIM_DEEP = 1.2, KIN_SHARKS = ['white', 'hammer', 'reef', 'whaleshark'];
-function kinBigSwim(p, k, S, f, cx, cy, r, fr, sleep, has, C, C2, keepC) {
+function kinBigSwim(p, k, S, f, cx, cy, r, w, sleep, has, C, C2, keepC) {
   const kind = f.kind, Q = KIN_SWIM[f.river ? 'river' : kind], R = KR.near, FAR = KR.body, NEAR = KR.head, DOT = KR.dot;
   const shark = KIN_SHARKS.includes(kind), span = Q.T * r, L = span / (1 + Q.fl + (Q.tusk || 0));
-  const x0 = cx - 0.5 - span / 2 + Q.fl * L, y0 = cy - 0.5 - r * 0.06, beat = sleep ? 0 : fr ? 1 : -1;
-  const pf = (t) => kinKnot(Q.K, t).map(v => v * KIN_SWIM_DEEP), mid = (t) => y0 + Q.bend * beat * (1 - Math.max(0, t)) ** 2;
+  const x0 = cx - 0.5 - span / 2 + Q.fl * L, y0 = cy - 0.5 - r * 0.06, beatAt = (t) => (sleep ? 0 : -Math.cos(w + 1.3 * t)), beat = beatAt(0); // (a beat runs from the head to the tail)
+  const pf = (t) => kinKnot(Q.K, t).map(v => v * KIN_SWIM_DEEP), mid = (t) => y0 + Q.bend * beatAt(Math.max(0, t)) * (1 - Math.max(0, t)) ** 2;
   const X = (t) => x0 + t * L, Y = (t, s) => { const [u, d] = pf(t); return mid(t) + s * (s < 0 ? u : d) * L; }, at = (t, s) => [X(t), Y(t, s)];
   const P = k.pattern, dark = tone(C, -0.42), mouthC = has('open') || has('chomp') || has('yawn') ? KIN_MOUTH : dark;
   const hsh = (x, y, n) => hash(x, y, n);
@@ -11428,7 +11447,7 @@ function kinBigSwim(p, k, S, f, cx, cy, r, fr, sleep, has, C, C2, keepC) {
   // tail, its upper lobe the longer, foreshortened as it sweeps away from you
   const sx = X(0) + 0.6, sy = mid(0), fl = Q.fl * L, tailC = shark ? C : tone(C, -0.04);
   if (shark) {
-    const q = fr && !sleep ? 0.78 : 1, lo = kind === 'whaleshark' ? 0.75 : 0.55;
+    const q = sleep ? 1 : 0.89 - 0.11 * beat, lo = kind === 'whaleshark' ? 0.75 : 0.55;
     const pts = [[sx + 1.5, sy - pf(0)[0] * L - 0.6], [sx - fl * 0.95 * q, sy - fl * 1.3], [sx - fl * 0.7 * q, sy - fl * 0.85], [sx - fl * 0.3 * q, sy + 0.2], [sx - fl * 0.65 * q, sy + fl * lo * 1.25], [sx + 1.5, sy + pf(0)[1] * L + 0.6]];
     p.poly(pts, tailC, R);
     if (tipC) { kinTint(p, [R], (x, y) => x < sx - fl * 0.5 * q && (y < sy - fl * 0.62 || y > sy + fl * lo * 0.6), tipC); }
@@ -13117,7 +13136,7 @@ function kinCrab(k, S, f, base, has, C, C2, keepC) {
   kinCheek(p, mx - 3, my, k, -1); kinCheek(p, mx + 3, my, k, 1);
   kinWearAt(p, k, { front: true, top: [x0, by - 2.6, 3.4], ear: [x0 + 2.6, by - 2.8] }, keepC);
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, tone(C, -0.5), tone(C, -0.4), kinIrisHex(k), '#a8664a', '#f6b8c6');
-  return p;
+  return kinLit(p);
 }
 
 /* THE SPIDERS (2026-12-24, Zoe: "add spiders (jumping!) to kin"; redrawn 2026-12-27: "redesign spider to match the
@@ -14878,7 +14897,7 @@ function kinPixels(k, pose) {
   const C = kinHex(S, k.coat), C2 = kinHex(S, k.coat2);
   let p;
   const rig = kinRigOf(k);
-  if (rig === 'float' && !kinSculpted(k)) p = kinFloat(k, S, f, base === 'swim1' || base === 'sleep' ? base : 'swim0', has, C, C2, keepC);
+  if (rig === 'float' && !kinSculpted(k)) p = kinFloat(k, S, f, base, has, C, C2, keepC);
   else if (rig === 'flutter') p = kinFlutter(k, S, f[1], base === 'swim1' || base === 'sleep' ? base : 'swim0', has, C, C2, keepC);
   else if (DINO_RIG[f[1].fx]) p = kinDinoPixels(k, S, f[1], view, base, has, C, C2, keepC);
   else if (f[1].fx === 'xeno') p = (view === 'f' ? kinXenoFront : kinXenoSide)(k, S, f[1], base, has, C, C2, keepC);
@@ -15189,7 +15208,7 @@ function kinPoseF(F, given) {
   if (!pose) {
     if (fl) {
       const night = kinNight(), sleeping = !reduce && F.still > (night ? 22 : 60);
-      pose = sleeping ? 's-sleep' : 's-swim' + (reduce ? 0 : kinSculpted(F.k) ? Math.floor(F.swimT * (F.moving ? 11 : 5)) % DINO_SWIM : Math.floor(F.swimT * (F.moving ? 6 : 2)) % 2) + (sleeping ? '' : blink);
+      pose = sleeping ? 's-sleep' : kinSmooth(F.k) && !reduce ? 's-beat' + Math.floor(F.swimT * (F.moving ? 14 : 7)) % KIN_BEATS + blink : 's-swim' + (reduce ? 0 : kinSculpted(F.k) ? Math.floor(F.swimT * (F.moving ? 11 : 5)) % DINO_SWIM : Math.floor(F.swimT * (F.moving ? 6 : 2)) % 2) + (sleeping ? '' : blink);
     } else if (F.moving) pose = reduce ? 's-stand' : hop && !leap ? (F.up ? 's-hop' : 's-stand') : 's-walk' + (kinSculpted(F.k) ? Math.floor(F.step / dinoPace(F.k, F.run)) % DINO_WALK : Math.floor(F.step / (F.run ? 6 : 5)) % 2);
     else {
       const night = kinNight(), lie = night ? 8 : 24, sleep = night ? 22 : 60;
@@ -15730,7 +15749,7 @@ function kmTick(dt) {
     if (!reduce && kmT >= kmWagAt) { kmWagAt = kmT + 4 + Math.random() * 4; if (P === 'quad') kmSeq = { seq: KIN_FLAV.wag, i: 0, left: KIN_FLAV.wag[0][1] }; }
     let blink = '';
     if (!reduce && kmT >= kmBlinkAt) { blink = '+blink'; if (kmT >= kmBlinkAt + 0.13) kmBlinkAt = kmT + 2.4 + Math.random() * 2.6; }
-    pose = P === 'float' ? 's-swim' + (reduce ? 0 : kinSculpted(kmDraft) ? Math.floor(kmT * 5) % DINO_SWIM : Math.floor(kmT * 2) % 2) + blink : 'f-sit' + blink + kinBreath(kmDraft, kmT);
+    pose = P === 'float' && kinSmooth(kmDraft) && !reduce ? 's-beat' + Math.floor(kmT * 7) % KIN_BEATS + blink : P === 'float' ? 's-swim' + (reduce ? 0 : kinSculpted(kmDraft) ? Math.floor(kmT * 5) % DINO_SWIM : Math.floor(kmT * 2) % 2) + blink : 'f-sit' + blink + kinBreath(kmDraft, kmT);
   }
   kmStage(pose, up, flip);
 }
