@@ -18023,7 +18023,8 @@
       s.newest = s.posts.reduce((t, p) => ((p._ts || '') > t ? p._ts || '' : t), '');
       s.unseen = !s.mine && s.posts.some(p => !seen.has(String(p.id)));
     }
-    return stacks.sort((a, b) => (b.mine - a.mine) || (b.unseen - a.unseen)
+    // yours last, so it never pushes anyone else's off the screen (Zoe, 2026-12-27)
+    return stacks.sort((a, b) => (a.mine - b.mine) || (b.unseen - a.unseen)
       || (a.newest < b.newest ? 1 : a.newest > b.newest ? -1 : 0));
   }
 
@@ -18073,25 +18074,14 @@
           (s.mine ? `<button type="button" class="np-add pill-quiet" data-np="add" aria-label="${share}">${svgIcon('plus')}</button>` : '') +
         `</div>`;
     };
-    // Your slot while you have none up, named Your moments (Zoe, 2026-12-23: "add the add yours back but
-    // call it your moments"), drawn as a seen face is, your picture in the grey ring (Zoe, same
-    // day: "make the add yours look like a veiwed moment for my pfp"). A tap makes one, so it has no + and
-    // wears both charms (Zoe: "id rather a use be able to see their charm. remov e+").
-    const mine = stacks.find(s => s.mine);
-    const slot = Store.momentsReady() ? 'Your moments' : share;
-    const own = !me || mine ? '' :
-      `<button type="button" class="np-item np-mine np-mine--empty np-mine--face" data-np="add" aria-label="${slot === share ? share : `${slot}, add one`}">` +
-        `<span class="np-ring" aria-hidden="true"></span>` +
-        faceOf({ u: Store.user(me) || { username: me } }) +
-        `<span class="np-song">${slot}</span>` +
-      `</button>`;
+    // No slot for you while you have none up (Zoe, 2026-12-27: "remove my profile from moments so that I can
+    // see others'"): a Moment starts from the tab bar's +.
     const friends = stacks.some(s => !s.mine);
     // THE MOMENTS TIP, under the faces, while there are faces to try it on.
     const hint = friends && Store.momentsReady() && Store.isAuthed() && !tipSeen('moments')
       ? tipHtml('moments') : '';
-    // Tria's places, then you, then your people (Zoe, 2026-12-20: "put moments after mini city and
-    // cyberdef on the bar on circle feed"). Earlier that day the places came last.
-    const strip = (me ? railPlacesHtml() : '') + own + stacks.map(item).join('');
+    // Tria's places (since 2026-12-20), then your people, then you if you have one up.
+    const strip = (me ? railPlacesHtml() : '') + stacks.map(item).join('');
     if (!strip) return '';   // every place taken off and nothing up
     return `<section class="nowplaying" aria-label="Moments and songs from your people">` +
         `<div class="np-strip">${strip}</div>${hint}` +

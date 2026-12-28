@@ -4,6 +4,16 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## No slot for you, and yours comes last (2026-12-27)
+
+Zoe: "remove my profile from moments so that I can see others'." **With nothing
+up you are not on the rail**: it is the places, then your people. A Moment starts
+from the tab bar's +. **Once one is up your face is the last on the rail**, after
+everyone else's (`momentStacks`, so the viewer goes in the same order), a tap
+opening it and its + making another. The slot had gone on 2026-12-23 ("get rid of
+share a moment placeholder") and come back that day as Your moments, your face in
+a seen ring (`.np-mine--face`, gone). Every slot for you below is history.
+
 ## CyberDefense back on the rail (2026-12-27)
 
 Zoe: "add cyberdefense to places." **The rail's places are Mini City,
@@ -40,30 +50,11 @@ same day: "redesign the daily icon everywhere. something more on brand. match it
 withj the circles icon"), in the New sheet and the admin's Dailies tab. The Sunny
 charm is a star and keeps it.
 
-## Your moments, the slot back (2026-12-23)
-
-Zoe: "add the add yours back but call it your moments." With nothing up your
-place is back, after the places, named **Your moments** (it said
-Share a moment); a tap is `shareMoment` as before. **It is drawn as a seen
-face** (`.np-mine--face`; Zoe, same day: "make the add yours look like a veiwed
-moment for my pfp"): your picture and both charms in the thin grey ring, all one
-button. **No + on it** (Zoe: "if tapping it already goes to publish by default,
-id rather a use be able to see their charm. remov e+"); with one up a tap opens
-the viewer, so there the + stays, over the second charm. Once one is up it says
-You and a tap opens the viewer. "No Share a moment slot" below is history.
-
 ## The row back to 84 (2026-12-23)
 
 Zoe: "go back to the size before I asked for smallr." **The cell is 84 on every
 phone**, a face 74, as before; the 76 below is history. `--np-cell` and `--np-k`
 on `.nowplaying` stay as the dial.
-
-## No Share a moment slot (2026-12-23)
-
-Zoe: "get rid of share a moment placeholder." **With nothing up there is no slot
-for you on the rail**: it is the places, then your people. A Moment starts from
-the tab bar's +; once one is up your face is on the rail after the places, its +
-making another. Every "Share a moment" slot below is history.
 
 ## The row, smaller, so the next one peeks (2026-12-23)
 
