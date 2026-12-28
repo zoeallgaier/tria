@@ -53,6 +53,11 @@ Pteranodon's rig (`fx` `ptero`: skin wings, on its hands, flies to catch up), ea
   neck, a slender toothless bill, a small crest swept back over the eye. `stilts` keeps it on all
   fours facing you too (the others stand up and half open their wings), and puts its neck out
   ahead of it in the air; `span` is its bigger wings. Cream and Blue (a red crest was a rooster's comb).
+  Polished the same day (Zoe: "polish the quetzal"): a patch of bare skin round the eye in a dusty mix of
+  the two colours (`mask`), so its glint shows on a pale coat; a longer crest, pale at its foot and dark at its
+  tip (`rays`); wing skin nearer the second colour (`web`); wider wings in the air (`sweep`). Standing, its hands go down
+  well ahead of its feet and the long finger folds up behind the elbow, clear of the legs. The folded skin is
+  triangles (`M.stand`): a `sheet` is flat, and corners out of plane slid it off the bones.
 - **Tropeognathus**: long jaws with small teeth always showing (`peek`), a round keel on the
   end of each; the lower one swings with the jaw. Forest and Yellow. Taller keels read as a clown's nose.
 
@@ -62,6 +67,11 @@ Tropeognathus), and can be picked on a Solid coat, the Pteranodon's too now (`KM
 
 Checked headless in WebKit: each in 35 poses in every pattern, with each wear and eye (567
 drawings, none threw, none cut off), and every other Kin the same pixel for pixel.
+
+**A pterosaur's open mouth** (2026-12-28, Zoe: "fix pteranodon open mouths"): the red lining stops at the back of
+the bill, its edge curving in, with a short tongue on the lower half, and the two halves open on air. Stretched to
+the tips it was a red slab with a square front. All four share it (`dinoHead`, `wings: 'skin'`), and a lower
+bill hangs a little deeper when open.
 
 ## The dinosaurs, sculpted (2026-12-28)
 
