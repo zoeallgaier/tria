@@ -10,12 +10,16 @@ Zoe: "add a map icon to mini city along with the kin and mini icons. tapping it
 should be a map (but still mini city stylized) of the whole city ... with the
 floating icons", then "remove the cards. full screen the map" and "make the icon
 more on brand". The bar's right is now Map, My Mini, My Kin (Map is there before
-you have a home too). Its glyph (`ICON_MAP`) is the city's floating sign as a pin
-with the three rings of Mini Heights' crown. It opens `#map`, edge to edge: the
+you have a home too). Its glyph (`ICON_MAP`) is a folded map with every corner and
+fold soft ("old icon but rounder"; a pin with three rings was tried the same day). It opens `#map`, edge to edge: the
 town and the country round it, your Mini where you stand, and every place's sign
 bobbing over it with its name; only a glass X and "Map" float over it. (For an
 hour it had a card a place under a small map. Don't bring them back.)
 
+- **The city zooms out less since the map** (Zoe: "now we can cap the zoom out a bit
+  lower for the standard min city view"): `NMIN` is 1.2 points an art pixel, was 1.
+  Art pixels are whole device pixels, so on a phone or an iPad that is the
+  standard view itself: a pinch goes in and back, never further out.
 - **It is the city, not a drawing of it** (`shootMap`): `drawCity` with `shot` on
   (nobody in it, no signs, no weather), a piece at a time at `MAP.cut` onto
   `mapCv`, nearest you first. So the hour, the season and the lit windows are
