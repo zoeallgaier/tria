@@ -1,5 +1,20 @@
 # Kin, your Mini's companion
 
+## The dinosaurs' open mouths, redrawn (2026-12-28)
+
+Zoe: "the open mouths of all dinosaurs look bad. rdesign". All fourteen on the `dinoRexSkull`
+model (not the Ammonite). They were a flat-fronted dark wedge with teeth strewn over the lip and
+chin, slivers of coat along the jaw, and no tongue.
+
+- **The jaw** opens drawn in a little, so the snout stands out over it (`jp`), one colour with
+  its chin. Facing you the whole mouth shows; a theropod's was hidden behind its own jaw.
+- **`dinoMouth`** finishes it on the pixels left dark between the jaws, so nothing can land on a
+  lip: a pink tongue along the floor (`KIN_TONGUE`), and for the ones with teeth, single even
+  ones under the upper lip, none below. Never place teeth by model points again.
+- **A chomp opens less than an open mouth**, a yawn most, so eating reads as chewing.
+- On its back a dinosaur's mouth stays shut; open, it was a jumble.
+- Every shut-mouth drawing is the same pixel for pixel (checked in WebKit, all patterns).
+
 ## Three more sauropods (2026-12-28)
 
 Zoe: "Now add diplodocus and amargasaurus and patagotitan". Breeds of the Sauropod, on the

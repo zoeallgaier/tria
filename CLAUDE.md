@@ -244,6 +244,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **A dinosaur's open mouth** (2026-12-28) is finished on its own dark pixels (`dinoMouth`: tongue, even upper teeth), never by model points.
 - **The dinosaurs are five groups** (2026-12-28): Theropod, Sauropod, Ornithischian, Pterosaur, Marine; an animal
   is a breed of its group (`kinDino`, `kinds`), a kept one is moved by `KIN_MERGED`. 71 species.
   Four sauropods since that day (`dinoSpines`, `whip`).

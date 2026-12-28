@@ -13727,12 +13727,14 @@ function dinoRexSkull(D, H, g, P, C, C2) {
   // the lip runs up behind the eye, sags under the cheek and rises to the front of the snout
   const lip = K.lip;
   const skull = [...K.top, ...[...lip].reverse(), [-0.12, 0.16]].map(pt);
-  const jaw = [[-0.12, 0.05], ...lip, ...K.jaw].map(pt).map(swing);
-  const chin = (K.chin || [[-0.1, 0.28], [0.18, 0.35], [0.5, 0.29], [0.9, 0.27], ...K.jaw.slice(1, 5)]).map(pt).map(swing);
+  // open, the jaw is drawn in a little and rounded at its tip, so the snout stands out over it
+  const jp = jo ? (q) => swing(pt([q[0] > 0.4 ? 0.4 + (q[0] - 0.4) * 0.84 : q[0], q[1]])) : pt;
+  const jaw = [[-0.12, 0.05], ...lip, ...K.jaw].map(jp);
+  const chin = (K.chin || [[-0.1, 0.28], [0.18, 0.35], [0.5, 0.29], [0.9, 0.27], ...K.jaw.slice(1, 5)]).map(jp);
   const lt = tone(C, 0.1), end = tone(C, -0.06), low = tone(C, -0.09), under = soft || tone(C, -0.16), shell = dinoShell(C, C2);
   // the mouth, the jaw, the chin and the skull go down in that order, however the head is turned
-  if (jo) D.prism(H, [hinge, pt([0.93, 0.12]), swing(pt([0.9, 0.12]))], (f) => half(f) * 0.8, KIN_MOUTH, KR.dot, P.front ? (K.nose ? 8 : 0.5) : -0.06);
-  D.prism(H, jaw, (f) => half(f) * 0.95, low, KR.head, P.front ? 3 : -0.04);
+  if (jo) D.prism(H, [hinge, pt([0.88, 0.1]), lerp3(pt([0.86, 0.12]), jp([0.86, 0.12]), 0.5), jp([0.84, 0.14])], (f) => half(f) * 0.8, KIN_MOUTH, KR.dot, P.front ? 8 : -0.06);
+  D.prism(H, jaw, (f) => half(f) * 0.95, jo ? under : low, KR.head, P.front ? 3 : -0.04);
   D.prism(H, chin, (f) => half(f) * 0.95, under, KR.head, P.front ? 6 : -0.02);
   D.prism(H, skull, half, C, KR.head, P.front ? 9 : 0, (i) => (K.cap && i < 5 ? tone(shell, i < 3 ? 0.08 : 0) : i < 7 ? lt : i < 10 ? end : C));
   if (K.horn) for (const s of [-1, 1]) D.flat([[0.28, -0.46], [0.36, -0.7], [0.44, -0.66], [0.56, -0.38]].map(([f, d]) => H([f * L, d * h, s * g.skw * 0.62])), s > 0 ? C2 : tone(C2, -0.16), KR.ear, P.front ? 3 : s * 0.05);
@@ -13740,7 +13742,7 @@ function dinoRexSkull(D, H, g, P, C, C2) {
   if (g.plume) D.flat([[0.16, -0.5], [-0.02, -0.66], [-0.36, -0.86], [-0.24, -0.58], [-0.56, -0.58], [-0.3, -0.34], [-0.5, -0.2], [-0.1, -0.14]].map(([f, d]) => H([f * L, d * h, 0])), C2, KR.ear, P.front ? 8 : 0.4);
   if (K.beak) {
     D.prism(H, K.beak.map(pt), (f) => half(f) * 1.04, K.bill || DINO_BEAK, KR.head, P.front ? 9.4 : 0.02);
-    D.prism(H, K.under.map(pt).map(swing), (f) => half(f) * 0.98, tone(K.bill || DINO_BEAK, -0.12), KR.head, P.front ? 6.5 : 0.01);
+    D.prism(H, K.under.map(jp), (f) => half(f) * 0.98, tone(K.bill || DINO_BEAK, -0.12), KR.head, P.front ? 6.5 : 0.01);
   }
   // an Archaeopteryx's: two short feathers off the back of its crown
   if (K.tuft) D.flat([[0.3, -0.56], [0.06, -0.72], [-0.24, -0.72], [-0.52, -0.56], [-0.34, -0.42], [-0.6, -0.18], [-0.36, -0.12], [-0.12, -0.2], [0.04, -0.46]].map(([f, d]) => H([f * L, d * h, 0])), dinoQuill(C, C2), KR.ear, P.front ? -2 : 0.4);
@@ -13760,10 +13762,9 @@ function dinoRexSkull(D, H, g, P, C, C2) {
   const eye = (s) => [L * K.eye[0], h * K.eye[1], s * g.skw * (K.cheek && P.front ? 0.7 : 0.86)], w = half(L);
   return {
     H, eyes: [eye(1), eye(-1)], brow: K.cheek || g.wings ? null : 'boss', lipC: K.bill && tone(K.bill, -0.34),
-    nostrils: [1, -1].map((s) => (K.nose ? [L * K.nose[0], h * K.nose[1], s * half(L * K.nose[0]) * 0.8] : [L * 0.9, -h * 0.2, s * w * 0.8])), open: !!K.nose && jo > 0,
+    nostrils: [1, -1].map((s) => (K.nose ? [L * K.nose[0], h * K.nose[1], s * half(L * K.nose[0]) * 0.8] : [L * 0.9, -h * 0.2, s * w * 0.8])), open: jo > 0,
     mouth: [...lip.map(([f, d]) => [f * L, d * h, half(f * L)]), [L * 0.97, h * 0.12, -w * (K.cap ? 0.7 : 1)]],
-    teeth: jo && !K.nose ? [0.44, 0.58, 0.72, 0.86, 0.96].map((t) => [L * t, h * 0.22, half(L * t)]) : [],
-    low: jo && !K.nose ? [0.6, 0.78].map((t) => [...swing([L * t, h * 0.06]), half(L * t) * 0.9]) : [],
+    teeth: !K.nose,
     peek: jo || !K.peek ? [] : K.peek.map((t) => [L * t, h * 0.24, half(L * t)]),
     tongue: swing([L * 0.6, h * 0.22]).concat(0), crown: K.cheek ? (P.front ? [-0.1, -7.6, 0] : [-3.6, -6.4, 0]) : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? (P.front ? [-1.4, -6.4, 3.8] : [-4.4, -5.2, 3.6]) : K.sail ? [-L * 0.06, -h * 0.16, g.skw * 0.8] : g.skull === 'rex' ? [-0.2, -h * 0.44, g.skw * 0.8] : [L * 0.02, -h * 0.62, g.skw * 0.6], snout: [L * 0.8, -h * 0.1, 0], sl: L * 0.3,
   };
@@ -13955,6 +13956,29 @@ function dinoWheel(D, c) {
   D.flat(Array.from({ length: 14 }, (_, i) => [c[0] + 1.9 * Math.cos(i * Math.PI / 7), c[1] + 1.9 * Math.sin(i * Math.PI / 7), c[2]]), '#3a3a40', KR.near, 0.5);
   D.flat([[c[0] - 0.5, c[1] - 0.5, c[2] + 0.01], [c[0] + 0.5, c[1] - 0.5, c[2] + 0.01], [c[0] + 0.5, c[1] + 0.5, c[2] + 0.01], [c[0] - 0.5, c[1] + 0.5, c[2] + 0.01]], '#c4ccd1', KR.near, 0.6);
 }
+/* A DINOSAUR'S OPEN MOUTH (2026-12-28, Zoe: "the open mouths of all dinosaurs look bad. rdesign"): worked on the
+   pixels the model left dark between the jaws, so nothing in it can land on a lip or a chin. A tongue lies along the
+   floor of it, short of both ends, and a meat eater has small teeth evenly spaced under its upper lip, none below */
+const KIN_TONGUE = '#e07f98';
+function dinoMouth(p, teeth) {
+  const cols = [];
+  for (let x = 0; x < p.W; x++) {
+    let a = -1, b = -1;
+    for (let y = 0; y < p.H; y++) if (p.reg[y * p.W + x] === KR.dot && p.col[y * p.W + x] === KIN_MOUTH) { if (a < 0) a = y; b = y; } else if (a >= 0) break;
+    if (a >= 0) cols.push([x, a, b]);
+  }
+  const n = cols.length;
+  // a lone dark pixel poking up into the lip goes back to being lip
+  cols.forEach((c, i) => {
+    const [x, a, b] = c, up = (a - 1) * p.W + x;
+    if (b > a && a && p.reg[up] === KR.head && [cols[i - 1], cols[i + 1]].every((q) => !q || q[1] > a)) { p.put(x, a, p.col[up], KR.head); c[1]++; }
+  });
+  cols.forEach(([x, a, b], i) => {
+    const t = i / Math.max(1, n - 1), h = b - a + 1;
+    if (h > 2 && t > 0.2 && i < n - 1) { p.put(x, b, KIN_TONGUE, KR.dot); if (h > 4 && t > 0.35 && i < n - 2) p.put(x, b - 1, KIN_TONGUE, KR.dot); }
+    if (teeth && h > 1 && t > 0.2 && (n - 2 - i) % 3 === 0) p.put(x, a, KIN_WHITE, KR.dot);
+  });
+}
 // A DINOSAUR'S FACE over its head: the eyes (the far one only facing you), a brow, the nostrils, the mouth shut in a
 // smile or open, the cheeks; nothing lands off the head
 function dinoFace(p, D, F, k, S, has, C, keepC, front) {
@@ -13964,9 +13988,8 @@ function dinoFace(p, D, F, k, S, has, C, keepC, front) {
   // the mouth: a line along the lips (round the front, facing you), its corner turned up; or open, the teeth showing.
   // The far lip is behind the snout, so only the near corner shows
   const M = F.mouth.slice(0, F.mouth.length - (front ? 0 : 1)).map(at);
-  if (F.open || F.teeth.length) {
-    for (const t of F.teeth) dinoDecal(p, ...at(t), KIN_WHITE, [KR.head, KR.dot], keepC);
-    for (const t of F.low || []) dinoDecal(p, ...at(t), KIN_WHITE, [KR.head, KR.dot], keepC);
+  if (F.open) {
+    dinoMouth(p, F.teeth);
   } else {
     for (let i = 1; i < M.length; i++) p.line(M[i - 1][0], M[i - 1][1], M[i][0], M[i][1], 1, i > 2 && F.lipC || ml, KR.dot);
     if (F.lipC) keepC.push(F.lipC);
@@ -14002,7 +14025,7 @@ function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
   const P = {
     k, has, front, belly, base: belly ? 'lie' : front && base !== 'beg' ? 'stand' : base,
     d: base === 'walk0' ? 1 : base === 'walk1' ? -1 : 0, wag: has('wag') ? 1 : 0,
-    open: has('yawn') ? 0.5 : has('open') || has('chomp') ? 0.36 : 0,
+    open: belly ? 0 : has('yawn') ? 0.52 : has('open') ? 0.4 : has('chomp') ? 0.24 : 0,
     look: front ? (belly ? 1.05 : g.look ?? DINO_LOOK) : 0, sweep: front ? 2.4 : 0,
   };
   const M = dinoCam(null, u, turn);
