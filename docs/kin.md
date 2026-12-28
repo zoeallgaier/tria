@@ -10,6 +10,7 @@ male and half female, split down the middle: a form flag, `half`, in `kinFlutter
 - With both colours spent on wings, its markings are dark on either side, cream on a
   wing that is itself dark (`mark`). All four patterns work.
 - The right wings are a touch bigger, as a female's are.
+- Its name breaks on its tile at a soft hyphen (`kmFormName`), too long for a cell.
 - **It is never mirrored** (`kinSpr` drops the flip), or its halves would trade places
   each time it turned round.
 

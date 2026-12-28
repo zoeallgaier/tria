@@ -14568,6 +14568,8 @@ const KM_BREED = { Dog: 'Breed', Cat: 'Breed', Bear: 'Kind', Bunny: 'Breed', Pig
 const kmKey = (k) => kinKey(k) + '|' + k.name;
 const kmDirty = () => !!kmDraft && kmKey(kmDraft) !== kmSaved;
 const myKinHome = () => cleanKinHome(home && home.kin);
+// a breed's name on its tile: a word too long for one breaks at a soft hyphen (the kept name has none)
+const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph');
 const kinDefault = (sp) => { const S = KIN_SPECIES[sp], f = S.forms[0]; return cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] }); };
 const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Stegosaurus: 'Plates', Farmbot: 'Band', Xeno: 'Ribs', Microduck: 'Trim', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Triceratops: 'Frill', Crab: 'Spots' };
 function openKinMaker(id) {
@@ -14745,7 +14747,7 @@ function kmFindHits(q) {
   for (const fam of KIN_FAMILIES) for (const sp of fam[1]) {
     const S = KIN_SPECIES[sp]; if (!S) continue;
     if (sp.toLowerCase().includes(q)) { out.push([sp, '', sp]); continue; }
-    for (const f of S.forms) if (f[0].toLowerCase().includes(q) || String(f[3] || '').toLowerCase().includes(q)) out.push([sp, f[0], f[0] === sp ? sp : `${f[0]}`]);
+    for (const f of S.forms) if (f[0].toLowerCase().includes(q) || String(f[3] || '').toLowerCase().includes(q)) out.push([sp, f[0], f[0] === sp ? sp : kmFormName(f[0])]);
   }
   return out.slice(0, 48);
 }
@@ -14790,7 +14792,7 @@ function kmPaint(fresh = true) {
     }
     h += stNote;
   } else if (p.id === 'breed') {
-    h += kmGroup('form', p.label, S.forms.map(f => [f[0], f[0], as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, kinForm(k)[3], false) + stNote;
+    h += kmGroup('form', p.label, S.forms.map(f => [f[0], kmFormName(f[0]), as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, kinForm(k)[3], false) + stNote;
   } else if (p.id === 'coat') {
     const pat = S.patterns.length > 1, second = k.pattern !== 'solid' || fl;
     if (pat) {
