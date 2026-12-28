@@ -13285,7 +13285,7 @@ const DINO_SHAPE = {
   // snout is, `tail` `tr` the tail's length and root, `tilt`, then `arm`, `crest`, `brow`, `bill`, `teeth`, `claw`
   // the T. rex has a skull of its own (`skull: 'rex'`, dinoRexSkull: `sk` `skh` `skw` still its size), stands with one
   // foot ahead (`stance`) and turns to you its own way (`turn`, `look`)
-  'T. rex': { len: 4.6, dep: 4.4, wid: 3.5, leg: 9.8, thigh: 3.3, lr: 1.45, foot: 1.35, neck: 3.8, nup: 1.15, nr: [3.6, 3.2, 3.1], skull: 'rex', sk: 12, skh: 9.6, skw: 3.7, tail: 12, tr: 3.9, tilt: -0.06, arm: 'tiny', stance: 0.6, turn: 0.92, look: -0.3, nudge: -3 },
+  'T. rex': { len: 5, dep: 4.4, wid: 3.5, leg: 9.8, thigh: 3.3, lr: 1.45, foot: 1.35, neck: 3.8, nup: 1.15, nr: [3.5, 3, 2.7], skull: 'rex', sk: 10, skh: 8, skw: 3.2, tail: 12.4, tr: 3.9, tilt: -0.06, arm: 'tiny', stance: 0.6, turn: 0.92, look: -0.3, nudge: -3 },
   Utahraptor: { len: 4.6, dep: 3, wid: 2.1, leg: 7.8, thigh: 2, lr: 0.9, neck: 3.6, nup: 1.05, nr: [1.9, 1.6, 1.6], sk: 5.6, skh: 3.6, skw: 1.7, taper: 0.45, snout: 0.45, tail: 12, tr: 2.3, tilt: 0.05, arm: 'wing', crest: 'feather', claw: 'sickle' },
   Velociraptor: { len: 4, dep: 2.6, wid: 1.8, leg: 6.8, thigh: 1.8, lr: 0.85, neck: 3, nup: 1.05, nr: [1.6, 1.4, 1.4], sk: 5, skh: 3.1, skw: 1.5, taper: 0.45, snout: 0.42, tail: 10.5, tr: 2, tilt: 0.05, arm: 'wing', crest: 'feather', claw: 'sickle' },
   Allosaurus: { len: 5.2, dep: 3.6, wid: 2.5, leg: 8, thigh: 2.3, lr: 1, neck: 3.4, nup: 0.95, nr: [2.4, 2.1, 2.1], sk: 6.6, skh: 4.4, skw: 2.2, taper: 0.42, snout: 0.55, tail: 12, tr: 2.9, tilt: 0, arm: 'arm', brow: 'horn', teeth: true },
@@ -13540,7 +13540,7 @@ function dinoSkull(D, H, g, P, C, C2) {
 }
 
 /* THE T. REX'S SKULL (2026-12-27, Zoe: "id like for its features to be clearer and for it to be obviously a trex"):
-   a great box of a head, longer than its body: wide and deep at the cheeks, a ridge over each eye, a dip, then a
+   a great box of a head: wide and deep at the cheeks, a ridge over each eye, a dip, then a
    deep blunt snout, and a heavy jaw that squares off at the back. Its planes are lit one by one (the top of the
    snout, its blunt end), so facing you the muzzle comes forward. Lips over its teeth till it opens wide. */
 function dinoRexSkull(D, H, g, P, C, C2) {
@@ -13826,7 +13826,7 @@ function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
     // what goes round a T. rex's neck goes under its jaw and behind its arms
     const over = rex && ['Collar', 'Bell', 'Bandana', 'Scarf'].includes(k.wear) ? [...p.reg].map((r, i) => (r === KR.head || r === KR.dot || r === KR.near ? [i, p.col[i], r] : 0)).filter(Boolean) : [];
     const crown = D.at(A.face.H(A.face.crown)), bow = D.at(A.face.H(A.face.bow));
-    kinWearAt(p, k, { front, neck: [a0[0] + px, a0[1] + py, a0[0] - px, a0[1] - py].map(Math.round), top: rex ? [crown[0], crown[1], 3 * u, 7] : [crown[0], crown[1], 2.2 * u], ear: bow,
+    kinWearAt(p, k, { front, neck: [a0[0] + px, a0[1] + py, a0[0] - px, a0[1] - py].map(Math.round), top: rex ? [crown[0], crown[1], 2.6 * u, 6] : [crown[0], crown[1], 2.2 * u], ear: bow,
       vest: (x, y) => inE(x, y, bc[0], bc[1], rx * u * (front ? 0.75 : 0.85), ry * u * 0.9), vdot: [Math.round(bc[0]), Math.round(bc[1] - ry * u * 0.4)] }, keepC);
     for (const [i, c, r] of over) { p.col[i] = c; p.reg[i] = r; }
   }

@@ -7,8 +7,9 @@ obviously a trex", then of a first take (a better head on the old body) "thats b
 needs an overhaul still", and "other dinos are poorly dsiged too so best not to use them as
 refderences". It was a small wedge of a head on a lizard's body, its arms lost in its belly.
 
-- **A skull of its own** (`dinoRexSkull`, `skull: 'rex'` in `DINO_SHAPE`): longer than its
-  body, deep at the cheeks, a dip after the brow, a blunt snout, a curved lip, a heavy jaw
+- **A skull of its own** (`dinoRexSkull`, `skull: 'rex'` in `DINO_SHAPE`): big, but in
+  proportion (`sk` 10, it was 12 for an hour; Zoe: "make the head a bit more proportional
+  to the bodt"), deep at the cheeks, a dip after the brow, a blunt snout, a curved lip, a heavy jaw
   with a pale chin. Lips still cover its teeth till it opens wide (her rule of 2026-12-20).
 - **The body**: a deep chest, heavy drumsticks, big three-toed feet, one foot ahead when it
   stands (`stance`), a thick level tail. Two-fingered arms held clear of the chest; side on
