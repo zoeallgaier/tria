@@ -1,5 +1,22 @@
 # Kin, your Mini's companion
 
+## The theropods' open mouths, redrawn (2026-12-28)
+
+Zoe: "open mouths of therapods look like ass pls redesign". The mouth was one flat red slab with a square front,
+painted over the lower jaw (a sliver was left) and the tongue, with teeth scattered along it. All six
+theropods, by `gape: true` on their `DINO_SKULL`:
+
+- **The jaws open on air.** The lining is only the back of the mouth, its edge curving in, darker down the
+  throat; the roof and the floor are lined inside the lips (`lined`), and so is what shows of the neck (`throat`).
+- **The lower jaw is whole and a little deeper**, and the head tips back as it drops, so both halves move.
+- **A tongue** lies along the jaw with its tip lifted, shaded like the rest, not flat pink.
+- **The teeth** (`dinoTeeth`) are set on the pixels of the lip's own edge: points along the top at one spacing,
+  a few single ones below between them (none below on one under 2 pixels a unit, the Velociraptor and Archaeopteryx).
+- The plant eaters and the Mosasaurus still have the older mouth; `gape` on a skull would give it this one.
+
+Checked headless in WebKit: 3,466 drawings, none threw, none cut off, and every shut mouth and every
+other Kin the same pixel for pixel.
+
 ## The water Kin's finish (2026-12-28)
 
 Zoe: "we just did an overhaul of all the dinosaurs, give the aquatic animals the same updated treatment", then

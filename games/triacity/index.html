@@ -13893,28 +13893,28 @@ const DINO_SKULL = {
     top: [[-0.14, -0.1], [-0.1, -0.36], [0.02, -0.54], [0.2, -0.6], [0.38, -0.52], [0.56, -0.36], [0.74, -0.25], [0.9, -0.16], [1, -0.02], [1.03, 0.1]],
     lip: [[0.06, 0.1], [0.22, 0.2], [0.44, 0.16], [0.7, 0.18], [1, 0.14]],
     jaw: [[0.95, 0.3], [0.78, 0.36], [0.5, 0.37], [0.22, 0.43], [0, 0.4], [-0.13, 0.26]] },
-  rex: { narrow: 0.34, eye: [0.27, -0.2],
+  rex: { gape: true, narrow: 0.34, eye: [0.27, -0.2],
     top: [[-0.13, -0.2], [-0.05, -0.42], [0.09, -0.53], [0.29, -0.54], [0.37, -0.47], [0.47, -0.36], [0.7, -0.38], [0.87, -0.31], [0.97, -0.17], [1, 0]],
     lip: [[0.04, 0.07], [0.2, 0.17], [0.42, 0.13], [0.7, 0.18], [0.97, 0.12]],
     jaw: [[0.93, 0.28], [0.78, 0.38], [0.5, 0.4], [0.2, 0.48], [0, 0.44], [-0.12, 0.28]] },
   // longer and lower, a straight run down to the snout, a horn before each eye
-  allo: { narrow: 0.42, eye: [0.21, -0.17], horn: true,
+  allo: { gape: true, narrow: 0.42, eye: [0.21, -0.17], horn: true,
     top: [[-0.13, -0.16], [-0.06, -0.38], [0.06, -0.5], [0.24, -0.52], [0.4, -0.46], [0.56, -0.4], [0.74, -0.33], [0.88, -0.23], [0.97, -0.09], [1, 0.04]],
     lip: [[0.04, 0.09], [0.2, 0.19], [0.42, 0.14], [0.7, 0.18], [0.97, 0.13]],
     jaw: [[0.92, 0.27], [0.76, 0.33], [0.5, 0.35], [0.2, 0.43], [0, 0.4], [-0.12, 0.28]] },
   // a Spinosaurus's: a crocodile's long low snout, pinched behind a rounded end, the nostrils set well back, a low
   // ridge of a crest before the eyes (a fan in the second colour was a rooster's comb)
-  spino: { narrow: 0.56, flare: 0.14, eye: [0.17, -0.17], nose: [0.54, -0.12], teeth: true, crest: [0.2, -0.53],
+  spino: { gape: true, narrow: 0.56, flare: 0.14, eye: [0.17, -0.17], nose: [0.54, -0.12], teeth: true, crest: [0.2, -0.53],
     top: [[-0.11, -0.14], [-0.06, -0.38], [0.04, -0.5], [0.17, -0.53], [0.3, -0.45], [0.44, -0.32], [0.6, -0.2], [0.74, -0.13], [0.83, -0.2], [0.92, -0.22], [0.98, -0.1], [1, 0.08]],
     lip: [[0.04, 0.12], [0.15, 0.22], [0.42, 0.18], [0.74, 0.08], [0.95, 0.22]],
     jaw: [[0.95, 0.35], [0.86, 0.42], [0.72, 0.34], [0.42, 0.4], [0.16, 0.47], [0, 0.42], [-0.1, 0.26]] },
   // a round braincase, a scooped, slender snout, a slim jaw
-  raptor: { narrow: 0.5, eye: [0.25, -0.16],
+  raptor: { gape: true, narrow: 0.5, eye: [0.25, -0.16],
     top: [[-0.14, -0.1], [-0.1, -0.34], [0.03, -0.52], [0.2, -0.54], [0.34, -0.42], [0.48, -0.25], [0.68, -0.2], [0.86, -0.17], [0.97, -0.08], [1, 0.05]],
     lip: [[0.06, 0.08], [0.2, 0.18], [0.42, 0.15], [0.7, 0.17], [0.97, 0.12]],
     jaw: [[0.92, 0.25], [0.76, 0.3], [0.5, 0.31], [0.22, 0.4], [0, 0.38], [-0.13, 0.26]] },
   // an Archaeopteryx's: a bird's round head on a short, small-toothed snout (`peek`, its teeth always show)
-  archaeo: { narrow: 0.6, eye: [0.32, -0.12], peek: [0.74], tuft: true, bill: '#e2b35a',
+  archaeo: { gape: true, narrow: 0.6, eye: [0.32, -0.12], peek: [0.74], tuft: true, bill: '#e2b35a',
     top: [[-0.18, -0.06], [-0.16, -0.34], [-0.02, -0.54], [0.2, -0.6], [0.4, -0.5], [0.54, -0.28], [0.7, -0.14], [0.86, -0.06], [0.97, 0.02], [1, 0.1]],
     lip: [[0.12, 0.1], [0.26, 0.2], [0.44, 0.17], [0.7, 0.16], [0.97, 0.14]],
     jaw: [[0.9, 0.23], [0.74, 0.27], [0.5, 0.32], [0.24, 0.42], [0, 0.4], [-0.16, 0.26]],
@@ -14026,19 +14026,28 @@ function dinoHead(S, H, g, P, C, C2, N) {
   const bill = K.bill || DINO_BEAK, b0 = K.beak ? Math.min(...K.beak.map((q) => q[0])) : 9, shell = dinoShell(C, C2);
   const mask = K.mask && tone(mix(C, dinoQuill(C, C2), 0.62), -0.12);
   const over = (F, o) => (K.beak || K.cap ? (x, y, z) => { const q = F.inv(x, y, z), f = (q[0] + o[0]) / L, d = (q[1] + o[1]) / h; if (mask && F === H && f <= b0 && f > -0.02 && Math.abs(d - K.eye[1] - 0.01) < Math.min(0.3, 0.3 * Math.sqrt((f + 0.02) / 0.1))) return mask; return f > b0 + (d < 0 ? 0.02 : 0) ? bill : K.cap && F === H && d < -0.16 - Math.max(0, f - 0.5) * 0.1 ? shell : null; } : null);
-  S.loft({ g: DG.body, m: 'coat', reg: KR.head, k: 0.7, bare: true, skull: true, over: over(H, [0, 0]) }, H, sc(K.top), sc(lip), half);
+  // open, a theropod's mouth is lined: the roof of it and the floor, inside the lips
+  const lipAt = (f) => { let i = 1; while (i < lip.length - 1 && lip[i][0] < f) i++; const [a, b] = lip[i - 1], [c, d] = lip[i]; return b + (d - b) * clamp01((f - a) / (c - a || 1)); };
+  const lined = (F, o) => { const was = over(F, o); return !jo || !K.gape ? was : (x, y, z) => { const q = F.inv(x, y, z), f = (q[0] + o[0]) / L, d = (q[1] + o[1]) / h - lipAt(f); return f > (F === H ? 0.12 : 0.1) && f < 0.95 && (F === H ? d > -0.05 : d < 0.06) && (Math.abs(q[2]) < half(f * L) * 0.72 || (F !== H && f < 0.3)) ? KIN_MOUTH : was && was(x, y, z); }; };
+  S.loft({ g: DG.body, m: 'coat', reg: KR.head, k: 0.7, bare: true, skull: true, over: lined(H, [0, 0]) }, H, sc(K.top), sc(lip), half);
   // the cheek swells over the jaw's hinge, and a ridge runs over the eye
   S.egg({ g: DG.body, m: 'coat', reg: KR.head, k: 0.8, bare: true, over: mask && over(H, [0, 0]) }, H, [L * 0.06, -h * 0.02, 0], L * 0.17, h * 0.34, g.skw * 1.04);
   if (!K.beak && !g.wings) for (const s of [-1, 1]) S.egg({ g: DG.body, m: 'coat', reg: KR.head, k: 0.4, bare: true }, H, [L * K.eye[0] + 0.3, h * (K.eye[1] - 0.24), s * g.skw * 0.74], L * 0.12, h * 0.07, g.skw * 0.24);
-  const chin = [[-0.13, 0.26], ...[...K.jaw].reverse().slice(1), [1, K.jaw[0][1] - 0.08]].sort((a, b) => a[0] - b[0]).map(([f, d]) => [f, d + (jo && K.bill && g.wings === 'skin' && f > 0.4 ? 0.07 : 0)]);
+  const chin = [[-0.13, 0.26], ...[...K.jaw].reverse().slice(1), [1, K.jaw[0][1] - 0.08]].sort((a, b) => a[0] - b[0]).map(([f, d]) => [f, d + (jo && K.bill && g.wings === 'skin' && f > 0.4 ? 0.07 : 0) + (jo && K.gape ? 0.07 * clamp01((f - 0.1) / 0.3) : 0)]);
   const gum = lip.map(([f, d]) => [f, d + 0.015]);
-  S.loft({ g: DG.jaw, m: 'jaw', reg: KR.head, k: 0.4, over: over(J, hinge) }, J, jq(sc(gum)), jq(sc(chin)), (f) => half(f + hinge[0]) * 0.93);
+  S.loft({ g: DG.jaw, m: 'jaw', reg: KR.head, k: 0.4, over: lined(J, hinge) }, J, jq(sc(gum)), jq(sc(chin)), (f) => half(f + hinge[0]) * 0.93);
   if (jo && g.wings === 'skin') {
     // a bill opens on air: the lining is only at the back, a web of cheek between the two halves whose edge curves in,
     // with a short pointed tongue lying on the lower one (stretched to the tips it was a red slab with a square front)
     const w = K.bill ? 0.5 : 0.56, on = (F, o, z) => (f, d) => F([f * L - o[0], d * h - o[1], z]);
     for (const s of [-0.5, 0.5]) { const z = s * g.skw, u = on(H, [0, 0], z), l = on(J, hinge, z), A = u(w, 0.12), B = l(w - 0.04, 0.24), Q = u(0, 0.12), I = (t, k) => lerp3(lerp3(A, B, t), Q, k); S.sheet({ g: DG.mouth, m: KIN_MOUTH, reg: KR.dot, raw: true }, [Q, A, I(0.2, 0.2), I(0.5, 0.32), I(0.8, 0.2), B, l(0, 0.24)], 0.3); }
     const l = on(J, hinge, 0); S.tube({ g: DG.mouth, m: KIN_TONGUE, reg: KR.dot, raw: true }, [l(0.16, 0.14), l(w * 0.7, 0.1), l(w + 0.06, 0.08)], [g.skw * 0.42, g.skw * 0.36, 0.2]);
+  } else if (jo && K.gape) {
+    // a theropod's: the jaws open on air. The lining is only the back of the mouth, its edge curving in from lip to lip
+    // and darker down the throat, and a tongue lies along the jaw, its tip lifted (filled to the tips it was a red slab)
+    const on = (F, o) => (f, d) => F([f * L - o[0], d * h - o[1], 0]), u = on(H, [0, 0]), l = on(J, hinge), A = u(0.66, 0.1), B = l(0.56, 0.2), Q = u(0.02, 0.12), I = (t, k) => lerp3(lerp3(A, B, t), Q, k);
+    S.sheet({ g: DG.mouth, m: (x, y, z) => (H.inv(x, y, z)[0] < L * 0.3 ? tone(KIN_MOUTH, -0.36) : KIN_MOUTH), reg: KR.dot, raw: true }, [Q, A, I(0.2, 0.22), I(0.5, 0.34), I(0.8, 0.22), B, l(0.02, 0.24)], 0.3);
+    S.tube({ g: DG.mouth, m: KIN_TONGUE, reg: KR.dot, k: 0.3, smooth: true }, [l(0.2, 0.14), l(0.4, 0.1), l(0.58, 0.09), l(0.72, 0.01)], [0.4, 0.62, 0.55, 0.26]);
   } else if (jo) {
     const a = (t) => H([L * t, h * 0.1, 0]), b = (t) => J([L * t - hinge[0], h * 0.17 - hinge[1], 0]);
     for (const s of [-0.62, 0, 0.62]) { const z = (q) => { const v = H.inv(...q); return H([v[0], v[1], s * g.skw]); }; S.sheet({ g: DG.mouth, m: KIN_MOUTH, reg: KR.dot, raw: true }, [H([0, h * 0.1, s * g.skw]), z(a(0.84)), z(b(0.8))], 0.3); }
@@ -14074,6 +14083,7 @@ function dinoHead(S, H, g, P, C, C2, N) {
   return {
     H, mask, eyes: [eye(1), eye(-1)], lipC: K.bill && tone(K.bill, -0.4), open: jo > 0, teeth: K.teeth || !K.nose, peek: jo || !K.peek ? [] : K.peek.map((t) => [L * t, h * 0.24, half(L * t)]),
     nostrils: [1, -1].map((s) => (K.nose ? [L * K.nose[0], h * K.nose[1], s * half(L * K.nose[0]) * 0.7] : [L * 0.88, -h * 0.16, s * w * 0.75])),
+    gape: jo && K.gape ? { up: [0.36, 0.5, 0.64, 0.78, 0.95].map((f) => H([f * L, lipAt(f) * h, half(f * L)])), low: [0.46, 0.6, 0.74, 0.86].map((f) => J([f * L - hinge[0], lipAt(f) * h - hinge[1], half(f * L) * 0.93])) } : null,
     mouth: K.lip.map(([f, d]) => [f * L, d * h, half(f * L)]), mouthF: [...K.lip].reverse().map(([f, d]) => [f * L, d * h, -half(f * L)]), tip: [L * 1.02, K.lip[K.lip.length - 1][1] * h, 0],
     crown: K.cheek ? (P.front ? [-0.4, -h * 1.02, 0] : [-5.8, -h * 1.12, 0]) : K.crown ? [K.crown[0] * L, K.crown[1] * h, 0] : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? [-2.6, -h * 0.72, 4] : K.bow ? [K.bow[0] * L, K.bow[1] * h, g.skw * 0.8] : g.wings === 'skin' ? [-L * 0.02, -h * 0.1, g.skw] : [-L * 0.02, -h * 0.5, g.skw * 0.7], snout: [L * 0.8, 0, 0], sl: L * 0.32,
   };
@@ -14166,7 +14176,11 @@ function dinoThero(S, g, P, C, C2) {
   // a neck as long as a Quetzalcoatlus's goes out along the ground, or ahead of it in the air
   if (g.stilts && (lying || fly)) N = [SH[0] + g.neck[1] * (lying ? 0.66 : 0.72), lying ? N[1] : SH[1] - 2.6, 0];
   const NM = [SH[0] + (N[0] - SH[0]) * (g.stilts ? 0.56 : 0.62), SH[1] + (N[1] - SH[1]) * (g.stilts ? 0.46 : 0.36), 0];
-  S.tube(spot(0, { k: 1.5 }), [SH, NM, N], g.nr);
+  // (what shows of the neck behind an open mouth is its throat, not the pale of its underside)
+  const gape = DINO_SKULL[g.skull].gape && P.open, throat = gape ? (x, y, z) => { const q = H.inv(x, y, z); return q[0] > g.sk * 0.1 && q[1] > g.skh * 0.05 && q[1] < g.skh * 0.24 + q[0] * gape ? tone(KIN_MOUTH, -0.36) : null; } : null;
+  S.tube(spot(0, { k: 1.5, over: throat }), [SH, NM, N], g.nr);
+  // a theropod throws its head back a little as its jaw drops
+  if (gape) ha -= gape * 0.35;
   const H = dinoFrame(N, ha, P.look), face = dinoHead(S, H, g, P, C, C2);
   // legs
   const [l1, l2, l3] = g.leg, legs = [];
@@ -14424,6 +14438,22 @@ function kinStalkEye(p, x, y, k, has, C, keepC, wink) {
   else (KIN_EYE_STALK[k.eyes] || KIN_EYE_STALK.own).forEach((row, j) => { for (let i = 0; i < 7; i++) if (c[row[i]] && !(k.eyes === 'Sleepy' && j < 3)) put(i - 3, j - 3, k.eyes === 'Sleepy' && j === 3 ? ink : c[row[i]]); });
   if (k.eyes === 'Lashes') for (const [a, b] of [[-5, -3], [-4, -4], [-6, -1], [-5, -1]]) if (x + a >= 0 && y + b >= 0) { p.put(x + a, y + b, KIN_EYE, KR.dot); keepC.push(KIN_EYE); }
 }
+/* A THEROPOD'S TEETH, open: set along its lips on the pixels, so they keep one spacing and never land on a lip. The upper
+   ones are points, longest in the middle of the row; the lower ones are single and fewer, between them */
+function dinoTeeth(p, D, { up, low }) {
+  const lining = dinoRamp(KIN_MOUTH), head = (x, y) => p.reg[y * p.W + x] === KR.head && !lining.includes(p.col[y * p.W + x]), row = (pts, down, each) => {
+    const Q = pts.map(D.xy), x0 = Math.ceil(Q[0][0]), x1 = Math.floor(Q[Q.length - 1][0]);
+    for (let x = x0, n = 0; x <= x1; x++, n++) {
+      let i = 1; while (i < Q.length - 1 && Q[i][0] < x) i++;
+      const [a, b] = [Q[i - 1], Q[i]], y = Math.round(a[1] + (b[1] - a[1]) * clamp01((x - a[0]) / (b[0] - a[0] || 1)));
+      // the lip's own edge, near where the model has it
+      for (let j = -3; j <= 3; j++) { const e = y + j * down; if (head(x, e - down) && !head(x, e)) { each(x, e, n, (x - x0) / Math.max(1, x1 - x0)); break; } }
+    }
+  };
+  const put = (x, y) => { if (y >= 0 && y < p.H && !head(x, y)) p.put(x, y, KIN_WHITE, KR.dot); };
+  row(up, 1, (x, y, n, t) => { if (n % 3 === 2) return; put(x, y); if (n % 3 === 0 && D.u > 2 && t > 0.1) put(x, y + 1); });
+  if (D.u > 2) row(low, -1, (x, y, n) => { if (n % 4 === 1) put(x, y); });
+}
 /* A DINOSAUR'S FACE over its head: the lips a dark line that turns up at the corner, teeth only when it opens wide, a
    nostril, the eye set in a shadowed socket, the cheeks. Nothing lands on what stands in front of the head */
 function dinoFace(p, D, G, F, k, S, has, C, keepC, front) {
@@ -14433,7 +14463,8 @@ function dinoFace(p, D, G, F, k, S, has, C, keepC, front) {
   const M = [...F.mouth, F.tip, ...(front ? F.mouthF : [])].map((q) => seen(q, 1.3));
   if (F.open) {
     // small white teeth under the upper lip of a meat eater
-    if (F.teeth) {
+    if (F.gape) dinoTeeth(p, D, F.gape);
+    else if (F.teeth) {
       const up = []; for (let x = 0; x < p.W; x++) for (let y = 1; y < p.H; y++) if (p.reg[y * p.W + x] === KR.dot && p.reg[(y - 1) * p.W + x] === KR.head) { up.push([x, y]); break; }
       up.forEach(([x, y], i) => { if (i > 1 && i < up.length - 1 && i % 3 !== 2) { p.put(x, y, KIN_WHITE, KR.dot); if (i % 3 === 0) p.put(x, y + 1, KIN_WHITE, KR.dot); } });
     }
