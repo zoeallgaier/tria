@@ -9,10 +9,13 @@ and Zoe's words; within a section, later notes override earlier ones, and
 Zoe: "make the mini city header more standard with the regular header bg. that
 will look better than pills for the given content". The city's bar
 wears Tria's header band (`.bar::before`: 60% paper, a 20px blur, one
-hairline), 60 tall under the notch, edge to edge. The back, the title and the
-three icons sit plain on it, no glass of their own; the title is the header's
-bold body face over the residents, on the left, since three icons leave no room
-to centre it. This replaces the capsules (THE CRUMB, 2026-12-12) and the bar with
+hairline), edge to edge. The back, the title and the two icons (My Mini, My Kin)
+sit plain on it, no glass of their own; the title is the header's bold body face
+over the residents, on the left. The icons sit exactly where the makers' Mini |
+Kin switch has them (Zoe: "put the icons in the same place as they are on the
+switcher on the editor interfaces"): the bar is the makers' 66 under the notch,
+and `.tops` is `.mk-seg`'s box without the glass, so going in and out of a maker
+moves neither icon. This replaces the capsules (THE CRUMB, 2026-12-12) and the bar with
 no band (2026-12-03). The makers' bars already had the band; their Mini | Kin
 switch keeps its glass pill.
 

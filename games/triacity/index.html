@@ -61,10 +61,11 @@ html.face body{display:none}
 .bar-stats b{font-weight:700;color:var(--text)}
 .bar-stats b.you{color:var(--heart)}
 /* OVER THE CITY, THE REGULAR HEADER (2026-12-27, Zoe: "make the mini city header more standard with the regular header
-   bg. that will look better than pills"): the band above, Tria's own (60 tall under the notch), the back, the title
-   over the residents and the icons plain on it, no glass of their own. It had no band from 2026-12-03, and glass
-   capsules from 2026-12-12. */
-.app > .bar{height:calc(env(safe-area-inset-top,0px) + 60px);padding:env(safe-area-inset-top,0px) 6px 0}
+   bg. that will look better than pills"): the band above, Tria's own, the back, the title over the residents and the
+   icons plain on it, no glass of their own. It had no band from 2026-12-03, and glass capsules from 2026-12-12.
+   Its height and right edge are the makers' bar's, and .tops is .mk-seg's box without the glass, so the two icons
+   sit exactly where the makers' switch has them (Zoe the same day): change one, change the other. */
+.app > .bar{height:calc(env(safe-area-inset-top,0px) + 66px);padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 8px 6px}
 .app > .bar{grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
 .sky,.mk-seg{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
 .crumb{min-width:0;display:flex;align-items:center;gap:4px}
@@ -78,11 +79,11 @@ html.face body{display:none}
 .app > .bar .bar-stats:empty{display:none}
 .sky{grid-column:3;justify-self:end;display:flex;align-items:center;gap:5px;height:52px;min-width:52px;padding:0 13px 0 11px;border-radius:999px;cursor:pointer;color:var(--text);
   font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums;transition:transform var(--dur-quick) var(--ease)}
-.tops{display:flex;align-items:center;gap:2px}
+.tops{display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border:var(--glass-edge);border-color:transparent}
 .tops[hidden]{display:none}
 .top-b{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;color:var(--text);transition:transform var(--dur-quick) var(--ease)}
 .top-b:active{transform:scale(.9);background:color-mix(in srgb,var(--text) 9%,transparent)}
-.top-b svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.top-b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sky:active{transform:scale(.94)}
 .sky svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
