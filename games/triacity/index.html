@@ -106,6 +106,9 @@ html.face body{display:none}
 /* a card's fun fact, under its description: an i in your colour, room over it and no line (Zoe, 2026-12-27: "no div line just extra padding") */
 .card-fact{margin:14px 0 0;display:flex;align-items:flex-start;gap:9px;font-size:.86rem;line-height:1.4;color:var(--text)}
 .card-fact svg{flex:none;width:19px;height:19px;margin-top:.02rem;fill:none;stroke:var(--heart);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the same at an eyebrow's size, a Kin's fact in its maker (Zoe, 2026-12-28: "make the I icon a smaller eyebrow style tho", "and text") */
+.card-fact.sm{margin:0;gap:6px;font-size:.74rem;line-height:1.35;color:var(--muted)}
+.card-fact.sm svg{width:14px;height:14px;margin-top:.08rem}
 .card-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .card-acts .pill{min-height:44px;flex:1 1 0;font-size:.95rem}
 .card-x{flex:none;align-self:flex-start;width:36px;height:36px;margin:-4px -2px 0 0}
@@ -481,7 +484,7 @@ html.face body{display:none}
 @media (min-width:760px){#kinMaker{--km-cols:6}}
 #kinMaker .mk-pane{gap:24px;padding:12px 0 24px}
 #kinMaker .mk-group{gap:8px}
-#kinMaker .mk-k,#kinMaker .mk-note{padding:0 var(--km-g)}
+#kinMaker .mk-k,#kinMaker .mk-note,#kinMaker .card-fact{padding:0 var(--km-g)}
 #kinMaker .mk-grid,#kinMaker .mk-grid.wrap{display:grid;grid-template-columns:repeat(var(--km-cols),minmax(0,1fr));gap:var(--km-gap);padding:0 var(--km-g)}
 #kinMaker .mk-grid > .opt{width:auto;margin:0}
 #kinMaker .opt{gap:6px;padding:6px 0 8px;border-radius:16px}
@@ -9251,7 +9254,7 @@ function follow(k) {
 const enter = (P) => P.go && P.go.length ? () => (feedOf(P) ? showPlace(P) : follow('go:' + P.go[0][0])) : () => showPlace(P);
 const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
 // a card's fun fact, after its description (Zoe, 2026-12-27: "lets have description and funn fact ... an 'i' fun fact")
-const factHtml = (s) => `<p class="card-fact"><svg viewBox="0 0 24 24" role="img" aria-label="Fun fact"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.3M12 7.6v.01"/></svg><span>${s}</span></p>`;
+const factHtml = (s, sm) => `<p class="card-fact${sm ? ' sm' : ''}"><svg viewBox="0 0 24 24" role="img" aria-label="Fun fact"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.3M12 7.6v.01"/></svg><span>${s}</span></p>`;
 function showLot(li) {
   const lot = lotsNow[li], L = lot.L;
   const ppl = lot.people;
@@ -10546,12 +10549,13 @@ const KIN_SPECIES = {
     ['Tropeognathus', KA({ fx: 'ptero', flav: ['groom', 'sniff', 'wag'] }), ['Forest', 'Yellow', 'belly'], 'Tropeognathus', 'Its name means keel jaw.'],
   ]),
   Marine: kinDino('float', 'Drifted in from a much older sea.', [
-    ['Ammonite', { kind: 'ammonite', rad: 15 }, ['Sand', 'Pink', 'solid'], 'Ammonite', 'A shelled cousin of the octopus, not a dinosaur.'],
     // back the day after they went (2026-12-28, Zoe: "add mososaurus, plesiosaurus, anomalocaris"), sculpted as the
     // dinosaurs are (dinoSwim, dinoAnomalo). `rad` is only the room one takes beside its Mini, `pats` its own markings
+    // (first, so it stands for the group on the Species step: Zoe, 2026-12-28, "use mososaursu as the species representative")
     ['Mosasaurus', { fx: 'swim', rad: 24, pats: DINO_PATS }, ['Blue', 'Cream', 'belly'], 'Mosasaurus', 'A giant sea lizard, not a dinosaur.'],
     ['Plesiosaurus', { fx: 'swim', rad: 24, pats: DINO_PATS }, ['Green', 'Cream', 'spots'], 'Plesiosaurus', 'A sea reptile, not a dinosaur.'],
     ['Anomalocaris', { fx: 'anomalo', rad: 20, pats: DINO_PATS }, ['Red', 'Orange', 'solid'], 'Anomalocaris', 'Half a billion years old, long before the dinosaurs.'],
+    ['Ammonite', { kind: 'ammonite', rad: 15 }, ['Sand', 'Pink', 'solid'], 'Ammonite', 'A shelled cousin of the octopus, not a dinosaur.'],
   ]),
   // MYTHICAL (it was Mini City's own until 2026-12-20, Zoe: "rename ... mini citys own to mythical")
   Farmbot: { plan: 'flutter', sound: 'sparkle', treat: 'bolt', glow: '#a8f0dc', line: 'One of the farm’s helpers, off duty.',
@@ -15616,9 +15620,11 @@ function kmDrawGroups(box) {
     // THE GRID's cell is ~76px on a phone: a group's pictures share ONE scale, the biggest of them filling ~64px, so
     // a row reads as one set (an elephant bigger than a hamster) and no picture swims in its box
     if (!g.crop) {
-      const big = Math.max(...g.idx.map(i => { const b = inkBox(kinSpr(kmPics[i], kinRest(kmPics[i]), false)); return Math.max(b.w, b.h); }));
+      const sides = g.idx.map(i => { const b = inkBox(kinSpr(kmPics[i], kinRest(kmPics[i]), false)); return Math.max(b.w, b.h); }), wide = sides.filter(s => s > KM_WIDE).length, alone = wide * 2 < sides.length;
+      // (a wide one among others shrinks by itself, the Mosasaurus on the Species step)
+      const big = Math.max(...(alone ? sides.filter(s => s <= KM_WIDE) : sides));
       const sc = big > KM_WIDE ? 2 / 3 : Math.max(1, Math.min(4, Math.floor(KM_PIC * 2 / big) / 2));
-      g.idx.forEach((i, j) => btns[j] && drawKinThumb(btns[j], kmPics[i], sc < 1 && inkBox(kinSpr(kmPics[i], kinRest(kmPics[i]), false)).w < 44 ? 1 : sc)); continue;
+      g.idx.forEach((i, j) => btns[j] && drawKinThumb(btns[j], kmPics[i], alone && sides[j] > KM_WIDE ? 2 / 3 : sc < 1 && inkBox(kinSpr(kmPics[i], kinRest(kmPics[i]), false)).w < 44 ? 1 : sc)); continue;
     }
     const { cv, box: b } = kmCrop(g.idx.map(i => kmPics[i])), side = Math.max(b.w, b.h), k = side > 44 && kinSculpted(kmPics[g.idx[0]]) ? (side > KM_WIDE ? 2 / 3 : Math.max(1, Math.floor(KM_PIC * 3 / side) / 3)) : Math.max(2, Math.min(5, Math.floor(KM_PIC / side)));
     btns.forEach((c, j) => {
@@ -15668,7 +15674,7 @@ function kmPaint(fresh = true) {
       KIN_FAMILIES.map(x => `<button class="part" type="button" role="tab" data-km="fam" data-v="${esc(x[0])}" aria-selected="${kmFind == null && x === fam}">${esc(x[0])}</button>`).join('')
     : ps.length > 1 ? ps.map(x => `<button class="part" type="button" role="tab" data-part="${esc(x.id)}" aria-selected="${x.id === p.id}">${esc(x.label)}</button>`).join('') : '';
   const on = pb.querySelector('[aria-selected="true"]'); if (on && fresh) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  const st = kinStatus(k), stNote = st ? `<p class="mk-note">${esc(st)}</p>` : '';
+  const st = kinStatus(k), stNote = st ? factHtml(esc(st), true) : '';
   let h = '', cols = '';
   if (p.id === 'animal') {
     if (kmFind == null) {
@@ -15678,7 +15684,6 @@ function kmPaint(fresh = true) {
       h += `<div class="km-find-row"><input class="km-find-in" id="kmFindIn" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Find an animal or breed" aria-label="Find an animal or breed" value="${esc(kmFind)}">` +
         `<button class="km-find-b" type="button" data-km="unfind" aria-label="Stop finding"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="kmFindRes">${kmFindGrid()}</div>`;
     }
-    h += stNote;
   } else if (p.id === 'breed') {
     h += kmGroup('form', p.label, S.forms.map(f => [f[0], kmFormName(f[0]), as({ form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2] })]), k.form, kinForm(k)[3], false) + stNote;
   } else if (p.id === 'coat') {
@@ -15692,6 +15697,8 @@ function kmPaint(fresh = true) {
       h += `<div class="mk-group">${lab('coat')}${kmSwatchesHtml('coat')}</div>`;
       if (second) h += `<div class="mk-group">${lab('coat2')}${kmSwatchesHtml('coat2')}</div>`;
     }
+    // its fact is under its breeds; an animal of one breed has no Breed step, so it heads this part (never on Species)
+    if (!kmHasBreed(k)) h = stNote + h;
   } else if (p.id === 'claws') {
     if (k.claws !== 'None') cols = kmColHtml('clawC');
     h += kmGroup('claws', 'Claws', KIN_CLAWS.map(c => [c, c, as({ claws: c, clawC: k.clawC })]), k.claws);

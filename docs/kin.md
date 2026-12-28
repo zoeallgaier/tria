@@ -1,5 +1,15 @@
 # Kin, your Mini's companion
 
+## An animal's fact, off the Species step (2026-12-28)
+
+Zoe: "remove the fun facts from the species page and style them like the 'i' on mini heights. make the I icon a
+smaller eyebrow style tho", "and text". A form's or a species' status line (`kinStatus`) is Mini Heights' fact
+row (`factHtml`, an i in `--heart`) at an eyebrow's size (`.card-fact.sm`, 14px and .74rem, muted). It shows
+under the breeds, and heads Body for an animal with only one breed, which has no Breed step. Never on Species.
+
+The Mosasaurus is Marine's first breed, so it is the group's picture on the Species step and what picking Marine starts
+you on (Zoe: "use mososaursu as the species representative"). Being wide, its tile shrinks alone there (`KM_WIDE`).
+
 ## The theropods' open mouths, redrawn (2026-12-28)
 
 Zoe: "open mouths of therapods look like ass pls redesign". The mouth was one flat red slab with a square front,
