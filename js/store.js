@@ -2241,7 +2241,7 @@ const Store = (() => {
   const askedDailyBySlug = (slug) => state.askedDailies.find(q => q.slug === slug) || null;
   const dailyRefusal = (error) => {
     const m = String((error && error.message) || '');
-    if (/daily_not_pg/.test(m)) return 'Keep it PG, and just words. Try asking it another way.';
+    if (/daily_not_pg/.test(m)) return 'That looks like it breaks our community guidelines, or has a link in it. Try asking it another way.';
     if (/daily_length/.test(m)) return 'A daily is one question, 8 to 120 characters.';
     return null;
   };

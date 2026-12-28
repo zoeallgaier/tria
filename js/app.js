@@ -16354,7 +16354,7 @@
   const ASK_EVERY = 7;
   const ASK_DAILY = { slug: 'next', type: 'note', kind: 'report', ask: true,
     prompt: 'What should the next daily be?',
-    hint: 'Keep it PG. If yours gets picked, everyone gets asked.' };
+    hint: 'Our community guidelines apply. If yours gets picked, everyone gets asked.' };
   const isAskDay = (day) => day >= ASK_FIRST_DAY && (day - ASK_FIRST_DAY) % ASK_EVERY === 0;
   // A person's question as a prompt. Its hint is who asked, only when this
   // reader could see that person's posts anyway.
@@ -16659,7 +16659,7 @@
       if (words.length < ASK_MIN) { refuse('Write a whole question first.'); field.focus(); return; }
       if (!dailyIsOpen(occ)) { refuse('This one just closed.'); return; }
       if (myAnswer(occ)) { refuse('You already added yours.'); return; }
-      if (BLOCKLIST.hits(words)) { refuse('Keep it PG, and just words. Try asking it another way.'); return; }
+      if (BLOCKLIST.hits(words)) { refuse('That looks like it breaks our community guidelines. Try asking it another way.'); return; }
       errEl.textContent = '';
       btn.disabled = true;
       btn.textContent = 'Sharing…';
@@ -16729,7 +16729,7 @@
           if (btn.disabled) return;
           const words = field.value.trim().replace(/\s+/g, ' ');
           if (words.length < ASK_MIN) { refuse('Write a whole question first.'); field.focus(); return; }
-          if (BLOCKLIST.hits(words)) { refuse('Keep it PG, and just words. Try asking it another way.'); return; }
+          if (BLOCKLIST.hits(words)) { refuse('That looks like it breaks our community guidelines. Try asking it another way.'); return; }
           errEl.textContent = '';
           sending = btn.disabled = true;
           btn.textContent = 'Sending…';
