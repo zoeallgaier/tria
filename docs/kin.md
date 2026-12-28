@@ -1,5 +1,21 @@
 # Kin, your Mini's companion
 
+## The Spinosaurus (2026-12-28)
+
+Zoe: "add spinosaurus kin". A breed of the Theropod, on the T. rex's rig (`dinoThero`, `fx` `thero`),
+long and low on shorter legs, with an Allosaurus's strong clawed arms:
+
+- **The sail** (`dinoSail`, `mast` its height): a tall round fan from shoulders to hips, ribbed by its
+  spines, a dark edge on top. The second colour, called Sail in the maker (`KM_SECOND_OF`), so it can be
+  picked on a Solid coat. Not drawn on its back.
+- **The tail** is finned for swimming, the same skin as the sail.
+- **The head** (`DINO_SKULL.spino`): a crocodile's long low snout, pinched behind a rounded end, the
+  nostrils set back, a low ridge over the eye in the coat. A crest in the second colour was a rooster's comb.
+- Teeth only with the mouth open, as the rest. Forest and Orange to start.
+
+Checked headless in WebKit: 883 drawings (every pose, pattern, wear, eye and body), none threw, none
+cut off, and 235 other breeds the same pixel for pixel.
+
 ## Three more pterosaurs (2026-12-28)
 
 Zoe: "add tupandactylus and hazegzopteryx and tropeognathus", then "swap hzegs for
@@ -155,7 +171,7 @@ Zoe: "lets reorganize dinosaur kin. do therapods sauropods ornithcians, pterasau
 marine ... so then the subcats can go in the other fllter pill". The Dinosaurs family's
 eleven species are five now, each animal a breed of its group, as the big cats are:
 
-- **Theropod**: T. rex, Allosaurus, Utahraptor, Velociraptor, Archaeopteryx
+- **Theropod**: T. rex, Allosaurus, Spinosaurus, Utahraptor, Velociraptor, Archaeopteryx
 - **Sauropod**: Brachiosaurus, Diplodocus, Amargasaurus, Patagotitan
 - **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura
 - **Pterosaur**: Pteranodon, Tupandactylus, Quetzalcoatlus, Tropeognathus
