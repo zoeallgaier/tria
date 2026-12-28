@@ -244,6 +244,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The coats are placed, never noise** (2026-12-28): `kinMarks` is every four-legged Kin's coat but a big cat's, its marks in
+  fractions of the head and body; eighteen new patterns. A new one is a branch there, a name and a species' `patterns`.
 - **The dinosaurs, sculpted** (2026-12-28): all fourteen are solids traced a pixel at a time (`dinoSolid`, `dinoTrace`, `dinoPaint`),
   five shades, an eight-frame walk; a new one is a row in `DINO_SHAPE` and `DINO_SKULL`. Teeth only with the mouth open.
 - **The Parasaurolophus and the Pachycephalosaurus** (2026-12-28): Ornithischian breeds, a skull's `tube` (crest) and `dome`, the second colour.
