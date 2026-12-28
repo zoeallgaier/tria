@@ -9121,7 +9121,9 @@ function showLot(li) {
   const names = ppl.slice(0, 3).map(r => r.id === me.id ? `<b class="you">You</b>` : `<b>${esc(nameOf(r))}</b>`);
   const more = ppl.length > 3 ? ` and ${ppl.length - 3} more` : '';
   const on = ppl.filter(r => r.on !== false).length;
-  const sub = `${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '');
+  const sub = `${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '') +
+    // how the lights work (Zoe, 2026-12-27: "add some copy bout how the lights work on mini heights on it's card")
+    '</p><p class="card-sub">A window glows in its resident’s color if they’ve opened Tria today or yesterday.';
   showCard(L.name, `${lot.floors} floors`, sub, null);
 }
 function showResident(r) {
