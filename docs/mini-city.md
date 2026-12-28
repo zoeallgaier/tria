@@ -7,8 +7,8 @@ and Zoe's words; within a section, later notes override earlier ones, and
 ## The regular header (2026-12-27)
 
 Zoe: "make the mini city header more standard with the regular header bg. that
-will look better than pills for the given content". The city's bar and the map's
-(`.map-top`) wear Tria's header band (`.bar::before`: 60% paper, a 20px blur, one
+will look better than pills for the given content". The city's bar
+wears Tria's header band (`.bar::before`: 60% paper, a 20px blur, one
 hairline), 60 tall under the notch, edge to edge. The back, the title and the
 three icons sit plain on it, no glass of their own; the title is the header's
 bold body face over the residents, on the left, since three icons leave no room
@@ -16,36 +16,16 @@ to centre it. This replaces the capsules (THE CRUMB, 2026-12-12) and the bar wit
 no band (2026-12-03). The makers' bars already had the band; their Mini | Kin
 switch keeps its glass pill.
 
-## The map (2026-12-27)
+## The zoom, and no map (2026-12-27)
 
-Zoe: "add a map icon to mini city along with the kin and mini icons. tapping it
-should be a map (but still mini city stylized) of the whole city ... with the
-floating icons", then "remove the cards. full screen the map" and "make the icon
-more on brand". The bar's right is now Map, My Mini, My Kin (Map is there before
-you have a home too). Its glyph (`ICON_MAP`) is a folded map with every corner and
-fold soft ("old icon but rounder"; a pin with three rings was tried the same day). It opens `#map`, edge to edge: the
-town and the country round it, your Mini where you stand, and every place's sign
-bobbing over it with its name; only the header (an X and "Map") lies over it. (For an
-hour it had a card a place under a small map. Don't bring them back.)
+The city zooms out no further than its standard view (Zoe: "now we can cap the
+zoom out a bit lower for the standard min city view"): `NMIN` is 1.2 points an art
+pixel, was 1. Art pixels are whole device pixels, so on a phone or an iPad that is
+the standard view itself: a pinch goes in and back, never further out.
 
-- **The city zooms out less since the map** (Zoe: "now we can cap the zoom out a bit
-  lower for the standard min city view"): `NMIN` is 1.2 points an art pixel, was 1.
-  Art pixels are whole device pixels, so on a phone or an iPad that is the
-  standard view itself: a pinch goes in and back, never further out.
-- **It is the city, not a drawing of it** (`shootMap`): `drawCity` with `shot` on
-  (nobody in it, no signs, no weather), a piece at a time at `MAP.cut` onto
-  `mapCv`, nearest you first. So the hour, the season and the lit windows are
-  today's. Anything new drawn in `drawCity` that is a person or a sign must mind
-  `shot`. The canvas (2816 by 2700) is let go when the map closes.
-- It fills the screen and scrolls both ways on the page's own scrolling, opening
-  on you. A phone sees just under half the town's width at once, an iPad all of it.
-- The places are `badgesNow()`'s, so a new entry in `PLACES` is on the map by itself.
-- **A tap on a sign takes your Mini to that door** (`mapGo`), facing it, your Kin
-  beside you, the button saying Go in. It doesn't open the place itself.
-- Signs that would touch each other or you are eased apart; Mini Heights' sits by
-  its roof on the map only.
-- On a first visit, with the city still being made, it is retaken every second
-  and a half until it is whole (`mapWhole`). The city isn't drawn under it.
+The cap came with a full screen map of the town (a Map icon beside My Mini and My
+Kin), built and taken out the same day (Zoe: "remove the map. I dont think its
+needed"). Don't bring it back. The code is in f86fbe5.
 
 ## One palette, both makers (2026-12-22)
 
