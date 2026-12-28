@@ -1,5 +1,23 @@
 # Kin, your Mini's companion
 
+## The Stegosaurus and the Ankylosaurus, redrawn (2026-12-27)
+
+Zoe: "now do the stegosaurus and ankylosaurus". On the four-legged rig below (`dinoFour`),
+so every dinosaur on legs has been redrawn and the old rig (`dinoGiant`) is gone.
+
+- **The Stegosaurus**: a back humped high over the hips (`arch`), nine kite plates in the
+  second colour (`dinoPlates`) set along the real line of its back from nape to tail, each
+  square to it, the near row whole and the far row darker in the gaps. Four spikes at the tail
+  (`dinoSpikes`), a small low head with a narrow beak. Its spots and stripes are a darker
+  shade of its own coat, as the plates have the second colour.
+- **The Ankylosaurus**: a domed shell in the second colour (`dinoArmour`, `dinoShell`), bone
+  studs down the spine, a row of paler scutes, a rim of spikes over the legs, a two-lobed
+  club, and a broad head in a helmet of the same (`cap`) with a horn at each corner. More
+  studs than that only read as speckle. On a shell as pale as bone the spikes go brown.
+- The shell's colours are in `keepC` (`keep`): the contact shadow round every small part
+  greyed the whole shell.
+- New ones start with Big eyes; a kept one keeps its own.
+
 ## The four-legged ones, redrawn, and no Parasaurolophus (2026-12-27)
 
 Zoe: "now maiasaur, trike and brachi, and remove parasaurolophus", and "since their four
@@ -22,7 +40,6 @@ their own, `dinoFour` (`fx` `cera`, `hadro`, `sauro`).
 - New ones start with Big eyes; a kept one keeps its own.
 - **The Parasaurolophus is gone.** A kept one comes back a Maiasaura, the other duckbill,
   its name, coat and eyes kept (`KIN_RENAMED`). 77 species now.
-- The Stegosaurus and the Ankylosaurus are still on the old rig (`dinoGiant`), not redrawn.
 
 ## The other theropods, redrawn (2026-12-27)
 

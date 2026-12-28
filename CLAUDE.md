@@ -246,8 +246,8 @@ The bullets below are what to know before you open it.
 
 - **The theropods, redrawn** (2026-12-27): T. rex, both raptors (feathered), Allosaurus, a skull profile each
   (`DINO_SKULL`, `dinoRexSkull`, `dinoRexCoat`); never copy the other dinosaurs, Zoe calls them poorly designed.
-- **The four-legged dinosaurs, redrawn** (2026-12-27): Triceratops, Maiasaura, Brachiosaurus on a rig of their own
-  (`dinoFour`, `dinoFrill`). No Parasaurolophus since that day. Stegosaurus and Ankylosaurus are still the old one.
+- **The four-legged dinosaurs, redrawn** (2026-12-27): Triceratops, Maiasaura, Brachiosaurus, Stegosaurus, Ankylosaurus on a rig
+  of their own (`dinoFour`, then `dinoFrill`, `dinoPlates`, `dinoArmour`). No Parasaurolophus since that day.
 - **The spiders** (redrawn 2026-12-27 to match the other bugs): Spider, nine kinds, its own rig (`kinSpiderFront`),
   a bee's size with the bugs' shared face (`kinEye`), eight one-pixel legs; no eyes of its own, no fangs.
   Only the jumpers leap (a form's `hop: 'leap'`, `kinHop`).
