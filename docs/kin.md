@@ -29,6 +29,8 @@ plated belly (ribs on a Xeno) in place of a dinosaur's bars.
   (`drake`) goes on four legs with wings above them (`dinoFour`); the Wyvern on two, its wings its arms (`dinoThero`), a
   spade on its tail. `drakeWing` is the wing (arm, fingers, skin scalloped between), `drakeCrest` the spikes,
   `drakeHorns` the horns. They walk in eight drawings and fly in six.
+- **Both a fifth smaller** (Zoe, the same day: "scale down the western and wyvern a bit to even out the total dragon
+  sizs"): `u` 1.7, was 2.1, so nearer the little Eastern and Sea. `u` is the only dial, the drawing is the same.
 - **The Eastern and the Sea are as they were** (`kinLung`): both were redrawn that day and taken back out (Zoe: "they were
   cute before", "movement was soooo much better on the previous versions", then "undo the sea and eastern chages"). They
   have the water Kin's light and ripple in eight drawings (`kinMyth`, `beat0` to `beat7`), the same drawings underneath.
