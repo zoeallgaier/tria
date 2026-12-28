@@ -10679,64 +10679,104 @@ function freshKin(species) {
 
 /* ════ THE ART ════ */
 const kinParse = (pose) => { const [vb, ...mods] = pose.split('+'), i = vb.indexOf('-'); return { view: vb.slice(0, i), base: vb.slice(i + 1), has: (m) => mods.includes(m) }; };
-// THE EYES (redrawn 2026-12-21, Zoe: "redesign and refine polish all of the eyes for mini kin"), the moodboard's
-// chibi eyes on a pixel grid. Dot: two tall, the base look. Sparkle: 2x2, a glint up top and a soft one low on the
-// other side. Big: 2x3, the same two glints, the iris filling its lower two rows. Sleepy: a heavy lid over a pupil
-// peeking under it. Happy: an arch. Wink: the right eye an arch. Lashes: a dot with a flick at its outer corner,
-// kept on a shut or happy eye. Shut: a blink a line; asleep a soft curve, the line sagging in the middle.
-// `dir` is which way is OUT for this eye: -1 for a left eye and a face side on (the nose is to the right), 1 for
-// a right eye, so lashes mirror; the glints stay put, the top one on the light's side, the low one across from it.
-// the colours an eye makes of its own (the low glint, the lid's shadow), kept off the lighting: kinPixels points this
-// at the Kin's keepC while it draws
+// THE EYES, EACH ANIMAL'S OWN (redrawn 2026-12-28, Zoe: "redesign all the kin eyes for better results given the kin
+// types"): a cat's slit, a goat's bar, an owl's disc, where every Kin had the same two pixels. A kind (KIN_EYE_ART) is
+// drawn small (s) or, on a grown animal's head, big (b), its foot on the row under the eye's. The letters: P the dark, I the
+// iris, W the glint, L the low glint, R a ring, . nothing. `ringed`: the iris goes all round, so its dark stays dark on
+// a black coat; `lash`: a flick at the outer corner. The glint is on the light's side of both eyes, never mirrored
+const KIN_EYE_ART = {
+  button: { s: ['PP', 'II'], b: ['.PP.', 'PWPP', 'PPPP', '.II.'] },
+  small: { s: ['P', 'I'], b: ['PP', 'II'] },
+  doe: { s: ['PP', 'II'], b: ['.PP.', 'PWPP', 'PPPP', '.II.'], lash: true },
+  round: { s: ['PP', 'PP', 'II'], b: ['.PP.', 'PWPP', 'IPPI', '.II.'] },
+  slit: { s: ['IPI', 'IPI'], b: ['PPP', 'IPI', 'IPI'], ringed: true },
+  bar: { s: ['II', 'PP', 'II'], b: ['III', 'PPP', 'III'], ringed: true },
+  bulge: { s: ['PP', 'II'], b: ['PP', 'II'] },
+  disc: { s: ['III', 'IPI', 'III'], b: ['III', 'IPI', 'III'], ringed: true },
+  fish: { s: ['.R.', 'RPR', '.R.'], b: ['.R.', 'RPR', '.R.'], ringed: true },
+  turret: { s: ['.R.', 'RPR', '.R.'], b: ['.R.', 'RPR', '.R.'], ringed: true },
+  bug: { s: ['PP', 'PP', 'II'], b: ['PP', 'PP', 'II'] },
+};
+// a dinosaur's, on its own narrower head: three wide, whatever its kind
+const KIN_EYE_DINO = ['WPP', 'PPP', 'III'];
+// an animal's kind and its own iris (none: dark), a breed's own after it
+const KIN_EYE_OF = {
+  Dog: ['button', null, { Husky: ['button', '#5aa9dc'] }],
+  Cat: ['slit', '#8fb84a', { Orange: ['slit', '#e8b23a'], Calico: ['slit', '#e8b23a'], Siamese: ['slit', '#5aa9dc'], Void: ['slit', '#f0c64a'], Tuxedo: ['slit', '#a8cc50'], Persian: ['slit', '#e08a34'], 'Scottish fold': ['slit', '#e08a34'] }],
+  'Big cat': ['round', '#d99a2e', { 'White lion': ['round', '#7cbcd8'], 'Snow leopard': ['round', '#8fb8a4'], 'Black jaguar': ['round', '#f0c64a'] }],
+  Deer: ['doe'], Cow: ['doe'], Horse: ['doe'], Alpaca: ['doe'], Elephant: ['doe'],
+  Pig: ['small'], Pangolin: ['small'], Capybara: ['small'], Tortoise: ['small'], Axolotl: ['small'], Jellyfish: ['small'],
+  Sheep: ['bar', '#d9a441'], Goat: ['bar', '#e8b83a'], Frog: ['bulge', '#f0c23a'], Toad: ['bulge', '#e0913a'], Octopus: ['bulge', '#f2d06a'],
+  Fox: ['slit', '#e0a030', { Fennec: ['button'] }],
+  Primate: ['button', null, { 'Ring-tailed lemur': ['disc', '#f0902c'] }],
+  Chicken: ['round', '#d9601e'], Duck: ['button', null, { Goose: ['round', '#4a90c8'] }],
+  Parrot: ['button', null, { 'African grey': ['round', '#f2e08a'], 'Scarlet macaw': ['round', '#e8c83a'], 'Blue-and-gold macaw': ['round', '#a8c86a'] }],
+  Owl: ['disc', '#f2b632', { Barn: ['button'], 'Great horned': ['disc', '#f0902c'] }],
+  Condor: ['button'], Shoebill: ['disc', '#f0dc8c'],
+  Gecko: ['slit', '#e8923a', { Crested: ['slit', '#c8b89a'] }], 'Bearded dragon': ['button'], Chameleon: ['turret'], Newt: ['button'],
+  Whale: ['button', null, { Sperm: ['small'] }],
+  Crab: ['fish'], Goldfish: ['fish'], Pufferfish: ['fish'], Seahorse: ['fish'],
+  Theropod: ['round', '#e0a030'], Sauropod: ['doe', '#8a4e22'], Ornithischian: ['doe', '#8a4e22'], Pterosaur: ['round', '#d9601e'], Marine: ['bar', '#f0c23a'],
+  Butterfly: ['small'], Moth: ['small'], Bee: ['bug'], Dragonfly: ['bug', '#3aa89a'], Firefly: ['bug'], Spider: ['bug'],
+  Dragon: ['slit', '#f0c23a'], Xeno: ['small'], Farmbot: ['small'], Microduck: ['small'],
+};
+const kinEyeKind = (k) => { const a = KIN_EYE_OF[k.species] || ['button'], [art, iris] = (a[2] && a[2][k.form]) || a; return { art: KIN_EYE_ART[art], iris: iris || null }; };
+// the head an eye goes on is a grown animal's (a primate is drawn small and scaled up, so its eye is a small one)
+const kinEyeBig = (k) => kinGrow(k) > 1 && k.species !== 'Primate';
+// THE STYLES over it: Dot is the animal's own (shown as Natural), Sparkle two white glints, Big rounder and taller,
+// both in its own iris; Sleepy a heavy lid; Happy an arch; Wink the right one an arch; Lashes its own with a flick
+const KIN_EYE_STYLE = {
+  Sparkle: { s: ['PWP', 'PPP', 'WIP'], b: ['.PP.', 'PWPP', 'PPWP', '.II.'], d: ['WPP', 'PPP', 'IIW'] },
+  Big: { s: ['PWP', 'PPP', 'III'], b: ['.PP.', 'PWWP', 'PWPP', 'PIIP', '.IL.'], d: ['WWP', 'WPP', 'PPP', 'IIL'] },
+};
+// the colours an eye makes of its own, kept off the lighting: kinPixels points this at the Kin's keepC while it draws
 let kinEyeKeep = null;
+// `dir` is which way is OUT for this eye: -1 for a left eye and a face side on (the nose is to the right), 1 for a
+// right eye. An eye two or four wide grows outward, so a face is even; lashes and a lid's droop follow it
 function kinEye(p, x, y, k, has, bg, eyeC, wink, dir = -1) {
+  x = Math.round(x); y = Math.round(y);
   const asleep = has('sleep'), closed = has('blink') || asleep || has('yawn'), happy = has('happy') || (!closed && (k.eyes === 'Happy' || wink));
-  // an iris a colour of its own: the low half of the eye, the top stays dark
-  let iris = k.iris && k.iris !== 'Natural' ? (KIN_IRIS.find(c => c[0] === k.iris) || KIN_IRIS[0])[1] : eyeC;
-  // the low glint: a lift of the iris, so it reads on any colour (a dark eye's a warm brown, never grey; gold's a pale gold)
-  let low = lum(iris) < 0.2 ? '#6e4432' : tone(iris, lum(iris) < 0.3 ? 0.42 : 0.5), top = eyeC;
-  const lid = tone(bg, -0.22), put = (X, Y, c) => p.put(X, Y, c, KR.dot);
-  // A NEAR-BLACK COAT'S EYE, lit from inside (2026-12-21, Zoe: "redesign for kin with darker colored skin as well"):
-  // the same eye, the same glints in the same places, only its dark becomes a shine (kinEyeOn's honey or gold, or the
-  // iris lifted till it reads): deep at the top under the lid, the shine, a bright low glint. Nothing dark at its
-  // edge, so the black fur never eats its shape (a dark pupil there left a bracket that read as a frown).
-  const light = KIN_EYE_LIGHT.includes(eyeC);
+  const kind = kinEyeKind(k), big = kinEyeBig(k), dino = big && !!DINO_RIG[kinForm(k)[1].fx], own = k.iris && k.iris !== 'Natural' ? kinIrisHex(k) : null;
+  const light = KIN_EYE_LIGHT.includes(eyeC), glow = !light && eyeC !== KIN_EYE;
+  // the line of a lid, a lash and a shut eye; and the eye's dark, its iris, its low glint
+  let ink = eyeC, dark = eyeC, iris = own || (!glow && kind.iris) || eyeC, low;
+  // A NEAR-BLACK COAT'S EYE is lit from inside (2026-12-21): its dark a shine, deep under the lid, nothing dark at its
+  // edge for the fur to eat; a ringed one keeps its dark, its iris all round it
   if (light) {
-    const own = k.iris && k.iris !== 'Natural';
-    let s = own ? iris : eyeC;
+    let s = own || kind.iris || eyeC;
     while (lum(s) < 0.5) s = tone(s, 0.18);
-    // the shade under the lid: honey's and gold's toward a warm brown (gold darkened goes olive), an iris's its own
-    const deep = own ? tone(s, -0.3) : mix(s, '#7a3e1c', 0.42), bright = tone(s, 0.32);
-    if (kinEyeKeep) kinEyeKeep.push(s, deep, bright, KIN_WHITE);
-    eyeC = s; iris = s; low = bright; top = deep;
-  }
-  if (kinEyeKeep) kinEyeKeep.push(low, lid, eyeC, iris, KIN_WHITE, KIN_EYE);
+    ink = iris = s; dark = kind.art.ringed ? KIN_EYE : own || kind.iris ? tone(s, -0.3) : mix(s, '#7a3e1c', 0.3); low = tone(s, 0.32);
+  } else low = lum(iris) < 0.2 ? '#6e4432' : tone(iris, lum(iris) < 0.3 ? 0.42 : 0.5);
+  const ring = kind.art === KIN_EYE_ART.turret ? tone(bg, lum(bg) > 0.75 ? -0.25 : 0.4) : lum(bg) > 0.85 ? tone(bg, -0.22) : '#fbf3e2';
+  const C = { P: dark, I: iris, W: KIN_WHITE, L: low, R: ring };
+  if (kinEyeKeep) kinEyeKeep.push(ink, dark, iris, low, ring, KIN_WHITE, KIN_EYE);
+  const put = (X, Y, c) => { X = Math.round(X); if (X >= 0 && Y >= 0 && X < p.W && Y < p.H && p.reg[Y * p.W + X] >= 0) p.put(X, Y, c, KR.dot); };
   const lash = k.eyes === 'Lashes';
-  if (happy) { put(x - 1, y + 1, eyeC); put(x, y, eyeC); put(x + 1, y + 1, eyeC); if (lash) put(x + dir * 2, y + 1, eyeC); return; }
-  if (closed) {
-    if (asleep) { put(x - 1, y, eyeC); put(x, y + 1, eyeC); put(x + 1, y, eyeC); }
-    else { put(x - 1, y + 1, eyeC); put(x, y + 1, eyeC); put(x + 1, y + 1, eyeC); }
-    if (lash) put(x + dir * 2, y + (asleep ? 1 : 2), eyeC);
+  // where a width starts: an odd one on the eye's middle, an even one growing outward, so two eyes mirror
+  const from = (w) => (w % 2 ? x - (w >> 1) : dir < 0 ? x - w / 2 : x - w / 2 + 1);
+  const n = big && !dino ? 4 : 3, a = from(n), out = dir < 0 ? 0 : n - 1;
+  if (happy || closed) {
+    // an arch when it's happy, a line for a blink, a sagging curve asleep; wider on a big head
+    for (let i = 0; i < n; i++) { const end = !i || i === n - 1; put(a + i, y + (happy ? (end ? 1 : 0) : asleep ? (end ? 0 : 1) : 1), ink); }
+    if (lash) put(a + out + dir, y + (happy || asleep ? 1 : 2), ink);
     return;
   }
   if (k.eyes === 'Sleepy') {
     // the lid a line that droops at its outer end, the pupil peeking under its middle
-    put(x - dir, y, eyeC); put(x, y, eyeC); put(x + dir, y + 1, eyeC); put(x, y + 1, light ? low : iris);
+    for (let i = 0; i < n; i++) put(a + i, y + (i === out ? 1 : 0), ink);
+    for (let i = 1; i < n - 1; i++) put(a + i, y + 1, light ? low : iris);
     return;
   }
-  if (k.eyes === 'Big') {
-    // two wide and three tall, the iris the lower two rows when it has a colour, two glints
-    put(x, y - 1, KIN_WHITE); put(x + 1, y - 1, top);
-    for (const X of [x, x + 1]) { put(X, y, iris); put(X, y + 1, iris); }
-    put(x + 1, y + 1, low);
-    return;
-  }
-  if (k.eyes === 'Sparkle') {
-    put(x, y, KIN_WHITE); put(x + 1, y, top); put(x, y + 1, iris); put(x + 1, y + 1, low);
-    return;
-  }
-  put(x, y, eyeC); put(x, y + 1, iris);
-  if (lash) { put(x + dir, y, eyeC); put(x + dir, y - 1, eyeC); }
+  const st = KIN_EYE_STYLE[k.eyes];
+  const rows = dino ? (st ? st.d : KIN_EYE_DINO) : (st || kind.art)[big ? 'b' : 's'], w = rows[0].length, x0 = from(w), y0 = y + 2 - rows.length;
+  // a small bead wears a glint in its corner on a dark coat only: on a pale one the white eats the bead's own corner
+  const spark = !big && !st && rows === KIN_EYE_ART.button.s && lum(bg) < 0.36;
+  rows.forEach((row, j) => { for (let i = 0; i < w; i++) if (C[row[i]]) put(x0 + i, y0 + j, spark && !i && !j ? KIN_WHITE : C[row[i]]); });
+  // Lashes are two flicks off the outer side, one up off the corner and one straight out; a deer's or a cow's own
+  // are just that corner filled
+  const o = dir < 0 ? x0 : x0 + w - 1;
+  if (lash) { put(o + dir, y0 - 1, ink); put(o + dir, y0 + 1, ink); }
+  if (big && !st && (lash || kind.art.lash)) put(o, y0, ink);
 }
 const kinIrisHex = (k) => (KIN_IRIS.find(c => c[0] === k.iris) || KIN_IRIS[0])[1];
 // cheeks: a blush, a big one, freckles, or none
@@ -11173,7 +11213,7 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
     hat = [cx, 3.6];
     const ey = Math.round(bell - 0.5);
     const hs = (m) => has(m) || (sleep && m === 'sleep');
-    kinEye(p, Math.round(cx - 2), ey, k, hs, C, KIN_EYE); kinEye(p, Math.round(cx + 2), ey, k, hs, C, KIN_EYE);
+    kinEye(p, Math.round(cx - 2), ey, k, hs, C, kinEyeOn(C, S)); kinEye(p, Math.round(cx + 2), ey, k, hs, C, kinEyeOn(C, S), k.eyes === 'Wink', 1);
     kinCheek(p, Math.round(cx - 3), ey + 2, k, -1); kinCheek(p, Math.round(cx + 3), ey + 2, k, 1);
     p.put(Math.round(cx), ey + 1, has('open') || has('chomp') ? KIN_MOUTH : tone(C, -0.45), KR.dot);
   } else if (kind === 'puffer') {
@@ -11212,7 +11252,7 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
     p.ell(cx, hy, 4.4, 4.2, C, R);
     hat = [cx, 3.4];
     const ey = Math.round(hy + 0.4), hs = (m) => has(m) || (sleep && m === 'sleep');
-    kinEye(p, Math.round(cx - 1.8), ey, k, hs, C, lum(C) < 0.3 ? '#e9e2d0' : KIN_EYE); kinEye(p, Math.round(cx + 1.8), ey, k, hs, C, lum(C) < 0.3 ? '#e9e2d0' : KIN_EYE);
+    kinEye(p, Math.round(cx - 1.8), ey, k, hs, C, kinEyeOn(C, S)); kinEye(p, Math.round(cx + 1.8), ey, k, hs, C, kinEyeOn(C, S), k.eyes === 'Wink', 1);
     kinCheek(p, Math.round(cx - 3), ey + 2, k, -1); kinCheek(p, Math.round(cx + 3), ey + 2, k, 1);
     p.put(Math.round(cx), ey + 2, has('open') || has('chomp') ? KIN_MOUTH : tone(C, -0.45), KR.dot);
     keepC.push(tone(C, -0.45));
@@ -11254,7 +11294,7 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
   const hx = Math.round(hat[0]); let hy = 0; while (hy < H - 1 && p.reg[hy * W + hx] < 0) hy++;
   if (eye) {
     const hs = (m) => has(m) || (sleep && m === 'sleep');
-    kinEye(p, Math.round(eye[0]), Math.round(eye[1]), k, hs, eyeOn || C, big ? kinEyeOn(eyeOn || C, S) : lum(C) < 0.3 ? '#e9e2d0' : KIN_EYE);
+    kinEye(p, Math.round(eye[0]), Math.round(eye[1]), k, hs, eyeOn || C, kinEyeOn(eyeOn || C, S));
     kinCheek(p, Math.round(eye[0]) - 1, Math.round(eye[1]) + 2, k, -1);
     if (mouth) p.put(Math.round(mouth[0]), Math.round(mouth[1]), has('open') || has('chomp') || has('puff') ? KIN_MOUTH : tone(C, -0.4), KR.dot);
   }
@@ -11453,7 +11493,7 @@ function kinBigSwim(p, k, S, f, cx, cy, r, fr, sleep, has, C, C2, keepC) {
     p.ell(hx, hy, L * 0.04, L * 0.17, C, R);
     kinTint(p, [R], (x, y) => inE(x, y, hx, hy, L * 0.04, L * 0.17) && y > hy + L * 0.04, (x, y, c) => mix(c, C2, 0.5));
     eye = [hx - 0.5, hy - L * 0.17 + 1.5];
-    kinEye(p, Math.round(hx - 0.5), Math.round(hy + L * 0.17 - 2.5), k, (m) => has(m) || (sleep && m === 'sleep'), C, kinEyeOn(C, S), false, 1);
+    kinEye(p, Math.round(hx - 0.5), Math.round(hy + L * 0.17 - 2.5), k, (m) => has(m) || (sleep && m === 'sleep'), C, kinEyeOn(C, S));
     path([[0.93, 0.62], [0.89, 0.8], [0.85, 0.66]]);
   } else { eye = at(0.86, -0.22); path([[0.97, 0.62], [0.92, 0.85], [0.85, 0.78], [0.83, 0.6]]); }
   if (shark && open && kind !== 'whaleshark') for (let t = 0.85; t < 0.95; t += 0.03) p.put(X(t), Y(t, 0.82) - 1, KIN_WHITE, DOT);
@@ -14990,7 +15030,7 @@ function kmSwatchSets(key) {
   // (the brights the one palette since 2026-12-22; one within reach of the animal's own shade is left out, unless worn)
   if (key === 'coat' || key === 'coat2') return [['', [...S.coats, ...KIN_FUN.filter(c => c[1] === kmDraft[key] || !S.coats.some(x => x[1] === c[1] || palNear(x[0].toLowerCase(), c[0])))].map(c3)]];
   if (key === 'clawC') return [['', KIN_POLISH.map(c3)]];
-  if (key === 'iris') return [['', KIN_IRIS.map(c => [c[0], c[0], c[1]])]];
+  if (key === 'iris') return [['', KIN_IRIS.map(c => [c[0], c[0], c[0] === 'Natural' ? kinEyeKind(kmDraft).iris || c[1] : c[1]])]];
   return [['', rowOf('topC').map(i => c3(CLOTH[i]))]];
 }
 const kmSwatchLabel = (key) => (kinForm(kmDraft)[1].half && { coat: 'Left wings', coat2: 'Right wings' }[key]) || ({ coat: kinPlan(kmDraft) === 'float' ? 'Color' : 'Coat', coat2: KM_SECOND_OF[kmDraft.form] || KM_SECOND[kmDraft.species] || 'Second color', clawC: 'Polish', iris: 'Eye color', wearC: 'Wear color' })[key];
@@ -15137,7 +15177,7 @@ function kmPaint(fresh = true) {
     h += kmGroup('body', 'Body', KIN_BODY.map(b => [b, b === 'None' ? 'Typical' : b, as({ body: b })]), k.body, null, false);
     h += `<p class="mk-note">A Kin in any body.</p>`;
   } else if (p.id === 'eyes') {
-    cols = kmColHtml('iris'); h += kmGroup('eyes', 'Eyes', KIN_EYES.map(e => [e, e, as({ eyes: e })]), k.eyes);
+    cols = kmColHtml('iris'); h += kmGroup('eyes', 'Eyes', KIN_EYES.map(e => [e, e === 'Dot' ? 'Natural' : e, as({ eyes: e })]), k.eyes);
   } else if (p.id === 'ears') h += kmGroup('ears', 'Ears', KIN_EARS.map(e => [e, e, as({ ears: e })]), k.ears);
   else if (p.id === 'mouth') h += kmGroup('mouth', 'Mouth', KIN_MOUTH_.map(m => [m, m, as({ mouth: m })]), k.mouth);
   else if (p.id === 'nose') h += kmGroup('nose', 'Nose', KIN_NOSE.map(n => [n, n, as({ nose: n })]), k.nose);

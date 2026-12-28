@@ -1,5 +1,45 @@
 # Kin, your Mini's companion
 
+## The eyes, each animal's own (2026-12-28)
+
+Zoe: "redesign all the kin eyes for better results given the kin types". Nearly every Kin
+wore the same two-pixel dash: lost on a bear's big head, a gold slash on a raccoon's mask,
+and no different on an owl, a goat or a cat. Still one function, `kinEye`, now drawing off tables:
+
+- **`KIN_EYE_ART`**, a kind's pixels as rows of letters (P dark, I iris, W glint, L low
+  glint, R ring), small (`s`) and big (`b`, a grown animal's head, `kinEyeBig`):
+
+| Kind | Who |
+|---|---|
+| button (a round dark bead) | dogs, bears, bunnies, rodents, raccoon, otter, most birds, dolphin, sharks; anything not listed |
+| small (one wide) | pig, pangolin, capybara, tortoise, axolotl, jellyfish, sperm whale, butterflies, moths, and the glowing ones (Xeno, Farmbot, Microduck) |
+| doe (its outer corner filled, a lash) | deer, cow, horse, alpaca, elephant |
+| round (a dark pupil over its iris) | big cats, hen, goose, African grey, macaws |
+| slit | cats, foxes, geckos, dragons |
+| bar | sheep, goats |
+| bulge | frogs, toads, octopus |
+| disc | owls, shoebill, ring-tailed lemur |
+| fish (a pale ring), turret (a ring in the coat's shade) | goldfish, puffer, seahorse, crab; chameleon |
+| bug (tall, solid) | bee, dragonfly, firefly, spider |
+
+- **`KIN_EYE_OF`** gives each animal its kind and iris, a breed its own over that (a Husky's
+  and a Siamese's blue, a Void's gold). **A new species or breed gets its line there.**
+- **The big heads' eye is four by four, round**, its glint inside the dark.
+- **Never a white glint in the corner of a small eye on a light coat**: the white joins the coat, the
+  corner is gone, and the two eyes read as an angry brow. On a dark coat (under 0.36) it reads, and is there.
+- **An eye two or four wide grows outward** (`dir`), so a face is even; it used to lean right on both.
+- **Dot is shown as Natural** in the maker and is still kept as `Dot`, so a kept Kin on it
+  wears its animal's own eye. The plain dash is gone. The Natural swatch is the animal's iris.
+- Sparkle has two glints, Big is larger, both in the animal's iris; Happy, Sleepy and shut eyes
+  are four wide on a big head (five ran into the nose); Lashes are two flicks off the outer side (a longer one read as a brow).
+- Dinosaurs start with Big as before (`d`, their own size); `KIN_EYE_DINO` is their Natural.
+- A swimmer or octopus in black gets the honey eye too; it was a cream of its own.
+- An eye never draws off the Kin's edge.
+
+Supersedes the shapes in the two 2026-12-21 eye sections below; near-black coats still
+light from inside as written there. Checked headless in WebKit: every form in each
+style, two irises, One eye, 14 poses, none threw, and sheets of every breed.
+
 ## The dinosaurs' open mouths, redrawn (2026-12-28)
 
 Zoe: "the open mouths of all dinosaurs look bad. rdesign". All fourteen on the `dinoRexSkull`

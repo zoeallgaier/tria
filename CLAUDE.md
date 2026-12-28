@@ -275,8 +275,8 @@ The bullets below are what to know before you open it.
 - **The big animals in detail** (2026-12-22): big cats, bears, deer, elephants,
   cows and horses are drawn at their size (`kinFine`), not doubled by `kinGrown`:
   fine edges, a one-pixel face, their own marks (`KIN_FINE`, `kinFineCoat`).
-- **The eyes, redrawn** (2026-12-21): one `kinEye` for every rig; its `dir` is
-  out (-1 left or side on, 1 right) for lashes; two glints. A near-black coat
+- **The eyes, each animal's own** (2026-12-28): one `kinEye`, a kind and iris per animal or breed
+  (`KIN_EYE_OF`, `KIN_EYE_ART`); a new one gets its line there. Dot shows as Natural. `dir` is out (-1 left, 1 right). A near-black coat
   (`KIN_DARK`) gets the same eye lit from inside (honey, gold for `kinGoldEyed`).
 - **Dinosaurs in the round** (2026-12-21): one 3D model each (`kinDinoPixels`,
   `DINO_SHAPE`, `dinoCam`), turned for the front view; grown ones modelled at
