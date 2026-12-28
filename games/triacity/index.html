@@ -10273,7 +10273,7 @@ const KIN_SPECIES = {
       ['Budgie', KA({ bw: 4.6, bh: 4.2, hw: 4.2, hh: 4, beak: 'hook', bc: '#e8b98a' }), ['Green', 'Yellow', 'cap'], 'Budgie'],
       ['Cockatiel', KA({ crest: 'cockatiel', beak: 'hook', bc: '#a8a49c', parts: ['cheek'], tail: 'long' }), ['Grey', 'Yellow', 'cap'], 'Cockatiel'],
       ['African grey', KA({ beak: 'hook', bc: '#2e2b2c', tail: 'red' }), ['Grey', 'White', 'solid'], 'African grey', 'African grey parrots are endangered in the wild.'],
-      ['Scarlet macaw', KA({ beak: 'hook', bc: '#f0ece0', tail: 'long', wc: '#3a7fd0', parts: ['facepatch'] }), ['Red', 'Gold', 'solid'], 'Scarlet macaw'],
+      ['Scarlet macaw', KA({ beak: 'hook', bc: '#f0ece0', tail: 'long', wc: '#3a7fd0', band: true, parts: ['facepatch'] }), ['Red', 'Gold', 'solid'], 'Scarlet macaw'],
       ['Blue-and-gold macaw', KA({ beak: 'hook', bc: '#2e2b2c', tail: 'long', parts: ['facepatch'] }), ['Blue', 'Gold', 'belly'], 'Blue-and-gold macaw'],
       ['Kakapo', KB({ beak: 'hook', bc: '#e8dcc0', lc: '#b8a890', arm: 'wing', tail: 'fluff', face: '#c8c890', hw: 5.4, hh: 4.8, bw: 5, bh: 4.6, leg: 2 }), ['Moss', 'Yellow', 'belly'], 'Kakapo', 'Kakapo are critically endangered, a flightless night parrot.'],
     ] },
@@ -11204,14 +11204,31 @@ const KIN_SWIM_R = 12, KIN_SWIM_TOP = 5;
    and the face are lit as they always were. And they swim in KIN_BEATS drawings, 'beat0' to 'beat7', where they had two */
 const KIN_BEATS = 8;
 // the bugs have the finish too (2026-12-28, Zoe: "extend the design updates to bugs"): the light, their wings beating in
-// KIN_BEATS, and a spider's walk in KIN_WALKS, 'step0' to 'step7'. The Hummingbird and the Bat share their rig, not this
+// KIN_BEATS, and a spider's walk in KIN_WALKS, 'step0' to 'step7'. The Hummingbird has a bird's (kinFledged); the Bat shares their rig, not this
 const KIN_BUGS = ['butterfly', 'moth', 'bee', 'dragonfly', 'firefly'], KIN_WALKS = 8;
 const kinBug = (k) => kinRigOf(k) === 'flutter' && KIN_BUGS.includes(kinForm(k)[1].kind);
-const kinSmooth = (k) => kinBug(k) || (kinRigOf(k) === 'float' && !kinSculpted(k) && kinForm(k)[1].kind !== 'ammonite');
-function kinLit(p, sheets = []) { // `sheets`: regions that are flat, a butterfly's wings, so their shade is only a breath
-  const { W, H, reg, col } = p, done = p.done;
+// a foot at `w` round its stride: how far ahead it is (1 to -1), and how high while it swings forward (0 to 1)
+const kinGait = (w) => [Math.cos(w), Math.max(0, -Math.sin(w))];
+const kinStep = (base) => { const m = /^step(\d)$/.exec(base); return m ? m[1] / KIN_WALKS * Math.PI * 2 : null; };
+/* THE BIRDS, THE REPTILES AND THE AMPHIBIANS (2026-12-28, Zoe: "give amphibians reptiles and birds the same facelift weve
+   given the other kin"): the same light, a walk in KIN_WALKS and wings beating in KIN_BEATS. The birds are the drawings
+   they were with feathers in their wings (kinWing, kinPlumes); the low ones are redrawn (kinLowSide, kinLowFront) */
+const KIN_FLEDGED = ['Chicken', 'Duck', 'Parrot', 'Songbird', 'Owl', 'Toucan', 'Penguin', 'Condor', 'Shoebill', 'Hummingbird'];
+const kinFledged = (k) => KIN_FLEDGED.includes(k.species);
+const kinEight = (k) => kinFledged(k) || kinRigOf(k) === 'low';
+// a frog's or a toad's way about: how far through a leap it is, 0 to 1, a third of it on the ground
+const kinLeapsLow = (k) => kinRigOf(k) === 'low' && !!kinHop(k);
+const kinLeapAt = (s) => (s / 17) % 1;
+const kinLeapPose = (s) => { const q = kinLeapAt(s); return q < 0.18 ? 's-stand' : q < 0.32 ? 's-leap0' : q < 0.5 ? 's-leap1' : q < 0.76 ? 's-leap2' : 's-leap3'; };
+// how fast its wings go, in drawings a second: a hummingbird's a blur, a condor's slow
+const kinWingRate = (k) => (k.species === 'Condor' ? 13 : k.species === 'Toucan' || k.species === 'Owl' ? 19 : 25);
+const kinSmooth = (k) => k.species === 'Hummingbird' || kinBug(k) || (kinRigOf(k) === 'float' && !kinSculpted(k) && kinForm(k)[1].kind !== 'ammonite');
+function kinLit(p, sheets = [], myth = null) {
+  const { W, H, col } = p, done = p.done;
+  const night = (c, t) => tone(c, [0, -0.14, 0, 0.09, 0.26][t]);
   p.done = (soft, keep) => {
-    const out = done(soft, keep), kept = new Set(keep), h = new Float32Array(W * H), parts = [...new Set(reg)].filter((r) => r >= 0 && r < KR.wear);
+    const reg = p.reg;
+    const out = done(soft, keep), kept = new Set(keep), h = new Float32Array(W * H), parts = [...new Set(reg)].filter((r) => r > -1 && r < KR.wear);
     const id = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : reg[y * W + x]);
     for (const r of parts) {
       // how far each pixel is from the part's edge, and so how high it stands
@@ -11226,6 +11243,8 @@ function kinLit(p, sheets = []) { // `sheets`: regions that are flat, a butterfl
         const gx = (at(1, 0) - at(-1, 0)) / 3 + (at(1, 1) + at(1, -1) - at(-1, 1) - at(-1, -1)) / 12, gy = (at(0, 1) - at(0, -1)) / 3 + (at(1, 1) + at(-1, 1) - at(1, -1) - at(-1, -1)) / 12, l = Math.hypot(gx, gy, 1);
         const v = (0.26 * gx + 0.8 * gy + 0.54) / l, t = v > 0.86 ? 4 : v > 0.3 ? 3 : v > -0.12 ? 2 : 1;
         const under = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const n = id(x + a, y + b); return n > r && n < KR.wear; });
+        if (myth && lum(col[i]) < 0.2) { out.px[i] = under ? tone(col[i], -0.3) : night(col[i], t); continue; }
+        if (myth && under && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const n = id(x + a, y + b); return n > r && n < KR.ear; })) { out.px[i] = lum(col[i]) > 0.62 ? tone(col[i], -0.17) : dinoRamp(col[i])[2]; continue; }
         if (sheets.includes(r)) { out.px[i] = t === 4 ? dinoRamp(col[i])[4] : tone(col[i], under ? -0.16 : t === 3 ? 0 : t === 2 ? -0.05 : -0.1); continue; }
         // a pale belly only dims a little, or it goes muddy at this size
         out.px[i] = lum(col[i]) > 0.62 && t < 3 && !under ? tone(col[i], t === 2 ? -0.07 : -0.17) : dinoRamp(col[i])[under ? (lum(col[i]) > 0.62 ? 2 : 1) : t];
@@ -12577,6 +12596,8 @@ function kinBipedSide(k, S, f, base, has, C, C2, keepC) {
   const W = 34, H = 32, GY = 30, p = painter(W, H), L = f.lean || 0, u = 1 - L;
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0, lying = base === 'lie' || base === 'sleep';
   const d = base === 'walk0' ? 1 : base === 'walk1' ? -1 : 0, hop = base === 'hop';
+  // a bird's step in eight: `gait` how far round its stride, a bob as each foot passes, a waddle on the short legs
+  const bird = kinFledged(k), gait = bird ? kinStep(base) : null, bob = gait != null && Math.abs(Math.sin(gait)) > 0.7 ? 1 : 0, nod = gait == null ? 0 : Math.sin(gait * 2) * 0.5;
   const dino = f.tail === 'dino' || L > 0, dk = tone(C, -0.14), lc = f.lc || dk, lw = f.lw || 2;
   let bx, by, a, rw, rh, hx, hy, hipX, hipY;
   if (dino) {
@@ -12603,18 +12624,24 @@ function kinBipedSide(k, S, f, base, has, C, C2, keepC) {
     if (lying) { hx = bx + rw * 0.7 + f.hw * 0.5; hy = GY - f.hh - 0.4 + (base === 'sleep' ? 0.6 : 0); }
     if (base === 'bow') { a += 0.35; hy += 2.6; hx += 0.6; }
     if (base === 'sniff') { hy += 2.4; hx += 0.8; a += 0.12; }
+    if (gait != null) { by -= bob * 0.6; hy -= bob * 0.6; hx += nod; }
     hipX = bx - rw * 0.15; hipY = by + rh * 0.35;
   }
   // a leg: a theropod's drumstick, shin and a foot of toes forward; anyone else's a straight little leg and a foot
-  const legAt = (x, dd, c, r) => {
+  const legAt = (x, dd, c, r, ph = 0) => {
     if (lying) return;
+    if (gait != null) {
+      const [g, l] = kinGait(gait + ph), long = f.leg > 5, fx = x + g * (long ? 2.4 : 1.5), fy = GY - 0.5 - Math.round(l * (long ? 2.4 : 1.4)), lc2 = f.lc ? (r === KR.far ? c : f.lc) : c;
+      p.path(long ? [[x, by + rh * 0.6], [x + g * 0.8 + l * 1.6, (by + rh * 0.6 + fy) / 2], [fx, fy]] : [[x, by + rh * 0.6], [fx, fy]], lw, lc2, r); p.line(fx - 0.5, fy, fx + 1.5, fy, lw === 1 ? 1 : 2, lc2, r);
+      return;
+    }
     if (dino) {
       p.ell(x, hipY, 1.9, 2.3, c, r, 0.25);
       p.path([[x + 0.4, hipY + 1.4], [x - 0.6 + dd * 0.9, GY - 1.6], [x + dd * 1.2, GY - 0.5]], 2, c, r);
       p.line(x + dd * 1.2 - 0.4, GY - 0.5, x + dd * 1.2 + 2, GY - 0.5, 2, c, r);
     } else { p.line(x, by + rh * 0.6, x + dd, GY - 0.5, lw, f.lc || c, r); p.line(x + dd - 0.5, GY - 0.5, x + dd + 1.5, GY - 0.5, lw === 1 ? 1 : 2, f.lc || c, r); }
   };
-  legAt(hipX + 1.6, -d, f.lc ? tone(f.lc, -0.12) : dk, KR.far);
+  legAt(hipX + 1.6, -d, f.lc ? tone(f.lc, -0.12) : dk, KR.far, Math.PI);
   // the tail: off the back of the body
   const bkx = bx - rw * Math.cos(a) * 0.8, bky = by - rw * Math.sin(a) * 0.8, tx = bx - rw * 0.7, ty = by + rh * 0.1;
   if (f.tail === 'dino') {
@@ -12640,7 +12667,7 @@ function kinBipedSide(k, S, f, base, has, C, C2, keepC) {
   if (lying) p.line(bx + rw * 0.2, GY - 0.5, bx + rw * 0.2 + 2.6, GY - 0.5, 2, f.lc || C, KR.near);
   // the arm, or the wing, or the flipper (a theropod's from its chest, under the head)
   const sx = dino ? bx + rw * Math.cos(a) * 0.75 : bx + rw * 0.3, sy = dino ? by + rw * Math.sin(a) * 0.75 + rh * 0.4 : by - rh * 0.45;
-  if (f.arm === 'wing') p.ell(bx - rw * 0.05, by - rh * 0.05, rw * 0.62, rh * 0.5, tone(C, -0.1), KR.near, wag || has('happy') ? -0.9 : 0.35);
+  if (f.arm === 'wing') p.ell(bx - rw * 0.05, by - rh * 0.05, rw * 0.62, rh * 0.5, tone(C, -0.1), KR.near, wag || has('happy') ? -0.9 : 0.35), kinPlumes(p, KR.near, tone(C, -0.1), bx - rw * 0.05, by - rh * 0.05, wag || has('happy') ? -0.9 : 0.35);
   else if (f.arm === 'flipper') p.ell(bx + rw * 0.1, by + 0.4, 1.1, rh * 0.75, tone(C, -0.08), KR.near, wag || has('happy') ? -1.1 : -0.3);
   else if (f.arm === 'tiny') { p.line(sx, sy, sx + 1.2, sy + 0.8, 2, C, KR.near); p.put(sx + 2, sy + 1.2, KIN_HORN, KR.near); }
   else if (f.arm === 'long') { if (!lying) { p.line(sx - 0.6, sy, bx + rw * 0.9 + d * 0.4, GY - 1, 2, C, KR.near); p.ell(bx + rw * 0.9 + d * 0.4, GY - 0.8, 1.2, 0.9, f.face || C, KR.near); } }
@@ -12689,7 +12716,7 @@ function kinBipedSide(k, S, f, base, has, C, C2, keepC) {
     vest: (x, y) => q(x, y) < rh * 0.5 && Math.abs(x - bx) < rw * 0.55, vdot: [bx, by - rh * 0.3],
   }, keepC);
   keepC.push(tone(C, -0.4), tone(f.face || C, -0.45), '#e0443a', KIN_POLISH_HEX(k), KIN_WHITE);
-  return p;
+  return bird ? kinLit(p, [], {}) : p;
 }
 // a bill side on, from its base (x, y): small, a duck's, a hooked one, a shoebill's clog
 function kinBeakSide(p, f, x, y, C, has) {
@@ -12731,7 +12758,7 @@ function kinBipedFront(k, S, f, base, has, C, C2, keepC) {
   const ax = f.bw * 0.82, ay = byF - f.bh * 0.35;
   for (const dd of [-1, 1]) {
     const x = cx + dd * ax, up = beg || belly;
-    if (f.arm === 'wing') p.ell(x + dd * 0.4, up ? ay - 1.6 : ay + 0.6, 1.3, f.bh * 0.6, tone(C, -0.1), KR.near, dd * (up ? 1.1 : 0.25));
+    if (f.arm === 'wing') p.ell(x + dd * 0.4, up ? ay - 1.6 : ay + 0.6, 1.3, f.bh * 0.6, tone(C, -0.1), KR.near, dd * (up ? 1.1 : 0.25)), kinTint(p, [KR.near], (x2, y2) => y2 > (up ? ay - 1.6 : ay + 1.4) && Math.sign(x2 - cx) === dd, (x2, y2, c) => (c === tone(C, -0.1) ? tone(C, -0.22) : null));
     else if (f.arm === 'flipper') p.ell(x + dd * 0.4, ay + 1, 1, f.bh * 0.7, tone(C, -0.08), KR.near, dd * (up || wag ? 0.9 : 0.15));
     else if (f.arm === 'tiny') p.line(x - dd * 0.6, ay, x - dd * 0.2, ay + 1.2, 2, C, KR.near);
     else if (f.arm === 'long') p.line(x, ay - 0.6, up ? x - dd * 1.6 : x + dd * 0.8, up ? hyF + 1 : GY - 0.8, 2, C, KR.near);
@@ -12767,7 +12794,7 @@ function kinBipedFront(k, S, f, base, has, C, C2, keepC) {
   if (!belly) kinWearAt(p, k, { front: true, neck: [cx - f.hw * 0.55, hyF + f.hh - 0.4, cx + f.hw * 0.55, hyF + f.hh - 0.4], top: [cx, top + 1.8, f.hw * 0.85], ear: [cx - f.hw * 0.55, top + 1.2], vest: (x, y) => y < byF + 1, vdot: [cx, byF - 1] }, keepC);
   else kinWearAt(p, k, { front: true, top: [cx, top + 1.8, f.hw * 0.85], ear: [cx - f.hw * 0.55, top + 1.2] }, keepC);
   keepC.push(tone(C, -0.4), tone(f.face || C, -0.45), '#e0443a', KIN_POLISH_HEX(k), '#8a7258');
-  return p;
+  return kinFledged(k) ? kinLit(p, [], {}) : p;
 }
 // a bill facing you, below the eyes
 function kinBeakFront(p, f, cx, hy, has) {
@@ -12802,12 +12829,15 @@ function kinToucanBeak(p, f, x0, y0, len, open, keepC) {
    tucked (it flies to catch up). The Pteranodon and the Archaeopteryx are on the dinosaurs' model (dinoWing) */
 function kinBirdSide(k, S, f, base, has, C, C2, keepC) {
   if (f.kind === 'western' || f.kind === 'wyvern') return kinWyrmSide(k, S, f, base, has, C, C2, keepC);
-  const W = 32, H = 32, GY = 30, p = painter(W, H), fly = base === 'fly0' || base === 'fly1', fu = base === 'fly0';
+  const W = 32, H = 32, GY = 30, p = painter(W, H), bt = /^beat(\d)$/.exec(base), fly = base === 'fly0' || base === 'fly1' || !!bt;
+  // `lift` where the wings are, 1 up to -1 down; `gait` how far round its stride it is
+  const bw = bt ? bt[1] / KIN_BEATS * Math.PI * 2 : 0, lift = bt ? Math.cos(bw) : base === 'fly1' ? -1 : 1, gait = kinStep(base), bob = gait != null && Math.abs(Math.sin(gait)) > 0.7 ? 1 : 0;
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0, lying = base === 'lie' || base === 'sleep';
   const d = base === 'walk0' ? 1 : base === 'walk1' ? -1 : 0, leg = base === 'hop' ? Math.max(0.8, f.leg - 1) : f.leg;
   const dk = tone(C, -0.14), wc = f.wc || tone(C, -0.1), lc = f.lc || f.bc || '#d9a05a';
   let bx = 15 + sh, by = lying ? GY - f.bh + 0.6 : GY - leg - f.bh + 1.4, a = fly ? -0.05 : -0.32;
-  if (fly) by -= 1;
+  if (fly) by -= 1 + (bt ? Math.round(Math.sin(bw)) : 0);   // it rides up as the wings come down
+  by -= bob * 0.6;
   let hx = bx + f.bw * 0.5, hy = by - f.bh * 0.7 - f.hh * 0.35;
   if (fly) { hx = bx + f.bw * 0.75; hy = by - f.hh * 0.6; }
   // (2026-12-20, Zoe's references) a toucan perches upright, its head on top of a tall body and its tail hanging
@@ -12818,14 +12848,20 @@ function kinBirdSide(k, S, f, base, has, C, C2, keepC) {
   if (base === 'sniff') { hx += 1.4; hy += 2.6; a += 0.3; }
   if (base === 'bow') { a += 0.5; hy += 1.8; hx += 0.6; }
   if (base === 'sleep') { hy += 1.2; hx -= 0.6; }
+  if (gait != null) hx += Math.sin(gait * 2) * 0.6;   // the nod of a bird walking
   const sx = bx + 0.4, sy = by - f.bh * 0.55;
   // the far wing, spread in flight
   const mantle = con && !fly && !lying && (has('happy') || wag);
-  if (fly) kinWing(p, f, sx + 0.6, sy, fu, tone(wc, -0.12), KR.far, con ? 1.15 : 0.85);
+  if (fly) kinWing(p, f, sx + 0.6, sy, lift, tone(wc, -0.12), KR.far, con ? 1.15 : 0.85);
   // a happy condor lifts its wings up into a V, as the reference holds them
-  if (mantle) kinWing(p, f, sx + 1.6, sy - 0.4, true, tone(wc, -0.12), KR.far, 1);
+  if (mantle) kinWing(p, f, sx + 1.6, sy - 0.4, 1, tone(wc, -0.12), KR.far, 1);
   // the far leg
-  if (!lying && !fly) p.line(bx + 1.4, by + f.bh * 0.7, bx + 1.4 - d, GY - 0.5, 1, tone(lc, -0.15), KR.far);
+  const step = (x, ph, w, c, r, foot) => {
+    const [g, l] = kinGait(gait + ph), fx = x + g * 1.7, fy = GY - 0.5 - Math.round(l * 1.5);
+    p.line(x, by + f.bh * 0.7, fx, fy, w, c, r); p.line(fx - 0.6, fy, fx + 1.6, fy, 1, foot, r);
+  };
+  if (gait != null) step(bx + 1.2, Math.PI, 1, tone(lc, -0.15), KR.far, tone(lc, -0.15));
+  else if (!lying && !fly) p.line(bx + 1.4, by + f.bh * 0.7, bx + 1.4 - d, GY - 0.5, 1, tone(lc, -0.15), KR.far);
   // the tail
   const tx = bx - f.bw * 0.6, ty = by + 0.2, tl = f.tail;
   if (tl === 'hang' && !fly && !lying) p.poly([[bx - 1.4, by + 1.4], [bx - 3.4, by + 0.6], [bx - 5, GY - 0.4], [bx - 2.6, GY - 0.4]], tone(C, -0.06), KR.tail);
@@ -12842,19 +12878,21 @@ function kinBirdSide(k, S, f, base, has, C, C2, keepC) {
     p.ell(rx, ry, 2.2, 2.4, tone(C, -0.08), KR.body); kinFringe(p, rx, ry, 2.2, 2.4, 7, tone(C, -0.08), KR.body, Math.PI * 0.9, Math.PI * 2.3, 11);
   }
   // the near leg, the wing
-  if (!lying && !fly) { p.line(bx, by + f.bh * 0.7, bx + d, GY - 0.5, f.leg < 2 ? 2 : 1, f.leg < 2 ? C : lc, KR.near); p.line(bx + d - 0.4, GY - 0.5, bx + d + 1.6, GY - 0.5, 1, lc, KR.near); }
-  if (fly) kinWing(p, f, sx, sy + 0.2, fu, wc, KR.near, con ? 1.3 : 1);
-  else if (mantle) kinWing(p, f, sx, sy, true, wc, KR.near, 1.15);
+  if (gait != null) step(bx, 0, f.leg < 2 ? 2 : 1, f.leg < 2 ? C : lc, KR.near, lc);
+  else if (!lying && !fly) { p.line(bx, by + f.bh * 0.7, bx + d, GY - 0.5, f.leg < 2 ? 2 : 1, f.leg < 2 ? C : lc, KR.near); p.line(bx + d - 0.4, GY - 0.5, bx + d + 1.6, GY - 0.5, 1, lc, KR.near); }
+  if (fly) kinWing(p, f, sx, sy + 0.2, lift, wc, KR.near, con ? 1.3 : 1, f.band ? C2 : null);
+  else if (mantle) kinWing(p, f, sx, sy, 1, wc, KR.near, 1.15);
   else if (con) {
     // the folded wing, long past the tail, a white bar across it (an adult's mark)
     p.ell(bx - 0.6, by - 0.2, f.bw * 0.85, f.bh * 0.62, wc, KR.near, -0.12);
     p.poly([[bx - f.bw * 0.5, by - 0.8], [bx - f.bw - 3.2, by + 1.6], [bx - f.bw * 0.4, by + 1.6]], tone(wc, -0.06), KR.near);
     if ((f.parts || []).includes('bar')) kinTint(p, [KR.near], (x, y) => Math.abs(y - (by - 0.6 + (bx - x) * 0.12)) < 0.6 && x > bx - f.bw * 0.7 && x < bx + f.bw * 0.6, '#f0ebe2');
-  } else if (tou) p.ell(bx - 0.8, by + 0.2, f.bw * 0.72, f.bh * 0.72, wc, KR.near, a + 0.2);
+  } else if (tou) p.ell(bx - 0.8, by + 0.2, f.bw * 0.72, f.bh * 0.72, wc, KR.near, a + 0.2), kinPlumes(p, KR.near, wc, bx - 0.8, by + 0.6, a + 0.4);
   else {
     const open = has('happy') || wag;
     p.ell(bx - 0.6, by - 0.2, f.bw * 0.66, f.bh * 0.5, wc, KR.near, open ? -0.85 : -0.25);
     p.poly([[bx - f.bw * 0.6, by - 0.4], [bx - f.bw - 0.8, by + 0.8], [bx - f.bw * 0.5, by + 1.2]], tone(wc, -0.06), KR.near);
+    kinPlumes(p, KR.near, wc, bx - 0.6, by - 0.2, open ? -0.85 : -0.25, f.band ? C2 : null);
   }
   // the head
   p.ell(hx, hy, f.hw, f.hh, C, KR.head);
@@ -12902,15 +12940,30 @@ function kinBirdSide(k, S, f, base, has, C, C2, keepC) {
   if (f.ring) { const ex = Math.round(hx + f.hw * 0.32), ey = Math.round(hy - 0.6); for (const [a2, b2] of [[-1, 0], [-1, 1], [1, 0], [1, 1], [0, -1], [0, 2]]) p.put(ex + a2, ey + b2, f.ring, KR.dot); keepC.push(f.ring); }
   if (parts.includes('facepatch')) { kinTint(p, [KR.head], (x, y) => inE(x, y, hx + f.hw * 0.35, hy + 0.3, f.hw * 0.55, f.hh * 0.55), '#f6f2ea'); p.put(hx + f.hw * 0.2, hy + 1.6, C, KR.dot); p.put(hx + f.hw * 0.45, hy + 1.8, C, KR.dot); }
   kinFaceSide(p, k, S, has, hx + f.hw * 0.32, hy - 0.6, C, keepC, mouth);
-  kinWearAt(p, k, { neck: [hx - f.hw * 0.6, hy + f.hh * 0.75, hx + f.hw * 0.3, hy + f.hh + 0.2], top: [hx - 0.2, top + 1.6, f.hw * 0.8], ear: [hx - f.hw * 0.3, top + 0.8] }, keepC);
+  kinWearAt(p, k, { neck: [hx - f.hw * 0.6, hy + f.hh * 0.75, hx + f.hw * 0.3, hy + f.hh + 0.2], top: [hx - 0.2, top + (con ? 0.2 : 1.6), f.hw * 0.8], ear: [hx - f.hw * 0.3, top + 0.8] }, keepC);
   keepC.push('#d8443a', '#f08a4a', '#f6f2ea', '#8ac44a', '#f28a2c', '#e0443a', tone(bc, -0.45), tone(C, -0.4), '#f2d45a', KIN_HORN);
-  return p;
+  return kinLit(p, [], {});
 }
-// a wing spread from the shoulder (x, y): up, or down; its feathers ending in a ragged edge
-function kinWing(p, f, x, y, up, c, r, sc) {
-  const s = (v) => v * sc, tip = up ? [x - s(3.2), y - s(7.4)] : [x - s(4.2), y + s(5.4)];
-  p.poly([[x + s(1.6), y + 0.4], [tip[0], tip[1]], [x - s(4.6), y + s(up ? -2.6 : 3)], [x - s(2.4), y + s(1.2)]], c, r);
-  for (let i = 1; i <= 2; i++) p.put(tip[0] - s(0.4) * i, tip[1] + s(up ? 1.4 : -1.2) * i, tone(c, -0.15), r);
+// a wing spread from the shoulder (x, y), `lift` 1 right up to -1 right down, level in between: small feathers along its
+// front, the long ones behind darker, each with its edge; `band` a macaw's bright row between them
+function kinWing(p, f, x, y, lift, c, r, sc, band = null) {
+  const s = (v) => v * sc, flat = 1 - Math.abs(lift), A = [x + s(1.8), y + 0.3], T = [x - s(2.8 + flat * 3.6), y - s(lift > 0 ? 8.2 * lift : 6 * lift)];
+  const edge = [A, T, [T[0] - s(2), T[1] + s(lift * 1.5 + 0.8)], [x - s(5), y + s(0.8 - lift * 2.2)], [x - s(2.2), y + s(1.6)]], L = Math.hypot(T[0] - A[0], T[1] - A[1]) || 1, ux = (T[0] - A[0]) / L, uy = (T[1] - A[1]) / L;
+  p.poly(edge, c, r); p.line(A[0], A[1], T[0], T[1], 1, c, r);
+  kinTint(p, [r], (px, py) => p.inPoly(edge, px, py), (px, py, col) => {
+    if (col !== c) return null;
+    const v = Math.abs((px - A[0]) * uy - (py - A[1]) * ux) / sc, u = (px - A[0]) * ux + (py - A[1]) * uy;
+    return v < 1.5 ? null : band && v < 2.5 ? band : tone(c, Math.round(u) % 2 ? -0.16 : -0.27);
+  });
+}
+// a folded wing's feathers, on what's drawn in `c`: small ones over the shoulder, the long ones laid under them
+function kinPlumes(p, r, c, x, y, a, band = null) {
+  const sa = Math.sin(a), ca = Math.cos(a), under = tone(c, -0.06);
+  kinTint(p, [r], () => true, (px, py, col) => {
+    if (col !== c && col !== under) return null;
+    const dx = px - x, dy = py - y, v = dy * ca - dx * sa, u = Math.round(dx * ca + dy * sa) + 40;
+    return v < -0.4 ? null : v < 0.6 ? band || (u % 2 ? null : tone(c, -0.14)) : tone(c, u % 3 ? -0.16 : -0.27);
+  });
 }
 // THE BIRD, FACING YOU: sit (stood for you), beg (wings up), belly (wings out wide, all fluffed up)
 function kinBirdFront(k, S, f, base, has, C, C2, keepC) {
@@ -12931,9 +12984,16 @@ function kinBirdFront(k, S, f, base, has, C, C2, keepC) {
   const wc = f.wc || tone(C, -0.1);
   for (const dd of [-1, 1]) {
     const x = cx + dd * f.bw * 0.82;
-    if (up) p.poly([[x - dd * 0.6, byF - 1], [x + dd * 4.6, byF - f.bh - 4], [x + dd * 2, byF + 1]], wc, KR.near);
-    else if (wide) p.poly([[x - dd * 0.6, byF - 1.4], [x + dd * 5.4, byF + 0.6], [x + dd * 1.4, byF + 2.6]], wc, KR.near);
+    if (up) p.poly([[x - dd, byF - 1.4], [x + dd * 1.6, byF - f.bh - 3.4], [x + dd * 3.6, byF - f.bh - 4], [x + dd * 4.8, byF - f.bh - 1.6], [x + dd * 4, byF - 0.6], [x + dd * 0.4, byF + 2]], wc, KR.near);
+    else if (wide) p.poly([[x - dd, byF - 2.2], [x + dd * 3.4, byF - 2.6], [x + dd * 6, byF - 1], [x + dd * 5.6, byF + 1], [x + dd * 3.6, byF + 2.4], [x + dd * 0.4, byF + 2.8]], wc, KR.near);
     else p.ell(x, byF + 0.4, 1.4, f.bh * 0.66, wc, KR.near, dd * 0.22);
+    // its feathers: the long ones out along the edge of an open wing, at the foot of a folded one
+    const near = (y2) => y2 > byF + (f.band ? -0.4 : 0.6);
+    kinTint(p, [KR.near], (x2) => Math.sign(x2 - cx) === dd, (x2, y2, c) => {
+      if (c !== wc) return null;
+      const out = up ? Math.abs(x2 - x) - (byF - y2) * 0.24 : wide ? Math.abs(x2 - x) * 0.6 + (y2 - byF) * 0.9 : near(y2) ? 2 : 0;
+      return out < 0.8 ? null : f.band && out < 1.8 || (f.band && !up && !wide && y2 < byF + 0.8) ? C2 : tone(wc, (up ? y2 : x2) % 2 ? -0.16 : -0.26);
+    });
   }
   // the head
   p.ell(cx, hyF, f.hw + 0.4, f.hh, C, KR.head);
@@ -12983,129 +13043,239 @@ function kinBirdFront(k, S, f, base, has, C, C2, keepC) {
   else kinBeakFront(p, f, cx, hyF - 0.2, has);
   if (open && my == null && (b === 'big' || b === 'rainbow')) p.put(cx + 1, hyF + 1.6, KIN_MOUTH, KR.dot);
   kinFaceFront(p, k, S, wide ? (m) => m === 'happy' || has(m) : has, cx, hyF - 0.4, dx, C, keepC, my);
-  kinWearAt(p, k, { front: true, neck: [cx - f.hw * 0.55, hyF + f.hh - 0.4, cx + f.hw * 0.55, hyF + f.hh - 0.4], top: [cx, top + 1.8, f.hw * 0.85], ear: [cx - f.hw * 0.55, top + 1.2] }, keepC);
+  kinWearAt(p, k, { front: true, neck: [cx - f.hw * 0.55, hyF + f.hh - 0.4, cx + f.hw * 0.55, hyF + f.hh - 0.4], top: [cx, top + (f.fx === 'condor' ? 0.2 : 1.8), f.hw * 0.85], ear: [cx - f.hw * 0.55, top + 1.2] }, keepC);
   keepC.push('#d8443a', '#f08a4a', '#f6f2ea', '#8ac44a', '#f28a2c', '#e0443a', tone(bc, -0.45), tone(C, -0.4), '#f2d45a', KIN_HORN);
-  return p;
+  return kinLit(p, [], {});
 }
 
-/* LOW TO THE GROUND, SIDE ON, facing right: a gecko with its smile, a bearded dragon's beard, a chameleon's casque
-   and turret eye and curled tail, a tortoise under its dome (head in for the night), a frog folded on its legs */
-function kinLowSide(k, S, f, base, has, C, C2, keepC) {
-  const W = 32, H = 32, GY = 30, p = painter(W, H), kind = f.kind, wag = has('wag') ? 1 : 0;
-  const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, lying = base === 'lie' || base === 'sleep', hop = base === 'hop';
-  const d = base === 'walk0' ? 1 : base === 'walk1' ? -1 : 0, dk = tone(C, -0.14), tort = kind === 'tortoise', frog = kind === 'frog';
-  let bx = 15 + sh, by = lying ? GY - f.bh + 0.4 : GY - f.leg - f.bh + 1.4;
-  let hx = bx + f.bw + f.hw * 0.35 - 1.2, hy = by - f.bh * 0.3;
-  if (base === 'sniff' || base === 'bow') { hy += 1.2; hx += 0.4; }
-  if (tort) { hx = bx + f.bw + 0.8; hy = by + 0.4 - (lying ? 0 : 0.6); if (base === 'sleep') hx -= 2.6; }
-  if (frog) { hx = bx + f.bw * 0.5; hy = by - f.bh * 0.5; if (hop) { by -= 2; hy -= 2.4; hx += 0.6; } }
-  const legs = (r, c, sgn) => {
-    if (lying && !tort) return;
-    for (const [lx, ph] of [[bx + f.bw * 0.5, 1], [bx - f.bw * 0.45, -1]]) {
-      const x = lx + (r === KR.far ? 1.2 : 0), dd = d * ph * sgn;
-      if (tort) p.line(x, by + 0.4, x + dd * 0.6, GY - 0.6, 3, c, r);
-      else if (kind === 'chameleon') p.path([[x, by + 0.6], [x + 0.8 + dd, by + f.bh + 0.8], [x + dd, GY - 0.5]], 2, c, r);
-      else p.path([[x, by + f.bh * 0.4], [x + 1 + dd, by + f.bh + 0.6], [x + 1.6 + dd, GY - 0.5]], 2, c, r);
-    }
+/* LOW TO THE GROUND, redrawn 2026-12-28 (Zoe: "give amphibians reptiles and birds the same facelift weve given the other
+   kin"): heads up on a neck, legs that bend and end in toes, lit as the water Kin are (kinLit), and they walk in
+   KIN_WALKS drawings ('step0' to 'step7'). Three bodies: a lizard's (geckos, the bearded dragon, the chameleon, the
+   salamanders and newts), a tortoise's under a dome of scutes (kinScutes), a frog's or toad's folded on its legs, which
+   goes in leaps ('leap0' to 'leap3': gather, push off, stretch out, reach for the ground; 'hop' is the stretch) */
+// a round limb, neck or tail from a to b, r0 thick to r1
+const kinLimb = (p, a, b, r0, r1, c, r) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 2) + 1; for (let i = 0; i <= n; i++) { const q = i / n, rr = r0 + (r1 - r0) * q; p.ell(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, rr, rr, c, r); } };
+// a shell's scutes on a dome at (cx, base), rx by ry: a rim of small ones, big ones over it, each with a pale heart
+function kinScutes(p, r, cx, base, rx, ry, c) {
+  const cell = (x, y) => {
+    const v = (base - y) / ry, w = Math.sqrt(Math.max(0.02, 1 - v * v)), u = Math.asin(Math.max(-1, Math.min(1, (x + 0.5 - cx) / (rx * w)))) / Math.PI + 0.5;
+    return v < 0.2 ? 'r' + Math.floor(x / 2) % 2 : v > 0.7 ? 't' + Math.floor(u * 3) : 'm' + Math.floor(u * 4 + 0.5);
   };
-  if (frog) {
-    // a frog: the far legs, the tilted body, the big folded hind leg, a thin foreleg
-    const hipX = bx - f.bw * 0.35;
-    if (hop) p.path([[hipX + 1, by + 0.6], [hipX - 3.4, by + 3], [hipX - 5.4, GY - 0.5]], 2, dk, KR.far);
-    p.ell(bx, by, f.bw * 0.72, f.bh + 0.6, C, KR.body, -0.25);
-    if (hop) { p.path([[hipX, by + 0.4], [hipX - 3.6, by + 2.2], [hipX - 6, GY - 1]], 3, C, KR.near); p.line(bx + f.bw * 0.6, by + 1, bx + f.bw + 1.6, by + 2.6, 2, C, KR.near); }
-    else if (!lying) { p.ell(hipX, by + f.bh * 0.4, 2.6, 1.8, C, KR.near, 0.4); p.line(hipX + 0.6, GY - 0.5, hipX + 3.2 + d * 0.5, GY - 0.5, 2, C, KR.near); p.line(bx + f.bw * 0.55, by + 0.6, bx + f.bw * 0.6 - d * 0.4, GY - 0.5, 2, C, KR.near); }
-    else p.ell(hipX, GY - 1.4, 2.6, 1.4, C, KR.near);
-    p.ell(hx, hy, f.hw, f.hh * 0.72, C, KR.head);
-    p.ell(hx + 0.6, hy - f.hh * 0.6, 1.7, 1.6, C, KR.ear);
-  } else {
-    // the tail
-    const tx = bx - f.bw + 0.8, ty = by + 0.2, tl = f.tail;
-    if (tl === 'fat') p.path([[tx + 1, ty], [tx - 2, ty + 0.6], [tx - 4.6, ty + 1.4 - wag]], (i) => (i === 1 ? 4 : 2), C, KR.tail);
-    else if (tl === 'curl') p.path([[tx + 1, ty], [tx - 2, ty + 1], [tx - 3, ty + 3], [tx - 2, ty + 4.4], [tx - 0.8, ty + 3.6]], (i) => (i < 3 ? 2 : 1), C, KR.tail);
-    else if (tl === 'tiny') p.line(tx + 0.6, ty + 1, tx - 0.8, ty + 1.6, 1, C, KR.tail);
-    else p.path([[tx + 1, ty], [tx - 2.4, ty + 1.2], [tx - 5, GY - 1.2 - wag * 0.5], [tx - 7.4, GY - 1 - wag]], (i) => [0, 3, 2, 1][i], C, KR.tail);
-    legs(KR.far, dk, -1);
-    if (tort) {
-      p.ell(bx, by + 0.6, f.bw - 0.6, f.bh, C, KR.body);
-      p.ell(hx, hy, f.hw, f.hh * 0.8, C, KR.head);
-      kinDome(p, bx, by + f.bh * 0.6, f.bw + 0.4, f.bh * 1.7 + 0.6, by + f.bh * 0.6, C2, KR.ear);
-    } else {
-      p.ell(bx, by, f.bw, f.bh, C, KR.body);
-      legs(KR.near, C, 1);
-      if (lying) for (const lx of [bx + f.bw * 0.55, bx - f.bw * 0.4]) p.line(lx, GY - 0.5, lx + 2.4, GY - 0.5, 2, C, KR.near);
-      p.ell(hx, hy, f.hw, f.hh * 0.8, C, KR.head);
-      p.ell(hx + f.hw * 0.55, hy + 0.5, f.hw * 0.6, f.hh * 0.55, C, KR.head);
-      if (kind === 'beardie') { for (let i = 0; i < 3; i++) p.poly([[hx - 1.6 + i * 1.4, hy + f.hh * 0.6], [hx - 1 + i * 1.4, hy + f.hh + 0.8], [hx - 0.2 + i * 1.4, hy + f.hh * 0.6]], tone(C, -0.2), KR.head); for (let x = bx - f.bw * 0.6; x < bx + f.bw * 0.7; x += 2) p.put(x, by - f.bh + 0.2, tone(C, -0.14), KR.body); }
-      if (kind === 'chameleon') p.poly([[hx - f.hw * 0.7, hy - 0.6], [hx - f.hw * 0.2, hy - f.hh - 1.6], [hx + f.hw * 0.4, hy - f.hh * 0.6]], C, KR.head);
-      if ((f.parts || []).includes('crest')) { for (const x of [hx - 0.6, hx + 0.8, hx + 2]) p.put(x, hy - f.hh * 0.8 - 0.6, C, KR.head); for (let x = bx - f.bw * 0.4; x < bx + f.bw * 0.8; x += 2.2) p.put(x, by - f.bh - 0.4, C, KR.body); }
-    }
-    if (tort) legs(KR.near, C, 1);
+  kinTint(p, [r], () => true, (x, y, col) => {
+    if (col !== c) return null;
+    const a = cell(x, y);
+    if (a[0] === 'r') return tone(c, a === 'r0' ? 0.1 : -0.1);
+    if (cell(x - 1, y) !== a || cell(x, y + 1) !== a) return tone(c, -0.24);
+    return cell(x + 1, y) === a && cell(x, y - 1) === a && cell(x - 2, y) === a ? tone(c, 0.16) : null;
+  });
+}
+// the skin's markings, the same ones on every low body; `o` is where they are counted from, `hd` the head
+// (never on its eyes, `eyes` where they are)
+function kinSkin(p, k, C, C2, o, hd, eyes, front) {
+  const eye = (x, y) => eyes.some(([a, b]) => Math.abs(x - Math.round(a)) < 3 && Math.abs(y - Math.round(b)) < 3);
+  const P = k.pattern, [bx, by, bw, bh] = o, [hx, hy, hw, hh] = hd, all = [KR.body, KR.head, KR.tail, KR.near];
+  const only = (c) => (x, y, col) => (col === C || col === tone(C, -0.14) ? c : null);
+  const bold = ['Frog', 'Toad', 'Salamander'].includes(k.species);
+  if (P === 'spots') kinTint(p, all, (x, y) => (kinFleck(x, y, bx, by, 77, 0.6) || (bold && kinFleck(x, y - 1, bx, by, 77, 0.1))) && !eye(x, y) && !(front && Math.abs(x - hx) < 1.5 && y > hy - 1), only(C2));
+  // warts are bumps: the second colour, a lit one over each
+  else if (P === 'warts') { kinTint(p, all, (x, y) => kinFleck(x, y, bx, by, 91, 0.2) && !eye(x, y), only(C2)); kinTint(p, [KR.body, KR.near], (x, y) => kinFleck(x, y + 1, bx, by, 91, 0.2) && !kinFleck(x, y, bx, by, 91, 0.2), only(tone(C, 0.16))); }
+  else if (P === 'stripes') {
+    if (front) kinTint(p, [KR.head], (x, y) => Math.abs(x - Math.round(hx)) === 2 && y < hy - 0.2, only(C2));
+    else { kinTint(p, [KR.body, KR.tail], (x, y) => p.reg[(y - 1) * p.W + x] !== p.reg[y * p.W + x] || y === Math.round(by + 0.4), only(C2)); kinTint(p, [KR.head], (x, y) => y === Math.round(hy - hh * 0.35) && x < hx - 0.5, only(C2)); }
+  } else if (P === 'bands') {
+    if (front) kinTint(p, [KR.tail, KR.body], (x, y) => (x > bx + bw * 0.7 ? (x + 60) % 4 < 2 : false), only(C2));
+    else kinTint(p, [KR.body, KR.tail], (x, y) => (x - Math.round(bx) + 60) % 5 < 2 && y < by + bh * 0.5, only(C2));
+    if (front) kinTint(p, [KR.head], (x, y) => y < hy - hh * 0.35 && Math.abs(x - Math.round(hx)) < 2, only(C2));
+  } else if (P === 'belly') {
+    if (front) { kinTint(p, [KR.body], (x, y) => inE(x, y, bx + 0.5, by + 0.6, bw * 0.74, bh), only(C2)); kinTint(p, [KR.head], (x, y) => y > hy + hh * 0.34 && Math.abs(x - hx) < hw * 0.8, only(C2)); }
+    else { kinTint(p, [KR.body], (x, y) => { const n = y + 2 < p.H ? p.reg[(y + 2) * p.W + x] : -1; return y > by && (n !== KR.body || y > by + bh * 0.45); }, only(C2)); kinTint(p, [KR.head], (x, y) => y > hy + hh * 0.3, only(C2)); }
   }
-  // the coat
-  const P = k.pattern;
-  if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.tail], (x, y) => kinFleck(x, y, bx, by, 77, 0.6), C2);
-  // two lines from the nose to the tail
-  else if (P === 'stripes') { const at = Math.round(by - f.bh * 0.35); kinTint(p, [KR.body, KR.tail], (x, y) => y === at || (y === at + 1 && x < bx - f.bw * 0.5), C2); kinTint(p, [KR.head], (x, y) => y === Math.round(hy - f.hh * 0.35) && x < hx - 0.5, C2); }
-  else if (P === 'warts') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => hash(x, y, 91) < 0.2, C2);
-  else if (P === 'bands') kinTint(p, [KR.body, KR.tail], (x, y) => (x - Math.round(bx) + 60) % 5 < 2 && y < by + f.bh * 0.45, C2);
-  else if (P === 'belly') { kinTint(p, [KR.body], (x, y) => y > by + 0.6, C2); kinTint(p, [KR.head], (x, y) => y > hy + 1, C2); }
-  else if (P === 'shell') kinTint(p, [KR.ear], (x, y) => (x + ((y >> 1) & 1) * 2) % 4 === 0 || y % 3 === 0 || y >= Math.round(by + f.bh * 0.6), (x, y, c) => tone(c, -0.2));
-  // the face: an eye (a chameleon's in its turret), its smile
-  let ex = hx + f.hw * 0.15, ey = hy - f.hh * 0.35;
-  if (frog) { ex = hx + 0.6; ey = hy - f.hh * 0.75; }
-  if (kind === 'chameleon') p.ell(ex, ey + 0.4, 1.7, 1.7, tone(C, 0.08), KR.ear);
-  if (tort && base === 'sleep') ey = -10;
-  else {
-    const smile = tone(C, -0.4);
-    if (!tort) for (let x = Math.round(hx - (frog ? 0.4 : 0)); x <= Math.round(hx + f.hw * 0.9); x++) p.put(x, Math.round(hy + f.hh * (frog ? 0.2 : 0.3)) - (x >= Math.round(hx + f.hw * 0.8) ? 1 : 0), smile, KR.dot);
-    kinFaceSide(p, k, S, has, ex, ey, C, keepC, [hx + f.hw * 0.7, hy + f.hh * 0.45]);
+}
+function kinLowSide(k, S, f, base, has, C, C2, keepC) {
+  const W = 32, H = 32, GY = 30, p = painter(W, H), kind = f.kind, wag = has('wag') ? 1 : 0, parts = f.parts || [];
+  const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, lying = base === 'lie' || base === 'sleep', nod = base === 'sniff' || base === 'bow';
+  const w = kinStep(base) ?? (base === 'walk0' ? 0 : base === 'walk1' ? Math.PI : null), dk = tone(C, -0.14), tort = kind === 'tortoise', frog = kind === 'frog', cham = kind === 'chameleon';
+  const sway = w == null ? 0 : Math.sin(w), bob = w != null && Math.abs(sway) > 0.7 ? 1 : 0;
+  let bx = 15 + sh, by, hx, hy, ex, ey, top, neck, hw = f.hw, hh = f.hh;
+  if (frog) {
+    const lp = /^leap(\d)$/.exec(base), q = lp ? +lp[1] : base === 'hop' ? 2 : -1, air = q > 0, big = f.bw / 6.4;
+    bx = 14 + sh;
+    // the rump, the chest: sat up on its hands, flat to the ground, or strung out in the air
+    const R = q === 1 ? [bx - 1.4, GY - 5.4] : q === 2 ? [bx - 1.6, GY - 6.6] : q === 3 ? [bx - 1.4, GY - 6.8] : [bx - 2.6, GY - 3.2 + (q === 0 ? 0.4 : 0)];
+    const T = q === 1 ? [bx + 3, GY - 9] : q === 2 ? [bx + 3.6, GY - 7.8] : q === 3 ? [bx + 3.6, GY - 6.2] : lying || q === 0 ? [bx + 2.4, GY - 3.6] : nod ? [bx + 2.4, GY - 4.2] : [bx + 1.8, GY - 5.2];
+    hx = T[0] + 2.6; hy = T[1] - (air ? 0.8 : lying ? 0.8 : 1.8); by = (R[1] + T[1]) / 2;
+    // a hind leg: thigh, shin, a long foot
+    const hind = (c, r, o) => {
+      const at = (x, y) => [x + o, y - o * 0.3];
+      if (q === 1) { p.path([at(R[0], R[1] + 0.6), at(R[0] - 2.2, GY - 3.4), at(R[0] - 3.6, GY - 1)], 2, c, r); p.line(...at(R[0] - 5, GY - 0.5), ...at(R[0] - 3, GY - 0.5), 1, c, r); }
+      else if (q === 2) { p.path([at(R[0], R[1] + 0.8), at(R[0] - 3.4, R[1] + 1.8), at(R[0] - 6.4, R[1] + 3.8)], (i) => (i === 1 ? 3 : 2), c, r); p.line(...at(R[0] - 6.8, R[1] + 4.4), ...at(R[0] - 9, R[1] + 5.4), 1, c, r); }
+      else if (q === 3) { p.ell(...at(R[0] - 0.4, R[1] + 1.8), 2.8, 1.8, c, r, 0.5); p.path([at(R[0] - 1.8, R[1] + 3), at(R[0] + 0.6, R[1] + 4.4), at(R[0] + 2.6, R[1] + 4.6)], 1, c, r); }
+      else { p.ell(...at(R[0] - 0.2, GY - 3), 3.2 * big, 2.1, c, r, -0.45); p.line(...at(R[0] - 1.6, GY - 0.5), ...at(R[0] + 3.4, GY - 0.5), 1, c, r); p.line(...at(R[0] - 1.8, GY - 1.4), ...at(R[0] + 0.6, GY - 1.4), 1, c, r); }
+    };
+    const fore = (c, r, o) => {
+      const s = [T[0] + 0.6 + o, T[1] + 1.8];
+      if (q === 1 || q === 2) { p.line(s[0], s[1], s[0] - 1.4, s[1] + 2.4, 2, c, r); p.put(s[0] - 2.4, s[1] + 2.8, c, r); }
+      else if (q === 3) { p.path([s, [s[0] + 2, s[1] + 2], [s[0] + 2.6, GY - 0.8]], 2, c, r); p.put(s[0] + 4, GY - 0.8, c, r); }
+      else if (lying || q === 0) p.line(s[0] + 0.4, GY - 0.5, s[0] + 3, GY - 0.5, 1, c, r);
+      else { p.path([s, [s[0] - 0.4, GY - 2.4], [s[0] + 0.8, GY - 0.8]], 2, c, r); p.line(s[0] + 0.4, GY - 0.5, s[0] + 2.6, GY - 0.5, 1, c, r); }
+    };
+    fore(dk, KR.far, 1.6); if (air) hind(dk, KR.far, 1.4);
+    kinLimb(p, R, T, 2.9 * big, 2.7 * big, C, KR.body);
+    p.ell(hx, hy, hw * 0.92, hh * 0.7, C, KR.head);
+    fore(C, KR.near, 0); hind(C, KR.near, 0);
+    ex = hx + 0.8; ey = hy - hh * 0.72; top = hy - hh * 0.55;
+    p.ell(Math.round(ex), Math.round(ey), 2.3, 1.7, C, KR.ear);
+    neck = [hx - hw * 0.8, hy + 0.4, hx - hw * 0.2, hy + hh * 0.8];
+  } else if (tort) {
+    const bs = GY - (lying ? 0.8 : 2.6) - bob * 0.6, rx = f.bw + 0.9, ry = 6.3;
+    bx = 13.6 + sh; by = bs - 2;
+    const inn = base === 'sleep';
+    hx = bx + rx + (inn ? -1.6 : 2); hy = bs - (lying ? 1.4 : nod ? 0.8 : 3) + (has('happy') && !nod ? -0.6 : 0); hw = 3; hh = 2.8;
+    const leg = (x, ph, c, r) => {
+      if (lying) { if (!inn) p.ell(x + 0.8, GY - 0.8, 1.8, 0.9, c, r); return; }
+      const [g, l] = w == null ? [0, 0] : kinGait(w + ph), fx = x + g * 1.3, fy = GY - 1.8 - l;
+      kinLimb(p, [x, bs - 0.4], [fx, fy], 1.5, 1.4, c, r); const T = Math.round(GY - 0.5 - l); p.line(fx - 1, T, fx + 1.4, T, 1, c, r); p.put(fx + 1.4, T, tone(c, 0.3), r); p.put(fx - 0.4, T, tone(c, 0.3), r);
+    };
+    leg(bx + 5.2, Math.PI, dk, KR.far); leg(bx - 2.8, 0, dk, KR.far);
+    p.poly([[bx - rx + 1.2, bs - 1], [bx - rx - 1.6, bs + 0.4 - wag], [bx - rx + 1.4, bs + 0.8]], C, KR.tail);
+    p.ell(bx, bs, rx - 1, 1.6, tone(C, 0.12), KR.body);
+    leg(bx + 3.6, 0, C, KR.near); leg(bx - 4.4, Math.PI, C, KR.near);
+    kinLimb(p, [bx + rx - 2, bs - 0.8], [hx - 0.6, hy + 0.8], 1.7, 1.5, C, KR.head);
+    p.ell(hx, hy, hw, hh * 0.86, C, KR.head);
+    kinDome(p, bx, bs, rx, ry, bs, C2, KR.ear);
+    kinScutes(p, KR.ear, bx, bs, rx, ry, C2);
+    ex = hx + 0.6; ey = inn ? -10 : hy - 0.8; top = hy - hh * 0.8;
+    neck = [hx - hw * 0.8, hy + 0.6, hx - hw * 0.4, hy + hh * 0.9];
+  } else {
+    // A LIZARD: the spine from the tail's tip to the nose
+    by = lying ? GY - f.bh + 0.4 : GY - f.leg - f.bh + 0.6 - bob * 0.5;
+    const Hp = [bx - f.bw * 0.52, by + 0.3], Ch = [bx + f.bw * 0.42, by - (lying ? 0 : 0.7)], r0 = f.bh * 0.92, r1 = f.bh * 0.96;
+    hx = bx + f.bw + 0.4 + sway * 0.4; hy = by - (lying ? 0.5 : 2.1) + (base === 'sleep' ? 0.7 : 0);
+    if (nod) { hy += 2.4; hx += 0.5; }
+    // the tail, in its own shape, swinging against the step
+    const tx = Hp[0] - r0 * 0.5, ty = Hp[1], sw = sway * 0.8 + wag * 1.2, tl = f.tail;
+    if (tl === 'fat') { kinLimb(p, [tx, ty], [tx - 2.4, ty + 0.4], 1.5, 2.1, C, KR.tail); kinLimb(p, [tx - 2.4, ty + 0.4], [tx - 6.4, GY - 1.6 - sw], 2.1, 0.6, C, KR.tail); }
+    else if (cham) {
+      const c0 = [tx - 3.6, ty + 0.6 - wag * 0.6]; let a = null;
+      for (let i = 0; i <= 26; i++) { const t = i / 26, an = -0.9 - t * 7.4, rr = 2.7 * (1 - t * 0.78), q = [c0[0] + Math.cos(an) * rr, c0[1] + Math.sin(an) * rr]; if (a) p.line(a[0], a[1], q[0], q[1], t < 0.4 ? 2 : 1, t > 0.4 ? dk : C, KR.tail); else kinLimb(p, [tx + 1, ty], q, 1.5, 1, C, KR.tail); a = q; }
+    } else {
+      const pts = [[tx + 0.6, ty], [tx - 2.6, ty + 1.2 - sw * 0.2], [tx - 5.4, GY - 1.6 - Math.max(0, sw) * 0.5], [tx - 8, GY - 1.4 - sw]], rs = [r0 * 0.72, 1.5, 1, 0.5];
+      for (let i = 1; i < 4; i++) kinLimb(p, pts[i - 1], pts[i], rs[i - 1], rs[i], C, KR.tail);
+    }
+    const leg = (x, y, ph, fr, c, r) => {
+      if (lying) { p.line(x, GY - 0.5, x + (fr ? 3 : -2.4), GY - 0.5, 1, c, r); if (r === KR.near) p.ell(x, GY - 1.4, 1.5, 1.1, c, r); return; }
+      const [g, l] = w == null ? [fr ? 0.3 : -0.2, 0] : kinGait(w + ph), fx = x + (fr ? 1 : 0.2) + g * 1.9, fy = GY - 0.5 - Math.round(l * 1.5);
+      if (r === KR.near) p.ell(x, y, 1.8, 1.6, c, r);
+      p.path([[x, y + 0.4], [x + (fr ? -0.8 : 1.3) + g * 0.7, (y + fy) / 2 + 0.2 - l * 0.6], [fx, fy]], 2, c, r);
+      p.line(fx, fy, fx + 1.8, fy, 1, c, r); if (cham) p.put(fx - 1, fy, c, r);
+    };
+    leg(Ch[0] + 1.6, Ch[1] + 1, Math.PI, true, dk, KR.far); leg(Hp[0] + 1.6, Hp[1] + 1, 0, false, dk, KR.far);
+    // the back: a chameleon's arched, a crest or a row of spines on the ones that have one
+    if (cham) p.ell(bx - 0.4, by - 0.9, f.bw * 0.82, f.bh + 0.5, C, KR.body);
+    kinLimb(p, Hp, Ch, r0, r1, C, KR.body);
+    kinLimb(p, Ch, [hx - 0.8, hy + 0.6], r1 * 0.86, 2, C, KR.body);
+    if (parts.includes('crest') || kind === 'beardie' || cham) for (let x = Math.round(bx - f.bw * 0.7); x < hx - hw * 0.7; x += 2) for (let y = 1; y < H; y++) if (p.reg[y * W + x] === KR.body) { p.put(x, y - 1, tone(C, kind === 'beardie' ? -0.16 : 0.1), KR.body); break; }
+    // a salamander's grooves down its side, a beardie's fringe of spines along it
+    if (k.species === 'Salamander') kinTint(p, [KR.body], (x, y) => (x - Math.round(bx) + 60) % 3 === 0 && y > by - 0.6 && y < by + 1.8, tone(C, -0.12));
+    leg(Ch[0], Ch[1] + 1.2, 0, true, C, KR.near); leg(Hp[0] + 0.2, Hp[1] + 0.8, Math.PI, false, C, KR.near);
+    if (kind === 'beardie') for (let x = Math.round(Hp[0] + 2.4); x < Ch[0] - 1.4; x += 2) p.put(x, Math.round(by + 1), tone(C, 0.26), KR.near);
+    // the head, a blunt snout on it, and what each wears there
+    if (cham) p.poly([[hx - hw * 0.95, hy + 0.4], [hx - hw * 0.75, hy - hh - 1.6], [hx - hw * 0.35, hy - hh - 1.4], [hx + hw * 0.5, hy - hh * 0.5]], C, KR.head);
+    if (kind === 'beardie') for (let i = 0; i < 4; i++) p.poly([[hx - 2.8 + i * 1.5, hy + hh * 0.4], [hx - 2.5 + i * 1.5, Math.min(GY - 0.4, hy + hh * 1.3 + (has('happy') ? 0.7 : 0))], [hx - 1.1 + i * 1.5, hy + hh * 0.4]], tone(C, -0.34), KR.head);
+    p.ell(hx, hy, hw * 0.92, hh * 0.8, C, KR.head);
+    p.ell(hx + hw * 0.5, hy + 0.6, hw * 0.62, hh * 0.56, C, KR.head);
+    if (kind === 'beardie') { p.put(hx - hw * 0.95, hy - 0.4, tone(C, -0.16), KR.head); p.put(hx - hw * 0.95, hy + 1.4, tone(C, -0.16), KR.head); }
+    if (parts.includes('crest')) for (const x of [hx - 1.6, hx + 0.2, hx + 2]) p.put(x, hy - hh * 0.8 - 0.4 + Math.abs(x - hx) * 0.2, tone(C, 0.1), KR.head);
+    ex = hx + hw * 0.18; ey = hy - hh * 0.3; top = hy - hh * 0.75;
+    if (cham) p.ell(ex, ey + 0.4, 1.9, 1.9, tone(C, 0.1), KR.ear);
+    p.put(hx + hw * 0.98, hy + 0.1, tone(C, -0.4), KR.dot);
+    neck = [hx - hw * 0.85, hy + 0.8, hx - hw * 0.45, hy + hh * 0.95];
+  }
+  if (!tort) kinSkin(p, k, C, C2, [bx, by, f.bw, f.bh], [hx, hy, hw, hh], [[ex, ey]], false);
+  if (!(tort && base === 'sleep')) {
+    const smile = tone(C, -0.4), my = Math.round(hy + hh * (frog ? 0.16 : 0.34));
+    if (!tort) for (let x = Math.round(hx - (frog ? 0.6 : 0)); x <= Math.round(hx + hw * 0.9); x++) p.put(x, my - (x >= Math.round(hx + hw * 0.8) ? 1 : 0), smile, KR.dot);
+    kinFaceSide(p, k, S, has, ex, ey, C, keepC, [hx + hw * 0.7, hy + hh * 0.45]);
     keepC.push(smile);
   }
   kinClaws(p, W, H, [KR.near, KR.far], k, false);
-  kinWearAt(p, k, { neck: [hx - f.hw * 0.75, hy + 0.2, hx - f.hw * 0.4, hy + f.hh * 0.75], top: [hx - 0.2, hy - f.hh * 0.75 + 1, f.hw * 0.75], ear: [hx - f.hw * 0.3, hy - f.hh * 0.7] }, keepC);
-  keepC.push(KIN_POLISH_HEX(k));
-  return p;
+  kinWearAt(p, k, { neck, top: frog ? [ex - 0.4, ey - 1.6, 2.5] : [hx - 0.2, top + 0.8, hw * 0.75], ear: [hx - hw * 0.35, top + 0.4] }, keepC);
+  keepC.push(KIN_POLISH_HEX(k), tone(C, -0.4));
+  for (let i = (GY + 1) * W; i < W * H; i++) { p.reg[i] = -1; p.col[i] = null; }   // (a scarf's end stops at the ground)
+  return kinLit(p, [], {});
 }
 // LOW, FACING YOU: sit, beg (a wave), belly (on its back, feet up)
 function kinLowFront(k, S, f, base, has, C, C2, keepC) {
-  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), kind = f.kind, wag = has('wag') ? 1 : 0;
-  const belly = base === 'belly', beg = base === 'beg', tort = kind === 'tortoise', frog = kind === 'frog', dk = tone(C, -0.14);
-  const byF = GY - (frog ? f.bh + 0.4 : 2.6), hyF = frog ? GY - f.bh - f.hh * 0.6 - 1.4 : tort ? GY - 3.4 : GY - f.bh - f.hh * 0.55 - 0.6;
-  if (!frog && !tort && !belly) p.path([[cx + 2.6, GY - 1.6], [cx + 6, GY - 1], [cx + 9, GY - 1.6 - wag]], (i) => (i === 1 ? 2 : 1), C, KR.tail);
-  if (tort) kinDome(p, cx, GY - 1, f.bw + 0.6, f.bh * 2.4 + 1, GY - 1.6, C2, KR.far);
-  // the legs, out to the sides
-  for (const dd of [-1, 1]) {
-    const x = cx + dd * (frog ? f.bw * 0.55 : f.hw * 0.6);
-    if (belly) p.ell(cx + dd * 3, byF - 3.6, 1.3, 1.4, C, KR.near);
-    else if (tort) p.line(cx + dd * (f.bw * 0.6), GY - 2, cx + dd * (f.bw * 0.6), GY - 0.5, 3, C, KR.near);
-    else if (beg && dd > 0) p.path([[x, GY - 1.8], [x + 1.6, GY - 4.4], [x + 1.4, GY - 6.6]], 2, C, KR.near);
-    else { p.path([[x, GY - 1.4], [x + dd * 2, GY - 0.6]], 2, C, KR.near); if (frog) p.ell(cx + dd * (f.bw * 0.8), GY - 2, 2, 1.6, C, KR.near); }
+  const W = 29, H = 32, GY = 30, cx = 14, p = painter(W, H), kind = f.kind, wag = has('wag') ? 1 : 0, parts = f.parts || [];
+  const belly = base === 'belly', beg = base === 'beg', tort = kind === 'tortoise', frog = kind === 'frog', cham = kind === 'chameleon', dk = tone(C, -0.14), big = f.bw / 6.4;
+  let hw = f.hw + 0.8, hh = f.hh, hyF = belly ? GY - 6.6 : GY - 9, byF = GY - 3.8, bw = 3.9, bh = 3.8, ey, dx;
+  const foot = (x, y, dd, n, c, r) => { p.line(x - (dd < 0 ? n - 1 : 0), y, x + (dd > 0 ? n - 1 : 0), y, 1, c, r); };
+  const up = (dd) => (beg && dd > 0) || belly;
+  if (tort) {
+    // the shell behind, the head out in front of it, two stout forelegs
+    hw = 3.8; hh = 3.7; hyF = GY - 6.4; byF = GY - 2.6;
+    kinDome(p, cx, GY - 1.8, 8, 8.4, GY - 1.8, C2, KR.far);
+    kinScutes(p, KR.far, cx, GY - 1.8, 8, 8.4, C2);
+    p.ell(cx, GY - 2, 5.4, 1.8, tone(C, -0.42), KR.body);
+    for (const dd of [-1, 1]) {
+      const y = up(dd) ? GY - 4.4 : GY - 2;
+      kinLimb(p, [cx + dd * 5, GY - 3.6], [cx + dd * (up(dd) ? 7.4 : 5.4), y], 1.6, 1.5, C, KR.near);
+      if (!up(dd)) { p.line(cx + dd * 5.4 - 1.4, GY - 0.5, cx + dd * 5.4 + 1.4, GY - 0.5, 1, C, KR.near); for (const o of [-1.4, 0, 1.4]) p.put(cx + dd * 5.4 + o, GY - 0.5, tone(C, 0.3), KR.near); }
+    }
+    kinLimb(p, [cx, GY - 2.8], [cx, hyF], 2, 2, C, KR.head);
+  } else if (frog) {
+    hw = f.hw + 1.7; hh = f.hh; hyF = belly ? GY - 6.4 : GY - 7.8; bw = 4.6 * big; bh = 3.7; byF = GY - 3.6;
+    // the folded hind legs out to the sides, long toes
+    for (const dd of [-1, 1]) if (!belly) { p.ell(cx + dd * 6 * big, GY - 2.8, 2.5, 2.1, C, KR.far, dd * 0.5); foot(cx + dd * 5.4 * big, GY - 0.5, dd, 4, C, KR.far); }
+    p.ell(cx, byF, bw, bh, C, KR.body);
+    for (const dd of [-1, 1]) {
+      if (belly) { p.ell(cx + dd * 4.6, GY - 3.4, 1.6, 1.5, C, KR.near); p.put(cx + dd * 6.4, GY - 4.4, C, KR.near); p.put(cx + dd * 6.6, GY - 3, C, KR.near); }
+      else if (up(dd)) { p.path([[cx + dd * 3.6, GY - 4.4], [cx + dd * 6.4, GY - 5.2], [cx + dd * 7.6, GY - 7.8]], 2, C, KR.near); p.put(cx + dd * 6.4, GY - 9.4, C, KR.near); p.put(cx + dd * 8.4, GY - 9.4, C, KR.near); }
+      else { p.line(cx + dd * 3.6 + (dd < 0 ? 1 : 0), GY - 4.4, cx + dd * 3.6 + (dd < 0 ? 1 : 0), GY - 1.4, 2, C, KR.near); foot(cx + dd * 2, GY - 0.5, dd, 3, C, KR.near); }
+    }
+  } else {
+    if (cham) { bw = 3.5; bh = 4.2; }
+    // the tail round to one side, its end up off the ground
+    if (!belly) {
+      if (cham) { let a = [cx + 2.6, GY - 2.4]; for (let i = 0; i <= 24; i++) { const t = i / 24, an = 2.2 - t * 7, rr = 2.6 * (1 - t * 0.75), q = [cx + 8 + Math.cos(an) * rr, GY - 3.6 - wag * 0.6 + Math.sin(an) * rr]; p.line(a[0], a[1], q[0], q[1], t < 0.4 ? 2 : 1, t > 0.4 ? dk : C, KR.tail); a = q; } }
+      else {
+        const fat = f.tail === 'fat', pts = [[cx + 2, GY - 2], [cx + 6, GY - (fat ? 2.2 : 1.6)], [cx + 9.4, GY - 2.4 - wag * 0.4], [cx + 10.8, GY - 5 - wag]], rs = fat ? [1.6, 2, 1.5, 0.6] : [1.8, 1.5, 1.1, 0.5];
+        for (let i = 1; i < 4; i++) kinLimb(p, pts[i - 1], pts[i], rs[i - 1], rs[i], C, KR.tail);
+      }
+      // the hind feet, peeking out behind
+      for (const dd of [-1, 1]) { p.ell(cx + dd * 4.2, GY - 1.6, 1.7, 1.4, dk, KR.far); foot(cx + dd * 4.6, GY - 0.5, dd, 3, dk, KR.far); }
+    }
+    p.ell(cx, byF, bw, bh, C, KR.body);
+    for (const dd of [-1, 1]) {
+      if (belly) { p.ell(cx + dd * 4.2, GY - 3.2, 1.5, 1.4, C, KR.near); p.put(cx + dd * 5.8, GY - 4.4, C, KR.near); }
+      else if (up(dd)) { p.path([[cx + dd * 3, GY - 4.4], [cx + dd * 5.8, GY - 4.8], [cx + dd * 7, GY - 7.4]], 2, C, KR.near); p.put(cx + dd * 6, GY - 9, C, KR.near); p.put(cx + dd * 7.8, GY - 9, C, KR.near); }
+      else { p.path([[cx + dd * 2.8, GY - 4.6], [cx + dd * 3.8, GY - 2.8], [cx + dd * 2.8, GY - 0.8]], 2, C, KR.near); foot(cx + dd * 1.8, GY - 0.5, dd, 3, C, KR.near); }
+    }
   }
-  // the body, the head
-  if (!tort) p.ell(cx, byF, frog ? f.bw * 0.75 : f.bw * 0.55, frog ? f.bh + 0.6 : 2.6, C, KR.body);
-  p.ell(cx, hyF, f.hw + (frog ? 1.6 : tort ? -0.6 : 0.8), f.hh * (frog ? 0.7 : 0.85), C, KR.head);
-  if (frog) for (const dd of [-1, 1]) p.ell(cx + dd * f.hw * 0.7, hyF - f.hh * 0.55, 1.8, 1.6, C, KR.ear);
-  if (kind === 'chameleon') p.poly([[cx - f.hw * 0.6, hyF - f.hh * 0.4], [cx, hyF - f.hh - 2], [cx + f.hw * 0.6, hyF - f.hh * 0.4]], C, KR.head);
-  if (kind === 'beardie') for (let i = -1; i <= 1; i++) p.poly([[cx + i * 1.6 - 0.8, hyF + f.hh * 0.6], [cx + i * 1.6, hyF + f.hh + 1], [cx + i * 1.6 + 0.8, hyF + f.hh * 0.6]], tone(C, -0.2), KR.head);
-  if ((f.parts || []).includes('crest')) for (const dd of [-1, 1]) { p.put(cx + dd * (f.hw * 0.6), hyF - f.hh * 0.8 - 0.6, C, KR.head); p.put(cx + dd * (f.hw * 0.9), hyF - f.hh * 0.6 - 0.6, C, KR.head); }
-  const P = k.pattern;
-  if (P === 'spots') kinTint(p, [KR.body, KR.head, KR.far], (x, y) => kinFleck(x, y, cx, byF, 77, 0.6), C2);
-  else if (P === 'stripes') kinTint(p, [KR.head], (x, y) => Math.abs(x - cx) === 2 && y < hyF + 0.4, C2);
-  else if (P === 'warts') kinTint(p, [KR.body, KR.head, KR.near], (x, y) => hash(x, y, 91) < 0.2, C2);
-  else if (P === 'bands') kinTint(p, [KR.body, KR.tail], (x, y) => y % 3 === 0, C2);
-  else if (P === 'belly' || belly) kinTint(p, [KR.body], (x, y) => inE(x, y, cx, byF + 0.6, f.bw * 0.45, f.bh * 0.7), P === 'belly' ? C2 : tone(C, 0.2));
-  if (tort) kinTint(p, [KR.far], (x, y) => (x + ((y >> 1) & 1) * 2) % 4 === 0 || y % 3 === 0 || y >= GY - 2, (x, y, c) => tone(c, -0.2));
-  // the face: eyes wide apart, a wide smile
-  const dx = frog ? f.hw * 0.7 : kind === 'chameleon' ? f.hw * 0.75 : f.hw * 0.55, ey = frog ? hyF - f.hh * 0.6 : hyF - 0.6;
-  if (kind === 'chameleon') for (const dd of [-1, 1]) p.ell(cx + dd * dx, ey + 0.4, 1.6, 1.6, tone(C, 0.08), KR.ear);
-  const smile = tone(C, -0.4);
-  if (!has('open') && !has('yawn') && !has('chomp') && !tort) for (let x = Math.round(cx - dx + 0.6); x <= Math.round(cx + dx - 0.6); x++) p.put(x, Math.round(hyF + f.hh * 0.3) + (Math.abs(x - cx) < dx * 0.5 ? 1 : 0), smile, KR.dot);
-  kinFaceFront(p, k, S, belly ? (m) => m === 'happy' || has(m) : has, cx, ey, dx, C, keepC, has('open') || has('yawn') || has('chomp') || tort ? hyF + f.hh * 0.35 : null);
+  // the head, a broad muzzle, what each wears there
+  if (cham) p.poly([[cx - hw * 0.62, hyF - 1], [cx - 1, hyF - hh - 2.2], [cx + 1, hyF - hh - 2.2], [cx + hw * 0.62, hyF - 1]], C, KR.head);
+  if (kind === 'beardie') for (let i = -2; i <= 2; i++) p.poly([[cx + i * 1.9 - 1.1, hyF + hh * 0.7], [cx + i * 1.9, hyF + hh * 1.6 - Math.abs(i) * 0.6 + (has('happy') ? 0.7 : 0)], [cx + i * 1.9 + 1.1, hyF + hh * 0.7]], tone(C, -0.34), KR.head);
+  if (frog || tort) p.ell(cx, hyF, hw, hh * (frog ? 0.74 : 0.84), C, KR.head);
+  else { p.ell(cx, hyF + 0.2, hw, hh * 0.86, C, KR.head); p.ell(cx, hyF + 1.6, hw * 0.9, hh * 0.66, C, KR.head); }
+  if (kind === 'beardie') for (const dd of [-1, 1]) for (const [a, b] of [[0.98, -0.8], [1.04, 0.8]]) p.put(cx + dd * hw * a, hyF + b, tone(C, -0.16), KR.head);
+  if (parts.includes('crest')) for (const dd of [-1, 1]) { p.put(cx + dd * hw * 0.46, hyF - hh * 0.84 - 0.6, tone(C, 0.1), KR.head); p.put(cx + dd * hw * 0.82, hyF - hh * 0.62 - 0.6, tone(C, 0.1), KR.head); }
+  dx = frog ? hw * 0.62 : cham ? hw * 0.66 : tort ? 2 : 2.2; ey = frog ? hyF - hh * 0.66 : tort ? hyF - 0.6 : hyF - 0.6;
+  if (frog) for (const dd of [-1, 1]) p.ell(Math.round(cx + dd * dx), Math.round(ey), 2.3, 1.7, C, KR.ear);
+  if (cham) for (const dd of [-1, 1]) p.ell(cx + dd * dx, ey + 0.4, 1.9, 1.9, tone(C, 0.1), KR.ear);
+  if (!tort) {
+    kinSkin(p, k, C, C2, [cx, byF, bw, bh], [cx, hyF, hw, hh], [[cx - dx, ey], [cx + dx, ey]], true);
+    if (belly && k.pattern !== 'belly') kinTint(p, [KR.body], (x, y) => inE(x, y, cx, byF + 0.6, bw * 0.7, bh * 0.8), (x, y, c) => (c === C ? tone(C, 0.2) : null));
+  }
+  const smile = tone(C, -0.4), agape = has('open') || has('yawn') || has('chomp'), md = frog ? hw * 0.5 : dx;
+  if (!agape && !tort) for (let x = Math.round(cx - md); x <= Math.round(cx + md); x++) p.put(x, Math.round(hyF + hh * (frog ? 0.3 : 0.56)) + (Math.abs(x - cx) < md * 0.72 ? 1 : 0), smile, KR.dot);
+  if (!tort) for (const dd of [-1, 1]) p.put(cx + dd, hyF + (frog ? -0.4 : 0.8), tone(C, -0.4), KR.dot);
+  kinFaceFront(p, k, S, belly ? (m) => m === 'happy' || has(m) : has, cx, ey, dx, C, keepC, tort ? hyF + hh * 0.5 : agape ? hyF + hh * 0.4 : null);
   kinClaws(p, W, H, [KR.near], k, belly);
-  kinWearAt(p, k, { front: true, neck: [cx - f.hw * 0.5, hyF + f.hh * 0.75, cx + f.hw * 0.5, hyF + f.hh * 0.75], top: [cx, hyF - f.hh * 0.6 + 1, f.hw * 0.7], ear: [cx - f.hw * 0.5, hyF - f.hh * 0.7] }, keepC);
+  const top = hyF - hh * (frog ? 0.6 : 0.8);
+  kinWearAt(p, k, { front: true, neck: [cx - hw * 0.5, hyF + hh * 0.8, cx + hw * 0.5, hyF + hh * 0.8], top: frog ? [cx, ey - 1.6, 3.4] : [cx, top + 1, hw * 0.62], ear: [cx - hw * 0.45, top + 0.4] }, keepC);
   keepC.push(smile, KIN_POLISH_HEX(k));
-  return p;
+  for (let i = (GY + 1) * W; i < W * H; i++) { p.reg[i] = -1; p.col[i] = null; }   // (a scarf's end stops at the ground)
+  return kinLit(p, [], {});
 }
 
 /* THE CRAB: one view, facing you whichever way it walks (sideways, of course): eyes up on stalks, claws up, three
@@ -13326,15 +13496,15 @@ function kinFlutter(k, S, f, base, has, C, C2, keepC) {
     face(cx + 3.6, cy - 1, 0, '#e8704a', cy + 0.6); hat = [cx + 3, cy - 2.4, 2];
     keepC.push(C2, KIN_GLASS);
   } else if (kind === 'humming') {
-    const wy = sleep ? 0 : fr ? 4.6 : -6;
-    p.poly([[cx - 0.8, cy - 0.6], [cx - 5.2, cy + wy], [cx - 2.4, cy + wy + (fr ? 0.6 : -0.6)]], KIN_GLASS, KR.far);
+    const wy = sleep ? 0 : go(-6, 4.6), wr = Math.sin(fr * Math.PI) * 2, wd = go(-0.7, 0.7);
+    p.poly([[cx - 0.8, cy - 0.6], [cx - 5.2 - wr, cy + wy], [cx - 2.4 - wr, cy + wy + wd * 1.4 + wr * 0.6]], KIN_GLASS, KR.far);
     p.poly([[cx - 2.4, cy + 2.4], [cx - 4.8, cy + 5.6], [cx - 3, cy + 5.8]], tone(C, -0.25), KR.tail);
     p.ell(cx - 0.6, cy + 0.8, 3.2, 2.6, C, KR.body, 0.5);
     kinTint(p, [KR.body], (x, y) => y > cy + 1.4 && x > cx - 2, '#efe6d2');
     p.ell(cx + 2, cy - 2.2, 2.4, 2.2, C, KR.head);
     kinTint(p, [KR.head], (x, y) => y > cy - 1.8 && x > cx + 1, C2);
     p.line(cx + 4.2, cy - 2, cx + 8, cy - 1.4, 1, '#2b2420', KR.ear);
-    if (!sleep) p.poly([[cx - 0.4, cy - 0.2], [cx - 4.2, cy + wy * 0.9], [cx - 1.6, cy + wy * 0.9 + (fr ? 0.8 : -0.8)]], tone(KIN_GLASS, -0.06), KR.near);
+    if (!sleep) p.poly([[cx - 0.4, cy - 0.2], [cx - 4.2 - wr, cy + wy * 0.9], [cx - 1.6 - wr, cy + wy * 0.9 + wd * 1.6 + wr * 0.7]], tone(KIN_GLASS, -0.06), KR.near);
     face(cx + 2.6, cy - 2.8, 0, C, null); hat = [cx + 1.8, cy - 3.8, 2.2];
     keepC.push('#efe6d2', '#2b2420', KIN_GLASS, tone(KIN_GLASS, -0.06));
   } else if (kind === 'bat') {
@@ -13363,7 +13533,7 @@ function kinFlutter(k, S, f, base, has, C, C2, keepC) {
   }
   if (hat) kinWearAt(p, k, { front: kind !== 'dragonfly' && kind !== 'firefly' && kind !== 'humming', top: hat, ear: [hat[0] - hat[2] * 0.5, hat[1] + 0.4] }, keepC);
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, '#e9e2d0', kinIrisHex(k), '#a8664a', '#f6b8c6', '#e8704a');
-  return KIN_BUGS.includes(kind) ? kinLit(p, kind === 'butterfly' || kind === 'moth' ? [KR.far, KR.tail] : []) : p;
+  return kind === 'humming' ? kinLit(p, [], {}) : KIN_BUGS.includes(kind) ? kinLit(p, kind === 'butterfly' || kind === 'moth' ? [KR.far, KR.tail] : []) : p;
 }
 /* THE FARMBOT, redrawn 2026-12-22 (Zoe: "redesign farmbot kin", "bigger more detail better design pls"): the farm's
    crop drone off duty, in the city drone's look (droneO) and about twice its old size, on a canvas of its own. A
@@ -15092,7 +15262,7 @@ const KIN_FLAV = {
 };
 // how high a hopper is after `s` of travel: a bunny's or a frog's little bounce; a jumping spider gathers itself, then leaps
 const kinHop = (k) => kinForm(k)[1].hop || KIN_SPECIES[k.species].hop;
-const kinHopUp = (k, s) => { if (kinHop(k) !== 'leap') return Math.floor(s / 5) % 2 ? 2 : 0; const q = (s / 20) % 1; return q < 0.3 ? 0 : Math.round(Math.sin((q - 0.3) / 0.7 * Math.PI) * 7); };
+const kinHopUp = (k, s) => { if (kinLeapsLow(k)) { const q = kinLeapAt(s); return q < 0.32 ? 0 : Math.round(Math.sin((q - 0.32) / 0.68 * Math.PI) * 5); } if (kinHop(k) !== 'leap') return Math.floor(s / 5) % 2 ? 2 : 0; const q = (s / 20) % 1; return q < 0.3 ? 0 : Math.round(Math.sin((q - 0.3) / 0.7 * Math.PI) * 7); };
 let myKinF = null;
 function newKinF(k, u, v, owner, mine) {
   const seed = strHash(k.id) % 9973;
@@ -15170,7 +15340,7 @@ function stepKinF(F, L, dt) {
     const Z = F.zoom; Z.t += dt;
     const a = Z.a + Z.t * 4.6 * Z.dir, rr = 17 * F.g, gu = Z.cu + Math.cos(a) * rr, gv = Z.cv + Math.sin(a) * rr;
     if (Z.t > Z.d || blocked(gu, gv)) { F.zoom = null; kinPlay(F, R.pant, 'heart'); }
-    else { kinMove(F, gu, gv, RUN * 1.4, dt); F.run = true; if (F.plan === 'float') F.up = 3; else if (F.rig === 'bird') F.wantUp = 7; else if (kinHop(F.k)) F.up = kinHopUp(F.k, Z.t * 40); }
+    else { kinMove(F, gu, gv, RUN * 1.4, dt); F.run = true; if (F.plan === 'float') F.up = 3; else if (F.rig === 'bird') F.wantUp = 7; else if (kinHop(F.k)) F.up = kinHopUp(F.k, kinLeapsLow(F.k) ? F.step : Z.t * 40); }
     F.still = 0; return kinPoseF(F);
   }
   // A TREAT: it comes to sit in front of its Mini, the treat is tossed, caught, munched
@@ -15289,7 +15459,7 @@ function kinPoseF(F, given) {
   // a bird rises to fly and comes down to land, wings beating while it's up
   if (F.rig === 'bird') {
     F.alt = (F.alt || 0) + ((given ? 0 : F.wantUp || 0) - (F.alt || 0)) * Math.min(1, (F.dt || 0.016) * 6);
-    if (F.alt > 0.6 && !given) { F.up = Math.max(F.up, Math.round(F.alt)); pose = 's-fly' + (kinSculpted(F.k) ? Math.floor(F.swimT * 11) % DINO_FLY : Math.floor(F.swimT * 9) % 2); }
+    if (F.alt > 0.6 && !given) { F.up = Math.max(F.up, Math.round(F.alt)); pose = kinFledged(F.k) ? 's-beat' + Math.floor(F.swimT * kinWingRate(F.k)) % KIN_BEATS : 's-fly' + (kinSculpted(F.k) ? Math.floor(F.swimT * 11) % DINO_FLY : Math.floor(F.swimT * 9) % 2); }
   }
   // a leaper caught in the air as it stops comes down to land, never a snap; on the ground it scuttles
   const hop = kinHop(F.k), leap = hop === 'leap';
@@ -15297,8 +15467,8 @@ function kinPoseF(F, given) {
   if (!pose) {
     if (fl) {
       const night = kinNight(), sleeping = !reduce && F.still > (night ? 22 : 60);
-      pose = sleeping ? 's-sleep' : kinSmooth(F.k) && !reduce ? 's-beat' + Math.floor(F.swimT * (kinBug(F.k) ? (F.moving ? 24 : 9) : F.moving ? 14 : 7)) % KIN_BEATS + blink : 's-swim' + (reduce ? 0 : kinSculpted(F.k) ? Math.floor(F.swimT * (F.moving ? 11 : 5)) % DINO_SWIM : Math.floor(F.swimT * (F.moving ? 6 : 2)) % 2) + (sleeping ? '' : blink);
-    } else if (F.moving) pose = reduce ? 's-stand' : hop && !leap ? (F.up ? 's-hop' : 's-stand') : F.rig === 'spider' ? 's-step' + Math.floor(F.step / (F.run ? 1.5 : 1.25)) % KIN_WALKS : 's-walk' + (kinSculpted(F.k) ? Math.floor(F.step / dinoPace(F.k, F.run)) % DINO_WALK : Math.floor(F.step / (F.run ? 6 : 5)) % 2);
+      pose = sleeping ? 's-sleep' : kinSmooth(F.k) && !reduce ? 's-beat' + Math.floor(F.swimT * (F.k.species === 'Hummingbird' ? 30 : kinBug(F.k) ? (F.moving ? 24 : 9) : F.moving ? 14 : 7)) % KIN_BEATS + blink : 's-swim' + (reduce ? 0 : kinSculpted(F.k) ? Math.floor(F.swimT * (F.moving ? 11 : 5)) % DINO_SWIM : Math.floor(F.swimT * (F.moving ? 6 : 2)) % 2) + (sleeping ? '' : blink);
+    } else if (F.moving) pose = reduce ? 's-stand' : kinLeapsLow(F.k) ? kinLeapPose(F.step) : hop && !leap ? (F.up ? 's-hop' : 's-stand') : F.rig === 'spider' || kinEight(F.k) ? 's-step' + Math.floor(F.step / (F.run ? 1.5 : 1.25)) % KIN_WALKS : 's-walk' + (kinSculpted(F.k) ? Math.floor(F.step / dinoPace(F.k, F.run)) % DINO_WALK : Math.floor(F.step / (F.run ? 6 : 5)) % 2);
     else {
       const night = kinNight(), lie = night ? 8 : 24, sleep = night ? 22 : 60;
       pose = F.still < 0.5 ? 's-stand' + blink : reduce || F.still < lie ? 'f-sit' + blink + kinBreath(F.k, F.swimT) : F.still < sleep ? 's-lie' + blink : 's-sleep+sleep';
@@ -15909,7 +16079,7 @@ function kmTick(dt) {
     if (!reduce && kmT >= kmWagAt) { kmWagAt = kmT + 4 + Math.random() * 4; if (P === 'quad') kmSeq = { seq: KIN_FLAV.wag, i: 0, left: KIN_FLAV.wag[0][1] }; }
     let blink = '';
     if (!reduce && kmT >= kmBlinkAt) { blink = '+blink'; if (kmT >= kmBlinkAt + 0.13) kmBlinkAt = kmT + 2.4 + Math.random() * 2.6; }
-    pose = P === 'float' && kinSmooth(kmDraft) && !reduce ? 's-beat' + Math.floor(kmT * (kinBug(kmDraft) ? 9 : 7)) % KIN_BEATS + blink : P === 'float' ? 's-swim' + (reduce ? 0 : kinSculpted(kmDraft) ? Math.floor(kmT * 5) % DINO_SWIM : Math.floor(kmT * 2) % 2) + blink : 'f-sit' + blink + kinBreath(kmDraft, kmT);
+    pose = P === 'float' && kinSmooth(kmDraft) && !reduce ? 's-beat' + Math.floor(kmT * (kmDraft.species === 'Hummingbird' ? 24 : kinBug(kmDraft) ? 9 : 7)) % KIN_BEATS + blink : P === 'float' ? 's-swim' + (reduce ? 0 : kinSculpted(kmDraft) ? Math.floor(kmT * 5) % DINO_SWIM : Math.floor(kmT * 2) % 2) + blink : 'f-sit' + blink + kinBreath(kmDraft, kmT);
   }
   kmStage(pose, up, flip);
 }

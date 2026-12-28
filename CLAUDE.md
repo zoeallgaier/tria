@@ -246,6 +246,8 @@ The bullets below are what to know before you open it.
 
 - **The water Kin's finish** (2026-12-28): the same drawings, lit in the dinosaurs' five shades (`kinLit`), swimming in eight (`KIN_BEATS`). A finish, never a redesign.
   The bugs have it too (`kinBug`, a spider's walk `KIN_WALKS`); flat wings take only a breath of shade (`sheets`).
+- **The birds, reptiles and amphibians** (2026-12-28): the same light, moves in eight (`kinEight`). Birds (`KIN_FLEDGED`) got feathers
+  (`kinWing`, `kinPlumes`); the low ones are redrawn (`kinLowSide`, `kinLowFront`, `kinScutes`), and frogs leap (`kinLeapPose`).
 - **The coats are placed, never noise** (2026-12-28): `kinMarks` is every four-legged Kin's coat but a big cat's, its marks in
   fractions of the head and body; eighteen new patterns. A new one is a branch there, a name and a species' `patterns`.
 - **The dinosaurs, sculpted** (2026-12-28): all fourteen are solids traced a pixel at a time (`dinoSolid`, `dinoTrace`, `dinoPaint`),

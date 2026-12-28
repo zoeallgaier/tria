@@ -1,5 +1,29 @@
 # Kin, your Mini's companion
 
+## The birds, the reptiles and the amphibians (2026-12-28)
+
+Zoe: "give amphibians reptiles and birds the same facelift weve given the other kin". Lit as the water Kin are (`kinLit`,
+its near-black coats lit up from their own colour), and moving in eight drawings where they had two (`kinEight`). Every
+breed, pattern, colour and option is as it was. The Axolotl and the Sea turtle had it already, with the water Kin.
+
+- **The birds** (`KIN_FLEDGED`: Chicken, Duck, Parrot, Songbird, Owl, Toucan, Penguin, Condor, Shoebill, Hummingbird) are
+  the drawings they were, with feathers. A folded wing has its long ones laid under the small ones (`kinPlumes`), a spread
+  one goes from right up to right down through level (`kinWing`, `lift`), and held up or out facing you it is a whole
+  wing, not a horn. They fly on `beat0` to `beat7` at their own speed (`kinWingRate`), and nod as they walk. The Scarlet
+  macaw's wing has its bright row (`band`, the second colour).
+- **The low ones are redrawn** (`kinLowSide`, `kinLowFront`). Facing you they were a head on a puddle.
+  - **Lizards, salamanders, newts, the chameleon**: the head up on a neck, legs that bend and end in toes, a tail that swings
+    against the step and curls round beside them facing you. A salamander has the grooves down its side.
+  - **Tortoises**: a tall dome of scutes (`kinScutes`: a rim, big ones over it, a pale heart in each), stout legs.
+  - **Frogs and toads** sit up on their hands with their legs folded, and **go in leaps**: gather, push off, stretch out,
+    reach for the ground (`leap0` to `leap3`, `kinLeapPose`, `kinLeapAt`). They swapped between two poses before.
+- **Their marks are placed** (`kinSkin`): never on an eye, and a wart is a bump with a light on it, no longer noise.
+- A Santa hat sits on top of a frog's eyes, and off the condor's.
+- A new low animal picks a body by `kind`; a new bird goes in `KIN_FLEDGED`. The Bat isn't a bird, and is as it was.
+
+Checked headless in WebKit: 22,540 drawings (every form in every pattern, wear, eye, claw and body), none threw, none newly
+cut off, and the 197 other breeds the same pixel for pixel. About a millisecond a new drawing on a Mac.
+
 ## The dinosaurs' legs, apart (2026-12-28)
 
 Zoe: "dino legs are too close together on the fron45deg view", "they all need a thigh gap essentially lol". Facing
@@ -38,7 +62,7 @@ Butterfly, Moth, Bee, Dragonfly, Firefly and Spider: the same drawings, sizes, p
 - **Wings beat in eight drawings** (`KIN_BEATS`, `kinBug`), `swim0` and `swim1` still the two ends.
 - **A spider walks in eight** (`KIN_WALKS`, `step0` to `step7`), every other foot up and reaching while the rest push
   back; the jumpers still leap. `walk0` and `walk1` are still there.
-- The Hummingbird and the Bat share the flying rig but aren't bugs, and are as they were.
+- The Hummingbird and the Bat share the flying rig but aren't bugs; the Hummingbird has the birds' finish (above).
 - **The humpback's long flipper** is about a third shorter and a pixel slimmer. Its flukes are as they were.
 
 Checked headless in WebKit: 9,750 drawings of the bugs, none threw, none cut off; every other breed the same pixel for
