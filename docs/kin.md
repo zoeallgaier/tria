@@ -1,9 +1,24 @@
 # Kin, your Mini's companion
 
+## The Umbra (2026-12-28)
+
+Tria's own, with its own name, shape and colors, beside the Xeno, which is as it was (Zoe wanted a Xeno facelift; this had
+replaced it for an afternoon, and she picked having both). A dark, soft night creature that carries its own light, in the second colour (called Glow).
+
+- **Three types**: the **Lantern** (two legs, `umbra` on `dinoThero`), the **Halo** (taller, a long neck, a ring of light
+  behind its head, `ring`) and the **Prowler**, the new one, low on four paws (`prowl` on `dinoFour`).
+- **What they share**: a round face with a small mouth, a light over each eye and two feelers (`umbraFace`), leaves of light
+  down the back (`umbraFins`), a tail that curls up to a lamp (`umbraTail`, `glim`). A light is `umbraLamp`, `raw`, so it
+  takes no shade. Side on, the ring is turned part way to you, or it is a bare pole.
+- **Patterns**: Glow (round lights in a row down the flank), Bands, Solid. Midnight, Abyss, Plum and more, with four glows.
+
+Checked headless in WebKit: 1,882 drawings of the three, none threw, none cut off, and 872 of every other breed the same
+pixel for pixel.
+
 ## No Farmbot, no Microduck, and no label line in the maker (2026-12-28)
 
 Zoe: "remove microduck and farmbots kin". Both species are gone, and what only they drew (`kinFarmbot`, the `bot` plan,
-`kinBotSide`, `kinBotFront`, `kinDuck*`, `S.glow`). In git before this date. Mythical is the Dragon and the Xeno, 69
+`kinBotSide`, `kinBotFront`, `kinDuck*`, `S.glow`). In git before this date. Mythical is the Dragon, the Xeno and the Umbra, 70
 species in all. The city's own farmbots (`BOTS`) are scenery, not Kin, and stay.
 
 **A kept one comes back as its nearest** (`KIN_RENAMED`), name kept, a coat and a wear kept where the new one has them:
