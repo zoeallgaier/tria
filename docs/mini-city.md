@@ -736,6 +736,12 @@ slab. A side is read off the shell's own distance in (`s` from `rrIn` < 3.6, beh
 `a = -y`, and glass sits 1.3 in (`rec`, a null at the skin). **A pod** (THE SIDE in `podModel`) carries
 its front round: the canopy's band, glass between piers on the ground floor (some lit within), the
 upstairs ribbon of glass, fins over it, a living wall at the back and a teal LED line under the roof's lip.
+(**The sky lifts**, 2026-12-27, Zoe: "the rounded edges of the front look wack. polish those up and make them solarpunk
+elevators": the two garden turrets are glass elevator shafts, standing out of the front (`LIFT_Y`), the glass coloured by
+where it is round the curve (`liftAt`, `liftGlass`) in FLAT materials (a `=` on the end of a material: no face step, no
+shadow), so a curve runs smooth instead of streaking. A landing with a clipped hedge at each storey, a lit door on the
+square, a head of eight solar petals. A car rides in each, resting 4s and gliding 6s (`liftZ`, `drawLifts`, off the clock,
+parked under Reduce Motion), laid over the sprite and cut by the landings, never baked in.)
 (Mini Heights is TWO HOMES DEEP since 2026-12-27, Zoe: "make mini heights 2x depth instead of 1 apt": `HOME_D` 72
 each, `D` 144, grown back toward the sea with its front where it was; a living wall seam between the two homes down the
 east end, more trees on the west roof and in the gap, the back garden's trees drawn in to the beach. Still ten homes a

@@ -686,9 +686,9 @@ const MATS = [null], MAT_ID = new Map();
 function matId(key) {
   let id = MAT_ID.get(key);
   if (id === undefined) {
-    const m = /^([a-zA-Z]+)(~)?(?:@(\d))?([+-]*)(!)?$/.exec(key);
+    const m = /^([a-zA-Z]+)(~)?(?:@(\d))?([+-]*)(!)?(=)?$/.exec(key);
     const shift = m[4] ? (m[4][0] === '+' ? 1 : -1) * m[4].length : 0;
-    id = MATS.length; MATS.push({ ramp: m[1], round: !!m[2], idx: m[3] === undefined ? -1 : +m[3], shift, emit: m[5] ? (EMIT[m[1]] || '#ffd98a') : null }); MAT_ID.set(key, id);
+    id = MATS.length; MATS.push({ ramp: m[1], round: !!m[2], idx: m[3] === undefined ? -1 : +m[3], shift, emit: m[5] ? (EMIT[m[1]] || '#ffd98a') : null, flat: !!m[6] }); MAT_ID.set(key, id);
   }
   return id;
 }
@@ -882,6 +882,7 @@ function* renderISteps(model, { u0, u1, v0, v1, z1 }, { outline = true } = {}) {
     const iu = HU[i], iv = HV[i], iz = HZ[i], M = MATS[pal[at(iu, iv, iz)]];
     let s;
     if (M.round) s = Math.round(1.6 + roundLight(iu, iv, iz) * 2.2) + M.shift;
+    else if (M.flat) s = M.idx;
     else if (M.idx >= 0) s = M.idx - (f === 1 && !M.emit && M.idx > 1 ? 1 : 0);
     else {
       s = (f === 0 ? 3 : f === 2 ? 2 : 1) + M.shift;
@@ -896,7 +897,7 @@ function* renderISteps(model, { u0, u1, v0, v1, z1 }, { outline = true } = {}) {
         if (i % W < W - 1 && HF[r] === 1 && Math.abs(HZ[r] - iz) < 1.5) s += 1;
       }
     }
-    if (!M.emit) {
+    if (!M.emit && !M.flat) {
       if (f !== 1 && shade(iu, iv, iz, f)) s -= 1;  // an east face is already turned from the light
       if (f !== 0 && iz < 2) s -= 1;                // where it meets the ground
     }
@@ -1156,7 +1157,7 @@ const bedAt = (x, y, z, top, seed, box = 'timber@2') => {
    than just an apt building, with the activity lights still included somehow. more organic ... maybe even two
    bridged buildings", "ecofriendly overgrown futurism is the goal"). Everyone's home is TWO WINGS on one podium,
    five homes a wing, ten a storey, so it is wide and low and rises a storey for every ten who move in. Each wing
-   ends in a round garden turret, ringed in planters storey by storey. Between the wings an arched portal is the
+   ends in a glass sky lift (THE SKY LIFTS). Between the wings an arched portal is the
    way in, and over the gap garden sky bridges cross every third storey. Over it all a white arch springs from
    turret to turret, lit teal along its underside, with Tria's triad hung at its crown. Round every storey the
    white slabs wave a little, their planters spill, and vines hang at the piers between the homes, clear of the
@@ -1183,10 +1184,21 @@ const bayAt = (x) => {
   const b = Math.min(WING - 1, Math.floor(a / BAY));
   return { b, dx: Math.abs(a - BAY * (b + 0.5)), pier: Math.abs(a - BAY * Math.round(a / BAY)), k: Math.round(a / BAY) };
 };
+/* THE SKY LIFTS (Zoe, 2026-12-27: "the rounded edges of the front look wack. polish those up and make them solarpunk
+   elevators"; they were garden turrets, shaded face by face so the curve broke into streaks, in ragged planters). A glass
+   shaft at each front corner, standing LIFT_Y out so both show, a car riding in each (drawLifts, laid over as the city
+   draws). The glass is coloured by where it is ROUND the curve (`liftAt`, -1 the left edge you see to 1 the right), in
+   flat materials ('='), so it runs smooth: slim white mullions, a glint down the left, a line of light up the middle.
+   A white landing rings it at each storey with a clipped hedge on it, and the head is a flower of solar petals */
+const LIFT_Y = -8, LIFT_RAIL = 0.13;
+const liftAt = (dx, dy) => (dx - dy) / (CYL_R * Math.SQRT2);
+const LIFT_MULL = [-0.86, -0.42, 0.36, 0.8];
+const liftMull = (q) => LIFT_MULL.some(m => Math.abs(q - m) < 0.03);
+const liftGlass = (q) => liftMull(q) ? (q < 0.5 ? 'pearl@4=' : 'pearl@3=') : q < -0.93 ? 'aero@2=' : q > -0.74 && q < -0.6 ? 'aero@4=' : q < -0.42 ? 'aero@3=' : q < 0.36 ? 'aero@2=' : q < 0.8 ? 'aero@2=' : 'aero@1=';
 const archZ = (x) => CYL_UP + ARCH_A * (1 - (x / CYL_X) ** 2);
 const TRIAD_AT = [[0, 21, 'tria@4!'], [-7, 9, 'mint@4!'], [7, 9, 'tria@3!']];
 function towerModel(T, floors) {
-  const D = T.D, H = LOBBY + floors * STOREY, hw = TOWER_HW, name = lettering(T.sign, LOBBY - 4), cylY = -CYL_R;
+  const D = T.D, H = LOBBY + floors * STOREY, hw = TOWER_HW, name = lettering(T.sign, LOBBY - 4), cylY = LIFT_Y;
   const cylD = (x, y) => hyp(Math.abs(x) - CYL_X, y - cylY);
   const inBlock = (x, y) => { const ax = Math.abs(x); return ax >= GAP_H && ax <= CYL_X - 4 && y <= 0 && y >= -D; };
   const leaf = (x, z, s) => { const h = hash(Math.floor(x), Math.floor(z), s); return h > 0.95 ? 'blush@4' : h > 0.91 ? 'gold@4' : h > 0.88 ? 'lupin@4' : h > 0.55 ? 'sprout~+' : 'sprout~'; };
@@ -1204,26 +1216,18 @@ function towerModel(T, floors) {
     if (ax > hw + 1 || y < -D - 1 || y > 17) return null;
     if (z >= H) return crown(x, y, z - H);
     const dc = cylD(x, y), f = z < LOBBY ? -1 : Math.floor((z - LOBBY) / STOREY), zz = z - LOBBY - f * STOREY;
-    // THE TURRETS, glass ringed in white slabs and planters, a strand falling off a ring here and there
-    if (ax > CYL_X - CYL_R - 4 && dc < CYL_R + 3.4) {
-      if (f >= 0) {
-        if (zz >= SLAB0 && zz < SLAB1 && dc < CYL_R + 3.2) return 'pearl~';
-        if (zz >= SLAB1 && zz < BOX1 + 4 && dc < CYL_R + 2.8 && dc > CYL_R - 1) {
-          if (zz < BOX1) return dc > CYL_R + 1.8 ? 'pearl@4' : 'timber@2';
-          return zz < BOX1 + 1 + vnoise(Math.atan2(y - cylY, x) * 9, f * 3, 431) * 3.5 ? leaf(Math.atan2(y - cylY, x) * 30, zz + f * 9, 432) : null;
-        }
-        if (dc > CYL_R + 1.6 && dc < CYL_R + 2.6 && zz < SLAB0 + 2) {
-          const bin = Math.floor((Math.atan2(y - cylY, x) + 4) * 11), k = hash(bin, f, 433);
-          if (k > 0.55 && zz > SLAB0 + 2 - (4 + k * 14)) return 'sprout~+';
-          if (f > 0 && k > 0.55 && zz > STOREY - (k * 14 - 6)) return 'sprout~+';
-        }
-      }
+    // THE SKY LIFTS' SHAFTS: the glass, its landings, and a lit door onto the square at the foot
+    if (ax > CYL_X - CYL_R - 4 && dc < CYL_R + 2.6) {
+      const q = liftAt(ax === x ? x - CYL_X : x + CYL_X, y - cylY);
+      if (f >= 0 && zz >= SLAB0 && zz < SLAB1) return dc < CYL_R + 2.4 ? zz < SLAB0 + 1 ? 'tria@3!' : q > 0.55 ? 'pearl@3=' : 'pearl@4=' : null;
+      if (f >= 0 && zz >= SLAB1 && zz < BOX1 && dc >= CYL_R - 0.5) return dc < CYL_R + 1.7 ? zz >= BOX1 - 1 ? 'sprout@4=' : q > 0.4 ? 'sprout@2=' : 'sprout@3=' : null;
       if (dc < CYL_R) {
         if (dc < CYL_R - 3) return 'pearl';
-        if (z < 2) return 'chrome';
-        if (f < 0 && z >= LOBBY - 13) return 'pearl~';
-        const ang = Math.atan2(y - cylY, Math.abs(x) - CYL_X);
-        return mod(ang * 7, 1) < 0.12 ? 'pearl~' : f < 0 ? 'aero~' : (zz > PANE_Z && zz < PANE_Z + PANE_H && hash(Math.floor(ang * 7), f, 434) > 0.5 ? 'aero@2!' : 'aero~');
+        const lx = Math.abs(ax - CYL_X);
+        if (z < 3) return 'pearl@3=';
+        if (f < 0 && y > cylY && lx < 9.5 && z < 40) return lx > 8 || z > 38.5 ? 'tria@3!' : lx < 0.8 ? 'pearl@4=' : z > 33 ? 'aero@3=' : 'gold@4!';
+        if (f < 0 && z >= LOBBY - 6) return q > 0.55 ? 'pearl@3=' : 'pearl@4=';
+        return Math.abs(q - LIFT_RAIL) < 0.03 ? 'tria@3!' : liftGlass(q);
       }
     }
     // THE PODIUM: glass from end to end, lit within, the arched portal in the middle, the name over it
@@ -1239,7 +1243,7 @@ function towerModel(T, floors) {
       if (ax < GAP_H && y < -4 && z >= LOBBY - 1) return lawn(x / 2, y / 2, 45);
       if (y < -4) {
         // the podium's east end, behind the turret: its glass carried round, lit within
-        if (!(x > 0 && CYL_X - ax < 3.6 && y < -2 * CYL_R - 1)) return 'pearl';
+        if (!(x > 0 && CYL_X - ax < 3.6 && y < LIFT_Y - CYL_R - 1)) return 'pearl';
         if (z < 2) return 'chrome';
         if (z >= LOBBY - 13) return z < LOBBY - 11 ? 'tria@3!' : 'pearl@4';
         if (mod(-y, 24) < 1.6) return 'pearl@3';
@@ -1293,7 +1297,7 @@ function towerModel(T, floors) {
     if (y < -3.5) {
       // THE SIDES the view shows (2026-12-03): the west wing's face onto the gap is a green wall, storey by storey;
       // the east wing's end, behind its turret, has the corner homes' side windows, a planter under each
-      const gapFace = x < 0 && ax - GAP_H < 3.6, endFace = x > 0 && CYL_X - 4 - ax < 3.6 && y < -2 * CYL_R - 1;
+      const gapFace = x < 0 && ax - GAP_H < 3.6, endFace = x > 0 && CYL_X - 4 - ax < 3.6 && y < LIFT_Y - CYL_R - 1;
       if (!gapFace && !endFace) return 'pearl';
       const a = -y, rec = (gapFace ? ax - GAP_H : CYL_X - 4 - ax) < 1.3;
       if (zz >= SLAB0 && zz < SLAB1) return 'pearl@4';
@@ -1311,30 +1315,30 @@ function towerModel(T, floors) {
     if (B && B.dx < PANE_W / 2 && zz >= PANE_Z && zz < PANE_Z + PANE_H) return y > -3 ? null : 'aero@1';
     return 'pearl+';
   };
-  // ABOVE THE ROOF: the wings' green roofs (trees on the west, solar glass on the east), the turrets rising on,
-  // their gardens on top, and the arch over everything with the triad at its crown
+  // ABOVE THE ROOF: the wings' green roofs (trees on the west, solar glass on the east), the lifts rising on,
+  // their solar heads, and the arch over everything with the triad at its crown
   const crown = (x, y, zc) => {
     const ax = Math.abs(x), dc = cylD(x, y);
     // the arch, and the triad
-    if (ax <= CYL_X && y >= -25 && y <= -15) {
+    if (ax <= CYL_X && y >= cylY - 5 && y <= cylY + 5) {
       const za = archZ(x);
       if (zc >= za && zc < za + 7) return zc < za + 1.6 ? 'tria@3!' : zc > za + 5.8 ? 'pearl@4' : 'pearl+';
     }
-    if (ax < 18 && y >= -22 && y <= -19) {
+    if (ax < 18 && y >= cylY - 2 && y <= cylY + 1) {
       const A = CYL_UP + ARCH_A + 7;
       for (const [cx, cz, k] of TRIAD_AT) if (Math.abs(hyp(x - cx, zc - A - cz) - 8) < 1.1) return k;
     }
-    // the turrets go on up, and end in a garden
-    if (dc < CYL_R + 2 && ax > CYL_X - CYL_R - 2) {
-      if (zc < CYL_UP - 3) {
-        if (dc >= CYL_R) return null;
-        const ang = Math.atan2(y - cylY, ax - CYL_X);
-        return mod(ang * 7, 1) < 0.12 || mod(zc, 14) < 1.4 ? 'pearl~' : 'aero~';
-      }
-      if (zc < CYL_UP) return dc < CYL_R + 1.5 ? 'pearl@4' : null;
-      const r = hyp(dc * 0.95, (zc - CYL_UP) * 1.25);
-      if (r < CYL_R - 1 && vnoise(Math.atan2(y - cylY, x) * 4, zc / 3, 447) > 0.2) return leaf(x + y, zc, 448);
-      return null;
+    // the shafts go on up to their heads: a white rim lit under its lip, a hedge, and eight solar petals
+    if (dc < CYL_R + 4 && ax > CYL_X - CYL_R - 5) {
+      const dx = ax === x ? x - CYL_X : x + CYL_X, q = liftAt(dx, y - cylY);
+      if (zc < CYL_UP - 5) return dc >= CYL_R ? null : Math.abs(q - LIFT_RAIL) < 0.03 ? 'tria@3!' : liftGlass(q);
+      if (zc < CYL_UP) return dc < CYL_R + 3 ? zc < CYL_UP - 4 ? 'tria@3!' : q > 0.55 ? 'pearl@3=' : 'pearl@4=' : null;
+      if (dc > CYL_R - 1 && dc < CYL_R + 2 && zc < CYL_UP + 2.5) return zc >= CYL_UP + 1.5 ? 'sprout@4=' : 'sprout@3=';
+      const top = CYL_UP + 11 * Math.sqrt(Math.max(0, 1 - (dc / (CYL_R - 1)) ** 2));
+      if (dc >= CYL_R - 1 || zc > top) return null;
+      if (dc < 3.5) return 'tria@3!';
+      const an = mod(Math.atan2(y - cylY, dx) / (Math.PI / 4), 1), rib = Math.min(an, 1 - an) * Math.PI / 4 * dc;
+      return rib < 0.9 ? 'pearl@4=' : mod(dc, 5) < 0.9 ? 'solar@4=' : dx - (y - cylY) < 0 ? 'solar@3=' : 'solar@2=';
     }
     if (!inBlock(x, y)) return null;
     const e = Math.min(ax - GAP_H, CYL_X - 4 - ax, -y, y + D);
@@ -1346,12 +1350,69 @@ function towerModel(T, floors) {
     return zc < 3 && vnoise(x / 4, y / 4, 450) > 0.6 ? leaf(x, y, 451) : null;
   };
   m.boxes = [[-hw - 1, hw + 1, -D - 1, 17, 0, LOBBY], [-hw - 1, hw + 1, -D - 1, SLAB_OUT + 2, LOBBY, H + 1],
-    [-hw - 1, hw + 1, -D - 1, 1, H, H + CYL_UP + 18], [-CYL_X - 2, CYL_X + 2, -26, -14, H + CYL_UP - 1, H + CYL_UP + ARCH_A + 10],
-    [-17, 17, -23, -18, H + CYL_UP + ARCH_A + 6, H + CROWN_Z]];
+    ...[-1, 1].map(k => [k * CYL_X - CYL_R - 4, k * CYL_X + CYL_R + 4, LIFT_Y - CYL_R - 4, LIFT_Y + CYL_R + 4, LOBBY, H + CYL_UP + 14]),
+    [-hw - 1, hw + 1, -D - 1, 1, H, H + CYL_UP + 18], [-CYL_X - 2, CYL_X + 2, LIFT_Y - 6, LIFT_Y + 6, H + CYL_UP - 1, H + CYL_UP + ARCH_A + 10],
+    [-17, 17, LIFT_Y - 3, LIFT_Y + 2, H + CYL_UP + ARCH_A + 6, H + CROWN_Z]];
   return m;
 }
 // where a home's pane is, in the tower's frame: its left, its top, and its size (the WINDOWS art's)
 const paneAt = (T, f, slot) => ({ x: bayX0(slot) + (BAY - PANE_W) / 2, z: LOBBY + f * STOREY + PANE_Z + PANE_H, y: -3 });
+/* A LIFT'S CAR, laid over its shaft: a capsule of warm light behind the shaft's own mullions, a white floor and roof, a
+   teal line under the roof, ferns along its foot. Painted down the curve a column at a time (the shaft's front edge
+   at each), and cut where a landing passes before it and, on the west shaft, where the wing stands before it */
+const LIFT_H = 34, LIFT_W = 28, LIFT_WEST = 9;                                    // the car's height, and half its width on the screen
+const liftDip = (px, R = CYL_R) => Math.sqrt(Math.max(0, 2 * R * R - px * px)) / 2;
+let LIFT_ART = null;
+function liftArt() {
+  if (LIFT_ART) return LIFT_ART;
+  const mk = () => { const c = document.createElement('canvas'); c.width = 2 * LIFT_W; c.height = LIFT_H + 16; return c; };
+  const car = mk(), glow = mk(), g = car.getContext('2d'), gg = glow.getContext('2d');
+  for (let i = 0; i < 2 * LIFT_W; i++) {
+    const px = i - LIFT_W + 0.5, q = px / (CYL_R * Math.SQRT2), y0 = Math.round(liftDip(px));
+    if (Math.abs(q) > 0.95 || liftMull(q)) continue;
+    const fern = 4 + Math.round(3 * Math.abs(Math.sin(i * 0.55)) + 2 * hash(i, 3, 610));
+    for (let z = 0; z < LIFT_H; z++) {
+      const up = z >= LIFT_H - 4, lit = !up && z >= 3;
+      const hex = z < 3 ? (q > 0.4 ? '#c0d0d4' : '#e6f0f0') : up ? (z === LIFT_H - 4 ? '#00c9ce' : q > 0.4 ? '#e6f0f0' : '#ffffff')
+        : z < fern ? (z >= fern - 2 ? '#a2d458' : '#5fa532') : q > -0.74 && q < -0.6 ? '#fffbe8' : q > 0.4 ? '#f2cf7a' : '#ffe6a3';
+      g.fillStyle = hex; g.fillRect(i, y0 + LIFT_H - 1 - z, 1, 1);
+      if (lit || z === LIFT_H - 4) { gg.fillStyle = lit ? (z < fern ? '#7fae4a' : '#ffe9a0') : '#a6fff6'; gg.fillRect(i, y0 + LIFT_H - 1 - z, 1, 1); }
+    }
+  }
+  const tmp = mk();
+  return (LIFT_ART = { car, glow, tmp });
+}
+// how high a car's floor is, in its shaft: it rests at a storey, then glides to the next
+const LIFT_REST = 4, LIFT_GO = 6;
+function liftZ(k, floors, now) {
+  const stop = (n) => { let v = 0; const at = (m) => Math.floor(hash(k * 7 + 3, m, 611) * (floors + 1)); v = at(n); return v === at(n - 1) ? (v + 1) % (floors + 1) : v; };
+  const zOf = (n) => n ? LOBBY + (n - 1) * STOREY + BOX1 : 4, T = now + k * 5.3, n = Math.floor(T / (LIFT_REST + LIFT_GO)), q = mod(T, LIFT_REST + LIFT_GO);
+  const a = zOf(stop(n)), b = zOf(stop(n + 1)), e = smooth(LIFT_REST, LIFT_REST + LIFT_GO, q);
+  return Math.round(a + (b - a) * e);
+}
+function drawLifts(T, floors, a, glowing) {
+  const A = liftArt(), g = A.tmp.getContext('2d');
+  for (const k of [0, 1]) {
+    const z = reduce ? (k ? LOBBY + STOREY + BOX1 : 4) : liftZ(k, floors, t), c = scr(T.cu + (k ? CYL_X : -CYL_X), T.fv + LIFT_Y, z);
+    const x = c.x - LIFT_W, y = c.y - LIFT_H;
+    if (x > BW || x + 2 * LIFT_W < 0 || y > BH || y + LIFT_H + 16 < 0) continue;
+    for (const [art, to] of glowing ? [[A.car, ctx], [A.glow, gctx]] : [[A.car, ctx]]) {
+      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 2 * LIFT_W, LIFT_H + 16); g.drawImage(art, 0, 0);
+      for (let i = 0; i < 2 * LIFT_W; i++) {
+        const px = i - LIFT_W + 0.5, y0 = Math.round(liftDip(px)) + LIFT_H;
+        // the wing in front of the west shaft: from where the curve goes in behind the slabs
+        if (!k && px > LIFT_WEST) { g.clearRect(i, 0, 1, LIFT_H + 16); continue; }
+        // the door on the square, before a car waiting in the lobby
+        if (px < -8 && z < 40) g.clearRect(i, y0 - 40 + z, 1, 40);
+        // the landings (and the white band over the door) this side of the car
+        g.clearRect(i, y0 - (LOBBY - z), 1, 7);
+        for (let f = Math.max(0, Math.floor((z - LOBBY) / STOREY)); f <= Math.floor((z + LIFT_H - LOBBY) / STOREY); f++) { const q = LOBBY + f * STOREY - z; g.clearRect(i, y0 - q - BOX1 - 1, 1, BOX1 - SLAB0 + 3); }
+      }
+      if (to === gctx) { gctx.globalAlpha = a; gctx.drawImage(A.tmp, x, y); gctx.globalAlpha = 1; } else ctx.drawImage(A.tmp, x, y);
+    }
+  }
+}
+
 /* THE BLADES: three white blades round a teal hub, each blade straight along its leading edge and swept along
    its trailing one, turning clockwise as you face it. A third of a turn in ROTOR_STEPS, each step drawn once */
 const ROTOR_STEPS = 24, ROTOR_THIRD = Math.PI * 2 / 3, ROTORS = new Map();
@@ -6455,6 +6516,7 @@ function bakeSolids() {
     if (SOLID_BOX[k]) { const [w, b, f] = SOLID_BOX[k]; solids.push({ box: [u - w, v - b, u + w, v + f] }); }
     else if (SOLID_R[kindOf(k)]) solids.push({ c: [u, v, Math.round(SOLID_R[kindOf(k)] * (k.includes('_s') ? PARK_G : 1))] });
   }
+  for (const l of LOTS) for (const s of [-1, 1]) solids.push({ c: [l.cu + s * CYL_X, l.fv + LIFT_Y, CYL_R + 2] });   // the lifts stand out of its front
   solids.push({ c: [PLAZA.cu, PLAZA.cv, SUN_R + 2] }, { c: [FOUNTAIN.cu, FOUNTAIN.cv, 40] }, { c: [CTRL.u, CTRL.v, 22] });
   for (const T of WIND) solids.push({ c: [T.u, T.v, 6] });
   for (const G of GATES) for (const s of [-1, 1]) solids.push({ c: [G.u + s * 20, G.v, 4] });
@@ -7540,9 +7602,15 @@ function drawItem(it, L, beat, glows, glowing) {
     for (let f = 0; f < SPR.towers[it.li].floors; f++) for (let slot = 0; slot < T.per; slot++) {
       const k = lightOf(it.li, f + 1, slot), who = homeAt(it.li, f + 1, slot), art = windowArt(k, who && who.ink), p = paneAt(T, f, slot), w = scr(T.cu + p.x, T.fv + p.y, p.z);
       if (w.y > BH || w.y + PANE_H + PANE_W < 0 || w.x > BW || w.x + PANE_W < 0) continue;
-      drawFace(ctx, art, w.x, w.y);
-      if (art.glow && glowing) { gctx.globalAlpha = a; drawFace(gctx, art.glow, w.x, w.y); gctx.globalAlpha = 1; }
+      // the last bay's glass goes in behind the east lift, which stands out before it
+      const edge = slot === T.per - 1 ? scr(T.cu + CYL_X, T.fv + LIFT_Y).x - LIFT_W : 0;
+      for (const [g, face] of art.glow && glowing ? [[ctx, art], [gctx, art.glow]] : [[ctx, art]]) {
+        if (edge) { g.save(); g.beginPath(); g.rect(w.x - 1, w.y - 4, edge - w.x + 1, PANE_H + PANE_W + 8); g.clip(); }
+        g.globalAlpha = a; drawFace(g, face, w.x, w.y);
+        if (edge) g.restore(); else if (g === gctx) g.globalAlpha = 1;
+      }
     }
+    drawLifts(T, SPR.towers[it.li].floors, a, glowing);
     ctx.globalAlpha = 1;
   }
   if (it.kind === 'place') drawAnim(it, L, beat, glowing);
