@@ -1,5 +1,42 @@
 # Kin, your Mini's companion
 
+## The dinosaurs, sculpted (2026-12-28)
+
+Zoe: "redesign the dinosaurs to look more detailed like this posts animations", a dinosaur
+survival game's walk cycles in fine pixel art. All fourteen, drawn anew. The groups, the breeds,
+the patterns and every kept Kin's choices are as they were. The Ammonite is not part of it.
+
+**Each is a solid now**, not flat shapes laid far to near. A rig adds parts to `dinoSolid`: `egg`
+(an ellipsoid), `tube` (a tapering limb, neck or tail), `loft` (a skull off its `DINO_SKULL`
+profile), `sheet` (a plate, a frill, a wing's skin). Parts of one group melt together.
+`dinoTrace` looks along every pixel for the surface: its depth, its slope, whose part it is.
+`dinoPaint` lights it:
+
+- **Five shades** a colour (`dinoRamp`), the light ones leaning warm (`dinoSun`, a small turn; more goes olive).
+- **A dark line inside the body** where a limb crosses it (a jump in depth), never on a curve.
+- **Markings go round the body**, laid by distance along the spine. Under is paler, by slope.
+- **The far legs are in shade.** A thin strip of checker only where two shades meet.
+
+- **Sizes** are `u` in `DINO_SHAPE`, pixels a unit, 1.8 to 2.5; `kinGrow` reads it. A T. rex is about
+  90 by 50 pixels, the Mini's own pixel size, so more pixels is a bigger animal beside you. They follow
+  further off (`stepKinF`) and the maker's stage steps down to fit (`kmBigK`).
+- **The walk is eight frames** (`DINO_WALK`), a stride with a planted foot; on four legs the back
+  foot leads the front one on the same side. The wings beat in six (`DINO_FLY`). Standing, it breathes (`+br`).
+- **Rigs**: `dinoThero` (and both flyers, `dinoWing`), `dinoFour`, with `dinoFrill`, `dinoPlates`,
+  `dinoSpines`, `dinoArmour`. The face goes on last (`dinoFace`): the lip line, teeth
+  only with the mouth open, nostrils, a shaded socket, then `kinEye`. Never on what stands in front of it.
+- What it wears is 1.7 times bigger (`kinWearAt`'s `s`).
+- **The solid is the slow part and knows no colour**, so the last 90 poses are kept (`DINO_KEPT`): a row of
+  coats traces once. A new pose was 8 to 18 ms on a Mac; it has not been timed on a phone.
+- **A new dinosaur** is a row in `DINO_SHAPE`, a profile in `DINO_SKULL` and its breed.
+
+This replaces HOW they are drawn in every dinosaur section below (`dinoRexSkull`, `dinoRexCoat`,
+`dinoMouth`, `dinoGiant`, `dinoUnder`, `KIN_GROW_OWN`, `prism` and `flat` are gone). What each
+animal has, and why, still stands there.
+
+Checked headless in WebKit: every dinosaur in 21 poses in every pattern, with each wear, body and
+eye (2,018 drawings, none threw, none cut off), and every other Kin the same pixel for pixel.
+
 ## The eyes, each animal's own (2026-12-28)
 
 Zoe: "redesign all the kin eyes for better results given the kin types". Nearly every Kin
@@ -41,6 +78,8 @@ light from inside as written there. Checked headless in WebKit: every form in ea
 style, two irises, One eye, 14 poses, none threw, and sheets of every breed.
 
 ## The dinosaurs' open mouths, redrawn (2026-12-28)
+
+*How it is drawn was replaced 2026-12-28 (The dinosaurs, sculpted).*
 
 Zoe: "the open mouths of all dinosaurs look bad. rdesign". All fourteen on the `dinoRexSkull`
 model (not the Ammonite). They were a flat-fronted dark wedge with teeth strewn over the lip and
@@ -169,6 +208,8 @@ their own, `dinoFour` (`fx` `cera`, `hadro`, `sauro`).
 
 ## The other theropods, redrawn (2026-12-27)
 
+*How it is drawn was replaced 2026-12-28 (The dinosaurs, sculpted).*
+
 Zoe, of the T. rex below: "now give the other therapods the same treatment". The
 Utahraptor, the Velociraptor and the Allosaurus, on the T. rex's build and each its own animal.
 
@@ -187,6 +228,8 @@ Utahraptor, the Velociraptor and the Allosaurus, on the T. rex's build and each 
 - The Archaeopteryx was on the birds' rig then (redrawn the day after, above).
 
 ## The T. rex, redrawn (2026-12-27)
+
+*How it is drawn was replaced 2026-12-28 (The dinosaurs, sculpted).*
 
 Zoe: "redesign the trex kin. id like for its features to be clearer and for it to be
 obviously a trex", then of a first take (a better head on the old body) "thats better but
@@ -746,6 +789,8 @@ sheets of a light, a dark and a white coat, birds, a frog, the crab, the
 penguin and the Microduck, facing you and side on.
 
 ## The dinosaurs, in the round (2026-12-21)
+
+*How it is drawn was replaced 2026-12-28 (The dinosaurs, sculpted).*
 
 Zoe: "dinosaur front views are horrific. audit and redesign fully, redesign side
 views and dinos themselves if needed. they should be more detailed. for the best

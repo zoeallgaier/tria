@@ -244,16 +244,13 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
-- **A dinosaur's open mouth** (2026-12-28) is finished on its own dark pixels (`dinoMouth`: tongue, even upper teeth), never by model points.
+- **The dinosaurs, sculpted** (2026-12-28): all fourteen are solids traced a pixel at a time (`dinoSolid`, `dinoTrace`, `dinoPaint`),
+  five shades, an eight-frame walk; a new one is a row in `DINO_SHAPE` and `DINO_SKULL`. Teeth only with the mouth open.
 - **The dinosaurs are five groups** (2026-12-28): Theropod, Sauropod, Ornithischian, Pterosaur, Marine; an animal
   is a breed of its group (`kinDino`, `kinds`), a kept one is moved by `KIN_MERGED`. 71 species.
   Four sauropods since that day (`dinoSpines`, `whip`).
-- **The theropods, redrawn** (2026-12-27): T. rex, both raptors (feathered), Allosaurus, a skull profile each
-  (`DINO_SKULL`, `dinoRexSkull`, `dinoRexCoat`); never copy the other dinosaurs, Zoe calls them poorly designed.
-- **The four-legged dinosaurs, redrawn** (2026-12-27): Triceratops, Maiasaura, Brachiosaurus, Stegosaurus, Ankylosaurus on a rig
-  of their own (`dinoFour`, then `dinoFrill`, `dinoPlates`, `dinoArmour`). No Parasaurolophus since that day.
-- **The Pteranodon, Archaeopteryx and Ammonite, redrawn** (2026-12-28): the first two on the theropods' model with one
-  shared wing (`dinoWing`, skin or quill), still `plan: 'bird'`; the Ammonite a real spiral (`kinAmmonite`).
+- **Their rigs**: `dinoThero` (the Pteranodon and Archaeopteryx too, `dinoWing`, still `plan: 'bird'`) and `dinoFour`
+  (`dinoFrill`, `dinoPlates`, `dinoSpines`, `dinoArmour`). No Parasaurolophus. The Ammonite is its own spiral (`kinAmmonite`).
 - **The spiders** (redrawn 2026-12-27 to match the other bugs): Spider, nine kinds, its own rig (`kinSpiderFront`),
   a bee's size with the bugs' shared face (`kinEye`), eight one-pixel legs; no eyes of its own, no fangs.
   Only the jumpers leap (a form's `hop: 'leap'`, `kinHop`).
@@ -278,9 +275,6 @@ The bullets below are what to know before you open it.
 - **The eyes, each animal's own** (2026-12-28): one `kinEye`, a kind and iris per animal or breed
   (`KIN_EYE_OF`, `KIN_EYE_ART`); a new one gets its line there. Dot shows as Natural. `dir` is out (-1 left, 1 right). A near-black coat
   (`KIN_DARK`) gets the same eye lit from inside (honey, gold for `kinGoldEyed`).
-- **Dinosaurs in the round** (2026-12-21): one 3D model each (`kinDinoPixels`,
-  `DINO_SHAPE`, `dinoCam`), turned for the front view; grown ones modelled at
-  their size, never scaled up after (`p.fine`).
 - **The dock** (2026-12-22): both makers' colour rows (`crHtml`), part chips and
   tab icons (`TAB_ICO`, `KM_TAB_ICO`) sit in the foot over Done; only the pane scrolls.
 - **The makers, one grammar** (2026-12-20): Mini | Kin switch in the bar, part
