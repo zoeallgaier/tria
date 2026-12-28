@@ -4,6 +4,26 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The barbershop's fourteen (2026-12-28)
+
+Zoe: "add more trending and gen z mens haircuts to minis". Fourteen new hair
+styles: Low taper, Fringe, Edgar, French crop, Blowout, Burst fade, Two block,
+Side part, Slick back, Flow, 360 waves, Twists, Short locs, High top. They are
+for everyone, like every piece, so nothing in the maker says men's.
+
+- **Kept on the end of `HAIR`** (a Mini keeps indices). `HAIR.order` is the
+  maker's row, the short cuts together and first; `HAIR.was` (26) holds a
+  guessed Mini to the hair it always had. A picture grid follows `rowOf` now,
+  as the colour rows do, so any shape list may have an `order`.
+- **`FADES` and `scalp`** are every fade: the row it starts at, how much skin
+  shows there, and how much more each row down. A new faded cut is a line there.
+- Drawn in `hairFront` and `hairBack`, and in the little Mini's hair
+  (`tinyPixels`). Twists and Short locs are roped, 360 waves are rings, Slick
+  back is combed (`hcolOf`). A tall top comes down to the skull under a hat.
+
+Checked headless: every style in six poses with every hat and dye, none threw;
+the 26 before them the same pixel for pixel.
+
 ## The regular header (2026-12-27)
 
 Zoe: "make the mini city header more standard with the regular header bg. that

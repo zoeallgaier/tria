@@ -2962,7 +2962,13 @@ const BLUSH = ['None', 'Soft', 'Rosy'];
 const MARKS = ['None', 'Freckles', 'Moles', 'Beauty mark', 'Vitiligo', 'Birthmark', 'Scar', 'Smile lines'];
 const MAKEUP = ['None', 'Liner', 'Wing', 'Lip tint', 'Glam', 'Glitter', 'Gems'];
 const BEARD = ['None', 'Stubble', 'Mustache', 'Goatee', 'Beard'];
-const HAIR = ['Buzz', 'Fade', 'Broccoli', 'Fluffy', 'Curtains', 'Wolf', 'Mullet', 'Shag', 'Butterfly', 'Bob', 'Pixie', 'Waves', 'Sleek', 'Half up', 'Curls', 'Coils', 'Afro', 'Locs', 'Braids', 'Cornrows', 'Bantu knots', 'Bun', 'Slick bun', 'Space buns', 'Pony', 'Pigtails'];
+const HAIR = ['Buzz', 'Fade', 'Broccoli', 'Fluffy', 'Curtains', 'Wolf', 'Mullet', 'Shag', 'Butterfly', 'Bob', 'Pixie', 'Waves', 'Sleek', 'Half up', 'Curls', 'Coils', 'Afro', 'Locs', 'Braids', 'Cornrows', 'Bantu knots', 'Bun', 'Slick bun', 'Space buns', 'Pony', 'Pigtails',
+  'Low taper', 'Fringe', 'Edgar', 'French crop', 'Blowout', 'Burst fade', 'Two block', 'Side part', 'Slick back', 'Flow', '360 waves', 'Twists', 'Short locs', 'High top'];
+// the barbershop's fourteen (2026-12-28) are kept on the end, `was` holds a guessed Mini to the hair it always had,
+// and the maker's row (`order`) puts them with the short cuts, short to long
+HAIR.was = 26;
+HAIR.order = ['Buzz', '360 waves', 'Fade', 'Low taper', 'Burst fade', 'Edgar', 'French crop', 'Fringe', 'Broccoli', 'Blowout', 'Side part', 'Slick back', 'Two block', 'Curtains', 'Fluffy', 'Flow', 'Mullet', 'Wolf', 'High top', 'Twists', 'Short locs'].map(n => HAIR.indexOf(n));
+HAIR.order.push(...HAIR.map((_, i) => i).filter(i => !HAIR.order.includes(i)));
 const HAIR_C = paletted([['#1c1a20', 'Ink'], ['#2e1f1a', 'Espresso'], ['#4a2e20', 'Brunette'], ['#6e3f24', 'Chestnut'], ['#8e3a22', 'Auburn'], ['#b35a2a', 'Copper'], ['#d0702e', 'Ginger'], ['#c98f4a', 'Honey'], ['#e9cf8c', 'Butter'], ['#ece6da', 'Platinum'], ['#f6f4f0', 'White'], ['#b9bec4', 'Silver'], ['#f58ab8', 'Bubblegum'], ['#b0243a', 'Cherry'], ['#a68cf0', 'Lilac'], ['#00c9ce', 'Tria'], ['#3b6fd8', 'Ocean'], ['#8fdcc0', 'Mint']], ['Butter']);
 const DYE = ['None', 'Money piece', 'Skunk', 'Tips', 'Split', 'Peekaboo'];
 const TOP = ['Tee', 'Graphic tee', 'Baby tee', 'Ringer tee', 'Layered tee', 'Tank', 'Cami', 'Hoodie', 'Sweater', 'Stripes', 'Button-up', 'Rugby', 'Jersey', 'Turtleneck', 'Sweater vest', 'Kurta'];
@@ -3193,10 +3199,29 @@ const beltHidden = (m) => { const L = look(m); return hemOf(L) > 26 || L.bottom 
 // the head's hair mass: an ellipse below the eyes, a rounder dome above (a cube's power, not a square's), so a
 // crown is 8, 12, 12 then 14 wide; the plain ellipse stepped a pixel a row and peaked like a gable
 const HM = (x, y) => { const dx = Math.abs(x + 0.5 - 12) / 7.3, dy = (y + 0.5 - 7.6) / 7.6; return dy < 0 ? dx ** 3 + (-dy) ** 3 <= 1 : dx * dx + dy * dy <= 1; };
+// how much scalp shows through a cut (0 none, 1 skin): a fade's sides thin toward the ear, from behind toward the nape
+const FADES = { 'Low taper': [7, 0.3, 0.25], Fringe: [4, 0.25, 0.1], Edgar: [3, 0.45, 0.1], 'French crop': [3, 0.3, 0.1], Blowout: [5, 0.25, 0.16],
+  'Burst fade': [1, 0.35, 0.09], 'Two block': [8, 0.35, 0.1], 'Side part': [5, 0.2, 0.13], '360 waves': [5, 0.3, 0.12], Twists: [4, 0.3, 0.1], 'High top': [3, 0.4, 0.09] };
+function scalp(hs, x, y, back) {
+  const w = hs === 'Burst fade' ? 1 : 0, side = x <= 6 + w || x >= 17 - w;
+  if (hs === 'Buzz') return 0.25;
+  if (hs === 'Fade' || hs === 'Broccoli') return back ? (y >= 5 ? 0.4 : 0) : side && y >= 3 ? 0.5 : 0;
+  const f = FADES[hs]; if (!f) return 0;
+  if (hs === 'Burst fade' && back && x >= 8 && x <= 15) return 0;          // the strip runs down to the nape
+  const y0 = f[0] + (back ? 2 : 0);
+  return (back || side) && y >= y0 ? Math.min(0.8, f[1] + (y - y0) * f[2]) : 0;
+}
 function hairBack(L, x, y) {
   const hs = L.hs, ax = Math.abs(x + 0.5 - 12), n = (s) => hash(x, y, s);
   switch (hs) {
     case 'Buzz': case 'Fade': case 'Broccoli': case 'Pixie': case 'Cornrows': case 'Slick bun': return false;
+    case 'Low taper': case 'Fringe': case 'Edgar': case 'French crop': case 'Blowout': case 'Side part': case '360 waves': case 'Twists': case 'High top': return false;
+    case 'Two block': return HM(x, y) && y <= 8;
+    case 'Slick back': return HM(x, y) && y <= 10;
+    case 'Burst fade': return y >= 12 && y <= 17 && ax <= 4 - (y >= 17 ? 1 : 0);
+    // to the collar, tucked behind the ears and kicking out where it ends
+    case 'Flow': return (HM(x, y) && y <= 11) || (y >= 8 && y <= 14 && ax <= 6.6 + (y >= 12 ? 1 : 0) && !(y === 14 && x % 3 === 0));
+    case 'Short locs': return (HM(x, y) && y <= 9) || (y >= 8 && y <= 12 + (hash(x, 0, 7) > 0.5 ? 1 : 0) && ax <= 7.6 && x % 2 === 0);
     case 'Coils': return inE(x, y, 12, 5.6, 8.2, 6.8) && y <= 10;
     case 'Afro': return inE(x, y, 12, 6.6, 9.6, 8.2) && y >= -1 && (n(5) > 0.25 || inE(x, y, 12, 6.6, 8.6, 7.4));
     case 'Curls': return inE(x, y, 12, 7.4, 8.6, 8.4) && y <= 16 && (n(6) > 0.3 || inE(x, y, 12, 7.4, 7.6, 7.6));
@@ -3278,6 +3303,25 @@ function hairFront(L, x, y) {
     case 'Slick bun': return (h && (y <= 3 || (side && y <= 6))) || (up && inE(x, y, 12, -1.4, 2.2, 1.6));
     case 'Space buns': return (h && (y <= 3 || (side && y <= 7))) || (up && (inE(x, y, 6.6, 0.4, 2.6, 2.4) || inE(x, y, 17.4, 0.4, 2.6, 2.4)));
     case 'Pony': return (h && (y <= 3 || (side && y <= 7))) || (x === 7 && y >= 4 && y <= 9);
+    /* THE BARBERSHOP (2026-12-28). A tall top comes down to the skull under a hat (`up`) */
+    case 'Low taper': return (inE(x, y, 12, 3, 7.4, 4.6) && y <= 3 && (up || h)) || (y === 4 && x >= 6 && x <= 17 && x % 4 !== 1) || (y === 5 && (x === 8 || x === 11 || x === 12 || x === 15)) || (side && h && y <= 8);
+    case 'Fringe': return (inE(x, y, 12, 3, 7.6, 5) && y <= 4 && (up || h)) || (y === 5 && x >= 6 && x <= 17) || (y === 6 && [6, 7, 9, 10, 13, 15, 16].includes(x)) || (side && h && y <= 8);
+    case 'Edgar': return (h && y <= 5) || (side && h && y <= 8);          // the ruler-straight line
+    case 'French crop': return (h && y >= 1 && y <= 3) || (y === 0 && x >= 9 && x <= 14) || (y === 4 && x >= 6 && x <= 17 && x % 3 !== 2) || (side && h && y <= 8);
+    case 'Blowout': return (up && y <= 2 && inE(x, y, 12, 2.6, 7.9, 5.8) && (y >= 0 || x % 3 !== 0)) || (h && y <= 3 && y >= 0) || (side && h && y <= 8);
+    case 'Burst fade': return (up && y >= -2 && y <= 0 && x >= 9 - (y === 0 ? 1 : 0) && x <= 14 + (y === 0 ? 1 : 0) && !(y === -2 && x % 3 === 0)) || (h && y <= 3) || (y === 4 && x >= 9 && x <= 14 && x !== 11) || (side && h && y <= 7);
+    case 'Two block':
+      // a full round top parted off to one side, the long half sweeping down in a comma, the ear cut clean
+      return (inE(x, y, 12, 3.4, 7.8, 5.2) && y <= 3 && (up || h)) || (h && y === 4 && x !== 9) || (h && y === 5 && (x <= 7 || x >= 11)) || (h && y === 6 && (x <= 6 || x >= 14))
+        || ((x === 16 || x === 17) && y === 7) || (side && h && y <= 9);
+    case 'Side part': return (h && y <= 3 && !(x === 8 && y >= 2)) || (up && y === -1 && x >= 10 && x <= 15) || (up && y === 0 && x >= 9 && x <= 17) || (y === 4 && x >= 13) && h || (y === 5 && x >= 16 && h) || (side && h && y <= 8);
+    case 'Slick back': return (h && y <= 2) || (y === 3 && h && (x <= 7 || x >= 16 || x === 11 || x === 12)) || (side && h && y <= 8);
+    case 'Flow': return (h && y <= 3) || (up && y === -1 && x >= 9 && x <= 14) || (h && y === 4 && (x <= 8 || x >= 14)) || (h && y === 5 && (x <= 7 || x >= 16)) || (side && h && y <= 8) || ((x === 4 || x === 19) && y === 13);
+    case '360 waves': return h && x >= 6 && x <= 17 && (y <= 3 || (side && y <= 7));
+    case 'Twists': return (inE(x, y, 12, 2.8, 7.6, 5) && y <= 3 && (up || h) && (y >= -1 || x % 2 === 0)) || (x >= 6 && x <= 17 && x % 2 === 0 && y >= 4 && y <= 5 + (hash(x, 3, 7) > 0.5 ? 1 : 0)) || (side && h && y <= 8);
+    case 'Short locs': return (inE(x, y, 12, 3, 7.8, 5) && y <= 3 && (up || h)) || (x >= 7 && x <= 16 && x % 2 === 0 && y >= 4 && y <= 5 + (hash(x, 5, 7) > 0.5 ? 1 : 0)) || (side && h && y <= 8)
+      || ((x === 4 || x === 6 || x === 17 || x === 19) && y >= 4 && y <= 11 + (x % 3 === 0 ? 1 : 0));
+    case 'High top': return (up && y >= -3 && y <= 2 && x >= 6 && x <= 17 && !(y === -3 && (x === 6 || x === 17))) || (h && y <= 3) || (side && h && y <= 8);
     case 'Pigtails': return crown || (part(0.6, 2) && y <= 5) || (side && h && y <= 9) || inE(x, y, 3.8, 13.4, 2, 4.4) || inE(x, y, 20.2, 13.4, 2, 4.4);
   }
   return false;
@@ -3341,13 +3385,17 @@ function miniPixels(m, pose = 'stand') {
   const silver = L.metalAt(0);
 
   // the hair's colour at a pixel, from a base colour: strands down, a sheen up on the left of the crown
-  const curly = ['Curls', 'Afro', 'Coils', 'Broccoli'].includes(L.hs);
+  const curly = ['Curls', 'Afro', 'Coils', 'Broccoli', 'Burst fade', 'High top'].includes(L.hs);
   const hcolOf = (c, x, y) => {
     if (curly) { if ((x * 3 + y * 2) % 5 === 0) return tone(c, -0.26); if ((x + y * 3) % 7 === 0) return tone(c, 0.2); return c; }
     // locs are ropes, one lit and one shaded column about; braids a diagonal plait
     if (L.hs === 'Locs' && y >= 4) return x % 2 ? tone(c, -0.3) : (y % 3 === 0 ? tone(c, 0.16) : c);
     if (L.hs === 'Braids' && y >= 10) { const d = (y * 2 + x) % 3; return d === 0 ? tone(c, -0.26) : d === 1 ? tone(c, 0.12) : c; }
     if (L.hs === 'Cornrows' && y <= 7) return x % 2 ? tone(c, -0.38) : (y % 2 ? c : tone(c, 0.16));
+    // short twists and locs are roped from the root; 360 waves are rings out from the crown; slicked hair is combed lines
+    if (L.hs === 'Twists' || L.hs === 'Short locs') return x % 2 ? tone(c, -0.32) : (mod(y, 3) === 0 ? tone(c, 0.2) : c);
+    if (L.hs === '360 waves') return Math.floor(Math.hypot((x + 0.5 - 12) * 0.7, (y - 5) * 1.15)) % 2 ? tone(c, -0.3) : tone(c, 0.16);
+    if (L.hs === 'Slick back') return x % 3 === 0 ? tone(c, 0.24) : x % 3 === 1 ? c : tone(c, -0.16);
     if (y >= 0 && y <= 3 && x >= 7 && x <= 12 && (x + y) % 3 !== 0) return tone(c, lum(c) > 0.7 ? 0.5 : 0.3);
     const n = hash(x, Math.floor((y + (x % 3)) / 3), 31);
     if (n > 0.78) return tone(c, -0.24);
@@ -3891,8 +3939,7 @@ function miniPixels(m, pose = 'stand') {
     region('hairF');
     for (let y = -3; y < 30; y++) for (let x = 0; x < W; x++) if (hairFront(L, x, y)) {
       let c = hcol(x, y);
-      if (L.hs === 'Buzz') c = mix(hc, skin, 0.25);
-      if ((L.hs === 'Fade' || L.hs === 'Broccoli') && (x <= 6 || x >= 17) && y >= 3) c = mix(hc, skin, 0.5);
+      const thin = scalp(L.hs, x, y); if (thin) c = mix(L.hs === '360 waves' ? c : hc, skin, thin);
       if ((L.hs === 'Bun' || L.hs === 'Slick bun' || L.hs === 'Half up') && y < 1 && !HM(x, y)) c = tone(hc, -0.18);
       if (L.hs === 'Slick bun' && y >= 0 && y <= 3 && (x % 3 === 0)) c = tone(hc, 0.24);
       if (L.hs === 'Pigtails' && (y === 9) && (x <= 5 || x >= 18)) c = '#f49ab8';
@@ -4141,7 +4188,7 @@ function miniPixels(m, pose = 'stand') {
   if (turn || back || glance) {
     dy = UP;
     const at = (x, y) => (y + OY + dy) * W + x, rFace = R.indexOf('mark') - 1;
-    const hairPx = (x, y) => L.hs === 'Buzz' ? mix(hc, skin, 0.25) : (L.hs === 'Fade' || L.hs === 'Broccoli') && y >= 5 ? mix(hc, skin, 0.4) : hcol(x, y);
+    const hairPx = (x, y) => { const thin = scalp(L.hs, x, y, true); return thin ? mix(L.hs === '360 waves' ? hcol(x, y) : hc, skin, thin) : hcol(x, y); };
     const shift = (rows, kinds, by) => {
       const moved = [];
       for (const y of rows) for (let x = 0; x < W; x++) { const k = kindAt(x, y); if (kinds.includes(k)) moved.push([x, y, px[at(x, y)], reg[at(x, y)]]); }
@@ -4261,7 +4308,8 @@ function tinyPixels(m, pose = 'stand') {
   const mir = (x) => W - 1 - x, both = (x, y, c) => { set(x, y, c); set(mir(x), y, c); };
   const { skin, hc, hs } = L, base = String(pose).split('+')[0];
   const lift = L.chair ? -1 : base === 'walk0' ? 0 : base === 'walk1' ? 1 : -1;
-  const len = { Buzz: 2, Fade: 2, Broccoli: 2, Fluffy: 4, Curtains: 4, Wolf: 6, Mullet: 6, Shag: 6, Butterfly: 8, Bob: 5, Pixie: 3, Waves: 9, Sleek: 9, 'Half up': 8, Curls: 5, Coils: 3, Afro: 5, Locs: 9, Braids: 10, Cornrows: 3, 'Bantu knots': 3, Bun: 3, 'Slick bun': 2, 'Space buns': 3, Pony: 3, Pigtails: 3 }[hs];
+  const len = { Buzz: 2, Fade: 2, Broccoli: 2, Fluffy: 4, Curtains: 4, Wolf: 6, Mullet: 6, Shag: 6, Butterfly: 8, Bob: 5, Pixie: 3, Waves: 9, Sleek: 9, 'Half up': 8, Curls: 5, Coils: 3, Afro: 5, Locs: 9, Braids: 10, Cornrows: 3, 'Bantu knots': 3, Bun: 3, 'Slick bun': 2, 'Space buns': 3, Pony: 3, Pigtails: 3,
+    'Two block': 3, 'Slick back': 1, Flow: 4, 'Short locs': 5 }[hs] || 2;
   dy = L.chair ? 1 : 0;
   // the body: arms, the top, the layer
   const tc = L.tc, oc = L.oc, out = L.outer !== 'None', vest = L.outer === 'Puffer vest';
@@ -4328,7 +4376,7 @@ function tinyPixels(m, pose = 'stand') {
   if (L.piercing === 'Bindi') set(4, 3, '#c8283c');
   // the hair
   if (!L.hairHidden) {
-    const curly = ['Curls', 'Afro', 'Coils', 'Broccoli', 'Locs'].includes(hs);
+    const curly = ['Curls', 'Afro', 'Coils', 'Broccoli', 'Locs', 'Burst fade', 'High top'].includes(hs);
     const c2 = L.dye !== 'None' ? L.hc2 : hc, H1 = curly ? tone(hc, -0.2) : tone(hc, 0.18);
     if (hs === 'Afro') { for (let y = -1; y <= 2; y++) for (let x = 0; x <= 9; x++) if (inE(x, y, 5, 1.6, 5.2, 3.2)) set(x, y, (x + y) % 3 ? hc : H1); }
     else { for (let x = 2; x <= 7; x++) set(x, 0, hc); for (let y = 1; y <= 2; y++) for (let x = 1; x <= 8; x++) set(x, y, hc); set(3, 1, H1); set(4, 1, H1); }
@@ -4338,7 +4386,21 @@ function tinyPixels(m, pose = 'stand') {
     if (['Fluffy', 'Wolf', 'Shag', 'Bob', 'Curls', 'Mullet', 'Pixie'].includes(hs)) for (let x = 2; x <= 7; x++) if (hs === 'Bob' || hs === 'Shag' || (x + (hs === 'Curls' ? 1 : 0)) % 2 === 0 || x === 2 || x === 7) set(x, 3, hc);
     if (hs === 'Fluffy' || hs === 'Wolf') { set(3, -1, hc); set(6, -1, hc); }
     if (['Curtains', 'Waves', 'Butterfly', 'Sleek', 'Half up'].includes(hs)) { set(2, 3, hc); set(3, 3, hc); set(6, 3, hc); set(7, 3, hc); }
-    if (!['Buzz', 'Fade', 'Broccoli', 'Cornrows'].includes(hs)) for (let y = 3; y <= 2 + len; y++) { const c = y >= 6 && L.dye === 'Tips' ? c2 : (hs === 'Braids' || hs === 'Locs') && y >= 7 && y % 2 ? tone(hc, -0.2) : hc; set(1, y, c); set(8, y, L.dye === 'Split' || L.dye === 'Money piece' && y <= 5 ? c2 : c); }
+    // the barbershop's: faded sides, then what tells each apart at this size
+    if (FADES[hs]) { const t = mix(hc, skin, hs === 'Low taper' || hs === 'Side part' ? 0.25 : 0.5); set(1, 2, t); set(8, 2, t); }
+    if (hs === 'Edgar' || hs === 'Fringe' || hs === 'Two block') for (let x = 2; x <= 7; x++) if (hs === 'Edgar' || (hs === 'Fringe' ? x % 3 !== 1 : x !== 3 && x !== 4)) set(x, 3, hc);
+    if (hs === 'Twists' || hs === 'Short locs') for (let x = 2; x <= 7; x++) { if (x % 2) set(x, 1, tone(hc, -0.3)); else set(x, 3, hc); }
+    if (hs === '360 waves') for (let x = 2; x <= 7; x++) set(x, 1, tone(hc, x % 2 ? -0.25 : 0.12));
+    if (hs === 'Side part') { set(3, 1, tone(hc, -0.35)); set(3, 2, tone(hc, -0.35)); set(7, 3, hc); }
+    if (hs === 'Slick back') for (let x = 3; x <= 6; x++) set(x, 2, x % 2 ? skin : hc);
+    if (hs === 'Flow') { set(2, 3, hc); set(7, 3, hc); set(0, 6, hc); set(9, 6, hc); }
+    if (!L.covers) {
+      if (hs === 'High top') for (let x = 2; x <= 7; x++) set(x, -1, x % 2 ? hc : H1);
+      if (hs === 'Blowout') for (const x of [1, 3, 5, 6, 8]) set(x, x === 1 || x === 8 ? 0 : -1, hc);
+      if (hs === 'Burst fade') for (let x = 3; x <= 6; x++) set(x, -1, hc);
+      if (hs === 'Two block' || hs === 'Side part') for (let x = 4; x <= 6; x++) set(x, -1, hc);
+    }
+    if (!FADES[hs] && !['Buzz', 'Fade', 'Broccoli', 'Cornrows'].includes(hs)) for (let y = 3; y <= 2 + len; y++) { const c = y >= 6 && L.dye === 'Tips' ? c2 : (hs === 'Braids' || hs === 'Locs') && y >= 7 && y % 2 ? tone(hc, -0.2) : hc; set(1, y, c); set(8, y, L.dye === 'Split' || L.dye === 'Money piece' && y <= 5 ? c2 : c); }
     if (L.dye === 'Money piece') { set(2, 3, c2); set(7, 3, c2); }
     if (hs === 'Mullet') { set(1, 6, hc); set(8, 6, hc); set(1, 7, hc); set(8, 7, hc); }
     if (hs === 'Afro') for (let y = 3; y <= 4; y++) { set(0, y, hc); set(9, y, hc); }
@@ -9548,7 +9610,7 @@ function groupHtml([k, label, kind]) {
   const list = LISTS[k], cur = draft[k];
   const head = `<span class="mk-k" id="mk-${k}">${label} <b>${esc(optName(k, cur))}</b></span>`;
   const items = kind === 'sw' ? swatchesHtml(k, list, (i) => cur === i, (i) => `data-k="${k}" data-i="${i}"`)
-    : list.map((o, i) => `<button class="opt${kind === 'full' ? ' opt--full' : ''}" type="button" role="radio" data-k="${k}" data-i="${i}" data-crop="${kind}" aria-checked="${cur === i}" aria-label="${esc(o)}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(o)}</span></button>`).join('');
+    : rowOf(k).map(i => [list[i], i]).map(([o, i]) => `<button class="opt${kind === 'full' ? ' opt--full' : ''}" type="button" role="radio" data-k="${k}" data-i="${i}" data-crop="${kind}" aria-checked="${cur === i}" aria-label="${esc(o)}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(o)}</span></button>`).join('');
   return `<div class="mk-group">${head}<div class="${kind === 'sw' ? 'mk-sws' : 'mk-grid'}" role="radiogroup" aria-labelledby="mk-${k}">${items}</div></div>`;
 }
 // a part's groups: its colours go to the dock as rows (when it has pictures; `dockSws`), the rest lie in the pane

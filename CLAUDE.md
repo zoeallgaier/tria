@@ -229,6 +229,7 @@ The bullets below are what to know before you open it.
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).
 - A Santa hat (2026-12-19) is `HAT`'s last option; new options only go on the end.
+- **Fourteen barbershop cuts** (2026-12-28): Low taper to High top, on the end of `HAIR`, shown by `HAIR.order`; a fade is a line in `FADES`.
 - **Outfits** (2026-12-22): the Mini maker's hanger, up to twelve saved outfits on
   your home (`home.outfits`, `rackHtml`); needs `outfits.sql` (`Store.outfitsReady`).
   No Shuffle in either maker since the same day.
