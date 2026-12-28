@@ -1,5 +1,12 @@
 # Kin, your Mini's companion
 
+## No Mosasaurus, no Plesiosaurus (2026-12-27)
+
+Zoe: "remove mososaurus and plesiosaurus". Both are gone from `KIN_SPECIES`, the
+Dinosaurs family and the `float` rig (`'mosa'`, `'plesio'`). A kept one comes back as an
+Ammonite, the last of the old seas, its name and coat kept (`KIN_RENAMED`). 78 species
+now. Triassic Park's own Mosasaurus is another game's and stays.
+
 ## A Kin's card is Say hi's head (2026-12-25)
 
 Zoe: "make the kin's card on tap look like the headers for mini chats. remove the edit
@@ -202,9 +209,8 @@ hammerhead critically endangered. Both new species are in Aquatic after the
 Crab (`KIN_FAMILY_LIST`), their second colour "Belly" (`KM_SECOND`). 79 species
 now.
 
-**Not redrawn**: the Sea turtle, Plesiosaurus and Mosasaurus are still at the
-small size, though the last two were big animals. They'd take a `KIN_SWIM` profile
-and a `rad` each.
+**Not redrawn**: the Sea turtle is still at the small size. It'd take a `KIN_SWIM`
+profile and a `rad`.
 
 Checked headless in WebKit: every form of every swimmer in every pattern, ten
 poses and five face and orb options (3,950 sprites, none threw), the Kin maker's
@@ -1027,8 +1033,8 @@ frill, every outline thick and dark.
 
 **81 species, about 200 forms**, every one in the maker's field-guide families
 (`KIN_FAMILY_LIST`): Mammals, Birds, Reptiles, Amphibians, Aquatic (the
-swimmers and the crab), Dinosaurs (with the prehistoric sea: plesiosaur,
-mosasaur, ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Farmbot, the Dragon, the Xeno, the Microduck). A
+swimmers and the crab), Dinosaurs (with the prehistoric sea's
+ammonite), Bugs, and Mythical (Mini City's own until 2026-12-20: the Farmbot, the Dragon, the Xeno, the Microduck). A
 family shows once it has a Kin, so the list stays the one place to add one.
 
 - **A rig a body** (`kinRigOf(k)`: a form's `plan` over its species'):
@@ -1055,7 +1061,7 @@ family shows once it has a Kin, so the list stays the one place to add one.
     life: butterflies, moths, bees, dragonflies, the firefly (it glows at night
     in its second colour, `drawKinOver`), hummingbirds, bats, the Farmbot.
   - `float` added the seahorse, octopus (and dumbo), sea turtle, dolphin and
-    orca, plesiosaur, mosasaur and ammonite to `float`.
+    orca and ammonite to `float`.
   - `KIN_LIFE` maps a rig to a life: flutter lives as float, the rest as quad.
 - **The maker follows the rig**: Wear is the rig's (`kinWearOf`, `KIN_WEAR`),
 claws only for clawed rigs (`KIN_CLAWED`); body,
@@ -1288,7 +1294,7 @@ are `flutter`, the sea turtle floats, the axolotl floats).
 | `Avian` | songbirds, parrots, mckaws, toucans, owls, crows, archeaopteryx, pteranodon, dragon (ghibli style) | hop on the ground, fly to catch up | perch on the Mini's shoulder or head, preen |
 | `flutter` | butterflies, moths, bees, dragonflies, fireflies, hummingbirds | always in the air, orbiting | land on the Mini's head or hand, glow at night (firefly) |
 | `crab` | crabs | sideways scuttle | wave a claw, dig into sand on the beach |
-| `float` | water Kin: axolotl, sea turtle, jellyfish, seahorse, ammonite, mososaurus, plesiosaurus, dolphin, orca | drift beside you | swirl, bubble |
+| `float` | water Kin: axolotl, sea turtle, jellyfish, seahorse, ammonite, dolphin, orca | drift beside you | swirl, bubble |
 
 **Views.** As a Mini has three (front, from behind, turned and flipped for
 left), a Kin has `front`, `back` and `side` (flipped). Walking up the screen

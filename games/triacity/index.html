@@ -10515,8 +10515,6 @@ const KIN_SPECIES = {
   Brachiosaurus: kinDino('quad', ['Brachiosaurus', KQ({ plan: 'quad', ear: 'none', fx: 'sauro' }), 'Brachiosaurus'], ['Green', 'Forest', 'spots'], 'Peeks over every fence in town.'),
   Pteranodon: kinDino('bird', ['Pteranodon', KA({ beak: 'long', bc: '#e8c34a', crest: 'ptero', wing: 'membrane', tail: 'none', bw: 4.6, bh: 4.2, hw: 4, hh: 3.6, leg: 2.6 }), 'Pteranodon'], ['Sand', 'Orange', 'solid'], 'Glides beside you on big soft wings.', 'A flying reptile, not a dinosaur.'),
   Archaeopteryx: kinDino('bird', ['Archaeopteryx', KA({ beak: 'teeth', tail: 'long', bw: 4.8, bh: 4.4, hw: 4.4, hh: 4 }), 'Archaeopteryx'], ['Night', 'Blue', 'solid'], 'Half bird, half dinosaur, all feathers.'),
-  Plesiosaurus: kinDino('float', ['Plesiosaurus', { kind: 'plesio' }, 'Plesiosaurus'], ['Blue', 'Cream', 'solid'], 'A long neck for looking around.', 'A sea reptile, not a dinosaur.'),
-  Mosasaurus: kinDino('float', ['Mosasaurus', { kind: 'mosa' }, 'Mosasaurus'], ['Forest', 'Cream', 'solid'], 'A toothy grin, a gentle swim.', 'A sea lizard, not a dinosaur.'),
   Ammonite: kinDino('float', ['Ammonite', { kind: 'ammonite' }, 'Ammonite'], ['Sand', 'Brown', 'solid'], 'Spins slowly in its spiral shell.', 'A shelled cousin of the octopus, not a dinosaur.'),
   // MYTHICAL (it was Mini City's own until 2026-12-20, Zoe: "rename ... mini citys own to mythical")
   Farmbot: { plan: 'flutter', sound: 'sparkle', treat: 'bolt', glow: '#a8f0dc', line: 'One of the farm’s helpers, off duty.',
@@ -10592,8 +10590,9 @@ const kinWearOf = (k) => KIN_WEAR[kinRigOf(k)];
 // a species renamed: a Kin kept under the old name comes back as the new one (its coat its form's own when the old
 // one is gone). The Tidybot became the Sproutbot, 2026-12-20, and the Sproutbot the Microduck, 2026-12-21; the
 // Dilophosaurus left for the Maiasaura on the 20th; the Carnotaurus and the Therizinosaurus went on the 21st, to their
-// nearest left (Zoe: "remove carnotaurus, therizinosaurus")
-const KIN_RENAMED = { Tidybot: 'Microduck', Sproutbot: 'Microduck', Dilophosaurus: 'Maiasaura', Carnotaurus: 'Allosaurus', Therizinosaurus: 'Maiasaura' };
+// nearest left (Zoe: "remove carnotaurus, therizinosaurus"); the Plesiosaurus and the Mosasaurus on the 27th, to the
+// Ammonite, the last of the old seas, in the same coats (Zoe: "remove mososaurus and plesiosaurus")
+const KIN_RENAMED = { Tidybot: 'Microduck', Sproutbot: 'Microduck', Dilophosaurus: 'Maiasaura', Carnotaurus: 'Allosaurus', Therizinosaurus: 'Maiasaura', Plesiosaurus: 'Ammonite', Mosasaurus: 'Ammonite' };
 // species folded into another as its breeds: the old form's new name (its coat and pattern kept). The big cats became
 // one species on 2026-12-21, and the primates the same day
 const KIN_MERGED = {
@@ -11216,29 +11215,6 @@ function kinFloat(k, S, f, base, has, C, C2, keepC) {
     kinTint(p, [R], (x, y) => y > y0 + (orca ? 1 : 0.8) && x > cx - (orca ? 3 : 5) && x < cx + 7, (x, y, c) => (c === C ? C2 : null));
     if (orca) { kinTint(p, [R], (x, y) => inE(x, y, cx + 3, y0 - 1.6, 1.4, 0.8), C2); kinTint(p, [R], (x, y) => inE(x, y, cx - 2.8, y0 - 2, 1.6, 0.7), mix(C, C2, 0.5)); }
     eye = orca ? [cx + 4.4, y0 - 0.2] : [cx + 4.4, y0 - 0.6]; mouth = orca ? [cx + 6.4, y0 + 1] : [cx + 6.6, y0 + 1.4];
-  } else if (kind === 'plesio') {
-    // a long neck up to a little head, four paddles, a short tail
-    const y0 = cy + 2.4;
-    p.ell(cx - 3.6, y0 + 2, 2.2, 0.8, tone(C, -0.12), R, fr ? 0.4 : -0.2);
-    p.path([[cx - 5, y0 + 0.4], [cx - 8, y0 + 1.4 + fr * 0.6]], (i) => 2, C, R);
-    p.ell(cx - 1.6, y0, 4.2, 2.6, C, R);
-    p.path([[cx + 1.6, y0 - 1], [cx + 3.4, y0 - 3.4], [cx + 4.2, y0 - 6.2 + fr * 0.4], [cx + 5, y0 - 8]], 2, C, R);
-    p.ell(cx + 5.8, y0 - 8.4, 2, 1.6, C, R);
-    p.ell(cx + 0.6, y0 + 2.4, 2.6, 0.9, C, R, fr ? -0.3 : 0.5);
-    kinTint(p, [R], (x, y) => y > y0 + 0.8 && x > cx - 5 && x < cx + 2, (x, y, c) => (c === C ? C2 : null));
-    eye = [cx + 6.2, y0 - 9]; mouth = [cx + 7.6, y0 - 8];
-  } else if (kind === 'mosa') {
-    // a long sea lizard: a toothy grin, paddles, a tail ending in a crescent fin
-    const y0 = cy + 0.6, tl = fr ? -1 : 1;
-    p.path([[cx - 3, y0 + 0.2], [cx - 6.4, y0 + 0.4 + tl * 0.4], [cx - 9, y0 + tl]], (i) => (i === 1 ? 3 : 2), C, R);
-    p.poly([[cx - 8, y0 + tl], [cx - 10.4, y0 + tl - 2.4], [cx - 9.6, y0 + tl + 0.2], [cx - 10.4, y0 + tl + 2.2]], C, R);
-    p.ell(cx - 0.4, y0, 4.6, 2.6, C, R);
-    p.ell(cx + 4, y0 - 0.6, 2.8, 2, C, R);
-    p.ell(cx + 6, y0 + 0.2, 2.6, 1.2, C, R);
-    p.ell(cx + 1.4, y0 + 2.4, 2, 0.8, tone(C, -0.12), R, fr ? -0.3 : 0.5);
-    kinTint(p, [R], (x, y) => y > y0 + 0.8 && x > cx - 4 && x < cx + 8, (x, y, c) => (c === C ? C2 : null));
-    for (let i = 0; i < 3; i++) p.put(cx + 4.6 + i * 1.2, y0 + 0.6, KIN_WHITE, KR.dot);
-    eye = [cx + 4.2, y0 - 1.4]; mouth = [cx + 7.8, y0 + 0.2];
   } else if (kind === 'ammonite') {
     // a spiral shell, ribbed, turning slowly; little arms out of its mouth
     const ox = cx - 1, oy = cy + 0.4;
@@ -14606,7 +14582,7 @@ const KIN_FAMILY_LIST = [
   ['Birds', ['Chicken', 'Duck', 'Parrot', 'Songbird', 'Owl', 'Toucan', 'Penguin', 'Condor', 'Shoebill', 'Hummingbird']],
   ['Reptiles', ['Gecko', 'Bearded dragon', 'Chameleon', 'Tortoise', 'Sea turtle']], ['Amphibians', ['Axolotl', 'Frog', 'Toad', 'Salamander', 'Newt']],
   ['Aquatic', ['Goldfish', 'Jellyfish', 'Pufferfish', 'Seahorse', 'Octopus', 'Crab', 'Dolphin', 'Orca', 'Whale', 'Shark']],
-  ['Dinosaurs', ['T. rex', 'Raptor', 'Allosaurus', 'Parasaurolophus', 'Maiasaura', 'Triceratops', 'Stegosaurus', 'Ankylosaurus', 'Brachiosaurus', 'Pteranodon', 'Archaeopteryx', 'Plesiosaurus', 'Mosasaurus', 'Ammonite']],
+  ['Dinosaurs', ['T. rex', 'Raptor', 'Allosaurus', 'Parasaurolophus', 'Maiasaura', 'Triceratops', 'Stegosaurus', 'Ankylosaurus', 'Brachiosaurus', 'Pteranodon', 'Archaeopteryx', 'Ammonite']],
   ['Bugs', ['Butterfly', 'Moth', 'Bee', 'Dragonfly', 'Firefly', 'Spider']], ['Mythical', ['Dragon', 'Xeno', 'Farmbot', 'Microduck']]];
 const KIN_FAMILIES = KIN_FAMILY_LIST.filter(f => f[1].some(n => KIN_SPECIES[n]));
 const kinFamily = (sp) => (KIN_FAMILIES.find(f => f[1].includes(sp)) || KIN_FAMILIES[0]);
