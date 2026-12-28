@@ -223,7 +223,7 @@ The bullets below are what to know before you open it.
   script: **a sprite is a pure function of the code, never bake the hour, the
   weather, a person or a colour into a model.** Seasons, weather (Open-Meteo for
   Provo) and the day lay over the art.
-- Everyone lives in Mini Heights; a home's number is its resident's signup number,
+- Everyone lives in Mini Heights (two homes deep since 2026-12-27, `HOME_D`, windows on the front only); a home's number is its resident's signup number,
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **The map** (2026-12-27): the bar's Map icon opens the whole town full screen (`openMap`, `shootMap`: `drawCity`
   with `shot` on, so people and signs in it must mind `shot`); a tap on a sign takes you to its door (`mapGo`). No cards.

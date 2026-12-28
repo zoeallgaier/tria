@@ -6091,15 +6091,15 @@ button.poll-option:disabled { cursor: default; }
   transition: transform 0.32s var(--spring);
 }
 .np-place:active .np-place-art { transform: scale(0.96); }
-/* Mini Heights' 71 by 92 is drawn to stand over the Base's 98 by 72; in the
-   84 cell both are drawn at 0.8 of that, 57 by 74 over 78 by 58, and follow
+/* Mini Heights' 80 by 92 (71 until it was two homes deep, 2026-12-27) is drawn to stand over the Base's 98 by 72; in the
+   84 cell both are drawn at 0.8 of that, 64 by 74 over 78 by 58, and follow
    the cell down by --np-k, as Circles' Venn does. */
-.np-place-art img { display: block; width: calc(57px * var(--np-k)); height: calc(74px * var(--np-k)); }
+.np-place-art img { display: block; width: calc(64px * var(--np-k)); height: calc(74px * var(--np-k)); }
 /* Its cell is the building and a face's 5px a side, so it sits as close to
    Circles as two faces do (Zoe, 2026-12-24: "less padding between mini city
    and circles"). */
 .np-item.np-place:has(img[srcset*="minicity"]),
-.np-place-art:has(> img[srcset*="minicity"]) { width: calc(57px * var(--np-k) + 10px); }
+.np-place-art:has(> img[srcset*="minicity"]) { width: calc(64px * var(--np-k) + 10px); }
 .np-place-art img.np-place-px { width: calc(78px * var(--np-k)); height: calc(58px * var(--np-k)); image-rendering: pixelated; }
 /* CIRCLES (Zoe, 2026-12-24: "on brand to tria but also kinda frutiger
    modern"): three glass orbs in Tria's mark's geometry (RAIL_CIRCLES), blue,

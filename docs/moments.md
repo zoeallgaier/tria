@@ -105,7 +105,7 @@ place at the end, is history; the hold and Places on Moments are as they were.
 
 Zoe, same day: "lets drop the size of the height of the row, that way more
 content is visible." **The rail's cell is 84, not 104**: a face 74 (was 92) with
-its 3px ring at 84, the + 26 at 54, Mini Heights 57 by 74 and the Base 78 by 58
+its 3px ring at 84, the + 26 at 54, Mini Heights 64 by 74 (57 until it was two homes deep, 2026-12-27) and the Base 78 by 58
 (0.8 of their art, so the Base's pixels are no longer a whole three device
 pixels each). The strip is about 108 tall, from
 about 128. The 2rem under the rail is unchanged.

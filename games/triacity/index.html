@@ -1162,7 +1162,11 @@ const bedAt = (x, y, z, top, seed, box = 'timber@2') => {
    white slabs wave a little, their planters spill, and vines hang at the piers between the homes, clear of the
    glass. A home is a bay of floor to ceiling glass, and what it shows (nobody yet, lights on, lights off, yours) is
    laid over it as the city draws (WINDOWS), so a light coming on never rebuilds the tower. No turbines: they stand
-   in the Wind Meadow (Zoe: "put the wind turbines in a field or meadow elsewhere not on tria tower") —— */
+   in the Wind Meadow (Zoe: "put the wind turbines in a field or meadow elsewhere not on tria tower").
+   TWO HOMES DEEP since 2026-12-27 (Zoe: "make mini heights 2x depth instead of 1 apt"; it was one, 72): HOME_D each,
+   a green seam between them down the east end. It grew back toward the sea, its front where it was, and everyone's
+   window stays on the front, the side the view shows, ten a storey —— */
+const HOME_D = 72;
 // the wings: five bays each, PAD_IN from the gap's edge (GAP_H from the middle), a turret of CYL_R round CYL_X
 const WING = 5, GAP_H = 28, PAD_IN = 10, CYL_R = 20, CYL_X = 228, TOWER_HW = 252, CYL_UP = 34, ARCH_A = 80, CROWN_Z = 160;
 const towerW = () => 2 * TOWER_HW;
@@ -1276,7 +1280,7 @@ function towerModel(T, floors) {
     // THE GAP: a garden bridge across it every third storey, set back, glass, with a garden on its roof
     if (ax < GAP_H) {
       // the podium's roof garden, two trees in it
-      if (z - LOBBY < 40) { const k = puffTree(x, y, z - LOBBY, -9, -52, 36, 13, 452) || puffTree(x, y, z - LOBBY, 11, -26, 24, 9, 453); if (k) return k; }
+      if (z - LOBBY < 40) { const k = puffTree(x, y, z - LOBBY, -9, -52, 36, 13, 452) || puffTree(x, y, z - LOBBY, 11, -26, 24, 9, 453) || puffTree(x, y, z - LOBBY, 8, -88, 30, 11, 454) || puffTree(x, y, z - LOBBY, -8, -122, 36, 13, 455); if (k) return k; }
       if (f % 3 !== 1 || y > -16 || y < -40) return null;
       if (zz >= 40 && zz < 46) return vnoise(x / 3, y / 3 + f, 442) > 0.38 + (zz - 40) * 0.08 ? leaf(x + y, zz, 443) : zz < 41 ? 'pearl@4' : null;
       if (zz < 8 || zz >= 40) return null;
@@ -1296,7 +1300,10 @@ function towerModel(T, floors) {
       if (zz >= SLAB1 && zz < BOX1) return 'pearl+';
       if (gapFace) return zz < BOX1 + 2 ? leaf(a, zz + f * 9, 520) : livingAt(a, z, 521);
       if (zz < BOX1 + 2) return leaf(a, zz + f * 9, 522);
-      if (zz >= PANE_Z && zz < PANE_Z + PANE_H && mod(a - 46, 20) > 2.4) return rec ? null : hash(Math.floor((a - 46) / 20), f, 523) > 0.45 ? 'cream@3!' : glassAt(a, z, f * 7);
+      // the seam between the front home and the one behind it, a living wall; then the back home's own windows
+      if (a >= HOME_D - 4 && a < HOME_D + 6) return livingAt(a, z, 524);
+      const w0 = a < HOME_D ? 46 : HOME_D + 6;
+      if (zz >= PANE_Z && zz < PANE_Z + PANE_H && a < D - 4 && mod(a - w0, 20) > 2.4) return rec ? null : hash(Math.floor((a - w0) / 20) + (a < HOME_D ? 0 : 5), f, 523) > 0.45 ? 'cream@3!' : glassAt(a, z, f * 7);
       return 'pearl+';
     }
     if (ax < GAP_H + PAD_IN - 1) return leaf(x * 1.3, z, 444).replace('~+', '@3').replace('~', '@2');
@@ -1333,8 +1340,9 @@ function towerModel(T, floors) {
     const e = Math.min(ax - GAP_H, CYL_X - 4 - ax, -y, y + D);
     if (zc < 4 && e < 2.2) return 'pearl@4';
     if (zc < 1) return x > 0 && e > 6 && y < -14 && y > -D + 10 && ax > 60 && ax < 200 ? 'pearl@2' : lawn(x / 2, y / 2, 44);
-    if (x > 0) { if (ax > 60 && ax < 200 && y < -14 && y > -D + 10) return solar(ax, y, zc, { u0: 60, u1: 200, v0: -D + 10, v1: -14, z0: 3 }); return null; }
-    for (const [tx, ty, th] of [[-92, -36, 28], [-160, -48, 24], [-128, -24, 20]]) { const k = puffTree(x, y, zc, tx, ty, th, th * 0.42, 449 + tx); if (k) return k; }
+    // (a row of panels over each home's depth, at one pitch: one panel over both stood up like a ramp)
+    if (x > 0) { const back = y < -HOME_D ? HOME_D : 0, v0 = -HOME_D - back + 10, v1 = -back - 14; return ax > 60 && ax < 200 && y < v1 && y > v0 ? solar(ax, y, zc, { u0: 60, u1: 200, v0, v1, z0: 3 }) : null; }
+    for (const [tx, ty, th] of [[-92, -36, 28], [-160, -48, 24], [-128, -24, 20], [-60, -78, 22], [-122, -88, 28], [-186, -98, 22], [-84, -120, 26], [-152, -122, 24]]) { const k = puffTree(x, y, zc, tx, ty, th, th * 0.42, 449 + tx); if (k) return k; }
     return zc < 3 && vnoise(x / 4, y / 4, 450) > 0.6 ? leaf(x, y, 451) : null;
   };
   m.boxes = [[-hw - 1, hw + 1, -D - 1, 17, 0, LOBBY], [-hw - 1, hw + 1, -D - 1, SLAB_OUT + 2, LOBBY, H + 1],
@@ -4536,7 +4544,7 @@ const isoX = (u, v) => u - v, isoY = (u, v, z = 0) => (u + v) / 2 - z;
 // move in, with no top (a list of one, so a home's place still names its tower)
 const LOTS = [
   // on the axis since THE GRID (2026-12-20), its portal over the sundial; it stood 128 west of it
-  { id: 'tower', name: 'Mini Heights', sign: 'MINI HEIGHTS', cu: AXIS, fv: PLAZA.v0, per: 2 * WING, D: 72, min: 3 },
+  { id: 'tower', name: 'Mini Heights', sign: 'MINI HEIGHTS', cu: AXIS, fv: PLAZA.v0, per: 2 * WING, D: 2 * HOME_D, min: 3 },
 ];
 /* THE PLACES (Zoe, 2026-11-29: "lets make locations on Tria city for features of Tria ... a movie theater for
    movie takes, record store for music takes, a thrift store for editing my mini, a furniture store for
@@ -5198,8 +5206,9 @@ const DECOR = [];
     for (const s of [-1, 1]) put(du + s * 52, Pl.v1 - 20, 'aspen2');          // wide enough to leave its name and door in view
     if (back - Pl.v0 > 36) { put(P.cu - 78 * sx, mid - 6, 'maple'); put(P.cu + 2 * sx, mid + 4, Pl.row ? 'oak' : 'aspen'); put(P.cu + 80 * sx, mid - 4, 'aspen'); }
   }
-  // the tower's back garden
-  for (let u = PLAZA.u0 + 20; u < PLAZA.u1; u += 44) { const k = hash(u, 7, 150); put(u + (k - 0.5) * 12, SHORE + 50 + k * 36, k > 0.66 ? 'spruce' : k > 0.33 ? 'aspen' : 'maple'); }
+  // the tower's back garden, a row of trees between it and the beach (drawn in close to the beach behind the tower
+  // itself, which is two homes deep since 2026-12-27)
+  for (let u = PLAZA.u0 + 20; u < PLAZA.u1; u += 44) { const k = hash(u, 7, 150); put(u + (k - 0.5) * 12, SHORE + (Math.abs(u - AXIS) < TOWER_HW + 30 ? 14 + k * 14 : 50 + k * 36), k > 0.66 ? 'spruce' : k > 0.33 ? 'aspen' : 'maple'); }
   // THE COMMONS. Round its edge a ring of trees, as a city park is walled in green, the gates left open. Every
   // tree in it is the park's size (parkSize)
   const park = (u, v, k) => DECOR.push([Math.round(u), Math.round(v), parkSize(vary(k, u, v))]);

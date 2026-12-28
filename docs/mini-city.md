@@ -736,6 +736,10 @@ slab. A side is read off the shell's own distance in (`s` from `rrIn` < 3.6, beh
 `a = -y`, and glass sits 1.3 in (`rec`, a null at the skin). **A pod** (THE SIDE in `podModel`) carries
 its front round: the canopy's band, glass between piers on the ground floor (some lit within), the
 upstairs ribbon of glass, fins over it, a living wall at the back and a teal LED line under the roof's lip.
+(Mini Heights is TWO HOMES DEEP since 2026-12-27, Zoe: "make mini heights 2x depth instead of 1 apt": `HOME_D` 72
+each, `D` 144, grown back toward the sea with its front where it was; a living wall seam between the two homes down the
+east end, more trees on the west roof and in the gap, the back garden's trees drawn in to the beach. Still ten homes a
+storey, every window on the front, where the view shows it.)
 **Tria Tower**: the west wing's face onto the gap is a green wall storey by storey, the east wing's end
 (behind its turret) has the corner homes' side windows, and the podium's glass goes round its east end.
 **The Town Hall, the Library (stacks, then timber fins, then a living wall, tier by tier) and the
