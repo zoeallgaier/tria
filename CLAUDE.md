@@ -95,18 +95,21 @@ The bullets below are what to know before you open it.
 
 ### [docs/profiles.md](docs/profiles.md) — profiles, charms, colour, first run, tips
 
+- **Fonts** (2026-12-24): a pill under Theme (`openFontSheet`, `paintFonts`), per device.
+  Font rules name `--font-title` or `--font-body`, never a family; native is `TriaFace`,
+  its scales equal by hand to tokens.css's `size-adjust`.
 - **Your Mini as your photo** (2026-12-15): New photo opens the face sheet
   (`openFaceSheet`, Photo or My Mini); Mini City draws the face in a hidden
   `?face` frame (`miniFace`, `faceShot`), a pixel PNG drawn `pixelated`. It
   follows the Mini and the Theme on that phone (`refreshMiniFace`).
-- **Your Mini as a charm** (2026-12-19): a sticker charm, the whole Mini,
-  Mini City draws (`charmShot`); My Mini tile in Charms, Make it a charm in Share. Follows the Mini.
+- **Your Mini as a charm** (2026-12-19): a sticker charm, the bust (not
+  the whole Mini), Mini City draws (`charmShot`); My Mini tile in Charms, Make it a charm in Share. Follows the Mini.
 - **Mini City's animal charms** (2026-12-20): thirteen pixel charms (`PIX_ART`,
   `pixArt`), earned by tapping the animal in the city (`spot`, `foundAnimal`);
   need `animal-charms.sql` (`Store.animalCharmsReady`). The Mini charm is earned
   by the first Mini saved (`earnMiniCharm`).
 - **The Santa hat charm** (2026-12-20): `free` like the bat, three solid parts;
-  `santa-charm.sql` is run (`Store.santaCharmReady`, `charmOffered`).
+  `santa-charm.sql` is run (`Store.santaCharmReady`, `charmOffered` stay).
 - **The held-up face** (2026-12-12): a tap on a profile's face or charm opens it
   on solid paper; Save someone's sticker charm, Share your own (DM or system sheet).
 - **Charms**: six earned firsts plus sticker charms (up to fifty, files in your

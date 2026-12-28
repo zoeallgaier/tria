@@ -1475,7 +1475,7 @@
     function titleSpec(bar) {
       const el = document.getElementById('toolbar-title');
       const text = el ? (el.textContent || '') : '';
-      if (!el || !text) return { text: '', visible: false };
+      if (!el || !text) return { text: '', visible: false, face: fontPick().body };
       const rect = el.getBoundingClientRect();
       const styles = getComputedStyle(el);
       return {
@@ -1485,6 +1485,9 @@
         x: rect.left, y: rect.top, w: rect.width, h: rect.height,
         // 1.05rem, from the rule rather than from a number restated in Swift.
         size: parseFloat(styles.fontSize) || 16.8,
+        // The body you picked in Fonts; native keeps it for its pills and
+        // fields too (TriaFace). An older binary stays in Oxygen.
+        face: fontPick().body,
         ink: toRgb(styles.color) || '',
         // An invite-only circle's lock, as markup and its drawn size, laid
         // after the words natively (an older binary just shows the words).
@@ -10075,11 +10078,11 @@
 
   /* TIPS (2026-11-08, Zoe: "a tutorial category of cards that combines the
      users color preference (color itself not bg) and the dotted line soft cta
-     stuff ... small dismissable tutorials"). One card, `.tip`: the dashed
-     edge an empty slot is drawn with, in the reader's own --heart, its glyph
+     stuff ... small dismissable tutorials"). One card, `.tip`: a dotted edge
+     (dashed until 2026-12-27) in the reader's own --heart, its glyph
      in that colour and its title in --mention-ink (the accent deepened for
      words) in the italic serif of a note's H2, the words in the page's ink,
-     and an x. No button: each is drawn by the feature it teaches. A dashed card means a tip and
+     and an x. No button: each is drawn by the feature it teaches. A dotted card means a tip and
      nothing else now: the empty circle's dashed first-post card became the
      empty profile's buttons the same day.
      Each is told once per device and reader (`tria:tip:<key>:<me>`), gone on
@@ -12497,15 +12500,13 @@
           // page where you SET it, and a colour is the one setting you cannot
           // read off a control — you have to watch it land on something.
           //
-          // PHOTO LEFT, ITS THREE SETTINGS RIGHT (Zoe's sketch, 2026-10-24): New
-          // photo, Color and Charms as quiet pills beside the face, where the
-          // camera and the colour ring used to be badges on its rim. The rim is
-          // the charms' now, and three labelled rows say what they do where two
-          // unlabelled badges had to be learned. The colour row's dot is the
-          // current colour, so it still shows the setting rather than naming it,
-          // and the charms row carries the two you wear. The face itself still
-          // picks a photo.
-          `<div class="pf-photo" id="pf-photo">` +
+          // THE FACE LEFT, ITS SETTINGS RIGHT (Zoe's sketch, 2026-10-24), two by
+          // two and exactly as tall as the face since 2026-12-24 ("the buttons
+          // just need to be redesigned to fit better"): Photo, Theme, Fonts and
+          // Charms, a mark and one word each. Theme's dot is the current colour
+          // and Fonts' Aa the title you picked; the charms you wear are on the
+          // face beside them. The face itself still picks a photo.
+          `<div class="pf-head" id="pf-head">` +
             `<div class="pf-photo-figure" id="pf-figure">` +
               avatarEl(u, { cls: 'pf-photo-avatar' }) +
               charmsOnFace(u) +
@@ -12513,18 +12514,20 @@
             `<div class="pf-photo-rows">` +
               `<button type="button" class="pill-quiet pf-row" id="pf-photo-pick">` +
                 svgIcon('camera', 'pf-row-ico') +
-                `<span class="pf-row-label">${u.avatar ? 'New photo' : 'Add photo'}</span></button>` +
+                `<span class="pf-row-label">Photo</span></button>` +
               `<button type="button" class="pill-quiet pf-row" id="pf-accent">` +
                 `<span class="pf-row-swatch" aria-hidden="true"></span>` +
                 `<span class="pf-row-label">Theme</span></button>` +
-              // Not on the first run: every charm is still locked then.
+              // Not on the first run: a new account meets Tria in its own type.
+              (welcome ? '' :
+                `<button type="button" class="pill-quiet pf-row" id="pf-fonts">` +
+                  `<span class="pf-row-aa" aria-hidden="true">Aa</span>` +
+                  `<span class="pf-row-label">Fonts</span></button>`) +
+              // Nor this one: every charm is still locked then.
               (Store.charmsReady() && !welcome
                 ? `<button type="button" class="pill-quiet pf-row" id="pf-charms">` +
                     svgIcon('charm', 'pf-row-ico') +
-                    `<span class="pf-row-label">Charms</span>` +
-                    `<span class="pf-row-worn" id="pf-charms-worn">` +
-                      ((u.charms || []).map(k => charmSvg(k, 'charm--mini')).join('')) +
-                    `</span></button>`
+                    `<span class="pf-row-label">Charms</span></button>`
                 : '') +
             `</div>` +
           `</div>` +
@@ -12846,7 +12849,9 @@
     const pfStage = view.querySelector('#pf-cropstage');
     const pfCropEl = view.querySelector('#pf-crop');
     const pfCropImg = view.querySelector('#pf-cropimg');
-    const pfPhotoRow = view.querySelector('#pf-photo');
+    // The crop is up: the face and its buttons step aside.
+    const pfHead = view.querySelector('#pf-head');
+    const cropping = (on) => { pfStage.hidden = !on; pfHead.hidden = on; };
     const pfHint = view.querySelector('#pf-crophint');
     const pfSave = pfSaveBtn;   // in the bar, not in #view
     let pfCropper = null;
@@ -12876,7 +12881,6 @@
       const face = pfFigure.querySelector('.pf-photo-avatar');
       face.classList.add('avatar--photo');
       face.innerHTML = `<img src="${esc(src)}" alt="" decoding="async">`;
-      pfPick.querySelector('.pf-row-label').textContent = 'New photo';
     };
     const useMini = (f) => {
       if (!f || !f.src || !pfFigure.isConnected) return;
@@ -12884,7 +12888,7 @@
       // already your face, drawn from the same: nothing to change
       if (!pfShot && !pfCropper && miniFaceKept(me)?.key === f.key) return;
       errEl.textContent = '';
-      if (pfCropper) { pfCropper.destroy(); pfCropper = null; pfStage.hidden = true; pfPhotoRow.hidden = false; }
+      if (pfCropper) { pfCropper.destroy(); pfCropper = null; cropping(false); }
       showFace(f.src);
       pfMini = f;
       hapticTap('LIGHT');
@@ -12944,17 +12948,16 @@
     view.querySelector('#pf-figure .pf-photo-avatar').addEventListener('click', openFaceMenu);
 
     view.querySelector('#pf-accent').addEventListener('click', () => openAccentSheet());
+    view.querySelector('#pf-fonts')?.addEventListener('click', openFontSheet);
 
-    // Charms: the picker saves as you tap, so this page repaints the face and
-    // the row's two under the sheet rather than waiting for Save.
+    // Charms: the picker saves as you tap, so this page repaints the face
+    // under the sheet rather than waiting for Save.
     const pfFigure = view.querySelector('#pf-figure');
     view.querySelector('#pf-charms')?.addEventListener('click', () => openCharmPicker(() => {
       const me = Store.currentUser();
       if (!me || !pfFigure.isConnected) return;
       pfFigure.querySelectorAll('.charm--worn').forEach(n => n.remove());
       pfFigure.insertAdjacentHTML('beforeend', charmsOnFace(me));
-      const worn = view.querySelector('#pf-charms-worn');
-      if (worn) worn.innerHTML = (me.charms || []).map(k => charmSvg(k, 'charm--mini')).join('');
     }));
     pfReplace.addEventListener('click', openPicker);
     pfReplace.addEventListener('keydown', pickKey);
@@ -12971,12 +12974,10 @@
       errEl.textContent = '';
       pfCropper.destroy();
       pfCropper = null;
-      pfStage.hidden = true;
-      pfPhotoRow.hidden = false;
+      cropping(false);
       const face = pfFigure.querySelector('.pf-photo-avatar');
       face.classList.add('avatar--photo');
       face.innerHTML = `<img src="${esc(shot)}" alt="" decoding="async">`;
-      pfPick.querySelector('.pf-row-label').textContent = 'New photo';
       hapticTap('LIGHT');
       pfMini = null;   // a photo now, not your Mini
       if (welcome) {
@@ -13011,16 +13012,14 @@
         errEl.textContent = 'Couldn’t read that file, try another photo.';
       };
       reader.onload = () => {
-        pfPhotoRow.hidden = true;
-        pfStage.hidden = false;
+        cropping(true);
         if (pfCropper) pfCropper.destroy();
         pfCropper = initCropper(pfCropEl, pfCropImg, reader.result, {
           onReady: () => { cropBusy(false); },
           onError: () => {
             cropBusy(false);
             pfCropper = null;
-            pfStage.hidden = true;
-            pfPhotoRow.hidden = false;
+            cropping(false);
             errEl.textContent = 'Couldn’t open that photo, try another one.';
             // Back to nothing-to-lose: the pick never became a photo.
             syncAnswers();
@@ -15039,6 +15038,93 @@
         })),
     });
   }
+  /* ── FONTS (Zoe, 2026-12-24: "add fonts as another option under theme in edit
+     profile", "micro and crimson are body options the rest replace
+     instrument"). Two voices, a title and a body, each a stack stamped on
+     <html> over its token (--font-title, --font-body in tokens.css, where the
+     faces are). Per device, as Background color is: it is how YOU read Tria,
+     every page of it. The stacks are kept for index.html's first paint
+     (FONT_KEEP); Mini City copies them off this root. The wordmark is a
+     drawing and the share cards are Tria's, so neither changes. */
+  const FONT_PICK = 'tria:fonts';
+  const FONT_KEEP = 'tria:fonts-css';
+  const FONTS = {
+    title: [
+      { key: 'instrument', label: 'Instrument', css: `'Instrument Serif', 'Times New Roman', serif` },
+      { key: 'handjet', label: 'Handjet', css: `'Handjet', 'Instrument Serif', serif` },
+      { key: 'unifraktur', label: 'Unifraktur', css: `'UnifrakturMaguntia', 'Instrument Serif', serif` },
+      { key: 'glass', label: 'Glass', css: `'Glass Antiqua', 'Instrument Serif', serif` },
+    ],
+    body: [
+      { key: 'oxygen', label: 'Oxygen', css: `'Oxygen', system-ui, sans-serif` },
+      { key: 'micro', label: 'Micro 5', css: `'Micro 5', 'Oxygen', sans-serif` },
+      { key: 'crimson', label: 'Crimson', css: `'Crimson Pro', 'Oxygen', serif` },
+      { key: 'playpen', label: 'Playpen', css: `'Playpen Sans', 'Oxygen', sans-serif` },
+    ],
+  };
+  // { title, body }, each a key above; the first of each list is Tria's own.
+  function fontPick() {
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem(FONT_PICK) || 'null'); } catch {}
+    const held = (kind) => (FONTS[kind].find(f => f.key === p?.[kind]) || FONTS[kind][0]).key;
+    return { title: held('title'), body: held('body') };
+  }
+  function paintFonts() {
+    const now = fontPick();
+    const css = {};
+    for (const kind in FONTS) {
+      const f = FONTS[kind].find(x => x.key === now[kind]);
+      if (f === FONTS[kind][0]) document.documentElement.style.removeProperty(`--font-${kind}`);
+      else document.documentElement.style.setProperty(`--font-${kind}`, css[`--font-${kind}`] = f.css);
+    }
+    try {
+      if (Object.keys(css).length) localStorage.setItem(FONT_KEEP, JSON.stringify(css));
+      else localStorage.removeItem(FONT_KEEP);
+    } catch {}
+  }
+  paintFonts();
+  function setFont(kind, key) {
+    try { localStorage.setItem(FONT_PICK, JSON.stringify({ ...fontPick(), [kind]: key })); } catch {}
+    paintFonts();
+    // Everything measured off the type is measured again, now and once the
+    // face has landed (the native title and pills listen for a resize).
+    const again = () => window.dispatchEvent(new Event('resize'));
+    again();
+    document.fonts?.load(`16px ${FONTS[kind].find(f => f.key === key).css}`).then(again, () => {});
+  }
+  // The Theme sheet's swatches, each an Aa in its own face. A tap lands on the
+  // page behind and the sheet stays, so a title and a body are tried together.
+  function openFontSheet() {
+    const now = fontPick();
+    const group = (kind, name) =>
+      `<p class="font-kind" id="font-${kind}">${name}</p>` +
+      `<div class="swatches swatches--fonts" role="group" aria-labelledby="font-${kind}">` +
+        FONTS[kind].map(f =>
+          `<button class="swatch${f.key === now[kind] ? ' is-on' : ''}" type="button" ` +
+            `data-kind="${kind}" data-font="${f.key}" aria-pressed="${f.key === now[kind]}">` +
+            `<span class="swatch-disc" style="font-family:${esc(f.css)}" aria-hidden="true">Aa</span>` +
+            `<span class="swatch-label">${esc(f.label)}</span>` +
+          `</button>`).join('') +
+      `</div>`;
+    openSheet({
+      title: 'Fonts',
+      scrimClass: 'sheet-scrim--see-through',
+      head: group('title', 'Titles') + group('body', 'Body'),
+      dock: 'Done',
+      wire: (scrim) => scrim.querySelectorAll('[data-font]').forEach(btn =>
+        btn.addEventListener('click', () => {
+          const { kind, font } = btn.dataset;
+          if (fontPick()[kind] === font) return;
+          setFont(kind, font);
+          hapticPick();
+          scrim.querySelectorAll(`[data-kind="${kind}"]`).forEach((b) => {
+            b.classList.toggle('is-on', b === btn);
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+        })),
+    });
+  }
+
   // A settings row that opens a picker: its label, the value, a chevron.
   const settingRowHtml = (id, label, value, hidden = false) =>
     `<div class="push-toggle-row" id="${id}-row"${hidden ? ' hidden' : ''}>` +
@@ -34006,8 +34092,8 @@
     if (me && me.accent === 'none') return ['#f1efea', '#d9d6cf'];
     return ['#33d4d6', '#00cc9e'];
   }
-  // `kind` 'charm' asks for the Mini as a charm instead (charmShot: the whole
-  // Mini on nothing, no `bg`), the same frame and the same bridge
+  // `kind` 'charm' asks for the Mini as a charm instead (charmShot: head and
+  // shoulders on nothing, no `bg`), the same frame and the same bridge
   function miniFace(mini, bg, kind = 'face') {
     const key = kind + faceKeyOf(mini, bg);
     if (miniFaces.has(key)) return miniFaces.get(key);
@@ -34105,8 +34191,8 @@
   }
 
   /* MY MINI AS A CHARM (2026-12-19, Zoe: "make it so I can make my mini a
-     charm", then "the full mini"). Mini City draws it (charmShot: the whole
-     Mini standing on nothing, through miniFace's frame) and it is uploaded as one of your
+     charm"). Mini City draws it (charmShot: the head and shoulders on
+     nothing, through miniFace's frame) and it is uploaded as one of your
      sticker charms, so it is worn, held, deleted and seen by everyone as any
      sticker is, with no new column. The charms picker's My Mini tile makes it
      (gone while you have one), and Mini City's Share sheet has Make it a
@@ -34115,10 +34201,11 @@
      the city draws it again, uploads the new one, swaps it where it was worn
      and deletes the old file (refreshMiniCharm). Deleting the sticker ends it. */
   const MINI_CHARM_KEY = (id) => 'tria:mini-charm:' + id;
-  // how it is drawn, kept with what it was drawn from, so a charm drawn the old
-  // way is drawn again at the next Mini saved (the whole Mini since 2026-12-20,
-  // Zoe: "the full mini"; it was the head and shoulders for an evening)
-  const MINI_CHARM_DRAWN = 'full';
+  // how it is drawn, kept with what it was drawn from, so a charm drawn another
+  // way is drawn again at the next Mini saved: the bust ('bust'). The whole
+  // Mini ('full') was tried on 2026-12-20 (Zoe: "the full mini") and put back
+  // the same day ("ok fine use the bust"): at 27px its face was lost
+  const MINI_CHARM_DRAWN = 'bust';
   function miniCharmKept(id) {
     try {
       const k = JSON.parse(localStorage.getItem(MINI_CHARM_KEY(id)) || 'null');

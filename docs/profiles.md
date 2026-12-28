@@ -57,9 +57,8 @@ checked false on 2026-12-20, then **confirmed run** the same day: anon `rpc/char
 
 ## Your Mini as a charm (2026-12-19)
 
-**Zoe: "make it so I can make my mini a charm"**, then (2026-12-20) "the full
-mini". It is a **sticker charm**: Mini City draws it (`charmShot`, the whole
-Mini standing on nothing, head to shoes, through
+**Zoe: "make it so I can make my mini a charm".** It is a **sticker charm**: Mini
+City draws it (`charmShot`, the head and shoulders on nothing, through
 `miniFace(mini, null, 'charm')`, the face's own frame), and it is uploaded with
 `Store.uploadSticker`, so it is worn, held to delete, counted in the fifty and
 seen by everyone as any sticker is. No SQL. `makeMiniCharm(mini, have)` draws
@@ -76,8 +75,51 @@ phone: `tria:mini-charm:<id>` keeps the sticker key and what it was drawn from;
 a Mini saved in the city (`refreshMiniCharm`, next to `refreshMiniFace`) checks
 Storage still has it, draws the new one, uploads it, swaps it where worn and
 deletes the old file. Deleting the sticker ends it. What it was drawn from
-includes how (`MINI_CHARM_DRAWN`, 'full'), so a head and shoulders charm from
-the first evening is redrawn whole at the next Mini saved.
+includes how (`MINI_CHARM_DRAWN`, 'bust'). The whole Mini was tried on
+2026-12-20 (Zoe: "the full mini") and put back the same day ("ok fine use the
+bust"): at a byline's 27px its face was lost. A whole Mini charm made that day
+is redrawn as the bust at the next Mini saved.
+
+## Edit profile's head, and a smaller face (2026-12-24)
+
+**Zoe: "make pfp smaller on prfiles and the edit page", then "the buttons just
+need to be redesigned to fit better".** Photo, Theme, Fonts and Charms sit two
+by two beside the face (`.pf-head`), a mark and one word each, the block exactly
+the face's height; the four stacked pills had stood twice as tall as it. The
+Charms button no longer repeats the two you wear, they are on the face beside
+it. (The words beside the face and the buttons below was tried first and taken
+back the same hour.) **The face is one size on both pages and a circle's**,
+`--face-size` in tokens.css (106px on a phone, about 135 before). A circle's own
+form keeps its bigger photo and stacked rows.
+
+## Fonts (2026-12-24)
+
+**Zoe: "add fonts as another option under theme in edit profile", "micro and
+crimson are body options the rest replace instrument".** A **Fonts** pill under
+Theme (its mark an Aa in your title font; not on the first run) opens the fonts
+sheet (`openFontSheet`), the Theme sheet's swatches four across in two groups.
+**Titles**: Instrument, Handjet, Unifraktur, Glass. **Body**: Oxygen, Micro 5,
+Crimson, Playpen. One row of four each. (**Zoe, 2026-12-27, took out** Fraunces,
+Jacquard, Datatype and Baumans from the titles, and Figtree, Instrument Sans,
+Zilla and Plex from the bodies, files and all. A phone still holding one falls
+back to Tria's own.) A tap lands at once on the page
+behind and the sheet stays until Done, so a pair can be tried together.
+
+**Per device** (`tria:fonts`), as Background color is: it is how you read Tria,
+and nobody else sees it. `paintFonts` stamps `--font-title` and `--font-body`
+on `<html>`, and index.html stamps them again before the first paint
+(`tria:fonts-css`). **Every font rule names one of those two tokens, never a
+family.** Mini City copies them off the root as it does your colours. The
+wordmark, the share cards, the two games and the admin keep Tria's own type.
+
+The faces are Google's subsets in `css/fonts`, declared in tokens.css and
+fetched only when worn. `size-adjust` (iOS 17 on) brings each x-height near the
+face it replaces, so no size in app.css changes. The titles have no
+italic, so the upright answers for it. Unifraktur has no accented extras; those fall back to
+Instrument. **Native** (needs a new binary; an older one stays in Oxygen): the
+bar's title, pills and message fields take the body through `TriaFace`, off the
+toolbar spec's `face`, from ttf copies whose `scale` is the same `size-adjust`,
+kept equal by hand.
 
 ## Your Mini as your photo (2026-12-15)
 
@@ -231,8 +273,8 @@ welcome sheet** ("you've already earned these"), never an unlock per old
 post: the first look on a device baselines, and only after the real world has
 landed (`charmsLive`, off `whenFresh`). An unlock is `openSheet` with the charm
 big, `celebrateFace`'s stars and twinkle, and Add to my photo or Not now (with
-two on, "Wear it instead of …"). **Edit profile is photo left, three quiet
-pills right** (New photo, Theme, Charms; Color until Zoe renamed it Theme, 2026-10-27); the camera and colour badges left
+two on, "Wear it instead of …"). **Edit profile was photo left, three quiet
+pills right until 2026-12-24 (two by two now, above)** (New photo, Theme, Charms; Color until Zoe renamed it Theme, 2026-10-27); the camera and colour badges left
 the rim. The design canvas: https://claude.ai/artifact/12LLXUDDJ6UjcaErigtTDf
 
 **A profile's wash blooms from the TOP-RIGHT corner** (Zoe, 2026-10-24, so the

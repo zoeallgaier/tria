@@ -1414,7 +1414,8 @@ need to be single row either".
 - **Rows wrap when they have the room** (`wrapLone`, `.wrap`): a pane with one
   row of pictures wraps it into a grid, in both makers (Kin's Extras, the Mini's
   Fits, any part with one shape row), and the Species tab wraps every row
-  (families, animals, breeds). Swatch rows still slide.
+  (animals, breeds; the families were a wrap of chips until they became the
+  Family filter, above). Swatch rows still slide.
 
 **The maker as it is (2026-12-20, the polish).** Zoe: "put yours up top with the
 icons for easier access", "animal Genus first, then Species? or Family species?",

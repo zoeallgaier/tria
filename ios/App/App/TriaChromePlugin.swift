@@ -1714,19 +1714,8 @@ final class TriaToolbar: UIVisualEffectView, TriaToolbarControl {
        If the registration ever fails the label falls back to the system font at
        the same size and weight. That is a visible change of typeface and not a
        broken bar, which is the right way round for a title. */
-    private static var fontRegistered = false
-
     private static func titleFont(_ size: CGFloat) -> UIFont {
-        let size = size > 0 ? size : 16.8
-        if !fontRegistered {
-            fontRegistered = true
-            if let url = Bundle.main.url(forResource: "oxygen-700-latin", withExtension: "ttf",
-                                         subdirectory: "public/css/fonts") {
-                CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-            }
-        }
-        return UIFont(name: "Oxygen-Bold", size: size)
-            ?? .systemFont(ofSize: size, weight: .bold)
+        TriaFace.font(size > 0 ? size : 16.8, bold: true)
     }
 
     private var watch: TriaScrollWatch?
@@ -1844,6 +1833,7 @@ final class TriaToolbar: UIVisualEffectView, TriaToolbarControl {
         if let title = spec["title"] as? [String: Any] {
             let text = title["text"] as? String ?? ""
             titleLabel.text = text
+            if let face = title["face"] as? String { TriaFace.body = face }
             titleLabel.font = TriaToolbar.titleFont(TriaToolbar.number(title["size"]))
             if let ink = title["ink"] as? String,
                let colour = TriaChromeBar.color(fromHex: ink) { titleLabel.textColor = colour }
@@ -2170,8 +2160,7 @@ final class TriaToolbarButton: UIVisualEffectView {
     /// The fallback is not decoration. A font that failed to copy in returns nil
     /// here and the pill still draws, in the system face at the same size and
     /// weight, which is exactly what it did before this line existed.
-    static let pill: UIFont = UIFont(name: "Oxygen-Bold", size: 14.4)
-        ?? .systemFont(ofSize: 14.4, weight: .bold)
+    static var pill: UIFont { TriaFace.font(14.4, bold: true) }
 
     /// What was last drawn, so a push that changes one control's dot does not
     /// re-render four glyphs and re-assign three glass effects.
@@ -3037,8 +3026,7 @@ final class TriaPostBarPill: UIVisualEffectView, UITextViewDelegate, UITextField
     /// (Oxygen-Regular.ttf, declared in UIAppFonts), because CoreText cannot
     /// register the woff2 the stylesheet loads, and a system fallback that still
     /// draws a usable field if the file didn't make it in.
-    static let face: UIFont = UIFont(name: "Oxygen-Regular", size: 16)
-        ?? .systemFont(ofSize: 16)
+    static var face: UIFont { TriaFace.font(16, bold: false) }
 
     private let photo = UIImageView()
     private let monogram = UILabel()
@@ -3320,8 +3308,7 @@ final class TriaPostBarPill: UIVisualEffectView, UITextViewDelegate, UITextField
         // picture lands on top of it when it arrives.
         monogram.isHidden = false
         monogram.text = spec["initials"] as? String
-        monogram.font = UIFont(name: "Oxygen-Regular", size: faceBox.width * 0.53)
-            ?? .systemFont(ofSize: faceBox.width * 0.53)
+        monogram.font = TriaFace.font(faceBox.width * 0.53, bold: false)
         monogram.textColor = (spec["avatarInk"] as? String)
             .flatMap(TriaChromeBar.color(fromHex:)) ?? .label
         monogram.backgroundColor = (spec["avatarBg"] as? String)
@@ -5016,5 +5003,44 @@ final class TriaEdgeGlow: UIView {
             self.over = 0
             self.draw(0)
         }
+    }
+}
+
+/// THE BODY FACE, for every word native sets: the bar's title, its pills, the
+/// comment and find fields. Oxygen, or what the reader picked in Edit
+/// profile's Fonts (Zoe, 2026-12-24), which arrives with the title's spec
+/// (`face`) and is kept so the next launch opens in it.
+///
+/// Each is a `ttf` beside the web's `woff2` in `css/fonts`, registered on first
+/// ask. `scale` is that face's `size-adjust` in tokens.css, kept equal by hand.
+/// Micro 5 has one weight, so its bold is the regular. A file that fails to
+/// register falls back to the system face at the same size.
+enum TriaFace {
+    private static let key = "tria.bodyFace"
+    static var body: String = UserDefaults.standard.string(forKey: key) ?? "oxygen" {
+        didSet { if body != oldValue { UserDefaults.standard.set(body, forKey: key) } }
+    }
+    private static var registered = Set<String>()
+
+    static func font(_ size: CGFloat, bold: Bool) -> UIFont {
+        let (name, file, scale): (String, String?, CGFloat)
+        // A face with both weights: its PostScript name, its files, its scale.
+        func pair(_ ps: String, _ stem: String, _ scale: CGFloat) -> (String, String?, CGFloat) {
+            bold ? ("\(ps)-Bold", "\(stem)-700-latin", scale) : ("\(ps)-Regular", "\(stem)-400-latin", scale)
+        }
+        switch body {
+        case "micro": (name, file, scale) = ("Micro5-Regular", "micro-5-400-latin", 1.42)
+        case "crimson": (name, file, scale) = pair("CrimsonPro", "crimson-pro", 1.18)
+        case "playpen": (name, file, scale) = pair("PlaypenSans", "playpen", 0.96)
+        default:
+            (name, file, scale) = bold ? ("Oxygen-Bold", "oxygen-700-latin", 1)
+                                       : ("Oxygen-Regular", nil, 1)   // in UIAppFonts
+        }
+        if let file, registered.insert(file).inserted,
+           let url = Bundle.main.url(forResource: file, withExtension: "ttf", subdirectory: "public/css/fonts") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
+        return UIFont(name: name, size: size * scale)
+            ?? .systemFont(ofSize: size, weight: bold ? .bold : .regular)
     }
 }

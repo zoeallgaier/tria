@@ -32,7 +32,7 @@ try {
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--text)}
-body{font-family:'Oxygen',system-ui,sans-serif;font-weight:300;line-height:1.5;-webkit-font-smoothing:antialiased;
+body{font-family:var(--font-body);font-weight:300;line-height:1.5;-webkit-font-smoothing:antialiased;
   -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 
@@ -98,8 +98,8 @@ html.face body{display:none}
   background:var(--surface);border:var(--glass-edge);box-shadow:0 10px 34px rgba(0,0,0,.18);
   animation:rise var(--dur-quick) var(--ease) both}
 .card-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-.card-nm{margin:0;font:italic 400 1.45rem/1.15 'Instrument Serif',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card-nm small{font:300 .8rem/1 'Oxygen',system-ui,sans-serif;font-style:normal;color:var(--muted);margin-left:8px}
+.card-nm{margin:0;font:italic 400 1.45rem/1.15 var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-nm small{font:300 .8rem/1 var(--font-body);font-style:normal;color:var(--muted);margin-left:8px}
 .card-sub{margin:0;font-size:.9rem;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .card-sub b{font-weight:700;color:var(--text)}
 .card-sub b.you{color:var(--heart)}
@@ -129,7 +129,7 @@ html.face body{display:none}
 @keyframes kc-glad{0%,24%,48%,72%{background-position-x:66.6667%}12%,36%,60%,84%{background-position-x:100%}100%{background-position-x:0}}
 @media (prefers-reduced-motion: reduce){.kc-px,.kc-px.is-glad{animation:none;background-position-x:66.6667%}}
 /* the weather's town picker: a field (16px, or iOS zooms the page) and the towns it finds as quiet pills */
-.wx-find{margin-top:8px;width:100%;min-height:44px;padding:0 16px;border-radius:var(--radius-pill,999px);font:400 16px/1 'Oxygen',system-ui,sans-serif;
+.wx-find{margin-top:8px;width:100%;min-height:44px;padding:0 16px;border-radius:var(--radius-pill,999px);font:400 16px/1 var(--font-body);
   color:var(--text);background:var(--glass-bg);border:var(--pill-edge);outline:none;-webkit-appearance:none;appearance:none}
 .wx-hits{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:40vh;overflow-y:auto}
 .wx-hits .pill{min-height:44px;flex:none;justify-content:flex-start;font-size:.95rem;text-align:left}
@@ -249,7 +249,7 @@ html.face body{display:none}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected="true"]{color:var(--text)}
 .tab[aria-selected="true"]::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:min(100%,56px);transform:translateX(-50%);z-index:-1;border-radius:999px;background:var(--pill-band);opacity:var(--pill-wash)}
-.mk-name{margin:0;font:italic 400 1.4rem/1.1 'Instrument Serif',Georgia,serif}
+.mk-name{margin:0;font:italic 400 1.4rem/1.1 var(--font-title)}
 .mk-hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
 /* THE PARTS: one quiet chip a part, the one you're on washed in your band. A sideways strip (the options under it
    are too, since 2026-12-20), and it sits on no scroll, so a vertical swipe on it has nothing to lose; its far
@@ -319,8 +319,8 @@ html.face body{display:none}
   animation:ask-up .34s cubic-bezier(0.2,0.9,0.25,1) both}
 @keyframes ask-up{from{transform:translateY(calc(100% + 24px))}}
 .ask-grab{display:block;width:36px;height:5px;margin:0 auto 10px;border-radius:3px;background:color-mix(in srgb,var(--text) 20%,transparent)}
-.ask-title{margin:0;padding:0 1.5rem 8px;text-align:center;font:italic 400 1.4rem/1.15 'Instrument Serif','Times New Roman',serif;color:var(--text)}
-.ask-row{display:flex;align-items:center;gap:.95rem;width:100%;min-height:52px;padding:.8rem 1.4rem;border:0;background:none;color:var(--text);font:400 1.02rem/1.2 'Oxygen',system-ui,sans-serif;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ask-title{margin:0;padding:0 1.5rem 8px;text-align:center;font:italic 400 1.4rem/1.15 var(--font-title);color:var(--text)}
+.ask-row{display:flex;align-items:center;gap:.95rem;width:100%;min-height:52px;padding:.8rem 1.4rem;border:0;background:none;color:var(--text);font:400 1.02rem/1.2 var(--font-body);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ask-row:active{background:color-mix(in srgb,var(--text) 8%,transparent)}
 .ask-ico{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ask-row.danger{color:var(--danger)}
@@ -379,7 +379,7 @@ html.face body{display:none}
 .km-nm{border:0;background:transparent;color:inherit;padding:2px 10px;border-radius:10px;cursor:text}
 .km-nm:active{background:color-mix(in srgb,var(--text) 6%,transparent)}
 .km-nm-in{width:min(16ch,80vw);margin:0;padding:2px 10px;border:0;border-radius:10px;text-align:center;color:var(--text);
-  background:color-mix(in srgb,var(--text) 6%,transparent);font:italic 400 max(16px,1.4rem)/1.1 'Instrument Serif',Georgia,serif}
+  background:color-mix(in srgb,var(--text) 6%,transparent);font:italic 400 max(16px,1.4rem)/1.1 var(--font-title)}
 .km-nm-in:focus{outline:2px solid color-mix(in srgb,var(--heart) 60%,transparent);outline-offset:1px}
 .km-ideas.on-stage{flex-wrap:wrap;justify-content:center;overflow:visible;-webkit-mask:none;mask:none;padding:6px 14px 0}
 .km-ideas.on-stage > *:last-child{margin-right:0}
@@ -446,7 +446,7 @@ html.face body{display:none}
 .km-find-row{display:flex;gap:8px;align-items:center;padding:0 14px}
 .km-find-b{flex:none;display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;cursor:pointer;color:var(--text);background:transparent;border:var(--pill-edge)}
 .km-find-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.km-find-in{flex:1 1 auto;min-width:0;min-height:48px;padding:0 18px;border-radius:999px;font:400 16px/1 'Oxygen',system-ui,sans-serif;color:var(--text);
+.km-find-in{flex:1 1 auto;min-width:0;min-height:48px;padding:0 18px;border-radius:999px;font:400 16px/1 var(--font-body);color:var(--text);
   background:color-mix(in srgb,var(--text) 5%,transparent);border:var(--pill-edge);outline:none;-webkit-appearance:none;appearance:none}
 .km-find-in:focus{border-color:color-mix(in srgb,var(--heart) 60%,transparent)}
 /* focus you can see, from a keyboard (a finger never draws it) */
