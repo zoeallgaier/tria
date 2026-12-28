@@ -60,6 +60,8 @@ treat next to the icons".
   button says Treat. It is only on your screen, nothing is sent.
 - **No stats.** Counted pats, treats and plays, with a table of their own, were built and
   taken out the same evening, never shipped (Zoe: "no sql or stats").
+- **Charm, on your own only** (2026-12-27, Zoe: "add the charm button to the kin's card"):
+  in Tria the three share a row under the picture (`.card--mine`), a third of the card each.
 
 ## The spiders (2026-12-24)
 
@@ -1225,9 +1227,8 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   your first).
 - **The charm** (`kinCharmShot`, `{tria: kincharm}` in the `?face` frame; in
   Tria `makeKinCharm`, `refreshKinCharms`, `useKinAsCharm`,
-  `tria:kin-charm:<uid>` keyed by the Kin's id): **no button makes one since
-  2026-12-27**, when the card after Done went (its last way in, `go:kincharm`,
-  still answers); charms already made still follow their Kin. With two charms on it asks which one
+  `tria:kin-charm:<uid>` keyed by the Kin's id): made by **Charm** on your own
+  Kin's card since 2026-12-27 (it was on the card after Done, gone the same day). With two charms on it asks which one
   it replaces (`wearMadeCharm`, the Mini's too, 2026-12-27). Each charm follows its own Kin; a name isn't
   drawn, so a rename redraws nothing. **Not built yet**: a My Kin tile in Edit
   profile's Charms, an earned sheet for the first Kin.

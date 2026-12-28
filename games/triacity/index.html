@@ -125,6 +125,12 @@ html.face body{display:none}
 .kc-acts .pill{min-height:44px;flex:none;display:inline-flex;align-items:center;gap:7px;padding:0 16px 0 13px;font-size:.95rem}
 .kc-acts svg{flex:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .card--kin .card-x{margin-top:-2px}
+/* your own Kin's has Charm too, so its three share a row under the picture, a third each */
+.card--mine{flex-wrap:wrap;padding-right:16px}
+.card--mine .card-main{flex:1 1 0}
+.card--mine .kc-acts{flex:1 0 100%;gap:8px;margin-top:0}
+.card--mine .kc-acts .pill{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:0 6px}
+@media (max-width:350px){.card--mine .kc-acts .pill{gap:4px;padding:0 4px;font-size:.88rem}.card--mine .kc-acts svg{width:17px;height:17px}}
 @keyframes kc-idle{0%,100%{background-position-x:0}94%{background-position-x:33.3333%}97.5%{background-position-x:0}}
 @keyframes kc-glad{0%,24%,48%,72%{background-position-x:66.6667%}12%,36%,60%,84%{background-position-x:100%}100%{background-position-x:0}}
 @media (prefers-reduced-motion: reduce){.kc-px,.kc-px.is-glad{animation:none;background-position-x:66.6667%}}
@@ -9222,7 +9228,6 @@ stage.addEventListener('click', (e) => {
 function follow(k) {
   if (k === 'go:mini') { buzz('select'); openMaker(!home); }
   else if (k === 'go:share') { buzz('select'); shareMini(); }
-  else if (k === 'go:kincharm') { const kk = outKin(home && home.kin); buzz('select'); if (kk) say({ cd: 'kincharm', kin: kk }); }
   else if (k === 'go:wxhere') { buzz('select'); wxAskWhere(true); }
   else if (k === 'go:wxpick') { wxPicker(); }
   else if (k === 'go:wxslc') { buzz('select'); wxUseSLC(); toast('The sky is Salt Lake City’s again.'); }
@@ -14513,6 +14518,8 @@ const ICON_BALL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" c
 // with other people's kins"). It stays up while you play, and a neighbour waits there with theirs. Nothing is counted
 // (Zoe the same day: "no sql or stats"). Edit left too: My Kin in the bar is the way to the maker
 const kinWhose = (F) => { if (F.mine) return 'Your Kin'; const r = residents.find(q => q.id === F.owner); return r && r.username ? `@${r.username}’s Kin` : 'A neighbour’s Kin'; };
+const ICON_CHARM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.5c.9 4.6 2.9 6.6 7.5 7.5-4.6.9-6.6 2.9-7.5 7.5-.9-4.6-2.9-6.6-7.5-7.5 4.6-.9 6.6-2.9 7.5-7.5z"/><path d="M18.5 3.5v4M16.5 5.5h4"/></svg>';
+// your own has Charm as well: worn as a charm on your profile (Zoe, 2026-12-27: "add the charm button to the kin's card")
 function showKinCard(F) {
   const k = F.k, pic = kinStrip(k), z = Math.max(2, Math.min(4, Math.floor(84 / Math.max(pic.w, pic.h))));
   showCard(k.name, '', '', null, false, true);
@@ -14520,7 +14527,10 @@ function showKinCard(F) {
   card.insertAdjacentHTML('afterbegin', `<button class="kc-pic" type="button" data-kinpic aria-label="Pet ${esc(k.name)}"><span class="kc-px is-glad" style="--kw:${pic.w * z};--kh:${pic.h * z};background-image:url('${pic.src}')"></span></button>`);
   const sub = card.querySelector('.card-sub');
   sub.textContent = kinWhose(F);
-  sub.insertAdjacentHTML('afterend', `<div class="kc-acts">${[['treat', 'Treat', ICON_TREAT], ['play', 'Play', ICON_BALL]].map(([a, l, ico]) => `<button class="pill tight" type="button" data-kin="${a}">${ico}<span>${l}</span></button>`).join('')}</div>`);
+  const charm = F.mine && inTria && !!me.username, acts = [['treat', 'Treat', ICON_TREAT], ['play', 'Play', ICON_BALL]];
+  if (charm) { acts.push(['charm', 'Charm', ICON_CHARM]); card.classList.add('card--mine'); }
+  const row = `<div class="kc-acts">${acts.map(([a, l, ico]) => `<button class="pill tight" type="button" data-kin="${a}"${a === 'charm' ? ' aria-label="Charm, make it a charm"' : ''}>${ico}<span>${l}</span></button>`).join('')}</div>`;
+  if (charm) card.insertAdjacentHTML('beforeend', row); else sub.insertAdjacentHTML('afterend', row);
   const px = card.querySelector('.kc-px');
   px.addEventListener('animationend', () => px.classList.remove('is-glad'));
   card.addEventListener('click', (e) => {
@@ -14530,7 +14540,8 @@ function showKinCard(F) {
     cardKin = G; kinHold(G);
     px.classList.remove('is-glad'); void px.offsetWidth; px.classList.add('is-glad');
     const a = b.dataset.kin;
-    if (a === 'treat') { buzz('select'); kinTreat(G); } else if (a === 'play') { buzz('select'); kinZoomies(G); } else tapKin(G);
+    if (a === 'treat') { buzz('select'); kinTreat(G); } else if (a === 'play') { buzz('select'); kinZoomies(G); }
+    else if (a === 'charm') { buzz('select'); say({ cd: 'kincharm', kin: G.k }); } else tapKin(G);
   });
   cardKin = F; kinHold(F); paintPrompt();
 }
