@@ -1,5 +1,24 @@
 # Kin, your Mini's companion
 
+## Asleep in a C (2026-12-28)
+
+Zoe: "for sauropods, xeno, and aother longer faced or tailed animals can we do a cute c shaped sleeping position?", then of
+a first go that closed into a ring, "too much", "semi cirlce not full circle". **An open half circle, never a ring.** They
+lie down straight (`s-lie`), then curl when they fall asleep (`s-sleep`).
+
+- **Who**: the sauropods, the theropods, the hadrosaurs, the Pachycephalosaurus and Ankylosaurus, the Western, the Wyvern
+  and the Xeno (`dinoCurls`), and drawn small, the geckos, bearded dragons, salamanders and newts (in `kinLowSide`).
+  Not the Triceratops or Stegosaurus (a frill and tall plates don't bend), the pterosaurs, the swimmers, the Umbra or
+  the Goblin.
+- **How** (`dinoCurl`): the rig lies down as ever and the finished solid is bent round along its spine, so spines, sail,
+  wings and tail blade come along and a new build curls for free. The ribs hardly bend, the neck and tail do. It is seen from
+  higher up (`DINO_CURL_TILT`), or a C on the ground is a flat line. `DINO_CURL_TURN` is how far round it goes and
+  `DINO_CURL_YAW` which way it opens: those are the dials. Markings are measured on the straight animal (`un`).
+- `stiff` on a part keeps its shape (the Queen's crest). `P.curl` tucks a two-legged one's feet in.
+
+Checked headless in WebKit: 744 drawings asleep (every pattern, wear, body and eyes), none threw, none cut off, and
+every other pose of every breed the same pixel for pixel.
+
 ## No Santa hat (2026-12-28)
 
 Zoe: "remove santa hat from kin and minis". Gone from every plan's Wear (`KIN_WEAR`) and from the drawing; a Kin

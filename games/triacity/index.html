@@ -13191,6 +13191,19 @@ function kinLowSide(k, S, f, base, has, C, C2, keepC) {
     kinScutes(p, KR.ear, bx, bs, rx, ry, C2);
     ex = hx + 0.6; ey = inn ? -10 : hy - 0.8; top = hy - hh * 0.8;
     neck = [hx - hw * 0.8, hy + 0.6, hx - hw * 0.4, hy + hh * 0.9];
+  } else if (base === 'sleep' && !cham) {
+    // A LIZARD CURLED UP ASLEEP: a C seen from above, as the dinosaurs' (dinoCurl): its back at the back, the neck round
+    // one side to the head along the front, the tail round the other, half a circle and no more
+    const r = f.bh * 1.05, cx = bx - 0.4, cy = GY - 6.4, on = (a) => [cx + Math.cos(a) * 7.4, cy - Math.sin(a) * 4.6], run = (a, b, r0, r1, reg) => { const n = 10; for (let i = 0; i < n; i++) kinLimb(p, on(a + (b - a) * i / n), on(a + (b - a) * (i + 1) / n), r0 + (r1 - r0) * i / n, r0 + (r1 - r0) * (i + 1) / n, C, reg); };
+    by = cy - 4.6; hx = cx - 2; hy = GY - hh * 0.8 + 0.2;
+    run(1, -0.3, f.tail === 'fat' ? 2.4 : r * 0.7, 0.35, KR.tail);
+    run(1, 1.6, r * 0.75, r, KR.body); run(1.6, 2.4, r, r, KR.body); run(2.4, 4, r, 2, KR.body);
+    if (parts.includes('crest') || kind === 'beardie') for (let x = Math.round(cx - 6); x < cx + 5; x += 2) for (let y = 1; y < H; y++) if (p.reg[y * W + x] === KR.body) { p.put(x, y - 1, tone(C, kind === 'beardie' ? -0.16 : 0.1), KR.body); break; }
+    const q = on(2.75); p.ell(q[0] - 1, q[1] + 2.6, 1.5, 1.3, dk, KR.near); p.line(q[0] - 2, GY - 1.5, q[0] + 0.4, GY - 1.5, 1, C, KR.near);
+    p.ell(hx, hy, hw * 0.92, hh * 0.8, C, KR.head); p.ell(hx + hw * 0.5, hy + 0.6, hw * 0.62, hh * 0.56, C, KR.head);
+    ex = hx + hw * 0.18; ey = hy - hh * 0.3; top = hy - hh * 0.75; bx = cx;
+    p.put(hx + hw * 0.98, hy + 0.1, tone(C, -0.4), KR.dot);
+    neck = [hx - hw * 0.85, hy + 0.8, hx - hw * 0.45, hy + hh * 0.95];
   } else {
     // A LIZARD: the spine from the tail's tip to the nose
     by = lying ? GY - f.bh + 0.4 : GY - f.leg - f.bh + 0.6 - bob * 0.5;
@@ -13739,16 +13752,16 @@ function dinoSolid() {
 }
 
 // THE CAMERA: turned by `turn`, u pixels to the unit, the model's origin at (ox, oy)
-function dinoCam(u, turn, ox = 0, oy = 0) {
+function dinoCam(u, turn, ox = 0, oy = 0, tilt = DINO_TILT) {
   const c = Math.cos(turn), s = Math.sin(turn);
-  const at = ([x, y, z]) => { const Z = x * s + z * c; return [ox + (x * c - z * s) * u, oy + (y + Z * DINO_TILT) * u, Z]; };
-  return { u, c, s, ox, oy, at, xy: (q) => at(q).slice(0, 2) };
+  const at = ([x, y, z]) => { const Z = x * s + z * c; return [ox + (x * c - z * s) * u, oy + (y + Z * tilt) * u, Z]; };
+  return { u, c, s, ox, oy, tilt, at, xy: (q) => at(q).slice(0, 2) };
 }
 // the box the parts reach on screen, near enough (each part's round bound, cut by the traced ink later)
 function dinoTrace(parts, D, W, H) {
   const N = W * H, G = { W, H, z: new Float32Array(N).fill(-1e9), part: new Int16Array(N).fill(-1), n: new Float32Array(N * 3), q: new Float32Array(N * 3) };
-  const { u, c, s, ox, oy } = D, step = 1 / Math.hypot(1, DINO_TILT);
-  const Q = parts.map((p, i) => { const [X, Y, Z] = D.at(p.c), r = (p.R + 0.5) * 1.03 * u; return { p, i, X, Y, Z, r, r2: r * r }; }).sort((a, b) => a.p.g - b.p.g || a.i - b.i);
+  const { u, c, s, ox, oy, tilt } = D, step = 1 / Math.hypot(1, tilt), wide = Math.max(1.03, 1 / step);
+  const Q = parts.map((p, i) => { const [X, Y, Z] = D.at(p.c), r = (p.R + 0.5) * wide * u; return { p, i, X, Y, Z, r, r2: r * r }; }).sort((a, b) => a.p.g - b.p.g || a.i - b.i);
   const near = [];
   let hit = -1;
   const dist = (x, y, z) => {
@@ -13770,17 +13783,58 @@ function dinoTrace(parts, D, W, H) {
     const X = (x - ox) / u, Y = (y - oy) / u;
     let Z = z1, d = 1;
     for (let k = 0; k < 70 && Z > z0; k++) {
-      d = dist(X * c + Z * s, Y - Z * DINO_TILT, Z * c - X * s);
+      d = dist(X * c + Z * s, Y - Z * tilt, Z * c - X * s);
       if (d < 0.05) break;
       Z -= Math.max(0.05, d * step * 0.92);
     }
     if (d >= 0.05) continue;
-    const i = y * W + x, mx = X * c + Z * s, my = Y - Z * DINO_TILT, mz = Z * c - X * s, e = 0.16;
+    const i = y * W + x, mx = X * c + Z * s, my = Y - Z * tilt, mz = Z * c - X * s, e = 0.16;
     G.z[i] = Z; G.part[i] = hit; const keep = hit;
     const d1 = dist(mx + e, my - e, mz - e), d2 = dist(mx - e, my - e, mz + e), d3 = dist(mx - e, my + e, mz - e), d4 = dist(mx + e, my + e, mz + e), gx = d1 - d2 - d3 + d4, gy = d3 + d4 - d1 - d2, gz = d2 + d4 - d1 - d3, l = Math.hypot(gx, gy, gz) || 1;
     hit = keep; G.n[i * 3] = gx / l; G.n[i * 3 + 1] = gy / l; G.n[i * 3 + 2] = gz / l; G.q[i * 3] = mx; G.q[i * 3 + 1] = my; G.q[i * 3 + 2] = mz;
   }
   return G;
+}
+
+/* CURLED UP ASLEEP (2026-12-28, Zoe: "a cute c shaped sleeping position"): a sculpted Kin lies down straight, as it
+   always did, then the whole solid is bent round along its spine into a C, seen from higher up (DINO_CURL_TILT): the back
+   at the back, the neck round one side, the head along the front, the tail round the other, an open half circle and never a ring (Zoe: "semi circle not full circle"). Its spines,
+   sail and wings bend with it, so a new build curls for free. `at` bends a point, `un` straightens one again (the
+   markings are measured on the straight animal), looking only along [a, b] of the spine, where that part is */
+const DINO_CURL_TILT = 0.62, DINO_CURL_TURN = 3.8, DINO_CURL_YAW = 0.6;
+function dinoCurl(g, tip, xN) {
+  // the ribs hardly bend, the neck and the tail do (and a mythical one's reach further, or its big head hides the curve)
+  const b0 = g.bl ? -g.bl : -1, b1 = g.bl ? g.bl + g.sho[0] * 0.3 : g.rib[0] + g.rib[2] * 0.5, h = 0.4, n = Math.ceil((xN - tip) / h), w = [], go = [], nk = g.myth ? Math.max(1, 8 / (xN - b1)) : 1, tl = g.myth ? 1.4 : 1;
+  let sum = 0; for (let i = 0; i < n; i++) { const x = xN - (i + 0.5) * h; w.push(x > b1 ? 1.2 * nk : x > b0 ? 0.55 : 1.5 * tl); go.push(h * (x > b1 ? nk : x > b0 ? 1 : tl)); sum += w[i]; }
+  const Q = [[xN, xN, 0, DINO_CURL_YAW]]; for (let i = 0, t = DINO_CURL_YAW, x = xN, z = 0; i < n; i++) { const d = w[i] / sum * DINO_CURL_TURN; t += d / 2; x -= go[i] * Math.cos(t); z -= go[i] * Math.sin(t); t += d / 2; Q.push([xN - (i + 1) * h, x, z, t]); }
+  const on = (x) => { const i = Math.max(0, Math.min(n - 1, Math.floor((xN - x) / h))), a = Q[i], b = Q[i + 1], k = x >= xN || x <= Q[n][0] ? 0 : (a[0] - x) / h, e = x <= Q[n][0] ? b : a, t = e[3] + (b[3] - a[3]) * k, l = x - e[0]; return k ? [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, t] : [e[1] + l * Math.cos(t), e[2] + l * Math.sin(t), t]; };
+  const at = ([x, y, z]) => { const [X, Z, t] = on(x); return [X - z * Math.sin(t), y, Z + z * Math.cos(t)]; };
+  const un = (x, y, z, a = -1e9, b = 1e9) => {
+    let m = 1e9, k = 0; for (let i = 0; i <= n; i++) { if ((Q[i][0] < a - 1 || Q[i][0] > b + 1) && i && i < n) continue; const d = (x - Q[i][1]) ** 2 + (z - Q[i][2]) ** 2; if (d < m) { m = d; k = i; } }
+    const [s, X, Z, t] = Q[k], c = Math.cos(t), v = Math.sin(t); return [s + (x - X) * c + (z - Z) * v, y, (z - Z) * c - (x - X) * v, t];
+  };
+  // a stiff piece turns as one about its middle
+  const stiff = (c) => { const p = at(c), t = on(c[0])[2], C = Math.cos(t), V = Math.sin(t); return { t, to: ([x, y, z]) => [p[0] + (x - c[0]) * C - (z - c[2]) * V, y, p[2] + (x - c[0]) * V + (z - c[2]) * C], from: (x, y, z) => { x -= p[0]; z -= p[2]; return [c[0] + x * C + z * V, y, c[2] + z * C - x * V]; } }; };
+  const turned = (F, c) => { const r = stiff(c), q = (v) => r.to(F(v)); q.inv = (x, y, z) => F.inv(...r.from(x, y, z)); return q; };
+  const span = (o, xs) => ({ ...o, dim: 0, from: Math.min(...xs), to: Math.max(...xs) });
+  return {
+    at, un, turned,
+    solid() {
+      const S = dinoSolid(), head = stiff([xN, 0, 0]).to;
+      return {
+        parts: S.parts,
+        egg: (o, F, m, a, b, w) => { const c = F(m); S.egg(span(o, [c[0] - a, c[0] + a]), turned(F, o.stiff ? [xN, 0, 0] : c), m, a, b, w); },
+        loft: (o, F, top, bot, half) => { const c = F([(top[0][0] + top[top.length - 1][0]) / 2, 0, 0]); S.loft(span(o, [c[0] - g.sk, c[0] + g.sk]), turned(F, c), top, bot, half); },
+        // (`stiff`: what stands on the head keeps its shape: a Queen's crest)
+        tube: (o, pts, rs) => S.tube(span(o, pts.map((q) => q[0])), pts.map(o.stiff ? head : at), rs),
+        // a sheet is flat by nature: a small one is set down turned, a long one (a sail) is bent
+        sheet: (o, pts, th) => {
+          const xs = pts.map((q) => q[0]), O = span(o, xs); if (o.stiff) return S.sheet(O, pts.map(head), th); if (O.to - O.from < 4) return S.sheet(O, pts.map(at), th);
+          S.sheet(O, pts, th); const p = S.parts[S.parts.length - 1], d = p.d; p.c = at(p.c); p.d = (x, y, z) => { const q = un(x, y, z, O.from, O.to); return d(q[0], q[1], q[2]) * 0.8; };
+        },
+      };
+    },
+  };
 }
 
 // FIVE SHADES of a colour, deep to bright: the shadows lean to a warm plum and the light to cream, never plain grey
@@ -13816,10 +13870,14 @@ function dinoPaint(p, G, D, parts, o) {
   const zat = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1e9 : G.z[y * W + x]);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, k = G.part[i]; if (k < 0) continue;
-    const P = parts[k], nx = G.n[i * 3], ny = G.n[i * 3 + 1], nz = G.n[i * 3 + 2], mx = G.q[i * 3], my = G.q[i * 3 + 1], mz = G.q[i * 3 + 2], z = G.z[i];
+    const P = parts[k], ny = G.n[i * 3 + 1], z = G.z[i];
+    let mx = G.q[i * 3], my = G.q[i * 3 + 1], mz = G.q[i * 3 + 2];
     // the way it faces, seen from the camera; the light over your left shoulder
-    const sx = nx * D.c - nz * D.s, sy = ny, sz = nx * D.s + nz * D.c;
+    let nx = G.n[i * 3], nz = G.n[i * 3 + 2], sz = nx * D.s + nz * D.c;
+    const sx = nx * D.c - nz * D.s, sy = ny;
     let v = -0.26 * sx - 0.8 * sy + 0.54 * sz;
+    // (curled, its markings are measured as if it lay straight, and what faces a higher camera is what faces up)
+    if (o.curl) { const q = o.curl.un(mx, my, mz, P.from, P.to), a = Math.cos(q[3]), b = Math.sin(q[3]); [mx, mz] = [q[0], q[2]]; [nx, nz] = [nx * a + nz * b, nz * a - nx * b]; sz = Math.max(0.05, (sz - ny * D.tilt) / Math.hypot(1, D.tilt)); }
     let c = P.over && P.over(mx, my, mz) || P.m;
     if (c === 'coat' || c === 'limb' || c === 'jaw') {
       const up = belly ? ny : -ny, low = belly ? -ny : ny * 0.93 + nx * (myth ? 0.8 : 0.42), s = along(mx, my, mz), jag = hash(Math.floor(s * 1.6), 7, 3) - 0.5;
@@ -14305,6 +14363,7 @@ function dinoThero(S, g, P, C, C2) {
     let K, A, F, lift = 0, flat = 1;
     if (P.belly) { K = [J[0] + 2.2, J[1] - 2.2, z]; A = [J[0] + 0.4, J[1] - 4, z]; F = [J[0] + 1.6, J[1] - 5.6, z]; flat = 0; }
     else if (fly) { K = [J[0] - 1.4, J[1] + 1.6, z]; A = [J[0] - 3.6, J[1] + 1.5, z]; F = [J[0] - 5.2, J[1] + 1.1, z]; flat = -1; }
+    else if (P.curl) { const o2 = s * g.rump[4] * 0.95; J[2] = s * g.rump[4] * 0.75; K = [J[0] + l1 * 0.5, -2.3, o2]; A = [J[0] - l1 * 0.2, -0.8, o2]; F = [J[0] + l1 * 0.3, -0.55, o2]; } // (curled, its feet are tucked in)
     else if (low) { const o2 = s * (g.rump[4] + 0.5); J[2] = s * g.rump[4] * 0.9; K = [J[0] + l1 * 0.72, -2.3, o2]; A = [J[0] - l1 * 0.3, -0.8, o2]; F = [J[0] + l1 * 0.75, -0.55, o2 + s * 0.4]; }
     else {
       let fx = near ? -1.1 : 1.9; if (apart) fx = s * (Math.abs(fz) * ts - footD) / tc; if (hop) fx = near ? 0.2 : 0.8;
@@ -14824,8 +14883,8 @@ function xenoDome(S, H, g, K, C) {
   const DK = tone(C, -0.1), at = (f, d, w) => H([f * L, d * h, w * g.skw]), m0 = at(0.1, -0.6, 0), m1 = at(-0.9, -1.2, 0), top = at(-0.72, -2.5, 0);
   for (const s of [-1, 1]) {
     const P = [top, at(-0.95, -1.95, 0.5 * s), at(-1.34, -2.45, 1.2 * s), at(-1.36, -1.8, 1.5 * s), at(-1.9, -2, 2.2 * s), at(-1.6, -1.44, 1.8 * s), at(-2.14, -1.4, 2.5 * s), at(-1.2, -0.95, 1.5 * s)];
-    for (let i = 1; i < P.length; i++) S.sheet({ g: DG.gear + (s > 0 ? 1 : 2), m: DK, reg: KR.tail, smooth: true, dim: s > 0 ? 0 : 0.14 }, [lerp3(m0, m1, 0.5), P[i - 1], P[i]], 0.3);
-    for (const e of [P[0], P[2], P[4], P[6]]) S.tube({ g: DG.gear + (s > 0 ? 1 : 2), m: tone(C, 0.2), reg: KR.tail, k: 0.2, smooth: true }, [lerp3(m0, m1, 0.5), e], [0.5, 0.22]);
+    for (let i = 1; i < P.length; i++) S.sheet({ g: DG.gear + (s > 0 ? 1 : 2), m: DK, reg: KR.tail, smooth: true, stiff: true, dim: s > 0 ? 0 : 0.14 }, [lerp3(m0, m1, 0.5), P[i - 1], P[i]], 0.3);
+    for (const e of [P[0], P[2], P[4], P[6]]) S.tube({ g: DG.gear + (s > 0 ? 1 : 2), m: tone(C, 0.2), reg: KR.tail, k: 0.2, smooth: true, stiff: true }, [lerp3(m0, m1, 0.5), e], [0.5, 0.22]);
   }
 }
 // the inner jaw, out for a look
@@ -15092,7 +15151,20 @@ function goblinRig(S, g, P, C, C2) {
 const DINO_RIG = { drake: dinoFour, wyvern: dinoThero, xeno: dinoThero, umbra: umbraRig, goblin: goblinRig, swim: dinoSwim, anomalo: dinoAnomalo, thero: dinoThero, ptero: dinoThero, archaeo: dinoThero, hadro: dinoFour, cera: dinoFour, sauro: dinoFour, stego: dinoFour, ankylo: dinoFour };
 const DINO_WALK = 8, DINO_FLY = 6, DINO_SWIM = 8;
 // how far a build reaches, standing: every pose of a view is set on the same spot by it, so it never jumps
-const DINO_FIT = new Map(), DINO_KEPT = new Map();
+const DINO_FIT = new Map(), DINO_KEPT = new Map(), DINO_CURLED = new Map();
+// who curls up: not a pterosaur (all wing, no tail) nor a swimmer, nor what a frill or tall plates keep straight, nor the round ones on their own rigs
+const dinoCurls = (f, g) => !['ptero', 'cera', 'stego', 'umbra', 'goblin'].includes(f.fx) && !g.at;
+// a build's curl, and where it sits on screen; the rig is run once straight to see how long it is
+function dinoCurled(name, g, rig, P, C, C2) {
+  let q = DINO_CURLED.get(name); if (q) return q;
+  const R = { ...P, curl: true, k: { ...P.k, body: 'None' }, has: () => false }, A = rig(dinoSolid(), g, R, C, C2), N = A.face.H([0, 0, 0]), curl = dinoCurl(g, A.spine[0][0], N[0]), M = curl.solid();
+  rig(M, g, R, C, C2);
+  const T = dinoTrace(M.parts, dinoCam(g.u, 0, 100, 90, DINO_CURL_TILT), 200, 150); let x0 = 999, x1 = 0, y1 = 0;
+  for (let i = 0; i < T.part.length; i++) if (T.part[i] >= 0) { const x = i % 200; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, (i / 200) | 0); }
+  // (the face, the collar and the vest find their places on the bent animal; the markings stay on the straight one)
+  q = { ...curl, ox: 100 - Math.round((x0 + x1) / 2), dn: y1 - 90, face: (A) => ({ ...A, face: { ...A.face, H: curl.turned(A.face.H, A.face.H([0, 0, 0])) }, body: [curl.at(A.body[0]), ...A.body.slice(1)], neck: [curl.at(A.neck[0]), curl.at(A.neck[1]), A.neck[2]] }) };
+  DINO_CURLED.set(name, q); return q;
+}
 // A DINOSAUR IN A POSE. The solid is the slow part and knows no colour (but its markings), so the last few are kept: a
 // row of coats in the maker traces once
 function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
@@ -15109,11 +15181,13 @@ function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
   }), fit = fits[+front];
   // room round the standing pose for a wag, an open jaw, a raised head, a beat of the wings
   // (one box for both views, so the maker's stage holds either)
-  const W = (Math.max(...fits.map((q) => q.w)) + (g.sweep ? 38 : g.room ? g.room : g.wings || g.swan ? 26 : g.at ? 26 : 14)) & ~1, H = Math.max(...fits.map((q) => q.h)) + (g.wings ? 26 : g.at ? 34 : 20), GY = H - (g.at ? 11 : 3); // (a swimmer's paddles reach below it)
-  const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, D = dinoCam(u, turn, Math.round(W / 2 + fit.ox) + sh * 2, GY - fit.dn), p = painter(W, H), B = dinoSolid();
-  const A = rig(B, g, P, C, C2), gk = [name, view, base, P.wag, P.breath, P.open, sh, has('happy'), k.body].join();
+  const curls = base === 'sleep' && dinoCurls(f, g), W = (Math.max(...fits.map((q) => q.w)) + (g.sweep ? 38 : g.room ? g.room : g.wings || g.swan ? 26 : g.at ? 26 : 14)) & ~1, H = Math.max(...fits.map((q) => q.h)) + (g.wings ? 26 : g.at ? 34 : 20) + (curls ? 34 : 0), GY = H - (g.at ? 11 : 3); // (a swimmer's paddles reach below it)
+  const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, p = painter(W, H), curl = curls && dinoCurled(name, g, rig, P, C, C2);
+  const D = curl ? dinoCam(u, 0, W / 2 + curl.ox, GY - curl.dn, DINO_CURL_TILT) : dinoCam(u, turn, Math.round(W / 2 + fit.ox) + sh * 2, GY - fit.dn), B = curl ? curl.solid() : dinoSolid();
+  if (curl) P.curl = true;
+  const A = curl ? curl.face(rig(B, g, P, C, C2)) : rig(B, g, P, C, C2), gk = [name, view, base, P.wag, P.breath, P.open, sh, has('happy'), k.body].join();
   let G = DINO_KEPT.get(gk); if (!G) { if (DINO_KEPT.size > 90) DINO_KEPT.delete(DINO_KEPT.keys().next().value); G = dinoTrace(B.parts, D, W, H); DINO_KEPT.set(gk, G); }
-  dinoPaint(p, G, D, B.parts, { C, C2, pat: k.pattern, pale: dinoPale(g, P, C, C2), myth: g.myth, own: f.fx === 'stego', spine: A.spine, shin: A.shin, belly, imp: g.imp, warts: k.pattern === 'warts' && A.warts });
+  dinoPaint(p, G, D, B.parts, { C, C2, pat: k.pattern, pale: dinoPale(g, P, C, C2), myth: g.myth, own: f.fx === 'stego', spine: A.spine, shin: A.shin, belly, curl, imp: g.imp, warts: k.pattern === 'warts' && A.warts });
   (A.face.umbra ? umbraFace : dinoFace)(p, D, G, A.face, k, S, belly ? (m) => m === 'happy' || has(m) : base === 'sleep' ? (m) => m === 'sleep' || has(m) : has, C, keepC, front);
   if (g.arm !== 'xeno' && !g.imp) kinClaws(p, W, H, [KR.near, KR.far], k, belly); // (a Xeno's own claws are painted, in xenoArm and its toes)
   if (!belly) {
