@@ -59,6 +59,20 @@ animal has, and why, still stands there.
 Checked headless in WebKit: every dinosaur in 21 poses in every pattern, with each wear, body and
 eye (2,018 drawings, none threw, none cut off), and every other Kin the same pixel for pixel.
 
+## The Triceratops's frill (2026-12-28)
+
+Zoe: "fix the" frill "of triceritops". Sculpted, it was a narrow fin side on, its bone knobs
+heaped at the back and the neck coming through it, and half a frill facing you.
+
+- **A round shield swept back off the brow**, two halves either side of a ridge. `DINO_FRILL` is its
+  outline laid flat (along the ridge, out from it) and `lay` in `dinoFrill` folds it into place, so a
+  half is truly flat. Change the shape there, never point by point in the round.
+- **`up` and `fold`** are how steep the ridge is and how far the halves fall from it: low and swept side on,
+  up and open facing you. `out` holds it off the neck (more lying down), and the neck under it is slimmer.
+- **Seven bone points a side**, evenly spaced by the rim's own length. The panel (the second colour) keeps
+  the rim's shape (`dinoFrillAt`).
+- Side on the far half isn't drawn: it only doubled the edge. The eye stays clear of the frill.
+
 ## The eyes, each animal's own (2026-12-28)
 
 Zoe: "redesign all the kin eyes for better results given the kin types". Nearly every Kin
@@ -218,10 +232,8 @@ their own, `dinoFour` (`fx` `cera`, `hadro`, `sauro`).
   (`stance`), a foreleg its own thickness (`lf`), each leg bending (`bend`).
 - **The skulls** are profiles in `DINO_SKULL` on `dinoRexSkull`, with no teeth and a horn
   `beak` where there is one.
-- **The Triceratops**: the frill is a real shield (`DINO_FRILL`, `dinoFrill`), a fan side on
-  and a full round behind the face, bone knobs round it, its panel the second colour. Facing
-  you it tips its face up and the frill stands back up behind it, or it scowled at its feet.
-  Its hat and bow sit on the frill, a scarf goes under it.
+- **The Triceratops**: its frill is the one under "The Triceratops's frill" above. Its hat and
+  bow sit on the frill, a scarf goes under it.
 - **The Maiasaura** walks on all fours now: a long gentle face, a broad pale bill, a small
   solid crest. Its species `plan` is still `biped`, so its patterns and wear are the same.
 - **The Brachiosaurus**: a curved neck, tall forelegs and a sloping back, a dome over the

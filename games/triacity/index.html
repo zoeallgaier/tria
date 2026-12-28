@@ -13562,7 +13562,7 @@ const DINO_SHAPE = {
   // (`stilts`: tall on all fours whichever way it faces, a long stiff neck, held out ahead of it in the air; `span` how much bigger its wings are)
   Quetzalcoatlus: { u: 2, hip: 11.4, tilt: -0.5, stilts: true, rump: [-0.2, 0, 2.3, 2, 1.6], rib: [2.8, 0, 3.4, 2.7, 2.1], leg: [4.4, 5.4, 3.2], th: 1.25, sh: 0.7, neck: [4.4, 12], nr: [1.9, 1.35, 1.4], skull: 'quetz', sk: 17, skh: 5.8, skw: 1.9, tail: 1.8, tr: 0.8, wings: 'skin', span: 1.4, soar: 12.4, toe: 1.7, stride: 3, turn: 0.92, look: -0.3, hat: [3, 6] },
   Tropeognathus: { u: 2.1, hip: 7.6, tilt: -0.5, rump: [-0.2, 0, 2.4, 2, 1.7], rib: [3.1, 0, 3.8, 3, 2.4], leg: [2.8, 3.4, 2.4], th: 1.2, sh: 0.62, neck: [3.8, 4], nr: [2.2, 1.8, 1.8], skull: 'tropeo', sk: 14, skh: 6, skw: 2, tail: 2.4, tr: 0.9, wings: 'skin', soar: 11, toe: 1.5, stride: 2, turn: 0.92, look: -0.3, hat: [3, 6] },
-  Triceratops: { u: 2.3, hy: 10, sy: 8.8, bl: 5.2, rib: [6.8, 4.6, 4], rump: [4.2, 4.3, 3.4], sho: [4.2, 4.2, 3.6], lw: 1.8, lf: 1.6, reach: 4.4, rise: -0.4, nr: [3.6, 3], skull: 'cera', sk: 9, skh: 6.4, skw: 2.8, tail: 10, tr: 2.5, drop: 3.6, curl: 0.4, stride: 2.4, turn: 0.9, look: -0.05, hat: [5, 10] },
+  Triceratops: { u: 2.3, hy: 10, sy: 8.8, bl: 5.2, rib: [6.8, 4.6, 4], rump: [4.2, 4.3, 3.4], sho: [4.2, 4.2, 3.6], lw: 1.8, lf: 1.6, reach: 4.4, rise: -0.4, nr: [3.5, 2], skull: 'cera', sk: 9, skh: 6.4, skw: 2.8, tail: 10, tr: 2.5, drop: 3.6, curl: 0.4, stride: 2.4, turn: 0.9, look: -0.05, hat: [5, 10] },
   Maiasaura: { u: 2.3, hy: 11.4, sy: 9.8, bl: 5, rib: [6.4, 4.1, 3.1], rump: [4, 4, 2.9], sho: [3.4, 3.2, 2.6], lw: 1.55, lf: 1.05, reach: 6, rise: 4, nr: [2.6, 1.8], skull: 'hadro', sk: 7.8, skh: 5.4, skw: 2, tail: 15, tr: 2.7, drop: 1.6, curl: 0.8, stride: 2.8, turn: 0.92, look: -0.25, hat: [3.4, 7] },
   Stegosaurus: { u: 2.3, hy: 11.8, sy: 8.2, bl: 5.2, rib: [6.6, 4.4, 3.1], rump: [4.4, 4.5, 2.9], sho: [3.6, 3.4, 2.5], lw: 1.7, lf: 1.35, reach: 5.8, rise: -1, nr: [2.4, 1.5], skull: 'stego', sk: 6.2, skh: 4.4, skw: 1.6, tail: 12.6, tr: 2.5, drop: 2, curl: 3.4, stride: 2.2, turn: 0.86, look: 0.1, hat: [3, 6.4] },
   Ankylosaurus: { u: 2.3, hy: 7.2, sy: 6.6, bl: 5, rib: [7.6, 3.8, 5], rump: [4, 3.4, 4.2], sho: [4, 3.4, 4], lw: 1.75, lf: 1.6, reach: 5.6, rise: 0.2, nr: [2.8, 2.3], skull: 'ankylo', sk: 6.6, skh: 5.2, skw: 2.9, tail: 11, tr: 1.9, drop: 1, curl: 1.4, stride: 1.8, turn: 0.86, look: 0.2, hat: [3.6, 7] },
@@ -13713,21 +13713,42 @@ function dinoHead(S, H, g, P, C, C2, N) {
     H, eyes: [eye(1), eye(-1)], lipC: K.bill && tone(K.bill, -0.4), open: jo > 0, teeth: K.teeth || !K.nose, peek: jo || !K.peek ? [] : K.peek.map((t) => [L * t, h * 0.24, half(L * t)]),
     nostrils: [1, -1].map((s) => (K.nose ? [L * K.nose[0], h * K.nose[1], s * half(L * K.nose[0]) * 0.7] : [L * 0.88, -h * 0.16, s * w * 0.75])),
     mouth: K.lip.map(([f, d]) => [f * L, d * h, half(f * L)]), mouthF: [...K.lip].reverse().map(([f, d]) => [f * L, d * h, -half(f * L)]), tip: [L * 1.02, K.lip[K.lip.length - 1][1] * h, 0],
-    crown: K.cheek ? (P.front ? [-0.4, -h * 1.02, 0] : [-4.8, -h * 1.12, 0]) : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? [-2.6, -h * 0.72, 4] : g.wings === 'skin' ? [-L * 0.02, -h * 0.1, g.skw] : [-L * 0.02, -h * 0.5, g.skw * 0.7], snout: [L * 0.8, 0, 0], sl: L * 0.32,
+    crown: K.cheek ? (P.front ? [-0.4, -h * 1.02, 0] : [-5.8, -h * 1.12, 0]) : [L * 0.12, -h * 0.5, 0], bow: K.cheek ? [-2.6, -h * 0.72, 4] : g.wings === 'skin' ? [-L * 0.02, -h * 0.1, g.skw] : [-L * 0.02, -h * 0.5, g.skw * 0.7], snout: [L * 0.8, 0, 0], sl: L * 0.32,
   };
 }
-// A TRICERATOPS'S FRILL AND HORNS: a shield of two halves folded along the middle, bone knobs round its rim, its panel
-// in the second colour, two long brow horns and a stub on the nose
-const DINO_FRILL = [[0.4, 2.4, 2.2], [-1.8, 3, 3.8], [-4.4, 1.6, 5], [-6.8, -1.2, 5.4], [-8, -4.2, 4.8], [-7.6, -6.8, 3.4], [-6.4, -8.1, 1.5], [-5.8, -8.3, 0]];
+// A TRICERATOPS'S FRILL AND HORNS: a round shield swept up and back off the brow, two halves folded along a ridge down
+// its middle. Its outline is laid flat (along the ridge, out from it) and folded into place, so each half is truly
+// flat; bone points sit evenly round the rim, the panel inside it (the second colour) keeps the rim's own shape. Two
+// long brow horns and a stub on the nose
+const DINO_FRILL = [[9.8, 0], [10.3, 1.4], [9.9, 3.6], [8.8, 5.8], [7.2, 7.3], [5.2, 8.2], [3, 8.4], [1, 7.8], [-0.6, 6.4], [-1.4, 4.4]];
+const DINO_FRILL_MID = [4.4, 3.2];
+// how far out the rim is from the panel's middle, the way (t, r) lies from it: 1 on the rim
+function dinoFrillAt(t, r) {
+  const [ct, cr] = DINO_FRILL_MID, x = t - ct, y = r - cr, Q = [...DINO_FRILL, [0, 0]];
+  for (let i = 0; i < Q.length; i++) {
+    const [ax, ay] = [Q[i][0] - ct, Q[i][1] - cr], q = Q[(i + 1) % Q.length], ex = q[0] - ct - ax, ey = q[1] - cr - ay, k = x * ey - y * ex, u = (x * ay - y * ax) / -(k || 1e-6), m = (ax * ey - ay * ex) / (k || 1e-6);
+    if (m > 0 && u >= 0 && u <= 1) return 1 / m;
+  }
+  return 0;
+}
 function dinoFrill(S, HH, g, P, C, C2) {
-  const H = P.front && !P.belly ? HH.sub([0, 0, 0], 0.42) : HH, L = g.sk, h = g.skh, root = [0.8, -h * 0.4, 0], mid = [-3.4, -2.6, 2.6];
+  const facing = P.front && !P.belly, H = facing ? HH.sub([0, 0, 0], 0.42) : HH, L = g.sk, h = g.skh;
+  // the ridge runs from the brow at `up`; the halves fall away from it by `fold` (flatter when it faces
+  // you), standing `out` from it side on, clear of the neck
+  const root = [facing ? 1.2 : -0.5, -h * 0.46], up = facing ? 0.72 : 0.44, fold = facing ? 1.1 : 0.7, out = facing ? 0 : P.base === 'lie' || P.base === 'sleep' ? 2.9 : 1.9, cu = Math.cos(up), su = Math.sin(up), cf = Math.cos(fold), sf = Math.sin(fold);
+  const lay = (t, r, s) => [root[0] - t * cu - r * cf * su, root[1] - t * su + r * cf * cu, (r * sf + out) * s];
+  // evenly spaced points round the rim, by its length
+  const run = [0]; DINO_FRILL.forEach((q, i) => i && run.push(run[i - 1] + Math.hypot(q[0] - DINO_FRILL[i - 1][0], q[1] - DINO_FRILL[i - 1][1])));
+  const rimAt = (d) => { let i = 1; while (i < run.length - 1 && run[i] < d) i++; const e = (d - run[i - 1]) / (run[i] - run[i - 1]), [a, b] = [DINO_FRILL[i - 1], DINO_FRILL[i]]; return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e]; };
   for (const s of [-1, 1]) {
-    const rim = DINO_FRILL.map(([f, d, w]) => H([f, d, w * s])), m = [mid[0], mid[1], mid[2] * s], dim = s < 0 && !P.front ? 0.3 : 0;
-    const panel = (x, y, z) => { const q = H.inv(x, y, z), e = Math.hypot((q[0] + 4.6) / 2.3, (q[1] + 2.9) / 3.3, 0); return e < 1 && q[2] * s > 0.3 ? tone(C2, -0.04) : e < 1.14 ? tone(C, -0.24) : C; };
-    S.sheet({ g: DG.gear, m: panel, reg: KR.tail, k: 0.5, dim }, [H(root), ...rim], 0.45);
-    for (const q of DINO_FRILL.slice(1, 7)) S.egg({ g: DG.gear, m: KIN_HORN, reg: KR.tail, k: 0.15, dim, smooth: true }, H, [m[0] + (q[0] - m[0]) * 1.05, m[1] + (q[1] - m[1]) * 1.05, q[2] * 1.03 * s], 0.62, 0.62, 0.62);
+    // side on the far half is behind this one, and would only double its edge
+    const hid = s < 0 && !P.front;
+    const panel = (x, y, z) => { const q = H.inv(x, y, z), a = root[0] - q[0], b = q[1] - root[1], t = a * cu - b * su, r = Math.hypot(a * su + b * cu, Math.abs(q[2]) - out), e = dinoFrillAt(t, r); return r < 0.7 || e > 0.8 ? C : e > 0.68 ? tone(C, -0.24) : C2; };
+    if (!hid) S.sheet({ g: DG.gear, m: panel, reg: KR.tail, k: 0.5 }, [[0, 0], ...DINO_FRILL].map(([t, r]) => H(lay(t, r, s))), 0.45);
+    const n = 7, end = run[run.length - 1];
+    if (!hid) for (let i = 0; i < n; i++) { const [t, r] = rimAt(end * (i + 0.5) / n), o = (e) => H(lay(DINO_FRILL_MID[0] + (t - DINO_FRILL_MID[0]) * e, DINO_FRILL_MID[1] * 0.6 + (r - DINO_FRILL_MID[1] * 0.6) * e, s)); S.tube({ g: DG.gear, m: KIN_HORN, reg: KR.tail, k: 0.15, smooth: true }, [o(0.98), o(1.15)], [0.72, 0.3]); }
     const path = (P.front ? [[0.16, -0.42, 0.6], [0.2, -0.8, 0.95], [0.34, -1.12, 1.2], [0.52, -1.36, 1.3]] : [[0.2, -0.4, 0.55], [0.4, -0.8, 0.8], [0.66, -1.1, 0.95], [0.98, -1.3, 1]]).map(([f, d, o]) => HH([f * L, d * h, o * s * g.skw]));
-    S.tube({ g: DG.near + 20 + s, m: KIN_HORN, reg: KR.ear, smooth: true, dim: s < 0 && !P.front ? 0.24 : 0 }, path, [1.25, 1.05, 0.78, 0.3]);
+    S.tube({ g: DG.near + 20 + s, m: KIN_HORN, reg: KR.ear, smooth: true, dim: hid ? 0.24 : 0 }, path, [1.25, 1.05, 0.78, 0.3]);
   }
   S.tube({ g: DG.body, m: KIN_HORN, reg: KR.ear, k: 0.2, smooth: true }, [[0.68, -0.18], [0.78, -0.42], [0.86, -0.56]].map(([f, d]) => HH([f * L, d * h, 0])), [0.9, 0.6, 0.25]);
 }
