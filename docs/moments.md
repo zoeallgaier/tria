@@ -4,15 +4,24 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
-## No slot for you, and yours comes last (2026-12-27)
+## Your moments again, in a smaller row (2026-12-27)
 
-Zoe: "remove my profile from moments so that I can see others'." **With nothing
-up you are not on the rail**: it is the places, then your people. A Moment starts
-from the tab bar's +. **Once one is up your face is the last on the rail**, after
-everyone else's (`momentStacks`, so the viewer goes in the same order), a tap
-opening it and its + making another. The slot had gone on 2026-12-23 ("get rid of
-share a moment placeholder") and come back that day as Your moments, your face in
-a seen ring (`.np-mine--face`, gone). Every slot for you below is history.
+Zoe: "add my moments add yours but make the row smaller so my friends' are
+visible." **The rail is the places, then you, then your people**, and the viewer
+goes in that order (`momentStacks`). With nothing up your slot is **Your
+moments** (`.np-mine--face`): your picture and both charms in a seen face's grey
+ring, all one button, a tap making one (`shareMoment`), no + on it. With one up
+it says You, a tap opens the viewer, and the + is on the corner.
+
+**The cell is 70 on every phone, not 84** (`--np-cell`, `--np-k`; 60 was tried
+first, Zoe: "not that small of a row"): a face 60, the gap 10 (was 14), the + 24,
+names at 0.74rem taking the gap so CyberDefense and Your moments fit. On a 402
+phone the first friend is whole. The 84s, 74s and 14s below are history.
+
+Earlier that evening the slot was off and your own Moment came last (Zoe: "remove
+my profile from moments so that I can see others'"). It had also gone and come
+back on 2026-12-23 ("get rid of share a moment placeholder", then "add the add
+yours back but call it your moments").
 
 ## CyberDefense's icon is the Railgun (2026-12-27)
 
@@ -32,7 +41,7 @@ rail; in Mini City it is as it was.
 Zoe: "add cyberdefense to places." **The rail's places are Mini City,
 CyberDefense and Circles**, in that order, and Places on Moments lists the
 three. It was the Base's own art (`games/rail/cyberdefense.webp`,
-`.np-place-px`), and a tap raises `openGameSheet`. It was off from 2026-12-23
+`.np-place-px`), and a tap opens the game (its card went the same day). It was off from 2026-12-23
 ("remove cyberdefense"). The Base in Mini City still opens the same sheet. A
 phone that had taken it off before keeps it off.
 

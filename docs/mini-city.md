@@ -492,8 +492,8 @@ built in the town's hand (pearl, aero glass, living roofs, teal; the purple `lup
 beacon; where the game's bunker sits stands its REFINERY, Zoe: "replace the purple green building thing with a cyberdefense refinery") and at the CITY'S heights, not the game's scaled up: the ops block one storey
 (`LOBBY`), a door 52, a gate a Mini walks under; the game's gatehouse is left out. A walk all the way round,
 `BASE_M` in: Park South, `BASEW`, `BASERD`, `BASEWALK`, the gate's pavers `BASEGATE`. Its card's Play is `{cd: go,
-to: 'cyberdefense'}`, which Tria answers with `openGameSheet` over the city (sheets are z 300 over the frame's
-200), not a `cityRoute`. It never mixes with CyberDefense's own code: this is the city's copy of a look.
+to: 'cyberdefense'}`, which Tria answers by opening the game (`goKept`, no card since 2026-12-27), its back stepping
+back to the city. It never mixes with CyberDefense's own code: this is the city's copy of a look.
 **Compact since 2026-12-03** (Zoe: "make the overall map size of mini city smaller while keeping building
 and mini and object size the same ... remove the farms on the sides of the map. the park has a lot of dead space below
 the pond"): the world is 1260 by 1534 (was 1840 by 1848), nothing resized. The farms down both sides are gone (farms

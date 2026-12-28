@@ -4784,8 +4784,8 @@ const Store = (() => {
      Not in the world cache (a game is somewhere you go, not something the feed
      reads).
 
-     RUNS (minigames.sql): a finished run on the account, so a best follows you
-     and friends see how far you got. `gamesReady` is false until the table
+     RUNS (minigames.sql): a finished run on the account, shown
+     nowhere since the game's card went (2026-12-27). `gamesReady` is false until the table
      answers; the games play either way and each phone keeps its own best.
 
      Two players (rooms, seats, invites over Realtime) went on 2026-12-27. The
@@ -4809,23 +4809,6 @@ const Store = (() => {
     if (error) { console.warn('[tria] game run not saved:', error.message); return { ok: false }; }
     return { ok: true };
   }
-  // The board for a game: each person's best, you and your friends
-  // (RLS reads no one else). Usernames, best first.
-  async function gameBoard(game) {
-    if (!(await probeGames())) return null;
-    const { data, error } = await sb.from('game_runs').select('user_id, score')
-      .eq('game', game).eq('mode', 'solo').order('score', { ascending: false }).limit(1000);
-    if (error) return null;
-    const byId = new Map(state.users.map(u => [u.id, u.username]));
-    const best = new Map();
-    for (const r of data || []) {
-      const name = byId.get(r.user_id);
-      if (!name) continue;
-      if (!best.has(name)) best.set(name, { username: name, score: r.score });   // best first, so the first is it
-    }
-    return [...best.values()];
-  }
-
   /* TRIA CITY'S HOMES (tria-city.sql): a person's Mini and room, so they follow
      you and your neighbours see the Mini you made. `cityReady` is false until
      the table answers; the city plays either way, each phone keeping its own. */
@@ -4916,7 +4899,7 @@ const Store = (() => {
   return {
     noteOpen,
     // Minigames
-    probeGames, gamesReady, saveRun, gameBoard, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeOutfits, outfitsReady,
+    probeGames, gamesReady, saveRun, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeOutfits, outfitsReady,
     init, refresh, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth

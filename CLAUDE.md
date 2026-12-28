@@ -171,8 +171,8 @@ The bullets below are what to know before you open it.
 - **The rail holds three places**: Mini Heights (2026-12-19), the game's own art
   (`node gen-rail-buildings.mjs` into `games/rail/`), seven storeys, then CyberDefense's Railgun, its app icon's, angled as Mini Heights is (2026-12-27), then Circles,
   three glass orbs (2026-12-24, `RAIL_CIRCLES`, `.np-glass`). **They come first**
-  (2026-12-20): the places, then your people, then you, only with one up (2026-12-27),
-  in an 84 cell; seen wears a thin grey ring. A hold takes a
+  (2026-12-20): the places, then you (your face, named Your moments with none up),
+  then your people, in a 70 cell (2026-12-27, was 84); seen wears a thin grey ring. A hold takes a
   place off, Edit profile's Places on Moments puts it back (`railOff`).
 
 ### [docs/tab-bar-and-header.md](docs/tab-bar-and-header.md) — chrome and navigation
@@ -213,8 +213,8 @@ The bullets below are what to know before you open it.
 ### [docs/games.md](docs/games.md) — CyberDefense and Triassic Park
 
 - No Mini Games page, and no game rows in the sidebar since 2026-12-20 (the
-  Moments rail's Mini City and CyberDefense are the ways in, the city's Base too). **CyberDefense is
-  solo** since 2026-12-27 (two player was too buggy; its lockstep sits unused in the game's page). Triassic Park is a verbatim
+  Moments rail's Mini City and CyberDefense are the ways in, the city's Base too). **CyberDefense opens
+  straight, no card, and is solo** since 2026-12-27 (two player was too buggy; its lockstep sits unused in the game's page). Triassic Park is a verbatim
   copy pulled by `./pull-triassicpark.sh`: **never hand edit the copy.**
 - `game_runs` needs `minigames.sql`. The bridge is postMessage, origin-checked.
 

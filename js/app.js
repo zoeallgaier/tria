@@ -8882,7 +8882,7 @@
       host.querySelectorAll('.np-place').forEach(b => b.addEventListener('click', () => {
         if (b.dataset.game === 'circles') { goKept('#/circles'); return; }
         const g = gameOf(b.dataset.game);
-        if (g) g.city ? goKept(CITY_HOME) : openGameSheet(g);
+        if (g) goKept(g.city ? CITY_HOME : `#/games/${g.slug}`);
       }));
       inkVenn(host);
       wireRailHold(host);
@@ -18109,8 +18109,7 @@
       s.newest = s.posts.reduce((t, p) => ((p._ts || '') > t ? p._ts || '' : t), '');
       s.unseen = !s.mine && s.posts.some(p => !seen.has(String(p.id)));
     }
-    // yours last, so it never pushes anyone else's off the screen (Zoe, 2026-12-27)
-    return stacks.sort((a, b) => (a.mine - b.mine) || (b.unseen - a.unseen)
+    return stacks.sort((a, b) => (b.mine - a.mine) || (b.unseen - a.unseen)
       || (a.newest < b.newest ? 1 : a.newest > b.newest ? -1 : 0));
   }
 
@@ -18160,14 +18159,23 @@
           (s.mine ? `<button type="button" class="np-add pill-quiet" data-np="add" aria-label="${share}">${svgIcon('plus')}</button>` : '') +
         `</div>`;
     };
-    // No slot for you while you have none up (Zoe, 2026-12-27: "remove my profile from moments so that I can
-    // see others'"): a Moment starts from the tab bar's +.
+    // Your slot while you have none up, Your moments, drawn as a seen face is, your picture in the grey
+    // ring. A tap makes one, so it has no + and wears both charms. Gone for an evening, back on 2026-12-27
+    // in a smaller row (Zoe: "add my moments add yours but make the row smaller so my friends' are visible").
+    const mine = stacks.find(s => s.mine);
+    const slot = Store.momentsReady() ? 'Your moments' : share;
+    const own = !me || mine ? '' :
+      `<button type="button" class="np-item np-mine np-mine--empty np-mine--face" data-np="add" aria-label="${slot === share ? share : `${slot}, add one`}">` +
+        `<span class="np-ring" aria-hidden="true"></span>` +
+        faceOf({ u: Store.user(me) || { username: me } }) +
+        `<span class="np-song">${slot}</span>` +
+      `</button>`;
     const friends = stacks.some(s => !s.mine);
     // THE MOMENTS TIP, under the faces, while there are faces to try it on.
     const hint = friends && Store.momentsReady() && Store.isAuthed() && !tipSeen('moments')
       ? tipHtml('moments') : '';
-    // Tria's places (since 2026-12-20), then your people, then you if you have one up.
-    const strip = (me ? railPlacesHtml() : '') + stacks.map(item).join('');
+    // Tria's places (since 2026-12-20), then you, then your people.
+    const strip = (me ? railPlacesHtml() : '') + own + stacks.map(item).join('');
     if (!strip) return '';   // every place taken off and nothing up
     return `<section class="nowplaying" aria-label="Moments and songs from your people">` +
         `<div class="np-strip">${strip}</div>${hint}` +
@@ -33852,9 +33860,9 @@
 
      There is no games menu since 2026-12-02 (Zoe: "remove the mini games
      page, add Mini City and CyberDefense to the sidebar menu instead"): the
-     sidebar has a row per game. Mini City goes straight in; CyberDefense
-     raises THE STANDARD SHEET (openGameSheet) with your best, your friends',
-     and Play. An old #/games lands on My
+     sidebar has a row per game. both go straight in, CyberDefense
+     too since 2026-12-27 (Zoe: "remove the card for cyber def just have it
+     open the game"). An old #/games lands on My
      Circle. Triassic Park has no row (hidden for now) but plays at its link.
 
      #/games/<slug> (renderGame) plays one: the game is its own page in a
@@ -33864,27 +33872,24 @@
      in postMessage, `{tria: …}` in and `{cd: …}` out (THE BRIDGE below).
 
      THERE IS NO TWO PLAYER since 2026-12-27 (Zoe: "remove multiplayer
-     cyberdef, its too buggy"): the sheet's Play with a friend and its code,
+     cyberdef, its too buggy"): Play with a friend and its code,
      the room, its lobby and the invites are gone. An old ?room= link plays
      alone. The game's own half (DUO, THE LOCKSTEP) is still in its page,
      never asked for. */
   const GAMES = [
-    { slug: 'cyberdefense', name: 'CyberDefense', live: true, unit: ['wave', 'waves'],
-      line: 'Hold the base against waves of bots.',
-      about: 'Build out from the Base with servers, turrets and missiles. See how many waves you can hold.' },
+    { slug: 'cyberdefense', name: 'CyberDefense', live: true,
+      line: 'Hold the base against waves of bots.' },
     // TRIASSIC PARK is its own game, nothing to do with CyberDefense: the park
     // builder, games/triassicpark, a verbatim copy of the draft that Tria dresses
     // from outside (dressPark), so a fresh copy of the draft is the whole of an
     // update. A park is kept, not scored: no runs, no board (`park`).
     { slug: 'triassicpark', name: 'Triassic Park', live: true, park: true, mark: 'park',
-      line: 'Tend a park through deep time.',
-      about: 'Unearth the ages from the Permian to the end of the Cretaceous, research their animals and raise their young. It runs on the real clock, so your park grows while you’re away.' },
+      line: 'Tend a park through deep time.' },
     // TRIA CITY (2026-11-28) is its own game too: the solarpunk city where everyone on Tria
     // has a home (games/triacity, Tria's own, so edited in place). You make your Mini and move
     // into your apartment. Not scored, no runs, no board, no rooms (`city`)
     { slug: 'triacity', name: 'Mini City', live: true, city: true, mark: 'city',
-      line: 'Where everyone on Tria lives.',
-      about: 'A mini city for everyone on Tria. Create a Mini and move in today.' },
+      line: 'Where everyone on Tria lives.' },
   ];
   const gameOf = (slug) => GAMES.find(g => g.slug === slug);
   let gamesOff = null;
@@ -33894,71 +33899,6 @@
   const localBest = (slug) => {
     try { return +localStorage.getItem(`${slug}.best`) || 0; } catch { return 0; }
   };
-  const scoreWords = (g, n) => `${n} ${g.unit ? g.unit[n === 1 ? 0 : 1] : ''}`.trim();
-
-  // A game's sheet: what it is, your best (this phone's and the account's), your friends' bests,
-  // and the way in. It plays signed out on the web too.
-  function openGameSheet(g, onClose) {
-    const authed = Store.isAuthed();
-    const mineLine = () => {
-      if (!g.live) return '';
-      // the city's sheet is its one line and the way in, no subheading (Zoe, 2026-11-29)
-      if (g.city) return '';
-      if (g.park) {
-        // a park is kept on this phone, under the game's own key: its name and how far along
-        let s = null;
-        try { s = JSON.parse(localStorage.getItem(`${g.slug}.park`) || 'null'); } catch { /* none */ }
-        if (!s || typeof s.name !== 'string') return `<p class="gx-best">A new park starts with a basecamp.</p>`;
-        const flo = Array.isArray(s.flo) ? s.flo.length : 0;
-        return `<p class="gx-best"><span>${esc(s.name.slice(0, 40))}</span>` +
-          (flo ? ` · ${flo} ${flo === 1 ? 'age' : 'ages'} flourishing` : ' · waiting for you') + `</p>`;
-      }
-      const best = Math.max(localBest(g.slug), mineOn);
-      if (!best) return `<p class="gx-best">No runs yet. Your best lands here.</p>`;
-      return `<p class="gx-best"><span>Your best</span> ${esc(scoreWords(g, best))}</p>`;
-    };
-    let mineOn = 0;
-    openSheet({
-      title: g.name,
-      scrimClass: 'sheet-scrim--game',
-      onClose,
-      head:
-        `<div class="gx-peek">` +
-          `<p class="gx-about">${esc(g.about)}</p>` +
-          `<div class="gx-mine">${mineLine()}</div>` +
-          (g.live && !g.park && !g.city && authed ? `<ol class="gx-board" aria-label="Friends’ bests"></ol>` : '') +
-          (g.live
-            ? `<div class="gx-acts">` +
-                `<button class="auth-submit publish-fill" type="button" data-act="solo">${g.city ? 'Go to the city' : 'Play'}</button>` +
-              `</div>`
-            : `<p class="gx-soon">Still being dug up. It lands here when it’s ready.</p>`) +
-        `</div>`,
-      wire: (scrim, close) => {
-        const root = scrim.querySelector('.gx-peek');
-        root.addEventListener('click', (e) => {
-          const b = e.target.closest('[data-act]');
-          if (!b) return;
-          close(() => goKept(`#/games/${g.slug}`));
-        });
-        // the board, once it answers: your account's bests, then each friend's
-        const list = root.querySelector('.gx-board');
-        if (!list) return;
-        Store.gameBoard(g.slug).then((rows) => {
-          if (!rows || !list.isConnected) return;
-          const me = Store.session();
-          const own = rows.find(r => r.username === me);
-          if (own) { mineOn = own.score; root.querySelector('.gx-mine').innerHTML = mineLine(); }
-          const friends = rows.filter(r => r.username !== me).sort((a, b) => b.score - a.score).slice(0, 8);
-          list.innerHTML = friends.map(r => {
-            const u = Store.user(r.username);
-            return `<li class="gx-row">${avatarEl(u, { cls: 'gx-face' })}` +
-              `<span class="gx-who">${esc(displayNameOf(r.username))}</span>` +
-              `<span class="gx-score">${esc(scoreWords(g, r.score))}</span></li>`;
-          }).join('');
-        }, () => {});
-      },
-    });
-  }
 
   /* THE GAME'S PAGE. The frame is the page; while it plays, Tria's chrome is
      away (no bar, no tab bar) and the edges are the game's (TriaViewController
@@ -34517,9 +34457,9 @@
         // an animal tapped in the city: its charm, the first time (foundAnimal)
         if (Store.isAuthed() && typeof m.kind === 'string') foundAnimal(m.kind);
       } else if (m.cd === 'go' && g.city) {
-        // the Base (Zoe, 2026-12-03: "this will be where users can play the game"): CyberDefense's own sheet
-        // over the city; its back steps back to the city
-        if (m.to === 'cyberdefense') { openGameSheet(gameOf('cyberdefense')); return; }
+        // the Base (Zoe, 2026-12-03: "this will be where users can play the game"): straight into
+        // CyberDefense, whose back steps back to the city
+        if (m.to === 'cyberdefense') { goKept('#/games/cyberdefense'); return; }
         // the sundial: today's daily in a sheet over the city (openDailySheet)
         if (m.to === 'daily' && todaysDaily()) { openDailySheet(); return; }
         // a place in the city: its posts, the daily or the circles, the city one step back

@@ -5849,11 +5849,12 @@ button.poll-option:disabled { cursor: default; }
    rail is about what is being played; you find out who after you've been
    interested. */
 .nowplaying {
-  /* THE CELL, 84 on every phone. It was 76 under 420 wide for part of
-     2026-12-23 (Zoe: "go back to the size before I asked for smallr").
-     --np-k is the cell over 84, for the art. */
-  --np-cell: 84px;
-  --np-k: 1;
+  /* THE CELL, 70 on every phone since 2026-12-27 (Zoe: "make the row smaller
+     so my friends' are visible", then of 60, "not that small of a row"), from
+     84: the places, you and a whole friend on a 402 phone. --np-k is the cell
+     over 84, for the art. */
+  --np-cell: 70px;
+  --np-k: 0.8333;
   max-width: var(--feed-width);
   /* 2rem below, matching .daily-card's own 2rem above the rail — the same
      balance argument runs the other way too. At 1.1rem the rail sat more than
@@ -5866,10 +5867,9 @@ button.poll-option:disabled { cursor: default; }
 }
 .np-strip {
   display: flex;
-  /* The gutter's own 14 (Zoe, 2026-12-24: "a bit more breathing room for all
-     elements in the row"), from 0.7rem. Much more and the fifth face stops
-     peeking in at 402 wide. */
-  gap: 14px;
+  /* 10 in the 70 cell; it was the gutter's 14 in the 84 (Zoe, 2026-12-24: "a
+     bit more breathing room for all elements in the row"). */
+  gap: 10px;
   overflow-x: auto;
   /* Keeps the swipe INSIDE the rail: without it, running out of squares hands
      the gesture on, and in the installed app the thing waiting to catch a
@@ -5975,6 +5975,13 @@ button.poll-option:disabled { cursor: default; }
 .np-item:is(.np-item--stack, .np-mine--empty) { width: var(--np-cell); align-items: center; text-align: center; }
 .np-item--stack .np-open { align-items: center; text-align: center; }
 .np-item:is(.np-item--stack, .np-mine--empty) :is(.np-song, .np-who) { max-width: 100%; }
+/* A name may take the gap's own 10, so CyberDefense and Your moments fit. */
+.np-item:is(.np-item--stack, .np-mine--empty, .np-place) .np-song { max-width: none; margin-inline: -5px; font-size: 0.74rem; }
+/* Your slot with nothing up is your face as a seen one is drawn (its ring is
+   below), the whole of it one button. */
+.np-mine--face { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.np-mine--face .np-art { position: relative; z-index: 1; transition: transform 0.32s var(--spring); }
+.np-mine--face:active .np-art { transform: scale(0.96); }
 .np-item--stack { position: relative; isolation: isolate; cursor: pointer; }
 .np-open {
   position: relative;
@@ -6001,14 +6008,13 @@ button.poll-option:disabled { cursor: default; }
   user-select: none;
 }
 .np-art.np-avatar {
-  /* 74 in an 84 since 2026-12-20 (Zoe: "lets drop the size of the height of
-     the row, that way more content is visible"); it was 92 in a 104. */
+  /* 60 in the 70 cell; it was 74 in an 84, and 92 in a 104 before that. */
   width: calc(var(--np-cell) - 10px);
   height: calc(var(--np-cell) - 10px);
   /* Room for the ring: 2px of paper, then 3px of band. */
   margin: 5px;
   border-radius: 50%;
-  font-size: 2rem;
+  font-size: 1.6rem;
 }
 /* A face wearing charms: the box they sit on is the face's own (6px of room
    for the ring kept round it), above the ring. */
@@ -6041,7 +6047,7 @@ button.poll-option:disabled { cursor: default; }
 /* SEEN WEARS A GREY RING (Zoe, 2026-12-20: "lets use a greyed out bar to show
    that its a moment thats been viewed like insta"): the same place, a thinner
    line in the muted ink, where until then a seen ring faded to nothing. */
-.np-item--stack:not(.is-unseen) .np-ring {
+:is(.np-item--stack:not(.is-unseen), .np-mine--face) .np-ring {
   opacity: 1;
   background: color-mix(in srgb, var(--muted) 55%, transparent);
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
@@ -6052,12 +6058,12 @@ button.poll-option:disabled { cursor: default; }
    moving it to the top right was tried and undone, "its just my profile"). */
 .np-add {
   position: absolute;
-  /* 3px further out on the corner since 2026-12-23 (Zoe); it was - 30px. */
-  top: calc(var(--np-cell) - 27px);
-  left: calc(var(--np-cell) - 27px);
+  /* 1px past the cell's corner. 24 on a 60 face, from 26 on a 74. */
+  top: calc(var(--np-cell) - 23px);
+  left: calc(var(--np-cell) - 23px);
   z-index: 2;
-  width: 26px;
-  height: 26px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border-radius: 50%;
   display: grid;
@@ -6068,7 +6074,9 @@ button.poll-option:disabled { cursor: default; }
   -webkit-backdrop-filter: blur(var(--glass-blur-panel));
   backdrop-filter: blur(var(--glass-blur-panel));
 }
-.np-add svg { width: 12px; height: 12px; stroke-width: 2.4; }
+/* A finger's room round it, out past the corner and only a little over the face. */
+.np-add::after { content: ''; position: absolute; inset: -4px -8px -8px -4px; }
+.np-add svg { width: 11px; height: 11px; stroke-width: 2.4; }
 
 /* THE PLACES (Zoe, 2026-12-19): Mini Heights and CyberDefense's Railgun before
    Share a moment, the games' own sprites (gen-rail-buildings.mjs), in a face's
@@ -14694,7 +14702,7 @@ a.card-take:active { transform: scale(0.985); }
   .cx-node.is-joining .cx-bubble { animation: none; }
 }
 
-/* ── MINIGAMES (#/games/<slug>; renderGame, openGameSheet) ─────────────────────
+/* ── MINIGAMES (#/games/<slug>; renderGame) ─────────────────────
    No menu page since 2026-12-02: the sidebar has a row per game. Michroma is the
    games' title face (the room's lobby), Oxygen their words (Tria's own). */
 @font-face {
@@ -14703,21 +14711,6 @@ a.card-take:active { transform: scale(0.985); }
   font-weight: 400;
   font-display: swap;
 }
-/* The game's sheet is THE STANDARD SHEET; only what's inside it is the game's */
-.gx-peek { display: flex; flex-direction: column; gap: 0.85rem; padding: 0.35rem 0.85rem 0.9rem; }
-.gx-about { margin: 0; color: var(--text); line-height: 1.5; font-size: 0.98rem; }
-.gx-best { margin: 0; font-size: 0.9rem; color: var(--muted); }
-.gx-best span { color: var(--text); font-weight: 700; }
-.gx-board { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
-.gx-board:empty { display: none; }
-.gx-row { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
-.gx-face { width: 28px; height: 28px; font-size: 0.8rem; flex-shrink: 0; }
-.gx-who { flex: 1; min-width: 0; font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gx-score { color: var(--muted); font-size: 0.86rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.gx-acts { display: flex; flex-direction: column; gap: 0.5rem; }
-.gx-acts .auth-submit { margin-top: 0; }
-.gx-soon { margin: 0; color: var(--muted); font-size: 0.9rem; }
-
 /* A game's page: the frame is the whole window, over Tria's bar (which has nothing on it here) */
 .view--game { padding: 0; }
 /* The page under a game is your paper; the game fades up over it once it has drawn */

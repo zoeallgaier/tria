@@ -4,6 +4,15 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## CyberDefense opens straight away (2026-12-27)
+
+Zoe: "remove the card for cyber def just have it open the game." **A tap on its
+place, or Play on the Base in Mini City, goes to `#/games/cyberdefense`**
+(`goKept`), and the game's back steps back to where you were. The card
+(`openGameSheet`, `.gx-*`) and its friends' bests (`Store.gameBoard`) are gone.
+Your best on this phone is still handed to the game, and runs still save to
+`game_runs`, shown nowhere. Every `openGameSheet` below is history.
+
 ## No two player CyberDefense (2026-12-27)
 
 Zoe: "remove multiplayer cyberdef, its too buggy." **CyberDefense is solo.** Gone
