@@ -50,6 +50,8 @@ window.TRIA_DICTIONARY = [
       { name: 'The +', code: '#/new, openComposeDial', where: 'Tab bar centre', say: 'An action, not a place: raises the New sheet (Note, Moment, Daily, Circle, and Drafts while one waits).' },
       { name: 'Updates', code: '#/updates', where: 'Tab 4', say: 'Likes, comments, friend requests, joins. A dot, never a count.' },
       { name: 'Profile', code: '#/profile, #/u/<handle>', where: 'Tab 5', say: 'You or someone else: identity, pins, then their posts with type tabs.' },
+      { name: 'Edit profile', code: '#/profile/edit, #profile-edit, editBadge, renderEditProfile', where: 'Your profile, the gear in the top corner', say: 'Your photo, name, bio, theme and settings. A gear since 2026-12-30 (it was a pill beside Share profile).' },
+      { name: 'Share profile', code: 'shareProfile, #profile-share, ICONS.qr', where: 'Your profile, under your name; the menu on anyone else\'s', say: 'A sheet with the profile\'s QR code, Share link and Copy link. Wears a QR mark since 2026-12-30.' },
       { name: 'Chats', code: '#/chats, chatsBtnEl', where: 'Bar button on My Circle and Discover', say: 'Messages, one to one and groups. Not a tab since 2026-11-05.' },
       { name: 'The sidebar', code: 'openFeedSide', where: 'My Circle, swipe from the left edge', say: 'Friends, Favorites, your circles, People. Reddit like. Friends is the whole feed; a circle or a person goes to their page (2026-12-20, it used to narrow the feed to them). Explore circles, Mini City and CyberDefense left it 2026-12-20 (the Moments rail\'s places are their way in).' },
       { name: 'The standing sidebar', code: 'syncSideDock, .side-dock', where: 'An iPhone Duo, open and on its side', say: 'The same sidebar, always there, on every page but the games. Where you are is lit. No menu button and no swipe between tabs while it stands (2026-12-29).' },
@@ -93,6 +95,7 @@ window.TRIA_DICTIONARY = [
     items: [
       { name: 'Friend', code: 'friends (a, b) both ways', say: 'Mutual: both added each other. Friends see each other\'s My circle posts.' },
       { name: 'Follow', code: 'one friends row', say: 'Adding a public account that hasn\'t added you back. On a private account it is a request.' },
+      { name: 'Edit circle', code: '#community-edit, #/c/<slug>/edit', where: 'A circle you host, the gear in the top corner', say: 'Its photo, theme, name, about and who can join. A gear since 2026-12-30 (it was a pill beside Invite); the host\'s bookmark is in the ••• menu.' },
       { name: 'Circle', code: 'community, #/c/<slug>', say: 'A space for an interest anyone can start and join. Just a feed, no chat. Never a room.' },
       { name: 'c/slug', code: 'communities.slug', say: 'A circle\'s handle and clean link, like reddit\'s r/.' },
       { name: 'Invite only', code: 'communities.invite_only', say: 'A circle you join only with a member\'s invite. Its posts stay with its members. Its lock rides its c/slug on its page and its bar, and its name in Who can see this.' },

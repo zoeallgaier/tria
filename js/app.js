@@ -619,6 +619,12 @@
     // splits (a little in-and-out notch knotted up at this weight). No app has
     // a standard mark for a poem; a P read as "paragraph".
     quill:   '<path d="M4 20C8 15 11.5 9.5 20 3.5c.4 3-.2 5.6-1.6 7.7L15 11.5c.9.8 1.3 1.7.5 2.6-1.8 1.9-5 2.7-9.1 2.8"/>',
+    // A gear, eight soft teeth: Edit profile, in your own profile's top corner.
+    gear:    '<path d="M9.50 5.65Q10.33 5.30 10.46 4.41L10.53 3.89Q10.65 3.00 11.55 3.00L12.45 3.00Q13.35 3.00 13.47 3.89L13.54 4.41Q13.67 5.30 14.50 5.65L14.72 5.74Q15.55 6.09 16.27 5.54L16.69 5.23Q17.41 4.68 18.05 5.32L18.68 5.95Q19.32 6.59 18.77 7.31L18.46 7.73Q17.91 8.45 18.26 9.28L18.35 9.50Q18.70 10.33 19.59 10.46L20.11 10.53Q21.00 10.65 21.00 11.55L21.00 12.45Q21.00 13.35 20.11 13.47L19.59 13.54Q18.70 13.67 18.35 14.50L18.26 14.72Q17.91 15.55 18.46 16.27L18.77 16.69Q19.32 17.41 18.68 18.05L18.05 18.68Q17.41 19.32 16.69 18.77L16.27 18.46Q15.55 17.91 14.72 18.26L14.50 18.35Q13.67 18.70 13.54 19.59L13.47 20.11Q13.35 21.00 12.45 21.00L11.55 21.00Q10.65 21.00 10.53 20.11L10.46 19.59Q10.33 18.70 9.50 18.35L9.28 18.26Q8.45 17.91 7.73 18.46L7.31 18.77Q6.59 19.32 5.95 18.68L5.32 18.05Q4.68 17.41 5.23 16.69L5.54 16.27Q6.09 15.55 5.74 14.72L5.65 14.50Q5.30 13.67 4.41 13.54L3.89 13.47Q3.00 13.35 3.00 12.45L3.00 11.55Q3.00 10.65 3.89 10.53L4.41 10.46Q5.30 10.33 5.65 9.50L5.74 9.28Q6.09 8.45 5.54 7.73L5.23 7.31Q4.68 6.59 5.32 5.95L5.95 5.32Q6.59 4.68 7.31 5.23L7.73 5.54Q8.45 6.09 9.28 5.74Z"/><circle cx="12" cy="12" r="2.8"/>',
+    // A QR code: its three eyes and a few modules. Share profile, which opens one.
+    qr:      '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/>' +
+             '<rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/>' +
+             '<path d="M13.8 13.8h2.4v2.4M19.8 13.8v.01M19.8 17v2.8h-2.6M13.8 19.8v.01"/>',
     chevDown: '<path d="m7 10 5 5 5-5"/>',
     chevUp: '<path d="m7 14 5-5 5 5"/>',
   };
@@ -11710,9 +11716,9 @@
     const statsRow = `<div class="account-stats">${postStat}${friendStat}${circleStat}</div>`;
 
     // The in-flow action row, at the foot of the identity block. Your own
-    // carries Edit profile and Share profile (Zoe, 2026-10-23: out of the •••
-    // menu, where the row people come looking for by name was behind an
-    // unlabelled glyph). A visitor's carries the add / requested / accept tie,
+    // carries Share profile, with a QR mark (Zoe, 2026-12-30); Edit profile
+    // left it that day for the gear in the bar's corner (editBadge). A
+    // visitor's carries the add / requested / accept tie,
     // unless you are already friends:
     // then the tie is the toolbar's own button (see friendBadge), which keeps
     // "un-tie" a deliberate act rather than a standing button on the page.
@@ -11721,8 +11727,7 @@
     // every pitch page.
     const action = isSelf
       ? `<div class="account-actions">` +
-          `<a class="friend-btn pill-quiet" href="#/profile/edit" id="profile-edit">Edit profile</a>` +
-          `<button class="friend-btn pill-quiet" type="button" id="profile-share">Share profile</button>` +
+          `<button class="friend-btn pill-quiet" type="button" id="profile-share">${svgIcon('qr')}Share profile</button>` +
         `</div>`
       : (areFriends || !Store.isAuthed()) ? ''
       : (() => {
@@ -11761,9 +11766,9 @@
     // actions floating over the corner, and no name anywhere once you'd scrolled
     // past the photograph.
     //
-    // Exactly one of them shows at a time, which is why a single trailing slot
-    // fits all four cases. Your own profile carries ••• (Share + Edit profile
-    // inside it). A visitor's carries the friends tie once you're mutual — a tap
+    // Your own profile carries the gear, Edit profile, in the top right corner
+    // (Zoe, 2026-12-30: "make edit profile a settings gear in the top
+    // corner") and the ••• top left, or before the gear when a chevron is there. Anyone else's has exactly one. A visitor's carries the friends tie once you're mutual — a tap
     // opens its menu (Share / Remove friend / Block / Report), and parking it as
     // a quiet glyph rather than a standing button keeps un-tying a deliberate act. A visitor who ISN'T your friend
     // carries ••• too, holding Block + Report (App Store 1.2 — you must be able
@@ -11795,6 +11800,10 @@
           `aria-label="${isSelf ? 'Profile options' : 'More'}" title="${isSelf ? 'Options' : 'More'}">` +
           svgIcon('dots') + `</button>`
       : '';
+    const editBadge = isSelf
+      ? `<a class="toolbar-btn" href="#/profile/edit" id="profile-edit" aria-label="Edit profile" title="Edit profile">` +
+          svgIcon('gear') + `</a>`
+      : '';
 
     // Bio always rides in the identity column beside the photo, on the same left
     // axis as the name/stats/action — short or long, it just wraps in place (no
@@ -11823,13 +11832,15 @@
       // No href is the pop (history.back(), wired below): the chevron of a
       // profile a link pushed, which steps back onto the page it was pushed
       // from rather than pushing a copy of it.
-      leading: b ? toolbarBackEl(b.href, b.label, b.href ? '' : 'self-back') : '',
+      // With no chevron to hold it, that end is your •••'s (Zoe, 2026-12-30:
+      // "put glyph top left"), and the gear has the other corner to itself.
+      leading: b ? toolbarBackEl(b.href, b.label, b.href ? '' : 'self-back') : isSelf ? moreBadge : '',
       // The @HANDLE, since 1.8, Instagram's arrangement: the bar title is up
       // from the first frame on every page now, and the card under it already
       // says the name in big serif, so the bar says the other half of who this
       // is instead of saying the name twice.
       title: '@' + u.username,
-      actions: friendBadge + moreBadge,
+      actions: friendBadge + (isSelf && !b ? '' : moreBadge) + editBadge,
     });
 
     view.innerHTML =
@@ -12128,8 +12139,8 @@
     const moreBtn = document.getElementById('account-more');
     if (moreBtn) moreBtn.addEventListener('click', () => {
       if (isSelf) {
-        // Edit profile and Share profile left this menu for the two pills
-        // under the identity (Zoe, 2026-10-23), so what is left is the rare.
+        // Edit profile is the gear beside this and Share profile the pill
+        // under the identity, so what is left is the rare.
         openGlyphMenu(moreBtn, { label: 'Profile options', items: [
           { label: 'Connect to calendar', icon: 'cal', run: openCalendarSubscribe },
           // Report a bug lands on the feedback fold, open, in About.
@@ -12147,7 +12158,7 @@
         items: [
           ...(canMessage(u.username)
             ? [{ label: 'Message', icon: 'comment', run: () => messageUser(u.username) }] : []),
-          { label: 'Share profile', icon: 'send', run: () => shareProfile(u.username) },
+          { label: 'Share profile', icon: 'qr', run: () => shareProfile(u.username) },
           // Block and Report each open a sheet of their own after this menu has
           // closed — a confirmation and a list of reasons, both with no control
           // left on screen to drop from. That is the split, not an oversight.
@@ -12157,9 +12168,8 @@
       });
     });
 
-    // Your own two pills. Edit pushes the editor so its Save pops back here;
-    // Share is the system share sheet (Zoe, 2.0: "remove all the qr code
-    // bullshit"), the same as on a friend's profile.
+    // Your own gear and pill. Edit pushes the editor so its Save pops back
+    // here; Share is the QR sheet, the same as on a friend's profile.
     document.getElementById('profile-edit')?.addEventListener('click', (e) => {
       e.preventDefault();
       editorPushed = true;
@@ -15808,7 +15818,7 @@
         // no ••• beside the tie (see friendBadge), so anything a visitor can do
         // to a friend has to live in here or it doesn't exist. Sharing was the
         // thing that didn't.
-        { label: 'Share profile', icon: 'send', run: () => shareProfile(username) },
+        { label: 'Share profile', icon: 'qr', run: () => shareProfile(username) },
         ...(canMessage(username)
           ? [{ label: 'Message', icon: 'comment', run: () => messageUser(username) }] : []),
         { label: 'Remove friend', icon: 'friends', run: async () => { await Store.removeFriend(username); if (after) after(); } },
@@ -21486,14 +21496,16 @@
     const me = Store.session();
     const member = Store.inCommunity(c.id);
     const items = [{
-      label: 'Share circle', icon: 'send',
+      label: 'Share circle', icon: 'qr',
       run: () => shareCommunity(c),
     }];
-    if (me) items.push({ label: 'People', icon: 'friends', run: () => openCommunityMembers(c) });
+    // The host's bar has the gear where everyone else's has the bookmark.
     if (me && c.owner === me) items.push({
-      label: 'Edit circle', icon: 'pencil',
-      run: () => { editorPushed = true; go(`${communityRoute(c)}/edit`); },
+      label: isFavCircle(c) ? 'Remove from favorites' : 'Add to favorites',
+      icon: isFavCircle(c) ? 'bookmarkOn' : 'bookmark',
+      run: () => { toggleFavCircle(c); },
     });
+    if (me) items.push({ label: 'People', icon: 'friends', run: () => openCommunityMembers(c) });
     // The host can close it outright (circle-photo-delete.sql). Everything
     // inside goes with it, which the confirm says in so many words.
     if (me && c.owner === me && Store.communityToolsReady()) items.push({
@@ -21583,11 +21595,8 @@
       ? ''
       : member
         ? `<button class="friend-btn publish-fill" type="button" id="community-post">Post</button>` +
-          `<button class="friend-btn pill-quiet" type="button" id="community-invite">Invite</button>` +
-          // The host's third, so the theme, photo and words are one tap
-          // away and not only in the ••• (Zoe, 2026-11-07).
-          (c.owner === me
-            ? `<button class="friend-btn pill-quiet" type="button" id="community-edit">Edit</button>` : '')
+          // (The host's Edit is the gear in the bar, renderCommunity.)
+          `<button class="friend-btn pill-quiet" type="button" id="community-invite">Invite</button>`
         : Store.canJoinCommunity(c)
           ? `<button class="friend-btn publish-fill" type="button" id="community-join">Join</button>`
           : `<span class="friend-btn pill-quiet community-closed" aria-disabled="true">` +
@@ -21720,9 +21729,15 @@
       lock: !!first.inviteOnly,
       // The •••, then the bookmark at the bar's end (Zoe, 2026-11-09: "swap
       // save icon and glyph placement"; signed in, a favourite is a reader's).
+      // The host's corner is the gear, Edit circle, as your own profile's is
+      // (Zoe, 2026-12-30: "same for circles"), and their bookmark is a row in
+      // the •••: three discs leave a phone's c/slug 60px.
       actions: `<button class="toolbar-btn" type="button" id="community-more" aria-label="Circle options">` +
         `${svgIcon('dots')}</button>` +
-        (Store.session()
+        (Store.session() && first.owner === Store.session()
+          ? `<button class="toolbar-btn" type="button" id="community-edit" aria-label="Edit circle" title="Edit circle">` +
+              `${svgIcon('gear')}</button>`
+          : Store.session()
           ? `<button class="toolbar-btn toolbar-fav${isFavCircle(first) ? ' is-fav' : ''}" type="button" id="community-fav" ` +
               `aria-pressed="${isFavCircle(first)}" aria-label="${favLabel(isFavCircle(first))}">` +
               `${favBtnInner(isFavCircle(first))}</button>`
@@ -21915,10 +21930,6 @@
         go('#/publish');
       });
       headEl.querySelector('#community-invite')?.addEventListener('click', () => openCommunityInvite(Store.community(id) || c));
-      headEl.querySelector('#community-edit')?.addEventListener('click', () => {
-        editorPushed = true;
-        go(`${communityRoute(Store.community(id) || c)}/edit`);
-      });
       const join = headEl.querySelector('#community-join');
       join?.addEventListener('click', async () => {
         if (join.disabled) return;
@@ -21942,6 +21953,10 @@
     document.getElementById('community-more')?.addEventListener('click', () => {
       const c = Store.community(id);
       if (c) openCommunityMenu(c);
+    });
+    document.getElementById('community-edit')?.addEventListener('click', () => {
+      editorPushed = true;
+      go(`${communityRoute(Store.community(id) || first)}/edit`);
     });
     const favBtn = document.getElementById('community-fav');
     favBtn?.addEventListener('click', () => {

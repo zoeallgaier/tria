@@ -95,6 +95,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/profiles.md](docs/profiles.md) — profiles, charms, colour, first run, tips
 
+- **Edit profile is the gear in the bar's top right** (2026-12-30), the ••• top left, Share profile the one pill, with a QR mark.
 - **Fonts** (2026-12-24): a pill under Theme (`openFontSheet`, `paintFonts`), per device.
   Font rules name `--font-title` or `--font-body`, never a family; native is `TriaFace`,
   its scales equal by hand to tokens.css's `size-adjust`.
@@ -138,7 +139,7 @@ The bullets below are what to know before you open it.
   it. **Navigation from the field goes through `goKept`** (WebKit's back swipe
   skips entries made without user activation).
 - A circle has a theme (`circle-accent.sql`), favorites are a bookmark
-  (`circle-favorites.sql`), the host can edit, photo, take people out, delete.
+  (`circle-favorites.sql`), the host can edit (the bar's gear, their bookmark in the •••), photo, take people out, delete.
 
 ### [docs/discover.md](docs/discover.md) — Discover
 

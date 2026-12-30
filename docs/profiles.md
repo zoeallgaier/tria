@@ -4,6 +4,19 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Edit profile is a gear in the top corner (2026-12-30)
+
+**Zoe: "make edit profile a settings gear in the top corner", "add a qr code
+icon to share profile".** The gear (`editBadge`, `#profile-edit`,
+`ICONS.gear`) is the bar's top right corner and **the ••• is top left** (Zoe,
+the same day: "put glyph top left"). When a link pushed your profile the back
+chevron has the left, so the ••• sits just before the gear.
+It was a pill beside Share profile from 2026-10-23. Share profile has the row
+under the identity to itself, with a QR mark before its words (`ICONS.qr`),
+and the Share profile rows in a friend's and a visitor's menu wear the same
+mark, since all of them open the QR sheet. Both glyphs are plain line drawings
+the native bar renders from the markup, so no new binary is needed.
+
 ## The CyberDefense charm (2026-12-30)
 
 **Zoe: "add a cyberdefense high score charm that automatically shows the users

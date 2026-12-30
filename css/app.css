@@ -8539,8 +8539,8 @@ button.card-song-play:active { transform: scale(0.9); }
    sliding. It looks the same stuck or not. Stuck, it floats in the bar's row
    level with the back disc, at EVERY desktop width (2026-11-10, Zoe: "make
    sure the profiles post type filter is in the right place on desktop"): a
-   profile's bar holds a back disc and one trailing disc at most, and the
-   strip's 234px clears both from 681px up. It sat just under the row below
+   profile's bar holds a back disc and two trailing discs at most (your own
+   ••• and gear), and the strip's 234px clears them from 681px up. It sat just under the row below
    1100px, 77px down over the posts, which read as lost. One layer over the
    desktop bar (101). */
 @media (min-width: 681px) {
@@ -9016,8 +9016,8 @@ button.card-song-play:active { transform: scale(0.9); }
 }
 
 /* The pre-friend tie sits UNDER the whole identity block and spans it, rather
-   than at the foot of the column beside the photo. (Your own card has no in-flow
-   action — Share + Edit are rows in the ••• menu; once you're friends the tie is
+   than at the foot of the column beside the photo. (Your own card has
+   Share profile here, and Edit profile is the gear in the bar; once you're friends the tie is
    a toolbar glyph too.) It is the one live decision a visitor's profile asks
    for, and beside the photo it was the narrowest control on the page, sharing a
    122px column with the bio and sliding down as that bio grew. Full width is
@@ -9065,9 +9065,11 @@ button.card-song-play:active { transform: scale(0.9); }
   line-height: 1;
   text-decoration: none;
 }
+/* Share profile's QR mark, ahead of its words. */
+#profile-share { gap: 0.5rem; }
+#profile-share svg { width: 20px; height: 20px; flex: none; }
 .friend-btn[aria-pressed="true"] { color: var(--muted); font-weight: 400; }
-/* A circle's host has three (Post, Invite, Edit), three equal columns: the
-   122px floor would push the third off a phone's row. */
+/* A circle's Post and Invite, two equal columns, without the 122px floor. */
 .community-head .account-actions .friend-btn { min-width: 0; padding-inline: 0.75rem; }
 @media (hover: hover) {
   .friend-btn[aria-pressed="true"]:hover { color: var(--text); }

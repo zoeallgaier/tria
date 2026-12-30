@@ -4,6 +4,17 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The host's Edit is a gear in the top corner (2026-12-30)
+
+**Zoe, after the profile's gear: "same for circles".** On a circle you host the
+bar is the ••• then the gear (`#community-edit`, `ICONS.gear`), last, so it is
+the corner. The Edit pill and the menu's Edit circle row are gone, so a host's
+pills are Post and Invite, like any member's. **The host's bookmark moved into
+the •••** (Add to favorites, Remove from favorites): three discs leave a
+390px phone's centred `c/slug` about 60px. Everyone else keeps the bookmark on
+the bar. Share circle wears the QR mark (`ICONS.qr`), since it opens the QR
+sheet.
+
 ## Explore circles from My Circle's card (2026-12-30)
 
 The way to `#/circles` is the Circles card under the Moments rail
@@ -21,7 +32,8 @@ post's pin). **Kept on the account so they sync across devices** (Zoe,
 stay per device and reader (`tria:fav-circles:<me>`); the first time the table
 answers, a device's list is carried up and the key dropped (`carryFavsUp`).
 `favCircles`, `isFavCircle`, `toggleFavCircle` (toasts, taps LIGHT).
-Where it shows: **the end of the circle page's bar, after the •••** (Zoe:
+Where it shows: **the end of the circle page's bar, after the •••** (a row in
+the ••• on one you host, since 2026-12-30) (Zoe:
 "swap save icon and glyph placement"; `#community-fav`, swapped in place by
 `syncFavBtn`, the bar's observer carries it native); **the end of every
 circle's row in the sidebar** (Zoe: "put save icons on the menu itself";
@@ -228,9 +240,8 @@ you pick (`syncTheme`, held until Save, like the photo). `openAccentSheet(of,
 pick)` takes the circle and a callback; without them it is your own. **A
 circle's page wears its wash as a profile's does** (`applyAmbient` on `#/c/`,
 `paintWash` with the circle), so every circle washes from its photo or Tria's
-ramp even before the SQL runs. **A host's circle page has three pills, Post,
-Invite and Edit** (Zoe), three even columns (`.community-head .friend-btn`
-drops the 122px floor). **Its stat line is the profile's** (2026-11-08, Zoe:
+ramp even before the SQL runs. **A host's circle page had a third pill, Edit** (Zoe), until it became
+the bar's gear on 2026-12-30. **Its stat line is the profile's** (2026-11-08, Zoe:
 "use icons ... like how we updated profiles friend count"): icons and counts,
 no words or dots (`statIco`, one `.account-stats` rule for both heads), a
 pencil for its posts (only where they can be read), the people mark for its
