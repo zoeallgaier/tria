@@ -16845,6 +16845,9 @@
      The daily is drawn as ONE QUOTE: the question where a quote's sentence goes,
      and under it everyone's answers, each the quote's own tile (quotedCardEl)
      with a heart on it, in the feed carousel's box and with its "1/5" (.deck).
+     Its type is a post's (byline, title, note) and a quote's, by their own
+     classes: never size it here (Zoe, 2026-12-29: "typography should look
+     exactly like posts or quote repost").
      Swipe left for the next, right for the last one. It ENDS, it never loops.
      The face leads every tile, over the picture too, so it holds its place
      from one answer to the next. A tap opens the post. Over the question, how
@@ -16891,8 +16894,6 @@
       }
       const sub = TILE_SUB[p.type] ? TILE_SUB[p.type](p) : '';
       if (sub) card.querySelector('.quoted-pad').insertAdjacentHTML('beforeend', `<p class="quoted-meta daily-sub">${esc(sub)}</p>`);
-      const long = saidOf(p).length;
-      if (long <= 140) card.classList.add(long <= 60 ? 'is-short' : 'is-mid');
     }
     who.insertAdjacentHTML('beforeend', tileLikeHtml(p));
     return card;
@@ -16926,16 +16927,16 @@
     box.innerHTML =
       `<section class="daily-stack" data-slug="${esc(occ.slug)}" aria-label="The daily">` +
         `<div class="daily-head">` +
-          `<p class="daily-kicker">Daily<span class="daily-sep" aria-hidden="true">·</span><span class="daily-left">${esc(dailyClock(occ))}</span></p>` +
+          // a post's byline, less the face
+          `<p class="byline-text"><span class="byline-name">Daily</span><span class="byline-meta daily-left">${esc(dailyClock(occ))}</span></p>` +
           (Store.isAuthed() && Store.dailySuggestReady()
             ? `<button type="button" class="daily-idea" aria-label="Suggest a daily" title="Suggest a daily">${svgIcon('bulb')}</button>` : '') +
         `</div>` +
-        `<h2 class="daily-prompt">${esc(occ.prompt)}</h2>` +
-        (occ.hint ? `<p class="daily-hint">${esc(occ.hint)}</p>` : '') +
+        // a post's own classes, so the daily's type can't drift from a post's
+        `<h2 class="card-title">${esc(occ.prompt)}</h2>` +
+        (occ.hint ? `<p class="card-note">${esc(occ.hint)}</p>` : '') +
         (n
-          ? `<div class="deck daily-deck${list.some(p => p.image) ? ' is-tall' : ''}" role="group" aria-label="Answers" tabindex="0" ` +
-                // a picture gets a feed Frame's box; words alone a square one
-                `style="aspect-ratio:${list.some(p => p.image) ? '4 / 5' : '1'}">` +
+          ? `<div class="deck daily-deck${n > 1 ? ' is-many' : ''}" role="group" aria-label="Answers" tabindex="0">` +
               (n > 1 ? `<span class="deck-count" aria-hidden="true"></span>` : '') +
             `</div>` +
             `<div class="daily-where">` +
@@ -16972,9 +16973,24 @@
     // `pos` is where the row is, in cards: 1.5 is halfway from the second to the
     // third. A card and a gap from its neighbour, as the feed's carousel is laid.
     const GAP = 10;                             // --deck-gap
-    const place = (pos) => cards.forEach((el, i) => {
-      el.style.transform = `translateX(calc(${((i - pos) * 100).toFixed(2)}% + ${((i - pos) * GAP).toFixed(2)}px))`;
-    });
+    // Each tile is as tall as what it says, as a quote's is, and the box takes
+    // the front one's height, on the way between two while a finger is on it.
+    let tall = cards.map(() => 0);
+    const place = (pos) => {
+      cards.forEach((el, i) => {
+        el.style.transform = `translateX(calc(${((i - pos) * 100).toFixed(2)}% + ${((i - pos) * GAP).toFixed(2)}px))`;
+      });
+      const at = Math.min(last, Math.max(0, pos)), a = Math.floor(at);
+      const h = tall[a] + ((tall[a + 1] ?? tall[a]) - tall[a]) * (at - a);
+      if (h) deck.style.height = `${h.toFixed(1)}px`;
+    };
+    const measure = () => {
+      if (!deck.isConnected) return;
+      const now = cards.map(el => el.offsetHeight);
+      if (now.every((h, i) => h === tall[i])) return;
+      tall = now;
+      if (!drag) place(top);
+    };
     const settle = () => {
       place(top);
       cards.forEach((el, i) => {
@@ -16997,9 +17013,14 @@
       }
       settle();
     };
+    let drag = null, swiped = 0, strayed = false;   // a drag either way is never a tap
     deck.classList.add('is-dragging');          // no transition on the first placing
+    measure();
     settle();
     requestAnimationFrame(() => requestAnimationFrame(() => { if (!drag) deck.classList.remove('is-dragging'); }));
+    // a font landing or a turned phone changes how tall the words run
+    const sizes = new ResizeObserver(measure);
+    cards.forEach(el => sizes.observe(el));
 
     steps.forEach(b => b.addEventListener('click', () => step(Number(b.dataset.step))));
     deck.addEventListener('keydown', (e) => {
@@ -17010,7 +17031,6 @@
 
     // Sideways is the stack's, up and down the page's (touch-action: pan-y,
     // which is also what makes the tab pager stand down over it).
-    let drag = null, swiped = 0, strayed = false;   // a drag either way is never a tap
     deck.addEventListener('pointerdown', (e) => {
       strayed = false;
       if (e.button || !e.isPrimary || e.clientX < 24) return;        // the left edge is the back swipe's

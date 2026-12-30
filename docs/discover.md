@@ -7,11 +7,11 @@ and Zoe's words; within a section, later notes override earlier ones, and
 ## Suggest is an icon, and no yesterday (2026-12-24)
 
 Zoe: "make suggest an icon and remove yesterday. clean up the design with uxui
-standards for a cleaner polished design". Over the question: "Daily · 5h left"
+standards for a cleaner polished design". Over the question: "Daily" over "5h left"
 and a bulb (`.daily-idea`) that opens **Suggest a daily** as a sheet
 (`openSuggestSheet`: a two line field, Send, Return sends; it rides the keyboard
 by `--suggest-lift`, and unsent words are kept). **The bulb is the
-kicker's own grey and size** (2026-12-27, Zoe: "more like the daily 3h left text"),
+time left's own grey** (2026-12-27, Zoe: "more like the daily 3h left text"),
 18px in `--muted`, still a 44px target. A refusal says community
 guidelines, never PG, and the Friday hint says neither (Zoe, 2026-12-27). It shows every day, the Friday
 ask included. **Under the answers there is only Add yours.** The Today and
@@ -27,10 +27,17 @@ paper where a quote's sentence goes, and under it each answer is **the quote's
 tile** (`quotedCardEl`, by `dailyAnswerEl`, with a heart) in **the feed
 carousel's box** (`.deck`, its gap, clip and "1/5"). The face and words lead
 every tile, the picture under them to its foot, so the face holds its place
-through a swipe. The box is 4:5 when any answer has a picture, square when all
-are words. Words alone come in three sizes by length (`is-short` to 60, `is-mid`
-to 140 since 2026-12-27, then the reading size), each set bigger in a 4:5 box
-(`.daily-deck.is-tall`) so words fill it. The whole tile opens the post, as a quote's does. No tilt, no peek,
+through a swipe.
+
+**The type is a post's and a quote's, exactly** (2026-12-29, Zoe: "daily card
+typography should look exactly like posts or quote repost"). It wears their own
+classes, so it can't drift: Daily and the time left are a byline (`.byline-name`,
+`.byline-meta`), the question `.card-title`, the hint `.card-note`, and the tile
+takes no size, weight or line of its own over `.quoted-*`. The three sizes by
+length and the fixed 4:5 or square box are gone: a tile is as tall as what it
+says, a picture is square, and the box takes the front tile's height, on the way
+between two while a finger is on it (`place`, `measure` in `wireDailyDeck`). The
+1/5 sits on the words' inset. The whole tile opens the post, as a quote's does. No tilt, no peek,
 no `DECK_TILT`.
 
 ## The daily is a stack of cards (2026-12-24, drawn differently since; its Yesterday and its suggest field are gone)
