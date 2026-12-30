@@ -4,6 +4,11 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Explore circles from My Circle's card (2026-12-30)
+
+The way to `#/circles` is the Circles card under the Moments rail
+([docs/moments.md](moments.md)), the field in little. The rail's Circles place is gone.
+
 ## Favorite circles are a bookmark (2026-11-09)
 
 **Any circle you can open can be a favorite** (Zoe: "Favorite circles for

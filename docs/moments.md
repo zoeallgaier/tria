@@ -4,14 +4,55 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
-## Your face blurred under a + (2026-12-29)
+## The places are cards under the rail (2026-12-30)
 
-Zoe: "maybe we blur the users pfp and add a + so charms and stuff are still
-there." **With nothing up, Your moments is your picture blurred under a white +**
-(`.np-plus`, a 3px blur and a light shade), both charms sharp over it, in the grey
-ring. With one up it's your face again, named You, the small + on its corner. A
-bare + on a disc, no picture, was in for minutes the same day ("nvm on pfp"); the
-clear picture in the 2026-12-27 note below is history too.
+Zoe: "circles cyberdef and mini city should be card on the top of the feed instead
+of in the moments bar. bring back the card we made with the live view of someones
+mini (update for kin and polish that draft), and give the other cards a similar
+treatment". **The rail is you, then your people, and nothing else.** Under it, over
+the posts, `#home-cards` (`HOME_CARDS`, `paintHomeCards`, `mountHomeDeck`). They were
+above the rail for part of the day ("above moments por favor", then "ok moments on
+top my b"), and a tall one beside two small ones until that evening.
+
+**One size, the column's width, in the daily's carousel** (Zoe: "lets make all the
+cards the same full width size and make all three in a carousel like the daily
+answers for consistenty"). The box is `.deck`, the 1/3 in the daily's corner, and the
+hand is the daily's own: `wireSwipeDeck` and `layDeck` serve both, so change it there.
+It ends, it never loops, and it is where you left it (`homeCardAt`, for the session).
+
+- **Each card is only the view of its place, live and edge to edge** (7:5, 2:1 on a
+  desktop; Zoe: "the card should only be the view of the other place"), with its button
+  on it at the foot: Visit Mini City, Play CyberDefense, Explore circles, in the
+  reader's colour ("include the buttons below in the card and make it the users color
+  like daily add yours"), so `.publish-fill` at Add yours' 52px, on solid paper, not glass, so
+  the words read over a street or a night. A tap anywhere on the card goes there too. Tried and dropped the same day: the button
+  under the deck, then under the view on a strip of the card's own paper.
+- **Only the card in front runs** (`el._show(inView, front)`). The one behind is parked,
+  or, with no still to show yet, boots four seconds later so a first swipe never lands
+  on an empty card (`LIVE_AHEAD`).
+- The two games are their own pages in a frame (`liveFrame`, `?watch`): the last
+  still is laid first (`triacity.watch.<id>`, `cyberdefense.watch`), the frame is
+  made after half a second with no touch or scroll, and it is parked off screen. A
+  card's node is made once a page and never moved, since moving a frame reloads it.
+- Circles is drawn here (`circlesWindow`): the field's own packing and glass, the
+  nine biggest, drifting. No circles to explore, no card.
+- **A hold raises Remove from My Circle**; Edit profile's Cards on My Circle puts it
+  back (`cardsOff`, `tria:cards-off:<me>`, on the device). What was taken off the
+  rail stays off, but CyberDefense starts on, since it was off there for everyone.
+- Gone with it: `railPlacesHtml`, `railOff`, `RAIL_CIRCLES`, `RAIL_OFF_FIRST`,
+  `.np-place`, `.np-glass`. `games/rail/` and `gen-rail-buildings.mjs` are unused.
+  Every rail place below is history.
+
+## Your face with the + on its bottom left (2026-12-30)
+
+Zoe: "go back to the old version we had with the + in the corner," then "lets try
+putting it on the left corner so the second charm is still visible." **With nothing
+up, Your moments is your clear picture, both charms, and the small + on its bottom
+left** (`.np-add`), in the grey ring, all one button. With one up it looks the same,
+named You, and only the + adds. Until then the + sat bottom right over the second
+charm. Tried on 2026-12-29 and taken out: a bare + on a disc, then
+your picture blurred under a big + ("I really dont like the design"). The slot with
+both charms and no + in the 2026-12-27 note below is history too.
 
 ## CyberDefense off by default (2026-12-29)
 

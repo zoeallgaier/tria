@@ -4,6 +4,17 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The daily's swipe is shared (2026-12-30)
+
+My Circle's cards ride the same carousel ([docs/moments.md](moments.md)): the drag, the
+arrows, the keys and "a drag is never a tap" moved out of `wireDailyDeck` into
+`wireSwipeDeck`, unchanged. `wireDailyDeck` keeps the heights and the answers.
+
+## The Mini City card lives on My Circle (2026-12-30)
+
+It came back there, not here ([docs/moments.md](moments.md)). `cityCardEl` is gone;
+`liveFrame` does its job. The card's sections below are history for Discover.
+
 ## Suggest is an icon, and no yesterday (2026-12-24)
 
 Zoe: "make suggest an icon and remove yesterday. clean up the design with uxui

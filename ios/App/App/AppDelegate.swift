@@ -1,4 +1,5 @@
 import UIKit
+import BackgroundTasks
 import Capacitor
 import UserNotifications
 
@@ -10,6 +11,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Capacitor's is set when the bridge is built, which under UIScene is
         // after it. See TriaLaunchTap.
         UNUserNotificationCenter.current().delegate = TriaLaunchTap.shared
+        // Has to be registered before launch finishes too.
+        TriaRefresh.register()
         return true
     }
 
@@ -51,6 +54,51 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         return ApplicationDelegateProxy.shared.application(application, continue: userActivity, restorationHandler: restorationHandler)
     }
 
+}
+
+/// Background App Refresh, just a little of it (Zoe, 2026-12-29).
+///
+/// Asked for each time the app goes away, an hour out at the soonest; iOS picks
+/// the real moment, by how often the app is opened. The work is the page's own
+/// (`triaRefreshBehind` in app.js), so there is one way to load the world. If iOS
+/// has let the web view go there is nothing to call, and the next launch paints
+/// the kept world and catches up as ever. Off in Settings, or force-quit, it
+/// never runs. The identifier is also in Info.plist, and the two must match.
+enum TriaRefresh {
+    private static let id = "com.triaonline.tria.refresh"
+    private static let soonest: TimeInterval = 60 * 60
+
+    static func register() {
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: id, using: .main, launchHandler: run)
+    }
+
+    static func schedule() {
+        let request = BGAppRefreshTaskRequest(identifier: id)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: soonest)
+        // Throws on the simulator and with the setting off. Neither matters.
+        try? BGTaskScheduler.shared.submit(request)
+    }
+
+    private static func run(_ task: BGTask) {
+        schedule()
+        var done = false
+        let finish = { (ok: Bool) in
+            guard !done else { return }
+            done = true
+            task.setTaskCompleted(success: ok)
+        }
+        task.expirationHandler = { DispatchQueue.main.async { finish(false) } }
+        let page = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.windows }
+            .joined()
+            .compactMap { $0.rootViewController as? CAPBridgeViewController }
+            .first?.webView
+        guard let page else { return finish(true) }
+        page.callAsyncJavaScript("return !!(await window.triaRefreshBehind?.())",
+                                 arguments: [:], in: nil, in: .page) { result in
+            if case .success = result { finish(true) } else { finish(false) }
+        }
+    }
 }
 
 /// Holds the notification that launched the app until the bridge can take it.
@@ -127,6 +175,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         connectionOptions.userActivities.forEach(forward)
     }
+
+    func sceneDidEnterBackground(_ scene: UIScene) { TriaRefresh.schedule() }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         forward(userActivity)

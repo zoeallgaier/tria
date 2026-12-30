@@ -23,6 +23,7 @@ update this file (and the feature's doc) when you confirm one.
 | `supabase/repost-audience.sql` | repost inherits, quote chooses | `Store.repostRulesReady` |
 | `supabase/circle-join-news.sql` | the host's push on a join | |
 | `supabase/animal-charms.sql` | Mini City's animal charms (checked false 2026-12-20: anon `rpc/charms_valid` with `["fox"]`) | `Store.animalCharmsReady` |
+| `supabase/cyber-charm.sql` | the CyberDefense charm (checked false 2026-12-30: anon `rpc/charms_valid` with `["cd:1"]`). **Holds every key `animal-charms.sql` does: run this one alone, never that one after it** | `Store.cyberCharmReady` |
 | `supabase/kin.sql` | Kin on the account and others' Kin seen in Mini City (`city_homes.kin`, written 2026-12-20, after `tria-city.sql`; checked not run 2026-12-20: anon `GET city_homes?select=kin&limit=1` answers 42703 before, `[]` after) | `Store.kinReady` |
 | `supabase/drop-circle-chats.sql` | deleting circles' old chats (REST can't verify) | client hides them anyway |
 
@@ -57,7 +58,8 @@ tree"): `tree_charms` is in the database with one row, seen through the Supabase
   Zoe's ask): anon `GET city_homes?select=outfits&limit=1` answered 400 before
   and `[]` 200 after, so `Store.outfitsReady` is on. **`santa-charm.sql`
   is confirmed run** (2026-12-20): anon `rpc/charms_valid` with `{"c":["santa"],
-  "uid":<zero uuid>}` answered false that morning and true after. **`chat-roster.sql`
+  "uid":<zero uuid>}` answered false that morning and true after (the charm left the
+  app on 2026-12-30, the key stays allowed). **`chat-roster.sql`
   is confirmed run** (2026-09-19): live `remove_chat_member` raises "That chat has
   no guest list.", a string that exists only in that file. Two open items REST
   cannot reach: the APNs `.p8` key, and whether the deployed Edge Function is

@@ -4,6 +4,25 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The live card is back, with your Kin (2026-12-30)
+
+`?watch` is My Circle's Mini City card now ([docs/moments.md](moments.md)). **Your
+Kin comes along**: `keepWatch` keeps its spot too, so it is put back beside you with
+no arrival sparkle, and with a Kin out your Mini stops oftener and longer
+(`stepAuto`), pets it once it has settled (`A.pet`), and the two share a heart. The
+card asks for homes and lights at most every ten minutes (`cardCityAsk`).
+
+## Edge to edge on an iPhone Duo (2026-12-29)
+
+Zoe: "extend mini city on the closed duo to remove the white/black bar on the
+side". On `#/games/triacity` the web view keeps no side inset (`bleeds`,
+`clearSides` in TriaViewController, `routeWatch` hears the route), so the city
+runs under the clock and camera. The page reads `safe-area-inset-left/right`:
+the header's pills stop short of that column, the pad and the button stay in the
+corners, and both makers, being paper, step in whole. The dock's rule is as wide
+as the maker, not the window, so it never runs through the clock. CyberDefense
+keeps its strip. Needs a new binary; on an older one the strip stays.
+
 ## The barbershop's fourteen (2026-12-28)
 
 Zoe: "add more trending and gen z mens haircuts to minis". Fourteen new hair
@@ -254,7 +273,12 @@ numbers) is **history**.
 **NO SANTA HAT (2026-12-28)** (Zoe: "remove santa hat from kin and minis"). It was `HAT`'s last option from
 2026-12-19. A Mini keeps indices, so its place (14) stays, named Retired: `HAT.gone` lists it, `HAT.order` leaves it
 out of the maker's row, and `keptIx` reads a Mini or a saved outfit still wearing it as None. The next hat goes on
-the end, after it. Do the same for any option taken out. The Santa hat charm is Tria's own and stays.
+the end, after it. Do the same for any option taken out. The Santa hat charm left too, on 2026-12-30.
+
+**THE LIVE CHARM (2026-12-30)**: `?live` is one Mini's bust or one Kin on a clear canvas, for the charm on a held up
+face in Tria (docs/profiles.md). In: `{tria: live, src, mini, kins, sure, mine, id}`, then `{tria: tap}`; out:
+`{cd: live, who: mini | kin | '', name}` and the city's haptics. It runs `stepAct`, `poseOf`, `stepKinF` and `tapKin`
+as they are, so a new pose or reaction shows there by itself. `charmSpr` is the bust in any pose.
 
 **YOUR MINI AS A CHARM (2026-12-19)** (Zoe: "make it so I can make my mini a charm"). `charmShot(m)`: the big Mini's
 raw pixels cut at body row 18 (plus the seat for a chair), the shoulders' last two rows rounded off, then `pixCanvas`
@@ -262,7 +286,7 @@ outlines the cut edge like the rest; square, bust at the foot, 12 to the pixel, 
 the whole Mini**: the whole Mini standing (head to shoes, one scale for all) was tried on 2026-12-20 (Zoe: "the full
 mini") and put back the same day (Zoe: "ok fine use the bust"), since at a byline's 27px a whole Mini is a few
 pixels wide and its face is lost. Tria's `MINI_CHARM_DRAWN` ('bust') redraws a whole Mini charm at the next Mini saved. Asked over THE
-BRIDGE as `{tria: charm, mini, id}` → `{cd: charm, src}`, in the same `?face` frame as `faceShot`. Tria's side is in
+BRIDGE as `{tria: charm, mini, id}` → `{cd: charm, src}`, in a `?face` frame out of sight. Tria's side is in
 [profiles.md](profiles.md).
 
 **THE MAKER, AUDITED (2026-12-19)** (Zoe: "audit mini city and check for any UXUI issues especially with the mini
@@ -318,8 +342,7 @@ signed in, moved in, never in Discover's watching card (`canShareMini`). Share (
 hands Tria `{cd: mini, full, mini}`: `full` is `miniShot`, the big Mini in `wave+happy`, trimmed to its ink, at 1x.
 Tria's sheet is `openMiniShare` on `sendPictureSheet` (the charm's Send sheet made one for any picture, rows first as
 the circle invite's): Post (`paperCard(full, {crisp})`, the Mini a whole number of times its size on your paper,
-1080 square, into the composer through `pendingStill` and `frame.take`), Make it my photo (MY MINI AS MY FACE's
-own `useMiniAsFace`, so there is one way, shown only where it exists), More ways to share (`sharePictureOut`), then
+1080 square, into the composer through `pendingStill` and `frame.take`), More ways to share (`sharePictureOut`), then
 friends ticked and sent as DMs, "My Mini, from Mini City." A charm of your Mini was weighed and left out: the face
 already is the Mini.
 

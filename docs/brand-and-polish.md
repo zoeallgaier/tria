@@ -41,6 +41,25 @@ dial in the pattern (one at 0 silenced the hum, 2026-10-31), the event at the pe
 and `sendParameters` only turning it down, and one engine left up under auto
 shutdown. SwiftUI's `sensoryFeedback` is one tap at a time, so it can't swell.
 
+## Background App Refresh (2026-12-29)
+
+**"Just a tiny bit"** (Zoe, after "opening an app never actually opens on a fresh
+refresh"). `TriaRefresh` (AppDelegate.swift) asks iOS for one `BGAppRefreshTask`
+each time the app goes away, an hour out at the soonest; iOS picks the moment. It
+calls `window.triaRefreshBehind`, which is the ordinary pull, the page repainted
+with no ring or haptic, and `Store.keepNow()`, so a later cold launch opens on it
+too. If iOS has let the web view go it does nothing. It never runs force-quit or
+with the setting off, and `BGTaskScheduler` refuses the simulator, so only a phone
+can prove it: background the app, pause in Xcode, and
+`e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.triaonline.tria.refresh"]`.
+Needs a new binary. **The open ping ignores a hidden page**, so a wake is never
+counted as an open and never lights a window in Mini City.
+
+**A foreground no longer waits on a dead pull.** `Store.refresh` shares one in
+flight only for its first 10s (`SHARE_MS`): one suspended with the app could hang
+for a minute while the open sat on it. Loads are numbered (`landedNo`), so a late
+one can't land over a newer.
+
 ## Refresh, audited (2026-10-30)
 
 **A notification opens its page at once and catches up behind it** (`arriveAt`,

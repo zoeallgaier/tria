@@ -4,6 +4,64 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The CyberDefense charm (2026-12-30)
+
+**Zoe: "add a cyberdefense high score charm that automatically shows the users
+high score".** Your best, in waves held, in block digits on a solid plate with
+the game's cut corners, in the wearer's heart colour with the charms' four trims
+(`cyberArt`; drawn inline, not in the sprite, since each has its own number).
+**The key carries the score** (`cd:34` in `users.charms`, `isScoreCharm`): a face
+is seen by people who can't read your runs (`game_runs` is you and your friends).
+**It follows your best by itself** (`syncCyberCharm`): after each run, and at the
+first look of a launch for a run on another phone. It never goes down. The best
+(`cyberBest`) is the highest of this phone's (what the game itself shows, so two
+accounts on one phone share it), the account's solo runs (`Store.bestRun`) and
+what is worn; the game's own Best is handed the same number. Earned by the first
+wave held, its unlock once a device whatever the score (`charmSeenKey`, 'cd');
+until then a locked tile with a 0, "Hold a wave in CyberDefense." On screen it is
+named **High score** (CyberDefense is wider than a tile). Lines: "You held 34 waves in
+CyberDefense.", "Ava held 34 waves in CyberDefense." **It needs
+`supabase/cyber-charm.sql`** (`Store.cyberCharmReady`, asking
+`charms_valid(['cd:1'], <zero uuid>)`; checked false on 2026-12-30): until then it
+is hidden. That file holds the animal charms' keys too, so it turns them on, and
+**animal-charms.sql must not be run after it**.
+
+## A Mini or Kin charm is alive on the held up face (2026-12-30)
+
+**Zoe: "on the larger pfp view, if someone uses their mini or kin as a charm
+make the charm interactive and reactive to taps like they are on the actual
+mini city".** Half a second after the face lands (`openFaceView`), each sticker
+charm that is that person's Mini or Kin is swapped for a living one
+(`liveCharm`): a see-through `games/triacity/index.html?live` frame over the
+charm, the same pixels in the same place. **It is the city's own life, nothing
+new**: a Mini blinks, glances, breathes and fidgets, and a tap waves (yours with
+a heart, anyone else's with a Hi); a Kin sits, flourishes and dozes off, and a
+tap pets it, three quick ones a belly rub. A tap while it is still waking is
+kept and answered (`early`). It is a sticker again for the flight home. Reduce
+Motion is the city's.
+
+**A tap never closes the face** (the same day, Zoe: "tapping shouldnt make it go
+away"): only the x does, or Escape. **Sooner than the city** ("the kin and mini
+charms should have the same idle microanimations as they do in mini city"): the
+same moves, but the first fidget or flourish comes within a few seconds and the
+rest close behind (`livelier`; the city leaves 18 seconds or more between a
+Mini's), and a Kin doesn't turn in early because it's dark out.
+
+**Which charms.** A sticker is only a PNG, so nothing says it is a Mini. Your
+own is known by what this phone kept (`tria:mini-charm`, `tria:kin-charm`).
+Anyone else's must be drawn on the city's 12px grid (`cityDrawn`), then the city
+lays it over their Mini and each Kin on their account as drawn today and takes
+the closest, if 80% of it is the same (`LIVE_SAME`; 40 sample Minis never came
+nearer each other than 68%, Kin species 49%). One on the grid that matches none
+(someone else's Mini saved to your charms, a Kin let go, or a charm drawn before
+a big change of look or of the art) gets **a little life of its own picture**
+(`live.art`, `stepArt`): a breath, a sway, a small hop, and a hop with a heart
+when tapped. It can't blink, as nothing says where its eyes are. A sticker off
+the grid, a photo's, stays still. **A friend's Kin needs `kin.sql`**: checked
+2026-12-30 it isn't run, so no Kin is on any account and theirs get the picture's
+little life; your own is known on the phone that made it. The frame's proportions are kept
+equal by hand in app.css (`.fv-live iframe`) and the city (`drawLive`).
+
 ## Mini City's animal charms, and the Mini charm earned (2026-12-20)
 
 Zoe: "make cute charms for all of the animals on mini city and tapping them
@@ -39,27 +97,20 @@ to my photo (or Wear it instead of …) and Not now. Once a device
 Mini the picker's My Mini tile is a locked one, "Make your Mini in Mini City.",
 and still goes there.
 
-## The Santa hat charm (2026-12-20)
+## No Santa hat charm (2026-12-30)
 
-Zoe: "add a santa hat tria charm like our bat". A line charm in `CHARMS`, key
-`santa`, named Santa hat, `free` as the bat is: held by everyone, so it never
-raises an unlock or joins the welcome, and its lines are "Merry Christmas." (the
-face held up, a share). Drawn in the charms' solid style in the same 48 box with
-the same four trims, in three solid parts as the sprout is (Zoe, same day:
-"redesign and simplify make it on brand"): a leaning cone whose tip hooks over
-onto a pom-pom, and the fur band a bar under it. The first drawing, a hollow
-band and a heavier cap, didn't sit with the set. **It needs `supabase/santa-charm.sql`**: the database's `charms_valid`
-allows only fixed keys, so until it runs the picker leaves the hat out
-(`ready` on the charm, `charmOffered`, `Store.santaCharmReady`, which asks
-`charms_valid(['santa'], <zero uuid>)`: false before the file, true after;
-checked false on 2026-12-20, then **confirmed run** the same day: anon `rpc/charms_valid` with
-`['santa']` answered true). Stays all year, as the bat does.
+Zoe: "remove the santa hat charm". A free charm like the bat from 2026-12-20,
+key `santa`. Gone from `CHARMS` and the store's `CHARM_KEYS`, with its probe, so
+a face still wearing it shows without it, and the wearer's next save of their
+charms drops it. **The database still allows the key** (`charms_valid`, in
+santa-charm.sql, animal-charms.sql and cyber-charm.sql), on purpose: an account
+still holding it, or an older build, can go on saving. Never reuse the key.
 
 ## Your Mini as a charm (2026-12-19)
 
 **Zoe: "make it so I can make my mini a charm".** It is a **sticker charm**: Mini
 City draws it (`charmShot`, the head and shoulders on nothing, through
-`miniFace(mini, null, 'charm')`, the face's own frame), and it is uploaded with
+`cityCharm(mini)`, a frame out of sight), and it is uploaded with
 `Store.uploadSticker`, so it is worn, held to delete, counted in the fifty and
 seen by everyone as any sticker is. No SQL. `makeMiniCharm(mini, have)` draws
 and uploads it, or hands back the one you have if your Mini hasn't changed.
@@ -72,7 +123,7 @@ sticker. **Mini City's Share sheet** has **Make it a charm** (`useMiniAsCharm`,
 worn at once, "Your Mini is a charm now."; with two on, a sheet asks which one it
 replaces, `wearMadeCharm`, 2026-12-27). **It follows your Mini** on this
 phone: `tria:mini-charm:<id>` keeps the sticker key and what it was drawn from;
-a Mini saved in the city (`refreshMiniCharm`, next to `refreshMiniFace`) checks
+a Mini saved in the city (`refreshMiniCharm`) checks
 Storage still has it, draws the new one, uploads it, swaps it where worn and
 deletes the old file. Deleting the sticker ends it. What it was drawn from
 includes how (`MINI_CHARM_DRAWN`, 'bust'). The whole Mini was tried on
@@ -121,45 +172,17 @@ bar's title, pills and message fields take the body through `TriaFace`, off the
 toolbar spec's `face`, from ttf copies whose `scale` is the same `size-adjust`,
 kept equal by hand.
 
-## Your Mini as your photo (2026-12-15)
+## Your Mini as your photo, taken out (2026-12-15 to 2026-12-30)
 
-**Zoe: "build an option to use my mini as my profile image on my profile
-since this changes the photo picker make a tria style menu for this".** Edit
-profile's New photo row and its face open **THE FACE SHEET** (`openFaceSheet`):
-the Theme sheet's swatches two across at 96px (`.swatches--faces`), titled
-Profile photo. **Photo** wears your photo if a photo is what you wear, else a
-camera, and opens the file input INSIDE the tap (a file input only opens for a
-gesture). **My Mini** breathes (`.is-drawing`) while its face is drawn, then
-wears it; with no Mini it says Make your Mini and goes to `#/games/triacity`.
-The ring is on the one you wear. Edit profile holds a Mini face for Save as it
-holds a crop (`pfMini`, `pfShot`); the first run saves it at once, and with no
-Mini on the phone (a new account has none) goes straight to photos as before.
-
-**The face is drawn by Mini City**, since the Mini lives only in its code:
-`miniFace` makes a frame at `games/triacity/index.html?face` out of sight
-(`.mini-face-frame`, 1px in the page: WebKit may starve a frame off screen),
-posts `{tria: face, mini, id, bg}` on `ready` and takes `{cd: face, src}`.
-`faceShot` is the big Mini standing, 32 of its pixels square at 16 a pixel
-(512, a face's size), topped two pixels over its first inked row so a hat or
-an afro is never cut, over a fall of `miniFaceBg`: your accent lit 30% at the
-top, Tria's ramp for Tria or a photo theme, a pale grey for None. **All of it
-in the Mini's pixels** (Zoe, the same day: "that dont look sharp enough"; the
-first cut was a JPEG over a smooth gradient, which smeared the outline): the
-fall is sixteen bands two pixels deep, and it is a **PNG**, the one face that
-is. `Store.updateAvatar` uploads a PNG face as `avatar-<time>.png`, and app.css
-draws `img[src*="/avatar-"][src$=".png"]` (and its data URL in the moment
-before) `image-rendering: pixelated`, so it keeps hard pixels at every size,
-for everyone. About 11KB, 40ms a face in WebKit. `?face` starts no city, weather or loop and says
-`ready` without waiting for a frame. Your Mini is `myMini`: the newer of this
-phone's `triacity.home.<id>` and the account's `city_homes` row.
-
-**It follows you, on this phone.** `tria:mini-face:<id>` keeps the avatar URL a
-Mini face became and what it was drawn from; while your avatar is still that
-URL, a Mini saved in the city (renderGame's `home`) or a new Theme
-(`applyAccent`, and `onOwnAccent` repaints Edit profile's held face) draws and
-uploads it again (`refreshMiniFace`). A photo picked after ends it. To everyone
-else it is an ordinary photo. `useMiniAsFace(mini)` does the whole of it in
-one call (draw, upload, keep, toast, true or false), for Mini City's Share.
+**Zoe, 2026-12-30: "remove the option for your mini as pfp".** Edit profile's
+Photo and the face go straight to your photos again (`openPicker`), and Mini
+City's Share sheet has no Make it my photo. The face sheet, `useMiniAsFace`,
+`refreshMiniFace`, the city's `faceShot` and `{tria: face}` are gone. **A Mini
+is a charm now, not a photo.** Someone who already wears one keeps it, as an
+ordinary photo that no longer follows their Mini, until they pick another; it
+is the only avatar kept as a PNG, so app.css still draws
+`img[src*="/avatar-"][src$=".png"]` `pixelated`. The out of sight `?face` frame
+stays, for drawing charms (`cityCharm`).
 
 ## A profile's face is held up on a tap (2026-12-12)
 
@@ -216,10 +239,10 @@ syntax clean for loading"**, then "bit bigger for both, then make charms
 bigger to compensate". `bylineEl`'s face is `.byline-avatar`, 50px (40
 before; `AVATAR_PX` and the warm-up read it), and wears its author's
 `charmsOnFace` in a `.byline-face` box only when they wear some. There a
-charm is **54% of the face** (27px, Zoe: "27"; 24px for an afternoon; at a profile's share it was 18px of
+charm is **60% of the face** (30px since 2026-12-30, Zoe: "lets make charms a bit bigger over pfps"; 27px until then; at a profile's share it was 18px of
 specks), on the same rim points, with a smaller halo. **Everywhere else a
-worn charm is 44%** (40% until the same day, Zoe: "scale charms up a touch on
-moments and profile pages too. pfp size as is"), offsets -7.4% and 63.4%.
+worn charm is 50%** (since 2026-12-30; 44% until then, 40% before 2026-11-12, Zoe: "scale charms up a touch on
+moments and profile pages too. pfp size as is"), offsets -10.4% and 60.4% (14.6% in from the box, less half the charm).
 **Tria's charms are SOLID** (Zoe: "make our tria charms filled, round the
 star a bit more"): each shape its outline grown solid as a tab's mark is
 (`cb`, fill plus the 1.8 line), the triad interlaced like the Discover tab

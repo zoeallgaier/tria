@@ -242,6 +242,8 @@ public class TriaChromePlugin: CAPPlugin, CAPBridgedPlugin {
                     self?.notifyListeners("chromeTap", data: ["route": route])
                 }
                 bar.onMetrics = { [weak self] bottom, side in
+                    // The tabs' pictures are the other screen's shape now.
+                    (self?.pager as? TriaPager)?.forget()
                     self?.notifyListeners("chromeMetrics", data: ["bottom": bottom, "side": side])
                 }
                 // The controller, not its view: the tab bar is a child
@@ -1046,6 +1048,7 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
     /// the composer's (`tabbedRoute` in app.js, 2026-11-06), so there is always
     /// one to light; a route no tab names leaves the last one, unseen.
     func select(route: String) {
+        healKeyboard()
         currentRoute = route
         let pages = controller.viewControllers ?? []
         if let index = routes.firstIndex(of: route), index < pages.count,
@@ -1071,6 +1074,7 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
     }
 
     func setVisibility(chrome: Bool, fab _: Bool) {
+        healKeyboard()
         wantsChrome = chrome
         syncVisibility()
     }
@@ -1129,6 +1133,7 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
             DispatchQueue.main.async { [weak self] in self?.shrinkBadges() }
             lastReportedBottom = bottom
             onMetrics?(bottom, sideName)
+            healKeyboard()
         }
     }
 
@@ -1140,6 +1145,25 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
     @objc private func keyboardHidden() {
         keyboardUp = false
         syncVisibility()
+    }
+
+    /* A KEYBOARD THAT WENT WITHOUT SAYING SO (2026-12-29). Folding or opening a
+       Duo with the keys up can take them away with no `keyboardWillHide`, and
+       the bar then stayed down on every page until the app was relaunched. So
+       whenever the screen changes shape, the route moves or the bar is asked
+       for, the system's own guide is asked whether anything is really there.
+       After a beat, since a keyboard on its way in isn't in the guide yet. */
+    private var healing = false
+    private func healKeyboard() {
+        guard keyboardUp, !healing else { return }
+        healing = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+            guard let self else { return }
+            self.healing = false
+            guard self.keyboardUp, let host = self.shell.superview,
+                  !TriaKeyboard.isStanding(in: host) else { return }
+            self.keyboardHidden()
+        }
     }
 
     /// Hex or `rgb()`/`rgba()`, which are the two forms app.js resolves a colour
@@ -1162,6 +1186,14 @@ final class TriaChromeBar: NSObject, TriaChromeControl, UITabBarControllerDelega
         return UIColor(red: CGFloat((value >> 16) & 0xff) / 255,
                        green: CGFloat((value >> 8) & 0xff) / 255,
                        blue: CGFloat(value & 0xff) / 255, alpha: 1)
+    }
+}
+
+/// Whether a docked keyboard is really over the foot of a view. The guide's top
+/// is the safe area's foot when there is none.
+enum TriaKeyboard {
+    static func isStanding(in host: UIView) -> Bool {
+        host.keyboardLayoutGuide.layoutFrame.height > host.safeAreaInsets.bottom + 1
     }
 }
 
@@ -2742,6 +2774,7 @@ final class TriaPostBar: UIView, TriaPostBarControl {
     /// `TriaKeyboardDismisser`.
     private var dismisser: TriaKeyboardDismisser?
 
+    private var centerConstraint: NSLayoutConstraint?
     private var widthConstraint: NSLayoutConstraint?
     private var heightConstraint: NSLayoutConstraint?
     private var bottomConstraint: NSLayoutConstraint?
@@ -2830,11 +2863,11 @@ final class TriaPostBar: UIView, TriaPostBarControl {
         // keyboard rather than chasing it a resize step at a time.
         let bottom = pill.bottomAnchor.constraint(equalTo: host.keyboardLayoutGuide.topAnchor,
                                                   constant: restConstant())
-        NSLayoutConstraint.activate([
-            // The page's middle, which is the screen's but on an iPhone Duo.
-            pill.centerXAnchor.constraint(equalTo: host.safeAreaLayoutGuide.centerXAnchor),
-            width, height, bottom
-        ])
+        // The page's middle, which is the screen's but on an iPhone Duo; `shift`
+        // is how far the web's own bar stands off it, beside the sidebar.
+        let center = pill.centerXAnchor.constraint(equalTo: host.safeAreaLayoutGuide.centerXAnchor)
+        NSLayoutConstraint.activate([center, width, height, bottom])
+        centerConstraint = center
         widthConstraint = width
         heightConstraint = height
         bottomConstraint = bottom
@@ -2868,6 +2901,7 @@ final class TriaPostBar: UIView, TriaPostBarControl {
             drawn = signature
             pill.apply(spec: spec)
             widthConstraint?.constant = TriaToolbar.number(spec["width"], fallback: 0)
+            centerConstraint?.constant = TriaToolbar.number(spec["shift"], fallback: 0)
         }
         if let text = spec["text"] as? String, !live { pill.setText(text, selection: text.count) }
         live = true
@@ -2974,6 +3008,13 @@ final class TriaPostBar: UIView, TriaPostBarControl {
     override func safeAreaInsetsDidChange() {
         super.safeAreaInsetsDidChange()
         if !keyboardUp { bottomConstraint?.constant = restConstant() }
+        // The same missed goodbye as the tab bar's (`healKeyboard`): a Duo that
+        // folds with the keys up left the pill floating off its line.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+            guard let self, self.keyboardUp, let host = self.host,
+                  !TriaKeyboard.isStanding(in: host) else { return }
+            self.keyboardHidden()
+        }
     }
 }
 

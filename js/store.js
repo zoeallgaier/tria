@@ -240,7 +240,8 @@ const Store = (() => {
   // column that doesn't exist is omitted, an empty one is []. Until it is, no
   // charm shows anywhere (Store.charmsReady), the songsReady rule.
   let hasCharmsColumn = false;
-  const CHARM_KEYS = ['word', 'mutual', 'joined', 'founder', 'sunny', 'repeat', 'bat', 'santa',
+  // ('santa' left on 2026-12-30: the database still allows it, and a face wearing it shows without it.)
+  const CHARM_KEYS = ['word', 'mutual', 'joined', 'founder', 'sunny', 'repeat', 'bat',
     // Mini City's animals (animal-charms.sql, 2026-12-20)
     'fox', 'rabbit', 'reindeer', 'mallard', 'magpie', 'heron', 'dolphin', 'orca', 'humpback', 'gull', 'hawk', 'goose', 'starling'];
   // A sticker charm is 'i:' and the path of a PNG in the wearer's OWN media
@@ -248,6 +249,10 @@ const Store = (() => {
   // have every viewer's device fetch from wherever its wearer liked.
   const isSticker = (k, uid) => typeof k === 'string' && !!uid &&
     k.startsWith(`i:${uid}/sticker-`) && /^i:[0-9a-f-]{36}\/sticker-\d+\.png$/.test(k);
+  // The CyberDefense charm's key carries its score, 'cd:34' for 34 waves held
+  // (cyber-charm.sql, 2026-12-30).
+  const isScoreCharm = (k) => typeof k === 'string' && /^cd:[1-9]\d{0,5}$/.test(k);
+  const isCharm = (k, uid) => CHARM_KEYS.includes(k) || isScoreCharm(k) || isSticker(k, uid);
   function pinsFrom(v) {
     if (!Array.isArray(v)) return [];
     const out = [];
@@ -309,7 +314,7 @@ const Store = (() => {
     // client's seventh charm reads as nothing here rather than a blank).
     if ('charms' in u) {
       hasCharmsColumn = true;
-      const worn = (u.charms || []).filter(k => CHARM_KEYS.includes(k) || isSticker(k, u.id)).slice(0, 2);
+      const worn = (u.charms || []).filter(k => isCharm(k, u.id)).slice(0, 2);
       if (worn.length) o.charms = worn;
     }
     if ('accent' in u) { if (u.accent) o.accent = u.accent; }
@@ -417,11 +422,17 @@ const Store = (() => {
     if (!keepOn || !state.session) return;
     clearTimeout(keepTimer);
     keepTimer = setTimeout(() => {
-      const uid = idOf(state.session);
-      if (!uid || loadsInFlight) return;           // a load mid-air saves when it lands
-      keepTx('readwrite', s => s.put({ v: KEEP_V, uid, at: Date.now(), state }, KEEP_KEY))
-        .catch(() => {});
+      if (!loadsInFlight) keepNow();               // a load mid-air saves when it lands
     }, 1500);
+  }
+  // The save itself, awaitable: a background refresh has to finish it before
+  // iOS suspends the app again, and can't leave it to a timer.
+  function keepNow() {
+    clearTimeout(keepTimer);
+    const uid = keepOn && state.session && idOf(state.session);
+    if (!uid) return Promise.resolve();
+    return keepTx('readwrite', s => s.put({ v: KEEP_V, uid, at: Date.now(), state }, KEEP_KEY))
+      .catch(() => {});
   }
   function forgetWorld() {
     clearTimeout(keepTimer);
@@ -449,8 +460,8 @@ const Store = (() => {
     probeCarouselMax();
     probeTakeKinds();
     probePostMix();
-    probeSantaCharm();
     probeAnimalCharms();
+    probeCyberCharm();
     probeCommentReplies();
     try {
       const { data: { session } } = await sb.auth.getSession();
@@ -589,8 +600,9 @@ const Store = (() => {
     // which world it was asked for, and where the journal was when it started.
     const gen = worldGen;
     const mark = pendingWrites.length;
+    const no = ++loadNo;
     loadsInFlight++;
-    try { await readWorld(gen, mark); }
+    try { await readWorld(gen, mark, no); }
     finally {
       loadsInFlight--;
       // A journal entry is only ever wanted by a load that's still waiting.
@@ -598,7 +610,11 @@ const Store = (() => {
     }
   }
 
-  async function readWorld(gen, mark) {
+  // Loads are numbered as they start, so one that was suspended with the app and
+  // lands late can't put its older world over a newer one (see refresh).
+  let loadNo = 0;
+  let landedNo = 0;
+  async function readWorld(gen, mark, no) {
     const read = await Promise.all([
       readAll('users', ['created_at', 'id']),
       readAll('posts', ['created_at', 'id']),
@@ -679,7 +695,8 @@ const Store = (() => {
     ]);
     // Signed out while this was in the air: the world it answers no longer has
     // an owner, so none of it may be written anywhere.
-    if (gen !== worldGen) return;
+    if (gen !== worldGen || no < landedNo) return;
+    landedNo = no;
     const [u, p, c, l, cl, sg, mo, tk, h, pv, f, fd, pa, bl, ch, cc, cm, ct, cs, ci, ca, cf, dq, ds] = read;
     // A read that FAILED must not read as "there's nothing there". This whole
     // load is a full replace, so one erroring table used to blank that table's
@@ -848,12 +865,20 @@ const Store = (() => {
   // One pull at a time. A tapped notification foregrounds the app, and the
   // foreground and the tap each ask for the world in the same breath: two dozen
   // reads, twice, for one answer. Whoever asks second shares the first's.
+  //
+  // But never an old one's. A pull still out when iOS suspends the app comes back
+  // with dead sockets and can hang for a minute, and the open that followed used
+  // to wait on it instead of asking for itself.
+  const SHARE_MS = 10000;
   let refreshing = null;
+  let refreshingAt = 0;
   function refresh() {
     if (!state.session) return Promise.resolve(false);
-    if (refreshing) return refreshing;
-    refreshing = pullWorld().finally(() => { refreshing = null; });
-    return refreshing;
+    if (refreshing && Date.now() - refreshingAt < SHARE_MS) return refreshing;
+    refreshingAt = Date.now();
+    const mine = pullWorld().finally(() => { if (refreshing === mine) refreshing = null; });
+    refreshing = mine;
+    return mine;
   }
   async function pullWorld() {
     const gen = worldGen;
@@ -1390,22 +1415,9 @@ const Store = (() => {
   }
   const postMixReady = () => postMix === true;
 
-  // Whether the Santa hat charm may be worn (santa-charm.sql, 2026-12-20).
-  // charms_valid is the database's own list of keys, so ask it of 'santa':
-  // false before the file, true after. Until then the app never offers it, so
-  // wearing it can't answer "Couldn't save your charms."
-  let santaCharm = null, santaAsking = false;
-  function probeSantaCharm() {
-    if (santaCharm !== null || santaAsking) return;
-    santaAsking = true;
-    sb.rpc('charms_valid', { c: ['santa'], uid: '00000000-0000-0000-0000-000000000000' })
-      .then(({ data, error }) => { if (!error) santaCharm = data === true; })
-      .catch(() => {})
-      .finally(() => { santaAsking = false; });
-  }
-  const santaCharmReady = () => santaCharm === true;
   // Whether Mini City's animal charms may be worn (animal-charms.sql,
-  // 2026-12-20), asked the same way of 'fox'. Until then the picker leaves
+  // 2026-12-20). charms_valid is the database's own list of keys, so ask it of
+  // 'fox': false before the file, true after. Until then the picker leaves
   // them out and a tap on an animal in the city earns nothing.
   let animalCharms = null, animalAsking = false;
   function probeAnimalCharms() {
@@ -1417,6 +1429,18 @@ const Store = (() => {
       .finally(() => { animalAsking = false; });
   }
   const animalCharmsReady = () => animalCharms === true;
+  // Whether the CyberDefense charm may be worn (cyber-charm.sql, 2026-12-30),
+  // asked the same way of 'cd:1'.
+  let cyberCharm = null, cyberAsking = false;
+  function probeCyberCharm() {
+    if (cyberCharm !== null || cyberAsking) return;
+    cyberAsking = true;
+    sb.rpc('charms_valid', { c: ['cd:1'], uid: '00000000-0000-0000-0000-000000000000' })
+      .then(({ data, error }) => { if (!error) cyberCharm = data === true; })
+      .catch(() => {})
+      .finally(() => { cyberAsking = false; });
+  }
+  const cyberCharmReady = () => cyberCharm === true;
 
   // Discover: everything on Tria you're allowed to see that isn't yours, newest
   // first. This used to mean "public posts only", which was the right shape
@@ -4000,7 +4024,7 @@ const Store = (() => {
     if (!u) return { ok: false, error: 'You need to be signed in.' };
     const id = u.id;
     const prev = u.charms || null;
-    const value = [...new Set((list || []).filter(k => CHARM_KEYS.includes(k) || isSticker(k, id)))].slice(0, 2);
+    const value = [...new Set((list || []).filter(k => isCharm(k, id)))].slice(0, 2);
     patchUser(id, { charms: value.length ? value : null });
     const { error } = await sb.from('users').update({ charms: value }).eq('id', id);
     if (!error) return { ok: true };
@@ -4809,6 +4833,15 @@ const Store = (() => {
     if (error) { console.warn('[tria] game run not saved:', error.message); return { ok: false }; }
     return { ok: true };
   }
+  // Your best solo run on the account, 0 with none, null if it couldn't be read.
+  async function bestRun(game) {
+    const me = currentUser();
+    if (!me || !(await probeGames())) return null;
+    const { data, error } = await sb.from('game_runs').select('score')
+      .eq('user_id', me.id).eq('game', game).eq('mode', 'solo')
+      .order('score', { ascending: false }).limit(1);
+    return error ? null : (data && data[0] ? data[0].score : 0);
+  }
   /* TRIA CITY'S HOMES (tria-city.sql): a person's Mini and room, so they follow
      you and your neighbours see the Mini you made. `cityReady` is false until
      the table answers; the city plays either way, each phone keeping its own. */
@@ -4899,8 +4932,8 @@ const Store = (() => {
   return {
     noteOpen,
     // Minigames
-    probeGames, gamesReady, saveRun, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeOutfits, outfitsReady,
-    init, refresh, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
+    probeGames, gamesReady, saveRun, bestRun, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeOutfits, outfitsReady,
+    init, refresh, keepNow, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth
     session, isAuthed, signup, login, logout, loadGuest, deleteAccount,
@@ -4918,7 +4951,7 @@ const Store = (() => {
     createPost, deletePost, updatePost, uploadPhoto, dropUploads,
     // Reposts
     createRepost, undoRepost, originalOf, repostable, repostedByMe, myRepostOf,
-    canRepost, quoteAudience, repostRulesReady, probeCarouselMax, carouselMax, probeTakeKinds, placeTakesReady, postMixReady, santaCharmReady, animalCharmsReady,
+    canRepost, quoteAudience, repostRulesReady, probeCarouselMax, carouselMax, probeTakeKinds, placeTakesReady, postMixReady, animalCharmsReady, cyberCharmReady,
     probeCommentEdit, commentEditReady, editComment, probeCommentReplies, commentRepliesReady,
     // Comments
     commentsFor, addComment, deleteComment,

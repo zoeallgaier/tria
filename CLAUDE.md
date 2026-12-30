@@ -98,18 +98,17 @@ The bullets below are what to know before you open it.
 - **Fonts** (2026-12-24): a pill under Theme (`openFontSheet`, `paintFonts`), per device.
   Font rules name `--font-title` or `--font-body`, never a family; native is `TriaFace`,
   its scales equal by hand to tokens.css's `size-adjust`.
-- **Your Mini as your photo** (2026-12-15): New photo opens the face sheet
-  (`openFaceSheet`, Photo or My Mini); Mini City draws the face in a hidden
-  `?face` frame (`miniFace`, `faceShot`), a pixel PNG drawn `pixelated`. It
-  follows the Mini and the Theme on that phone (`refreshMiniFace`).
+- **The CyberDefense charm** (2026-12-30): your best in waves, the number in its key (`cd:34`), following your best by itself
+  (`syncCyberCharm`). Needs `cyber-charm.sql` (`Store.cyberCharmReady`), which replaces `animal-charms.sql`.
+- **A Mini or Kin charm is alive on the held up face** (2026-12-30, `liveCharm`): the city's `?live` frame over
+  the sticker; a tap waves or pets. **A Mini can't be your photo** since that day, one already worn stays.
 - **Your Mini as a charm** (2026-12-19): a sticker charm, the bust (not
   the whole Mini), Mini City draws (`charmShot`); My Mini tile in Charms, Make it a charm in Share. Follows the Mini.
 - **Mini City's animal charms** (2026-12-20): thirteen pixel charms (`PIX_ART`,
   `pixArt`), earned by tapping the animal in the city (`spot`, `foundAnimal`);
   need `animal-charms.sql` (`Store.animalCharmsReady`). The Mini charm is earned
   by the first Mini saved (`earnMiniCharm`).
-- **The Santa hat charm** (2026-12-20): `free` like the bat, three solid parts;
-  `santa-charm.sql` is run (`Store.santaCharmReady`, `charmOffered` stay).
+- **No Santa hat charm** (2026-12-30): out of the app; the database still allows its key, never reuse it.
 - **The held-up face** (2026-12-12): a tap on a profile's face or charm opens it
   on solid paper; Save someone's sticker charm, Share your own (DM or system sheet).
 - **Charms**: six earned firsts plus sticker charms (up to fifty, files in your
@@ -134,7 +133,7 @@ The bullets below are what to know before you open it.
   (`'community'`). **No chat.** Public circles' posts are readable by anyone;
   invite-only ones are members only (`community_invites`). An invite is a DM.
 - **Explore circles** (`#/circles`, off the sidebar since 2026-12-20, reached
-  from the Moments rail's Circles) is a field of the rail's glass orbs, each in its theme (2026-12-25, `setGel`, `.np-glass`'s recipe), area by members, a
+  from My Circle's Circles card) is a field of glass orbs, each in its theme (2026-12-25, `setGel`), area by members, a
   pinch to zoom, a lens, a tap lifts one into THE STANDARD SHEET, a pull up opens
   it. **Navigation from the field goes through `goKept`** (WebKit's back swipe
   skips entries made without user activation).
@@ -143,7 +142,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/discover.md](docs/discover.md) — Discover
 
-- **No Explore circles card since 2026-12-23** (it's on the Moments rail). **No Mini City card since 2026-12-20**: the pair is the daily
+- **No Explore circles card since 2026-12-23** (it's on My Circle). **No Mini City card since 2026-12-20** (on My Circle since 2026-12-30): the pair is the daily
   alone. Before: **the pair**: the daily
   and the Mini City card at half width, the city card the live city (`?watch`,
   your Mini walking by itself), made once a page outside the repainted body so
@@ -168,13 +167,10 @@ The bullets below are what to know before you open it.
   person, stacked; unseen wears the poster's ring. The viewer: tap to step,
   pull down to close, pull up to Reply (a DM), sideways a page drag. Nothing
   advances by itself. Photos and clips edge to edge with a folded caption.
-- **The rail holds three places**: Mini Heights (2026-12-19), the game's own art
-  (`node gen-rail-buildings.mjs` into `games/rail/`), seven storeys, then CyberDefense's Railgun, its app icon's, angled as Mini Heights is (2026-12-27), then Circles,
-  three glass orbs (2026-12-24, `RAIL_CIRCLES`, `.np-glass`). **They come first**
-  (2026-12-20): the places, then you (your face, blurred under a + and named Your moments with none up),
-  then your people, in an 84 cell (2026-12-29, was 76); seen wears a thin grey ring. A hold takes a
-  place off, Edit profile's Places on Moments puts it back (`railOff`).
-  **CyberDefense is off until added there** (2026-12-29, `RAIL_OFF_FIRST`).
+- **The rail is you, then your people** (your face, a + on its bottom left, named Your moments with none up),
+  in an 84 cell (2026-12-29, was 76); seen wears a thin grey ring.
+- **Three live cards under it** (2026-12-30, were the rail's places), full width in the daily's carousel (`wireSwipeDeck`): Mini City, CyberDefense, Circles
+  (`HOME_CARDS`, `liveFrame`, `circlesWindow`). A hold takes one off, Edit profile's Cards on My Circle puts it back (`cardsOff`).
 
 ### [docs/tab-bar-and-header.md](docs/tab-bar-and-header.md) — chrome and navigation
 
@@ -186,6 +182,7 @@ The bullets below are what to know before you open it.
   down on every route; profiles, chats and circles hold theirs (`holdsHeader`).
 - **On an iPhone Duo the bar stands on its side** (2026-12-24): the page stops short
   of it (`clearSides`, `TriaSideStrip`, `html[data-side]`). A native bar sets `chromeZ`.
+  **Open on its side the sidebar stands** (2026-12-29, `syncSideDock`, `html[data-dock]`); Mini City alone runs under the strip (`bleeds`).
 - Swipe between tabs (`TriaPager`, pictures only, the web view never moves),
   swipe a message to reply, My Circle's sidebar (native edge swipe), the web nav,
   and 1.4's native chrome (renderer only; app.js owns the route).
@@ -199,6 +196,8 @@ The bullets below are what to know before you open it.
 - Refresh: the app's glow off the screen's edge (`TriaEdgeGlow`, `TriaPullSwell`);
   a notification opens its page at once; the New posts capsule; re-tapping a tab
   refreshes it.
+- **Background App Refresh** (2026-12-29): one quiet pull while away (`TriaRefresh`,
+  `triaRefreshBehind`), an hour apart at the soonest. Only a phone can test it.
 - **THE BUTTON**: `.publish-fill` (a commit) and `.pill-quiet` (everything
   else); components own geometry only. **One 14px gutter** on every phone page
   (`--gutter`). Share profile is a QR sheet.
@@ -214,7 +213,7 @@ The bullets below are what to know before you open it.
 ### [docs/games.md](docs/games.md) — CyberDefense and Triassic Park
 
 - No Mini Games page, and no game rows in the sidebar since 2026-12-20 (the
-  Moments rail's Mini City and CyberDefense are the ways in, the city's Base too). **CyberDefense opens
+  cards on My Circle are the ways in, live through each game's `?watch`, the city's Base too). **CyberDefense opens
   straight, no card, and is solo** since 2026-12-27 (two player was too buggy; its lockstep sits unused in the game's page). Triassic Park is a verbatim
   copy pulled by `./pull-triassicpark.sh`: **never hand edit the copy.**
 - `game_runs` needs `minigames.sql`. The bridge is postMessage, origin-checked.
@@ -229,7 +228,7 @@ The bullets below are what to know before you open it.
 - Everyone lives in Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each front corner, `drawLifts`); a home's number is its resident's signup number,
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).
-- **No Santa hat on Minis or Kin** (2026-12-28; the charm stays): its place in `HAT` is kept (`gone`, `keptIx`); new options only go on the end.
+- **No Santa hat on Minis or Kin** (2026-12-28): its place in `HAT` is kept (`gone`, `keptIx`); new options only go on the end.
 - **Fourteen barbershop cuts** (2026-12-28): Low taper to High top, on the end of `HAIR`, shown by `HAIR.order`; a fade is a line in `FADES`.
 - **Outfits** (2026-12-22): the Mini maker's hanger, up to twelve saved outfits on
   your home (`home.outfits`, `rackHtml`); needs `outfits.sql` (`Store.outfitsReady`).
@@ -261,7 +260,7 @@ The bullets below are what to know before you open it.
   fractions of the head and body; eighteen new patterns. A new one is a branch there, a name and a species' `patterns`.
 - **The dinosaurs, sculpted** (2026-12-28): all fourteen are solids traced a pixel at a time (`dinoSolid`, `dinoTrace`, `dinoPaint`),
   five shades, an eight-frame walk; a new one is a row in `DINO_SHAPE` and `DINO_SKULL`. Teeth only with the mouth open.
-  A theropod's open mouth is `gape` on its skull, its teeth `dinoTeeth`: jaws open on air, never a filled slab.
+  Every open mouth is `dinoHead`'s (`gape`, `dinoThroat`, `dinoTeeth`): jaws open on air, never a filled slab.
 - **Facing you, their legs stand apart** (2026-12-28): `apart` in `dinoThero` and `dinoFour`, measured on screen. Keep the gap on a new one.
 - **The Parasaurolophus and the Pachycephalosaurus** (2026-12-28): Ornithischian breeds, a skull's `tube` (crest) and `dome`, the second colour.
 - **The Therizinosaurus** (2026-12-28): a Theropod breed, back redrawn: `swan` (its neck), `down`, arm `scythe`; the feathers are the second colour.

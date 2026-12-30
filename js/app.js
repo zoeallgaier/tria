@@ -177,7 +177,9 @@
     const version = (document.querySelector('script[src*="js/app.js?v="]')?.getAttribute('src') || '')
       .split('?v=')[1] || null;
     function note() {
-      if (!device) return;
+      // A background refresh can paint, or boot, a page nobody is looking at,
+      // and that is not an open. The visibilitychange below says it when it is.
+      if (!device || document.visibilityState !== 'visible') return;
       const stamp = new Date().toDateString() + ':' + (Store.currentUser()?.id || '-');
       try {
         if (localStorage.getItem('tria:opened') === stamp) return;
@@ -1130,9 +1132,11 @@
        `shot` says the page may be pictured where it stands. Only My Circle and
        Discover keep their place (TAB_SCROLL); the other three open at their top,
        so a picture from halfway down would show a page you won't land on. */
+    // Not with the sidebar standing beside the page: the picture that slides is
+    // the whole window's, and the sidebar would go with it.
     const swipeRoute = () => {
       const path = (location.hash || '#/').split('?')[0];
-      return told.chrome && !overlaid() && !typing() && NAV.some(n => n.route === path && !n.rail) ? path : '';
+      return told.chrome && !sideDocked() && !overlaid() && !typing() && NAV.some(n => n.route === path && !n.rail) ? path : '';
     };
     const swipeShot = (route) => TAB_SCROLL.has(route) || window.scrollY <= 4;
 
@@ -1167,6 +1171,7 @@
       // on every other phone, and from a binary that never says.
       if (res) document.documentElement.toggleAttribute('data-side', !!res.side);
       if (res && res.side) document.documentElement.dataset.side = res.side;
+      reshape();
       const n = Number(res && res.bottom);
       if (!Number.isFinite(n) || n <= 0) return;
       document.documentElement.style.setProperty('--native-chrome-bottom', n + 'px');
@@ -1633,9 +1638,29 @@
       requestAnimationFrame(() => { barQueued = false; pushToolbar(); });
     }
 
+    /* THE SCREEN CHANGED SHAPE (2026-12-29): a Duo folded, opened or turned.
+       The page can take its new width after the last `resize` it is told
+       about, so the bar kept the other screen's places: the wordmark off to one
+       side and Chats past the edge. So the bars are read again off the bar's
+       own box as it changes, and once more, sent whatever it reads, when the
+       fold has settled. */
+    let shaped = 0;
+    function reshape() {
+      scheduleToolbar();
+      pushPostBar();
+      clearTimeout(shaped);
+      shaped = setTimeout(() => {
+        toldBar = '';
+        toldPostBar = '';
+        scheduleToolbar();
+        pushPostBar();
+      }, 500);
+    }
+
     function watchToolbar() {
       const bar = document.querySelector('.topbar');
       if (!bar) return;
+      if (window.ResizeObserver) new ResizeObserver(reshape).observe(bar);
       // Every in-place change the bar makes to itself, without a call site for
       // each: the filter's hue lighting, Save earning its fade-in, the
       // search field opening, the title crossing in, and resetToolbar emptying
@@ -2048,6 +2073,9 @@
         // than a measurement: which of the two jobs this pill is doing.
         kind: find ? 'find' : 'comment',
         width: box.width,
+        // How far its middle stands off the page's: the sidebar moves it over on
+        // an open Duo (2026-12-29). An older binary centres it on the page.
+        shift: Math.round(box.left + box.width / 2 - window.innerWidth / 2),
         // .postbar's own float above the safe area, and the smaller one it drops
         // to while a keyboard is up. The second can't be measured — it belongs
         // to `body.postbar-kb`, and setting that class to read it would move the
@@ -2244,6 +2272,7 @@
         // The gate goes up only once the bars are real, so the web nav is never
         // hidden in the frames before native has drawn anything.
         document.documentElement.dataset.chrome = 'native';
+        syncSideDock();
         try {
           window.Capacitor.nativeCallback('TriaChrome', 'addListener',
             { eventName: 'chromeTap' }, (ev) => {
@@ -7903,73 +7932,141 @@
   // Not while Discover's mark is a back chevron (a search is open).
   window.triaOpenSide = () => {
     const mark = document.querySelector('#toolbar-page .toolbar-side');
+    if (sideDocked()) return;   // already standing beside the page
     if (mark && mark.getAttribute('aria-haspopup') === 'dialog' && !sheetOpen && !momentsAway) openFeedSide();
   };
-  function openFeedSide() {
-    // Found it: the sidebar's tip is spent.
-    if (!tipSeen('side')) spendTip('side');
-    const rows = feedSideRows();
+  // The menu's rows, for the drawer and the dock. `folds` remembers which lists
+  // the dock has open; the drawer starts from the defaults every time.
+  function feedSideHtml(rows, folds = {}) {
     // A list folds under its own name. Circles start open and People closed
     // (Zoe), unless the person you're reading is in there.
-    const section = (title, list, open) => !list.length ? '' :
-      `<section class="feed-side-group${open ? ' is-open' : ''}">` +
+    const section = (title, list, byDefault) => {
+      if (!list.length) return '';
+      const open = folds[title] ?? byDefault;
+      return `<section class="feed-side-group${open ? ' is-open' : ''}" data-fold="${title}">` +
         `<button class="feed-side-head" type="button" aria-expanded="${open}">` +
           title + svgIcon('chevDown', 'feed-side-chev') +
         `</button>` +
         `<div class="feed-side-fold"${open ? '' : ' inert'}><div>${list.map(feedSideRowHtml).join('')}</div></div>` +
       `</section>`;
+    };
     const friends = { key: 'all', label: 'Friends', art: () => `<span class="feed-side-all">${ICON_ALL}</span>` };
+    return feedSideRowHtml(friends) +
+      // No Explore circles row and no game rows (Zoe, 2026-12-20: "remove mini city and cyberdef
+      // from the leftsidemenu", "remove circles from sidebar menu too"): only picks are left; the
+      // Moments rail's places are the way to the field and the games.
+      section('Favorites', rows.filter(r => r.fav), true) +
+      section('Circles', rows.filter(r => r.key.startsWith('c:') && !r.fav), true) +
+      section('People', rows.filter(r => r.key.startsWith('u:')), activeFilter.startsWith('u:')) +
+      (rows.length ? '' : `<button class="pill-quiet feed-side-find" type="button">Find people and circles</button>`);
+  }
+  // `leave` runs what a pick does: the drawer closes first, the dock just goes.
+  function wireFeedSide(box, leave, onFold) {
+    box.addEventListener('click', (e) => {
+      if (e.target.closest('.feed-side-find')) return leave(() => go('#/discover'));
+      const fav = e.target.closest('.feed-side-fav');
+      if (fav) {
+        const c = Store.community(fav.dataset.circle) ||
+          Store.communities().find(x => String(x.id) === fav.dataset.circle);
+        if (c) syncFavBtn(fav, toggleFavCircle(c));
+        return;
+      }
+      const head = e.target.closest('.feed-side-head');
+      if (head) {
+        const open = head.parentElement.classList.toggle('is-open');
+        head.setAttribute('aria-expanded', open);
+        head.nextElementSibling.inert = !open;
+        onFold?.(head.parentElement.dataset.fold, open);
+        return;
+      }
+      const row = e.target.closest('.feed-side-row');
+      if (!row) return;
+      // A circle or a person is a way to their page, not a pick (Zoe,
+      // 2026-12-20: "tapping a circle or user in the leftsidemnu should just
+      // go to that page instead of filter the feed"). Friends is still the
+      // whole feed. goKept: close's callback runs with no user activation.
+      const key = row.dataset.filter;
+      if (key.startsWith('c:')) {
+        const c = Store.community(key.slice(2)) ||
+          Store.communities().find(x => String(x.id) === key.slice(2));
+        return leave(() => { if (c) goKept(communityRoute(c)); });
+      }
+      if (key.startsWith('u:')) {
+        return leave(() => goKept(`#/u/${encodeURIComponent(key.slice(2))}`));
+      }
+      box.querySelector('.feed-side-row.is-on')?.classList.remove('is-on');
+      row.classList.add('is-on');
+      leave(() => pickFeed(key));
+    });
+  }
+  function openFeedSide() {
+    // Found it: the sidebar's tip is spent.
+    if (!tipSeen('side')) spendTip('side');
     openSheet({
       title: 'My Circle',
       side: true,
       scrimClass: 'sheet-scrim--side',
-      head: feedSideRowHtml(friends) +
-        // No Explore circles row and no game rows (Zoe, 2026-12-20: "remove mini city and cyberdef
-        // from the leftsidemenu", "remove circles from sidebar menu too"): only picks are left; the
-        // Moments rail's places are the way to the field and the games.
-        section('Favorites', rows.filter(r => r.fav), true) +
-        section('Circles', rows.filter(r => r.key.startsWith('c:') && !r.fav), true) +
-        section('People', rows.filter(r => r.key.startsWith('u:')), activeFilter.startsWith('u:')) +
-        (rows.length ? '' : `<button class="pill-quiet feed-side-find" type="button">Find people and circles</button>`),
-      wire: (scrim, close) => {
-        scrim.querySelector('.sheet-items').addEventListener('click', (e) => {
-          if (e.target.closest('.feed-side-find')) return close(() => go('#/discover'));
-          const fav = e.target.closest('.feed-side-fav');
-          if (fav) {
-            const c = Store.community(fav.dataset.circle) ||
-              Store.communities().find(x => String(x.id) === fav.dataset.circle);
-            if (c) syncFavBtn(fav, toggleFavCircle(c));
-            return;
-          }
-          const head = e.target.closest('.feed-side-head');
-          if (head) {
-            const open = head.parentElement.classList.toggle('is-open');
-            head.setAttribute('aria-expanded', open);
-            head.nextElementSibling.inert = !open;
-            return;
-          }
-          const row = e.target.closest('.feed-side-row');
-          if (!row) return;
-          // A circle or a person is a way to their page, not a pick (Zoe,
-          // 2026-12-20: "tapping a circle or user in the leftsidemnu should just
-          // go to that page instead of filter the feed"). Friends is still the
-          // whole feed. goKept: close's callback runs with no user activation.
-          const key = row.dataset.filter;
-          if (key.startsWith('c:')) {
-            const c = Store.community(key.slice(2)) ||
-              Store.communities().find(x => String(x.id) === key.slice(2));
-            return close(() => { if (c) goKept(communityRoute(c)); });
-          }
-          if (key.startsWith('u:')) {
-            return close(() => goKept(`#/u/${encodeURIComponent(key.slice(2))}`));
-          }
-          scrim.querySelector('.feed-side-row.is-on')?.classList.remove('is-on');
-          row.classList.add('is-on');
-          close(() => pickFeed(key));
-        });
-      },
+      head: feedSideHtml(feedSideRows()),
+      wire: (scrim, close) => wireFeedSide(scrim.querySelector('.sheet-items'), close),
     });
   }
+
+  /* THE SIDEBAR STANDS OPEN ON AN OPEN DUO IN LANDSCAPE (2026-12-29, Zoe: "the
+     sidebarmenu should appear on horizontal tablet mode"). The same rows as the
+     drawer, always there beside the page, on every page but the ones that take
+     the whole screen. The tabs are not in it: the system's bar has them in the
+     strip on the other side. In the app only; a wide browser has the nav rail.
+     html[data-dock] is the one gate: app.css gives the column its width
+     (--sidebar-w) and puts the hamburger away. */
+  const dockWide = window.matchMedia('(min-width: 681px)');
+  const sideDocked = () => document.documentElement.hasAttribute('data-dock');
+  const dockFolds = {};
+  let dockPrint = '';
+  function syncSideDock() {
+    const path = (location.hash || '#/').split('?')[0];
+    const on = document.documentElement.dataset.chrome === 'native' && dockWide.matches
+      && Store.isAuthed() && !document.body.classList.contains('gate')
+      && !path.startsWith('#/welcome') && !path.startsWith('#/games/');
+    const was = sideDocked();
+    let dock = document.getElementById('side-dock');
+    if (on !== was) {
+      // A drawer left open would be the same list twice.
+      if (on && document.querySelector('.sheet-scrim--side')) dismissSheet();
+      document.documentElement.toggleAttribute('data-dock', on);
+    }
+    if (!on) { dock?.remove(); dockPrint = ''; return; }
+    if (!dock) {
+      dock = document.createElement('aside');
+      dock.id = 'side-dock';
+      dock.className = 'side-dock';
+      dock.setAttribute('aria-label', 'Your circles and people');
+      document.getElementById('nav').after(dock);
+      wireFeedSide(dock, (then) => then(), (name, open) => { dockFolds[name] = open; });
+    }
+    // Rebuilt only when the list itself changed, so a face never blinks on a
+    // page change; where you are is a class moved between rows.
+    const html = feedSideHtml(feedSideRows(), dockFolds);
+    const print = feedSideRows().map(r => [r.key, r.label, !!r.fav,
+      r.circle ? r.circle.avatar : Store.user(r.key.slice(2))?.avatar].join('|')).join('\n');
+    if (print !== dockPrint) {
+      dockPrint = print;
+      const at = dock.scrollTop;
+      dock.innerHTML = html;
+      dock.scrollTop = at;
+    }
+    const slug = path.startsWith('#/c/') ? path.split('/').slice(0, 3).join('/') : '';
+    dock.querySelectorAll('.feed-side-row').forEach((row) => {
+      const key = row.dataset.filter;
+      const c = key.startsWith('c:') && slug
+        && Store.communities().find(x => String(x.id) === key.slice(2));
+      const here = key === 'all' ? path === '#/'
+        : key.startsWith('u:') ? path === `#/u/${encodeURIComponent(key.slice(2))}`
+        : !!c && communityRoute(c) === slug;
+      row.classList.toggle('is-on', here);
+      if (here) row.setAttribute('aria-current', 'page'); else row.removeAttribute('aria-current');
+    });
+  }
+  if (dockWide.addEventListener) dockWide.addEventListener('change', syncSideDock);
 
   // The toolbar's filter control: the sliders glyph, WEARING the active type's
   // hue whenever a filter is on, so a closed menu still tells you the feed is
@@ -8351,6 +8448,7 @@
     view.innerHTML =
       `<section class="view view--home">` +
         `<div class="np-host" id="np-host"></div>` +
+        `<div class="home-cards" id="home-cards" hidden></div>` +
         `<div class="week-cards" id="week-cards" hidden></div>` +
         `<div class="tip-host" id="home-tip" hidden></div>` +
         `<div class="feed" id="feed"></div>` +
@@ -8877,15 +8975,6 @@
       host.innerHTML = html;
       host.querySelector('[data-np="edit"]')?.addEventListener('click', () => goListening('#/'));
       host.querySelectorAll('[data-np="add"]').forEach(b => b.addEventListener('click', shareMoment));
-      // THE PLACES (railPlacesHtml): Mini City goes straight in, CyberDefense raises its sheet, Circles
-      // opens Explore circles
-      host.querySelectorAll('.np-place').forEach(b => b.addEventListener('click', () => {
-        if (b.dataset.game === 'circles') { goKept('#/circles'); return; }
-        const g = gameOf(b.dataset.game);
-        if (g) goKept(g.city ? CITY_HOME : `#/games/${g.slug}`);
-      }));
-      inkVenn(host);
-      wireRailHold(host);
       host.querySelectorAll('.np-item--stack').forEach(item => {
         const open = item.querySelector('.np-open');
         open.addEventListener('click', (e) => openMoments(item.dataset.who, e.currentTarget));
@@ -10218,6 +10307,7 @@
     const feedEl = view.querySelector('#feed');
     if (!feedEl) return;
     paintOnRepeat();
+    paintHomeCards();
     paintWeekCards();
     paintHomeTip();
     syncFeedMark();
@@ -12599,8 +12689,8 @@
           settingRowHtml('paper', 'Background color', colourLabel(paperPick())) +
           (nativeShell() ? settingRowHtml('icon', 'App icon color', 'My theme', true) : '') +
           settingRowHtml('music', 'Open songs in', musicLabel()) +
-          // The places a hold took off the Moments rail come back here (wireRailHold).
-          settingRowHtml('rail', 'Places on Moments', railPlacesLabel()) +
+          // The cards a hold took off My Circle come back here (wireCardHold).
+          settingRowHtml('cards', 'Cards on My Circle', homeCardsLabel()) +
           pushToggleHtml() +
           `<div class="push-toggle-row">` +
             `<span class="push-toggle-label" id="privacy-label">Private account</span>` +
@@ -12672,24 +12762,24 @@
       });
     });
 
-    // Places on Moments: Mini City, CyberDefense and Circles, each a check that
+    // Cards on My Circle: Mini City, CyberDefense and Circles, each a check that
     // flips in place, so it is the one sheet of these with a Done.
-    const railValEl = view.querySelector('#rail-value');
-    view.querySelector('#rail-pick').addEventListener('click', () => {
-      const off = railOff();
+    const cardsValEl = view.querySelector('#cards-value');
+    view.querySelector('#cards-pick').addEventListener('click', () => {
+      const off = cardsOff();
       openSheet({
-        title: 'Places on Moments',
-        head: RAIL_PLACES.map(([k, name]) =>
+        title: 'Cards on My Circle',
+        head: HOME_CARDS.map(([k, name]) =>
           `<button class="sheet-item" type="button" data-place="${k}" aria-pressed="${!off.has(k)}">` +
             svgIcon(off.has(k) ? 'blank' : 'check', 'sheet-ico') + `<span>${esc(name)}</span>` +
           `</button>`).join(''),
         dock: 'Done',
         wire: (scrim) => scrim.querySelectorAll('[data-place]').forEach(b => b.addEventListener('click', () => {
           const on = b.getAttribute('aria-pressed') !== 'true';
-          setRailOff(b.dataset.place, !on);
+          setCardOff(b.dataset.place, !on);
           b.setAttribute('aria-pressed', String(on));
           b.querySelector('.sheet-ico').outerHTML = svgIcon(on ? 'check' : 'blank', 'sheet-ico');
-          railValEl.textContent = railPlacesLabel();
+          cardsValEl.textContent = homeCardsLabel();
           hapticPick();
         })),
       });
@@ -12858,9 +12948,6 @@
     // A crop settled with Use this photo and not yet saved (Edit profile only:
     // the first run saves it as it settles).
     let pfShot = null;
-    // The face in the figure is your Mini's (openFaceSheet): `{ mini, src, key }`,
-    // held with pfShot until Save (the first run saves it at once).
-    let pfMini = null;
     // Two gestures, one of which doesn't exist on the device you're holding, so
     // name the one that does.
     pfHint.textContent = finePointer()
@@ -12874,78 +12961,12 @@
     // which reads as the picker being broken rather than as a no-op.
     const openPicker = () => { pfFile.value = ''; pfFile.click(); };
     const pickKey = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } };
-    // A face is a photo or your Mini (2026-12-15), so the row and the face open
-    // THE FACE SHEET. The first run, with no Mini on this phone (a new account
-    // has none), goes straight to the photos as it always did.
-    const showFace = (src) => {
-      const face = pfFigure.querySelector('.pf-photo-avatar');
-      face.classList.add('avatar--photo');
-      face.innerHTML = `<img src="${esc(src)}" alt="" decoding="async">`;
-    };
-    const useMini = (f) => {
-      if (!f || !f.src || !pfFigure.isConnected) return;
-      const me = Store.currentUser();
-      // already your face, drawn from the same: nothing to change
-      if (!pfShot && !pfCropper && miniFaceKept(me)?.key === f.key) return;
-      errEl.textContent = '';
-      if (pfCropper) { pfCropper.destroy(); pfCropper = null; cropping(false); }
-      showFace(f.src);
-      pfMini = f;
-      hapticTap('LIGHT');
-      if (welcome) {
-        Store.updateAvatar(f.src).then(r => {
-          if (!r.ok) { toast(r.error); return; }
-          keepMiniFace(f.key);
-          syncThemeIcon();
-          paintBrandBand();
-          if (pfFigure.isConnected) paintWash(Store.currentUser(), 'profile');
-        });
-        paintWash(Store.currentUser(), 'profile');
-      } else {
-        pfShot = f.src;
-      }
-      syncAnswers();
-    };
-    const openFaceMenu = () => {
-      const me = Store.currentUser();
-      if (!me) return;
-      if (welcome) {
-        let mine = false;
-        try { mine = !!localStorage.getItem('triacity.home.' + me.id); } catch { /* private */ }
-        if (!mine) { openPicker(); return; }
-      }
-      const current = pfShot ? (pfMini ? 'mini' : 'photo')
-        : pfCropper ? 'photo'
-        : me.avatar ? (miniFaceKept(me) ? 'mini' : 'photo') : '';
-      openFaceSheet({
-        current,
-        photoSrc: current === 'photo' && !pfCropper ? (pfShot || me.avatar) : '',
-        makeMini: !welcome,
-        photo: openPicker,
-        mini: useMini,
-      });
-    };
-    // A new Theme while your Mini is the face here: it is drawn again in the
-    // new colour (applyAccent calls this; a saved face follows by itself too,
-    // refreshMiniFace).
-    onOwnAccent = () => {
-      if (!pfFigure.isConnected) { onOwnAccent = null; return; }
-      const me = Store.currentUser(), held = pfMini;
-      if (!held && (pfShot || pfCropper || !miniFaceKept(me))) return;
-      const bg = miniFaceBg(me);
-      (held ? Promise.resolve(held.mini) : myMini()).then(m => m && miniFace(m, bg).then(src => {
-        if (!src || !pfFigure.isConnected || pfMini !== held) return;
-        if (held) {
-          pfMini = { mini: m, src, key: faceKeyOf(m, bg) };
-          if (!welcome) pfShot = src;
-        }
-        showFace(src);
-      })).catch(() => {});
-    };
-    pfPick.addEventListener('click', openFaceMenu);
+    // Straight to the photos (your Mini as your photo was here from 2026-12-15
+    // to 2026-12-30; a Mini is a charm now).
+    pfPick.addEventListener('click', openPicker);
     // The face is the photo, so a tap on it picks one too (a pointer's way in;
     // the row beside it is the keyboard's and the screen reader's).
-    view.querySelector('#pf-figure .pf-photo-avatar').addEventListener('click', openFaceMenu);
+    view.querySelector('#pf-figure .pf-photo-avatar').addEventListener('click', openPicker);
 
     view.querySelector('#pf-accent').addEventListener('click', () => openAccentSheet());
     view.querySelector('#pf-fonts')?.addEventListener('click', openFontSheet);
@@ -12979,11 +13000,9 @@
       face.classList.add('avatar--photo');
       face.innerHTML = `<img src="${esc(shot)}" alt="" decoding="async">`;
       hapticTap('LIGHT');
-      pfMini = null;   // a photo now, not your Mini
       if (welcome) {
         Store.updateAvatar(shot).then(r => {
           if (!r.ok) { toast(r.error); return; }
-          forgetMiniFace();
           syncThemeIcon();
           paintBrandBand();   // the band and the paper, off the photo now stored
           if (view.contains(face)) paintWash(Store.currentUser(), 'profile');
@@ -13065,11 +13084,6 @@
         // A freshly cropped photo commits alongside — optimistic (cache updates
         // synchronously), upload in the background; on failure the store reverts.
         const pendingAvatar = shot ? Store.updateAvatar(shot) : null;
-        // your Mini's face is kept so it can follow the Mini; a photo ends that
-        const heldMini = shot && pfMini && pfMini.src === shot ? pfMini : null;
-        if (pendingAvatar) pendingAvatar.then(r => {
-          if (r.ok) { if (heldMini) keepMiniFace(heldMini.key); else forgetMiniFace(); }
-        });
         // A new face is celebrated on the profile that wears it.
         if (shot && !welcome) celebrateArrival = 'u/' + Store.session();
         leave();
@@ -15145,70 +15159,6 @@
       `<span class="swatch-label">${esc(src.label)}</span>` +
     `</button>`;
 
-  /* THE FACE SHEET (2026-12-15): Edit profile's photo, now that a face can be
-     a photo or your Mini (Zoe: "since this changes the photo picker make a
-     tria style menu for this"). The Theme sheet's grid, two discs as big as
-     the choice: Photo (yours, if a photo is what you wear, else a camera) and
-     My Mini (its face, drawn as the sheet comes up; Make your Mini, into the
-     city, when you have none). The one you wear wears the ring. `photo` runs
-     INSIDE the tap, as a file input only opens for a gesture; `mini` is
-     handed `{ mini, src, key }` once the face is drawn. */
-  function openFaceSheet({ current, photoSrc, photo: onPhoto, mini: onMini, makeMini = true }) {
-    const me = Store.currentUser();
-    if (!me) return;
-    const pick = (key, label, inner, css) =>
-      `<button class="swatch${key === current ? ' is-on' : ''}" type="button" data-face="${key}" ` +
-        `aria-pressed="${key === current}">` +
-        `<span class="swatch-disc"${css ? ` style="background-image:${esc(css)}"` : ''}>${inner}</span>` +
-        `<span class="swatch-label">${esc(label)}</span>` +
-      `</button>`;
-    // drawn as the sheet opens: null without a Mini, else the face
-    const bg = miniFaceBg(me);
-    const drawing = myMini().then(m => (m ? miniFace(m, bg).then(src => (src ? { mini: m, src, key: faceKeyOf(m, bg) } : null)) : 'none'), () => null);
-    openSheet({
-      title: 'Profile photo',
-      head:
-        `<div class="swatches swatches--faces" role="group" aria-label="Profile photo">` +
-          pick('photo', 'Photo', photoSrc ? '' : svgIcon('camera'), photoSrc ? `url(${photoSrc})` : '') +
-          pick('mini', 'My Mini', '', '') +
-        `</div>`,
-      wire: (scrim, close) => {
-        const miniBtn = scrim.querySelector('[data-face="mini"]');
-        const miniDisc = miniBtn.querySelector('.swatch-disc');
-        let face = null, none = false;
-        miniDisc.classList.add('is-drawing');
-        drawing.then((f) => {
-          if (!miniBtn.isConnected) return;
-          miniDisc.classList.remove('is-drawing');
-          if (f === 'none') {
-            none = true;
-            if (!makeMini) { miniBtn.remove(); return; }
-            miniDisc.innerHTML = svgIcon('plus');
-            miniBtn.querySelector('.swatch-label').textContent = 'Make your Mini';
-          } else if (f) {
-            face = f;
-            miniDisc.style.backgroundImage = `url("${f.src}")`;
-          } else {
-            miniBtn.querySelector('.swatch-label').textContent = 'Couldn’t draw it';
-          }
-        });
-        scrim.querySelector('[data-face="photo"]').addEventListener('click', () => {
-          onPhoto();
-          close();
-        });
-        miniBtn.addEventListener('click', () => {
-          if (none) { close(() => go('#/games/triacity')); return; }
-          if (current === 'mini' && !face) { close(); return; }
-          // still drawing: the sheet goes now and the face lands when it's done
-          close(() => (face ? Promise.resolve(face) : drawing).then((f) => {
-            if (f && f !== 'none') onMini(f);
-            else if (!f) toast('Couldn’t draw your Mini, try again.');
-          }));
-        });
-      },
-    });
-  }
-
   /* THE APP ICON wears Tria's own, one of the nine, or MY THEME (Zoe,
      2026-10-27), which follows the profile's: an accent is itself, Tria is
      Tria's own, None the black and white icon, and a photo takes the accent
@@ -15298,16 +15248,13 @@
     // primary button in the app. Both repaint here rather than waiting for a
     // navigation, which is the point of a picker you can watch.
     paintBrandBand();
-    // Edit profile's held Mini face takes the new colour (renderEditProfile)
-    if (onOwnAccent) onOwnAccent();
     saving.then(r => {
       if (!r.ok) toast(r.error);
       paintWash(Store.currentUser(), 'profile');   // confirmed, or store reverted it
       paintBrandBand();
-      if (r.ok) { syncThemeIcon(); refreshMiniFace(); }   // a Mini face wears the Theme
+      if (r.ok) syncThemeIcon();
     });
   }
-  let onOwnAccent = null;
 
   // A shareable link to a single post: the post's own page. It used to be the
   // author's profile plus ?p=<id>, which the router turned into a scroll — so a
@@ -17001,16 +16948,11 @@
     const last = cards.length - 1;
     let top = Math.max(0, list.findIndex(p => String(p.id) === dailyTops.get(occ.day)));
 
-    // `pos` is where the row is, in cards: 1.5 is halfway from the second to the
-    // third. A card and a gap from its neighbour, as the feed's carousel is laid.
-    const GAP = 10;                             // --deck-gap
     // Each tile is as tall as what it says, as a quote's is, and the box takes
     // the front one's height, on the way between two while a finger is on it.
     let tall = cards.map(() => 0);
     const place = (pos) => {
-      cards.forEach((el, i) => {
-        el.style.transform = `translateX(calc(${((i - pos) * 100).toFixed(2)}% + ${((i - pos) * GAP).toFixed(2)}px))`;
-      });
+      layDeck(cards, pos);
       const at = Math.min(last, Math.max(0, pos)), a = Math.floor(at);
       const h = tall[a] + ((tall[a + 1] ?? tall[a]) - tall[a]) * (at - a);
       if (h) deck.style.height = `${h.toFixed(1)}px`;
@@ -17020,7 +16962,7 @@
       const now = cards.map(el => el.offsetHeight);
       if (now.every((h, i) => h === tall[i])) return;
       tall = now;
-      if (!drag) place(top);
+      if (!swipe.busy()) place(top);
     };
     const settle = () => {
       place(top);
@@ -17043,15 +16985,31 @@
       }
       settle();
     };
-    let drag = null, swiped = 0, strayed = false;   // a drag either way is never a tap
-    deck.classList.add('is-dragging');          // no transition on the first placing
-    measure();
-    settle();
-    requestAnimationFrame(() => requestAnimationFrame(() => { if (!drag) deck.classList.remove('is-dragging'); }));
+    const swipe = wireSwipeDeck(deck, { at: () => top, last: () => last, place, step, steps });
+    swipe.quietly(() => { measure(); settle(); });
     // a font landing or a turned phone changes how tall the words run
     const sizes = new ResizeObserver(measure);
     cards.forEach(el => sizes.observe(el));
+  }
 
+  /* A DECK YOU SWIPE, one card in front and a gap to the next: the daily's answers and My Circle's cards, the
+     same hand under both (Zoe, 2026-12-30: "in a carousel like the daily answers for consistenty"). `pos` is
+     where the row is, in cards: 1.5 is halfway from the second to the third. `at` is the one in front, `last`
+     the end, `place(pos)` lays the row, `step(by)` goes on and settles, `steps` are its two arrows. */
+  const SWIPE_GAP = 10;                         // --deck-gap
+  function layDeck(cards, pos) {
+    cards.forEach((el, i) => {
+      el.style.transform = `translateX(calc(${((i - pos) * 100).toFixed(2)}% + ${((i - pos) * SWIPE_GAP).toFixed(2)}px))`;
+    });
+  }
+  function wireSwipeDeck(deck, { at, last, place, step, steps }) {
+    let drag = null, swiped = 0, strayed = false;   // a drag either way is never a tap
+    // Laid with no transition: the first placing, or a card come or gone.
+    const quietly = (lay) => {
+      deck.classList.add('is-dragging');
+      lay();
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (!drag) deck.classList.remove('is-dragging'); }));
+    };
     steps.forEach(b => b.addEventListener('click', () => step(Number(b.dataset.step))));
     deck.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -17065,7 +17023,7 @@
       strayed = false;
       if (e.button || !e.isPrimary || e.clientX < 24) return;        // the left edge is the back swipe's
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, lastX: e.clientX, lastT: e.timeStamp, v: 0,
-        w: cards[top].offsetWidth || 1 };
+        w: deck.clientWidth || 1 };
     });
     deck.addEventListener('pointermove', (e) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -17084,9 +17042,9 @@
       const dt = e.timeStamp - drag.lastT;
       if (dt > 0) drag.v = 0.6 * (e.clientX - drag.lastX) / dt + 0.4 * drag.v;
       drag.lastX = e.clientX; drag.lastT = e.timeStamp;
-      let by = Math.max(-1, Math.min(1, -dx / (drag.w + GAP)));
-      if ((by < 0 && top === 0) || (by > 0 && top === last)) by *= 0.2;      // the ends give a little
-      place(top + by);
+      let by = Math.max(-1, Math.min(1, -dx / (drag.w + SWIPE_GAP)));
+      if ((by < 0 && at() === 0) || (by > 0 && at() === last())) by *= 0.2;      // the ends give a little
+      place(at() + by);
     });
     const end = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
@@ -17105,6 +17063,7 @@
     deck.addEventListener('click', (e) => {
       if (strayed || Date.now() - swiped < 350) { e.preventDefault(); e.stopPropagation(); }
     }, true);
+    return { quietly, busy: () => !!drag, drop: () => { drag = null; } };
   }
 
   /* A daily's own link (#/daily/<slug>): the stack on a page by itself. Nothing
@@ -18187,15 +18146,12 @@
     // gets no rail, not an empty + over an empty feed (2.0's first-run pass).
     if (!stacks.length && !Store.friends().length) return '';
     const share = Store.momentsReady() ? 'Share a moment' : 'Share a song';
-    const rimCharms = (s) => {
-      const u = s.mine && s.u.charms ? { ...s.u, charms: s.u.charms.slice(0, 1) } : s.u;
-      return charmsOnFace(u);
+    // Their charms on the rim, as on their profile (Zoe). Yours wears both too, its + on the bottom left.
+    const faceOf = (u) => {
+      const charms = charmsOnFace(u);
+      const face = avatarEl(u, { cls: 'np-art np-avatar' });
+      return charms ? `<span class="np-face">${face}${charms}</span>` : face;
     };
-    // Their charms on the rim, as on their profile (Zoe). Your own face's + takes the four thirty corner,
-    // so yours wears the first.
-    const faceOf = (s) => (rimCharms(s)
-      ? `<span class="np-face">` + avatarEl(s.u, { cls: 'np-art np-avatar' }) + rimCharms(s) + `</span>`
-      : avatarEl(s.u, { cls: 'np-art np-avatar' }));
     const item = (s) => {
       // The face and the name, nothing under it (Zoe).
       const who = s.mine ? 'You' : (s.u.name || s.u.username);
@@ -18203,117 +18159,299 @@
           `data-who="${esc(s.u.username)}" data-posts="${esc(s.posts.map(p => String(p.id)).join(' '))}">` +
           `<button type="button" class="np-open" aria-label="${esc(`${who}’s moments${s.unseen ? ', new' : ''}`)}">` +
             `<span class="np-ring" aria-hidden="true"></span>` +
-            faceOf(s) +
+            faceOf(s.u) +
             `<span class="np-song">${esc(who)}</span>` +
           `</button>` +
           (s.mine ? `<button type="button" class="np-add pill-quiet" data-np="add" aria-label="${share}">${svgIcon('plus')}</button>` : '') +
         `</div>`;
     };
-    // Your slot while you have none up, Your moments: your picture blurred under a +, both charms sharp over
-    // it, in a seen face's grey ring (Zoe, 2026-12-29: "maybe we blur the users pfp and add a + so charms and
-    // stuff are still there"). With one up it is your face again, the small + on its corner.
-    const self = Store.user(me) || { username: me };
+    // Your slot while you have none up, Your moments: your face as it is with one up, the small + on its
+    // bottom left clear of both charms, in a seen face's grey ring, all one button (Zoe, 2026-12-30: "lets
+    // try putting it on the left corner so the second charm is still visible").
     const mine = stacks.find(s => s.mine);
     const slot = Store.momentsReady() ? 'Your moments' : share;
     const own = !me || mine ? '' :
       `<button type="button" class="np-item np-mine np-mine--empty np-mine--face" data-np="add" aria-label="${slot === share ? share : `${slot}, add one`}">` +
         `<span class="np-ring" aria-hidden="true"></span>` +
-        `<span class="np-face">` + avatarEl(self, { cls: 'np-art np-avatar' }) +
-          `<span class="np-plus" aria-hidden="true">${svgIcon('plus')}</span>` + charmsOnFace(self) + `</span>` +
+        faceOf(Store.user(me) || { username: me }) +
         `<span class="np-song">${slot}</span>` +
+        `<span class="np-add pill-quiet" aria-hidden="true">${svgIcon('plus')}</span>` +
       `</button>`;
     const friends = stacks.some(s => !s.mine);
     // THE MOMENTS TIP, under the faces, while there are faces to try it on.
     const hint = friends && Store.momentsReady() && Store.isAuthed() && !tipSeen('moments')
       ? tipHtml('moments') : '';
-    // Tria's places (since 2026-12-20), then you, then your people.
-    const strip = (me ? railPlacesHtml() : '') + own + stacks.map(item).join('');
-    if (!strip) return '';   // every place taken off and nothing up
+    // You, then your people. (Tria's places led the rail until 2026-12-30: they are the feed's cards now, homeCardEl.)
+    const strip = own + stacks.map(item).join('');
+    if (!strip) return '';
     return `<section class="nowplaying" aria-label="Moments and songs from your people">` +
         `<div class="np-strip">${strip}</div>${hint}` +
       `</section>`;
   }
 
-  // THE PLACES (Zoe, 2026-12-19: "add mini but detailed and game accurate version of the buildings from
-  // mini city and cyberdefense before the share a moment button"): Mini Heights and CyberDefense's Base head
-  // the rail, each the game's own sprite (gen-rail-buildings.mjs draws them out of the games into
-  // games/rail), each a way in as the sidebar's rows are (paintOnRepeat). Mini Heights is seven storeys
-  // 92 points tall, over the Base beside it but never towering, whatever the city's own height (Zoe, same
-  // day: "make the tower a little shorter and resize for better size compared to the base", then "find a
-  // happy medium", "not that short").
-  function railPlacesHtml() {
-    const place = (slug, name, img) =>
-      `<button type="button" class="np-item np-place" data-game="${slug}" aria-label="${name}">` +
-        `<span class="np-place-art" aria-hidden="true">${img}</span>` +
-        `<span class="np-song">${name}</span>` +
-      `</button>`;
-    // Both are drawn at a phone's three device pixels a point. CyberDefense's is the Railgun off its app
-    // icon (Zoe, 2026-12-27: "the railgun. like the app icon itself"), the Base until then (.np-place-px)
-    // CIRCLES (Zoe, 2026-12-20: "add circles to the moments bar with the tri circle thing we have on the
-    // current card"): the Explore circles card's own Venn, smaller, floating as it does there, and a tap goes
-    // to the field. Only while there are circles to explore, as the card.
-    // A place held and taken off stays off on this phone until Edit profile's Places on Moments puts it
-    // back (railOff, wireRailHold).
-    // Circles left the rail the day it came and is back since 2026-12-23 (Zoe: "put circles in the moments
-    // row after cyberdef using the triple circle icon on the card"). CyberDefense left the same day and is back
-    // between the two since 2026-12-27 (Zoe: "add cyberdefense to places"), off until added since 2026-12-29.
-    // The Daily was a third for an evening (2026-12-23) and left (Zoe: "remove dailies from moments bar").
-    const off = railOff();
-    return (off.has('triacity') ? '' : place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`)) +
-      (off.has('cyberdefense') ? '' : place('cyberdefense', 'CyberDefense', `<img class="np-place-px" src="games/rail/cyberdefense.webp" alt="" decoding="async">`)) +
-      (off.has('circles') || !exploreList().length ? '' : place('circles', 'Circles', RAIL_CIRCLES));
+  /* ── THE CARDS OVER THE FEED (2026-12-30, Zoe: "circles cyberdef and mini city should be card on the top of
+     the feed instead of in the moments bar. bring back the card we made with the live view of someones mini ...
+     and give the other cards a similar treatment") ───────────────────────────────────────────────────────────
+     Under the Moments rail, over the posts (tried above it the same day; Zoe: "ok moments on top my b"). ONE SIZE,
+     THE COLUMN'S WIDTH, IN A CAROUSEL, the daily's own (.deck, wireSwipeDeck; Zoe the same day: "make all the cards
+     the same full width size and make all three in a carousel like the daily answers"): the 1/3 in the daily's
+     corner. EACH CARD IS ONLY THE VIEW OF ITS PLACE, LIVE, edge to edge ("the card should only be the view of the
+     other place"), its button on it in the reader's colour ("include the buttons below in the card and make it
+     the users color like daily add yours"): the city with your Mini out walking (its Kin
+     along), the Base holding off a wave by itself, your circles as the field's glass orbs. The two games run their
+     own page in a frame (`?watch`, liveFrame); the circles are drawn here (circlesWindow). Only the one in front runs.
+     A frame taken out of the page and put back loads again, so a card's node is made once a page and never moved:
+     a repaint only adds a missing one or takes one off. */
+  const HOME_CARDS = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense'], ['circles', 'Circles']];
+  const HOME_CARD_GO = { triacity: 'Visit Mini City', cyberdefense: 'Play CyberDefense', circles: 'Explore circles' };
+  let homeCardAt = '';                          // the one in front, so the deck is where you left it
+  function paintHomeCards() {
+    const host = view.querySelector('#home-cards');
+    if (!host) return;
+    const off = cardsOff();
+    const keys = !Store.isAuthed() ? [] : HOME_CARDS.map(([k]) => k)
+      .filter(k => !off.has(k) && (k !== 'circles' || exploreList().length));
+    host.hidden = !keys.length;
+    if (!host._deck && keys.length) host._deck = mountHomeDeck(host);
+    host._deck?.show(keys);
   }
-  /* CIRCLES' MARK (Zoe, 2026-12-24: "make the mini city and circles icon the same visual family and make it
-     on brand to tria but also kinda frutiger modern"): the mark's three circles as glass orbs (.np-glass in
-     app.css), blue, pink and Tria's teal, beside Mini Heights' own glass. Mini City was three glass towers
-     for an hour (Zoe: "mini city looks bad", "use the old mini city building"). [colour, x, y] in 74 by 72. */
-  const RAIL_CIRCLES = `<span class="np-mark">` +
-    [['blue', 0, 1], ['pink', 30, 1], ['tria', 15, 27]].map(([tone, x, y], i) =>
-      `<span class="np-glass np-glass--${tone}" style="--x:${x}px;--y:${y}px;` +
-        `--float:${(7 + i * 1.3).toFixed(1)}s;--float-at:${(-i * 2.7).toFixed(1)}s"></span>`).join('') + `</span>`;
+  function mountHomeDeck(host) {
+    host.innerHTML =
+      `<div class="deck home-deck" role="group" aria-label="Places" tabindex="0">` +
+        `<span class="deck-count" aria-hidden="true"></span>` +
+      `</div>` +
+      `<div class="daily-where">` +
+        `<button type="button" class="daily-step" data-step="-1" aria-label="Previous place">${svgIcon('chevron')}</button>` +
+        `<span class="home-card-count visually-hidden" aria-live="polite"></span>` +
+        `<button type="button" class="daily-step daily-step--next" data-step="1" aria-label="Next place">${svgIcon('chevron')}</button>` +
+      `</div>`;
+    const deck = host.querySelector('.home-deck'), pill = host.querySelector('.deck-count');
+    const count = host.querySelector('.home-card-count');
+    const steps = [...host.querySelectorAll('.daily-step')];
+    let keys = [], cards = [], top = 0, seen = false;
+    const last = () => cards.length - 1;
+    const place = (pos) => layDeck(cards, pos);
+    const wake = () => cards.forEach((el, i) => el._show(seen, i === top));
+    const settle = () => {
+      if (!cards.length) return;
+      place(top);
+      cards.forEach((el, i) => { el.inert = i !== top; });
+      const name = HOME_CARDS.find(([k]) => k === keys[top])[1];
+      pill.textContent = `${top + 1}/${cards.length}`;
+      count.textContent = `${name}, ${top + 1} of ${cards.length}`;
+      steps[0].disabled = top === 0;
+      steps[1].disabled = top === last();
+      wake();
+    };
+    const step = (by) => {
+      const to = Math.min(last(), Math.max(0, top + by));
+      if (to !== top) {
+        top = to;
+        homeCardAt = keys[top];
+        hapticPick();
+      }
+      settle();
+    };
+    const swipe = wireSwipeDeck(deck, { at: () => top, last, place, step, steps });
+    // The button is the way in, and so is a tap anywhere on its card.
+    deck.addEventListener('click', (e) => {
+      if (!e.target.closest('.home-card')) return;
+      goKept(keys[top] === 'circles' ? '#/circles' : keys[top] === 'triacity' ? CITY_HOME : '#/games/cyberdefense');
+    });
+    const io = new IntersectionObserver((at) => {
+      if (!deck.isConnected) { io.disconnect(); cards.forEach(el => el._drop?.()); return; }
+      seen = at[at.length - 1].isIntersecting;
+      wake();
+    });
+    io.observe(deck);
+    wireCardHold(host);
+    return {
+      drop: swipe.drop,
+      show(want) {
+        const same = want.join() === keys.join();
+        cards.forEach(el => { if (want.includes(el.dataset.place)) el._paint?.(); else { el._drop?.(); el.remove(); } });
+        if (same) return;
+        const have = new Map(cards.filter(el => el.isConnected).map(el => [el.dataset.place, el]));
+        want.forEach((k, i) => {
+          if (have.has(k)) return;
+          const el = homeCardEl(k);
+          deck.insertBefore(el, want.slice(i + 1).map(n => have.get(n)).find(Boolean) || pill);
+          have.set(k, el);
+          el._paint?.();
+        });
+        const was = top;
+        keys = want;
+        cards = want.map(k => have.get(k));
+        // the one you were on, else whatever took its place
+        const at = keys.indexOf(homeCardAt);
+        top = at >= 0 ? at : Math.min(was, Math.max(0, last()));
+        host.classList.toggle('is-one', cards.length === 1);
+        swipe.quietly(settle);
+      },
+    };
+  }
+  function homeCardEl(k) {
+    const el = document.createElement('div');
+    el.className = 'home-card';
+    el.dataset.place = k;
+    el.innerHTML = `<div class="home-card-window" aria-hidden="true"></div>` +
+      `<button type="button" class="home-card-go publish-fill">${HOME_CARD_GO[k]}</button>`;
+    const win = el.firstElementChild;
+    if (k === 'circles') circlesWindow(el, win);
+    else if (k === 'triacity') {
+      liveFrame(el, win, {
+        src: 'games/triacity/index.html?watch',
+        // recent only, since the light moves on
+        still: 'triacity.watch.' + (Store.currentUser()?.id || 'local'), fresh: 2 * 3600e3,
+        ready: (post) => cityInit(post, true),
+      });
+    } else liveFrame(el, win, { src: 'games/cyberdefense/index.html?watch', still: 'cyberdefense.watch', fresh: 30 * 86400e3 });
+    return el;
+  }
 
-  /* TAKING A PLACE OFF THE RAIL (Zoe, 2026-12-20: "if I hold down on mini city or cyber defense or
-     circles, allow me to remove it (or add back from profile settings)"). A hold on a place raises a
-     sheet with Remove from Moments; Edit profile's Places on Moments row puts any back. Kept on the
-     device, per account (tria:rail-off:<me>), as the other device settings are.
-     CYBERDEFENSE IS OFF BY DEFAULT (Zoe, 2026-12-29: "hide cyberdefense but still allow the option to add
-     it", "by default"), so what is kept for it is that it was put ON, as '+cyberdefense' in the same list.
-     A list from before that day has no such mark, so it goes off there too. */
-  const RAIL_PLACES = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense'], ['circles', 'Circles']];
-  const RAIL_OFF_FIRST = ['cyberdefense'];
-  const railOffKey = () => 'tria:rail-off:' + (Store.session() || '');
-  const railOff = () => {
-    let off;
-    try { off = new Set(JSON.parse(localStorage.getItem(railOffKey()) || '[]')); } catch { off = new Set(); }
-    for (const k of RAIL_OFF_FIRST) if (!off.has('+' + k)) off.add(k);
-    return off;
+  /* A GAME'S PAGE AS A LIVE WINDOW. THE STILL first: the game keeps a picture of this very card
+     (`{w, h, at, still}` in localStorage: keepWatch in the city, keepStill in CyberDefense) and it is laid in at
+     once, at its own size, so the live one fades up over itself. Only one that fills the card. The frame is made
+     once the card is in front and on screen, LIVE_DELAY after and only while no finger is down and nothing has
+     scrolled for a beat, since a game booting shares this page's thread; behind another card or off screen it is
+     parked (`{tria: watch, on}`). One waiting its turn with no still to show boots ahead of it, LIVE_AHEAD later, so
+     the first swipe never lands on an empty card. */
+  let stirredAt = 0, fingers = 0;
+  const stirred = () => { stirredAt = performance.now(); };
+  window.addEventListener('scroll', stirred, { passive: true, capture: true });
+  window.addEventListener('touchstart', (e) => { fingers = e.touches.length; stirred(); }, { passive: true });
+  for (const ev of ['touchend', 'touchcancel']) window.addEventListener(ev, (e) => { fingers = e.touches.length; stirred(); }, { passive: true });
+  const LIVE_QUIET = 500, LIVE_DELAY = 350, LIVE_AHEAD = 4000;
+  function liveFrame(el, win, { src, still, fresh, ready }) {
+    let kept = null, laid = false, frame = null, seen = false, on = false, soon = 0;
+    try {
+      const k = JSON.parse(localStorage.getItem(still) || 'null');
+      if (k && /^data:image\/(png|jpeg);/.test(k.still || '') && Date.now() - k.at < fresh) kept = k;
+    } catch { /* none kept */ }
+    const lay = () => {
+      if (!kept || kept.w < win.clientWidth - 1 || kept.h < win.clientHeight - 1) return;
+      win.style.backgroundImage = `url(${kept.still})`;
+      win.style.backgroundSize = `${kept.w}px ${kept.h}px`;
+      kept = null;
+      laid = true;
+    };
+    const post = (m) => { try { frame?.contentWindow?.postMessage(m, location.origin); } catch { /* going */ } };
+    const onMsg = (e) => {
+      if (!el.isConnected) { drop(); return; }
+      if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
+      const m = e.data;
+      if (!m || typeof m !== 'object') return;
+      if (m.cd === 'ready') ready?.(post);
+      else if (m.cd === 'live') { win.classList.add('is-live'); post({ tria: 'watch', on }); }
+    };
+    const mount = () => {
+      if (frame || !el.isConnected || !seen) return;
+      if (fingers || performance.now() - stirredAt < LIVE_QUIET) { soon = setTimeout(mount, LIVE_QUIET); return; }
+      frame = document.createElement('iframe');
+      frame.className = 'home-card-frame';
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.src = src;
+      window.addEventListener('message', onMsg);
+      win.appendChild(frame);
+    };
+    const drop = () => { clearTimeout(soon); window.removeEventListener('message', onMsg); };
+    el._drop = drop;
+    // The deck says whether it is on screen, and whether this one is in front (mountHomeDeck).
+    el._show = (inView, front) => {
+      seen = inView;
+      on = inView && front;
+      if (!frame) {
+        clearTimeout(soon);
+        if (seen) lay();
+        if (on) soon = setTimeout(mount, LIVE_DELAY);
+        else if (seen && !laid) soon = setTimeout(mount, LIVE_AHEAD);
+      }
+      post({ tria: 'watch', on });
+    };
+  }
+
+  /* CIRCLES, LIVE: Explore circles' own field in little (circleField, so a circle's area is its members), the
+     biggest CARD_ORBS as its glass orbs in their own themes (.live-orb, setGel), folded to their faces as the field
+     seen whole is, each floating and the whole drifting slowly across when it runs past the card. */
+  const CARD_ORBS = 9;
+  function circlesWindow(el, win) {
+    const build = () => {
+      const W = win.clientWidth, H = win.clientHeight;
+      if (!W || !H) return;
+      const list = exploreList().slice()
+        .sort((a, b) => Store.communitySize(b.id) - Store.communitySize(a.id)).slice(0, CARD_ORBS);
+      const sig = JSON.stringify([W, H, darkScheme(), list.map(c => [c.id, c.avatar, c.accent, Store.communitySize(c.id)])]);
+      if (win.dataset.sig === sig) return;
+      win.dataset.sig = sig;
+      const mid = (H - 66) / 2;                 // over the button: its 52px and the inset under it
+      const rMax = Math.min(W, H - 66) * 0.31;
+      const field = circleField(list, { rMin: rMax * 0.5, rMax, gap: 5 });
+      settleField(field, { gx: 0.0005, gy: 0.0005 * Math.max(1, W / H) });
+      const { nodes } = field, b = fieldBounds(nodes);
+      const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
+      const spare = Math.max(0, (b.x1 - b.x0) - W + 16) / 2;
+      win.innerHTML = `<div class="live-orbs" style="--drift:${spare.toFixed(1)}px;--drift-for:${Math.round(18 + spare / 2)}s">` +
+        nodes.map((nd, i) => {
+          const pic = Math.round(nd.r * 1.05);
+          return `<span class="live-orb" style="--r:${nd.r.toFixed(1)}px;left:${(W / 2 + nd.x - cx - nd.r).toFixed(1)}px;` +
+            `top:${(mid + nd.y - cy - nd.r).toFixed(1)}px;--pic:${pic}px;` +
+            `--float:${(6 + nd.seed * 4).toFixed(1)}s;--float-at:${(-i * 1.7).toFixed(1)}s">` +
+            communityPicHtml(nd.c, 'live-orb-pic', pic) + `</span>`;
+        }).join('') + `</div>`;
+      const orbs = win.querySelectorAll('.live-orb'), paper = paperOf('--surface');
+      nodes.forEach((nd, i) => circleInks(nd.c).then((inks) => {
+        if (!inks || !orbs[i].isConnected) return;
+        setGel(orbs[i], inks, paper);
+        setInks(orbs[i], inks, paper);
+      }));
+    };
+    el._paint = build;
+    const ro = new ResizeObserver(() => { if (el.isConnected) build(); });
+    ro.observe(win);
+    el._show = (inView, front) => win.classList.toggle('is-away', !(inView && front));
+    el._drop = () => ro.disconnect();
+  }
+
+  /* TAKING A CARD OFF (Zoe, 2026-12-20, of the rail's places: "if I hold down on mini city or cyber defense or
+     circles, allow me to remove it (or add back from profile settings)"). A hold on a card raises a sheet with
+     Remove from My Circle; Edit profile's Cards on My Circle puts any back. Kept on the device, per account
+     (tria:cards-off:<me>). The first read takes Mini City and Circles from what was taken off the rail
+     (tria:rail-off:<me>); CyberDefense was off there for everyone by default, so it starts on here. */
+  const cardsOffKey = () => 'tria:cards-off:' + (Store.session() || '');
+  const cardsOff = () => {
+    try {
+      const kept = localStorage.getItem(cardsOffKey());
+      if (kept !== null) return new Set(JSON.parse(kept));
+      return new Set(JSON.parse(localStorage.getItem('tria:rail-off:' + (Store.session() || '')) || '[]')
+        .filter(k => k === 'triacity' || k === 'circles'));
+    } catch { return new Set(); }
   };
-  const setRailOff = (slug, isOff) => {
-    const off = railOff();
-    if (isOff) { off.add(slug); off.delete('+' + slug); }
-    else { off.delete(slug); if (RAIL_OFF_FIRST.includes(slug)) off.add('+' + slug); }
-    try { localStorage.setItem(railOffKey(), JSON.stringify([...off])); } catch { /* private mode: for the session */ }
+  const setCardOff = (slug, isOff) => {
+    const off = cardsOff();
+    if (isOff) off.add(slug); else off.delete(slug);
+    try { localStorage.setItem(cardsOffKey(), JSON.stringify([...off])); } catch { /* private mode: for the session */ }
   };
-  const railPlacesLabel = () => {
-    const off = railOff();
-    const on = RAIL_PLACES.filter(([k]) => !off.has(k));
-    return on.length === RAIL_PLACES.length ? 'All' : on.length ? on.map(p => p[1]).join(', ') : 'None';
+  const homeCardsLabel = () => {
+    const off = cardsOff();
+    const on = HOME_CARDS.filter(([k]) => !off.has(k));
+    return on.length === HOME_CARDS.length ? 'All' : on.length ? on.map(p => p[1]).join(', ') : 'None';
   };
   // The hold is the comment's (COMMENT_HOLD_MS, a drag cancels it, the lift's click is swallowed); a right
   // click on a desktop does the same. Wired once on the host, which outlives its repaints.
-  function wireRailHold(host) {
-    if (host.dataset.railHold) return;
-    host.dataset.railHold = '1';
+  function wireCardHold(host) {
+    if (host.dataset.hold) return;
+    host.dataset.hold = '1';
     let press = null, swallowUntil = 0;
     const cancel = () => { if (press) { clearTimeout(press.timer); press = null; } };
     host.addEventListener('pointerdown', (e) => {
       cancel();
-      const b = !e.button && e.target.closest('.np-place');
+      const b = !e.button && e.target.closest('.home-card');
       if (!b) return;
       press = { x: e.clientX, y: e.clientY, timer: setTimeout(() => {
         press = null;
         swallowUntil = performance.now() + 1500;   // until the lift, below
-        holdRailPlace(b);
+        holdHomeCard(b);
       }, COMMENT_HOLD_MS) };
     });
     host.addEventListener('pointermove', (e) => {
@@ -18326,30 +18464,31 @@
     host.addEventListener('pointerup', lift);
     host.addEventListener('pointercancel', lift);
     host.addEventListener('click', (e) => {
-      if (performance.now() < swallowUntil && e.target.closest('.np-place')) {
+      if (performance.now() < swallowUntil && e.target.closest('.home-card')) {
         swallowUntil = 0;
         e.preventDefault();
         e.stopPropagation();
       }
     }, true);
     host.addEventListener('contextmenu', (e) => {
-      const b = e.target.closest('.np-place');
+      const b = e.target.closest('.home-card');
       if (!b) return;
       e.preventDefault();
-      holdRailPlace(b);
+      holdHomeCard(b);
     });
   }
-  function holdRailPlace(b) {
-    const slug = b.dataset.game;
-    const name = (RAIL_PLACES.find(([k]) => k === slug) || [])[1];
+  function holdHomeCard(b) {
+    const slug = b.dataset.place;
+    const name = (HOME_CARDS.find(([k]) => k === slug) || [])[1];
     if (!name) return;
+    view.querySelector('#home-cards')?._deck?.drop();   // the finger is the sheet's now, not a swipe's
     hapticTap('LIGHT');
     openSheet({
       title: name,
-      items: [{ label: 'Remove from Moments', icon: 'close', run: () => {
-        setRailOff(slug, true);
-        paintOnRepeat();
-        toast(`${name} is off Moments. Add it back in Edit profile.`);
+      items: [{ label: 'Remove from My Circle', icon: 'close', run: () => {
+        setCardOff(slug, true);
+        paintHomeCards();
+        toast(`${name} is off My Circle. Add it back in Edit profile.`);
       } }],
     });
   }
@@ -19655,7 +19794,8 @@
      'explore circles' page ... a big beautiful animated screen of interactive
      floating circles ... Circle sizes should be dependent on the amount of
      people in the circle". Its door is the Moments rail's Circles place
-     (railPlacesHtml); Discover's card for it (circlesCardHtml) is off since
+     until 2026-12-30, and My Circle's Circles card (circlesWindow) since;
+     Discover's card for it (circlesCardHtml) is off since
      2026-12-23, and the circle rails left the square on 2026-11-08.
 
      A CIRCLE IS A DISC, crisp at its edge and soft inside (blurred bokeh came
@@ -19914,7 +20054,7 @@
   const CARD_VENN_R = 4.4;
   const CARD_VENN_PX = 6.8;    // px to a unit of the mark
   // The Venn's three discs at `u` px a unit, laid from the art's top left
-  // corner; the card's, and the Moments rail's Circles place (railPlacesHtml).
+  // corner.
   function vennDiscsHtml(u) {
     const d = Math.round(CARD_VENN_R * 2 * u);
     const x0 = Math.min(...CARD_VENN.map(v => v.x)) - CARD_VENN_R;
@@ -19971,71 +20111,6 @@
       el.style.setProperty('--ink-amt', inks.amt.toFixed(3));
       el.classList.add('is-inked');
     });
-  }
-  /* THE MINI CITY CARD (2026-12-12, Zoe: "add a new discover card for mini city, have it follow a persons mini
-     as it auto explores the city", then "make the daily a half size card and mini city another half next to it
-     so its a large circles card and the two half width cards under"). The daily's card at half width beside
-     the daily's own, under the circles card: one door, Visit Mini City, and no other words (Zoe: no eyebrow, no name, no wash), over the city ITSELF as
-     the card's background (Zoe: "make the mini view the full card background"), your Mini out walking it by
-     itself, the camera on it (the game's `?watch`, which writes nothing a visit keeps). The window is the live game in a frame, made once the card is on screen and paused
-     whenever it is off it (`{tria: watch, on}`); it gets the same init as a visit (cityInit), so the Minis are
-     everyone's own. The node lives for the page, outside Discover's repainted body (#discover-pair), because
-     a frame taken out of the page and put back loads again. The whole card goes in, as the daily's does. */
-  let cityCardDrop = null;
-  function cityCardEl() {
-    cityCardDrop?.();
-    const el = document.createElement('section');
-    el.className = 'daily-card city-card';
-    el.innerHTML =
-      // no words over the city but the pill's (Zoe): the stretched link is still the whole card
-      `<a class="daily-open" href="${CITY_HOME}" aria-label="Mini City"></a>` +
-      `<div class="city-card-window" aria-hidden="true"></div>` +
-      `<div class="daily-foot"><a class="daily-answer publish-fill" href="${CITY_HOME}" tabindex="-1">Visit Mini City</a></div>`;
-    const win = el.querySelector('.city-card-window');
-    /* THE STILL (Zoe, 2026-12-12: "audit ... load times"): the city as this card last showed it, which the game
-       keeps (keepWatch, triacity.watch.<id>), laid in at once while the frame boots behind it; the next watch walks on
-       from that spot, so the city fades up over itself. Only a recent one (the light moves on), and only one that
-       fills the card: it's drawn at its own size, its Mini where the live camera puts it (50% 42%, camTarget) */
-    let still = null;
-    try {
-      const k = JSON.parse(localStorage.getItem('triacity.watch.' + (Store.currentUser()?.id || 'local')) || 'null');
-      if (k && typeof k.still === 'string' && k.still.startsWith('data:image/png') && Date.now() - k.at < 2 * 3600e3) still = k;
-    } catch { /* none kept */ }
-    const lay = () => {
-      if (!still || still.w < win.clientWidth - 1 || still.h < win.clientHeight - 1) return;
-      win.style.backgroundImage = `url(${still.still})`;
-      win.style.backgroundSize = `${still.w}px ${still.h}px`;
-      still = null;
-    };
-    let frame = null, on = false, soon = 0;
-    const post = (m) => { try { frame?.contentWindow?.postMessage(m, location.origin); } catch { /* going */ } };
-    const onMsg = (e) => {
-      if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
-      const m = e.data;
-      if (!m || typeof m !== 'object') return;
-      if (m.cd === 'ready') cityInit(post);
-      else if (m.cd === 'live') { win.classList.add('is-live'); post({ tria: 'watch', on }); }
-    };
-    const mount = () => {
-      if (frame || !el.isConnected) return;
-      frame = document.createElement('iframe');
-      frame.className = 'city-card-frame';
-      frame.tabIndex = -1;
-      frame.setAttribute('aria-hidden', 'true');
-      frame.src = 'games/triacity/index.html?watch';
-      window.addEventListener('message', onMsg);
-      win.appendChild(frame);
-    };
-    // made once it's on screen, a beat after, so Discover's own first paint goes first
-    const io = 'IntersectionObserver' in window ? new IntersectionObserver(([en]) => {
-      if (!el.isConnected) return;
-      on = en.isIntersecting;
-      if (on && !frame) { lay(); clearTimeout(soon); soon = setTimeout(mount, 350); }
-      post({ tria: 'watch', on });
-    }) : null;
-    if (io) io.observe(el); else { on = true; setTimeout(() => { lay(); mount(); }, 350); }
-    cityCardDrop = () => { clearTimeout(soon); io?.disconnect(); window.removeEventListener('message', onMsg); cityCardDrop = null; };
-    return el;
   }
   /* THE NAMES MOVE AS A MOMENT'S SONG TITLE DOES (runTune): still for a
      beat at the start of every pass, then on at an easy reading pace, a copy
@@ -21124,6 +21199,14 @@
       wake();
     };
     window.addEventListener('resize', onResize);
+    // Its own box too (2026-12-29): on an unfolding Duo the sidebar takes its
+    // column AFTER the window's resize, and the hairlines were left stretched
+    // off their circles.
+    const boxWatch = new ResizeObserver(() => {
+      const box = fieldEl.getBoundingClientRect();
+      if (Math.abs(box.width - W) > 0.5 || Math.abs(box.height - H) > 0.5) onResize();
+    });
+    boxWatch.observe(fieldEl);
     // A scheme change: the inks and the hairline are re-lit for the new paper,
     // once it has landed (SCHEME_SETTLE: read at the event, --bg is still the
     // old scheme's, and every disc was laid solid on the wrong paper).
@@ -21151,6 +21234,7 @@
       cancelAnimationFrame(raf);
       raf = 0;
       window.removeEventListener('resize', onResize);
+      boxWatch.disconnect();
       mq?.removeEventListener?.('change', onScheme);
       document.body.classList.remove('circles-live');
     };
@@ -22345,12 +22429,6 @@
     // so they never raise an unlock or join the welcome.
     { key: 'bat', name: 'Bat', free: true, how: 'Happy Halloween.', got: 'Happy Halloween.',
       art: '<g transform="translate(8.4 9.2) scale(1.3)"><path class="cb" d="M12 8.6H11.6L10.6 7L10 10.2C8.5 8.6 5.5 7.8 2.5 9C4 10 4.6 11.6 4.3 13.4C5.8 12.8 7.2 13.2 8 14.4C9 13.6 10.4 13.9 11 15.6L12 17L13 15.6C13.6 13.9 15 13.6 16 14.4C16.8 13.2 18.2 12.8 19.7 13.4C19.4 11.6 20 10 21.5 9C18.5 7.8 15.5 8.6 14 10.2L13.4 7L12.4 8.6Z"/></g><g transform="translate(-2 2)"><path class="cf" d="M38.5 5.7C38.64 8.12 39.74 9.36 42.3 9.5C39.74 9.64 38.64 10.88 38.5 13.3C38.36 10.88 37.26 9.64 34.7 9.5C37.26 9.36 38.36 8.12 38.5 5.7Z"/><circle class="cf" cx="32.2" cy="5.6" r="1.1"/></g><g transform="translate(2 -2)"><circle class="cf" cx="9.5" cy="38.5" r="1.9"/><path class="cf" d="M15.4 40L16.03 41.53L17.68 41.66L16.43 42.73L16.81 44.34L15.4 43.48L13.99 44.34L14.37 42.73L13.12 41.66L14.77 41.53Z"/></g>' },
-    // Christmas's Santa hat (Zoe, 2026-12-20: "add a santa hat tria charm like our bat"), free as the
-    // bat is. Three solid parts, as the sprout is (Zoe: "redesign and simplify make it on brand"): a
-    // leaning cone whose tip hooks over onto the pom-pom, and the fur band a bar under it. Offered only
-    // once santa-charm.sql has run (`ready`, Store.santaCharmReady): charms_valid refuses it until then.
-    { key: 'santa', name: 'Santa hat', free: true, ready: () => Store.santaCharmReady(), how: 'Merry Christmas.', got: 'Merry Christmas.',
-      art: '<g transform="translate(7.4 8.8) scale(1.3)"><path class="cb" d="M5.5 14C6.5 9.5 9 6 13 4.8C15.6 4 18 5.4 19.6 8.6C17 8 15.6 10 15.8 14Z"/><circle class="cb" cx="19.8" cy="10.8" r="1.6"/><rect class="cb" x="4.4" y="16.6" width="12.6" height="1.4" rx=".7"/></g><g transform="translate(-2 2)"><path class="cf" d="M38.5 5.7C38.64 8.12 39.74 9.36 42.3 9.5C39.74 9.64 38.64 10.88 38.5 13.3C38.36 10.88 37.26 9.64 34.7 9.5C37.26 9.36 38.36 8.12 38.5 5.7Z"/><circle class="cf" cx="32.2" cy="5.6" r="1.1"/></g><g transform="translate(2 -2)"><circle class="cf" cx="9.5" cy="38.5" r="1.9"/><path class="cf" d="M15.4 40L16.03 41.53L17.68 41.66L16.43 42.73L16.81 44.34L15.4 43.48L13.99 44.34L14.37 42.73L13.12 41.66L14.77 41.53Z"/></g>' },
     // Mini City's animals, offered once animal-charms.sql has run (Store.animalCharmsReady)
     ...CITY_ANIMALS.map(([key, name, a]) => ({ key, name, a, city: true, pix: true, ready: () => Store.animalCharmsReady(),
       how: `Spot ${a} in Mini City.`, got: `You spotted ${a} in Mini City.`, art: pixArt(PIX_ART[key]), sil: pixArt(PIX_ART[key], true) })),
@@ -22370,9 +22448,70 @@
      own media folder (Store's isSticker). No trims and no edge: a sticker
      is worn as it is. Up to fifty are held (STICKER_MAX, below). */
   const isCustomCharm = (key) => typeof key === 'string' && key.startsWith('i:');
+  /* THE CYBERDEFENSE CHARM (Zoe, 2026-12-30: "add a cyberdefense high score
+     charm that automatically shows the users high score"). Your best, in waves
+     held, on a plate with the game's cut corners, solid in your heart's colour
+     as every Tria charm is, with the same four trims tucked in the two cuts.
+     THE KEY CARRIES THE SCORE ('cd:34'), because a face is seen by people who
+     can't read your runs (game_runs is you and your friends), and so nothing
+     more is fetched to draw one. A better run rewrites it (syncCyberCharm).
+     The digits are the game's blocks, drawn as a path so they need no font,
+     in the paper's colour. Earned by the first wave held; 'cd:0' is only the
+     picker's locked tile. Offered once cyber-charm.sql has run. */
+  const CYBER_DIGITS = ['111101101101111','010110010010111', '111001111100111', '111001111001111', '101101111001001',
+    '111100111001111', '111100111101111', '111001001001001', '111101111101111','111101111001111'];
+  function cyberArt(waves) {
+    const said = String(waves);
+    const cols = said.length * 4 - 1;
+    const s = Math.min(4, 33 / cols);
+    const x0 = 24 - cols * s / 2, y0 = 24 - 2.5 * s;
+    const at = (v) => +v.toFixed(2);
+    let d = '';
+    [...said].forEach((ch, i) => {
+      [...CYBER_DIGITS[+ch]].forEach((on, k) => {
+        if (on === '1') d += `M${at(x0 + (i * 4 + k % 3) * s)} ${at(y0 + Math.floor(k / 3) * s)}h${at(s)}v${at(s)}h-${at(s)}z`;
+      });
+    });
+    return `<g transform="translate(2.4 2.4) scale(.9)"><path class="cb" d="M6.9 8.9H35.6L43.1 16.4V37.1A2 2 0 0 1 41.1 39.1H12.4L4.9 31.6V10.9A2 2 0 0 1 6.9 8.9Z"/>` +
+      `<path style="fill:var(--bg,#fff)" d="${d}"/>` +
+      '<g transform="translate(2.6 -2.6)"><path class="cf" d="M38.5 5.7C38.64 8.12 39.74 9.36 42.3 9.5C39.74 9.64 38.64 10.88 38.5 13.3C38.36 10.88 37.26 9.64 34.7 9.5C37.26 9.36 38.36 8.12 38.5 5.7Z"/><circle class="cf" cx="32.2" cy="5.6" r="1.1"/></g>' +
+      '<g transform="translate(-2.6 2.6)"><circle class="cf" cx="9.5" cy="38.5" r="1.9"/><path class="cf" d="M15.4 40L16.03 41.53L17.68 41.66L16.43 42.73L16.81 44.34L15.4 43.48L13.99 44.34L14.37 42.73L13.12 41.66L14.77 41.53Z"/></g></g>';
+  }
+  const isCyberCharm = (key) => typeof key === 'string' && /^cd:\d{1,6}$/.test(key);
+  const cyberWaves = (key) => (isCyberCharm(key) ? +key.slice(3) : 0);
+  const wavesSaid = (n) => `${n} ${n === 1 ? 'wave' : 'waves'}`;
+  const cyberCharm = (n) => ({ key: `cd:${n}`, name: 'High score', cyber: true, waves: n,   // (CyberDefense is wider than a tile)
+    how: 'Hold a wave in CyberDefense.', got: `You held ${wavesSaid(n)} in CyberDefense.`, art: cyberArt(n) });
   const charmOf = (key) => isCustomCharm(key)
     ? { key, name: 'Your charm', custom: true, got: 'Your own charm.' }
+    : isCyberCharm(key) ? cyberCharm(cyberWaves(key))
     : (CHARMS.find(c => c.key === key) || null);
+  /* Your best: this phone's (the number the game itself shows), the account's
+     runs, and what you already wear, so it never goes down. */
+  let cyberRuns = { who: '', best: 0 };   // the account's, once asked
+  function cyberBest() {
+    const u = Store.currentUser();
+    if (!u) return localBest('cyberdefense');
+    return Math.max(localBest('cyberdefense'), cyberRuns.who === u.id ? cyberRuns.best : 0,
+      ...(u.charms || []).map(cyberWaves));
+  }
+  /* A worn one follows your best: asked after each run and at the first look
+     of a launch (a better run on another phone). Quiet, and a write that fails
+     is made again at the next of either. */
+  async function syncCyberCharm() {
+    const u = Store.currentUser();
+    if (!u || !Store.charmsReady() || !Store.cyberCharmReady()) return;
+    if (cyberRuns.who !== u.id) {
+      const n = await Store.bestRun('cyberdefense').catch(() => null);
+      if (n !== null) cyberRuns = { who: u.id, best: n };
+    }
+    const now = Store.currentUser();
+    if (!now || now.id !== u.id) return;
+    const best = cyberBest(), worn = now.charms || [];
+    if (!worn.some(k => isCyberCharm(k) && cyberWaves(k) < best)) return;
+    const res = await Store.updateCharms(worn.map(k => (isCyberCharm(k) ? `cd:${best}` : k)));
+    if (res.ok && !sheetOpen) repaintOwnCharms();
+  }
   /* ONE DRAWING PER CHARM (2026-11-12). Charms ride every byline in a feed
      now (Zoe: "add everyone's charms ... keep syntax clean for loading"), so
      a line charm's paths are written ONCE, in a sprite at the foot of the
@@ -22417,8 +22556,10 @@
   function charmSvg(key, cls, who, sil) {
     const c = charmOf(key);
     if (!c) return '';
-    if (!c.custom) drawCharmSprite();
-    const art = c.custom
+    if (!c.custom && !c.cyber) drawCharmSprite();
+    const art = c.cyber
+      ? c.art.replace(/class="(cl|cb|cf)"/g, (_, k) => CHARM_INK[k])   // its own number, so not in the sprite
+      : c.custom
       ? `<image href="${esc(sizedSrc(Store.stickerUrl(key), 120))}" x="2" y="2" width="44" height="44" preserveAspectRatio="xMidYMid meet"/>`
       : `<use href="#tria-charm-${c.key}${sil && c.sil ? '-sil' : ''}"/>`;
     const ink = !c.custom && !c.pix && who ? charmInk(who) : '';
@@ -22523,8 +22664,12 @@
       repeat: mine.some(p => p.type === 'song'),
     };
     const found = foundAnimals(me);
-    return CHARMS.filter(c => has[c.key] || (c.city && charmOffered(c) && found.includes(c.key))).map(c => c.key);  // never a free one: nothing to celebrate
+    const waves = Store.cyberCharmReady() ? cyberBest() : 0;
+    return [...CHARMS.filter(c => has[c.key] || (c.city && charmOffered(c) && found.includes(c.key))).map(c => c.key),  // never a free one: nothing to celebrate
+      ...(waves ? [`cd:${waves}`] : [])];
   }
+  // How a charm is kept in the seen list: CyberDefense's is one charm whatever its score, so a new best is no new unlock.
+  const charmSeenKey = (k) => (isCyberCharm(k) ? 'cd' : k);
   /* AN ANIMAL SPOTTED in Mini City (2026-12-20): a tap on it there says
      `{cd: found}`, and like Mutuals it is a mark on the device
      (`tria:found:<id>`), set the moment it happens. The first time, its
@@ -22572,7 +22717,7 @@
     } catch { return null; }
   }
   function setCharmsSeen(me, list) {
-    try { localStorage.setItem(CHARMS_SEEN + me, JSON.stringify([...new Set(list)])); } catch {}
+    try { localStorage.setItem(CHARMS_SEEN + me, JSON.stringify([...new Set(list.map(charmSeenKey))])); } catch {}
   }
   // Earned now, celebrated here before, or worn: any of the three is held.
   function charmsHeld() {
@@ -22586,6 +22731,7 @@
      you are reading: never over an editor, a composer or a field holding the
      caret. One sheet at a time; the next unlock waits for the next look. */
   let charmsLive = false;
+  let cyberLooked = '';   // whose runs this launch has asked for
   let charmTimer = null;
   function noticeCharmsSoon(wait = 1400) {
     clearTimeout(charmTimer);
@@ -22602,6 +22748,12 @@
     const me = Store.session();
     const u = Store.currentUser();
     if (!me || !u) return;
+    // Your runs first, once a launch, so an old best on a new phone is part of the baseline.
+    if (Store.cyberCharmReady() && cyberLooked !== u.id) {
+      cyberLooked = u.id;
+      syncCyberCharm().then(noticeCharms, noticeCharms);
+      return;
+    }
     const earned = charmsEarned();
     const worn = u.charms || [];
     const seen = charmsSeen(me);
@@ -22610,7 +22762,7 @@
       if (earned.length && !worn.length) openCharmWelcome(earned);
       return;
     }
-    const next = earned.find(k => !seen.includes(k));
+    const next = earned.find(k => !seen.includes(charmSeenKey(k)));
     if (!next) return;
     setCharmsSeen(me, [...seen, next]);
     openCharmUnlock(next);
@@ -22701,14 +22853,15 @@
     const me = Store.currentUser();
     if (!me) return;
     const held = charmsHeld();
-    let worn = (me.charms || []).slice();
+    const waves = cyberBest();
+    let worn = (me.charms || []).map(k => (isCyberCharm(k) ? `cd:${waves}` : k));
     let stickers = stickerOrder([...stickersSeen(me.id), ...worn]);
     const gone = new Set();
     const stickerSheet = nativeShell() && !!window.Capacitor?.isPluginAvailable?.('TriaSticker');
     // your Mini as a charm (MY MINI AS A CHARM) is a sticker named for what it is
     const miniK = () => miniCharmKept(me.id)?.k || '';
     const tile = (c) => {
-      const has = c.custom || held.includes(c.key);
+      const has = c.custom || (c.cyber ? c.waves > 0 : held.includes(c.key));
       return `<button type="button" class="charm-tile${has ? '' : ' charm-tile--locked'}" data-charm="${esc(c.key)}"` +
           (has ? ` aria-pressed="${worn.includes(c.key)}"` : ' disabled') + `>` +
         (has ? svgIcon('check', 'charm-tile-check') : '') +
@@ -22724,6 +22877,7 @@
       head:
         `<p class="charm-pick-hint">Wear up to two on your photo.</p>` +
         `<div class="charm-grid">${CHARMS.filter(c => !c.city && charmOffered(c)).map(tile).join('')}` +
+          (Store.cyberCharmReady() ? tile(cyberCharm(waves)) : '') +
           stickers.map(k => tile(charmOf(k))).join('') +
           `<button type="button" class="charm-tile charm-tile--mini">` +
             `<span class="charm-add-face is-drawing"></span>` +
@@ -22754,7 +22908,7 @@
         const syncMini = () => { miniTile.hidden = !!miniK() && stickers.includes(miniK()); };
         syncMini();
         // drawn as the sheet opens: { mini, src }, 'none' without a Mini, null if it failed
-        const miniDrawn = myMini().then(m => (m ? miniFace(m, null, 'charm').then(src => (src ? { mini: m, src } : null)) : 'none'), () => null);
+        const miniDrawn = myMini().then(m => (m ? cityCharm(m).then(src => (src ? { mini: m, src } : null)) : 'none'), () => null);
         miniDrawn.then((f) => {
           if (!miniTile.isConnected) return;
           miniFaceEl.classList.remove('is-drawing');
@@ -23522,7 +23676,7 @@
         (place ? `<input type="search" id="discover-search" hidden tabindex="-1" aria-hidden="true">` : '') +
         `<nav class="discover-chips" id="discover-chips" aria-label="Trending tags"></nav>` +
         `<div class="discover-body" id="discover-body"></div>` +
-        // THE PAIR, under the circles card: the daily and Mini City at half width (cityCardEl)
+        // THE PAIR, under the circles card: the daily, alone (Mini City's card is My Circle's, homeCardEl)
         `<div class="discover-pair" id="discover-pair" hidden></div>` +
         // THE SQUARE (Store.square): its own box under the body, never inside
         // its innerHTML, so a repaint up there (a join, a pull) diffs these
@@ -23879,7 +24033,7 @@
       // The markup is the description of what changed, so it signs the paint;
       // a person's row carries a tie, so their friendStatus is in it too.
       // No Explore circles card since 2026-12-23 (Zoe: "remove the circles card from discover"): Circles is
-      // on the Moments rail (railPlacesHtml). circlesCardHtml is kept, unused.
+      // on My Circle (circlesWindow). circlesCardHtml is kept, unused.
       // SIGNED OUT, A CARD, not a sentence with a link in it (2026-11-08,
       // the sweep: "change oddly placed cta links into cards or buttons"):
       // the two doors as two even pills.
@@ -30958,8 +31112,8 @@
      of the whole face box, so the charms ride the rim as it grows), with the
      name under it and a row a charm saying what each one is. Then simplified
      the same day (Zoe: "no opacity and sparkles, simpllify it all"): solid
-     paper, no lit charm, no stars, no pull. A tap, the x or Escape flies it
-     home. It locks the page, so native chrome stands down (`overlaid`), and
+     paper, no lit charm, no stars, no pull. The x or Escape flies it home
+     (a tap anywhere did until 2026-12-30). It locks the page, so native chrome stands down (`overlaid`), and
      route() takes it down at once. The audit (Zoe: "make sure its on brand"):
      the person's wash shows behind it as on their page, the name is the
      profile head's upright serif, the bare x is the Moments viewer's, the
@@ -30975,20 +31129,20 @@
     word: (n) => `${n} posted for the first time.`, mutual: (n) => `${n} shared Tria with a friend.`,
     joined: (n) => `${n} joined a circle.`, founder: (n) => `${n} started a circle.`,
     sunny: (n) => `${n} answered the daily.`, repeat: (n) => `${n} shared a song.`,
-    bat: () => 'Happy Halloween.', santa: () => 'Merry Christmas.',
+    bat: () => 'Happy Halloween.',
   };
   // The same, said by you in the message that carries it (shareCharm).
   const CHARM_SENT_LINE = {
     word: 'I posted for the first time.', mutual: 'I shared Tria with a friend.',
     joined: 'I joined a circle.', founder: 'I started a circle.',
     sunny: 'I answered the daily.', repeat: 'I shared a song.', bat: 'Happy Halloween.',
-    santa: 'Merry Christmas.',
   };
   const faceCharmLine = (k, u, self) => {
     const c = charmOf(k);
     if (self) return c.custom ? 'Your sticker.' : c.got;
     const n = u.name || `@${u.username}`;
     if (c.custom) return `${n}’s sticker.`;
+    if (c.cyber) return `${n} held ${wavesSaid(c.waves)} in CyberDefense.`;
     if (c.city) return `${n} spotted ${c.a} in Mini City.`;
     return FACE_CHARM_LINE[k] ? FACE_CHARM_LINE[k](n) : c.how;
   };
@@ -31070,12 +31224,22 @@
       } catch {}
     }
     el.querySelector('.fv-close').focus({ preventScroll: true });
+    // A charm that is their Mini or Kin comes to life once the face has landed
+    // (the city's page is a heavy one to open mid flight).
+    // (the city's page is a heavy one to open mid flight; whose it is, is asked
+    // at once).
+    const lives = [];
+    const landed = new Promise((ok) => setTimeout(ok, start ? 500 : 0));
+    face.querySelectorAll('.charm--worn').forEach((n, i) => {
+      if (charmOf(charms[i])?.custom) lives.push(liveCharm(charms[i], u, n, landed));
+    });
 
     let closing = false;
     const close = (instant) => {
       if (closing) return;
       closing = true;
       faceView = null;
+      lives.forEach(off => off());   // a sticker again for the flight home
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
       const unhide = () => { from.style.visibility = ''; };
@@ -31106,11 +31270,13 @@
     const onKey = (e) => { if (e.key === 'Escape' && !sheetOpen) close(); };
     document.addEventListener('keydown', onKey);
 
-    // A charm's button does its one thing; any other tap goes home.
+    // A charm's button does its one thing, a live charm answers for itself
+    // (liveCharm), and only the x goes home (Zoe, 2026-12-30: "when I tap my or
+    // someone elses pfp tapping shouldnt make it go away").
     el.addEventListener('click', (e) => {
+      if (e.target.closest('.fv-close')) { close(); return; }
       const b = e.target.closest('.fv-act');
-      if (!b) { close(); return; }
-      if (b.dataset.busy) return;
+      if (!b || b.dataset.busy) return;
       if (b.dataset.act === 'share') shareCharm(b, u);
       else saveCharm(b);
     });
@@ -31140,7 +31306,8 @@
     const c = charmOf(key);
     const art = c.art.replace(/class="(cl|cb|cf)"/g, (_, k) => CHARM_INK[k]);
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="512" height="512" ` +
-      `style="color:${ink}"><defs>${charmWeave()}</defs>${art}</svg>`;
+      // (--bg is the CyberDefense charm's digits: an image can't read the page's)
+      `style="color:${ink};--bg:${getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#fff'}"><defs>${charmWeave()}</defs>${art}</svg>`;
     return new Promise((ok, no) => {
       const img = new Image();
       img.onload = () => {
@@ -31220,7 +31387,7 @@
     sendPictureSheet({
       title: c.custom ? 'Send your sticker' : 'Send your charm',
       photo: async () => paperCard(await picture()),
-      text: c.custom ? '' : (CHARM_SENT_LINE[key] || (c.city ? `I spotted ${c.a} in Mini City.` : '')),
+      text: c.custom ? '' : (CHARM_SENT_LINE[key] || (c.cyber ? `I held ${wavesSaid(c.waves)} in CyberDefense.` : c.city ? `I spotted ${c.a} in Mini City.` : '')),
       failed: c.custom ? 'Couldn’t send that sticker.' : 'Couldn’t send that charm.',
       items: [{ label: 'More ways to share', icon: 'send', run: () => sharePictureOut(picture, u, 'tria-charm', c.custom ? 'Couldn’t share that sticker.' : 'Couldn’t share that charm.') }],
       // A sheet's close lets go of the page; the face is still up under it.
@@ -31337,8 +31504,8 @@
      rises once the maker saves a change, and on your own Mini's card; it
      hands Tria the Mini (`mini`) and its picture (`full`, the 1x sprite,
      waving), and this is the sheet: Post (the composer holding your Mini on
-     your paper), Make it my photo (MY MINI AS MY FACE's own way, so there is
-     one), More ways to share, then your friends to send it to. */
+     your paper), Make it a charm, More ways to share, then your friends to
+     send it to. */
   function openMiniShare({ full, mini }) {
     const me = Store.currentUser();
     if (!me) return;
@@ -31348,9 +31515,7 @@
         try { pendingStill = { ...(await card()) }; go('#/publish'); }
         catch { toast('Couldn’t make that picture.'); }
       } },
-      ...(typeof useMiniAsFace === 'function'
-        ? [{ label: 'Make it my photo', icon: 'profile', run: () => useMiniAsFace(mini) }] : []),
-      ...(typeof useMiniAsCharm === 'function' && Store.charmsReady()
+      ...(Store.charmsReady()
         ? [{ label: 'Make it a charm', icon: 'charm', run: () => useMiniAsCharm(mini) }] : []),
       { label: 'More ways to share', icon: 'send', run: () => sharePictureOut(async () => (await card()).src, me, 'my-mini', 'Couldn’t share your Mini.') },
     ];
@@ -34053,21 +34218,15 @@
       (e) => res({ no: e && e.code === 1 ? 'denied' : 'failed' }),
       { enableHighAccuracy: false, maximumAge: 30 * 60e3, timeout: 15000 }));
   }
-  /* MY MINI AS MY FACE (2026-12-15, Zoe: "build an option to use my mini as
-     my profile image on my profile"). The Mini is drawn only in Mini City's
-     own code, so its face is asked of the city: a frame made out of sight at
-     `?face` (no city, no weather, no loop), `{tria: face, mini, id, bg}` in,
-     `{cd: face, src}` out, a 512 JPEG of its head and shoulders over a fall
-     of YOUR colour (miniFaceBg), then the frame goes. Once uploaded it is an
-     ordinary photo to everyone else.
-
-     IT FOLLOWS YOU on this phone: the face you chose is kept by its URL and
-     what it was drawn from (`tria:mini-face:<id>`), and while your avatar is
-     still that URL, a Mini saved in the city or a new Theme draws and uploads
-     it again (refreshMiniFace). A photo picked after it ends that. */
-  const MINI_FACE_KEY = (id) => 'tria:mini-face:' + id;
-  const miniFaces = new Map();   // what a face was drawn from -> a promise of it, this session
-  const faceKeyOf = (mini, bg) => JSON.stringify([mini, bg]);
+  /* A CHARM DRAWN BY THE CITY. A Mini and a Kin are drawn only in Mini City's
+     own code, so their charms are asked of the city: a frame made out of sight
+     at `?face` (no city, no weather, no loop), `{tria: charm, mini, id}` or
+     `{tria: kincharm, mini: <the Kin>}` in, the same word back with `src`, a
+     PNG, then the frame goes. (A Mini could be your profile photo too, from
+     2026-12-15 until Zoe took it out on 2026-12-30; a photo made then is an
+     ordinary photo and stays until you change it.) */
+  const cityCharms = new Map();   // what a charm was drawn from -> a promise of it, this session
+  const faceKeyOf = (mini, how) => JSON.stringify([mini, how]);
   // yours, the newer of this phone's (the city keeps it, same origin) and the account's
   function myMini() {
     const me = Store.currentUser();
@@ -34081,22 +34240,9 @@
       return here ? here.mini : null;
     }, () => (here ? here.mini : null));
   }
-  // the fall behind it: your colour, lit at the top; Tria's ramp for Tria's own
-  // or a photo's; a quiet paper grey for None
-  function miniFaceBg(me) {
-    const a = me && accentOf(me.accent);
-    if (a) {
-      const c = cssToRgb(a.hex), lit = (v) => Math.round(v + (255 - v) * 0.3).toString(16).padStart(2, '0');
-      return ['#' + lit(c.r) + lit(c.g) + lit(c.b), a.hex];
-    }
-    if (me && me.accent === 'none') return ['#f1efea', '#d9d6cf'];
-    return ['#33d4d6', '#00cc9e'];
-  }
-  // `kind` 'charm' asks for the Mini as a charm instead (charmShot: head and
-  // shoulders on nothing, no `bg`), the same frame and the same bridge
-  function miniFace(mini, bg, kind = 'face') {
-    const key = kind + faceKeyOf(mini, bg);
-    if (miniFaces.has(key)) return miniFaces.get(key);
+  function cityCharm(mini, kind = 'charm') {
+    const key = kind + JSON.stringify(mini);
+    if (cityCharms.has(key)) return cityCharms.get(key);
     const job = new Promise((resolve) => {
       const frame = document.createElement('iframe');
       frame.className = 'mini-face-frame';
@@ -34116,7 +34262,7 @@
         const m = e.data;
         if (!m || typeof m !== 'object') return;
         if (m.cd === 'ready') {
-          try { frame.contentWindow.postMessage({ tria: kind, mini, id: Store.currentUser()?.id || 'me', bg }, location.origin); } catch { finish(null); }
+          try { frame.contentWindow.postMessage({ tria: kind, mini, id: Store.currentUser()?.id || 'me' }, location.origin); } catch { finish(null); }
         } else if (m.cd === kind) finish(typeof m.src === 'string' && m.src.startsWith('data:image/png') ? m.src : null);
       };
       timer = setTimeout(() => finish(null), 12000);
@@ -34124,75 +34270,125 @@
       frame.src = 'games/triacity/index.html?face';
       document.body.appendChild(frame);
     });
-    miniFaces.set(key, job);
-    job.then((src) => { if (!src) miniFaces.delete(key); });   // a failure is asked again next time
+    cityCharms.set(key, job);
+    job.then((src) => { if (!src) cityCharms.delete(key); });   // a failure is asked again next time
     return job;
   }
-  function miniFaceKept(me) {
-    if (!me || !me.avatar) return null;
-    try {
-      const k = JSON.parse(localStorage.getItem(MINI_FACE_KEY(me.id)) || 'null');
-      return k && k.url === me.avatar ? k : null;
-    } catch { return null; }
-  }
-  // after a Mini face is saved: the avatar it became, and what it was drawn from
-  function keepMiniFace(key) {
-    const me = Store.currentUser();
-    if (!me || !me.avatar) return;
-    try { localStorage.setItem(MINI_FACE_KEY(me.id), JSON.stringify({ url: me.avatar, key })); } catch { /* private */ }
-  }
-  function forgetMiniFace() {
-    const me = Store.currentUser();
-    if (me) try { localStorage.removeItem(MINI_FACE_KEY(me.id)); } catch { /* private */ }
-  }
-  // the face follows the Mini and the Theme, while it is still your face
-  function refreshMiniFace(mini) {
-    const me = Store.currentUser();
-    const kept = miniFaceKept(me);
-    if (!kept) return;
-    (mini && typeof mini === 'object' ? Promise.resolve(mini) : myMini()).then((m) => {
-      if (!m) return;
-      const bg = miniFaceBg(me), key = faceKeyOf(m, bg);
-      if (key === kept.key) return;
-      return miniFace(m, bg).then((src) => {
-        // still the face to replace? a photo may have landed while it drew
-        if (!src || !miniFaceKept(Store.currentUser())) return;
-        return Store.updateAvatar(src).then((r) => {
-          if (!r.ok) return;
-          keepMiniFace(key);
-          syncThemeIcon();
-          paintBrandBand();
-        });
-      });
-    }).catch(() => {});
-  }
-  // Your Mini, made your face, whole: drawn, uploaded, kept to follow, the
-  // band and icon after it, said in a toast. `mini` null means yours
-  // (myMini). Resolves true or false on every path. Mini City's Share sheet
-  // calls it (Make it my photo); Edit profile holds its face for Save instead.
-  async function useMiniAsFace(mini) {
-    try {
-      const me = Store.currentUser();
-      if (!me) return false;
-      const m = mini && typeof mini === 'object' ? mini : await myMini();
-      if (!m) { toast('Make your Mini first.'); return false; }
-      const bg = miniFaceBg(me), src = await miniFace(m, bg);
-      if (!src) { toast('Couldn’t draw your Mini, try again.'); return false; }
-      const r = await Store.updateAvatar(src);
-      if (!r.ok) { toast(r.error); return false; }
-      keepMiniFace(faceKeyOf(m, bg));
-      syncThemeIcon();
-      paintBrandBand();
-      toast('Your Mini is your photo now.');
-      return true;
-    } catch {
-      return false;
+
+  /* THE LIVE CHARM (2026-12-30, Zoe: "on the larger pfp view, if someone uses
+     their mini or kin as a charm make the charm interactive and reactive to
+     taps like they are on the actual mini city"). On the held up face a
+     charm that is their Mini or a Kin of theirs comes to life where it sits: a
+     see-through `?live` frame of the city lies over it, drawn in the same
+     pixels, and a tap waves, pets or belly rubs by the city's own code. The
+     frame takes no touches (`.fv-live-tap`, a button over the charm alone,
+     does).
+     WHOSE: a charm is only a sticker's PNG, with nothing to say it is a Mini.
+     Your own is known by what this phone kept when it made it; any other is
+     one only if it is on the city's grid (cityDrawn), and then the city lays
+     it over their Mini and Kin and says which it is, or that it is neither
+     (`art`), and gives the picture itself a little life. */
+  // every 6px block one colour: a charm drawn 12 to the pixel (a bust can
+  // stand on a half pixel), never a photo's sticker
+  async function cityDrawn(src) {
+    const img = new Image();
+    img.src = src;
+    await img.decode();
+    const W = img.naturalWidth;
+    if (!W || W !== img.naturalHeight || W % 12 || W > 1800) return false;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = W;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const px = new Uint32Array(g.getImageData(0, 0, W, W).data.buffer);
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+      if (px[y * W + x] !== px[(y - y % 6) * W + x - x % 6]) return false;
     }
+    return true;
+  }
+  // { mini, kins, sure, src } for the city, or null when it can't be one
+  async function charmLife(key, u) {
+    const me = Store.currentUser(), mine = !!me && me.id === u.id;
+    let home = null;
+    if (mine) try { home = JSON.parse(localStorage.getItem('triacity.home.' + me.id) || 'null'); } catch { /* none */ }
+    const homes = await cardCityAsk().homes.catch(() => null);
+    const acc = homes && homes.find(h => h.id === u.id);
+    // (an account's home has no Kin until kin.sql is run: this phone's stay)
+    if (acc && (!home || (acc.at || 0) > (+home.at || 0))) home = { ...acc, kin: acc.kin || (home && home.kin) };
+    const kins = home && home.kin && Array.isArray(home.kin.list) ? home.kin.list.filter(k => k && typeof k === 'object') : [];
+    if (mine && home) {
+      if (home.mini && miniCharmKept(me.id)?.k === key) return { mini: home.mini, kins: [], sure: true };
+      const kept = kinCharmsKept(me.id), kin = kins.find(k => kept[k.id]?.k === key);
+      if (kin) return { mini: null, kins: [kin], sure: true };
+    }
+    const src = await stickerData(key);
+    return (await cityDrawn(src)) ? { mini: home && home.mini, kins, sure: false, src } : null;
+  }
+  // `still` is the sticker it stands in for, `landed` a promise of the face at
+  // rest. A tap while it is still waking is kept, and answered as it wakes.
+  // Hands back a way to put it away.
+  function liveCharm(key, u, still, landed) {
+    let early = false;
+    still.style.pointerEvents = 'auto';
+    still.addEventListener('click', () => { early = true; });
+    const spot = document.createElement('span');
+    spot.className = `fv-live ${still.classList.contains('charm--worn-b') ? 'charm--worn-b' : 'charm--worn-a'}`;
+    let frame = null, timer = 0, gone = false;
+    const off = () => {
+      if (gone) return;
+      gone = true;
+      clearTimeout(timer);
+      window.removeEventListener('message', onMsg);
+      still.style.visibility = '';
+      spot.remove();
+    };
+    const post = (m) => { try { frame.contentWindow.postMessage(m, location.origin); } catch { off(); } };
+    let life = null;
+    function onMsg(e) {
+      if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
+      const m = e.data;
+      if (!m || typeof m !== 'object') return;
+      if (m.cd === 'ready') post({ tria: 'live', id: u.id, mine: u.id === Store.currentUser()?.id, ...life });
+      else if (m.cd === 'haptic') { if (m.kind === 'place') hapticTap('LIGHT'); else hapticPick(); }
+      else if (m.cd === 'live') {
+        clearTimeout(timer);
+        if (!['mini', 'kin', 'art'].includes(m.who)) { off(); return; }
+        const tap = document.createElement('button');
+        tap.type = 'button';
+        tap.className = 'fv-live-tap';
+        tap.setAttribute('aria-label', m.who === 'art' ? 'Say hi to this charm' : m.who === 'kin'
+          ? `Pet ${typeof m.name === 'string' && m.name ? m.name.slice(0, 16) : 'this Kin'}`
+          : `Wave at ${u.id === Store.currentUser()?.id ? 'your' : `${u.name || u.username}’s`} Mini`);
+        tap.addEventListener('click', () => post({ tria: 'tap' }));
+        spot.appendChild(tap);
+        // the frame has drawn: let it reach the glass, then the sticker goes
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (gone) return;
+          still.style.visibility = 'hidden';
+          spot.classList.add('is-on');
+          if (early) post({ tria: 'tap' });
+        }));
+      }
+    }
+    Promise.all([charmLife(key, u), landed]).then(([l]) => {
+      if (gone) return;
+      if (!l || !still.isConnected) { off(); return; }
+      life = l;
+      frame = document.createElement('iframe');
+      frame.tabIndex = -1;
+      frame.setAttribute('aria-hidden', 'true');
+      frame.src = 'games/triacity/index.html?live';
+      window.addEventListener('message', onMsg);
+      timer = setTimeout(off, 12000);   // never answered: it stays a sticker
+      spot.appendChild(frame);
+      still.after(spot);
+    }).catch(off);
+    return off;
   }
 
   /* MY MINI AS A CHARM (2026-12-19, Zoe: "make it so I can make my mini a
      charm"). Mini City draws it (charmShot: the head and shoulders on
-     nothing, through miniFace's frame) and it is uploaded as one of your
+     nothing, through cityCharm's frame) and it is uploaded as one of your
      sticker charms, so it is worn, held, deleted and seen by everyone as any
      sticker is, with no new column. The charms picker's My Mini tile makes it
      (gone while you have one), and Mini City's Share sheet has Make it a
@@ -34226,7 +34422,7 @@
     const old = kept && have.includes(kept.k) ? kept.k : null;
     if (old && kept.key === key) return old;
     if (!old && have.length >= STICKER_MAX) { toast('Your charms are full. Delete one to make room.'); return null; }
-    const src = await miniFace(mini, null, 'charm');
+    const src = await cityCharm(mini);
     if (!src) { toast('Couldn’t draw your Mini, try again.'); return null; }
     let k;
     try { k = await Store.uploadSticker(src); } catch { toast('Couldn’t add that charm.'); return null; }
@@ -34310,7 +34506,7 @@
     try { if (localStorage.getItem(MINI_EARNED(u.id))) return; } catch { return; }
     const done = () => { try { localStorage.setItem(MINI_EARNED(u.id), '1'); } catch { /* private */ } };
     if (miniCharmKept(u.id)) { done(); return; }
-    miniFace(mini, null, 'charm').then((src) => {
+    cityCharm(mini).then((src) => {
       if (!src || sheetOpen || Store.currentUser()?.id !== u.id) return;
       done();
       const worn = u.charms || [];
@@ -34376,7 +34572,7 @@
     const old = kept && isCustomCharm(kept.k) && have.includes(kept.k) ? kept.k : null;
     if (old && kept.key === key) return old;
     if (!old && have.length >= STICKER_MAX) { toast('Your charms are full. Delete one to make room.'); return null; }
-    const src = await miniFace(kin, null, 'kincharm');
+    const src = await cityCharm(kin, 'kincharm');
     if (!src) { toast('Couldn’t draw your Kin, try again.'); return null; }
     let k;
     try { k = await Store.uploadSticker(src); } catch { toast('Couldn’t add that charm.'); return null; }
@@ -34422,7 +34618,21 @@
     }
   }
 
-  function cityInit(post) {
+  // `card`: for the card over My Circle's feed, drawn afresh on every visit to the tab, so it reuses the homes and
+  // the lights it asked for in the last ten minutes. A visit to the city always asks again.
+  let cardCity = null;   // { who, at, homes, lights }
+  function cardCityAsk() {
+    const who = Store.session();
+    if (!cardCity || cardCity.who !== who || Date.now() - cardCity.at > 10 * 60e3) {
+      const ask = { who, at: Date.now(), homes: Store.cityHomes(), lights: Store.cityLights() };
+      cardCity = ask;
+      // one that failed isn't kept
+      ask.homes.then((h) => { if (!h && cardCity === ask) cardCity = null; }, () => { if (cardCity === ask) cardCity = null; });
+    }
+    return cardCity;
+  }
+  function cityInit(post, card = false) {
+    const asked = card ? cardCityAsk() : { homes: Store.cityHomes(), lights: Store.cityLights() };
     const meU = Store.currentUser();
     // oldest account first: a home's number in the city is its resident's place in signing up
     // (numbered before blocks are left out, so a number is the same to everyone)
@@ -34445,7 +34655,7 @@
     const lightsOn = (set) => { for (const r of residents) r.on = set.has(String(r.id)); };
     lightsOn(Store.cityLightsSeen());
     let sent = false;
-    Store.cityLights().then((set) => {
+    asked.lights.then((set) => {
       if (!set) return;
       if (meU) set.add(String(meU.id));
       lightsOn(set);
@@ -34468,7 +34678,7 @@
     let kept = false;
     try { kept = !!localStorage.getItem(`triacity.home.${meU ? meU.id : 'local'}`); } catch { /* private */ }
     const later = setTimeout(() => send(null), kept ? 0 : 1000);
-    Store.cityHomes().then((homes) => {
+    asked.homes.then((homes) => {
       clearTimeout(later);
       if (!sent) send(homes);
       else if (homes) {
@@ -34505,8 +34715,7 @@
           const kin = !m.home.kin ? null : typeof m.home.kin === 'object' && JSON.stringify(m.home.kin).length <= 6000 ? m.home.kin : undefined;
           const outfits = Array.isArray(m.home.outfits) && JSON.stringify(m.home.outfits).length <= 6000 ? m.home.outfits : undefined;
           Store.saveHome({ mini: m.home.mini, room: m.home.room, kin, outfits });
-          refreshMiniFace(m.home.mini);   // a face that is your Mini follows it
-          refreshMiniCharm(m.home.mini);  // and so does a charm that is
+          refreshMiniCharm(m.home.mini);  // a charm that is your Mini follows it
           earnMiniCharm(m.home.mini);     // and the first one saved earns it
           refreshKinCharms(kin);          // a Kin that is a charm follows its Kin
         }
@@ -34550,7 +34759,8 @@
         if (typeof m.card !== 'string' || !m.card.startsWith('data:image/jpeg') || m.card.length > 4e6) return;
         openRunShare({ card: m.card, waves: Math.max(0, m.waves | 0), best: !!m.best });
       } else if (m.cd === 'ready') {
-        post({ tria: 'init', best: localBest(g.slug) });
+        // CyberDefense's Best is the charm's number, so the two never disagree
+        post({ tria: 'init', best: g.slug === 'cyberdefense' ? cyberBest() : localBest(g.slug) });
       } else if (m.cd === 'haptic') {
         const kind = GAME_HAPTIC[m.kind];
         const now = performance.now();
@@ -34562,6 +34772,8 @@
         else hapticEvent(kind);
       } else if (m.cd === 'over') {
         Store.saveRun({ game: g.slug, score: m.waves, detail: { kills: m.kills | 0, mined: m.mined | 0 } });
+        // the game keeps a new best before it says so, so a worn charm can follow it now
+        if (g.slug === 'cyberdefense') syncCyberCharm();
       } else if (m.cd === 'exit') {
         leaveTo();
       }
@@ -34802,6 +35014,7 @@
     if (!Store.isAuthed() && (nativeShell() || Store.isRecovering()
                               || Store.pendingProfile() || GUEST_GATE.has(gatePath))) {
       document.body.classList.add('gate');
+      syncSideDock();
       NativeChrome.forgetPages();
       // The signed-out front door is the ACCOUNT FORM, in every shell. It used to
       // be an install-first welcome ("add Tria to your home screen, then sign in
@@ -35067,6 +35280,7 @@
       if (path.startsWith('#/p/')) seekNow();
     });
 
+    syncSideDock();
     nudgeNav();           // installed shells: re-composite the nav's frosted layer
     // Deliberately NO background re-pull here: a refresh landing on the heels of
     // a navigation rebuilds rows under a page the reader has only just been
@@ -35303,6 +35517,7 @@
     const live = () => here() && !typing();                // half-typed comment
     if (!live()) { if (here()) owedPaint = path; return; }
     const paint = () => {
+      syncSideDock();                                      // its rows are the world's too
       owedPaint = null;                                    // screen has caught up
       if (path === '#/') renderFeed();
       else if (path === '#/discover') { if (!discoverRepaint?.(force)) renderDiscover(); }
@@ -35798,6 +36013,22 @@
     Store.syncDrafts().then(pruneDraftClips);   // what another device wrote meanwhile
   });
   window.addEventListener('pagehide', () => liveDraft?.flush(false));
+
+  /* BACKGROUND APP REFRESH (Zoe, 2026-12-29: "just a tiny bit"). iOS wakes the
+     app now and then while it's away and TriaRefresh (AppDelegate.swift) calls
+     this: one ordinary pull, the page repainted while nobody is looking, and the
+     world kept, so opening Tria opens on what's new. No ring, no haptic, no
+     badge. Native waits on the promise, so everything it needs is awaited. */
+  window.triaRefreshBehind = async () => {
+    if (!Store.isAuthed() || document.visibilityState === 'visible') return false;
+    const changed = await Store.refresh();
+    if (changed) await Store.keepNow();
+    const here = herePath();
+    if (!changed && owedPaint !== here) return false;
+    syncNavDot();
+    if (isFeedPage(here) && !offerNewPosts(here)) await showWorld(here, { ring: false });
+    return changed;
+  };
 
   // The boot splash (static HTML in index.html, so it paints before any JS or
   // network). Dismissed once the first view is in — held on screen a beat so a

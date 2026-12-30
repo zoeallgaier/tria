@@ -4,6 +4,22 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Your best is a charm (2026-12-30)
+
+The CyberDefense charm wears your high score and follows it
+([docs/profiles.md](profiles.md)), so `game_runs` is read again, your own best
+only (`Store.bestRun`).
+
+## CyberDefense, live on a card (2026-12-30)
+
+My Circle has a CyberDefense card ([docs/moments.md](moments.md)), and with the Base
+in Mini City it is the way in. **The game's page has a `?watch` of its own**
+(`WATCH`): a built Base (`WATCH_KIT`) holding waves 6 to 10 by itself, round and
+round, mending and reprinting what falls. 30 frames a second, no sound, haptics, menu
+or saves, and it says only `ready` and `live`. It keeps one picture
+(`cyberdefense.watch`, `keepStill`), parks on `{tria: 'watch', on}`, and under Reduce
+Motion it is a still picture.
+
 ## CyberDefense opens straight away (2026-12-27)
 
 Zoe: "remove the card for cyber def just have it open the game." **A tap on its

@@ -19,12 +19,6 @@ lie down straight (`s-lie`), then curl when they fall asleep (`s-sleep`).
 Checked headless in WebKit: 744 drawings asleep (every pattern, wear, body and eyes), none threw, none cut off, and
 every other pose of every breed the same pixel for pixel.
 
-## No Santa hat (2026-12-28)
-
-Zoe: "remove santa hat from kin and minis". Gone from every plan's Wear (`KIN_WEAR`) and from the drawing; a Kin
-kept in one comes back wearing None (`cleanKin`). Where a hat would sit is still worked out on each body (`A.top`,
-a dinosaur's `hat`), unused, for the next one. The Santa hat charm stays.
-
 ## The Goblin (2026-12-28)
 
 Zoe: "add a silly little goblin mythical kin". One breed, so no Breed step: great leaf ears (a bite out of one), a droopy
@@ -40,6 +34,12 @@ colour is the Shorts.
 - **Patterns**: Warts (each on a set spot of it, `warts`, never noise), Belly, Solid. Painted claws are its toenails.
 
 Checked headless in WebKit: 1,231 drawings, none threw, none cut off, and all 243 other breeds the same pixel for pixel.
+
+## No Santa hat (2026-12-28)
+
+Zoe: "remove santa hat from kin and minis". Gone from every plan's Wear (`KIN_WEAR`) and from the drawing; a Kin
+kept in one comes back wearing None (`cleanKin`). Where a hat would sit is still worked out on each body (`A.top`,
+a dinosaur's `hat`), unused, for the next one. The Santa hat charm left on 2026-12-30.
 
 ## The Umbra (2026-12-28)
 
@@ -101,8 +101,12 @@ plated belly (ribs on a Xeno) in place of a dinosaur's bars.
   cute before", "movement was soooo much better on the previous versions", then "undo the sea and eastern chages"). They
   have the water Kin's light and ripple in eight drawings (`kinMyth`, `beat0` to `beat7`), the same drawings underneath.
   **Don't sculpt them**: their charm is the small size, and a ripple that grows toward the tail while the head glides.
-- **The Xeno** (`xeno`, `dinoThero`): a long glossy dome (`xenoDome`, its shine `xenoShine`), a silver grin, the inner jaw
-  when it opens (`xenoInner`), pipes off its back (`xenoPipes`), a jointed tail with a blade (`xenoTail`). The Queen has a
+- **The Xeno** (`xeno`, `dinoThero`): a long glossy dome (`xenoDome`, its shine `xenoShine`), **no eyes** and a small mouth
+  (Zoe, the same day: "remnove mouth and eyes from xeno", then "make mouth smaller with the mouth tongue"): `eyeless` and
+  `small` on its skull (how far along the head the mouth starts; its jaw is only the front of the chin). A short silver
+  grin, and the inner jaw is its tongue, out past the lips when it opens (`xenoInner`). With no eyes or cheeks to pick,
+  the maker's Face step is dimmed for it (`kinEyeless`). A fifth smaller too (Zoe: "resize the xenos to be smaller"):
+  `u` 1.7 for the Drone and 1.9 for the Queen, were 2.1 and 2.3. It has pipes off its back (`xenoPipes`), a jointed tail with a blade (`xenoTail`). The Queen has a
   fan of a crest and is bigger.
 - In the maker a species with sculpted and little ones together (Mythical) keeps the little ones at their own scale.
 
@@ -176,22 +180,23 @@ Butterfly, Moth, Bee, Dragonfly, Firefly and Spider: the same drawings, sizes, p
 Checked headless in WebKit: 9,750 drawings of the bugs, none threw, none cut off; every other breed the same pixel for
 pixel but the Humpback.
 
-## The theropods' open mouths, redrawn (2026-12-28)
+## The dinosaurs' open mouths, redrawn again (2026-12-28)
 
 Zoe: "open mouths of therapods look like ass pls redesign". The mouth was one flat red slab with a square front,
-painted over the lower jaw (a sliver was left) and the tongue, with teeth scattered along it. All six
-theropods, by `gape: true` on their `DINO_SKULL`:
+painted over the lower jaw (a sliver was left) and the tongue, with teeth scattered along it. The six
+theropods first, then every other sculpted dinosaur the same day (Zoe: "yes do the plant eaters and mosasaurus too", and
+the Plesiosaurus with them). Only the pterosaurs differ, with a bill of their own (below):
 
 - **The jaws open on air.** The lining is only the back of the mouth, its edge curving in, darker down the
-  throat; the roof and the floor are lined inside the lips (`lined`), and so is what shows of the neck (`throat`).
-- **The lower jaw is whole and a little deeper**, and the head tips back as it drops, so both halves move.
+  throat; the roof and the floor are lined inside the lips (`lined`), and so is what shows of the neck (`dinoThroat`).
+- **The lower jaw is whole and a little deeper**, and the head tips back as it drops, so both halves move
+  (a Triceratops's less, its frill goes with it). A beak keeps its horn round the lining.
 - **A tongue** lies along the jaw with its tip lifted, shaded like the rest, not flat pink.
-- **The teeth** (`dinoTeeth`) are set on the pixels of the lip's own edge: points along the top at one spacing,
+- **The teeth** (`dinoTeeth`), a meat eater's only (`teeth`, or no `nose`), are set on the pixels of the lip's own edge: points along the top at one spacing,
   a few single ones below between them (none below on one under 2 pixels a unit, the Velociraptor and Archaeopteryx).
-- The plant eaters and the Mosasaurus still have the older mouth; `gape` on a skull would give it this one.
 
-Checked headless in WebKit: 3,466 drawings, none threw, none cut off, and every shut mouth and every
-other Kin the same pixel for pixel.
+Checked headless in WebKit: 3,466 drawings for the theropods and 5,596 for the rest, none threw, none cut off, and
+every shut mouth and every other Kin compared the same pixel for pixel.
 
 ## The water Kin's finish (2026-12-28)
 
@@ -1746,7 +1751,7 @@ pink blush, a warm dark brown outline (`KIN_EDGE` #2a1710, `pixCanvas`'s new
   Tria `makeKinCharm`, `refreshKinCharms`, `useKinAsCharm`,
   `tria:kin-charm:<uid>` keyed by the Kin's id): made by **Charm** on your own
   Kin's card since 2026-12-27 (it was on the card after Done, gone the same day). With two charms on it asks which one
-  it replaces (`wearMadeCharm`, the Mini's too, 2026-12-27). Each charm follows its own Kin; a name isn't
+  it replaces (`wearMadeCharm`, the Mini's too, 2026-12-27). On a held up face it is alive and can be petted (2026-12-30, docs/profiles.md). Each charm follows its own Kin; a name isn't
   drawn, so a rename redraws nothing. **Not built yet**: a My Kin tile in Edit
   profile's Charms, an earned sheet for the first Kin.
 - **On the account** (`supabase/kin.sql`, `Store.probeKin`, `Store.kinReady`):

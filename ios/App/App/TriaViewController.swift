@@ -191,6 +191,10 @@ class TriaViewController: CAPBridgeViewController {
         // isn't opaque, and the controller's own view is what's on screen
         // before the first paint and during a rotation.
         repaper()
+
+        routeWatch = webView?.observe(\.url) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.clearSides() }
+        }
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -206,7 +210,10 @@ class TriaViewController: CAPBridgeViewController {
     /// iPhone held upright.
     private func clearSides() {
         guard #available(iOS 26.0, *), let webView else { return }
-        let safe = view.safeAreaInsets
+        // Mini City runs edge to edge, under the clock and the camera (Zoe,
+        // 2026-12-29: "remove the white/black bar on the side"). The page still
+        // gets the real safe area, and the game keeps its own bar clear with it.
+        let safe = bleeds ? .zero : view.safeAreaInsets
         let sides = UIEdgeInsets(top: 0, left: safe.left, bottom: 0, right: safe.right)
         if webView.obscuredContentInsets != sides { webView.obscuredContentInsets = sides }
         let size = view.bounds.size
@@ -221,6 +228,11 @@ class TriaViewController: CAPBridgeViewController {
         super.viewDidLayoutSubviews()
         clearSides()
     }
+
+    /// A page whose picture is the whole screen: no column beside it. Read off the
+    /// route, which `routeWatch` hears change.
+    private var bleeds: Bool { route == "/games/triacity" }
+    private var routeWatch: NSKeyValueObservation?
 
     /// The paper beside the page, left and right, so it runs edge to edge.
     private let strips = [TriaSideStrip(), TriaSideStrip()]

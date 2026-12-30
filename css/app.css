@@ -1057,7 +1057,7 @@ body.toolbar-live .view { padding-top: 1rem; }
 .toolbar-mark.is-narrowed .wordmark { display: none; }
 .topbar--reading .toolbar-mark { opacity: 0; }
 /* A narrowed feed is that feed alone: On repeat and the week's plans step out. */
-.view--home.is-narrowed > :is(.np-host, .week-cards) { display: none; }
+.view--home.is-narrowed > :is(.np-host, .home-cards, .week-cards) { display: none; }
 
 /* ── The controls go with the header (2026-10-22) ─────────────────────────────
    Zoe: the top buttons can disappear on scroll. Through 1.7 they stayed up on
@@ -2045,6 +2045,7 @@ body.toolbar-field .toolbar-actions { margin-left: var(--toolbar-gap); }
    same axis — a clean, balanced column rather than a lopsided broadsheet. */
 .masthead,
 .feed,
+.home-cards,
 .week-cards,
 .tip-host,
 .friends-list,
@@ -2777,16 +2778,16 @@ body.toolbar-field .toolbar-actions { margin-left: var(--toolbar-gap); }
 /* THE FACE, 50px (Zoe, 2026-11-12: "a bit bigger", twice; 40 until then),
    wearing its author's charms on the rim (charmsOnFace). At a profile's
    share of a face this small a charm's line and trims were specks (18px at
-   40%), so here they are 54%, 27px (Zoe: "make charms bigger to
-   compensate", then "27"; 24px for an afternoon), each still centred on the
+   40%), so here they are 60%, 30px (Zoe, 2026-12-30: "a bit bigger over
+   pfps"; 54%, 27px, until then), each still centred on the
    rim at ten thirty and four thirty (the rim's 45 degree point is 14.6% in
    from the box, less half the charm). The halo is the profile's, scaled down
    so it parts the line from the photo without eating it. */
 .byline-avatar.avatar { width: 50px; height: 50px; font-size: 1.6rem; }
 .byline-face { position: relative; flex-shrink: 0; width: 50px; height: 50px; }
-.byline-face .charm--worn { width: 54%; height: 54%; }
-.byline-face .charm--worn-a { left: -12.4%; top: -12.4%; }
-.byline-face .charm--worn-b { left: 58.4%; top: 58.4%; }
+.byline-face .charm--worn { width: 60%; height: 60%; }
+.byline-face .charm--worn-a { left: -15.4%; top: -15.4%; }
+.byline-face .charm--worn-b { left: 55.4%; top: 55.4%; }
 .byline-face .charm--worn:not(.charm--sticker, .charm--pix) { filter: drop-shadow(0 0 0.5px var(--bg)) drop-shadow(0 0 3px var(--bg)); }
 
 /* ── Type tag — a small glyph (Note / Find / Photo) at the right of the
@@ -4098,37 +4099,15 @@ body.postbar-live main { padding-bottom: 6.5rem; }
 .swatches--fonts .swatch:not(.is-on) { opacity: 0.75; }
 .swatches--fonts .swatch-disc { background-color: var(--surface-2); color: var(--text); font-size: 1.6rem; line-height: 1; }
 .swatches--fonts .swatch-label { font-size: 0.72rem; }
-/* THE FACE SHEET (openFaceSheet, 2026-12-15): Edit profile's photo is a
-   photo or your Mini, the Theme sheet's swatches two across and as big as a
-   face. Nothing fades: two choices, and the ring says which you wear. My
-   Mini's disc breathes while its face is drawn. */
-.swatches--faces {
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.6rem;
-  padding: 0.5rem 1rem 0.75rem;
-}
-.swatches--faces .swatch { opacity: 1; gap: 0.55rem; }
-.swatches--faces .swatch-disc {
-  width: 96px; height: 96px;
-  color: var(--muted);
-  background-color: var(--surface-2);
-}
-.swatches--faces [data-face="mini"] .swatch-disc { image-rendering: pixelated; }
 /* A MINI'S FACE keeps its hard pixels at every size (Zoe: "that dont look
-   sharp enough"). It is the only face kept as a PNG (Store.updateAvatar), so
-   the file says which: as uploaded (…/avatar-<time>.png) and in the moment
-   before, as its data URL. Photos are JPEGs and stay smooth. */
+   sharp enough"). A Mini could be your photo from 2026-12-15 to 2026-12-30, and
+   one still worn is the only face kept as a PNG, so the file says which. Photos
+   are JPEGs and stay smooth. */
 img[src*="/avatar-"][src$=".png"],
 :is(.avatar--photo, .account-photo, .face-view) img[src^="data:image/png"] { image-rendering: pixelated; }
-.swatches--faces .swatch-disc svg { width: 30px; height: 30px; }
-.swatches--faces .swatch-label { font-size: 0.86rem; }
-.swatches--faces .swatch-disc.is-drawing { animation: face-drawing 1.1s var(--ease) infinite alternate; }
 @keyframes face-drawing { from { opacity: 0.45; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .swatches--faces .swatch-disc.is-drawing { animation: none; opacity: 0.6; }
-}
-/* The frame Mini City draws your Mini's face in (miniFace): in the page, so
-   WebKit runs it, and out of sight. */
+/* The frame Mini City draws a charm in (cityCharm): in the page, so WebKit
+   runs it, and out of sight. */
 .mini-face-frame {
   position: fixed; left: 0; top: 0;
   width: 1px; height: 1px;
@@ -5883,8 +5862,9 @@ button.poll-option:disabled { cursor: default; }
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   /* The squares carry no vertical padding of their own, so the rail's own box
-     is exactly its content and nothing is clipped by the overflow. */
-  padding-block: 0.1rem;
+     is exactly its content; the padding is the top charm's, which stands
+     2.7px past the cell and would be clipped by the overflow. */
+  padding-block: 0.2rem;
 }
 .np-strip::-webkit-scrollbar { display: none; }
 
@@ -5976,26 +5956,12 @@ button.poll-option:disabled { cursor: default; }
 .np-item--stack .np-open { align-items: center; text-align: center; }
 .np-item:is(.np-item--stack, .np-mine--empty) :is(.np-song, .np-who) { max-width: 100%; }
 /* A name may take the gap's own 10, so CyberDefense and Your moments fit. */
-.np-item:is(.np-item--stack, .np-mine--empty, .np-place) .np-song { max-width: none; margin-inline: -5px; font-size: 0.8rem; }
-/* Your slot with nothing up is your face blurred under a + (Zoe, 2026-12-29),
-   the charms sharp over it, in a seen one's ring (below), all one button. The
-   shade keeps the white + clear on a pale photo. */
-.np-plus {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #fff;
-  background: rgb(0 0 0 / 0.2);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-}
-.np-plus svg { width: 30px; height: 30px; stroke-width: 2; }
+.np-item:is(.np-item--stack, .np-mine--empty) .np-song { max-width: none; margin-inline: -5px; font-size: 0.8rem; }
+/* Your slot with nothing up is your face with the + on its corner (.np-add,
+   Zoe, 2026-12-30), in a seen one's ring (below), the whole of it one button. */
 .np-mine--face { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.np-mine--face .np-face { transition: transform 0.32s var(--spring); }
-.np-mine--face:active .np-face { transform: scale(0.96); }
+.np-mine--face .np-art { position: relative; z-index: 1; transition: transform 0.32s var(--spring); }
+.np-mine--face:active .np-art { transform: scale(0.96); }
 .np-item--stack { position: relative; isolation: isolate; cursor: pointer; }
 .np-open {
   position: relative;
@@ -6067,14 +6033,14 @@ button.poll-option:disabled { cursor: default; }
   -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
   mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
 }
-/* Your own face takes a + for another Moment, on its corner. It covers the
-   four thirty charm, which is why yours wears only the first (Zoe, 2026-11-08:
-   moving it to the top right was tried and undone, "its just my profile"). */
+/* Your own face takes a + for a Moment, on its bottom left, so both charms
+   show (Zoe, 2026-12-30; it covered the four thirty one until then. The top
+   right was tried and undone, 2026-11-08). */
 .np-add {
   position: absolute;
   /* 1px past the cell's corner. 26 on a 74 face. */
   top: calc(var(--np-cell) - 25px);
-  left: calc(var(--np-cell) - 25px);
+  left: -1px;
   z-index: 2;
   width: 26px;
   height: 26px;
@@ -6089,84 +6055,108 @@ button.poll-option:disabled { cursor: default; }
   backdrop-filter: blur(var(--glass-blur-panel));
 }
 /* A finger's room round it, out past the corner and only a little over the face. */
-.np-add::after { content: ''; position: absolute; inset: -4px -8px -8px -4px; }
+.np-add::after { content: ''; position: absolute; inset: -4px -4px -8px -8px; }
 .np-add svg { width: 11px; height: 11px; stroke-width: 2.4; }
 
-/* THE PLACES (Zoe, 2026-12-19): Mini Heights and CyberDefense's Railgun before
-   Share a moment, the games' own sprites (gen-rail-buildings.mjs), in a face's
-   104 and named under it like a face. No disc and no ring: a building stands
-   on the faces' foot line, so it reads as a place and never as a person. */
-.np-item.np-place { width: var(--np-cell); align-items: center; text-align: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-/* A hold takes a place off the rail (wireRailHold), so it must never raise the
-   picture's callout or select its name. */
-.np-place { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.np-place img { -webkit-user-drag: none; }
-.np-place .np-song { max-width: 100%; }
-.np-place-art {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: var(--np-cell);
-  height: var(--np-cell);
-  padding-bottom: 3px;
-  box-sizing: border-box;
-  transition: transform 0.32s var(--spring);
-}
-.np-place:active .np-place-art { transform: scale(0.96); }
-/* Mini Heights' 80 by 92 (71 until it was two homes deep, 2026-12-27) is drawn at 0.8 of that in the 84 cell, 64 by 74,
-   and follows the cell down by --np-k, as Circles' Venn does. */
-.np-place-art img { display: block; width: calc(64px * var(--np-k)); height: calc(74px * var(--np-k)); }
-/* Its cell is the building and a face's 5px a side, so it sits as close to
-   Circles as two faces do (Zoe, 2026-12-24: "less padding between mini city
-   and circles"). */
-.np-item.np-place:has(img[srcset*="minicity"]),
-.np-place-art:has(> img[srcset*="minicity"]) { width: calc(64px * var(--np-k) + 10px); }
-/* CyberDefense's Railgun, as its app icon has it (Zoe, 2026-12-27, the Base until then), a face's width and drawn at a phone's
-   three device pixels a point, as Mini Heights is. */
-.np-place-art img.np-place-px { width: calc(74px * var(--np-k)); height: calc(61.67px * var(--np-k)); }
-/* CIRCLES (Zoe, 2026-12-24: "on brand to tria but also kinda frutiger
-   modern"): three glass orbs in Tria's mark's geometry (RAIL_CIRCLES), blue,
-   pink and Tria's teal, see-through where they cross, to sit beside Mini
-   Heights' own glass. One soft highlight and a light from below, no more. 74
-   wide like a face and centred in the cell, where the building stands. */
-.np-place-art:has(> .np-mark) { align-items: center; padding-bottom: 0; }
-.np-mark { position: relative; display: block; flex: none; width: 74px; height: 72px; isolation: isolate; pointer-events: none; transform: scale(var(--np-k)); }
-.np-glass {
-  --g-hi: var(--brand-start);
-  --g-lo: var(--brand-end);
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background:
-    radial-gradient(ellipse 75% 45% at 50% 104%, rgba(255, 255, 255, 0.6), transparent),
-    linear-gradient(165deg,
-      color-mix(in srgb, var(--g-hi) 80%, transparent),
-      color-mix(in srgb, var(--g-lo) 72%, transparent));
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
-    inset 0 -3px 7px color-mix(in srgb, var(--g-hi) 60%, transparent),
-    0 2px 5px color-mix(in srgb, var(--g-hi) 26%, transparent);
-}
-.np-glass--blue { --g-hi: #2f8df5; --g-lo: #5cc8ff; }
-.np-glass--pink { --g-hi: #f5609f; --g-lo: #ffa3c4; }
-/* The highlight, a cap of light inside the top edge. */
-.np-glass::before {
-  content: '';
-  position: absolute;
-  inset: 1.5px;
-  border-radius: inherit;
-  background: radial-gradient(ellipse 62% 20px at 42% 3px, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.28) 55%, transparent);
-}
-.np-mark .np-glass { animation: cxm-float var(--float, 8s) ease-in-out var(--float-at, 0s) infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .np-mark .np-glass { animation: none; } }
-
 /* The Moments tip under the rail (a .tip, below). Cards here keep Discover's
-   one gap (0.95rem): rail to tip, tip to a plan. */
+   one gap (0.95rem): rail to tip, tip to the cards or a plan. */
 .nowplaying > .tip { margin-top: 0.95rem; }
-.np-host:has(.tip):has(+ .week-cards:not([hidden])) .nowplaying { margin-bottom: 0.95rem; }
+/* The cards sit nearer the rail than a post would. */
+.np-host:has(+ .home-cards:not([hidden])) .nowplaying { margin-bottom: 1.1rem; }
+.np-host:has(.tip):has(~ :is(.home-cards, .week-cards):not([hidden])) .nowplaying { margin-bottom: 0.95rem; }
+
+/* ── THE CARDS OVER THE FEED (paintHomeCards, Zoe, 2026-12-30) ───────────────
+   Under Moments, at the top of the feed: one size, the column's width, in the
+   daily's carousel (.deck, the 1/3 in the daily's corner, its arrows for a
+   mouse). A card is only the view of its place, live and edge to edge (Zoe:
+   "the card should only be the view of the other place"), its button on it at
+   the foot. The view takes no touches: the card's tap, hold and swipe are the
+   deck's. */
+.home-cards { margin: 0 auto 1.4rem; }
+.home-cards[hidden] { display: none; }
+.home-deck {
+  display: grid;             /* every card in the one cell, so all are one size */
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+.home-deck.is-dragging { cursor: grabbing; }
+/* Over a picture, so it keeps the photo's dark scrim; the daily's place. */
+.home-deck .deck-count { left: auto; bottom: auto; right: 10px; top: 10px; }
+.home-cards.is-one :is(.deck-count, .daily-where) { display: none; }
+.home-card {
+  grid-area: 1 / 1;
+  min-width: 0;
+  aspect-ratio: 7 / 5;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-soft);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  transition: transform var(--dur-move) var(--ease);
+}
+.home-deck.is-dragging .home-card { transition: none; }
+@media (min-width: 681px) { .home-card { aspect-ratio: 2 / 1; } }
+.home-card-window {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  /* THE STILL (liveFrame), at its own size, where the live camera holds its
+     middle: the city's Mini 42% down (camTarget), the Base 44% (CyberDefense's
+     fit). Change one, change the other. */
+  background: no-repeat 50% 42%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+/* On the game's own night, so nothing flashes white before it is up. */
+.home-card[data-place="cyberdefense"] .home-card-window { background-color: #0b0909; background-position: 50% 44%; image-rendering: auto; }
+.home-card-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease);
+}
+.home-card-window.is-live .home-card-frame { opacity: 1; }
+/* THE BUTTON in the reader's colour, at Add yours' size, on the view's foot.
+   On solid paper, not glass, so it reads the same over a street or a night as
+   Add yours does on the page. */
+.home-card-go {
+  position: absolute;
+  inset: auto 0.9rem 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 1.05rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  background: var(--bg);
+  -webkit-tap-highlight-color: transparent;
+}
+/* Circles: the field's orbs (.live-orb wears .cx-node's glass, below). */
+.live-orbs { position: absolute; inset: 0; animation: live-drift var(--drift-for, 24s) ease-in-out infinite alternate; }
+.live-orb {
+  position: absolute;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  border-radius: 50%;
+  animation: live-float var(--float, 8s) ease-in-out var(--float-at, 0s) infinite alternate;
+}
+.live-orb .community-pic { width: var(--pic); height: var(--pic); }
+@keyframes live-drift { from { transform: translateX(var(--drift, 0px)); } to { transform: translateX(calc(var(--drift, 0px) * -1)); } }
+@keyframes live-float { from { transform: translate(-2px, 2.5px); } to { transform: translate(2px, -2.5px); } }
+.home-card-window.is-away :is(.live-orbs, .live-orb) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .live-orbs, .live-orb { animation: none; } .home-card { transition: none; } }
 
 /* ── TIPS (tipHtml, 2026-11-08) ──────────────────────────────────────────────
    The tutorial card, Zoe's: "the users color preference (color itself not
@@ -13105,7 +13095,7 @@ a.guest-join { display: block; text-align: center; text-decoration: none; }
    crosses another lies over it with no darker lens. Bare paper until its
    colour resolves, then it fades in. One drawing for the page's discs and the
    card's little ones. */
-:is(.cx-node, .cxm-node)::after {
+:is(.cx-node, .cxm-node, .live-orb)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -13118,7 +13108,7 @@ a.guest-join { display: block; text-align: center; text-decoration: none; }
   opacity: 0;
   transition: opacity 0.6s ease;
 }
-:is(.cx-node, .cxm-node).is-inked::after { opacity: 1; }
+:is(.cx-node, .cxm-node, .live-orb).is-inked::after { opacity: 1; }
 
 /* ── THE CIRCLES CARD (Zoe, 2026-11-07), off Discover since 2026-12-23 ─────
    (kept, unused; the guest card wears its .circles-card-acts.)
@@ -13194,40 +13184,6 @@ a.guest-join { display: block; text-align: center; text-decoration: none; }
 /* The foot drops to the floor so both pills line up. */
 .discover-pair .daily-foot { margin-top: auto; padding-top: 0.8rem; gap: 0.6rem; }
 .discover-pair .daily-answered { flex-wrap: wrap; row-gap: 0.3rem; }
-/* THE CITY IS THE CARD (Zoe, 2026-12-12: "make the mini view the full card
-   background"): the live game (?watch) fills the card edge to edge, your Mini
-   out walking above the one pill, Visit Mini City, the only words on it (Zoe
-   took the eyebrow, the name and the wash over the top off the same day). The
-   card's own paper shows while the city builds, and the city fades up once it
-   has drawn (is-live). The window sits at z -1 inside the card's own isolation,
-   so it paints over the card's fill and under everything in it, the stretched
-   link included; taps go through it to that link. */
-.discover-pair > .city-card { isolation: isolate; overflow: hidden; min-height: 15rem; }
-.city-card-window {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  overflow: hidden;
-  pointer-events: none;
-  /* THE STILL (cityCardEl): the city as the card last showed it, at its own
-     size, its Mini where the live camera holds it (42% down: camTarget's
-     WATCH share in the game; change one, change the other) */
-  background: no-repeat 50% 42%;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
-.city-card-frame {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  opacity: 0;
-  transition: opacity var(--dur-slow) var(--ease);
-}
-.city-card-window.is-live .city-card-frame { opacity: 1; }
 .circles-card-art {
   position: relative;
   flex: none;
@@ -13320,8 +13276,8 @@ body.circles-live .topbar--bare::before { opacity: 1; }
   border-radius: 50%;
   text-align: center;
 }
-/* IN GLASS, THE RAIL'S OWN (Zoe, 2026-12-25: "I like the way the circles look
-   on moments can you make them look like that"): .np-glass's recipe part for
+/* IN GLASS, AS THE RAIL'S CIRCLES WERE (Zoe, 2026-12-25: "I like the way the circles look
+   on moments can you make them look like that"): .np-glass's recipe (gone with them, 2026-12-30) part for
    part, in the circle's own theme (--gel-*, setGel): colour through to the
    foot, a light from below, a cap of light inside the top edge, a white rim,
    a shade in the foot. The rail's measures are for a 44px orb, so here each is
@@ -13329,13 +13285,13 @@ body.circles-live .topbar--bare::before { opacity: 1; }
    drew a hard band under the rim. Change one, change the other. Solid, and
    strong enough for its words (setGel): black on paper, white on ink, where
    the two lights are shorter than the rail's so neither reaches them. */
-.cx-node { --cap: 49%; --foot: 45%; }
-.cx-node.is-inked { color: #14171a; }
+:is(.cx-node, .live-orb) { --cap: 49%; --foot: 45%; }
+:is(.cx-node, .live-orb).is-inked { color: #14171a; }
 @media (prefers-color-scheme: dark) {
-  .cx-node { --cap: 27%; --foot: 27%; }
-  .cx-node.is-inked { color: #fff; }
+  :is(.cx-node, .live-orb) { --cap: 27%; --foot: 27%; }
+  :is(.cx-node, .live-orb).is-inked { color: #fff; }
 }
-.cx-node::after {
+:is(.cx-node, .live-orb)::after {
   z-index: -2;
   background:
     radial-gradient(ellipse 75% var(--foot) at 50% 104%, rgba(255, 255, 255, 0.6), transparent),
@@ -13345,7 +13301,7 @@ body.circles-live .topbar--bare::before { opacity: 1; }
     inset 0 calc(var(--r) * -0.136) calc(var(--r) * 0.318) color-mix(in srgb, var(--gel-raw, transparent) 60%, transparent),
     0 calc(var(--r) * 0.09) calc(var(--r) * 0.227) color-mix(in srgb, var(--gel-raw, transparent) 26%, transparent);
 }
-.cx-node::before {
+:is(.cx-node, .live-orb)::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -13355,7 +13311,7 @@ body.circles-live .topbar--bare::before { opacity: 1; }
   opacity: 0;
   transition: opacity 0.6s ease;
 }
-.cx-node.is-inked::before { opacity: 1; }
+:is(.cx-node, .live-orb).is-inked::before { opacity: 1; }
 /* THE FOLD (--fold, the frame's, 0 to 1): a circle drawn small, zoomed out
    or far out in the lens, gives up its words and its face comes to the
    middle and grows (Zoe, 2026-11-08: "zoom out ... like watchos"). The face
@@ -14216,9 +14172,8 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 }
 .charm-sprite, .heart-ink-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
 
-/* Worn: 44% of the face across (Zoe: "a lil bigger", then "a TOUCH smaller",
-   then 2026-11-12 "scale charms up a touch on moments and profile pages";
-   40% until then), centred on the rim at ten thirty and four thirty (the
+/* Worn: 50% of the face across (Zoe, 2026-12-30: "a bit bigger over pfps";
+   44% from 2026-11-12, 40% before), centred on the rim at ten thirty and four thirty (the
    rim's 45 degree point is 14.6% in from the box, less half the charm), lifted
    off the photo by the page's own paper fading out from the line: one tight
    shadow to separate, one wide one to fade (Zoe: "more fade"). A byline's
@@ -14227,15 +14182,15 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 .charm-face > .account-photo { width: 100%; }
 .charm--worn {
   position: absolute;
-  width: 44%; height: 44%;
+  width: 50%; height: 50%;
   pointer-events: none;
   filter: drop-shadow(0 0 1px var(--bg)) drop-shadow(0 0 6px var(--bg));
 }
-.charm--worn-a { left: -7.4%; top: -7.4%; }
+.charm--worn-a { left: -10.4%; top: -10.4%; }
 /* A sticker charm is worn as it is, with no halo and no edge; the halo is
    for the line charms. */
 .charm--worn:is(.charm--sticker, .charm--pix) { filter: none; }
-.charm--worn-b { left: 63.4%; top: 63.4%; }
+.charm--worn-b { left: 60.4%; top: 60.4%; }
 
 /* THE FACE, HELD UP (openFaceView, 2026-12-12): a profile's photo and its
    charms lifted onto the page's own paper, solid, no fades and no stars
@@ -14278,6 +14233,26 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 .fv-face > .account-photo { width: 100%; flex: none; }
 .fv-face .account-photo-initial { font-size: calc(var(--fv-size) * 0.42); }
 .fv-cap { width: 100%; text-align: center; }
+/* A LIVE CHARM (liveCharm, 2026-12-30): a worn charm's own box, the city's
+   frame over it. The picture is 44 of a charm's 48, two in; the frame is that
+   and half of it each side, 0.8 over (a bubble, a leap) and 0.1 under, kept
+   equal by hand with Mini City's drawLive. Its color-scheme is the city's own,
+   or WebKit paints a frame of another scheme solid. */
+.fv-live { position: absolute; width: 50%; height: 50%; pointer-events: none; opacity: 0; }
+.fv-live.is-on { opacity: 1; }
+.fv-live iframe {
+  position: absolute;
+  left: -41.667%; top: -69.167%; width: 183.333%; height: 174.167%;
+  border: 0; background: transparent; color-scheme: light dark;
+  pointer-events: none;
+}
+.fv-live-tap {
+  position: absolute; inset: 0; padding: 0;
+  border: 0; border-radius: 24%; background: none;
+  pointer-events: auto; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.fv-live-tap:focus-visible { outline: 2px solid var(--heart); outline-offset: 2px; }
 /* The name as the profile's own head sets it (.account-name), upright. */
 .fv-name {
   margin: 0;
@@ -14726,3 +14701,94 @@ html[data-side] .mv-page::before {
   -webkit-mask-composite: source-in;
   mask-composite: intersect;
 }
+
+/* ── An open Duo in landscape (2026-12-29) ───────────────────────────────────
+   The app at tablet width, which nothing had met before the Duo: the wide rules
+   above were written for a browser, with the nav rail in the left column and no
+   band on the bar. Here the rail is never drawn, so that column was bare paper.
+   It holds the side menu now (syncSideDock in app.js), and a page that takes the
+   whole screen gives the column up. The header is the phone's: its band, its
+   hairline and its small title, at the top edge. */
+@media (min-width: 681px) {
+  html[data-chrome="native"] { --topbar-h: 60px; --sidebar-w: 0px; }
+  html[data-chrome="native"][data-dock] { --sidebar-w: 272px; }
+  html[data-chrome="native"] .topbar {
+    --toolbar-mid: calc(env(safe-area-inset-top) + var(--topbar-h) / 2);
+    --toolbar-pad: 1.25rem;
+    top: 0;
+    height: calc(var(--topbar-h) + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+  html[data-chrome="native"] .topbar::before { content: ''; }
+  html[data-chrome="native"] .toolbar-title { display: block; }
+  html[data-chrome="native"] body.toolbar-live main { padding-top: calc(var(--topbar-h) + env(safe-area-inset-top)); }
+  /* Stuck under the bar, not level with it: the bar has a title here. */
+  html[data-chrome="native"] .profile-tabs { top: calc(env(safe-area-inset-top) + var(--topbar-h) + 8px); }
+  html[data-chrome="native"] .new-posts,
+  html[data-chrome="native"] body:has(.topbar--reading) .new-posts {
+    --new-posts-top: calc(env(safe-area-inset-top) + var(--topbar-h) + 0.5rem);
+  }
+}
+/* The hamburger opens what is already there. Discover's becomes a back chevron
+   while a search is open, and that one stays. */
+html[data-dock] .toolbar-side[aria-haspopup="dialog"] { display: none; }
+/* The nav rail's glass, in the screen's own shape (Zoe, 2026-12-29: "should
+   match the edges of the duo"): the same 8px off the top, the side and the
+   foot, its corner the display's less that, so the two curves run parallel.
+   The home indicator is in the middle of the screen, clear of it. 55px is the
+   open Duo's corner, the only screen this stands on. The first and last rows
+   come in 14px, which keeps their round ends off the curve. */
+.side-dock {
+  --dock-in: 8px;
+  position: fixed;
+  z-index: 100;
+  left: var(--dock-in);
+  top: calc(env(safe-area-inset-top) + var(--dock-in));
+  bottom: var(--dock-in);
+  width: calc(var(--sidebar-w) - var(--dock-in));
+  padding: 14px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: calc(55px - var(--dock-in));
+  border: var(--glass-edge);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-rim), var(--glass-lift);
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Nothing passes under a list's name here, so it needs no paper of its own. */
+.side-dock .feed-side-head { position: static; min-height: 44px; background: none; }
+.side-dock .feed-side-row { border-radius: 26px; }
+.side-dock .feed-side-row,
+.side-dock .feed-side-head { font-family: var(--font-body); }
+.side-dock :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.side-dock .feed-side-check { display: none; }
+/* What comes up over a page stands over that page, not half over the sidebar:
+   every sheet, every menu and the toast share the header's middle. */
+html[data-dock] .sheet-scrim { padding-left: calc(var(--sidebar-w) + 6px); }
+html[data-dock] .bar-menu { left: calc(var(--sidebar-w) + 6px); }
+html[data-dock] .toast { left: calc(50% + var(--sidebar-w) / 2); max-width: min(88vw - var(--sidebar-w), 340px); }
+/* A sheet's own bar stays 8px inside it (the sheet stops at 520px). */
+body.thread-live .postbar-form { max-width: 504px; }
+/* What runs off the page's side edge ends at the clock's column, in the middle
+   of the glass, and was cut there on a straight line: the Moments rail and
+   Explore circles' orbs. They go out into the paper instead. */
+html[data-side] .np-host { position: relative; }
+html[data-side] .np-host::after,
+html[data-side] .cx::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  pointer-events: none;
+  background: linear-gradient(var(--side-fade), var(--bg), transparent);
+}
+html[data-side="right"] .np-host::after,
+html[data-side="right"] .cx::after { right: 0; }
+html[data-side="left"] .np-host::after,
+html[data-side="left"] .cx::after { left: 0; }
+/* The tag chips are their own scroller, so they fade by a mask. */
+html[data-side="right"] .discover-chips { -webkit-mask-image: linear-gradient(to left, transparent, #000 26px); mask-image: linear-gradient(to left, transparent, #000 26px); }
+html[data-side="left"] .discover-chips { -webkit-mask-image: linear-gradient(to right, transparent, #000 26px); mask-image: linear-gradient(to right, transparent, #000 26px); }

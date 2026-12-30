@@ -63,6 +63,10 @@ body{font-family:var(--f-body);font-weight:400;-webkit-user-select:none;user-sel
   padding-block:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-bottom,0px))}
 .app > :not(.stage){pointer-events:auto}
 
+/* WATCH (?watch): the field alone, nothing to press */
+body.watch :is(.app,.overlay,#ovBack,#fieldGuide,#tut){display:none!important}
+body.watch #game{pointer-events:none;cursor:default}
+
 /* behind a menu the chrome steps away; the card is the only thing to read */
 body.menu .app{opacity:0;pointer-events:none}
 body.menu .app *{pointer-events:none}
@@ -852,6 +856,11 @@ const hash = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 214
 const EMBED = window.parent !== window;
 const QS = new URLSearchParams(location.search);
 const DUO = QS.get('duo') === '1';
+/* WATCH (2026-12-30, Zoe: the cards over My Circle's feed, "give the other cards a similar treatment" to Mini City's
+   live one): `?watch` is the game in a small window, playing itself. A Base already built (WATCH_KIT) holds off an
+   ordinary wave after another, for good: no chrome, no menu, no sound, no haptic, no touches, and nothing kept that a
+   run keeps (best, bots met, the tutorial's count). Tria parks it with `{tria: watch, on}` while it's off screen */
+const WATCH = !DUO && QS.has('watch');
 let ME = DUO ? (+QS.get('seat') === 1 ? 1 : 0) : 0;
 let MATE = { name: 'Partner' };
 function SR() {   // mulberry32 on S.rng
@@ -2576,6 +2585,17 @@ function pxLine(x1, y1, x2, y2, every = 1) {
 /* ---------- sizing: full-bleed canvas, board fitted into the stage slot ---------- */
 function fit() {
   const vw = cv.clientWidth, vh = cv.clientHeight;
+  if (WATCH) {
+    // a board pixel is whole screen pixels, about two thirds of a point (a point in a card the column's width), the Base a little over the middle (the
+    // card's pill is over the foot)
+    DPR = window.devicePixelRatio || 1; VS = Math.max(1, Math.round(DPR * (vw > 280 ? 1 : 0.7))) / DPR;
+    const bw = Math.round(vw * DPR), bh = Math.round(vh * DPR);
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    const c = scr(0.5, 0.5, 10), snap = x => Math.round(x * DPR) / DPR;
+    VX = snap(vw / 2 - c.x * VS); VY = snap(vh * 0.44 - c.y * VS);
+    bakeGround(); fieldGeom(); fitFx();
+    return;
+  }
   DPR = Math.min(2, window.devicePixelRatio || 1);
   const bw = Math.round(vw * DPR), bh = Math.round(vh * DPR);
   if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
@@ -3065,6 +3085,7 @@ function say(text, kind) {
 const HAPTIC_MS = { select: 6, pick: 8, place: 10, arm: 15, impact: 20, deny: 30, burst: 60, wave: [30, 60, 30], held: [20, 40, 20], lost: [80, 60, 160] };
 const bridge = name => window.webkit?.messageHandlers?.[name];
 function buzz(kind) {
+  if (WATCH) return;
   if (EMBED) { tria({ cd: 'haptic', kind }); return; }
   const h = bridge('haptic');
   if (h) { h.postMessage(kind); return; }
@@ -3110,7 +3131,7 @@ const SFX = {
 };
 const SFX_DIR = 'sfx/', SFX_VOICES = 14;
 let soundOn = true;
-try { soundOn = localStorage.getItem('cyberdefense.sound') !== 'off'; } catch {}
+try { soundOn = !WATCH && localStorage.getItem('cyberdefense.sound') !== 'off'; } catch {}
 const cueAt = {}, BUF = {};
 let actx = null, sfxOut = null, voices = 0;
 function sfx(name, o = {}) {
@@ -3218,7 +3239,7 @@ function saveBest(n) {
 const met = new Set();
 try { for (const k of JSON.parse(localStorage.getItem('cyberdefense.met') || '[]')) met.add(k); } catch {}
 function meet(type) {
-  if (met.has(type)) return;
+  if (WATCH || met.has(type)) return;
   met.add(type);
   try { localStorage.setItem('cyberdefense.met', JSON.stringify([...met])); } catch {}
 }
@@ -6142,7 +6163,7 @@ function run(c, who) {
    it had run past it. The transport is Tria's (a Supabase Realtime room), reached through `tria()`. */
 const TICK = 0.05, TURN_TICKS = 4, TURN = TICK * TURN_TICKS, DELAY = 2, HASH_EVERY = 10, KEEP_TURNS = 240;
 const STALL_SAY = 0.7, RESEND = 0.3, GONE_END = 45;
-const tria = m => { if (EMBED) try { window.parent.postMessage(m, location.origin); } catch {} };
+const tria = m => { if (EMBED && (!WATCH || m.cd === 'ready' || m.cd === 'live')) try { window.parent.postMessage(m, location.origin); } catch {} };
 const Net = {
   live: false, turn: 0, q: [new Map(), new Map()], out: [], sent: -1, have: -1, peerAck: -1,
   mine: new Map(), theirs: new Map(), acc: 0, stall: 0, since: 0, quiet: 0, here: true, awaiting: 0, bye: false,
@@ -6315,6 +6336,11 @@ addEventListener('message', e => {
   } else if (m.tria === 'net') Net.receive(m.m);
   else if (m.tria === 'peer') { Net.here = !!m.here; if (m.here) Net.quiet = 0; }
   else if (m.tria === 'leaving') Net.leave();
+  else if (m.tria === 'watch' && WATCH) {
+    watchOff = !m.on;
+    if (watchOff) keepStill();
+    else if (watchParked) { watchParked = false; last = performance.now(); requestAnimationFrame(frame); }
+  }
 });
 // two: the run starts the moment its seed lands, with no Start card (the room was the start)
 function beginDuo(seed, intro) {
@@ -6338,6 +6364,49 @@ if (QS.has('test')) window.__cd = { S: () => S, Net, order, digest, canPlace, si
 if (EMBED) document.body.classList.add('embed');
 if (DUO) document.body.classList.add('duo');
 
+/* —— WATCH: the window's run (see the flag) ——
+   The kit stands from the first frame, the seed is always the same, so the ground, the pools and the Base are the same
+   every time and THE STILL (a picture of itself, kept for Tria to lay in the card while the next one boots) is the
+   same place. Your pieces mend by themselves, one that falls is printed back once the ground round it is clear, and
+   the waves go round between 6 and 10, short of any boss, upgrade or well */
+const WATCH_KIT = [['lamp', 3, 0], ['lamp', -3, 1], ['lamp', 1, -4], ['lamp', 0, 3], ['turret', 3, -2, 1], ['turret', -3, 3, 1], ['turret', 4, 2],
+  ['turret', -2, -3], ['missile', 2, 3, 1], ['missile', -4, -1], ['turret', -1, 5], ['turret', 5, -1]];
+const WATCH_WAVES = [6, 10], WATCH_CALM = 1.5, WATCH_KEY = 'cyberdefense.watch';
+let watchOff = false, watchParked = false, watchT = 0, watchDrawn = 0;
+function watchKit(quiet) {
+  for (const [type, tx, ty, up] of WATCH_KIT) {
+    if (bAt(tx, ty) || (!quiet && S.h.some(h => d2(h.u, h.v, tx + 0.5, ty + 0.5) < 4))) continue;
+    const b = addB(type, tx, ty);
+    if (up) { b.up = true; b.hp = b.max = UP[type].hp; b.st = 0; }
+    if (!quiet) printIn(b);
+  }
+  power();
+}
+function watchStart() {
+  ovEl.hidden = true; document.body.classList.remove('menu');
+  newGame(20261230, false);
+  // the kit's own ground: no pool or starter piece where it goes
+  S.b = S.b.filter(b => b.type === 'base' || b.type === 'refinery');
+  S.pools = S.pools.filter(p => !WATCH_KIT.some(([, x, y]) => x === p.tx && y === p.ty));
+  watchKit(true);
+  S.wave = WATCH_WAVES[0]; S.calm = 0.1; started = true; paused = false; tool = null;
+  // in the thick of it: the first wave is well on its way in (nothing of it is drawn)
+  for (let i = 0; i < 260; i++) step(0.05);
+  S.p.length = 0; S.dec.length = 0; quake = 0;
+}
+function watchTick(dt) {
+  if (S.wave > WATCH_WAVES[1]) S.wave = WATCH_WAVES[0];
+  if (!S.spawnLeft && !S.clearing) S.calm = Math.min(S.calm, WATCH_CALM);
+  for (const p of S.pools) p.amt = p.max;
+  for (const b of S.b) b.hp = b.type === 'base' ? b.max : Math.min(b.max, b.hp + dt * 6);
+  if ((watchT += dt) > 2) { watchT = 0; watchKit(); }
+}
+function keepStill() {
+  if (!WATCH || !watchDrawn) return;
+  try { localStorage.setItem(WATCH_KEY, JSON.stringify({ w: cv.clientWidth, h: cv.clientHeight, at: Date.now(), still: cv.toDataURL('image/jpeg', 0.9) })); } catch { /* full */ }
+}
+addEventListener('pagehide', keepStill);
+
 /* ---------- loop ---------- */
 // the sim runs in slices of at most 1/20 s, as many as the frame took (up to a quarter second), so a
 // slow device plays at full speed instead of slow motion
@@ -6346,12 +6415,16 @@ let last = performance.now(), hudT = 0;
 // compositor and the browser keep theirs
 const FRAME_MS = 11;
 function frame(now) {
+  if (watchOff) { watchParked = true; return; }
   const t0 = performance.now();
+  // a small window needs 30 a second, not 60 (the sim takes the whole step)
+  if (WATCH && now - last < 26) { requestAnimationFrame(frame); return; }
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000)); last = now; NOW = now / 1000;
   if (DUO) Net.pump(dt);
   else if (!paused && !S.over) {
     const n = Math.ceil(dt / 0.05), h = dt / (n || 1);
     for (let k = 0; k < n * speed && !S.over; k++) step(h);
+    if (WATCH) watchTick(dt);
   }
   else if (!started) S.t += dt;
   if (S.over && S.dying > 0) { vfx(dt); if ((S.dying -= dt) <= 0) menu(true); }
@@ -6361,7 +6434,11 @@ function frame(now) {
   if (!paused || !started || S.dying > 0 || S.gone.length || now < wakeUntil) draw();
   // behind the menu it bakes freely; in play, only in what's left of the frame
   bakeSome(paused || !started ? 10 : FRAME_MS - (performance.now() - t0));
-  hudT += dt; if (hudT > 0.1) { hudT = 0; hud(); }
+  if (WATCH) {
+    if (++watchDrawn === 2) { tria({ cd: 'live' }); setTimeout(keepStill, 1500); }
+    // Reduce Motion: one still picture of it
+    if (reduceMotion && watchDrawn > 2) { watchOff = watchParked = true; return; }
+  } else { hudT += dt; if (hudT > 0.1) { hudT = 0; hud(); } }
   requestAnimationFrame(frame);
 }
 for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) addEventListener(ev, () => wake(), { passive: true, capture: true });
@@ -6411,6 +6488,8 @@ function warm() {
     later(`warm:al${f}|${i}`, () => { const a = i / MECH_LEG_DIRS * Math.PI * 2; mechLegs(f, a, true, 0, true); mechLegs(f, a, false, 0, true); });
 }
 function start() {
+  // (nothing is baked ahead here, a heading is drawn the first time it's faced)
+  if (WATCH) { document.body.classList.add('watch'); fit(); watchStart(); requestAnimationFrame(frame); tria({ cd: 'ready' }); return; }
   newGame(); fit(); hud(); warm(); requestAnimationFrame(frame);
   // two: no Start card. The board waits behind a line until Tria hands over the room's seed
   if (DUO) { $('#ovBtn').hidden = true; $('#guideBtn').hidden = true; $('#ovEye').textContent = 'Two players'; $('#ovEye').hidden = false; $('#ovText').textContent = `Lining up with ${MATE.name}…`; $('#ovText').hidden = false; }

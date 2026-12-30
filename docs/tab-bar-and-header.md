@@ -4,6 +4,43 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## An iPhone Duo, open and closed (2026-12-29)
+
+Zoe: "make sure duo support is fully uxui hig designed and up to standard. the
+sidebarmenu should appear on horizontal tablet mode and the nav needs to be
+audited and corrected for open and closed models". Needs a new binary for the
+native half; on an older one the web half still works.
+
+- **Three shapes.** Closed: 466x678, the page 382 beside the strip. Open
+  upright: 669x951, the phone's layout with the bar at the foot. Open on its
+  side: 951x669, the page 867 beside the strip, so it crosses the 681px
+  breakpoint and used to get the website's empty nav column and no header.
+- **Open on its side, the sidebar stands** (`syncSideDock`, `.side-dock`,
+  `html[data-dock]`): the same rows as the drawer (`feedSideHtml`,
+  `wireFeedSide`), 272px, on every page but the games, welcome and signed out.
+  Friends, the circle or the person you are on is lit. While it stands there is
+  no hamburger, no drawer (`triaOpenSide` returns) and no swipe between tabs.
+- **The sidebar is the screen's shape** (Zoe: "should match the edges of the
+  duo"): 8px off the top, the side and the foot (`--dock-in`), its corner the
+  open Duo's 55 less that, its rows capsules.
+- **What comes over a page stands over that page**, not half over the sidebar:
+  sheets, menus and the toast take the column's middle. The native comment and
+  message bar does too (`shift` in `postBarSpec`, `centerConstraint`; an older
+  binary centres it on the page). In a sheet the bar is 504px at most, 8px
+  inside the sheet's 520. A Moment stays in the middle of the screen.
+- **The header is the phone's there too**, native, over the page's column.
+- **A change of shape measures again** (`reshape`, NativeChrome): the header and
+  the post bar at once and once more after 500ms. The tab swipe's pictures are
+  dropped (`pager.forget()`), and Explore circles watches its own box, since the
+  sidebar takes its column after the window's `resize`.
+- **A keyboard that goes without saying so** (`healKeyboard`, `TriaKeyboard`):
+  the tab bar was once left hidden on every page after signing in and folding.
+  A missed `keyboardWillHide` is the likely cause, not a proven one. The bar is
+  meant to be down while a field is focused, and comes back as it is let go.
+- **What runs off the side fades** over 26px at the strip: the Moments rail, the
+  circles' field, Discover's tag chips.
+- **Mini City is the one page that runs under the strip** ([mini-city.md](mini-city.md)).
+
 ## The bar on its side, on an iPhone Duo (2026-12-24)
 
 **Closed, an iPhone Duo stands the tab bar in a strip down the right**, with the
