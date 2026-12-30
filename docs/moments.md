@@ -4,13 +4,14 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
-## A + for your slot (2026-12-29)
+## Your face blurred under a + (2026-12-29)
 
-Zoe: "replace my pfp (if no moments posted with a + for clarity of being able to
-tap and post." **With nothing up, Your moments is a +** on a soft disc of ink the
-size of a face (`.np-plus`), in the grey ring, no picture and no charms. With one up
-it's your face again, named You, the small + on its corner. The picture in the
-2026-12-27 note below is history.
+Zoe: "maybe we blur the users pfp and add a + so charms and stuff are still
+there." **With nothing up, Your moments is your picture blurred under a white +**
+(`.np-plus`, a 3px blur and a light shade), both charms sharp over it, in the grey
+ring. With one up it's your face again, named You, the small + on its corner. A
+bare + on a disc, no picture, was in for minutes the same day ("nvm on pfp"); the
+clear picture in the 2026-12-27 note below is history too.
 
 ## CyberDefense off by default (2026-12-29)
 

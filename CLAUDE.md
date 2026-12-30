@@ -171,7 +171,7 @@ The bullets below are what to know before you open it.
 - **The rail holds three places**: Mini Heights (2026-12-19), the game's own art
   (`node gen-rail-buildings.mjs` into `games/rail/`), seven storeys, then CyberDefense's Railgun, its app icon's, angled as Mini Heights is (2026-12-27), then Circles,
   three glass orbs (2026-12-24, `RAIL_CIRCLES`, `.np-glass`). **They come first**
-  (2026-12-20): the places, then you (your face, or a + named Your moments with none up),
+  (2026-12-20): the places, then you (your face, blurred under a + and named Your moments with none up),
   then your people, in an 84 cell (2026-12-29, was 76); seen wears a thin grey ring. A hold takes a
   place off, Edit profile's Places on Moments puts it back (`railOff`).
   **CyberDefense is off until added there** (2026-12-29, `RAIL_OFF_FIRST`).

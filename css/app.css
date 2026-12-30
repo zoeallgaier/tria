@@ -5977,13 +5977,25 @@ button.poll-option:disabled { cursor: default; }
 .np-item:is(.np-item--stack, .np-mine--empty) :is(.np-song, .np-who) { max-width: 100%; }
 /* A name may take the gap's own 10, so CyberDefense and Your moments fit. */
 .np-item:is(.np-item--stack, .np-mine--empty, .np-place) .np-song { max-width: none; margin-inline: -5px; font-size: 0.8rem; }
-/* Your slot with nothing up is a + the size of a face (Zoe, 2026-12-29), in a
-   seen one's ring (below), the whole of it one button. */
-.np-art.np-plus { display: grid; place-items: center; border: 0; background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
-.np-plus svg { width: 28px; height: 28px; stroke-width: 1.8; }
+/* Your slot with nothing up is your face blurred under a + (Zoe, 2026-12-29),
+   the charms sharp over it, in a seen one's ring (below), all one button. The
+   shade keeps the white + clear on a pale photo. */
+.np-plus {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(0 0 0 / 0.2);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.np-plus svg { width: 30px; height: 30px; stroke-width: 2; }
 .np-mine--face { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.np-mine--face .np-art { position: relative; z-index: 1; transition: transform 0.32s var(--spring); }
-.np-mine--face:active .np-art { transform: scale(0.96); }
+.np-mine--face .np-face { transition: transform 0.32s var(--spring); }
+.np-mine--face:active .np-face { transform: scale(0.96); }
 .np-item--stack { position: relative; isolation: isolate; cursor: pointer; }
 .np-open {
   position: relative;

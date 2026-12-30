@@ -18209,15 +18209,17 @@
           (s.mine ? `<button type="button" class="np-add pill-quiet" data-np="add" aria-label="${share}">${svgIcon('plus')}</button>` : '') +
         `</div>`;
     };
-    // Your slot while you have none up, Your moments: a + the size of a face, in a seen face's grey ring. It
-    // was your picture until 2026-12-29 (Zoe: "replace my pfp (if no moments posted with a + for clarity of
-    // being able to tap and post"). With one up it is your face again, the small + on its corner.
+    // Your slot while you have none up, Your moments: your picture blurred under a +, both charms sharp over
+    // it, in a seen face's grey ring (Zoe, 2026-12-29: "maybe we blur the users pfp and add a + so charms and
+    // stuff are still there"). With one up it is your face again, the small + on its corner.
+    const self = Store.user(me) || { username: me };
     const mine = stacks.find(s => s.mine);
     const slot = Store.momentsReady() ? 'Your moments' : share;
     const own = !me || mine ? '' :
       `<button type="button" class="np-item np-mine np-mine--empty np-mine--face" data-np="add" aria-label="${slot === share ? share : `${slot}, add one`}">` +
         `<span class="np-ring" aria-hidden="true"></span>` +
-        `<span class="np-art np-avatar np-plus" aria-hidden="true">${svgIcon('plus')}</span>` +
+        `<span class="np-face">` + avatarEl(self, { cls: 'np-art np-avatar' }) +
+          `<span class="np-plus" aria-hidden="true">${svgIcon('plus')}</span>` + charmsOnFace(self) + `</span>` +
         `<span class="np-song">${slot}</span>` +
       `</button>`;
     const friends = stacks.some(s => !s.mine);
