@@ -24,7 +24,7 @@ words. The sundial's sheet is as tall as its daily.
 Zoe, after the pile of cards below: "lets actually combine the carousel design
 and the quote repost for a cleaner design". The question sits left on the bare
 paper where a quote's sentence goes, and under it each answer is **the quote's
-tile** (`quotedCardEl`, by `dailyAnswerEl`, with a heart) in **the feed
+tile** (`quotedCardEl`, by `dailyAnswerEl`) in **the feed
 carousel's box** (`.deck`, its gap, clip and "1/5"). The face and words lead
 every tile, the picture under them to its foot, so the face holds its place
 through a swipe.
@@ -37,7 +37,16 @@ takes no size, weight or line of its own over `.quoted-*`. The three sizes by
 length and the fixed 4:5 or square box are gone: a tile is as tall as what it
 says, a picture is square, and the box takes the front tile's height, on the way
 between two while a finger is on it (`place`, `measure` in `wireDailyDeck`). The
-1/5 sits on the words' inset. The whole tile opens the post, as a quote's does. No tilt, no peek,
+1/5 is at the byline's end, since the foot is the row below.
+
+**An answer does what a post does** (2026-12-29, Zoe: "now do reactions and
+double tap to like and everything"). Under the words and any picture is the
+post's own row (`paintDailyActions`, `cardActionsHtml`): comments (the thread's
+sheet), repost, the heart, •••. It is drawn again only when it would read
+differently, never under a moving heart, and `refreshPostViews` repaints it
+after a repost or a delete (`host._restack`). Double tap the tile to like it
+(`tapOrLike`, touch only), the heart falling into the row's. One tap still opens
+the post. The whole tile opens the post, as a quote's does. No tilt, no peek,
 no `DECK_TILT`.
 
 ## The daily is a stack of cards (2026-12-24, drawn differently since; its Yesterday and its suggest field are gone)

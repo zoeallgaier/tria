@@ -152,7 +152,7 @@ The bullets below are what to know before you open it.
   of public posts, two a person, newest first, never ranked, with two rails of
   people on a fixed rhythm (never random). `Store.canReact` is THE rule for who
   may like, comment and vote.
-- **The daily is one quote** (2026-12-24, `mountDailyStack`; its type is a post's and a quote's by their own classes, never sized, 2026-12-29): the question, its answers as quote tiles in the
+- **The daily is one quote** (2026-12-24, `mountDailyStack`; its type is a post's and a quote's by their own classes, never sized, and each answer has a post's own row and double tap to like, 2026-12-29): the question, its answers as quote tiles in the
   feed's carousel, Add yours under them, and **a bulb over it that suggests one** (`openSuggestSheet`, `Store.dailySuggestReady`). The same
   stack is `#/daily/<slug>` and the sundial's sheet. It ends, it never loops.
 - **Dailies people write** (2026-12-23): from 2027-01-01 every Friday's daily asks for the next one, typed

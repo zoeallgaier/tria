@@ -8190,41 +8190,38 @@ button.card-song-play:active { transform: scale(0.9); }
 .daily-ans .quoted-pad > :last-child { margin-bottom: 0; }
 .daily-ans :is(.quoted-title, .quoted-note) { overflow-wrap: anywhere; }
 .daily-ans .daily-sub { margin: 0.3rem 0 0; }
-/* The 1/5 sits on the words' own inset, and words alone keep a line clear for it. */
-.daily-deck .deck-count { left: 0.9rem; bottom: 0.9rem; }
-.daily-deck.is-many .is-words .quoted-pad { padding-bottom: 3rem; }
-/* The carousel's scrim is for a photo; on a tile of words the same badge, in the
-   same place, is a tint of the ink. */
-.daily-deck.is-words .deck-count {
+/* The 1/5 rides the byline's end (2026-12-29): the foot is the post's own row
+   now, and up here it holds still as the tiles change height. A tint of ink, it
+   is never over a photo. */
+.daily-deck .deck-count {
+  left: auto;
+  bottom: auto;
+  right: 0.9rem;
+  top: 1.1rem;
   color: var(--text);
   background: color-mix(in srgb, var(--text) 8%, transparent);
   border-color: transparent;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
-/* The heart, over the tile's own link, at the grid tile's size (.ptile .card-like). */
-.daily-ans .card-like {
+.daily-deck.is-many .quoted-who { padding-inline-end: 3.2rem; }
+/* THE POST'S OWN ROW (cardActionsHtml), whole, under the words and any picture.
+   Over the tile's link, and only its controls take a tap: the air between them
+   is still the tile's, for a double tap. */
+.daily-ans .card-actions {
   position: relative;
   z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3rem;
-  flex-shrink: 0;
-  height: 32px;
-  min-width: 32px;
-  margin-inline: auto -0.5rem;          /* the glyph, not its box, ends on the tile's inset */
-  padding: 0;
-  background: none;
-  border: none;
-  --heart-size: 20px;
-  --like-nudge: 1px;
+  order: 2;
+  margin: 0;
+  padding: 0.15rem 0.9rem 0.3rem;
+  pointer-events: none;
 }
-.daily-ans .card-like::after { content: ''; position: absolute; inset: -6px; }      /* 44px to hit */
-.daily-ans :where(.card-like) { color: var(--muted); }
-.daily-ans .take-stars + .card-like { margin-inline-start: 0.4rem; }
-.daily-ans .card-like svg { width: var(--heart-size); height: var(--heart-size); }
-.daily-ans .card-like:has(.card-like-count) { padding-inline: 0.3rem; }
+.daily-ans .card-actions :is(button, a) { pointer-events: auto; }
+/* the glyphs, not their 44px boxes, end on the words' edges */
+.daily-ans .card-social { margin-right: -0.5rem; }
+.daily-ans .card-actions > .card-menu { margin-left: -0.5rem; }
+.daily-ans .quoted-open { touch-action: pan-y; }
+.daily-ans .card-quoted:has(> .card-actions):not(:has(> .quoted-media)) .quoted-pad { padding-bottom: 0.2rem; }
 
 .daily-where { display: flex; justify-content: center; gap: 0.4rem; }
 .daily-deck:has(> .daily-ans:only-child) + .daily-where { display: none; }

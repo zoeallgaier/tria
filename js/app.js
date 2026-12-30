@@ -6353,7 +6353,7 @@
   function liveHeart(el, btn) {
     if (btn.isConnected) return btn;
     const card = el.isConnected ? el
-      : document.querySelector(`article.card[data-id="${CSS.escape(el.dataset.id || '')}"]`);
+      : document.querySelector(`:is(article.card, .daily-ans)[data-id="${CSS.escape(el.dataset.id || '')}"]`);
     return (card && likeableHeart(card)) || btn;
   }
   function landHeart(btn) {
@@ -15834,6 +15834,8 @@
       renderPost(here, postPane);
       return;
     }
+    // a daily's answers, on Discover, its own page or the sundial's sheet
+    document.querySelectorAll('[data-stack]').forEach(host => host._restack?.());
     if (path === '#/profile') renderUser(Store.session());
     else renderFeed();
   }
@@ -16844,7 +16846,8 @@
 
      The daily is drawn as ONE QUOTE: the question where a quote's sentence goes,
      and under it everyone's answers, each the quote's own tile (quotedCardEl)
-     with a heart on it, in the feed carousel's box and with its "1/5" (.deck).
+     over a post's own row (paintDailyActions), in the feed carousel's box (.deck)
+     with its "1/5" at the byline's end.
      Its type is a post's (byline, title, note) and a quote's, by their own
      classes: never size it here (Zoe, 2026-12-29: "typography should look
      exactly like posts or quote repost").
@@ -16888,15 +16891,41 @@
       }
       if (clip) media.insertAdjacentHTML('beforeend', `<span class="ptile-play" aria-hidden="true">${svgIcon('playSoft', 'ptile-play-ico')}</span>`);
     } else {
-      card.classList.add('is-words');
       if (!card.querySelector('.quoted-title, .quoted-note')) {
         who.insertAdjacentHTML('afterend', `<p class="quoted-title">${esc(saidOf(p) || TYPE_LABEL[p.type] || '')}</p>`);
       }
       const sub = TILE_SUB[p.type] ? TILE_SUB[p.type](p) : '';
       if (sub) card.querySelector('.quoted-pad').insertAdjacentHTML('beforeend', `<p class="quoted-meta daily-sub">${esc(sub)}</p>`);
     }
-    who.insertAdjacentHTML('beforeend', tileLikeHtml(p));
+    card.dataset.id = p.id;
+    paintDailyActions(card, p);
+    // One tap opens the post, two like it, as a post's words do (tapOrLike).
+    // Touch only, and the link's own click does the opening, so it is still a
+    // link; that click, a keyboard's and VoiceOver's carry no detail.
+    const link = card.querySelector('.quoted-open');
+    if (nativeShell() || !finePointer()) link.addEventListener('click', (e) => {
+      if (!e.detail) return;
+      e.preventDefault();
+      tapOrLike(card, e, () => link.click());
+    });
     return card;
+  }
+
+  /* A post's own row under an answer (2026-12-29, Zoe: "now do reactions and
+     double tap to like and everything"): its comments, repost, heart and •••,
+     each doing what it does in the feed. Drawn again only when it would read
+     differently, and never under a heart that is still moving. */
+  function paintDailyActions(card, p) {
+    const html = cardActionsHtml(p, {});
+    if (card._acts === html) return;
+    const heart = card.querySelector('.card-like');
+    if (heart && (heart._flying || heart.matches('.is-liking, .is-unliking, .is-landing'))) return;
+    card._acts = html;
+    card.querySelector('.card-actions')?.remove();
+    card.querySelector('.card-quoted').insertAdjacentHTML('beforeend', html);
+    wireLikes(card, p);
+    wireComments(card, p);
+    asSheet(card.querySelector('a.card-attendees'), () => openGoingSheet(p));
   }
 
   function mountDailyStack(host, { at = null, leave = (fn) => fn(), force = false } = {}) {
@@ -16909,11 +16938,14 @@
       if (host.dataset.stack === sig) {
         const left = host.querySelector('.daily-left');
         if (left) left.textContent = dailyClock(occ);
+        const at = new Map(list.map(p => [String(p.id), p]));
+        host.querySelectorAll('.daily-ans').forEach(el => paintDailyActions(el, at.get(el.dataset.id)));
         return;
       }
       if (host.querySelector('.daily-deck.is-dragging') || host.querySelector('form')?.contains(document.activeElement)) return;
     }
     host.dataset.stack = sig;
+    host._restack = () => mountDailyStack(host, { at, leave });   // refreshPostViews
 
     const me = Store.session();
     const open = dailyIsOpen(occ);
@@ -16959,7 +16991,6 @@
     if (askFocus && root.querySelector('.daily-ask-field')) root.querySelector('.daily-ask-field').focus({ preventScroll: true });
     askFocus = false;
     if (n) wireDailyDeck(root, occ, list, cards);
-    cards.forEach((card, i) => wireLikes(card, list[i]));
   }
 
   function wireDailyDeck(root, occ, list, cards) {
@@ -17000,7 +17031,6 @@
       });
       count.textContent = last ? `${top + 1} of ${last + 1}` : '1 answer';
       if (pill) pill.textContent = `${top + 1}/${last + 1}`;
-      deck.classList.toggle('is-words', cards[top].classList.contains('is-words'));
       steps[0].disabled = top === 0;
       steps[1].disabled = top === last;
     };
