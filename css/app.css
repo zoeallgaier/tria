@@ -5977,8 +5977,10 @@ button.poll-option:disabled { cursor: default; }
 .np-item:is(.np-item--stack, .np-mine--empty) :is(.np-song, .np-who) { max-width: 100%; }
 /* A name may take the gap's own 10, so CyberDefense and Your moments fit. */
 .np-item:is(.np-item--stack, .np-mine--empty, .np-place) .np-song { max-width: none; margin-inline: -5px; font-size: 0.8rem; }
-/* Your slot with nothing up is your face as a seen one is drawn (its ring is
-   below), the whole of it one button. */
+/* Your slot with nothing up is a + the size of a face (Zoe, 2026-12-29), in a
+   seen one's ring (below), the whole of it one button. */
+.np-art.np-plus { display: grid; place-items: center; border: 0; background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); }
+.np-plus svg { width: 28px; height: 28px; stroke-width: 1.8; }
 .np-mine--face { position: relative; isolation: isolate; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .np-mine--face .np-art { position: relative; z-index: 1; transition: transform 0.32s var(--spring); }
 .np-mine--face:active .np-art { transform: scale(0.96); }

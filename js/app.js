@@ -18209,15 +18209,15 @@
           (s.mine ? `<button type="button" class="np-add pill-quiet" data-np="add" aria-label="${share}">${svgIcon('plus')}</button>` : '') +
         `</div>`;
     };
-    // Your slot while you have none up, Your moments, drawn as a seen face is, your picture in the grey
-    // ring. A tap makes one, so it has no + and wears both charms. Gone for an evening, back on 2026-12-27
-    // in a smaller row (Zoe: "add my moments add yours but make the row smaller so my friends' are visible").
+    // Your slot while you have none up, Your moments: a + the size of a face, in a seen face's grey ring. It
+    // was your picture until 2026-12-29 (Zoe: "replace my pfp (if no moments posted with a + for clarity of
+    // being able to tap and post"). With one up it is your face again, the small + on its corner.
     const mine = stacks.find(s => s.mine);
     const slot = Store.momentsReady() ? 'Your moments' : share;
     const own = !me || mine ? '' :
       `<button type="button" class="np-item np-mine np-mine--empty np-mine--face" data-np="add" aria-label="${slot === share ? share : `${slot}, add one`}">` +
         `<span class="np-ring" aria-hidden="true"></span>` +
-        faceOf({ u: Store.user(me) || { username: me } }) +
+        `<span class="np-art np-avatar np-plus" aria-hidden="true">${svgIcon('plus')}</span>` +
         `<span class="np-song">${slot}</span>` +
       `</button>`;
     const friends = stacks.some(s => !s.mine);
@@ -18254,7 +18254,7 @@
     // back (railOff, wireRailHold).
     // Circles left the rail the day it came and is back since 2026-12-23 (Zoe: "put circles in the moments
     // row after cyberdef using the triple circle icon on the card"). CyberDefense left the same day and is back
-    // between the two since 2026-12-27 (Zoe: "add cyberdefense to places").
+    // between the two since 2026-12-27 (Zoe: "add cyberdefense to places"), off until added since 2026-12-29.
     // The Daily was a third for an evening (2026-12-23) and left (Zoe: "remove dailies from moments bar").
     const off = railOff();
     return (off.has('triacity') ? '' : place('triacity', 'Mini City', `<img srcset="games/rail/minicity.webp 3x" alt="" decoding="async">`)) +
@@ -18273,15 +18273,23 @@
   /* TAKING A PLACE OFF THE RAIL (Zoe, 2026-12-20: "if I hold down on mini city or cyber defense or
      circles, allow me to remove it (or add back from profile settings)"). A hold on a place raises a
      sheet with Remove from Moments; Edit profile's Places on Moments row puts any back. Kept on the
-     device, per account (tria:rail-off:<me>), as the other device settings are. */
+     device, per account (tria:rail-off:<me>), as the other device settings are.
+     CYBERDEFENSE IS OFF BY DEFAULT (Zoe, 2026-12-29: "hide cyberdefense but still allow the option to add
+     it", "by default"), so what is kept for it is that it was put ON, as '+cyberdefense' in the same list.
+     A list from before that day has no such mark, so it goes off there too. */
   const RAIL_PLACES = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense'], ['circles', 'Circles']];
+  const RAIL_OFF_FIRST = ['cyberdefense'];
   const railOffKey = () => 'tria:rail-off:' + (Store.session() || '');
   const railOff = () => {
-    try { return new Set(JSON.parse(localStorage.getItem(railOffKey()) || '[]')); } catch { return new Set(); }
+    let off;
+    try { off = new Set(JSON.parse(localStorage.getItem(railOffKey()) || '[]')); } catch { off = new Set(); }
+    for (const k of RAIL_OFF_FIRST) if (!off.has('+' + k)) off.add(k);
+    return off;
   };
   const setRailOff = (slug, isOff) => {
     const off = railOff();
-    if (isOff) off.add(slug); else off.delete(slug);
+    if (isOff) { off.add(slug); off.delete('+' + slug); }
+    else { off.delete(slug); if (RAIL_OFF_FIRST.includes(slug)) off.add('+' + slug); }
     try { localStorage.setItem(railOffKey(), JSON.stringify([...off])); } catch { /* private mode: for the session */ }
   };
   const railPlacesLabel = () => {

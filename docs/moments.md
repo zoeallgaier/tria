@@ -4,6 +4,23 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## A + for your slot (2026-12-29)
+
+Zoe: "replace my pfp (if no moments posted with a + for clarity of being able to
+tap and post." **With nothing up, Your moments is a +** on a soft disc of ink the
+size of a face (`.np-plus`), in the grey ring, no picture and no charms. With one up
+it's your face again, named You, the small + on its corner. The picture in the
+2026-12-27 note below is history.
+
+## CyberDefense off by default (2026-12-29)
+
+Zoe: "hide cyberdefense but still allow the option to add it," then "by default."
+**The rail is Mini City and Circles until someone adds CyberDefense** in Edit
+profile's Places on Moments, where it is listed unchecked; a hold still takes it
+off again. Everyone starts with it off, whoever had it up included. Adding it is
+kept as `+cyberdefense` in `tria:rail-off:<me>` (`RAIL_OFF_FIRST`, `railOff`). The
+Base in Mini City still opens the game.
+
 ## The row larger again (2026-12-29)
 
 Zoe: "make the moments bar larger." **The cell is 84 on every phone**, from 76
