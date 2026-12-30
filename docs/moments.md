@@ -4,6 +4,12 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The row larger again (2026-12-29)
+
+Zoe: "make the moments bar larger." **The cell is 84 on every phone**, from 76
+(`--np-cell`, `--np-k` 1): a face 74, the + 26, names 0.8rem. The gap stays 10,
+so on a 402 phone the first friend still peeks in. The 76 below is history.
+
 ## The row a bit larger (2026-12-28)
 
 Zoe: "make the moments row a bit larger." **The cell is 76 on every phone**, from

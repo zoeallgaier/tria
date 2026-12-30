@@ -172,7 +172,7 @@ The bullets below are what to know before you open it.
   (`node gen-rail-buildings.mjs` into `games/rail/`), seven storeys, then CyberDefense's Railgun, its app icon's, angled as Mini Heights is (2026-12-27), then Circles,
   three glass orbs (2026-12-24, `RAIL_CIRCLES`, `.np-glass`). **They come first**
   (2026-12-20): the places, then you (your face, named Your moments with none up),
-  then your people, in a 76 cell (2026-12-28, was 70); seen wears a thin grey ring. A hold takes a
+  then your people, in an 84 cell (2026-12-29, was 76); seen wears a thin grey ring. A hold takes a
   place off, Edit profile's Places on Moments puts it back (`railOff`).
 
 ### [docs/tab-bar-and-header.md](docs/tab-bar-and-header.md) — chrome and navigation
