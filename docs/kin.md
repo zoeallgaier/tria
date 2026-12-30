@@ -1,5 +1,22 @@
 # Kin, your Mini's companion
 
+## The shadows, measured (2026-12-30)
+
+Zoe: "audit and fix the shadows on all kin". Every Kin stood on one ellipse, its width off `F.g` alone. Measured over
+all 244 breeds in seven poses it was off the feet's middle in 781 of 1,323 ground poses and narrower than what touched
+the ground in 802; the sculpted ones stood above theirs, 33 of the 55 that float had one far smaller than they are, and a hop
+never changed it.
+
+- **`kinFoot` measures it off the Kin's own picture**, so a new breed has the right one with nothing written down:
+  standing, its feet (a little toward the body over them); lying or asleep, its length; afloat, its body, fainter.
+- Anything moving is measured standing (or on its first stroke), so a shadow never jitters with the legs.
+- **Curled in a C it throws its own outline** (`kinCast`), or the ground inside the C would go dark.
+- It narrows as the Kin rises (`F.up`), as the city's birds' do. One that hovers (the Halo) leaves it on the ground.
+- Your own Kin's teal line is as wide as its shadow. The maker's stage and the live charm have no shadow, as before.
+
+Checked headless in WebKit: 12,440 shadows (every breed, both ways round, on the ground and up), none threw, and five
+Kin in the city itself. No Kin's drawing changed.
+
 ## Asleep in a C (2026-12-28)
 
 Zoe: "for sauropods, xeno, and aother longer faced or tailed animals can we do a cute c shaped sleeping position?", then of
@@ -807,7 +824,7 @@ bigger bubbles. redesign accordingly kinda like weve done with mammals".
 
 **A form's `rad` is half the box it's drawn in** (`kinSwimR`; `KIN_SWIM_R` 12 is
 everyone else's). They were in bigger orbs until 2026-12-23. A bigger one has a
-wider shadow (`F.g` is `rad` over 12) and floats lower (`kinFloatZ`, so a whale
+wider shadow (measured, `kinFoot`) and floats lower (`kinFloatZ`, so a whale
 never sails over its Mini's head). `F.g` over 1 also gives it a grown Kin's
 distance and see-through. The treat and crumbs aim at its middle (`F.rad`).
 

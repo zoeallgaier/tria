@@ -246,6 +246,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The shadows are measured** (2026-12-30): `kinFoot` reads each off the Kin's own picture (feet, length, body); never a size by hand.
 - **Asleep in a C** (2026-12-28): long-tailed sculpted Kin and the little lizards curl in an open half circle, never a ring (`dinoCurl`, `dinoCurls`).
 - **The Goblin** (2026-12-28): Mythical, one breed, on its own upright rig (`goblinRig`, `goblinFace`, `goblinOn`); its second
   colour is its shorts, its ears wag. 71 species.

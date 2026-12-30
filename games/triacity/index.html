@@ -15745,14 +15745,63 @@ function kinZoomies(F = myKinF) {
   F.zoom = { t: 0, d: 2.7, a: Math.atan2(F.v - by.v, F.u - by.u), dir: Math.random() < 0.5 ? 1 : -1, cu: by.u, cv: by.v };
   emoteK(F, KIN_SPECIES[F.k.species].sound, 1.2);
 }
-// what's laid over a Kin as it's drawn: its shadow first, then (after the sprite) its bubble, a treat in the air,
-// crumbs, and the sparkles of its catching up
-function drawKinShadow(it) {
-  const F = it.F, g = scr(it.u, it.v), w = F.plan === 'float' ? Math.round(5 * F.g) : 6 * F.g;
-  ctx.fillStyle = F.plan === 'float' ? 'rgba(16,36,30,0.18)' : 'rgba(16,36,30,0.26)';
-  ctx.fillRect(g.x - w, g.y - 1, w * 2, 2); ctx.fillRect(g.x - w + 2, g.y - 2, w * 2 - 4, 4);
-  if (F.mine) { ctx.fillStyle = 'rgba(0,201,206,0.45)'; ctx.fillRect(g.x - w - 1, g.y, w * 2 + 2, 1); }
+/* A KIN'S SHADOW (2026-12-30, Zoe: "audit and fix the shadows on all kin"): measured off its own picture, never a size
+   written down, so a breed added later has the right one for free. `kinFoot` finds where it meets the ground: the
+   middle (`x`, off the sprite's anchor), the half width (`w`), the half depth (`h`) and the lowest row of it (`y`, off
+   the ground). Standing it is its feet, a little toward the body over them; lying or asleep, the length of it; afloat,
+   its body, fainter. Anything on the move is measured standing (or on the first stroke), so a shadow never jitters with
+   the legs. One curled up in a C (`dinoCurl`) throws its own outline, or the ground inside the C would go dark */
+const KIN_FOOT = new Map(), KIN_DOWN = /^(sit|beg|belly|bow|sniff|lie|sleep)$/;
+function kinFoot(F) {
+  const { view, base } = kinParse(F.pose), fl = F.plan === 'float';
+  const ref = fl ? (base === 'sleep' ? 's-sleep' : 's-swim0') : KIN_DOWN.test(base) ? view + '-' + base + (base === 'sleep' ? '+sleep' : '') : 's-stand';
+  const key = F.key + '|' + ref + (F.flip ? 'f' : '');
+  let o = KIN_FOOT.get(key);
+  if (o) return o;
+  const s = kinSpr(F.k, ref, F.flip), b = inkBox(s), W = s.width, big = kinSculpted(F.k), sole = soleRow(s);
+  const mid = b.x + b.w / 2 - s.ax;
+  if (fl) o = { x: mid, w: Math.max(4, b.w * 0.36), y: 0 };
+  else {
+    // the rows its feet are in: a sculpted one's far feet stand higher up the screen, and one asleep lies back from its near edge
+    const deep = Math.max(2, Math.round(b.h * (base === 'sleep' ? 0.3 : big ? 0.14 : 0.08)));
+    let x0 = W, x1 = -1;
+    for (let y = Math.max(0, sole - deep); y <= sole; y++) for (let x = 0; x < W; x++) if (s.alpha[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+    const feet = (x0 + x1 + 1) / 2 - s.ax, lying = base === 'lie' || base === 'sleep';
+    // (one that hovers, the Halo, leaves its shadow on the ground: never more than two rows up)
+    o = { x: lying ? feet : feet * 0.7 + mid * 0.3, w: Math.max((x1 - x0 + 1) / 2 + (lying ? 1 : 2), b.w * 0.22), y: 2 - Math.min(2, s.ay - sole) };
+  }
+  o.h = Math.max(2, Math.min(5, Math.round(o.w * 0.22)));
+  if (fl) o.y = o.h - 1;   // round the spot it floats over
+  o.curl = !fl && big && base === 'sleep' && dinoCurls(kinForm(F.k)[1], DINO_SHAPE[kinForm(F.k)[0]]);
+  if (KIN_FOOT.size > 800) KIN_FOOT.clear();
+  KIN_FOOT.set(key, o);
+  return o;
 }
+// a sprite's outline, all in the shadow's ink, kept on the sprite
+function kinCast(s) {
+  if (s.cast) return s.cast;
+  const c = document.createElement('canvas'); c.width = s.width; c.height = s.height;
+  const g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(16,36,30)'; g.fillRect(0, 0, c.width, c.height);
+  return (s.cast = c);
+}
+function drawKinShadow(it) {
+  const F = it.F, g = scr(it.u, it.v), o = kinFoot(F), fl = F.plan === 'float';
+  // the higher it's up the smaller it is, as the city's birds'
+  const k = 1 - Math.min(0.5, (F.up || 0) / 24), w = o.w * k, h = Math.max(2, Math.round(o.h * k)), cx = g.x + o.x, foot = g.y + o.y;
+  if (o.curl) {
+    const c = kinCast(it.s), a = ctx.globalAlpha;
+    ctx.globalAlpha = a * 0.26; ctx.drawImage(c, it.x, it.y + 3 + (F.up || 0)); ctx.drawImage(c, it.x, it.y + 2 + (F.up || 0)); ctx.globalAlpha = a;
+  } else {
+    // a pixel ellipse, and a darker one inside it
+    ctx.fillStyle = fl ? 'rgba(16,36,30,0.18)' : 'rgba(16,36,30,0.26)';
+    for (const d of [0, 1]) {
+      const rw = w - d * 2, rh = h - d;
+      for (let r = 0; r < rh * 2; r++) { const q = (r + 0.5) / rh - 1, hw = rw * Math.sqrt(1 - q * q), x0 = Math.round(cx - hw), x1 = Math.round(cx + hw); if (x1 > x0) ctx.fillRect(x0, foot - h * 2 + d + r + 1, x1 - x0, 1); }
+    }
+  }
+  if (F.mine) { const x0 = Math.round(cx - w) - 1; ctx.fillStyle = 'rgba(0,201,206,0.45)'; ctx.fillRect(x0, foot - 1, Math.round(cx + w) + 1 - x0, 1); }
+}
+// what's laid over a Kin once it's drawn: its bubble, a treat in the air, crumbs, and the sparkles of its catching up
 function drawKinOver(it, y) {
   const F = it.F, c = it.c;
   // a firefly glows after dark, its lantern in its own second colour
