@@ -4,7 +4,20 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
-## Edit profile is a gear in the top corner (2026-12-30)
+## Edit profile is a pill beside Share profile, with its gear (2026-12-31)
+
+**Zoe: "make edit profile a button next to share again but keep the icon".**
+`#profile-edit` is back in the row under the identity, before Share profile,
+the gear (`ICONS.gear`) ahead of its words as the QR mark is ahead of Share's.
+The ••• is top right again (Zoe, the same day: "glyph back on top right for my
+profile"). A circle's host keeps the gear in the bar ([circles.md](circles.md)).
+
+**A friend's profile has the same row: Message and Share profile** (Zoe, the
+same day: "put share and message on friends profiles"). `#profile-message` is
+there only when `canMessage` says so. Both are still in the friends tie's menu.
+Someone who isn't a friend yet keeps the one button, Add friend and its states.
+
+## Edit profile is a gear in the top corner (2026-12-30, history)
 
 **Zoe: "make edit profile a settings gear in the top corner", "add a qr code
 icon to share profile".** The gear (`editBadge`, `#profile-edit`,
