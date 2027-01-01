@@ -76,6 +76,9 @@ in the middle of it: "remove the share card and make tapping the apt go to the e
   arrows move it once picked); what is behind a maker is `inert`; a card takes focus and gives it back; Space and Enter
   press the button that has focus, not the action button. **Still only a drag or the arrow keys move a thing.**
 
+**A maker only ever closes through `sinkMaker`.** Saving a Mini hid it by hand, so what was behind stayed `inert` and the
+city took no touch until it was opened again (found and fixed 2027-01-01).
+
 Write a box's buttons with `lay`, which writes only what changed and keeps focus where it was. Setting `innerHTML` on the
 dock or a maker's foot drops VoiceOver to the top of the page.
 

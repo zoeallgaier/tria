@@ -6935,9 +6935,10 @@ const camSpan = (S) => {
 };
 const camIn = (S, x) => { const [a, b] = camSpan(S); return Math.max(a, Math.min(b, x)); };
 // the buildings' feet, and so the whole street, this far down what the bar and the pad leave. A card is too shallow for
-// the whole street, so its camera comes down it with your Mini (`camDown`), whose feet stay near its foot
+// the whole street, so its camera comes down it with your Mini (`camDown`), whose feet stay just over
+// the button at its foot
 const camDown = () => WATCH && player ? dOf(player) - WALK0 : 0;
-const camRest = () => WATCH ? WALK0 - Math.round(BH * 0.86) : -Math.round(barArt + (BH - barArt - padArt) * 0.74);
+const camRest = () => WATCH ? WALK0 - Math.round(BH * 0.71) : -Math.round(barArt + (BH - barArt - padArt) * 0.74);
 function camTarget() {
   const x = xOf(player), S = secCam.S || (secCam.S = sectAt(x));
   return { x: camIn(S, x - BW / 2 + secCam.ahead), y: camRest() + camDown() };
@@ -11399,7 +11400,7 @@ function saveMaker() {
   home = home || { v: 1, mini: null, room: blankRoom(), at: 0 };
   home.mini = cleanMini(draft, me.id);
   keepHome();
-  $('#maker').hidden = true; mkLoop(false); asking = false;
+  sinkMaker(0); mkLoop(false); asking = false;      // (never `hidden` by hand: what is behind stays `inert`, and the city was dead after a save)
   buzz(first ? 'held' : 'place');
   for (const w of walkers) if (w.r.id === me.id) w.mini = home.mini;
   if (first) {
