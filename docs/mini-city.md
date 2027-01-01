@@ -37,13 +37,18 @@ keeps its strip. Needs a new binary; on an older one the strip stays.
 ## The ten classic cuts (2026-12-31)
 
 Zoe: "add more classic mans cus to minis". Shaved, Crew cut, Ivy League, Comb over,
-Caesar, Flat top, Spikes, Undercut, Quiff, Pompadour, for everyone, as the
-barbershop's are. On the end of `HAIR`, among the short cuts in `HAIR.order`.
+Brushed back, Tapered afro, Faux hawk, Undercut, Quiff, Pompadour, for everyone,
+as the barbershop's are. On the end of `HAIR`, among the short cuts in `HAIR.order`.
 
 - Each is a `case` in `hairFront`, a line in `FADES`, its comb in `hcolOf` and its
   own touch in `tinyPixels`. The tall ones come down to the skull under a hat.
 - **Shaved draws no hair at all**: `scalp` is 1 (all skin) from behind, `look`
   drops its dye, and the little Mini skips the hair. A beard keeps the hair colour.
+- **Unique, and cuts people get** (Zoe, the same day: "make sure theyre all unique and
+  actual haircuts people 20-50 get"). Caesar, Flat top and Spikes, up for an hour,
+  were too near the French crop, High top and Blowout, or dated; Brushed back, Tapered
+  afro and Faux hawk took their places in `HAIR`. Look at a new cut beside all the
+  short ones, front, back and little, before keeping it.
 
 Checked headless: all ten in six poses with every hat and dye, none threw; the 41
 before them the same pixel for pixel.
