@@ -742,6 +742,21 @@ address and therefore a different person, and there is no way around that.
   circle → mutual friends only. `circle` means friends-only for EVERY account,
   public ones included. Any post type can be made public, activities included.
 
+- **The posts policy is a set** (`supabase/fast-reads.sql`, written 2027-01-01;
+  whether it has run is in [migrations.md](migrations.md)). `can_view_post` in
+  the policy ran once a row, and the functions nested in it are set up afresh on
+  each call: 320 ms over 2,215 posts, where the same rule with no function calls
+  takes 2. `gate.visible_post_ids()` answers it once a query and the policy looks
+  rows up in it. Three things to hold on to:
+  - **The audience rule now has two copies in SQL**, that function and
+    `can_view_post` (still asked by the insert policy, through
+    `can_view_original`). Change an arm in both.
+  - **`author = me` stays on the row itself in the policy.** A row being inserted
+    isn't in the set yet, and `createPost` reads it straight back.
+  - **Never call a SQL function a row in a read policy** on a table the world
+    load reads. Make it a set, `x in (select f())`. Policies that ask `exists
+    (select 1 from posts …)` pay for the posts policy again each time.
+
 - **THE ALLOWLIST IS A FLOOR, NOT A MODE** (`supabase/chat-roster.sql`, 1.8). A
   `post_audience` row used to be read only when the audience was `list`; it is
   now an extra grant on top of ANY audience. "On the list" always means "can read

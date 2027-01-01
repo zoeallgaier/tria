@@ -6,6 +6,22 @@ the RPC with its REAL signature, because a wrong one answers PGRST202 whether or
 not the function exists. Verify before repeating that something is pending, and
 update this file (and the feature's doc) when you confirm one.
 
+## Run this first: `supabase/fast-reads.sql` (written 2027-01-01, not run)
+
+**Signed-out visitors get an empty or partial site until it is.** Anon is cut
+off at 3 seconds and the posts read policy costs 0.35 to 0.9 s each time it is
+applied, eight times in one signed-out load. In the 24 hours to 2027-01-01 20:00 UTC
+215 page reads of `users` (94), `comments` (62) and `posts` (59) answered 500.
+The file swaps that one policy for a set-based one with the same answer (an
+anon posts read goes from 1,965 ms to about 19 ms), and makes signed-in reads of
+posts and likes faster too. No client change and no `Store.*Ready` flag: nothing looks
+different but the speed. How it works: [data.md](data.md), "The posts policy is
+a set". Its three sanity rows should each say ok = 1.
+
+To check whether it has run: `select qual from pg_policies where policyname =
+'posts read visible'` names `gate.visible_post_ids()` after, `can_view_post` before.
+REST can't see it, except by the clock.
+
 ## Pending as of 2026-12-12 (each has a `Store.*Ready` fallback)
 
 | File | What waits on it | Fallback flag |

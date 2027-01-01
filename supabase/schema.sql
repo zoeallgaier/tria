@@ -438,6 +438,9 @@ create policy "users update self" on public.users    for update to authenticated
 -- Posts are read through can_view_post (defined below, after the helpers it
 -- needs). NO `to` clause on purpose — it must serve `anon`, which is how the app
 -- reads the feed, or the feed goes dark.
+-- On the live database fast-reads.sql replaces this policy with a set-based one
+-- (same rule, once a query rather than once a row). It needs the circles
+-- tables, which this file doesn't make, so run it after add-circles.sql and on.
 create policy "posts read visible" on public.posts
   for select using (
     public.can_view_post(audience, author, id)
