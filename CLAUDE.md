@@ -153,7 +153,7 @@ The bullets below are what to know before you open it.
   people on a fixed rhythm (never random). `Store.canReact` is THE rule for who
   may like, comment and vote.
 - **The daily is one quote** (2026-12-24, `mountDailyStack`; its type is a post's and a quote's by their own classes, never sized, and each answer has a post's own row and double tap to like, 2026-12-29): the question, its answers as quote tiles in the
-  feed's carousel, Add yours at each tile's foot (2026-12-31), and **a bulb over it that suggests one** (`openSuggestSheet`, `Store.dailySuggestReady`). The same
+  feed's carousel, Add yours at each tile's foot (2026-12-31), and **a suggestion box as its face, ringed by the time left, that suggests one** (2026-12-31, `dailyBoxEl`, `openSuggestSheet`, `Store.dailySuggestReady`). The same
   stack is `#/daily/<slug>` and the sundial's sheet. It ends, it never loops.
 - **Dailies people write** (2026-12-23): from 2027-01-01 every Friday's daily asks for the next one, typed
   over Add yours (`ASK_DAILY`, `dailyAskEl`); picked ones run, the rotation is the failsafe
@@ -228,6 +228,7 @@ The bullets below are what to know before you open it.
   Provo) and the day lay over the art.
 - Everyone lives in Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each front corner, `drawLifts`); a home's number is its resident's signup number,
   top down; a lit window means they opened Tria today or yesterday, in their colour.
+- **The suggestion box** (2026-12-31, `suggestO`) stands before the sundial and is the daily's face too: after changing it run `node gen-daily-box.js`.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).
 - **No Santa hat on Minis or Kin** (2026-12-28): its place in `HAT` is kept (`gone`, `keptIx`); new options only go on the end.
 - **Fourteen barbershop cuts** (2026-12-28): Low taper to High top, on the end of `HAIR`, shown by `HAIR.order`; a fade is a line in `FADES`. Then the Braided pixie (2026-12-31, `pixieBraid`).

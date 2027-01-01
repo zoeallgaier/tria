@@ -2794,6 +2794,22 @@ const sundialO = (x, y, z) => {
   if (d < 5 && z >= 9 && z < 11) return 'gold@2';
   return null;
 };
+// THE SUGGESTION BOX by the sundial (Zoe, 2026-12-31: "put the suggestion box by the sundial on the city"): the
+// daily's own face in Tria, traced from this very model (gen-daily-box.js writes icons/daily-box.png: run it again
+// after a change here). In Tria's teal: a box on a pale plinth, a ? on its front, a slip standing in its lid's slot
+const SUGGEST_Q = ['..######..', '.########.', '###....###', '###....###', '.......###', '.....####.', '....####..', '....###...', '....###...', '..........', '....###...', '....###...'];
+const suggestO = (x, y, z) => {
+  const ax = Math.abs(x), ay = Math.abs(y);
+  if (z < 3) return ax < 14 && ay < 14 ? (ax > 13 || ay > 13 ? 'pearl@3' : 'pearl@4') : null;
+  if (z < 22) {
+    if (ax > 9 || ay > 9) return null;
+    const row = SUGGEST_Q[Math.floor(19 - z)];
+    return y > 8 && row && row[Math.floor(x + 5)] === '#' ? 'pearl@4' : 'tria';
+  }
+  if (z < 26) return ax > 11 || ay > 11 ? null : z > 25 && ax < 7 && ay < 1.5 ? 'tria@0' : 'tria+';
+  if (ay < 1 && x > -5 && x < 4 && z < 37) return (z > 33 && z < 34 && ax < 3) || (z > 30 && z < 31 && x > -3 && x < 1) ? 'tria@2' : 'pearl@4';
+  return null;
+};
 // THE FOUNTAIN, in its clearing in the Commons: a round basin, a pedestal and two bowls; its water turns
 // through four phases (rings spreading, the jet rising and falling)
 const fountainO = (ph) => (x, y, z) => {
@@ -4730,6 +4746,9 @@ const COMMONS_AT = { name: 'The Commons', small: 'Activities', sub: 'The town pa
   go: [['activities', 'See activities']], ink: '#3f8a2e', icon: 'tree', u: FOUNTAIN.cu, v: FOUNTAIN.cv, badge: [0, 0, 86] };
 const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'Answer today’s question.',
   go: [['daily', 'Today’s daily']], ink: '#c99a2e', icon: 'sun', u: PLAZA.cu, v: PLAZA.cv, badge: [0, 0, 64] };
+// (on the open stone before the dial, clear of the walks round it and of the kiosks, which hide what is behind them)
+const SUGGEST_AT = { name: 'The Suggestion Box', small: 'Suggest a daily', sub: 'Ask something everyone could answer.',
+  go: [['suggest', 'Suggest a daily']], u: PLAZA.cu + 30, v: PLAZA.cv + 100 };
 const FLIGHT_AT = { name: 'The Sunbird', small: 'A solar plane', sub: 'It flies in and out all day. Place takes are in the airport.', go: [['places', 'See places']] };
 const MEADOW_AT = { name: 'The Wind Meadow', small: 'Wind turbines', sub: 'They power Mini City, along with the sun.' };
 const BOT_AT = {
@@ -5015,7 +5034,7 @@ const lightOf = (li, f, slot) => { const p = homeAt(li, f, slot); return !p ? 0 
 
 /* ════ THE SPRITES ═════════════════════════════════════════════════════════════════════════════════════
    Made once a city (a tower again when its storeys change), a few at a time behind the splash */
-const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, boat: [] };
+const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, suggest: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, boat: [] };
 /* THE KEPT SPRITES (2026-12-03, Zoe: "audit mini city for load times ... uberquick"). Tracing the town was
    nearly all of a boot (1.45 of 1.7s behind the splash in desktop Chromium, more on a phone), and none of it
    changes between visits: a sprite is fixed art, and the lights, the hour and the weather are laid over it. So
@@ -5122,6 +5141,7 @@ function queueJobs() {
   lotsNow.forEach((lot, li) => jobs.push(towerJob(li)));
   for (const P of PLACES) jobs.push({ at: [P.cu, P.fv], key: P.id, ck: 'place:' + P.id, make: () => { if (P.make === 'shop') P.look = LOOKS[P.id]; return renderISteps(MODELS[P.make](P), placeBox(P)); }, done: (s) => { SPR.places[P.id] = s; } });
   jobs.push({ at: [PLAZA.cu, PLAZA.cv], ck: 'sundial', make: () => renderISteps(sundialO, { u0: -66, u1: 66, v0: -66, v1: 66, z1: 50 }), done: (s) => { SPR.sundial = s; } });
+  jobs.push({ at: [SUGGEST_AT.u, SUGGEST_AT.v], ck: 'suggest', make: () => renderISteps(suggestO, { u0: -16, u1: 16, v0: -16, v1: 16, z1: 40 }), done: (s) => { SPR.suggest = s; } });
   for (let ph = 0; ph < PH_N; ph++) jobs.push({ at: [FOUNTAIN.cu, FOUNTAIN.cv], ck: 'fountain' + ph, make: () => renderISteps(fountainO(ph), { u0: -40, u1: 40, v0: -40, v1: 40, z1: 54 }), done: (s) => { SPR.fountain[ph] = s; } });
   jobs.push({ at: [CTRL.u, CTRL.v], ck: 'ctrl', make: () => renderISteps(ctrlTowerModel, { u0: -24, u1: 24, v0: -42, v1: 6, z1: 194 }), done: (s) => { SPR.ctrl = s; } });
   // the smart city's: a turbine's mast, the park's gate, the farmbots in their frames, the rowboat
@@ -6584,7 +6604,7 @@ function bakeSolids() {
     else if (SOLID_R[kindOf(k)]) solids.push({ c: [u, v, Math.round(SOLID_R[kindOf(k)] * (k.includes('_s') ? PARK_G : 1))] });
   }
   for (const l of LOTS) for (const s of [-1, 1]) solids.push({ c: [l.cu + s * CYL_X, l.fv + LIFT_Y, CYL_R + 2] });   // the lifts stand out of its front
-  solids.push({ c: [PLAZA.cu, PLAZA.cv, SUN_R + 2] }, { c: [FOUNTAIN.cu, FOUNTAIN.cv, 40] }, { c: [CTRL.u, CTRL.v, 22] });
+  solids.push({ c: [PLAZA.cu, PLAZA.cv, SUN_R + 2] }, { c: [SUGGEST_AT.u, SUGGEST_AT.v, 14] }, { c: [FOUNTAIN.cu, FOUNTAIN.cv, 40] }, { c: [CTRL.u, CTRL.v, 22] });
   for (const T of WIND) solids.push({ c: [T.u, T.v, 6] });
   for (const G of GATES) for (const s of [-1, 1]) solids.push({ c: [G.u + s * 20, G.v, 4] });
   // the parked plane
@@ -6647,7 +6667,7 @@ function bakeShadows() {
     g.beginPath(); g.ellipse(u + o, v - o, r, r, 0, 0, Math.PI * 2); g.fill();
   }
   cast(HANGAR.u - HANGAR_W, HANGAR.v - HANGAR_D, HANGAR.u + HANGAR_W, HANGAR.v, HANGAR_H);
-  for (const [u, v, r] of [[PLAZA.cu + 6, PLAZA.cv - 4, SUN_R], [FOUNTAIN.cu + 4, FOUNTAIN.cv - 3, 40]]) { g.beginPath(); g.ellipse(u, v, r, r, 0, 0, Math.PI * 2); g.fill(); }
+  for (const [u, v, r] of [[PLAZA.cu + 6, PLAZA.cv - 4, SUN_R], [SUGGEST_AT.u + 6, SUGGEST_AT.v - 4, 15], [FOUNTAIN.cu + 4, FOUNTAIN.cv - 3, 40]]) { g.beginPath(); g.ellipse(u, v, r, r, 0, 0, Math.PI * 2); g.fill(); }
   shadows = c;
 }
 
@@ -7470,6 +7490,7 @@ function drawCity() {
   if (SPR.hangar && vis(HANGAR.u, HANGAR.v, SPR.hangar)) add({ kind: 'hangar', P: PLACE.airport, s: SPR.hangar, u: HANGAR.u, v: HANGAR.v, big: true, id: 'hangar' }, [HANGAR.u - HANGAR_W, HANGAR.v - HANGAR_D, HANGAR.u + HANGAR_W, HANGAR.v]);
   if (SPR.ctrl && vis(CTRL.u, CTRL.v, SPR.ctrl)) add({ kind: 'ctrl', P: PLACE.airport, s: SPR.ctrl, u: CTRL.u, v: CTRL.v, big: true, id: 'ctrl' }, [CTRL.u - 20, CTRL.v - 40, CTRL.u + 20, CTRL.v + 4]);
   if (SPR.sundial && vis(PLAZA.cu, PLAZA.cv, SPR.sundial)) add({ kind: 'sundial', P: SUNDIAL, s: SPR.sundial, u: PLAZA.cu, v: PLAZA.cv, big: true }, fpAt(PLAZA.cu, PLAZA.cv, SUN_R - 6));
+  if (SPR.suggest && vis(SUGGEST_AT.u, SUGGEST_AT.v, SPR.suggest)) add({ kind: 'suggest', P: SUGGEST_AT, s: SPR.suggest, u: SUGGEST_AT.u, v: SUGGEST_AT.v, id: 'suggest' }, fpAt(SUGGEST_AT.u, SUGGEST_AT.v));
   { const s = SPR.fountain[ph] || SPR.fountain.find(Boolean); if (s && vis(FOUNTAIN.cu, FOUNTAIN.cv, s)) add({ kind: 'fountain', P: COMMONS_AT, s, u: FOUNTAIN.cu, v: FOUNTAIN.cv, big: true }, fpAt(FOUNTAIN.cu, FOUNTAIN.cv, 36)); }
   // the jet: parked, it stands at its stand; in the air it is over everything
   const FS = FL && (SPR.planes[FL.pose] || SPR.planes.E);
@@ -8943,6 +8964,7 @@ function findTarget() {
   });
   for (const P of PLACES) T.push({ key: 'place:' + P.id, u: P.cu + P.door, v: frontV(P) + 12, r: 38, name: P.name, verb: 'Go in', go: enter(P) });
   T.push({ key: 'sundial', u: PLAZA.cu, v: PLAZA.cv, r: SUN_R + 30, name: SUNDIAL.name, verb: 'Go', go: enter(SUNDIAL) });
+  T.push({ key: 'suggest', u: SUGGEST_AT.u, v: SUGGEST_AT.v, r: 40, name: SUGGEST_AT.name, verb: 'Suggest', go: enter(SUGGEST_AT) });
   T.push({ key: 'commons', u: FOUNTAIN.cu, v: FOUNTAIN.cv, r: 66, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   for (const G of GATES) T.push({ key: 'commons', u: G.u, v: G.v + 10, r: 30, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   for (const W of WIND) T.push({ u: W.u, v: W.v + 8, r: 30, name: MEADOW_AT.name, verb: 'Look', go: () => showPlace(MEADOW_AT) });
@@ -9293,7 +9315,7 @@ const showPlace = (P) => {
   // the Base in Tria is CyberDefense's own sheet at once, no card first (Zoe, 2026-12-12: "cyberdefense can just
   // bring up its menu remove the initial one")
   // and the sundial is today's daily at once (Zoe, 2026-12-12: "fix the daily too")
-  if (inTria && P.go && P.go[0] && (P.go[0][0] === 'cyberdefense' || P.go[0][0] === 'daily')) { closeCard(); if (player) player.goal = null; return follow('go:' + P.go[0][0]); }
+  if (inTria && P.go && P.go[0] && ['cyberdefense', 'daily', 'suggest'].includes(P.go[0][0])) { closeCard(); if (player) player.goal = null; return follow('go:' + P.go[0][0]); }
   // and the Thrift Store is the Mini maker at once, in Tria or not (Zoe, 2026-12-12: "thrift store should open
   // immediately too")
   if (P.go && P.go[0] && P.go[0][0] === 'mini') { closeCard(); if (player) player.goal = null; return follow('go:mini'); }
@@ -16647,7 +16669,7 @@ if (DEV) window.TC = {
   go: (u, v, face) => { player.u = u; player.v = v; if (face) player.face = face; cam.free = false; const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
-  jobsLeft: () => jobs.length, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, windowArt, paneAt, PANE_W, PANE_H,
+  jobsLeft: () => jobs.length, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, suggestO, GC, windowArt, paneAt, PANE_W, PANE_H,
   roomMini, goHome: () => goHome(), goCity: () => goCity(), openMaker, tryOn, play, saveMaker, seedWalkers, NODES, home: () => home,
   kmTest: (sp, fm) => { kmSet('species', sp); kmSet('form', fm); },   // the maker's sweep: a species and form, as picked
   kinSpr, kinPixels, KIN_SPECIES, KIN_FAMILIES, kinRigOf, cleanKin, freshKin, kinsNow, openKinMaker, kinCharmShot, tapKin, kinTreat, kinZoomies, myKin: () => myKinF, setKin: (K) => { home.kin = cleanKinHome(K); keepHome(); setDock(); },

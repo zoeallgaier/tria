@@ -389,8 +389,6 @@
     // The tab bar's centre + (Zoe, 2026-11-05): heavier than the toolbar's,
     // so it sits with the solid tab marks beside it. Never lit, so no `On`.
     newTab:  '<path d="M12 5v14" stroke-width="2.3"/><path d="M5 12h14" stroke-width="2.3"/>',
-    // An idea: Suggest a daily, over the daily's question.
-    bulb:    '<path d="M9 17.2c0-1.9-.8-2.7-1.7-3.7a6.3 6.3 0 1 1 9.4 0c-.9 1-1.7 1.8-1.7 3.7z"/><path d="M10.2 20.6h3.6"/>',
     compose: '<path d="M11 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13"/><path d="M18.3 3.7a2 2 0 0 1 2.9 2.9L13 14.8l-3.7.9.9-3.7z"/>',
     // Drafts (2026-11-11): sleep on it (Zoe picked it from eight,
     // https://claude.ai/artifact/GRkJ7mKndfmRKv2Ed8gSw5), a crescent moon and
@@ -16730,7 +16728,7 @@
 
   /* SUGGEST A DAILY (Zoe, 2026-12-24: "we need an input available at all times
      for people to type new dailies to add", then "make suggest an icon"): the
-     bulb over the question opens this sheet, and what's typed goes straight in
+     box over the question (dailyBoxEl) opens this sheet, and what's typed goes straight in
      the queue (suggest_daily, daily-suggest.sql). It is not a post, so nobody
      sees it until it runs. The words outlive the sheet until they're sent. */
   let suggestWords = '';
@@ -16813,7 +16811,7 @@
      Swipe left for the next, right for the last one. It ENDS, it never loops.
      The face leads every tile, over the picture too, so it holds its place
      from one answer to the next. A tap opens the post. Over the question, how
-     long is left and the bulb that suggests one (openSuggestSheet); at each
+     long is left and the box that suggests one (dailyBoxEl); at each
      tile's foot, Add yours until you have, and nothing under them. Yesterday was a second
      tab here for a day (Zoe: "remove yesterday").
 
@@ -16825,6 +16823,36 @@
      and never under a finger or a caret. */
   const dailyTops = new Map();      // day → the post id on top, so a stack is where you left it
   const dailyClock = (occ) => dailyIsOpen(occ) ? dailyLeft(occ) : 'Closed';
+  // How much of its day is still to come, 1 at midnight down to 0: the ring.
+  const dailyShare = (occ) => Math.max(0, Math.min(1, (+occ.closes - Date.now()) / (+occ.closes - +occ.opens)));
+  const dailyDash = (occ) => `${(dailyShare(occ) * 100).toFixed(1)} 200`;
+  /* THE SUGGESTION BOX (Zoe, 2026-12-31: "Id like a suggestion box or something
+     more unique for the icon. maybe use the icon the way a pfp is used"): the
+     daily's own face, over the question as a poster's is over a post, a slip
+     going in its slot. The ring is the day, emptying. THE BOX IS THE ONE WAY TO
+     SUGGEST: no + on it and no words beside it (Zoe: "3 buttons for suggest one
+     is kind of fucking convoluted"), and the row it leads takes the tap too. */
+  /* ITS PICTURE IS THE ONE IN MINI CITY (Zoe, the same day: "make the pfp mini
+     city style", then "style the pfp like the real suggestion box"): the box by
+     the sundial, traced from its own model (suggestO) by gen-daily-box.js into
+     icons/daily-box.png. Three layers: the box, the slip, then what of the box
+     is in front of the slip, so a press can post it. */
+  const DAILY_BOX_ART = `<span class="daily-box-art"><i></i><i class="daily-slip"></i><i></i></span>`;
+  const dailyBoxEl = (occ) => {
+    const can = Store.isAuthed() && Store.dailySuggestReady();
+    const row =
+      `<span class="daily-box" aria-hidden="true">` +
+        `<svg class="daily-box-day" viewBox="0 0 56 56">` +
+          `<circle class="daily-ring-track" cx="28" cy="28" r="26.8"/>` +
+          `<circle class="daily-ring" cx="28" cy="28" r="26.8" pathLength="100" style="stroke-dasharray:${dailyDash(occ)}"/>` +
+        `</svg>` + DAILY_BOX_ART +
+      `</span>` +
+      `<span class="byline-text"><span class="byline-name">Daily</span> ` +
+        `<span class="byline-meta"><span class="daily-left">${esc(dailyClock(occ))}</span>` +
+          (can ? `<span class="visually-hidden">. Suggest a daily</span>` : '') +
+        `</span></span>`;
+    return can ? `<button type="button" class="daily-head daily-idea">${row}</button>` : `<div class="daily-head">${row}</div>`;
+  };
   const stackAnswers = (occ) => dailyAnswers(occ).filter(p => Store.user(p.author));
   const dailyStackSig = (occ, list = stackAnswers(occ)) => JSON.stringify([occ.day, occ.slug, occ.prompt, occ.hint,
     dailyIsOpen(occ), Store.isAuthed(), Store.dailySuggestReady(), !!myAnswer(occ, list),
@@ -16897,6 +16925,7 @@
       if (host.dataset.stack === sig) {
         const left = host.querySelector('.daily-left');
         if (left) left.textContent = dailyClock(occ);
+        host.querySelector('.daily-ring')?.style.setProperty('stroke-dasharray', dailyDash(occ));
         const at = new Map(list.map(p => [String(p.id), p]));
         host.querySelectorAll('.daily-ans').forEach(el => paintDailyActions(el, at.get(el.dataset.id)));
         return;
@@ -16922,12 +16951,7 @@
     const box = document.createElement('template');
     box.innerHTML =
       `<section class="daily-stack" data-slug="${esc(occ.slug)}" aria-label="The daily">` +
-        `<div class="daily-head">` +
-          // a post's byline, less the face
-          `<p class="byline-text"><span class="byline-name">Daily</span><span class="byline-meta daily-left">${esc(dailyClock(occ))}</span></p>` +
-          (Store.isAuthed() && Store.dailySuggestReady()
-            ? `<button type="button" class="daily-idea" aria-label="Suggest a daily" title="Suggest a daily">${svgIcon('bulb')}</button>` : '') +
-        `</div>` +
+        dailyBoxEl(occ) +
         // a post's own classes, so the daily's type can't drift from a post's
         `<h2 class="card-title">${esc(occ.prompt)}</h2>` +
         (occ.hint ? `<p class="card-note">${esc(occ.hint)}</p>` : '') +
@@ -34754,6 +34778,12 @@
         if (m.to === 'cyberdefense') { goKept('#/games/cyberdefense'); return; }
         // the sundial: today's daily in a sheet over the city (openDailySheet)
         if (m.to === 'daily' && todaysDaily()) { openDailySheet(); return; }
+        // the suggestion box beside it: the sheet that suggests one, or the daily where nobody can
+        if (m.to === 'suggest') {
+          if (sheetOpen) return;
+          if (Store.isAuthed() && Store.dailySuggestReady()) openSuggestSheet(); else openDailySheet();
+          return;
+        }
         // a place in the city: its posts, the daily or the circles, the city one step back
         const to = typeof m.to === 'string' && cityRoute(m.to);
         if (to) go(to);

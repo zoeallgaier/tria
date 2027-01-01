@@ -4,6 +4,23 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The daily's face is a suggestion box (2026-12-31)
+
+**Zoe: "the daily6hleft and sugegstion icon need a whole new design", "Id like a
+suggestion box or something more unique for the icon. maybe use the icon the
+way a pfp is used".** Over the question is a post's byline (`dailyBoxEl`): the
+face is a box with a slip going in its slot, ringed in the reader's `--heart`
+by what is left of the day (`dailyShare`), then Daily over the time left. **Its
+picture is the box in Mini City** (Zoe: "make the pfp mini city style", then
+"style the pfp like the real suggestion box"): `gen-daily-box.js` traces the
+city's own model into `icons/daily-box.png`, in Tria's teal on the square's
+stone, 69 art pixels across 46. **The box is the
+one way to suggest** (Zoe, of a + on it and "Suggest one" beside it: "3 buttons
+for suggest one is kind of fucking convoluted"): the row is the button
+(`.daily-idea`, `openSuggestSheet`) and a press posts the slip. Signed out, or
+with no `daily-suggest.sql`, it is no button. The bulb is gone, and the notes on
+it below are history.
+
 ## Add yours is on the card (2026-12-31)
 
 **Zoe: "put the add yours on the card for dailies like places".** It was one
