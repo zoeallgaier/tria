@@ -39,7 +39,9 @@ slab under each home (`SLAB`, 18 art pixels, was 15) is a beam in a breath of it
 shaded foot, slate after dark. At its end a round porch lamp, lit and haloed while they are in, grey when they aren't.
 The name is Tria's serif italic (`--font-title`), the room a small enamel plaque in their colour. `drawInside` paints
 the beam and the lamp; `paintPlates` sets the type, sized by the art (`--u`, one art pixel; `--c`, their colour). The
-card on a profile is the same code, a touch smaller so a long name keeps its "home".
+card on a profile is the same code, a touch smaller so a long name keeps its "home". There the place
+is only its words, no plaque and no ring (Zoe, the same day: "get rid of the outline on the pinned profile apartment
+labels"); in the tower the room numbers keep theirs.
 
 ## Your home, pinned to your profile (2027-01-01)
 

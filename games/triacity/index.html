@@ -259,7 +259,8 @@ html.live body > :not(#live){display:none!important}
 .plate span:empty{display:none}
 html.watch .plate{gap:7px}
 html.watch .plate b{font-size:clamp(.95rem,calc(var(--u,1.3px)*11.5),1.4rem)}
-html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem)}
+/* on a profile the place has no ring round it (Zoe, 2027-01-01), only its words */
+html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem);padding:0 .25em;background:none;box-shadow:none}
 
 /* TRIA'S TOAST: the ink pill over the foot */
 .toast{position:fixed;left:50%;bottom:calc(172px + env(safe-area-inset-bottom,0px));transform:translate(-50%,.8rem);z-index:50;width:max-content;
