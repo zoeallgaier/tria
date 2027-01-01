@@ -197,14 +197,11 @@ html.live body > :not(#live){display:none!important}
 .pad.in .mid .pill{flex:0 1 220px}
 .pad.in .mid .pill + .pill,.pad.in .mid .pill:has(+ .pill){flex-basis:168px}
 .pad.in .mid .pill{white-space:nowrap}
-.pad.in .mid .pill.pin-b{flex:0 0 auto}
 /* they come and go as the lift does, they never blink in and out: up into place, and away where they stood */
 .pad.in .mid{transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
 .pad.in .mid.off{opacity:0;transform:translateY(8px);pointer-events:none}
 .pad.in .mid.rise .pill{animation:rise .26s var(--ease) both}
 .pad.in .mid.rise .pill + .pill{animation-delay:.04s}
-.pad.in .mid.rise .pill + .pill + .pill{animation-delay:.08s}
-@media (max-width:360px){.pad.in .mid{gap:6px}.pad.in .mid .pill{flex:1 1 auto;padding:0 8px;font-size:.88rem}}
 .mid .pin-b svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mid .pin-b.on svg path:first-child{fill:currentColor}
 .dpad{grid-area:dpad;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
@@ -2568,19 +2565,6 @@ function jetModel(P) {
   m.box = { u0: lo(0), u1: hi(1), v0: lo(2), v1: hi(3), z1: hi(5) };
   return m;
 }
-// its shadow, the shape it covers seen from above, for the ground under it
-const jetFoot = (x, y) => {
-  const a = Math.abs(y), F = jetFuse(x);
-  return (F && a < F.r) || (a <= WING_SPAN && x <= wingLE(a) && x >= wingTE(a)) || (a <= TAIL_SPAN && x <= tailLE(a) && x >= tailTE(a))
-    || (Math.abs(a - FANS) < FAN_R && x > FAN_X0 && x < FAN_X1);
-};
-function jetShadow(P, B) {
-  const W = B.u1 - B.u0, H = B.v1 - B.v0, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'); g.fillStyle = '#0a2a30';
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const [x, y] = toBody({ h: P.h }, B.u0 + i + 0.5, B.v0 + j + 0.5, 0); if (jetFoot(x, y)) g.fillRect(i, j, 1, 1); }
-  c.ax = -B.u0; c.ay = -B.v0;
-  return c;
-}
 // its lights over the sprite: the red beacon on its back whenever it's moving, and the white strobes at its
 // wingtips and its tail on the runway and in the air, a double flash; bright after dark
 const JET_BEACON = [-4, 0, 19.4], JET_STROBES = [[wingTE(WING_SPAN) + 1, -WING_SPAN - 1, 13.3], [wingTE(WING_SPAN) + 1, WING_SPAN + 1, 13.3], [-52.5, 0, 17.2]];
@@ -3053,8 +3037,6 @@ for (const [k, T] of Object.entries(TREE_KINDS)) T.seeds.forEach((s, i) => {
     PLANTS_O[i ? name + '_' + i : name] = { m: mk(0), mk, tree: true, r: Math.ceil(mk.r), z: Math.ceil(mk.z) };
   }
 });
-// a tree of the park's size, of the same kind and variant
-const parkSize = (k) => { const [b, i] = k.split('_'); return TREE_KINDS[b] ? b + '_s' + (i ? '_' + i : '') : k; };
 Object.assign(PLANTS_O, {
   sage: { m: bushO({ r: 6, h: 9, seed: 551, leaf: 'sage', n: 4 })(), r: 9, z: 12 },
   rabbit: { m: bushO({ r: 5.5, h: 9, seed: 552, leaf: 'sage', tuft: 'gold@4', n: 4 })(), r: 9, z: 12 },
@@ -3078,10 +3060,6 @@ Object.assign(PLANTS_O, {
   greenhouse: { m: greenhouseO, r: 50, z: 26 },
 });
 const TREES = new Set(Object.keys(PLANTS_O).filter(k => PLANTS_O[k].tree));
-// how far any plant's sprite reaches from where it stands, on the screen (its box is u, v ±r and z up to z: 2r either
-// side, r + z up, r down), and a few pixels for a crown leaning in the breeze. drawCity skips what stands further off
-// the view than this before it asks for a sprite: the wilds are thousands of plants and a frame shows a hundred
-const PLANT_REACH = Object.values(PLANTS_O).reduce((a, P) => ({ x: Math.max(a.x, 2 * P.r + 6), up: Math.max(a.up, P.r + P.z + 6), down: Math.max(a.down, P.r + 6) }), { x: 0, up: 0, down: 0 });
 // a kind's own name, without its variant
 const kindOf = (k) => k.split('_')[0];
 // a tree of this kind at this spot: one of its variants, the same one every visit
@@ -4927,7 +4905,6 @@ const backAt = (x) => {
 const kindAt = (x, d) => sectAt(Math.max(0, Math.min(WORLD_X - 1, x + (vnoise(d / 8, x / 40, 652) - 0.5) * 30 + (vnoise(d / 2.5, x / 9, 653) - 0.5) * 7))).kind;
 // a path's middle line wandering, and how far a row is past its edge
 const pathAt = (x, d, half, seed) => Math.abs(d - 44 - (vnoise(x / 90, 3, seed) - 0.5) * 14) - half + (vnoise(x / 5, d / 4, seed + 1) - 0.5) * 4;
-const paver = (x, d, n = 8) => mod(x, n) < 1 || mod(d, n) < 1 ? GC.promJ : (Math.floor(x / n) + Math.floor(d / n)) % 5 ? GC.pave : GC.paveLit;
 const meadow = (x, d, h, a = '#78b842', b = '#6aae38') => h > 0.982 ? '#4e8f2a' : h < 0.006 ? GC.grassL : vnoise(x / 30, d / 12, 21) + (bayer(Math.floor(x), Math.floor(d)) - 0.5) * 0.12 > 0.55 ? a : b;
 const trailInk = (q, h) => h > 0.9 ? '#8a7a5a' : h < 0.05 ? '#5a4a34' : q > -2 && h > 0.5 ? '#6e8e4e' : '#a89470';
 function groundAt(x, d) {
@@ -5758,51 +5735,6 @@ function magpiePixels(pose) {
   return P.done([], []);
 }
 
-// birds seen from above as they fly, drawn for eight headings (0 up the screen, then clockwise): f(bx, by) maps a
-// bird's own frame (bx out along the right wing, by forward) to the grid
-function skyBird(draw, S) {
-  const out = [];
-  for (let h = 0; h < 8; h++) {
-    const th = h * Math.PI / 4, c = (S - 1) / 2, ct = Math.cos(th), st = Math.sin(th), P = painter(S, S);
-    const f = ([bx, by]) => [c + bx * ct + by * st, c + bx * st - by * ct];
-    const E = (bx, by, rx, ry, col, r) => { const p = f([bx, by]); P.ell(p[0], p[1], rx, ry, col, r, th); };
-    const L = (pts, w, col, r) => P.path(pts.map(f), w, col, r);
-    const keep = draw(P, f, E, L) || [];
-    out.push(spriteOne(P.done([], keep), c, c));
-  }
-  return out;
-}
-const mirror = (pts) => pts.map(([x, y]) => [-x, y]);
-// the gull (the California gull, Utah's own): white, a grey mantle and black wingtips; gliding or mid flap
-const gullDraw = (flap) => (P, f, E, L) => {
-  const wing = flap ? [[-1, 0], [-2.5, 0.8], [-4.8, 0.2]] : [[-1, 0], [-3.5, 1], [-7.5, -1]];
-  for (const w of [wing, mirror(wing)]) { L(w, 2, '#a9b3ba', 1); const e = w[2], m = w[1]; L([[e[0] + (m[0] - e[0]) * 0.3, e[1] + (m[1] - e[1]) * 0.3], e], 2, '#1d2024', 1); }
-  E(0, 0, 1.1, 2.8, '#f5f6f4', 2); E(0, 2.5, 1.1, 1.1, '#f5f6f4', 2); P.put(...f([0, 4]), '#e8c33c', 3);
-  return ['#e8c33c'];
-};
-// the hawk (a red-tail), soaring: broad brown wings, fingered at the tips, the brick red tail fanned
-const hawkDraw = (P, f, E, L) => {
-  const wing = [[-1, 0.5], [-4, 1.2], [-8, 0.6], [-9.5, -0.4]];
-  for (const w of [wing, mirror(wing)]) { L(w, 3, '#6b4a30', 1); L(w.slice(2), 1, '#2c1f16', 1); }
-  P.poly([[-1.8, -2], [1.8, -2], [2.8, -6], [-2.8, -6]].map(f), '#b5532f', 1);
-  E(0, 0, 1.4, 3, '#7b5638', 2); E(0, 2.8, 1.2, 1.2, '#9a7454', 2);
-};
-// the Canada goose: grey brown wings, the long black neck, the white chin strap, a white band over a black tail
-const gooseDraw = (up) => (P, f, E, L) => {
-  const wing = up ? [[-1, 0.5], [-3, 1], [-4.6, 0.6]] : [[-1, 0.5], [-4, 1], [-7, 0]];
-  for (const w of [wing, mirror(wing)]) { L(w, 2, '#7a6f62', 1); L([w[w.length - 1]], 1, '#3a3530', 1); }
-  E(0, 0, 1.3, 2.6, '#8c8173', 2); L([[0, 2], [0, 4.5]], 1, '#141417', 3); E(0, 5.2, 0.9, 1, '#141417', 3);
-  P.put(...f([1, 5]), '#f2f2ee', 3); P.put(...f([-1, 5]), '#f2f2ee', 3);
-  P.put(...f([0, -2.5]), '#f2f2ee', 3); P.put(...f([0, -3.5]), '#141417', 3);
-  return ['#f2f2ee'];
-};
-// the songbirds crossing the woods: small dark starlings, wings up or out
-const songDraw = (up) => (P, f, E, L) => {
-  const wing = up ? [[-0.5, 0], [-2, 0.5]] : [[-0.5, 0], [-3, -0.5]];
-  for (const w of [wing, mirror(wing)]) L(w, 1, '#3a3640', 1);
-  E(0, 0, 0.9, 1.6, '#2e2b33', 2);
-};
-
 // SWIMMERS, side on and facing right, tilted a (nose up when positive) and bent (bend, the spine's curvature per px:
 // positive arches the back up, nose and tail lower than the middle), for drawing half out of the water: prof(d)
 // gives [over, under] the spine d px back from the nose, paint(d, n, part) the colour d back and n above the spine;
@@ -6039,10 +5971,6 @@ const FAUNA_SPR = {};
   spriteSet(S, ['st', 'hu', 'rc', 'sk'].map(k => ['her' + k, heronPixels(k)]), 13, 38);
   S.herf = [spriteOne(heronFlyPixels(1), 17, 18), spriteOne(heronFlyPixels(0), 17, 18)];
   spriteSet(S, ['st', 'pk', 'f1', 'f2'].map(k => ['mag' + k, magpiePixels(k)]), 12, 17);
-  S.gull = [skyBird(gullDraw(0), 21), skyBird(gullDraw(1), 21)];
-  S.hawk = skyBird(hawkDraw, 25);
-  S.goose = [skyBird(gooseDraw(0), 19), skyBird(gooseDraw(1), 19)];
-  S.song = [skyBird(songDraw(0), 11), skyBird(songDraw(1), 11)];
 }
 // where they live, found once: open ground in the wilds a little way out, off the water and the trails, clear of trunks
 const FAUNA = { deer: [], rabbits: [], ducks: [], foxes: [], magpies: [], herons: [] }, HERON_AT = [];
@@ -6313,8 +6241,6 @@ function drawSplash(x, wy, q, r) {
   ctx.fillRect(Math.round(x - r * (0.6 + q)), wy, Math.round(r * 2 * (0.6 + q)), 1);
   for (let k = 0; k < r; k++) { const a = hash(k, r, 772) * 2 - 1, h = Math.sin(Math.min(1, q * 1.6) * Math.PI) * r * (0.5 + hash(k, r, 773)); ctx.fillRect(Math.round(x + a * r * (0.4 + q * 0.6)), Math.round(wy - 1 - h), 1, 1 + (k % 2)); }
 }
-// which of the eight ways a flying thing heads, on the screen, from its way on the ground
-const headOf = (du, dv) => mod(Math.round(Math.atan2(du - dv, -(du + dv) / 2) / (Math.PI / 4)), 8);
 // the birds from the side, two beats each (they were seen from above while the town was): wings up, wings down
 const BIRD_ART = {
   gull: [{ w: '#ffffff', g: '#a9b8c0', k: '#2a2b30', o: '#f2b230' }, ['....kg.........', '....ggg........', '.....ggg.......', '......gggwwww..', '.ww.wwwwwwwkwoo', '...wwwwwwwwww..'], ['.........wwww..', '.ww.wwgggwwkwoo', '...wwgggggwww..', '.....ggg.......', '....ggg........', '....k..........']],
@@ -9142,7 +9068,7 @@ function spendCityTip(k) {
   box.firstElementChild?.classList.add('is-leaving');
   setTimeout(() => paintCityTip(k), reduce ? 0 : 220);
 }
-/* PIN (2027-01-01): your home on your profile, at your own door between Decorate and Go outside. Only in Tria, signed in
+/* PIN (2027-01-01): your home on your profile, at your own door beside Go outside. Only in Tria, signed in
    (`homePin.can`); what it says is always what Tria last said, so one that didn't save never looks as if it had */
 const homePin = { can: false, on: false };
 const ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.8h6l-.7 5.9 3.2 3v2H6.5v-2l3.2-3z"/><path d="M12 14.7v5.6"/></svg>';
@@ -9168,7 +9094,7 @@ function setDock() {
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
   const tops = $('#tops');
   const inside = scene === 'inside';
-  const offer = home ? (atHome() ? `<button class="pill go" type="button" data-do="decorate">Decorate</button>${pinHtml()}<button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
+  const offer = home ? (atHome() ? `${pinHtml()}<button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
   // (gone, its buttons stay where they were while they fade; nothing that says the same is written again, so what you had
   // focus on keeps it)
   const up = !mid.classList.contains('off') && mid.innerHTML !== '';
@@ -9188,7 +9114,6 @@ const dockClick = (e) => {
   if (k === 'mini' || k === 'make') openMaker(!home);
   else if (k === 'kin') openKinMaker();
   else if (k === 'home') goMine();
-  else if (k === 'decorate') openHomeMaker();
   else if (k === 'outside') takeOutside();
   else if (k === 'pin') say({ cd: 'pinhome', on: !homePin.on });   // (Tria answers {tria: pinned}, whichever way it went)
 };
@@ -10550,7 +10475,7 @@ function stepInside(dt) {
   }
 }
 /* THE LOBBY IS THE WAY OUT (Zoe, 2027-01-01: "lobby should take you back outside"): a tap on it, or on its landing, the lift
-   let go there, or Go outside, in the pad beside Decorate at your own door and alone in the lobby. The lift goes down if it has to, your Mini runs across to the
+   let go there, or Go outside, in the pad at your own door and in the lobby. The lift goes down if it has to, your Mini runs across to the
    portal, its doors open, and you are in the square at the tower's door. Only scrolled down to, it waits to be asked. A
    finger on the tower calls it off */
 function takeOutside() {
@@ -10778,8 +10703,8 @@ function paintPlates(G, seen, dark) {
   paintLift(G);
   prompt.hidden = !D; prompt.classList.toggle('ride', !!D);
   if (D) { const say = r ? `${esc(nameOf(r))}<span>${esc(aptName(places.get(r.id)))}</span>` : 'Lobby'; if (prompt.laid !== say) { prompt.laid = say; prompt.innerHTML = say; } prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
-  // at your own door, the pad offers to do it up, with the way out beside it (Zoe, 2027-01-01: "go outside button next to
-  // decorate"), and in the lobby, the way out alone
+  // at your own door, the pad has Pin and the way out (no Decorate, Zoe, 2027-01-01: a tap on your home is that), and in the
+  // lobby, the way out alone
   const spot = atHome() ? 'home' : atLobby() ? 'lobby' : ''; if (spot !== IN.decor) { IN.decor = spot; setDock(); }
 }
 const atLobby = () => scene === 'inside' && !!home && !IN.leave && IN.at === homesIn().length && IN.rest > 0.15;
