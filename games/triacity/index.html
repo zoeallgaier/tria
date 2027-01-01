@@ -11198,16 +11198,9 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   if (capy && !lying) kinTint(p, [KR.near, KR.far], (x, y) => y >= GY - 1, (x, y, c) => tone(c, -0.24));
   if (!lying) kinClaws(F, F.W, F.H, [KR.near, KR.far], k, false, wheels ? at(bx) : -1);
   // what it wears
-  const WC = (CLOTH.find(c => c[1] === k.wearC) || CLOTH[16])[0], nkx = hx - f.hw * 0.45, nky = hy + f.hh * 0.75;
-  if (k.wear === 'Collar' || k.wear === 'Bell') { p.line(nkx - 0.3, nky - 1.2, nkx + 1.6, nky + 0.8, 2, WC, KR.wear); F.put(at(nkx + 1), at(nky + 2), KIN_GOLD, KR.dot); if (k.wear === 'Bell') F.put(at(nkx + 1), at(nky + 2) + 1, KIN_GOLD, KR.dot); }
-  else if (k.wear === 'Bandana') p.poly([[nkx - 1, nky - 1.2], [nkx + 2.6, nky + 0.6], [nkx + 0.2, nky + 3.5]], WC, KR.wear);
-  else if (k.wear === 'Scarf') { p.line(nkx - 0.3, nky - 1.2, nkx + 1.6, nky + 0.8, 3, WC, KR.wear); p.line(nkx - 0.5, nky + 0.5, nkx - 1.8, nky + 4, 2, WC, KR.wear); }
-  else if (k.wear === 'Bow') { p.ell(e1x - 1.3, e1y + 0.4, 1.3, 1, WC, KR.wear); p.ell(e1x + 1.3, e1y + 0.4, 1.3, 1, WC, KR.wear); p.put(e1x, e1y + 0.4, tone(WC, -0.3), KR.wear); }
-  else if (k.wear === 'Flower') { p.ell(e1x + 1, e1y + 0.8, 1.4, 1.4, WC, KR.wear); p.put(e1x + 1, e1y + 0.8, '#f2d45a', KR.dot); }
-  else if (k.wear === 'Service vest') {
-    kinTint(p, [KR.body], (x, y) => x > bx - f.bw * 0.55 && x < bx + f.bw * 0.5 && y < by + f.bh * 0.55, WC);
-    F.put(at(bx), at(by - f.bh * 0.3), '#f7f3ec', KR.dot); F.put(at(bx) - 1, at(by - f.bh * 0.3), '#f7f3ec', KR.dot);
-  }
+  const mare = f.tail === 'horse', nkx = hx - f.hw * (mare ? 0.62 : 0.45), nky = hy + f.hh * (mare ? 1 : 0.75), R = (...v) => v.map(at);
+  kinWearAt(p, k, { s: u, neck: R(nkx - 0.3, nky - 1.2, nkx + (mare ? 3.2 : 1.6), nky + 0.8), ear: mare ? R(e1x - 1.2, e1y - 0.9) : R(e1x, e1y + 0.4),
+    vest: (x, y) => x / u > bx - f.bw * 0.6 && x / u < bx + f.bw * 0.5 && y / u < by + f.bh * 0.55 }, keepC);
   if (S.fx === 'yuzu' || f.fx === 'yuzu') { p.ell(hx - 0.5, hy - f.hh - 0.6, 1.7, 1.5, '#f2b632', KR.wear); p.put(hx + 0.8, hy - f.hh - 2, '#5e9a3a', KR.dot); keepC.push('#5e9a3a'); }
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_GOLD, eyeC, nose, '#f2d45a', kinIrisHex(k), KIN_POLISH_HEX(k), '#a8664a', '#f6b8c6', '#e07f98');
   F.fine = u > 1;
@@ -11305,16 +11298,9 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   if (u > 1) kinQuadFine(p, 'face', G);
   kinClaws(F, F.W, F.H, [KR.near], k, belly);
   // what it wears
-  const WC = (CLOTH.find(c => c[1] === k.wearC) || CLOTH[16])[0], nky = Math.round(hyF + f.hh - 0.4);
-  if (!belly) {
-    if (k.wear === 'Collar' || k.wear === 'Bell') { p.line(cx - 3, nky, cx + 3, nky, 2, WC, KR.wear); if (k.wear === 'Bell') p.ell(cx, nky + 1.5, 1, 1, KIN_GOLD, KR.dot); else p.put(cx, nky + 1, KIN_GOLD, KR.dot); }
-    else if (k.wear === 'Bandana') p.poly([[cx - 3.6, nky - 0.6], [cx + 3.6, nky - 0.6], [cx, nky + 3.8]], WC, KR.wear);
-    else if (k.wear === 'Scarf') { p.line(cx - 3, nky, cx + 3, nky, 3, WC, KR.wear); p.line(cx + 2, nky, cx + 3, nky + 4, 2, WC, KR.wear); }
-    else if (k.wear === 'Service vest') { kinTint(p, [KR.body], (x, y) => y < byF + 1, WC); F.put(CX, at(byF - 1), '#f7f3ec', KR.dot); F.put(CX - 1, at(byF - 1), '#f7f3ec', KR.dot); }
-  }
+  const nky = hyF + f.hh - 0.4 + (f.tail === 'horse' ? 3.2 : 0), R = (...v) => v.map(at);
+  kinWearAt(p, k, { front: true, s: u, neck: !belly && R(cx - 3, nky, cx + 3, nky), ear: R(cx - f.hw * 0.55, top + 1.2), vest: !belly && ((x, y) => y / u < byF + f.fy * 0.55) }, keepC);
   if (trunk) { kinTrunk(p, G); kinTusks(F, G); kinTrunkMouth(p, G); }
-  if (k.wear === 'Bow') { const bx = cx - f.hw * 0.55, by = top + 1.2; p.ell(bx - 1, by, 1.3, 1, WC, KR.wear); p.ell(bx + 1.2, by, 1.3, 1, WC, KR.wear); p.put(bx, by, tone(WC, -0.3), KR.wear); }
-  else if (k.wear === 'Flower') { p.ell(cx + f.hw * 0.6, top + 1.4, 1.4, 1.4, WC, KR.wear); p.put(cx + f.hw * 0.6, top + 1.4, '#f2d45a', KR.dot); }
   if (f.fx === 'yuzu') { p.ell(cx, top - 0.6, 1.7, 1.5, '#f2b632', KR.wear); p.put(cx + 1, top - 2, '#5e9a3a', KR.dot); keepC.push('#5e9a3a'); }
   keepC.push(KIN_PINK, KIN_BLUSH, KIN_EYE, KIN_MOUTH, KIN_WHITE, KIN_GOLD, eyeC, nose, '#f2d45a', kinIrisHex(k), KIN_POLISH_HEX(k), '#a8664a', '#f6b8c6', '#e07f98');
   F.fine = u > 1;
@@ -11737,28 +11723,116 @@ const kinFringe = (p, cx, cy, rx, ry, n, c, r, from = 0, to = Math.PI * 2, seed 
   for (let i = 0; i < n; i++) { const a = from + (to - from) * (i + 0.5) / n, o = 0.6 + hash(i, seed, 3) * 0.9; p.put(cx + Math.cos(a) * (rx + o), cy + Math.sin(a) * (ry + o), c, r); }
 };
 const kinWC = (k) => (CLOTH.find(c => c[1] === k.wearC) || CLOTH[16])[0];
-// WHAT IT WEARS, on any rig but the quad's own: A.neck [x0, y0, x1, y1] a collar's line, A.top [x, y, hw] a hat's
-// brim (its middle, half its width; unused since the Santa hat left, 2026-12-28, kept for the next one),
-// A.ear [x, y] where a bow or a flower sits, A.vest (x, y) => bool over the body,
-// A.vdot the vest's patch, A.front facing you
-function kinWearAt(p, k, A, keepC) {
-  const WC = kinWC(k), w = k.wear, m = A.s || 1, thick = (n) => Math.round(n * (m > 1 ? 1.5 : 1));
-  if (A.neck && (w === 'Collar' || w === 'Bell' || w === 'Bandana' || w === 'Scarf')) {
-    const [x0, y0, x1, y1] = A.neck, mx = (x0 + x1) / 2, my = Math.max(y0, y1);
-    if (w === 'Bandana') p.poly([[x0 - 0.6, y0 - 0.6], [x1 + 0.6, y1 - 0.6], [A.front ? mx : mx + 0.6, my + 3.2 * m]], WC, KR.wear);
-    else p.line(x0, y0, x1, y1, thick(w === 'Scarf' ? 3 : 2), WC, KR.wear);
-    if (w === 'Scarf') p.line(A.front ? x1 - 1 : mx - 0.6, my + 0.6, A.front ? x1 : mx - 1.6, my + 4 * m, thick(2), WC, KR.wear);
-    if (w === 'Collar') { if (m > 1) p.ell(mx, my + 2, 1, 1, KIN_GOLD, KR.dot); else p.put(mx, my + 1, KIN_GOLD, KR.dot); }
-    if (w === 'Bell') p.ell(mx, my + 1.6 * m, m, m, KIN_GOLD, KR.dot);
-  } else if (A.ear && (w === 'Bow' || w === 'Flower')) {
-    const [x, y] = A.ear;
-    if (w === 'Bow') { p.ell(x - 1.3 * m, y, 1.3 * m, m, WC, KR.wear); p.ell(x + 1.3 * m, y, 1.3 * m, m, WC, KR.wear); if (m > 1) { p.put(x, y - 1, tone(WC, -0.3), KR.wear); p.put(x, y + 1, tone(WC, -0.3), KR.wear); } p.put(x, y, tone(WC, -0.3), KR.wear); }
-    else { p.ell(x, y, 1.4 * m, 1.4 * m, WC, KR.wear); if (m > 1) p.ell(x, y, 1, 1, '#f2d45a', KR.dot); else p.put(x, y, '#f2d45a', KR.dot); }
-  } else if (A.vest && w === 'Service vest') {
-    kinTint(p, [KR.body], A.vest, WC);
-    if (A.vdot) { p.put(A.vdot[0], A.vdot[1], '#f7f3ec', KR.dot); p.put(A.vdot[0] - 1, A.vdot[1], '#f7f3ec', KR.dot); }
+/* WHAT IT WEARS, on every rig (redrawn 2026-12-31, Zoe: "redesign all the kin accessories"). One way for all of them, on
+   the real pixels, after a grown Kin is grown, so a bow is never doubled. Each thing has its own light, shade and a dark
+   edge of its own colour wherever it lies on the Kin (`inkEdge`; off the Kin, KIN_EDGE goes round it as it does the rest).
+   ROUND THE NECK IS MEASURED (`kinNeck`): the pixels where the body meets the head, so a collar follows the chin it's
+   under and never crosses a mouth. A sculpted one has a real neck, and its band goes straight across that.
+   A.neck [x0, y0, x1, y1] the neck's line, A.band go across it, A.ear [x, y] where a bow or a flower sits,
+   A.top a hat's brim (unused since the Santa hat left, kept for the next one), A.vest (x, y) => bool over the body,
+   (its patch goes in the middle of what shows), A.front facing you, A.s how big the Kin is drawn */
+const KIN_PINS = {
+  bow: [['LL...LL', 'LMLKLMM', 'MMDKDMM', 'MD...DD'], ['.LL.....LL.', 'LMMML.LMMMM', 'LMMMKLKMMMM', 'MMMDKMKDMMM', 'MMMMKDKMMMD', 'MMMD...DMMD', '.DD.....DD.']],
+  flower: [['.L.L.', 'LMYML', '.YOY.', 'MMYMM', '.D.D.'], ['..LLL..', '.LLMMM.', 'LMMYYMM', 'LMYWYOM', 'MMYYOMD', '.MMMMD.', '..MDD..']],
+  tag: [['WO', 'YO'], ['.WY.', 'WYYO', 'YYYO', '.OO.']],
+  bell: [['WYO', 'YYO', 'OBO'], ['.WYY.', 'WYYYO', 'OOOOO', 'YYBYO', '.OBO.']],
+  badge: [['WW', 'WW'], ['WWWWW', 'WDWDW', 'WDDDW', 'WWDWW']],
+};
+const KIN_LEAF = '#5f9e4a';
+const kinWearInk = (k) => { const c = kinWC(k); return { L: tone(c, 0.3), M: tone(c, 0.02), D: tone(c, -0.2), K: tone(c, -0.38), E: mix(tone(c, -0.45), KIN_EDGE, 0.5), W: '#fdf8ee', Y: '#f6cf52', O: '#cf922b', B: '#6b4414', G: KIN_LEAF }; };
+// where the neck is: [{ x, y, v: how far down off the head, s: how far along it }], `w` pixels deep
+function kinNeck(F, A, w) {
+  const { W, H, reg } = F, [x0, y0, x1, y1] = A.neck, mx = (x0 + x1) / 2, my = (y0 + y1) / 2, out = [], over = (r) => r < 0 || r >= KR.head;
+  if (A.band) {
+    // (facing you with its head held low, none of it shows over the top of the head)
+    let hn = 0, ht = 0; if (A.front) for (let i = 0; i < reg.length; i++) if (reg[i] === KR.head) { hn++; ht += (i / W) | 0; }
+    const L = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / L, uy = (y1 - y0) / L, f = ux < 0 ? -1 : 1, sag = A.front ? 1.4 : 0.8;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (over(reg[y * W + x]) || (hn && y < ht / hn)) continue;
+      const s = (x - mx) * ux + (y - my) * uy, q = s / (L / 2 + 1), v = ((y - my) * ux - (x - mx) * uy) * f - sag * (1 - q * q) + w / 2;
+      if (Math.abs(q) <= 1 && v >= 0 && v < w) out.push({ x, y, v: Math.floor(v), s: s * f + L });
+    }
+    return out;
   }
-  keepC.push(KIN_GOLD, '#f2d45a');
+  let n = 0, hx = 0, hy = 0; const edge = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (reg[y * W + x] === KR.head) { n++; hx += x; hy += y; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => reg[(y + b) * W + x + a] !== KR.head)) edge.push([x, y]); }
+  if (!n) return out;
+  hx = A.front ? mx : hx / n; hy /= n;
+  const a0 = Math.atan2(my - hy, mx - hx), reach = A.front ? 0.95 : 1.15;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (over(reg[y * W + x])) continue;
+    let d = 1e9; for (const [a, b] of edge) d = Math.min(d, (a - x) ** 2 + (b - y) ** 2);
+    d = Math.sqrt(d); if (d >= w + 0.5) continue;
+    let a = Math.atan2(y - hy, x - hx) - a0; if (a > Math.PI) a -= 2 * Math.PI; if (a < -Math.PI) a += 2 * Math.PI;
+    if (Math.abs(a) <= reach) out.push({ x, y, v: Math.max(0, Math.round(d) - 1), s: 40 - a * Math.hypot(x - hx, y - hy) });
+  }
+  return out;
+}
+// where its bow or flower goes (kinWearAt's `spot`), kept by the Kin and the way it faces
+const KIN_PIN_AT = new Map(); let kinPinAsk = false;
+const kinPinKey = (k, A) => [k.species, k.form, k.eyes, k.ears, k.cheeks, k.body, k.wear, !!A.front].join();
+function kinPinAt(k, A) {
+  const key = kinPinKey(k, A);
+  if (!KIN_PIN_AT.has(key)) { kinPinAsk = true; try { kinPixels(k, kinPlan(k) === 'float' ? 's-swim0' : A.front ? 'f-sit' : 's-stand'); } finally { kinPinAsk = false; } if (!KIN_PIN_AT.has(key)) KIN_PIN_AT.set(key, [0, 0]); }
+  return KIN_PIN_AT.get(key);
+}
+function kinWearAt(p, k, A, keepC) {
+  if (!k.wear || k.wear === 'None') return;
+  // a rig that is grown after it's drawn (the two apes) is dressed then (kinPixels)
+  if (!p.fine && !p.px && !A.grown && !kinSculpted(k) && kinGrow(k) > 1) { p.later = A; return; }
+  const F = p.px || p, { W, H, reg, col } = F, w = k.wear, big = (A.s || 1) > 1 ? 1 : 0, I = kinWearInk(k), mine = new Set();
+  keepC.push(...Object.values(I));
+  const put = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x < 0 || y < 0 || x >= W || y >= H) return; const i = y * W + x; col[i] = I[c] || c; reg[i] = KR.wear; mine.add(i); };
+  // its edge, on the Kin only and never on a face
+  const inkEdge = (ink = I.E) => { const e = new Set(); for (const i of mine) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = i % W + a, y = ((i / W) | 0) + b, j = y * W + x; if (x >= 0 && y >= 0 && x < W && y < H && !mine.has(j) && reg[j] >= 0 && reg[j] !== KR.dot && reg[j] !== KR.wear) e.add(j); } for (const j of e) { col[j] = ink; reg[j] = KR.wear; } mine.clear(); };
+  const pin = (name, x, y, flip = false) => { const art = KIN_PINS[name][big], ox = Math.round(x - (art[0].length - 1) / 2), oy = Math.round(y); art.forEach((r, b) => [...r].forEach((c, a) => { if (c !== '.') put(ox + (flip ? r.length - 1 - a : a), oy + b, c); })); };
+  // the nearest spot to A.ear clear of its eyes and still on it, as [x, y] off A.ear. Found once for a Kin, at rest with its
+  // eyes open (kinPinAt), so a bow goes with the head and never jumps at a blink
+  const spot = (name) => {
+    const stalks = kinRigOf(k) === 'crab', art = KIN_PINS[name][big], X0 = Math.round(A.ear[0] - (art[0].length - 1) / 2), Y0 = Math.round(A.ear[1]) - (name === 'bow' ? 1 : 2) - big; let best = [0, 0], cost = 1e9;
+    for (const gap of [[0, 1], [0]]) if (cost === 1e9) for (let dy = -7; dy <= 2; dy++) for (let dx = -8; dx <= 8; dx++) {
+      const c = Math.abs(dy) * 1.2 + Math.abs(dx); if (c >= cost || Y0 + dy < 1) continue;
+      let on = 0, eye = false;
+      art.forEach((r, b) => [...r].forEach((q, a) => { if (q === '.') return; for (const m of gap) { const x = X0 + dx + a, y = Y0 + dy + b + m; if (x < 0 || x >= W || y >= H) continue; const g = reg[y * W + x]; if (g === KR.dot || (g === KR.head && stalks)) eye = true; else if (!m && g >= 0) on++; } }));
+      if (!eye && on >= (gap.length > 1 ? 5 + big * 7 : 3)) { best = [dx, dy]; cost = c; }
+    }
+    return best;
+  };
+  if (A.neck && ['Collar', 'Bell', 'Bandana', 'Scarf'].includes(w)) {
+    const deep = w === 'Scarf' ? 3 + big : w === 'Bandana' ? 1 + big : 2 + big, N = kinNeck(F, A, deep); if (!N.length) return;
+    // where things hang from: the middle of it facing you, the throat side on
+    const mx = (A.neck[0] + A.neck[2]) / 2, best = (fn) => N.reduce((a, b) => (fn(b) > fn(a) ? b : a)), at = A.front ? best((q) => q.y - Math.abs(q.x - mx) * 3) : best((q) => q.y + q.x * 0.5), hx = A.front ? Math.round(mx) : at.x - 1, hy = at.y;
+    if (w === 'Bandana') {
+      // a folded kerchief: the roll round the neck, the point on the chest, two rows of dots
+      const hw = 3 + big * 2, dn = 4 + big * 3, cx = A.front ? hx : hx - big;
+      for (let b = 0; b < dn; b++) { const r = Math.floor(hw * (1 - b / dn) + 0.4); for (let a = -r; a <= r; a++) put(cx + a, hy + b + 1, a === r || b === dn - 1 ? 'D' : 'M'); }
+      for (const [a, b] of big ? [[-2, 2], [1, 2], [-1, 4], [2, 4]] : [[-1, 1], [1, 1], [0, 2]]) if (mine.has((hy + b + 1) * W + cx + a)) put(cx + a, hy + b + 1, 'W');
+      for (const q of N) put(q.x, q.y, q.v ? 'M' : 'L');
+    } else if (w === 'Scarf') {
+      // knitted: a stripe every few stitches, one end hanging with its fringe
+      const tw = 2 + big, tl = 4 + big * 3, tx = A.front ? hx + 1 + big : hx - 1 - big;
+      for (let b = 0; b < tl; b++) for (let a = 0; a <= tw; a++) if (b < tl - 1 || a % 2 === 0) put(tx + a, hy + b, b === tl - 1 ? 'L' : b === tl - 2 - big || (big && b === 2) ? 'W' : a === tw ? 'D' : 'M');
+      inkEdge();
+      for (const q of N) put(q.x, q.y, big && Math.floor(q.s) % 7 < 2 ? 'W' : q.v === 0 ? 'L' : q.v === deep - 1 ? 'D' : 'M');
+    } else {
+      for (const q of N) put(q.x, q.y, q.v === 0 ? 'L' : q.v === deep - 1 ? 'D' : 'M');
+      inkEdge(); pin(w === 'Bell' ? 'bell' : 'tag', hx, hy + (big && w === 'Bell' ? 0 : 1)); inkEdge(I.B);
+    }
+    inkEdge();
+  } else if (A.ear && (w === 'Bow' || w === 'Flower')) {
+    const name = w.toLowerCase(), key = kinPinKey(k, A);
+    if (kinPinAsk) { if (!KIN_PIN_AT.has(key)) KIN_PIN_AT.set(key, spot(name)); return; }
+    const [dx, dy] = kinPinAt(k, A), x = Math.round(A.ear[0]) + dx, y = Math.round(A.ear[1]) + dy;
+    if (w === 'Flower') { put(x - 3 - big, y + 1 + big, 'G'); put(x - 2 - big, y + 2 + big, 'G'); if (big) { put(x - 3, y + 3, 'G'); put(x - 4, y + 3, 'G'); } }
+    pin(name, x, y - (w === 'Bow' ? 1 : 2) - big); inkEdge();
+  } else if (w === 'Service vest' && A.vest) {
+    // (a lion's body is all mane and legs side on, so there it goes over them)
+    let limbs = false; const on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && (reg[y * W + x] === KR.body || (limbs && reg[y * W + x] >= 0 && reg[y * W + x] < KR.head)) && A.vest(x, y), V = [];
+    const count = () => { let n = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(x, y)) n++; return n; }; limbs = count() < 14;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (on(x, y)) V.push([x, y, !on(x, y + 1), !on(x, y - 1)]);
+    for (const [x, y, hem, top] of V) put(x, y, hem ? (big ? 'W' : 'D') : top ? 'L' : 'M');
+    inkEdge(); if (V.length) { const x = V.reduce((n, q) => n + q[0], 0) / V.length, y = V.reduce((n, q) => n + q[1], 0) / V.length; const c0 = col.slice(), r0 = reg.slice(), vest = new Set(V.map(([a, b]) => b * W + a)); pin('badge', x, y - 1 - big); for (const i of mine) if (!vest.has(i)) { col[i] = c0[i]; reg[i] = r0[i]; } mine.clear(); }
+  }
 }
 // A FACE SIDE ON: the eye, its blush, and a mouth at (mx, my) that opens (a beak's own opening when there's a beak)
 function kinFaceSide(p, k, S, has, ex, ey, C, keepC, m) {
@@ -12844,7 +12918,7 @@ function kinBipedSide(k, S, f, base, has, C, C2, keepC) {
   kinWearAt(p, k, {
     neck: L >= 0.5 && !lying ? [hx - f.hw * 0.9, hy + 0.4, hx - f.hw * 0.4, hy + f.hh * 0.9] : [hx - f.hw * 0.5, hy + f.hh * 0.8, hx + f.hw * 0.4, hy + f.hh * 0.95],
     top: [hx - 0.2, top + 1.6, f.hw * 0.8], ear: [hx - f.hw * 0.2, top + 0.8],
-    vest: (x, y) => q(x, y) < rh * 0.5 && Math.abs(x - bx) < rw * 0.55, vdot: [bx, by - rh * 0.3],
+    vest: (x, y) => q(x, y) < rh * 0.5 && Math.abs(x - bx) < rw * 0.55,
   }, keepC);
   keepC.push(tone(C, -0.4), tone(f.face || C, -0.45), '#e0443a', KIN_POLISH_HEX(k), KIN_WHITE);
   return bird ? kinLit(p, [], {}) : p;
@@ -12922,7 +12996,7 @@ function kinBipedFront(k, S, f, base, has, C, C2, keepC) {
   else p.put(cx, hyF + 0.6, tone(f.face || C, -0.45), KR.dot);
   kinFaceFront(p, k, S, belly ? (m) => m === 'happy' || has(m) : has, cx, hyF - 0.4, Math.round(f.hw * 0.5), C, keepC, my);
   kinClaws(p, W, H, [KR.near], k, belly);
-  if (!belly) kinWearAt(p, k, { front: true, neck: [cx - f.hw * 0.55, hyF + f.hh - 0.4, cx + f.hw * 0.55, hyF + f.hh - 0.4], top: [cx, top + 1.8, f.hw * 0.85], ear: [cx - f.hw * 0.55, top + 1.2], vest: (x, y) => y < byF + 1, vdot: [cx, byF - 1] }, keepC);
+  if (!belly) kinWearAt(p, k, { front: true, neck: [cx - f.hw * 0.55, hyF + f.hh - 0.4, cx + f.hw * 0.55, hyF + f.hh - 0.4], top: [cx, top + 1.8, f.hw * 0.85], ear: [cx - f.hw * 0.55, top + 1.2], vest: (x, y) => y < byF + 1 }, keepC);
   else kinWearAt(p, k, { front: true, top: [cx, top + 1.8, f.hw * 0.85], ear: [cx - f.hw * 0.55, top + 1.2] }, keepC);
   keepC.push(tone(C, -0.4), tone(f.face || C, -0.45), '#e0443a', KIN_POLISH_HEX(k), '#8a7258');
   return kinFledged(k) ? kinLit(p, [], {}) : p;
@@ -15279,8 +15353,8 @@ function kinDinoPixels(k, S, f, view, base, has, C, C2, keepC) {
     // what goes round the neck goes under the jaw, the arms and a frill
     const over = ['Collar', 'Bell', 'Bandana', 'Scarf'].includes(k.wear) ? [...p.reg].map((r, i) => ([KR.head, KR.dot, KR.ear].includes(r) || (r === KR.near && g.skull !== 'cera' && !g.kind) || (r === KR.tail && g.skull === 'cera') ? [i, p.col[i], r] : 0)).filter(Boolean) : [];
     const crown = D.at(A.face.H(A.face.crown)), bow = D.at(A.face.H(A.face.bow));
-    kinWearAt(p, k, { front, s: g.kind ? 1.2 : 1.7, neck: [a0[0] + px, a0[1] + py, a0[0] - px, a0[1] - py].map(Math.round), top: [crown[0], crown[1], ...g.hat], ear: bow,
-      vest: (x, y) => Math.abs(x - bc[0] - (front ? rx * u * 0.1 : 0)) < rx * u * (front ? 0.36 : 0.5) && y < bc[1] + ry * u * 0.72, vdot: [Math.round(bc[0]), Math.round(bc[1] - ry * u * 0.4)] }, keepC);
+    kinWearAt(p, k, { front, band: !g.kind, s: g.kind || g.imp ? 1 : 1.7, neck: [a0[0] + px, a0[1] + py, a0[0] - px, a0[1] - py].map(Math.round), top: [crown[0], crown[1], ...g.hat], ear: bow,
+      vest: (x, y) => Math.abs(x - bc[0] - (front ? rx * u * 0.1 : 0)) < rx * u * (g.kind ? 0.9 : front ? 0.36 : 0.5) && y < bc[1] + ry * u * (g.kind ? 1.6 : 0.72) }, keepC);
     for (const [i, col, r] of over) { p.col[i] = col; p.reg[i] = r; }
   }
   // lying down, nothing goes under the ground (a spade, a frill, a jaw)
@@ -15334,7 +15408,11 @@ function kinPixels(k, pose) {
     p = (view === 'f' ? kinQuadFront : kinQuadSide)(k, S, kinChibi(f[1]), base, has, C, C2, keepC);
   }
   const g = kinGrow(k);
-  return (g > 1 && !p.fine ? kinGrown(p, g) : p).done([KR.dot], keepC);
+  if (g > 1 && !p.fine) {
+    const A = p.later, up = (v) => v.map((n) => Math.round(n * g)); p = kinGrown(p, g);
+    if (A) kinWearAt(p, k, { ...A, grown: true, s: g, neck: A.neck && up(A.neck), ear: A.ear && up(A.ear), vest: A.vest && ((x, y) => A.vest(x / g, y / g)) }, keepC);
+  }
+  return p.done([KR.dot], keepC);
 }
 const KIN_SPR = new Map();
 function kinSpr(k, pose, flip) {

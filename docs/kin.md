@@ -1,5 +1,27 @@
 # Kin, your Mini's companion
 
+## What they wear, redrawn (2026-12-31)
+
+Zoe: "redesign all the kin accessories". The same seven (Collar, Bell, Bandana, Bow, Scarf, Flower, Service vest) under the
+same names and colours, so a kept Kin comes back wearing its own. They were flat blocks: a bar across a lion's chin, a
+scarf like a bib, a bow you couldn't read.
+
+- **One way for every rig** (`kinWearAt`), the quads' too, which had their own. Drawn on the real pixels, after a grown Kin
+  is grown (`p.later`, the two apes), so nothing worn is ever doubled.
+- **Each has its own light, shade and dark edge** (`kinWearInk`, `inkEdge`), the edge only where it lies on the Kin. The
+  gold is edged in brown, never the cloth's colour.
+- **Round the neck is measured** (`kinNeck`): the pixels where the body meets the head, so it goes round under the chin on
+  any animal and never over a mouth. A sculpted one has a real neck, so its band goes straight across (`band`).
+- **The pictures** are `KIN_PINS`, two sizes each, the small one and the one for a grown or sculpted Kin: a bow with a knot,
+  a flower with its leaf, a round tag, a jingle bell, the vest's heart. The bandana is a dotted kerchief; the big scarf is striped,
+  with a fringe; the vest has a pale hem.
+- **A bow or a flower finds its own spot** (`spot`): the nearest to `A.ear` clear of the eyes and still on the Kin, found
+  once at rest with its eyes open (`kinPinAt`), so it never jumps at a blink.
+- A new species gets all of it for free from its `neck` and `ear`. On its back a Kin still wears nothing round its neck.
+
+Checked headless in WebKit: 13,925 drawings (all 244 breeds, every wear, standing, walking, sitting, lying, asleep), none threw,
+none cut off, and with None on every breed the same pixel for pixel. A bat asleep hides its bow, as it did.
+
 ## The shadows, measured (2026-12-30)
 
 Zoe: "audit and fix the shadows on all kin". Every Kin stood on one ellipse, its width off `F.g` alone. Measured over
@@ -399,7 +421,7 @@ profile), `sheet` (a plate, a frill, a wing's skin). Parts of one group melt tog
 - **Rigs**: `dinoThero` (and both flyers, `dinoWing`), `dinoFour`, with `dinoFrill`, `dinoPlates`,
   `dinoSpines`, `dinoArmour`. The face goes on last (`dinoFace`): the lip line, teeth
   only with the mouth open, nostrils, a shaded socket, then `kinEye`. Never on what stands in front of it.
-- What it wears is 1.7 times bigger (`kinWearAt`'s `s`).
+- What it wears is the bigger of its two pictures (`kinWearAt`'s `s`).
 - **The solid is the slow part and knows no colour**, so the last 90 poses are kept (`DINO_KEPT`): a row of
   coats traces once. A new pose was 8 to 18 ms on a Mac; it has not been timed on a phone.
 - **A new dinosaur** is a row in `DINO_SHAPE`, a profile in `DINO_SKULL` and its breed.
