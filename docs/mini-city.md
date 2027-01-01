@@ -17,7 +17,8 @@ Zoe: "deep research tiny tower mechanics and create a scrollable view of everyon
 apartment in such a way similar but with mini city's existing look and feel". The
 tower cut open from the front (`scene === 'inside'`, `goInside`, `drawInside`): the
 roof garden, a home a storey from the first resident's down, the lobby. In by A at
-Mini Heights' door (**Go in**), **Go inside** on its card, or the house in the bar; the
+Mini Heights' door (**Go in**), a tap on the tower itself (Zoe, 2027-01-01: "just make
+tapping the tower go inside no card"; `tapTower`, its card is gone), or the house in the bar; the
 back disc, Escape and the lobby (below) are the city again.
 
 **From Tiny Tower**: one named floor a storey in a side cutaway, a lift you run by hand
@@ -1218,7 +1219,7 @@ people's apartment lights on or off as indicators of actually being active or no
 blind half down, nothing shining, 3) if not. `supabase/city-lights.sql`'s `city_lights()` reads the
 open ping's `user_days` and hands out only WHO, never when (**confirmed run** 2026-12-03: anon `rpc/city_lights` answers 42501 "permission denied", not PGRST202); until it
 answers, `Store.cityLightsSeen` lights anyone with a post, comment or like the reader can see from the
-last 36 hours. `r.on` rides `init`, `{tria: lights}` if it lands later; the cards say Lights on or off, and Mini Heights' own card says how they work, as a fun fact under its description (`factHtml`, `.card-fact`: an i in `--heart`, extra room over it and no line; `showLot`, Zoe, 2026-12-27: "add some copy bout how the lights work"). **A lit window wears its resident's colour** (Zoe, 2026-12-03: "every window light signaling a users activity on mini heights to be the users' color preference"): `cityInk` in app.js hands each resident's heart as a hex (`ink`: a pick's hex, a photo's `heartsFrom(...).dk`, `#00c9ce` for Tria's own, a white light for None; a photo not yet sampled follows as `{tria: inks}`), and `windowArt(k, ink)` paints the lit room's wall, curtain, bulb and glow in it, and your own glass too (the heart bubble still says which is yours).
+last 36 hours. `r.on` rides `init`, `{tria: lights}` if it lands later; the cards say Lights on or off, and, until 2027-01-01, Mini Heights' own card said how they work, as a fun fact under its description (`factHtml`, `.card-fact`: an i in `--heart`, extra room over it and no line; `showLot`, Zoe, 2026-12-27: "add some copy bout how the lights work"). **A lit window wears its resident's colour** (Zoe, 2026-12-03: "every window light signaling a users activity on mini heights to be the users' color preference"): `cityInk` in app.js hands each resident's heart as a hex (`ink`: a pick's hex, a photo's `heartsFrom(...).dk`, `#00c9ce` for Tria's own, a white light for None; a photo not yet sampled follows as `{tria: inks}`), and `windowArt(k, ink)` paints the lit room's wall, curtain, bulb and glow in it, and your own glass too (the heart bubble still says which is yours).
 **Your window wears a heart bubble** (`drawHomeMark`, `HOME_MARK`; Zoe: "redesign the indicator above
 my space to be cuter"; it was a teal pin): a white speech bubble with a teal heart, floating on a soft
 bob, the heart beating every 3.2s and a sparkle winking at its shoulder, still under Reduce Motion. Every resident who has made a Mini (2026-12-31), and guessed ones up to 24, walk the

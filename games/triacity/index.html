@@ -9367,11 +9367,11 @@ function tap(x, y) {
 function hitAt(x, y, only) {
   for (let k = drawList.length - 1; k >= 0; k--) {
     const it = drawList[k];
-    if (it.box) { const [bx, by, bw, bh] = it.box; if (x >= bx && y >= by && x < bx + bw && y < by + bh) return () => (it.P ? showPlace(it.P) : showLot(it.li)); continue; }
+    if (it.box) { const [bx, by, bw, bh] = it.box; if (x >= bx && y >= by && x < bx + bw && y < by + bh) return () => (it.P ? showPlace(it.P) : tapTower()); continue; }
     if (!it.s || !inkAt(it.s, it.flip ? it.x + 2 * it.s.ax - x : x - it.x, y - it.y)) continue;
     if (it.kind === 'mini') return () => sayHi(it.w);
     if (it.kind === 'kin') return () => tapKin(it.F);
-    if (it.kind === 'tower') return () => showLot(it.li);
+    if (it.kind === 'tower') { if (only) continue; return tapTower; }   // (only right on it: a near miss is the paving at its foot)
     if (it.P) return () => showPlace(it.P);
     if (it.park) return () => showPlace(COMMONS_AT);
     if (it.kind === 'decor' || it.kind === 'tree') continue;   // see-through: what stands behind it
@@ -9381,6 +9381,8 @@ function hitAt(x, y, only) {
   }
   return null;
 }
+// Mini Heights, tapped: straight inside (Zoe, 2027-01-01: "just make tapping the tower go inside no card")
+function tapTower() { buzz('pick'); goInside(); }
 // eight points a finger's width round the tap (9 CSS px), nearest the tap's own pixel first
 function slopHit(x, y) {
   const r = 9 / PX;
@@ -9591,7 +9593,6 @@ stage.addEventListener('click', (e) => {
 function follow(k) {
   if (k === 'go:mini') { buzz('select'); openMaker(!home); }
   else if (k === 'go:decorate') { buzz('select'); openHomeMaker(); }
-  else if (k === 'go:inside') { buzz('select'); goInside(); }
   else if (k === 'go:share') { buzz('select'); shareMini(); }
   else if (k === 'go:wxhere') { buzz('select'); wxAskWhere(true); }
   else if (k === 'go:wxpick') { wxPicker(); }
@@ -9615,17 +9616,6 @@ const enter = (P) => P.go && P.go.length ? () => (feedOf(P) ? showPlace(P) : fol
 const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resident');
 // a card's fun fact, after its description (Zoe, 2026-12-27: "lets have description and funn fact ... an 'i' fun fact")
 const factHtml = (s, sm) => `<p class="card-fact${sm ? ' sm' : ''}"><svg viewBox="0 0 24 24" role="img" aria-label="Fun fact"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.3M12 7.6v.01"/></svg><span>${s}</span></p>`;
-function showLot(li) {
-  const lot = lotsNow[li], L = lot.L;
-  const ppl = lot.people;
-  const names = ppl.slice(0, 3).map(r => r.id === me.id ? `<b class="you">You</b>` : `<b>${esc(nameOf(r))}</b>`);
-  const more = ppl.length > 3 ? ` and ${ppl.length - 3} more` : '';
-  const on = ppl.filter(r => r.on !== false).length;
-  const sub = `${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '');
-  showCard(L.name, `${lot.floors} floors`, sub, [['inside', 'Go inside']]);
-  // how the lights work (Zoe, 2026-12-27: "add some copy bout how the lights work on mini heights on it's card")
-  stage.querySelector('.card-main').insertAdjacentHTML('beforeend', factHtml('A window glows in its resident’s color if they’ve opened Tria today or yesterday.'));
-}
 function showResident(r) {
   const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : LOTS[0].name;
   if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`, home ? [...(atHome() ? [] : [['decorate', 'Decorate']]), ...(canShareMini() ? [['share', 'Share']] : [])] : null);
