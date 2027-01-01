@@ -41,6 +41,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 /* WATCH (?watch, the Mini City card over My Circle's feed): the city alone, nothing to press, nothing said */
 html.watch .app,html.watch .prompt,html.watch .toast,html.watch .maker,html.watch .loading{display:none!important}
 html.watch #cv{pointer-events:none;cursor:default}
+/* ONEHOME (?home, a home pinned to a profile): the same quiet frame, one home of Mini Heights and its name plate */
+html.watch .plates,html.watch .plate{pointer-events:none}
 html.face body{display:none}
 /* LIVE (?live, THE LIVE CHARM): one canvas on nothing, over the charm on Tria's page */
 html.live,html.live body{background:transparent}
@@ -187,6 +189,10 @@ html.live body > :not(#live){display:none!important}
 .pad.in .mid{min-height:50px;justify-content:center}
 .pad.in .mid .pill{flex:0 1 220px}
 .pad.in .mid .pill + .pill,.pad.in .mid .pill:has(+ .pill){flex-basis:168px}
+.mid .pin-b svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mid .pin-b.on svg path:first-child{fill:currentColor}
+.pad.in .mid:has(.pin-b) .pill{white-space:nowrap}
+@media (max-width:350px){.pad.in .mid:has(.pin-b){gap:6px}.pad.in .mid:has(.pin-b) .pill{flex:1 1 auto;padding:0 8px;font-size:.88rem}}
 .dpad{grid-area:dpad;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
   background:var(--glass-bg);border:var(--glass-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
 .dpad svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--dur-quick) var(--ease)}
@@ -212,10 +218,17 @@ html.live body > :not(#live){display:none!important}
 /* INSIDE MINI HEIGHTS: who lives in each home, on the slab under it (paintPlates). A tap goes through to the canvas */
 .plates{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;color:#14262c}
 .plates.dark{color:#eef4f4}
-.plate{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:0 7px 0 3px;border:0;background:none;color:inherit;font-size:.78rem;line-height:1;text-align:left;pointer-events:none}
+/* the name in Tria's serif, the room on a little enamel plaque in their colour (--c), both sized by the art (--u, an art pixel) */
+.plate{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:0 calc(var(--u,1.3px)*5) 0 calc(var(--u,1.3px)*5);border:0;background:none;color:inherit;line-height:1;text-align:left;pointer-events:none}
 .plate[hidden]{display:none}
-.plate b{min-width:0;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plate span{flex:none;font-weight:400}
+.plate b{min-width:0;padding-right:.12em;font:italic 400 clamp(1rem,calc(var(--u,1.3px)*13),1.5rem)/1.25 var(--font-title);letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate span{flex:none;display:grid;place-items:center;height:calc(var(--u,1.3px)*11.5);padding:0 .6em;border-radius:99px;font-size:clamp(.66rem,calc(var(--u,1.3px)*8),.84rem);font-weight:700;letter-spacing:.015em;
+  background:color-mix(in srgb,var(--c,#86949a) 16%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#86949a) 55%,transparent)}
+.plates.dark .plate span{background:color-mix(in srgb,var(--c,#86949a) 26%,#14212a)}
+.plate span:empty{display:none}
+html.watch .plate{gap:7px}
+html.watch .plate b{font-size:clamp(.95rem,calc(var(--u,1.3px)*11.5),1.4rem)}
+html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem)}
 
 /* TRIA'S TOAST: the ink pill over the foot */
 .toast{position:fixed;left:50%;bottom:calc(172px + env(safe-area-inset-bottom,0px));transform:translate(-50%,.8rem);z-index:50;width:max-content;
@@ -723,6 +736,11 @@ const DEV = Q.has('dev'), DEMO = Q.has('demo');
    (`{tria: watch, on}`) while the card is off screen */
 const WATCH = Q.has('watch');
 if (WATCH) document.documentElement.classList.add('watch');
+/* ONEHOME (2027-01-01, Zoe: "allow people to pin their apartments on their profiles from mini heights. make sure its a
+   beautiful animated card like the mini city one on circle"): `?home`, one home of Mini Heights alive in a profile's pin
+   (THE PINNED HOME, at the foot). As quiet as WATCH, and no city is made at all */
+const ONEHOME = Q.has('home'), QUIET = WATCH || ONEHOME;
+if (ONEHOME) document.documentElement.classList.add('watch');
 /* FACE: a frame Tria makes, out of sight, only to draw your Mini or a Kin as a charm (charmShot, kinCharmShot; THE
    BRIDGE's `{tria: charm}` and `{tria: kincharm}`). No city, no weather, no loop, nothing kept.
    LIVE (2026-12-30): the same quiet frame, but seen: one Mini or Kin charm on a profile's held up face, alive
@@ -7325,7 +7343,8 @@ function layout() {
   NMIN = 1; NMAX = Math.round((base + 1) * dpr);
   const CITY = Math.max(Math.ceil(dpr * 1.2), Math.round(base * dpr * 0.67));
   // watching, about a visit's own distance (Zoe: "zoom out the view a bit"; it was 1.6 art px a point)
-  const N = WATCH ? Math.max(1, Math.round(dpr * 1.25)) : scene === 'room' ? NDEF : scene === 'inside' ? Math.round(insidePX() * dpr) : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
+  // (a pinned home: whole art pixels, as near as they come to the home and its slab filling the card top to bottom)
+  const N = ONEHOME ? Math.max(1, Math.round(H * dpr / RH)) : WATCH ? Math.max(1, Math.round(dpr * 1.25)) : scene === 'room' ? NDEF : scene === 'inside' ? Math.round(insidePX() * dpr) : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
   PX = N / dpr;
   BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
   cv.width = BW; cv.height = BH; off.width = BW; off.height = BH; glowCv.width = BW; glowCv.height = BH; relCv.width = BW; relCv.height = BH;
@@ -8216,7 +8235,7 @@ function wxStart() {
   if (kept && Date.now() - kept.at < 3 * 3600e3) { wxSet(kept.cur); Object.assign(wxShown, wxGoal); }
   if (!kept || Date.now() - kept.at > 15 * 60e3) wxFetch();
   // the sky follows you: a look without asking, in Tria (not the Discover card's), only if you chose yours
-  if (inTria && !WATCH && wxWhere().gps) wxAskWhere(false);
+  if (inTria && !QUIET && wxWhere().gps) wxAskWhere(false);
   setInterval(() => { if (!document.hidden) wxFetch(); }, 15 * 60e3);
   document.addEventListener('visibilitychange', () => {
     let k = null; try { k = JSON.parse(localStorage.getItem('triacity.wx') || 'null'); } catch { /* none */ }
@@ -8224,7 +8243,7 @@ function wxStart() {
   });
   // once, the weather card offers your own sky by itself, a little after the town is up
   let asked = true; try { asked = !!localStorage.getItem('triacity.wxAsked'); } catch { /* private */ }
-  if (!asked && !WATCH && !wxWhere().mine && (inTria || navigator.geolocation)) setTimeout(() => {
+  if (!asked && !QUIET && !wxWhere().mine && (inTria || navigator.geolocation)) setTimeout(() => {
     if (cardOpen || document.hidden || !wxGoal.label || !$('#maker').hidden) return;   // next open, then
     try { localStorage.setItem('triacity.wxAsked', '1'); } catch { /* private */ }
     wxCard();
@@ -9113,7 +9132,7 @@ function frame(now) {
   if (!document.hidden) {
     t += dt;
     wxStep(dt);
-    if (scene === 'inside') stepInside(dt); else { stepWalkers(dt); stepBots(dt); stepFauna(dt); }
+    if (ONEHOME) stepStorey(dt); else if (scene === 'inside') stepInside(dt); else { stepWalkers(dt); stepBots(dt); stepFauna(dt); }
     if (scene === 'inside') { /* stepped */ } else if (scene === 'city') { stepPlayer(dt); stepKins(dt); followCam(dt); } else stepRoom(dt);
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
@@ -9558,6 +9577,18 @@ function spendCityTip(k) {
   box.firstElementChild?.classList.add('is-leaving');
   setTimeout(() => paintCityTip(k), reduce ? 0 : 220);
 }
+/* PIN (2027-01-01): your home on your profile, at your own door between Decorate and Go outside. Only in Tria, signed in
+   (`homePin.can`); what it says is always what Tria last said, so one that didn't save never looks as if it had */
+const homePin = { can: false, on: false };
+const ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.8h6l-.7 5.9 3.2 3v2H6.5v-2l3.2-3z"/><path d="M12 14.7v5.6"/></svg>';
+const pinHtml = () => homePin.can ? `<button class="pill pin-b${homePin.on ? ' on' : ''}" type="button" data-do="pin" aria-pressed="${homePin.on}" aria-label="${homePin.on ? 'On your profile. Take it off' : 'Pin your home to your profile'}">${ICON_PIN}${homePin.on ? 'Pinned' : 'Pin'}</button>` : '';
+function setPin(p) {
+  if (!p || typeof p !== 'object') return;
+  const was = homePin.on; homePin.can = p.can === true; homePin.on = p.on === true;
+  if (!started) return;
+  setDock();
+  if (homePin.on && !was && scene === 'inside') { IN.cheer = 0; frame.dirty = true; }   // sparkles across it
+}
 function setDock() {
   paintCityTip('kin');
   const mid = $('#mid');
@@ -9565,7 +9596,7 @@ function setDock() {
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
   const tops = $('#tops');
   const inside = scene === 'inside';
-  mid.innerHTML = home ? (atHome() ? `<button class="pill go" type="button" data-do="decorate">Decorate</button><button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
+  mid.innerHTML = home ? (atHome() ? `<button class="pill go" type="button" data-do="decorate">Decorate</button>${pinHtml()}<button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
   tops.hidden = !home; tops.parentNode.classList.toggle('full', !!home);
   tops.innerHTML = home ? `<button class="top-b" type="button" data-do="mini" aria-label="My Mini">${ICON_PERSON}</button><button class="top-b" type="button" data-do="kin" aria-label="${home.kin && home.kin.list && home.kin.list.length ? 'My Kin' : 'Meet a Kin'}">${ICON_DOG}</button><button class="top-b" type="button" data-do="home" aria-label="My home">${ICON_HOUSE}</button>` : '';
   $('#pad').classList.toggle('one', !home || inside); $('#pad').classList.toggle('in', !!home && inside);
@@ -9579,6 +9610,7 @@ const dockClick = (e) => {
   else if (k === 'home') goMine();
   else if (k === 'decorate') openHomeMaker();
   else if (k === 'outside') takeOutside();
+  else if (k === 'pin') say({ cd: 'pinhome', on: !homePin.on });   // (Tria answers {tria: pinned}, whichever way it went)
 };
 $('#mid').addEventListener('click', dockClick);
 $('#tops').addEventListener('click', dockClick);
@@ -9690,7 +9722,7 @@ function goHome() {
    eleven LOOKS. What you start from in the maker is the home you already had.
    THE GOODS are the catalogue: a row a piece, [what it's called, where it's kept, its size, its two colours, its model].
    What stands is a voxel model seen head on (`frontSpr`); what is flat (a rug, a picture) is pixels (`flatSpr`) —— */
-const IH = 92, SLAB = 15, RH = IH + SLAB, FLOOR = 22, LINE = IH - FLOOR, LANE = 12, ROOM_W = 236;
+const IH = 92, SLAB = 18, RH = IH + SLAB, FLOOR = 22, LINE = IH - FLOOR, LANE = 12, ROOM_W = 236;
 
 /* —— THE FRONT VIEW: straight on, as an elevation is drawn (Zoe, 2027-01-01: "it should just be straight on 2d to avoid
    awkward stretching and warped apts", "minus the floor"). Nothing shows its top: a unit across is a pixel, a unit up is
@@ -10606,7 +10638,8 @@ const ROOF_H = 92, LOB_H = 96, SHAFT_W = 30, WALL_L = 4, WALL_M = 3, WALL_R = 4,
 const INSIDE_KEY = 'triacity.inside';
 const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, drag: null, rest: 0, met: -1, tick: 0, moving: false, open: 0, door: 1, land: 9, cheer: -1, leave: false, walk: null, rooms: new Map(), labels: [], spr: new Map() };
 // the tower's width on a screen this wide, and a home's in it: where the room begins, and the room
-function homeSize(bw) { const tw = Math.min(bw - 6, 300), ox = WALL_L, iw = tw - ox - WALL_M - SHAFT_W - WALL_R; return { tw, ox, iw, W: ox + iw }; }
+// (a pinned home is the whole card across, its lift and walls past the edge)
+function homeSize(bw) { if (ONEHOME) return { tw: bw + WALL_M + SHAFT_W + WALL_R, ox: 0, iw: bw, W: bw }; const tw = Math.min(bw - 6, 300), ox = WALL_L, iw = tw - ox - WALL_M - SHAFT_W - WALL_R; return { tw, ox, iw, W: ox + iw }; }
 
 /* —— THE ROOF AND THE LOBBY: the tower's own crown and podium, seen from the front: the white arch lit teal along its
    underside with the triad at its crown, trees and solar glass; the portal, the name, a desk —— */
@@ -10648,7 +10681,7 @@ function inLobby(W) {
 /* —— WHERE EVERYTHING IS: world rows down from the roof's top; `IN.y` the row at the top of the screen —— */
 const homesIn = () => (lotsNow[0] ? lotsNow[0].people : []);
 function inGeo() {
-  const Z = homeSize(BW), x0 = Math.round((BW - Z.tw) / 2), n = homesIn().length;
+  const Z = homeSize(BW), x0 = ONEHOME ? 0 : Math.round((BW - Z.tw) / 2), n = homesIn().length;
   const lob = ROOF_H + n * RH, ground = lob + LOB_H, max = Math.round(ground + 18 + padArt - BH), min = Math.min(max, -Math.round(barArt + 4));
   return { ...Z, x0, sx: x0 + Z.W + WALL_M, n, lob, ground, min, max, top: barArt, bot: BH - padArt };
 }
@@ -10934,9 +10967,19 @@ function drawInside() {
     // a home just done up, or just come back to: sparkles across it
     if (i === mine && IN.cheer >= 0) for (let k = 0; k < 6; k++) { const age = IN.cheer - k * 0.14; if (age > 0 && age < 0.6) drawSparkles(ctx, G.x0 + G.ox + G.iw * (0.1 + hash(k, 1, 989) * 0.8), y + 14 + hash(k, 2, 989) * 52, age, 0.6, hueOf(A.r)); }
     ctx.restore();
-    // THE SLAB is the name plate, by day white and after dark slate, their colour at its end lit while they are
-    const plate = y + IH; ctx.fillStyle = K; ctx.fillRect(G.x0 - 1, plate, G.W + 1, RH - IH); ctx.fillStyle = night > 0.5 ? '#1c2c36' : '#eef4f4'; ctx.fillRect(G.x0, plate + 1, G.W, RH - IH - 2);
-    ctx.fillStyle = K; const hop = !reduce && i === IN.at && IN.land < 0.32 && IN.open ? (IN.land < 0.08 || IN.land > 0.24 ? 1 : 2) : 0; ctx.fillRect(G.x0 + 4, plate + 4 - hop, 7, 7); ctx.fillStyle = lit ? hueOf(A.r) : '#86949a'; ctx.fillRect(G.x0 + 5, plate + 5 - hop, 5, 5);
+    // THE SLAB is the name plate (redrawn 2027-01-01, Zoe: "a much prettier design for the name and apt labels"): a beam
+    // in a breath of their own colour, white by day and slate after dark, its top edge catching the light and its foot in
+    // shade, and a round porch lamp at its end, lit and haloed in their colour while they are in. paintPlates sets the type
+    const plate = y + IH, dusk = night > 0.5, own = hueOf(A.r), ph = RH - IH - 2;
+    const bar = (c, a, x, yy, w, h) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.fillRect(x, yy, w, h); ctx.globalAlpha = 1; };
+    bar(K, 1, G.x0 - 1, plate, G.W + 1, RH - IH); bar(dusk ? '#1a2933' : '#f6faf9', 1, G.x0, plate + 1, G.W, ph);
+    if (lit) bar(own, dusk ? 0.2 : 0.17, G.x0, plate + 1, G.W, ph);
+    bar('#ffffff', dusk ? 0.16 : 0.75, G.x0, plate + 1, G.W, 1); bar(dusk ? '#000000' : own, dusk ? 0.28 : lit ? 0.22 : 0.08, G.x0, plate + ph - 1, G.W, 2);
+    const hop = !reduce && i === IN.at && IN.land < 0.32 && IN.open ? (IN.land < 0.08 || IN.land > 0.24 ? 1 : 2) : 0, lx = G.x0 + 5, ly = plate + 5 - hop;
+    const disc = (c, a, x, yy, d) => { bar(c, a, x + 2, yy, d - 4, d); bar(c, a, x, yy + 2, 2, d - 4); bar(c, a, x + d - 2, yy + 2, 2, d - 4); bar(c, a, x + 1, yy + 1, 1, 1); bar(c, a, x + d - 2, yy + 1, 1, 1); bar(c, a, x + 1, yy + d - 2, 1, 1); bar(c, a, x + d - 2, yy + d - 2, 1, 1); };
+    if (lit) [4, 8, 10, 10, 12, 12, 12, 12, 10, 10, 8, 4].forEach((w, q) => bar(own, dusk ? 0.38 : 0.28, lx + 4 - w / 2, ly - 2 + q, w, 1));
+    disc(K, 1, lx, ly, 8); bar(lit ? own : '#86949a', 1, lx + 2, ly + 1, 4, 6); bar(lit ? own : '#86949a', 1, lx + 1, ly + 2, 6, 4);
+    bar('#ffffff', lit ? 0.85 : 0.4, lx + 2, ly + 2, 2, 1); bar('#ffffff', lit ? 0.85 : 0.4, lx + 2, ly + 3, 1, 1);
   }
   // THE LIFT, over its shaft, hung on its cable, lit inside, arrows on it while it waits
   const cf = Math.round(IN.car) - top + 1 + (!reduce && IN.open && IN.land < 0.1 ? 1 : 0), cx = G.sx + 2, cw = SHAFT_W - 4, ch = 55, ct = cf - ch;
@@ -10962,10 +11005,11 @@ function paintPlates(G, seen, dark) {
   plates.classList.toggle('dark', dark);
   IN.labels.forEach((el, k) => {
     const s = seen[k]; if (!s) { el.hidden = true; return; }
-    const [, A, y] = s, p = places.get(A.r.id), name = nameOf(A.r), room = p ? aptName(p) : '', was = name + '|' + room;
+    const [, A, y] = s, p = places.get(A.r.id), name = ONEHOME ? `${nameOf(A.r)}’s home` : nameOf(A.r), room = ONEHOME ? LOTS[0].name : p ? aptName(p) : '', was = name + '|' + room;
     el.hidden = false;
     if (el.dataset.say !== was) { el.dataset.say = was; el.firstChild.textContent = name; el.lastChild.textContent = room; }
     el.dataset.id = A.r.id;
+    el.style.setProperty('--u', PX + 'px'); el.style.setProperty('--c', A.r.on || A.r.id === me.id ? hueOf(A.r) : '#86949a');
     el.style.width = (G.W - 14) * PX + 'px'; el.style.height = (RH - IH) * PX + 'px'; el.style.transform = `translate(${(G.x0 + 13) * PX}px,${(y + IH) * PX}px)`;
   });
   // who you're passing, beside the lift while your finger runs it
@@ -11045,6 +11089,7 @@ function goInside(at) {
   Object.assign(IN, { vy: 0, ride: null, drag: null, hold: null, carSet: false, rest: 0, open: 0, door: 0, land: 9, cheer: -1, leave: false, walk: null, met: -1, stop: null, at: -1, decor: '' }); plates.hidden = false;
   setTitle(); setDock(); layout();
   const G = inGeo(), i = at ? homesIn().findIndex(r => r.id === at) : -1, mine = myFloor();
+  IN.want = at && i < 0 ? at : '';   // (someone whose home the account hasn't said yet: resettle rides on to them)
   if (i >= 0) { IN.y = yFor(G, i); IN.stop = i; } else { IN.y = G.max; if (mine >= 0) rideTo(mine, Math.min(2.2, 0.9 + G.n * 0.03)); }
   draw();
   try { if (!localStorage.getItem('triacity.hint.lift')) { localStorage.setItem('triacity.hint.lift', '1'); setTimeout(() => { if (scene === 'inside' && !cardOpen) toast('Drag the lift to ride. Tap someone to say hi.'); }, 1800); } } catch { /* private */ }
@@ -11064,9 +11109,10 @@ function resettle() {
   settle(); setTitle();
   if (started) buildTowers();
   if (!inside) return;
-  const i = was ? homesIn().indexOf(was) : -1, G = inGeo();
+  const i = was ? homesIn().indexOf(was) : -1, G = inGeo(), w = IN.want ? homesIn().findIndex(r => r.id === IN.want) : -1;
   IN.stop = null; IN.carSet = false; IN.met = i; IN.at = i >= 0 ? i : G.n;
   if (!IN.ride) IN.y = Math.max(G.min, Math.min(G.max, floorRow(G, IN.at) + off)); else rideTo(myFloor());
+  if (w >= 0) { IN.want = ''; rideTo(w); }
 }
 
 function goCity() { closeCard(); if (scene === 'inside') leaveInside(); scene = 'city'; setTitle(); setDock(); cam.free = false; layout(); }
@@ -18649,7 +18695,7 @@ addEventListener('click', (e) => {
    phone's), and `{tria: homes}` with everyone's Minis once the account answers. Alone (opened straight,
    or ?demo), the city is you, and a demo crowd with ?demo */
 const inTria = window.parent !== window;
-const say = (m) => { if (inTria && (!WATCH || m.cd === 'ready' || m.cd === 'live')) try { window.parent.postMessage(m, location.origin); } catch { /* gone */ } };
+const say = (m) => { if (inTria && (!QUIET || m.cd === 'ready' || m.cd === 'live')) try { window.parent.postMessage(m, location.origin); } catch { /* gone */ } };
 const HAPTIC = { select: 'select', pick: 'pick', place: 'place', held: 'held' };
 const buzz = (k) => say({ cd: 'haptic', kind: HAPTIC[k] || 'pick' });
 let wokeAt = 0;
@@ -18691,6 +18737,7 @@ async function start(city) {
   if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null, on: true, ink: null });
   if (DEMO) for (let k = 0; k < 61; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', friend: k % 2 === 0, mini: k % 3 ? seededMini('d' + k) : null, kin: k % 3 === 1 ? (() => { const sp = KIN_NAMES[k % KIN_NAMES.length], x = freshKin(sp); return { v: 1, out: x.id, list: [x] }; })() : null, on: hash(k, 5, 190) > 0.45, ink: DEMO_INKS[k % DEMO_INKS.length] });
   if (city && typeof city.tips === 'string') tipsV = city.tips;
+  if (city) setPin(city.pin);
   home = readHome();
   const theirs = city && city.home;
   if (theirs && theirs.mini && (!home || (+theirs.at || 0) > home.at)) { home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), kin: theirs.kin ? cleanKinHome(theirs.kin) : (home && home.kin) || null, outfits: theirs.outfits ? cleanOutfits(theirs.outfits) : (home && home.outfits) || [], at: +theirs.at || 0 }; try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } }
@@ -18848,12 +18895,75 @@ function drawLive() {
   const b = F ? F.bubble : live.act.bubble;
   if (b && !(b.in > 0)) drawBubble(bx + box.s.ax, y + (s.inkY ??= inkBox(s).y) - 1, b.kind, (b.d || 2.4) - b.t, b.t);
 }
+// off the screen, a card stops still (no step, no draw) with its picture kept; on it again, it goes on
+function parkWatch(off) {
+  watchOff = off;
+  if (off) { if (ONEHOME) keepStorey(); else keepWatch(); }
+  else if (watchParked) { watchParked = false; last = performance.now(); requestAnimationFrame(frame); }
+}
+
+/* ════ THE PINNED HOME (2027-01-01, `?home`) ════
+   A profile's pin of somebody's home (app.js's wireHomePin). It is Mini Heights itself, one storey of it: `drawInside`
+   and `stepHome` with the card for a screen, so the home is as it is in the tower, the hour and the weather in its
+   windows, what moves moving, its person and their Kin at home in it or asleep with the lights off, and its slab the
+   name plate. Nothing here is drawn apart from the tower, so a change there is a change here. No city is made: in by
+   `{tria: home, who, still}`, out `{cd: live}` once the home is whole. Under a storey's height left over, the roof or the
+   slab above shows. Nobody is `me` here, your own home too, so it is drawn as anyone sees it */
+let storey = null;                         // { r, still, live, hi }
+function storeyStart(m) {
+  const w = m.who; if (storey || !w || typeof w !== 'object' || !w.mini || typeof w.mini !== 'object') return;
+  const obj = (x) => x && typeof x === 'object' ? x : null;
+  me = { id: '', name: '', username: '' }; home = null;
+  const r = { id: String(w.id), name: String(w.name || ''), username: '', friend: true, mini: w.mini, kin: obj(w.kin), room: obj(w.room), on: w.on !== false, ink: typeof w.ink === 'string' ? w.ink : null };
+  residents = [r]; settle();
+  storey = { r, still: typeof m.still === 'string' ? m.still : '', live: false, hi: -1 };
+  scene = 'inside'; IN.decor = ''; plates.hidden = false;
+  layout();
+}
+function stepStorey(dt) {
+  if (!storey) return;
+  const G = inGeo(), A = roomOf(storey.r, G);
+  // the foot of the card is the foot of the slab; on a card too short for both, a sliver of ceiling goes, never the name
+  IN.y = ROOF_H - (BH - RH + 1); IN.moving = false;
+  stepHome(A, G, dt, false);
+  if (!storey.live && A.H && !A.stale) {
+    A.fade = 1; storey.live = true; draw();
+    say({ cd: 'live' });
+    storey.hi = 1.1;                       // and hello, once it has faded up
+    setTimeout(keepStorey, 400);
+  }
+  if (storey.hi > 0 && (storey.hi -= dt) <= 0) { storey.hi = 0; if (A.up && !reduce) hiFrom(A, 0); }
+}
+// a tap: they wave, and a Kin is petted
+function storeyTap() {
+  if (!storey || !storey.live) return;
+  const A = roomOf(storey.r, inGeo());
+  if (A.up) hiFrom(A, 0.05); else if (A.mini) emote(A.act, 'z', 2.2);
+  if (A.F && A.up && !A.F.zoom && !A.F.treat) kinPlay(A.F, KIN_REACT[A.F.plan].pet, 'heart');
+  frame.dirty = true;
+}
+/* ITS STILL, as keepWatch's: a picture of the card for Tria to lay in at once next time. The last STILLS of them */
+const STILL_AT = 'triacity.pin.', STILLS = 6;
+function keepStorey() {
+  if (!storey || !storey.live || !storey.still.startsWith(STILL_AT)) return;
+  try {
+    const kept = Object.keys(localStorage).filter(k => k.startsWith(STILL_AT) && k !== storey.still).map(k => { let at = 0; try { at = +JSON.parse(localStorage.getItem(k)).at || 0; } catch { /* not ours */ } return [k, at]; }).sort((a, b) => b[1] - a[1]);
+    for (const [k] of kept.slice(STILLS - 1)) localStorage.removeItem(k);
+    localStorage.setItem(storey.still, JSON.stringify({ w: BW * PX, h: BH * PX, at: Date.now(), still: cv.toDataURL() }));
+  } catch { /* full */ }
+}
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return;
   const m = e.data;
   if (LIVE) {
     if (m.tria === 'live') liveStart(m).catch(() => say({ cd: 'live', who: '' }));
     else if (m.tria === 'tap') liveTap();
+    return;
+  }
+  if (ONEHOME) {
+    if (m.tria === 'home') storeyStart(m);
+    else if (m.tria === 'tap') storeyTap();
+    else if (m.tria === 'watch') parkWatch(!m.on);
     return;
   }
   if (m.tria === 'charm') {
@@ -18870,6 +18980,7 @@ window.addEventListener('message', (e) => {
   }
   else if (m.tria === 'init') start(m.city || {});
   else if (m.tria === 'where') wxGotWhere(m);
+  else if (m.tria === 'pinned') setPin(m);
   else if (m.tria === 'homes' && Array.isArray(m.homes)) {
     // everyone's Minis, from the account: a resident's own, in place of the city's guess
     const by = new Map(m.homes.map(h => [String(h.id), h]));
@@ -18902,9 +19013,7 @@ window.addEventListener('message', (e) => {
   }
   else if (m.tria === 'watch' && WATCH) {
     // Discover's card on or off the screen: off, the city stops still (no step, no draw, no slice of building)
-    watchOff = !m.on;
-    if (watchOff) keepWatch();
-    if (!watchOff && watchParked) { watchParked = false; last = performance.now(); requestAnimationFrame(frame); }
+    parkWatch(!m.on);
   }
   else if (m.tria === 'lights' && Array.isArray(m.on) && started) {
     // whose lights are on, from the account (they came after the city); the windows are laid over the towers,
@@ -18915,14 +19024,14 @@ window.addEventListener('message', (e) => {
   }
 });
 addEventListener('resize', () => layout());
-addEventListener('pagehide', () => { keepPos(); keepWatch(); if (home && !WATCH) try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } });
+addEventListener('pagehide', () => { keepPos(); keepWatch(); keepStorey(); if (home && !QUIET) try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } });
 // wait for Tria to say who you are; alone, start as you
 // (a ?face frame only answers, and a ?live one draws only its charm: it says ready at once, as a hidden frame may get no frames at all)
 if (FACE) say({ cd: 'ready' });
 else {
 requestAnimationFrame(() => {
   say({ cd: 'ready' });
-  setTimeout(() => { if (!started) start({ me: { id: Q.get('me') || 'local', name: '' } }); }, inTria ? 1500 : 0);
+  if (!ONEHOME) setTimeout(() => { if (!started) start({ me: { id: Q.get('me') || 'local', name: '' } }); }, inTria ? 1500 : 0);
 });
 wxStart();
 requestAnimationFrame(frame);

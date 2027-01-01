@@ -256,11 +256,13 @@ const Store = (() => {
   function pinsFrom(v) {
     if (!Array.isArray(v)) return [];
     const out = [];
-    let song = false;
+    let song = false, home = false;
     for (const e of v) {
       if (!e || typeof e !== 'object') continue;
       if (e.k === 'post' && typeof e.id === 'string' && e.id) out.push({ k: 'post', id: e.id });
       else if (e.k === 'song' && !song) { song = true; out.push({ k: 'song' }); }
+      // Their home in Mini Heights (2027-01-01): a window on `city_homes`, never a copy.
+      else if (e.k === 'home' && !home) { home = true; out.push({ k: 'home' }); }
       if (out.length === PIN_MAX) break;
     }
     return out;
@@ -4229,6 +4231,9 @@ const Store = (() => {
         if (!post || post.author !== state.session) continue;
         if (clean.some(x => x.k === 'post' && x.id === e.id)) continue;
         clean.push({ k: 'post', id: String(e.id) });
+      } else if (e.k === 'home') {
+        if (clean.some(x => x.k === 'home')) continue;
+        clean.push({ k: 'home' });
       } else if (e.k === 'song') {
         // Bare, and at most one: the entry says "my song goes here" and the song
         // itself lives in `listening_to`. A second window on the same status

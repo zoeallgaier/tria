@@ -16836,7 +16836,8 @@
     const asking = open && !mine && askable(occ);
     // Add yours is ON the card, every answer's, as a place's button is on its
     // own (Zoe, 2026-12-31: "put the add yours on the card for dailies like
-    // places"). The Friday ask is a field to type in, so it stays under them.
+    // places"). The Friday ask is a field to type in: on the card while it
+    // is empty, as Add yours is (2027-01-01), under the answers once there are some.
     const add = !open || mine || asking ? ''
       : `<button type="button" class="daily-answer publish-fill">${DAILY_CTA}</button>`;
 
@@ -16858,8 +16859,8 @@
               `<span class="daily-count visually-hidden" aria-live="polite"></span>` +
               `<button type="button" class="daily-step daily-step--next" data-step="1" aria-label="Next answer">${svgIcon('chevron')}</button>` +
             `</div>`
-          : `<div class="daily-none"><p>${open ? 'Nobody’s answered yet. Go first?' : 'This one went by without an answer.'}</p>${add}</div>`) +
-        (asking ? dailyAskEl() : '') +
+          : `<div class="daily-none"><p>${open ? 'Nobody’s answered yet. Go first?' : 'This one went by without an answer.'}</p>${asking ? dailyAskEl() : add}</div>`) +
+        (asking && n ? dailyAskEl() : '') +
       `</section>`;
     const root = box.content.firstElementChild;
     const cards = list.map(dailyAnswerEl);
@@ -18677,6 +18678,12 @@
       // pinned listening status is a third copy. A pinned Music POST is a
       // post pin like any other; an old {k:'song'} entry just draws nothing.
       if (e.k === 'song') return;
+      // Their home in Mini Heights. Homes are read signed in only, and a
+      // private profile's is for their friends, as its posts are.
+      if (e.k === 'home') {
+        if (Store.isAuthed() && !ctx.locked && !homeless.has(u.id)) out.push({ pin: e, home: u, at });
+        return;
+      }
       const row = all.find(p => p.id === e.id);
       const post = row ? subjectOf(row) : null;
       if (!post || Blocks.has(post.author)) return;
@@ -18698,6 +18705,7 @@
       const s = (Store.currentUser() || {}).listening;
       return s ? clip(s.title + (songSub(s) ? ' · ' + songSub(s) : '')) : 'What you’re listening to';
     }
+    if (e.k === 'home') return 'Your home in Mini Heights';
     const row = Store.posts().find(p => p.id === e.id);
     const post = row ? subjectOf(row) : null;
     if (!post) return 'A post that isn’t here any more';
@@ -18753,7 +18761,7 @@
      the card's paper, a headline over the first lines when there is one, and a
      foot line saying where it points (a domain, a date, an artist). The •••
      sits in the top right corner of your own, with the headline clear of it. */
-  const pinKey = (e) => e.k === 'song' ? 'song' : 'p' + e.id;
+  const pinKey = (e) => e.k === 'song' || e.k === 'home' ? e.k : 'p' + e.id;
 
   // The picture a post's first link brings when the post has none of its own: a
   // video's still, a picture's own address, or what the page named, once read.
@@ -18799,6 +18807,7 @@
       `<span class="pin-pic${cls}"${tint ? ` style="background-color:${esc(tint)}"` : ''} aria-hidden="true">` +
         `<img src="${esc(src)}" alt="" decoding="async"></span>`;
 
+    if (e.k === 'home') return homePinEl(item, ctx, more);
     if (e.k === 'song') {
       const s = item.song;
       // target="_blank" + data-out="system" is what the outbound handler up
@@ -18888,9 +18897,96 @@
   function pinsSectionHtml(u, ctx) {
     const items = pinsFor(u, ctx);
     if (!items.length) return '';
+    // A home is always the whole row, so it is the others that pair up: an odd
+    // one out among them is the first, wide, wherever the home stands.
+    const rest = items.filter(it => !it.home);
     return `<section class="pins" aria-label="Pinned">` +
-        `<div class="pin-grid">${items.map((it, n) => pinCardEl(it, ctx, n === 0 && items.length % 2 === 1)).join('')}</div>` +
+        `<div class="pin-grid">${items.map(it => pinCardEl(it, ctx, it === rest[0] && rest.length % 2 === 1)).join('')}</div>` +
       `</section>`;
+  }
+
+  /* ── A HOME, PINNED (2027-01-01, Zoe: "allow people to pin their apartments on
+     their profiles from mini heights. make sure its a beautiful animated card
+     like the mini city one on circle") ───────────────────────────────────────
+     `{k:'home'}` in the pins, a WINDOW on their home in Mini Heights and never a
+     copy: done up again in the Home maker, it is done up here. Pin is at your
+     own door in Mini Heights (pinHomeFromCity below); it moves and comes off as
+     any pin does, and it is one of the four.
+     THE CARD IS ONLY THE VIEW, edge to edge, as My Circle's Mini City card is:
+     the home itself, live (the city's `?home`, through liveFrame), their Mini
+     and Kin about in it, over the slab with their name on it.
+     A TAP goes to that home in Mini Heights if it is in your tower (yours, or a
+     mutual friend's). Anyone else's isn't, so there a tap waves at them. */
+  const homeless = new Set();      // ids the account says have no home after all
+  const homeIsNear = (u) => u.username === Store.session() || Store.isFriend(u.username);
+  function homePinEl(item, ctx, more) {
+    const u = item.home;
+    const label = (ctx.isSelf ? 'Your home' : `${displayNameOf(u.username)}’s home`) + ' in Mini Heights' +
+      (homeIsNear(u) ? '' : ', wave hi');
+    return `<article class="pin pin--home pin--wide pin--bare" data-i="${item.at}" data-key="home" data-type="home">` +
+        `<span class="home-card-window" aria-hidden="true"></span>` +
+        `<button type="button" class="pin-open" aria-label="${esc(label)}"></button>` +
+        more +
+      `</article>`;
+  }
+  // Mini Heights opened at one home: the city reads where you last were inside it.
+  function visitHome(u) {
+    try { sessionStorage.setItem('triacity.inside', JSON.stringify({ id: u.id, at: Date.now() })); } catch { /* private mode: the city's own front door */ }
+    goKept(CITY_HOME);
+  }
+  function wireHomePin(host, u, repaint) {
+    const el = host.querySelector('.pin--home');
+    if (!el) return;
+    const win = el.querySelector('.home-card-window');
+    const still = 'triacity.pin.' + u.id;
+    liveFrame(el, win, {
+      src: 'games/triacity/index.html?home', still, fresh: 2 * 3600e3,
+      ready: async (post) => {
+        const [h, lights] = await Promise.all([
+          homeOnFile(u).catch(() => undefined), cardCityAsk().lights.catch(() => null)]);
+        if (!el.isConnected) return;
+        if (!h || !h.mini) {
+          // no answer: the last picture of it stays up if there is one
+          if (h === undefined && win.style.backgroundImage) return;
+          el._drop();
+          if (h !== undefined) { homeless.add(u.id); repaint(); }
+          else if (host.querySelectorAll('.pin').length > 1) el.remove();
+          else host.querySelector('.pins')?.remove();
+          return;
+        }
+        // Whether their lights are on is for their friends to know. To anyone else they are in.
+        const on = !homeIsNear(u) || u.username === Store.session() || (lights || Store.cityLightsSeen()).has(String(u.id));
+        const ink = cityInk(u) || await photoTone(u).then(rgb => rgb && cityHex(heartsFrom(rgb).dk), () => null);
+        post({ tria: 'home', still, who: { id: u.id, name: displayNameOf(u.username), mini: h.mini, room: h.room || null, kin: h.kin || null, on, ink: ink || null } });
+      },
+    });
+    const io = new IntersectionObserver((at) => {
+      if (!el.isConnected) { io.disconnect(); el._drop(); return; }
+      el._show(at[at.length - 1].isIntersecting, true);
+    });
+    io.observe(el);
+    el.querySelector('.pin-open').addEventListener('click', () => {
+      if (homeIsNear(u)) { visitHome(u); return; }
+      hapticPick();
+      win.querySelector('iframe')?.contentWindow?.postMessage({ tria: 'tap' }, location.origin);
+    });
+  }
+  // Pin, at your own door in Mini Heights. `post` tells the city how it stands,
+  // at once and again when the write has answered.
+  const homePinState = () => ({ can: Store.isAuthed(), on: myPins().some(e => e.k === 'home') });
+  async function pinHomeFromCity(on, post) {
+    const tell = () => post({ tria: 'pinned', ...homePinState() });
+    if (!Store.isAuthed() || on === homePinState().on) { tell(); return; }
+    if (!on) {
+      const p = commitPins(myPins().filter(e => e.k !== 'home'), { toastOk: 'Off your profile.' });
+      tell();
+      p.then(tell);
+      return;
+    }
+    if (!(await Store.probeCity().catch(() => false))) { toast('Couldn’t reach your home just now, try again.'); tell(); return; }
+    homeless.delete(Store.currentUser()?.id);
+    if (homePinState().on) { tell(); return; }   // a second tap while that was asked
+    pinEntry({ k: 'home' }, 'Your home is on your profile.', tell);
   }
 
   // A move from the menu glides like a drop does.
@@ -18995,20 +19091,22 @@
      offered, and "unpin something first, then come back here" is a two-page
      errand for a one-tap decision. */
   function pinPostFromMenu(post) {
+    if (myPins().some(e => e.k === 'post' && e.id === post.id)) return;
+    pinEntry({ k: 'post', id: post.id }, 'Pinned to your profile.');
+  }
+  // `tell` runs as the pin goes on, and again once it has saved or hasn't.
+  function pinEntry(entry, toastOk, tell = () => {}) {
     const pins = myPins();
-    if (pins.some(e => e.k === 'post' && e.id === post.id)) return;
-    if (pins.length < PIN_MAX) {
-      commitPins(pins.concat([{ k: 'post', id: post.id }]), { toastOk: 'Pinned to your profile.' });
-      return;
-    }
+    const commit = (next) => { const p = commitPins(next, { toastOk }); tell(); p.then(tell); };
+    if (pins.length < PIN_MAX) { commit(pins.concat([entry])); return; }
     openSheet({
       title: 'Your profile holds four pins. Swap one out?',
       items: pins.map((e, i) => ({
         label: pinLabel(e),
         run: () => {
           const next = pins.slice();
-          next[i] = { k: 'post', id: post.id };
-          commitPins(next, { toastOk: 'Pinned to your profile.' });
+          next[i] = entry;
+          commit(next);
         },
       })),
     });
@@ -19224,6 +19322,7 @@
   function wirePins(host, u, ctx, repaint) {
     fitPinWords(host);
     wirePinClips(host);
+    wireHomePin(host, u, repaint);
     document.fonts?.ready.then(() => { if (host.isConnected) fitPinWords(host); });
     host.querySelectorAll('.pin-pic img').forEach(img => {
       const toWords = () => {
@@ -34316,15 +34415,22 @@
     }
     return true;
   }
-  // { mini, kins, sure, src } for the city, or null when it can't be one
-  async function charmLife(key, u) {
-    const me = Store.currentUser(), mine = !!me && me.id === u.id;
+  // Somebody's home, { mini, room, kin, at }: the account's, or for you this
+  // phone's while that is newer. null is no home; no answer at all rejects.
+  async function homeOnFile(u) {
     let home = null;
-    if (mine) try { home = JSON.parse(localStorage.getItem('triacity.home.' + me.id) || 'null'); } catch { /* none */ }
+    if (u.id === Store.currentUser()?.id) try { home = JSON.parse(localStorage.getItem('triacity.home.' + u.id) || 'null'); } catch { /* none */ }
     const homes = await cardCityAsk().homes.catch(() => null);
+    if (!homes && !home) throw new Error('no answer');
     const acc = homes && homes.find(h => h.id === u.id);
     // (an account's home has no Kin until kin.sql is run: this phone's stay)
     if (acc && (!home || (acc.at || 0) > (+home.at || 0))) home = { ...acc, kin: acc.kin || (home && home.kin) };
+    return home;
+  }
+  // { mini, kins, sure, src } for the city, or null when it can't be one
+  async function charmLife(key, u) {
+    const me = Store.currentUser(), mine = !!me && me.id === u.id;
+    const home = await homeOnFile(u).catch(() => null);
     const kins = home && home.kin && Array.isArray(home.kin.list) ? home.kin.list.filter(k => k && typeof k === 'object') : [];
     if (mine && home) {
       if (home.mini && miniCharmKept(me.id)?.k === key) return { mini: home.mini, kins: [], sure: true };
@@ -34660,7 +34766,7 @@
         for (const [id, hex] of pairs) { const r = residents.find(x => x.id === id); if (r && hex) { r.ink = hex; inks[id] = hex; } }
         if (sent && Object.keys(inks).length) post({ tria: 'inks', inks });
       });
-    const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents, tips: TIPS_V };
+    const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents, tips: TIPS_V, pin: homePinState() };
     // whose lights are on (city-lights.sql: opened Tria today or yesterday; until it runs, a sign of
     // life this reader can see), handed over with the homes, or behind them if it comes later
     const lightsOn = (set) => { for (const r of residents) r.on = set.has(String(r.id)); };
@@ -34730,6 +34836,9 @@
           earnMiniCharm(m.home.mini);     // and the first one saved earns it
           refreshKinCharms(kin);          // a Kin that is a charm follows its Kin
         }
+      } else if (m.cd === 'pinhome' && g.city) {
+        // Pin at your own door in Mini Heights: your home on your profile, or off it
+        pinHomeFromCity(!!m.on, post);
       } else if (m.cd === 'kincharm' && g.city) {
         // Make it a charm on a Kin's card or in the Kin maker: that Kin, drawn, uploaded and worn
         if (Store.isAuthed() && m.kin && typeof m.kin === 'object') useKinAsCharm(m.kin);

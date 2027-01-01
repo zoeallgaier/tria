@@ -8268,10 +8268,13 @@ button.card-song-play:active { transform: scale(0.9); }
 /* On the card, at a place's inset (.home-card-go), under the answer's own row
    and over the tile's link. */
 .daily-ans .card-quoted > .daily-answer { z-index: 2; order: 3; flex: none; width: auto; margin: 0.35rem 0.9rem 0.9rem; }
-.daily-none:has(> .daily-answer) { align-content: space-between; padding: 1.6rem 0.9rem 0.9rem; }
+.daily-none:has(> .daily-answer, > .daily-ask) { align-content: space-between; padding: 1.6rem 0.9rem 0.9rem; }
 .daily-stack .daily-ask { margin-top: 1rem; }
 .daily-stack .daily-ask .daily-answer { margin-top: 0; }
 .daily-stack .daily-ask-field { background: var(--surface); }
+/* The Friday ask with no answers yet: on the empty card, as Add yours is. */
+.daily-none > .daily-ask { margin-top: 1.2rem; }
+.daily-none .daily-ask-field { background: var(--bg); }
 
 /* Suggest a daily's sheet (openSuggestSheet), riding the keyboard. */
 .sheet-scrim--suggest { padding-bottom: calc(6px + var(--suggest-lift, 0px)); }
@@ -8661,6 +8664,9 @@ button.card-song-play:active { transform: scale(0.9); }
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-auto-rows: var(--pin-row);
+  /* a home takes a whole row wherever it stands, and the cards after it fill
+     any place left beside the one before */
+  grid-auto-flow: dense;
   gap: var(--pin-gap);
 }
 
@@ -8877,6 +8883,15 @@ button.card-song-play:active { transform: scale(0.9); }
 }
 .pin-pic--clip:not(:has(img)) .pin-clip,
 .pin-pic--clip.is-playing .pin-clip { opacity: 1; }
+
+/* A HOME, PINNED (homePinEl): the live view and nothing over it but your own
+   •••. The still stands exactly where the live one does, its foot on the
+   card's. The window rounds itself, since WebKit does not clip a composited
+   frame by an ancestor's corners. */
+.pin--home { background: var(--surface); border: 0; }
+/* its tap is a button, not the other pins' link: nothing of the browser's own */
+.pin--home .pin-open { appearance: none; -webkit-appearance: none; padding: 0; border: 0; background: none; cursor: pointer; }
+.pin--home .home-card-window { z-index: 0; background-position: 50% 100%; border-radius: var(--pin-radius); clip-path: inset(0 round var(--pin-radius)); }
 
 /* ── The album's own colour ───────────────────────────────────────────────────
    A wide song card blooms its own sleeve behind its words: a blown-up, blurred

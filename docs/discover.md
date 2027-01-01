@@ -28,7 +28,8 @@ button under the answers. Now every answer's tile has it at its foot, at the
 inset My Circle's cards use (0.9rem), under the answer's own row rather than
 over it, and it swipes with the tile. With no answers yet it is on the empty
 card. Gone once you've answered, as before. The Friday ask is a field to type
-in, so it stays under the answers. "Under the answers there is only Add yours"
+in: on the empty card with its Add yours while nobody has answered (2027-01-01),
+under the answers once someone has. "Under the answers there is only Add yours"
 below is history.
 
 ## The daily's swipe is shared (2026-12-30)

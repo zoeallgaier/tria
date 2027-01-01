@@ -4,6 +4,19 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## A home from Mini Heights, as a pin (2027-01-01)
+
+`{k:'home'}` in `users.pinned`: a window on `city_homes`, never a copy, and no SQL. It spends one of the four pins. Made
+at your own door in Mini Heights ([mini-city.md](mini-city.md)), moved and taken off as any pin is. With four up, the
+same "Swap one out?" sheet (`pinEntry`).
+
+- `homePinEl` and `wireHomePin`: always the whole row, one row tall, the live view edge to edge through `liveFrame`, as
+  My Circle's cards are. The other pins pair up around it (`grid-auto-flow: dense`).
+- **Who sees it**: anyone signed in who can see the profile. Not signed out (homes aren't readable), not a stranger on
+  a private profile. Whether the lights are really on is for friends; to anyone else they are in.
+- No home on the account: no card. No answer: the last still if there is one, else no card.
+- A version of the app from before this doesn't draw it, and drops it the next time it saves your pins.
+
 ## Edit profile is a pill beside Share profile, with its gear (2026-12-31)
 
 **Zoe: "make edit profile a button next to share again but keep the icon".**

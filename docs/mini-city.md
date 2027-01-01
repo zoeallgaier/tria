@@ -4,6 +4,29 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The name plates, redrawn (2027-01-01)
+
+Zoe: "I want a much prettier design for the name and apt labels below on both the card and the actual mini city". The
+slab under each home (`SLAB`, 18 art pixels, was 15) is a beam in a breath of its person's colour, a lit top edge and a
+shaded foot, slate after dark. At its end a round porch lamp, lit and haloed while they are in, grey when they aren't.
+The name is Tria's serif italic (`--font-title`), the room a small enamel plaque in their colour. `drawInside` paints
+the beam and the lamp; `paintPlates` sets the type, sized by the art (`--u`, one art pixel; `--c`, their colour). The
+card on a profile is the same code, a touch smaller so a long name keeps its "home".
+
+## Your home, pinned to your profile (2027-01-01)
+
+Zoe: "allow people to pin their apartments on their profiles from mini heights. make sure its a beautiful animated card
+like the mini city one on circle".
+
+- **Pin** is a pill at your own door, between Decorate and Go outside (`pinHtml`, `homePin`), Pinned when it is on. The
+  city only asks (`{cd: pinhome, on}`); Tria writes it (`pinHomeFromCity`) and answers `{tria: pinned, can, on}` at once
+  and again once it has saved or hasn't, so the pill never says what isn't so.
+- **The card** is the city's `?home` (`ONEHOME`, `storeyStart`, `stepStorey`): one storey of Mini Heights, drawn by
+  `drawInside` itself with no city made, so a change to the homes is a change to the card. They wave hello once.
+- **A tap** goes to that home in Mini Heights if it is yours or a friend's. Anyone else's isn't in your tower, so they
+  wave instead (`{tria: tap}`).
+- Its still is `triacity.pin.<id>` in localStorage, the last six kept. The rest is in [profiles.md](profiles.md).
+
 ## Facial hair, sixteen choices (2027-01-01)
 
 Zoe: "add more facial hair mini options". On the end of `BEARD`: Pencil mustache, Handlebar, Horseshoe, Soul patch,

@@ -95,6 +95,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/profiles.md](docs/profiles.md) — profiles, charms, colour, first run, tips
 
+- **Your home can be a pin** (2027-01-01, `{k:'home'}`, `wireHomePin`): live, from Pin at your door in Mini Heights; no SQL.
 - **Edit profile and Share profile are two pills** (2026-12-31), a gear and a QR mark before their words; the ••• is top right. A friend's has Message and Share profile.
 - **Fonts** (2026-12-24): a pill under Theme (`openFontSheet`, `paintFonts`), per device.
   Font rules name `--font-title` or `--font-body`, never a family; native is `TriaFace`,
@@ -235,6 +236,7 @@ The bullets below are what to know before you open it.
 - **The Home maker** (2027-01-01, `#homeMaker`, `hm*`): the third maker, from the house in the bar or Decorate; walls, floor, windows, every thing and where it stands, kept in
   `home.room` (v2, no SQL). Untouched homes are dealt by id (`dealRoom`). **Nothing picked, a tap adds; a thing picked, the dock is its own and a tap swaps.** Keep those two states apart.
 - **The way out is the lobby**, or Go outside beside Decorate (2027-01-01, `takeOutside`). Citizens over the city (everyone), residents inside (the homes lived in).
+- **The name plates** (2027-01-01) are drawn once (`drawInside`, `paintPlates`) for the tower and for a profile's pinned home (`?home`, `ONEHOME`).
 - **What moves in a home** (2027-01-01) is a row in `LIVES`, painted over the kept picture (`liveLayer`), never baked in; the makers' moves are `HM_FX` and `.pop`. None under Reduce Motion.
 - **Saying hi opens a sheet with two tabs** (2027-01-01, `openNeighbourSheet`): their posts and your messages, swiped or tapped, the message bar only on the second. A sheet that `holds` lets menus open over it.
 - **The suggestion box** (2026-12-31, `suggestO`) stands before the sundial and is the daily's face too: after changing it run `node gen-daily-box.js`.

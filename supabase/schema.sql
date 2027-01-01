@@ -43,7 +43,7 @@ create table public.users (
   accent     text,                          -- profile colour: palette slug, 'default', 'none', or null = sample the photo (see profile-accent.sql)
   pronouns   text,                          -- freeform, e.g. 'she/her'; null = nothing shown (see add-pronouns.sql)
   listening_to jsonb,                       -- self-reported song {title, artist?, art?, apple?, spotify?, youtube?, kind?, at}; a link per service, chosen at the reading end; kind 'album'|'playlist' for a pasted one; expires after 7d on READ (see add-listening-to.sql)
-  pinned     jsonb,                         -- up to 4 cards held above your wall, in order: {k:'post',id} | {k:'song'} (a window on listening_to, not a copy) (see add-pins.sql)
+  pinned     jsonb,                         -- up to 4 cards held above your wall, in order: {k:'post',id} | {k:'home'} (a window on city_homes, not a copy) | {k:'song'} (history, draws nothing) (see add-pins.sql)
   created_at timestamptz not null default now(),
   -- Four slots, and only an array. See add-pins.sql and pins-four.sql for why the order lives in
   -- the array rather than in a position column on a table of its own.
