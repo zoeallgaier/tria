@@ -34532,7 +34532,7 @@
       sent = true;
       if (homes) {
         const by = new Map(homes.map(h => [h.id, h]));
-        for (const r of residents) { const h = by.get(r.id); if (h) { r.mini = h.mini; if (h.kin) r.kin = h.kin; } }
+        for (const r of residents) { const h = by.get(r.id); if (h) { r.mini = h.mini; if (h.kin) r.kin = h.kin; if (h.room) r.room = h.room; } }
         const mine = meU && by.get(meU.id);
         if (mine) city.home = { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, outfits: mine.outfits, at: mine.at };
       }
@@ -34549,7 +34549,7 @@
       if (!sent) send(homes);
       else if (homes) {
         const mine = meU && homes.find(h => h.id === meU.id);
-        post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini, kin: h.kin || undefined })), home: mine ? { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, outfits: mine.outfits, at: mine.at } : undefined });
+        post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini, kin: h.kin || undefined, room: h.room || undefined })), home: mine ? { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, outfits: mine.outfits, at: mine.at } : undefined });
       }
     }, () => { clearTimeout(later); send(null); });
   }

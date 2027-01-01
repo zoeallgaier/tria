@@ -11,46 +11,92 @@ Van Dyke, Circle beard, Chin strap, Sideburns, Mutton chops, Boxed beard, Long b
 row, `BEARD.was` (5) keeps a guessed Mini as it was. A style with hair over the lip goes in `LIP_HAIR`, so the mouth
 steps down. Each has a line in the little Mini too.
 
-## Inside Mini Heights (2026-12-31)
+## Inside Mini Heights, and the Home maker (2026-12-31, rebuilt 2027-01-01)
 
 Zoe: "deep research tiny tower mechanics and create a scrollable view of everyone's
 apartment in such a way similar but with mini city's existing look and feel". The
 tower cut open from the front (`scene === 'inside'`, `goInside`, `drawInside`): the
 roof garden, a home a storey from the first resident's down, the lobby. In by A at
-Mini Heights' door (**Go in**, it was Look) or **Go inside** on its card; the back disc
-and Escape are the city again.
+Mini Heights' door (**Go in**), **Go inside** on its card, or the house in the bar; the
+back disc and Escape are the city again.
 
-**From Tiny Tower**: one named floor a storey in a side cutaway, decor dealt to each
-home, a lift you run by hand with someone riding in it, finding a person by name.
-**Left out on purpose**: coins, stock, timers, missions, alerts. Nothing waits for you
-and nothing counts. Everything else is the city's: materials, light, outline, hour,
-weather, Minis and Kin.
+**From Tiny Tower**: one named floor a storey in a side cutaway, a lift you run by hand
+with someone riding in it, decor you choose. **Left out on purpose**: coins, stock,
+timers, missions, alerts. Nothing waits for you and nothing counts. Everything else is
+the city's: materials, outline, hour, weather, Minis and Kin.
 
-- **A home is dealt, never stored** (`homeOf`): wall, floor, window, furniture and
-  pictures by a hash of its resident's id, in their colour. The same on every phone, no
-  SQL, and it says nothing about them. My Space's `room` is not read.
+**The rebuild** (2027-01-01), in Zoe's words: "hide all the empty apartments, adjust
+count (keep user order) so that the tower just adds and changes apt numbers as needed
+but people keep apts", "larger apts, smallerish minis, can be wider", "make all decor
+customizable using the existing UI for customixing kin and minis", "add full
+customization for everything, wall, floor, decor, windows, placement etc", "it should
+just be straight on 2d to avoid awkward stretching", "add home icon to the top bar
+instead of my home and remove find someone". A balcony was asked for with three question
+marks, built, and taken out the same day ("no balcony"): don't bring it back.
+
+- **Only homes that are lived in** (`livedIn`, `settle`): whoever has made a Mini, in the
+  order they joined Tria, numbered from 1. Someone moving in only shifts the ones who
+  joined after. Kept on the phone (`triacity.homed`) so it is right before the account
+  answers; with nobody known (signed out) everyone has one. `resettle` keeps you beside
+  who you were beside. The city's count is the same number.
 - **Lights on** (Tria today or yesterday): up and wandering, their Kin with them.
-  **Lights off**: asleep, the room dim; the face is drawn again a little over the dusk
-  (`A.tuck`) on a white pillow, so a sleeper of any colour can be seen. **No Mini
-  yet**: boxes.
+  **Lights off**: in bed, chin at the sheet, the duvet drawn again over them, the room
+  dim, their face a little over the dusk so a sleeper of any colour can be seen.
 - **The lift** (`IN.car`) follows the view and stops at the nearest landing. Drag it and
   half a screen is the whole tower, the name you are passing beside it, a tick a
   landing. You ride in it and step out at your own home. Stop where someone is up and
   you wave, and they wave back, once a stop.
 - **Taps**: a Mini says hi (the city's sheet, `{cd: person, act: hi}`), a Kin is petted,
-  elsewhere in a home is who lives there, a landing calls the lift. My home and Find
-  someone are the two pills at the foot. The names on the slabs are real buttons for
-  VoiceOver (`#plates`); a finger's tap goes through to the canvas.
+  elsewhere in a home is who lives there, a landing calls the lift. The names on the
+  slabs are real buttons for VoiceOver (`#plates`).
+- **The house in the bar** (`goMine`) goes home from anywhere, and once you are there
+  opens the Home maker, as the **Decorate** pill does. One Decorate on the screen at a
+  time: your own card only has it when the pill isn't up.
 - **A big Kin stands beside its person** (`KIN_WIDE`, 34 wide), never over them or over
-  the bed, and their Mini keeps to its own end of the room.
-- **The front view** is `frontSpr`, renderISteps' rules seen head on. Furniture is a row
-  in `FURN`: width, depth, height, whether a window fits over it, its model. A room is
-  drawn once (`shellOf`) with its window cut through to the sky.
+  the bed.
 - It opens again where you were after a profile or a chat, for half an hour
   (`triacity.inside`, this session only). Reduce Motion arrives at once.
 
-Checked headless in WebKit at four sizes, day, dusk, night and rain, and in a frame as
-Tria frames it. 62 homes scrolled end to end draw at about 20ms a frame.
+**A home is one record**, `home.room` (`city_homes.room`, so it needed no SQL; the app
+passes everyone's with their Minis, `cityInit`):
+`{ v: 2, wall: [style, colour, second], floor, cur, items: [[kind, x, y, colour, second, flipped]] }`.
+x is thousandths across, so it is the same home on any phone; a colour is a hex or ''
+for theirs. `cleanRoom` is the only way in and leaves out what it doesn't know. Up to
+`HOME_MAX` (40) things. A v1 room (My Space's) is not read. **Nobody has to make one**: a
+home nobody has touched is dealt from its resident's id (`dealRoom`), the same record,
+from eleven looks (`LOOKS_IN`), and says nothing about them.
+
+- **The catalogue** is `GOODS`, a row a piece (`good(...)`): name, part, where it goes
+  (floor, rug, wall, win, ceil), size, its two colours, its model. Walls, floors and
+  curtains are pixels by rule (`WALLS`, `FLOORS`, `CURTAINS`).
+- **Straight on** (`frontSpr`): nothing shows its top but the floor itself. A unit
+  across is a pixel, a unit up is a pixel; depth only says what is in front.
+- **The picture** (`drawHome`) is made once, a few pieces a frame (`homeShot`), in
+  layers, so you and your Kin walk between what is behind you and what is before you.
+
+**The Home maker** (`#homeMaker`, `HX`, `hm*`) is the third maker, Mini | Kin | Home in
+every bar. Its flow was audited the same day ("I want a nice clean user flow with good
+clean organization"), and these are the rules it came out with:
+
+- **Tabs go from the whole to the small**: Looks, Room (Walls, Floor, Windows,
+  Curtains), Furniture, Decor. The first time it opens on Looks, yours first; after that
+  on the room, or where you last were. My home is the first look once you have made one,
+  so trying looks on is never losing yours.
+- **Two states, never both.** Nothing picked: the pane is a catalogue and a tap adds,
+  one after another, with no ring on anything. A thing picked (by tapping it in the
+  home): the dock is its own, name, turn, another, take out, colours, in place of the
+  parts and tabs; the pane is its kind, it ringed, and a tap **swaps** it where it
+  stands, in its colour. The chevron, Escape, the wall or the floor goes back. Before, a
+  ring meant both "in your home" and "picked".
+- **A drag only ever moves a thing**, and never changes the pane.
+- **The line under the stage says what a tap does now** (`hmHint`).
+- Undo is a step a tap and keeps what was picked. Nothing is kept until Done, which sets
+  you down at your own door. Lights is shown as evening.
+- **The chips** of all three makers keep the one that is on in view and inside the
+  gutter (`chipIn`).
+
+Checked headless in WebKit at four sizes, by day, dusk and night, and every flow above
+driven. 41 homes scrolled end to end draw at about 19ms a frame.
 
 ## The suggestion box by the sundial (2026-12-31)
 
