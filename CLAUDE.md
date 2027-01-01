@@ -233,7 +233,8 @@ The bullets below are what to know before you open it.
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **Inside Mini Heights** (2026-12-31, `goInside`, `drawInside`): a tap on the tower (no card, 2027-01-01) or A at its door cuts it open, a home a storey, scrolled or
   run by its lift, after Tiny Tower with no coins, timers or alerts. Straight on, only homes that are lived in, **no balcony**. Furniture is a row in `GOODS`.
-- **The Home maker** (2027-01-01, `#homeMaker`, `hm*`): the third maker, from the house in the bar or Decorate; walls, floor, windows, every thing and where it stands, kept in
+- **A tap on your own home is the Home maker** (2027-01-01, `askHome`, no card, no Share there). Write the dock's buttons with `lay`, never `innerHTML`: it keeps focus.
+- **The Home maker** (2027-01-01, `#homeMaker`, `hm*`): the third maker, from the house in the bar, your own home or Decorate; walls, floor, windows, every thing and where it stands, kept in
   `home.room` (v2, no SQL). Untouched homes are dealt by id (`dealRoom`). **Nothing picked, a tap adds; a thing picked, the dock is its own and a tap swaps.** Keep those two states apart.
 - **The way out is the lobby**, or Go outside beside Decorate (2027-01-01, `takeOutside`). Citizens over the city (everyone), residents inside (the homes lived in).
 - **The name plates** (2027-01-01) are drawn once (`drawInside`, `paintPlates`) for the tower and for a profile's pinned home (`?home`, `ONEHOME`).
@@ -259,6 +260,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **Meeting its Mini, a Kin walks backwards before it** (2027-01-01, `kinGreet`): the same walk with `F.step` counted down, so no rig draws one.
 - **What they wear, redrawn** (2026-12-31): one `kinWearAt` for every rig; round the neck is measured off the picture
   (`kinNeck`), the pictures are `KIN_PINS` in two sizes, a bow finds its spot clear of the eyes (`spot`).
 - **The horse, redrawn** (2026-12-31): a long face, a neck, the mane in locks; facing you it stands (`HORSE`, `kinHorse*`, `kinLock`). The pony is the same, small.

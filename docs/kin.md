@@ -1,5 +1,19 @@
 # Kin, your Mini's companion
 
+## Face to face, and the walk backwards (2027-01-01)
+
+Zoe: "as the mini walks in and the kin greets them they kind of fight to walk toward each other. can we do a backwards
+walk animation for kin?" The Kin's spot was beside its Mini, and its Mini was walking over it, so a Kin pushed through,
+turned, and flickered between standing and walking.
+
+- **The greeting** (`kinGreet`, started by `greetKin`): it trots up (`come`), hops with a heart a step short, then walks
+  **backwards** before its Mini, facing it, at its pace (`back`), turns and goes ahead (`lead`), and settles beside it
+  when it stops. `F.greet` is the whole state.
+- **Backwards is the same walk, run in reverse**: `F.step` counts down, so every rig has it with nothing to draw. Every
+  kind was run through it (89), and none passes through its Mini or faces the wrong way.
+- **A Kin follows a slow Mini at its pace** (`F.lsp`), which is what stopped the flicker everywhere else too.
+- In a home a Mini that wanders asks its Kin to make room first (`A.ask`), never walks through it.
+
 ## What they wear, redrawn (2026-12-31)
 
 Zoe: "redesign all the kin accessories". The same seven (Collar, Bell, Bandana, Bow, Scarf, Flower, Service vest) under the

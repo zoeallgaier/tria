@@ -4,6 +4,34 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Mini Heights, audited (2027-01-01)
+
+Zoe: "do a full uxui audit to ensure every single detail of mini heights is smooth clear accessible and beautiful". And
+in the middle of it: "remove the share card and make tapping the apt go to the editor". What it came to:
+
+- **Your own home is the Home maker.** A tap on it, from any floor, or on your name plate, opens the maker; there is no
+  card of your own any more, so no Share there (`askHome`). Your Mini still waves and your Kin is still petted. The card
+  after you save a Mini ("New look", Share) is another card and stays: it is the one way to share a Mini.
+- **Tapping someone's home brings the lift to it** and scrolls only as far as keeps the home clear of the card (`visit`,
+  `CARD_H`). It used to cover the home you had asked about. Inside, the card says just the room, not the building too.
+- **The pills come and go** (`setDock`, `.mid.off`, `.mid.rise`), up into place and away where they stood, never a blink.
+  Pin is as wide as its word, Decorate and Go outside share the rest. At 320 all three are on one line.
+- **The square and the tower give way to each other** (`giveWay`, `.was`): the last picture of the one you left fades over
+  the next. None under Reduce Motion.
+- **Running the lift**, a chip beside it says who you are passing, name and room (`.prompt.ride`).
+- **Alone in it**, the bar says "Just you, so far" and, once, a toast says friends move in as they make a Mini.
+- **The Home maker**: a pick changes the pane in place (no rebuild, so it never jumps or loses your scroll); a colour is
+  always named (`hmColorName`, it said Custom); what is picked wears a white ring with a dark edge, so it shows on any
+  wall; a short phone (620 tall or less) gets smaller tiles and no hint line (still read by VoiceOver); wide and short
+  (an iPad on its side in a small window) puts the home beside the pane, it used to run under it. Cmd Z is undo.
+- **VoiceOver and a keyboard**: the lift is a slider over its shaft (`#liftIn`, a floor a step, "Maya, Room 2"); a plate
+  says whether the lights are on, which was colour only; each thing in your home is a button in the maker (`#hmThings`,
+  arrows move it once picked); what is behind a maker is `inert`; a card takes focus and gives it back; Space and Enter
+  press the button that has focus, not the action button. **Still only a drag or the arrow keys move a thing.**
+
+Write a box's buttons with `lay`, which writes only what changed and keeps focus where it was. Setting `innerHTML` on the
+dock or a maker's foot drops VoiceOver to the top of the page.
+
 ## The name plates, redrawn (2027-01-01)
 
 Zoe: "I want a much prettier design for the name and apt labels below on both the card and the actual mini city". The
@@ -96,11 +124,10 @@ marks, built, and taken out the same day ("no balcony"): don't bring it back.
   landing. You ride in it and step out at your own home. Stop where someone is up and
   you wave, and they wave back, once a stop.
 - **Taps**: a Mini says hi (the city's sheet, `{cd: person, act: hi}`), a Kin is petted,
-  elsewhere in a home is who lives there, a landing calls the lift. The names on the
+  elsewhere in a home is who lives there and your own is the Home maker, a landing calls the lift. The names on the
   slabs are real buttons for VoiceOver (`#plates`).
 - **The house in the bar** (`goMine`) goes home from anywhere, and once you are there
-  opens the Home maker, as the **Decorate** pill does. One Decorate on the screen at a
-  time: your own card only has it when the pill isn't up.
+  opens the Home maker, as the **Decorate** pill and a tap on your own home do.
 - **The lobby is the way out** (Zoe, 2027-01-01: "lobby should take you back outside";
   `takeOutside`): a tap on it or its landing, the lift let go there, or **Go outside**,
   which is beside Decorate at your own door (Zoe, the same day: "go outside button next to
@@ -553,7 +580,8 @@ another session's (2026-12-16) and were left as they were.
 **SHARE YOUR MINI (2026-12-15)** (Zoe: "cleanly add a way to post or share a mini after any customization or add
 to profile"). Every save in the maker that changed something (and a first Move in) ends on a card over the pad
 (`saveMaker`, `showCard(…, quiet)`: the save already buzzed), "New look" (or "Welcome home" with where you live, in
-place of that toast), its one button Share; your own Mini's card (`showResident`) has Share too. Only in Tria,
+place of that toast), its one button Share (your own Mini's card had Share too until 2027-01-01, when Zoe took that
+card out). Only in Tria,
 signed in, moved in, never in Discover's watching card (`canShareMini`). Share (`follow('go:share')`, `shareMini`)
 hands Tria `{cd: mini, full, mini}`: `full` is `miniShot`, the big Mini in `wave+happy`, trimmed to its ink, at 1x.
 Tria's sheet is `openMiniShare` on `sendPictureSheet` (the charm's Send sheet made one for any picture, rows first as

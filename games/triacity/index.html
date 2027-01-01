@@ -66,6 +66,8 @@ html.live body > :not(#live){display:none!important}
 .bar-stats{margin:0;display:flex;gap:12px;justify-content:center;font-size:.8rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar-stats b{font-weight:700;color:var(--text)}
 .bar-stats b.you{color:var(--heart)}
+/* (over the art it is ink let down, not the grey: the grey went under 4.5 to 1 where a dark home passed behind it) */
+.app > .bar .bar-stats{color:color-mix(in srgb,var(--text) 78%,transparent)}
 /* OVER THE CITY, PILLS (2026-12-28, Zoe: "lets go back to the pill headers for mini city"): no band, the city runs to the
    top of the screen. ONE PILL since 2027-01-01 (Zoe: "make the mini city and top icons one large pill instead of 2"), 52
    tall and as wide as the phone: the back, a soft round inset, the name in the title face over the residents, and at its
@@ -115,6 +117,11 @@ html.live body > :not(#live){display:none!important}
 .card-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .card-nm{margin:0;font:italic 400 1.45rem/1.15 var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-nm small{font:300 .8rem/1 var(--font-body);font-style:normal;color:var(--muted);margin-left:8px}
+/* a long name gives way, never the small line after it (it was cut to "..") */
+.card-nm:has(> span){display:flex;align-items:baseline}
+.card-nm > span{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-right:3px}
+.card-nm > span + small{flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.card:focus{outline:none}
 .card-sub{margin:0;font-size:.9rem;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .card-sub b{font-weight:700;color:var(--text)}
 .card-sub b.you{color:var(--heart)}
@@ -189,10 +196,17 @@ html.live body > :not(#live){display:none!important}
 .pad.in .mid{min-height:50px;justify-content:center}
 .pad.in .mid .pill{flex:0 1 220px}
 .pad.in .mid .pill + .pill,.pad.in .mid .pill:has(+ .pill){flex-basis:168px}
+.pad.in .mid .pill{white-space:nowrap}
+.pad.in .mid .pill.pin-b{flex:0 0 auto}
+/* they come and go as the lift does, they never blink in and out: up into place, and away where they stood */
+.pad.in .mid{transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
+.pad.in .mid.off{opacity:0;transform:translateY(8px);pointer-events:none}
+.pad.in .mid.rise .pill{animation:rise .26s var(--ease) both}
+.pad.in .mid.rise .pill + .pill{animation-delay:.04s}
+.pad.in .mid.rise .pill + .pill + .pill{animation-delay:.08s}
+@media (max-width:360px){.pad.in .mid{gap:6px}.pad.in .mid .pill{flex:1 1 auto;padding:0 8px;font-size:.88rem}}
 .mid .pin-b svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mid .pin-b.on svg path:first-child{fill:currentColor}
-.pad.in .mid:has(.pin-b) .pill{white-space:nowrap}
-@media (max-width:350px){.pad.in .mid:has(.pin-b){gap:6px}.pad.in .mid:has(.pin-b) .pill{flex:1 1 auto;padding:0 8px;font-size:.88rem}}
 .dpad{grid-area:dpad;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
   background:var(--glass-bg);border:var(--glass-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
 .dpad svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--dur-quick) var(--ease)}
@@ -215,11 +229,28 @@ html.live body > :not(#live){display:none!important}
 .prompt{position:fixed;left:0;top:0;z-index:3;margin:-6px 0 0;pointer-events:none;padding:5px 12px 6px;border-radius:999px;font-weight:700;font-size:.84rem;line-height:1.2;white-space:nowrap;color:var(--text);
   background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
 
+/* beside the lift while a finger runs it: who you are passing, big enough to read as it goes by */
+.prompt.ride{padding:8px 14px 9px;font-size:.98rem;background:var(--surface);box-shadow:0 6px 22px rgba(0,0,0,.22);backdrop-filter:none;-webkit-backdrop-filter:none}
+.prompt.ride span{margin-left:7px;font-weight:300;color:var(--muted)}
+
 /* INSIDE MINI HEIGHTS: who lives in each home, on the slab under it (paintPlates). A tap goes through to the canvas */
 .plates{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;color:#14262c}
 .plates.dark{color:#eef4f4}
 /* the name in Tria's serif, the room on a little enamel plaque in their colour (--c), both sized by the art (--u, an art pixel) */
 .plate{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:0 calc(var(--u,1.3px)*5) 0 calc(var(--u,1.3px)*5);border:0;background:none;color:inherit;line-height:1;text-align:left;pointer-events:none}
+/* THE LIFT for VoiceOver and a keyboard: a slider over its shaft, a floor a step, not drawn (the canvas's is the lift, and
+   a finger runs that), only its focus ring */
+.lift{position:absolute;left:0;top:0;border-radius:8px}
+.lift input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.lift:has(:focus-visible){outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 0 2px #14262c}
+.lift[hidden],html.watch .lift{display:none}
+.plate:focus-visible{outline:2px solid currentColor;outline-offset:-2px;border-radius:4px}
+/* in from the square and out again, one place gives way to the other: the last picture of the one you left, going */
+.was{position:fixed;left:0;top:0;z-index:0;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges;animation:was .3s var(--ease) both}
+.was.in{--was:1.07}
+@keyframes was{to{opacity:0;transform:scale(var(--was,.96))}}
+/* focus you can see over the city, from a keyboard (a finger never draws it) */
+.app :is(.crumb-back,.top-b,.pill,.act,.disc,.kc-pic,.tip-x):focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .plate[hidden]{display:none}
 .plate b{min-width:0;padding-right:.12em;font:italic 400 clamp(1rem,calc(var(--u,1.3px)*13),1.5rem)/1.25 var(--font-title);letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plate span{flex:none;display:grid;place-items:center;height:calc(var(--u,1.3px)*11.5);padding:0 .6em;border-radius:99px;font-size:clamp(.66rem,calc(var(--u,1.3px)*8),.84rem);font-weight:700;letter-spacing:.015em;
@@ -251,6 +282,7 @@ html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem)}
    bright city through the one coming (Zoe, 2026-12-20: "bright screen flashes when I switch from mini to kin") */
 .maker.instant{animation:none}
 .maker .bar{flex:none}
+.maker:focus{outline:none}
 .mk-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:560px;margin-inline:auto}
 /* no card behind you: your Mini stands on the paper over a soft floor in your band, alive (THE MAKER's loop) */
 .mk-show{flex:none;display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 14px 10px}
@@ -542,9 +574,35 @@ html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem)}
 #homeMaker .mk-show{padding:6px 14px 8px;gap:6px}
 #homeMaker .mk-body{flex-direction:column;max-width:760px}
 #homeMaker .mk-ctl{border-left:0}
-.hm-stage{width:100%;display:grid;place-items:center}
+.hm-stage{position:relative;width:100%;display:grid;place-items:center}
+/* what is in the home, a button a thing where it stands, for VoiceOver and a keyboard (hmThings): a finger goes through to
+   the canvas, and nothing is drawn but the focus ring */
+.hm-things{position:absolute;pointer-events:none}
+.hm-things button{position:absolute;margin:0;padding:0;border:0;background:none;pointer-events:none;border-radius:6px}
+.maker .hm-things button:focus-visible{outline:2px solid var(--text);outline-offset:1px;box-shadow:0 0 0 4px var(--bg)}
 .hm-stage canvas{display:block;border-radius:6px;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.hm-stage canvas:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.hm-stage canvas:focus{outline:none}
+/* the line under the home is how you know what a tap does, so here it stays on a short phone too, a size down; on the
+   shortest it is only said */
+@media (max-height:760px){#homeMaker .mk-hint{display:block;font-size:.82rem;line-height:1.35}#homeMaker .mk-show{gap:4px;padding-bottom:4px}}
+@media (max-height:620px){
+  #homeMaker .mk-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  #homeMaker .mk-show{padding-top:4px}
+  #homeMaker .opt-pic{height:56px}#homeMaker .mk-pane{padding-top:4px}#homeMaker .mk-grid > .opt{padding-top:2px;gap:3px}
+  #homeMaker .cr-sw{height:40px}#homeMaker .mk-dock{padding-top:4px}#homeMaker .mk-cr{padding-bottom:2px}#homeMaker .mk-parts{padding-bottom:4px}
+  #homeMaker .mk-foot{padding-top:6px}#homeMaker .mk-foot .pill{min-height:46px}
+}
+/* lying down (an iPad, a browser): the home on the left, everything to do with it on the right */
+@media (min-width:760px) and (max-height:620px){
+  #homeMaker{display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) minmax(0,1fr)}
+  #homeMaker > .bar{grid-column:1/-1}
+  #homeMaker .mk-body{display:contents}
+  #homeMaker .mk-show{grid-column:1;grid-row:2/-1;justify-content:center;min-width:0}
+  #homeMaker .mk-ctl{grid-column:2;grid-row:2;display:flex;min-height:0}
+  #homeMaker .mk-dock,#homeMaker .mk-foot{grid-column:2;max-width:none}
+  #homeMaker .mk-dock::before{--w:100%}
+  #homeMaker .mk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hm-looks{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #homeMaker .mk-pane{gap:24px;padding:10px 0 24px}
 #homeMaker .mk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 14px}
 #homeMaker .mk-grid > .opt{width:auto;margin:0;gap:6px;padding:6px 0 8px;border-radius:16px}
@@ -619,7 +677,7 @@ html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem)}
 </head>
 <body>
 <canvas id="cv" aria-label="Mini City"></canvas>
-<div class="plates" id="plates" hidden></div>
+<div class="plates" id="plates" hidden><label class="lift" id="lift" hidden><input id="liftIn" type="range" min="0" max="1" step="1" value="0" aria-label="Lift"></label></div>
 <div class="app">
   <header class="bar">
     <div class="crumb">
@@ -640,7 +698,7 @@ html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem)}
 <p class="toast" id="toast" role="status" aria-live="polite"></p>
 <!-- the makers' three icons, drawn once: the Mini | Kin | Home switch <use>s them -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ico-mini" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/></symbol><symbol id="ico-kin" viewBox="0 0 24 24"><path d="M7.2 7.4C6 5.6 3.8 5.8 3.3 7.8l-.6 3.9c-.2 1.3 1.3 1.9 2.1.8l1.7-2.3"/><path d="M16.8 7.4c1.2-1.8 3.4-1.6 3.9.4l.6 3.9c.2 1.3-1.3 1.9-2.1.8l-1.7-2.3"/><path d="M6.5 10.5C6.5 7.8 9 6.2 12 6.2s5.5 1.6 5.5 4.3v3c0 3.4-2.5 5.8-5.5 5.8s-5.5-2.4-5.5-5.8z"/><path d="M9.6 12.1h.01M14.4 12.1h.01"/><path d="M11 15.2h2l-1 1.1z"/></symbol><symbol id="ico-home" viewBox="0 0 24 24"><path d="M3.8 11.4 12 4.4l8.2 7"/><path d="M6.2 9.6V19.4h11.6V9.6"/><path d="M10 19.4v-5h4v5"/></symbol></svg>
-<section class="maker" id="maker" hidden aria-label="Your Mini">
+<section class="maker" id="maker" hidden role="dialog" aria-modal="true" aria-label="Your Mini">
   <header class="bar">
     <button class="disc" id="mkX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2></div>
@@ -661,7 +719,7 @@ html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem)}
   <div class="ctip" id="rackTip" hidden></div>
   <div class="mk-foot" id="mkFoot"></div>
 </section>
-<section class="maker" id="kinMaker" hidden aria-label="Your Kin">
+<section class="maker" id="kinMaker" hidden role="dialog" aria-modal="true" aria-label="Your Kin">
   <header class="bar">
     <button class="disc" id="kmX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2></div>
@@ -682,7 +740,7 @@ html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem)}
   <div class="mk-tabs" id="kmTabs" role="tablist" aria-label="Make your Kin"></div></div>
   <div class="mk-foot" id="kmFoot"></div>
 </section>
-<section class="maker" id="homeMaker" hidden aria-label="Your home">
+<section class="maker" id="homeMaker" hidden role="dialog" aria-modal="true" aria-label="Your home">
   <header class="bar">
     <button class="disc" id="hmX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bar-mid"><h2 class="bar-title sr-only">Your home</h2></div>
@@ -690,7 +748,7 @@ html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem)}
   </header>
   <div class="mk-body">
     <div class="mk-show">
-      <div class="hm-stage"><canvas id="hmCv" tabindex="0" role="application" aria-label="Your home. The arrow keys move what is picked, Delete takes it out."></canvas></div>
+      <div class="hm-stage" id="hmStage"><canvas id="hmCv" tabindex="-1" role="img" aria-label="Your home"></canvas><div class="hm-things" id="hmThings" role="group" aria-label="In your home"></div></div>
       <p class="mk-hint" id="hmHint" role="status"></p>
     </div>
     <div class="mk-ctl">
@@ -9189,7 +9247,11 @@ const padUp = (e) => { if (e.pointerId !== padId) return; padId = null; input.pa
 dpad.addEventListener('pointerdown', (e) => { padId = e.pointerId; dpad.setPointerCapture?.(e.pointerId); feelWake(); closeCard(); if (player) player.goal = null; padAt(e); e.preventDefault(); });
 dpad.addEventListener('pointermove', (e) => { if (e.pointerId === padId) padAt(e); });
 dpad.addEventListener('pointerup', padUp); dpad.addEventListener('pointercancel', padUp);
-actBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); feelWake(); actBtn.classList.add('down'); pressA(); });
+let actAt = -1e4;
+actBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); actAt = performance.now(); feelWake(); actBtn.classList.add('down'); pressA(); });
+actBtn.addEventListener('pointerup', () => { actAt = performance.now(); });
+// VoiceOver presses a button with a click and no finger, so a click that no finger made is a press too
+actBtn.addEventListener('click', () => { if (performance.now() - actAt > 700) pressA(); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) actBtn.addEventListener(ev, () => actBtn.classList.remove('down'));
 /* THE GHOST CLICK (Zoe, 2026-12-20: "going into places ... registers as a double tap"). The board, the pad and the
    button act on pointer events alone, and in Tria what they open (a place's feed, the daily, a neighbour, the Base)
@@ -9215,9 +9277,12 @@ addEventListener('keydown', (e) => {
     return;
   }
   // the home's: the question, then what is picked, then the X
-  if (!$('#homeMaker').hidden) { if (e.key === 'Escape') { if (HX.asking) { HX.asking = false; HX.then = null; hmFoot(); } else if (HX.sel) hmAct('back'); else hmLeave(null); } return; }
-  if (e.target && e.target.closest && e.target.closest('input')) { if (e.key === 'Escape') closeCard(); return; }   // typing a town
+  if (!$('#homeMaker').hidden) { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && HX.past.length && !HX.asking) { e.preventDefault(); $('#hmFoot [data-foot="undo"]').click(); } if (e.key === 'Escape') { if (HX.asking) { HX.asking = false; HX.then = null; hmFoot(); } else if (HX.sel) hmAct('back'); else hmLeave(null); } return; }
+  const on = e.target && e.target.closest ? e.target : document.body;
+  if (on.closest('input')) { if (e.key === 'Escape') { if (!cardOpen && scene === 'inside') goCity(); closeCard(); } return; }   // typing a town, or at the lift
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  // a button you have tabbed to is what Space and Enter press, and only with none are they the city's own button
+  if ((k === ' ' || k === 'Enter') && on.closest('button') && on !== actBtn) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'w', 'a', 's', 'd', 'Shift'].includes(k)) { input.keys.add(k); if (player) player.goal = null; if (k.startsWith('Arrow')) e.preventDefault(); }
   else if ((k === ' ' || k === 'Enter' || k === 'e') && !e.repeat) { e.preventDefault(); pressA(); }
   else if (k === 'Escape') { if (cardOpen) closeCard(); else if (scene !== 'city') goCity(); }
@@ -9278,7 +9343,7 @@ function sayHi(w) {
   w.face = faceFor(player.u - w.u, player.v - w.v);
   waveOf(player.act, 1, true); player.act.backCd = 6; player.face = faceFor(w.u - player.u, w.v - player.v);
   // in Tria a neighbour's hi is Tria's sheet over the city (Zoe, 2026-12-12): their Mini waving and your DM with them,
-  // the message bar standing where the pad is (openNeighbourSheet). Out of Tria, and for you, the card as before
+  // the message bar standing where the pad is (openNeighbourSheet). Out of Tria, the card as before
   if (inTria && w.r.id !== me.id && w.r.username) {
     buzz('pick'); closeCard(); if (player) player.goal = null;
     say({ cd: 'person', username: w.r.username, act: 'hi', hi: hiStrip(w.mini) });
@@ -9480,7 +9545,8 @@ function setTitle() {
   $('#title').textContent = scene === 'inside' ? LOTS[0].name : 'Mini City';
   // outside, everyone in the city is a citizen; inside, who lives in the tower is a resident (Zoe, 2027-01-01)
   const inside = scene === 'inside', lived = inside && lotsNow[0] ? lotsNow[0].people.length : residents.length;
-  $('#reads').innerHTML = `<span><b>${lived}</b> ${(inside ? 'resident' : 'citizen') + (lived === 1 ? '' : 's')}</span>`;
+  $('#reads').innerHTML = inside && lived === 1 && home ? '<span>Just you, so far</span>' : `<span><b>${lived}</b> ${(inside ? 'resident' : 'citizen') + (lived === 1 ? '' : 's')}</span>`;
+  cv.setAttribute('aria-label', inside ? 'Mini Heights, cut open from the front: a home a floor, a lift, and the lobby' : 'Mini City');
 }
 // the weather's card: what it is, whose sky, and the switch between yours and Salt Lake City's
 function wxCard() {
@@ -9581,13 +9647,20 @@ function spendCityTip(k) {
    (`homePin.can`); what it says is always what Tria last said, so one that didn't save never looks as if it had */
 const homePin = { can: false, on: false };
 const ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.8h6l-.7 5.9 3.2 3v2H6.5v-2l3.2-3z"/><path d="M12 14.7v5.6"/></svg>';
-const pinHtml = () => homePin.can ? `<button class="pill pin-b${homePin.on ? ' on' : ''}" type="button" data-do="pin" aria-pressed="${homePin.on}" aria-label="${homePin.on ? 'On your profile. Take it off' : 'Pin your home to your profile'}">${ICON_PIN}${homePin.on ? 'Pinned' : 'Pin'}</button>` : '';
+const pinHtml = () => homePin.can ? `<button class="pill pin-b${homePin.on ? ' on' : ''}" type="button" data-do="pin" aria-pressed="${homePin.on}" aria-label="Pin your home to your profile">${ICON_PIN}${homePin.on ? 'Pinned' : 'Pin'}</button>` : '';
 function setPin(p) {
   if (!p || typeof p !== 'object') return;
   const was = homePin.on; homePin.can = p.can === true; homePin.on = p.on === true;
   if (!started) return;
   setDock();
   if (homePin.on && !was && scene === 'inside') { IN.cheer = 0; frame.dirty = true; }   // sparkles across it
+}
+// a box's buttons, written only when they change, and whichever had focus has it still
+function lay(box, html) {
+  if (box.laid === html) return;
+  const at = document.activeElement, key = at && at !== box && box.contains(at) ? at.dataset.do : '';
+  box.laid = html; box.innerHTML = html;
+  if (key) { const el = box.querySelector(`[data-do="${key}"]`); if (el) el.focus({ preventScroll: true }); }
 }
 function setDock() {
   paintCityTip('kin');
@@ -9596,9 +9669,17 @@ function setDock() {
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
   const tops = $('#tops');
   const inside = scene === 'inside';
-  mid.innerHTML = home ? (atHome() ? `<button class="pill go" type="button" data-do="decorate">Decorate</button>${pinHtml()}<button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
+  const offer = home ? (atHome() ? `<button class="pill go" type="button" data-do="decorate">Decorate</button>${pinHtml()}<button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
+  // (gone, its buttons stay where they were while they fade; nothing that says the same is written again, so what you had
+  // focus on keeps it)
+  const up = !mid.classList.contains('off') && mid.innerHTML !== '';
+  if (!offer) mid.classList.remove('rise'); else if (!up) mid.classList.add('rise'); else if (mid.laid !== offer) mid.classList.remove('rise');
+  if (offer || !inside) lay(mid, offer);
+  mid.classList.toggle('off', !offer); mid.inert = !offer;
   tops.hidden = !home; tops.parentNode.classList.toggle('full', !!home);
-  tops.innerHTML = home ? `<button class="top-b" type="button" data-do="mini" aria-label="My Mini">${ICON_PERSON}</button><button class="top-b" type="button" data-do="kin" aria-label="${home.kin && home.kin.list && home.kin.list.length ? 'My Kin' : 'Meet a Kin'}">${ICON_DOG}</button><button class="top-b" type="button" data-do="home" aria-label="My home">${ICON_HOUSE}</button>` : '';
+  lay(tops, home ? `<button class="top-b" type="button" data-do="mini" aria-label="My Mini">${ICON_PERSON}</button><button class="top-b" type="button" data-do="kin" aria-label="${home.kin && home.kin.list && home.kin.list.length ? 'My Kin' : 'Meet a Kin'}">${ICON_DOG}</button><button class="top-b" type="button" data-do="home" aria-label="My home">${ICON_HOUSE}</button>` : '');
+  // (the house takes you home, and once you are there it does it up)
+  const hb = tops.querySelector('[data-do="home"]'); if (hb) hb.setAttribute('aria-label', atHome() ? 'Decorate my home' : 'My home');
   $('#pad').classList.toggle('one', !home || inside); $('#pad').classList.toggle('in', !!home && inside);
 }
 const dockClick = (e) => {
@@ -9623,7 +9704,7 @@ function showCard(name, small, sub, acts, keepWho, quiet) {
   $('#toast').classList.remove('show');
   stage.innerHTML =
     `<div class="card" role="dialog" aria-label="${esc(name)}">` +
-      `<div class="card-main"><p class="card-nm">${esc(name)}${small ? `<small>${esc(small)}</small>` : ''}</p><p class="card-sub">${sub}</p>` +
+      `<div class="card-main"><p class="card-nm"><span>${esc(name)}</span>${small ? `<small>${esc(small)}</small>` : ''}</p><p class="card-sub">${sub}</p>` +
       (acts && acts.length ? `<div class="card-acts">${acts.map(([k, label], i) => `<button class="pill ${i ? '' : 'go '}tight" type="button" data-card="go:${esc(k)}">${esc(label)}</button>`).join('')}</div>` : '') +
       `</div>` +
       `<button class="disc card-x" type="button" aria-label="Close" data-card="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` +
@@ -9631,7 +9712,11 @@ function showCard(name, small, sub, acts, keepWho, quiet) {
   cardOpen = true;
   if (player) player.goal = null;
   paintPrompt();
+  // VoiceOver and a keyboard are taken to it, and back to where they were when it goes (closeCard)
+  const at = document.activeElement; cardFrom = at && at !== document.body && !stage.contains(at) ? at : cardFrom;
+  const card = stage.firstElementChild; card.tabIndex = -1; card.focus({ preventScroll: true });
 }
+let cardFrom = null;
 // a place that holds posts is, in Tria, its feed in Tria's sheet over the city (Zoe, 2026-12-12: "tapping the
 // cinema just brings up a menu style card of the feed instead of the ask to go"; openPlaceSheet). Keep FEEDS
 // equal to app.js's CITY_LISTS keys. Everywhere else, the card as before
@@ -9650,7 +9735,12 @@ const showPlace = (P) => {
   // the sheet's line is Tria's (CITY_LISTS' `line`), a few words for what the feed is
   say({ cd: 'place', name: P.name, go: P.go });
 };
-function closeCard() { if (cardOpen) { stage.innerHTML = ''; cardOpen = false; } }
+function closeCard() {
+  if (!cardOpen) return;
+  const had = stage.contains(document.activeElement); stage.innerHTML = ''; cardOpen = false;
+  if (had && cardFrom && cardFrom.isConnected) cardFrom.focus({ preventScroll: true });
+  cardFrom = null;
+}
 stage.addEventListener('click', (e) => {
   const b = e.target.closest('[data-card]'); if (!b) return;
   closeCard();
@@ -9684,8 +9774,8 @@ const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resid
 // a card's fun fact, after its description (Zoe, 2026-12-27: "lets have description and funn fact ... an 'i' fun fact")
 const factHtml = (s, sm) => `<p class="card-fact${sm ? ' sm' : ''}"><svg viewBox="0 0 24 24" role="img" aria-label="Fun fact"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.3M12 7.6v.01"/></svg><span>${s}</span></p>`;
 function showResident(r) {
-  const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : r.id === me.id ? LOTS[0].name : 'Mini City';
-  if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`, home ? [...(atHome() ? [] : [['decorate', 'Decorate']]), ...(canShareMini() ? [['share', 'Share']] : [])] : null);
+  // (in the tower already, the room is enough)
+  const p = lotOfId(r.id), where = p ? (scene === 'inside' ? aptName(p) : `${LOTS[p.lot].name}, ${aptName(p)}`) : 'Mini City';
   const lights = r.on === false ? ' Lights off.' : ' Lights on.';
   // their doors in Tria (Zoe, 2026-12-03: "options to message or view profiles when I tap on another mini"):
   // Message when Tria says you can (`dm`, canMessage's answer), and Profile always
@@ -9697,7 +9787,7 @@ let cardWho = null;
 let toastTimer = 0;
 function toast(s) {
   const el = $('#toast'); el.textContent = s; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), Math.max(2600, 1400 + s.length * 62));   // as long as it takes to read
 }
 function goHome() {
   if (!home) return openMaker(true);
@@ -10697,6 +10787,18 @@ function rideTo(i, d) {
   IN.ride = { from: IN.y, to, t: 0, d: d || Math.min(1.7, 0.45 + Math.abs(to - IN.y) / 900) };
 }
 
+/* A HOME YOU TAP IS WHERE THE LIFT GOES (2027-01-01, the audit): it comes to their landing, and the view moves only as far as
+   it must for their home to stand clear between the bar and the card, which used to open right over them */
+const CARD_H = 158;                        // a card and the space it keeps, in points
+function visit(i) {
+  const G = inGeo(); if (i < 0 || i >= G.n) return;
+  const y = ROOF_H + i * RH, top = IN.y + G.top + 5, bot = IN.y + G.bot - CARD_H / PX; let to = IN.y;
+  if (y < top) to += y - top; else if (y + RH > bot) to = Math.min(y - G.top - 5, to + y + RH - bot);
+  to = Math.max(G.min, Math.min(G.max, to)); IN.vy = 0; IN.stop = i;
+  if (Math.abs(to - IN.y) < 1 || reduce) { IN.y = to; IN.ride = null; frame.dirty = true; return; }
+  IN.ride = { from: IN.y, to, t: 0, d: Math.min(1, 0.34 + Math.abs(to - IN.y) / 700), near: true };
+}
+
 /* —— WHO LIVES IN A STOREY, alive: their Mini walking about, their Kin with it, at the city's own beat. `x` is across the
    room from its left wall —— */
 const KIN_WIDE = 34;                       // past this a Kin stands beside its person, never over them
@@ -10733,9 +10835,9 @@ function stepHome(A, G, dt, away) {
   if (A.up && !away) {
     if (A.wait > 0) A.wait -= dt;
     else if (!reduce) {
-      const dx = A.tx - A.x, s = Math.min(Math.abs(dx), 17 * dt);
-      if (Math.abs(dx) < 0.5) atRest(A, iw);
-      else if (a.wave <= 0 && !a.waveQ) { A.x += Math.sign(dx) * s; A.step += s * 1.5; A.moving = true; A.face = dx > 0 ? 'right' : 'left'; }
+      const dx = A.tx - A.x, s = Math.min(Math.abs(dx), (A.brisk || 17) * dt);
+      if (Math.abs(dx) < 0.5) { atRest(A, iw); if (Math.abs(A.tx - A.x) > 1 && !big) A.ask = true; }
+      else if (a.wave <= 0 && !a.waveQ) { if (A.ask) { A.ask = false; greetKin(A, iw); } A.x += Math.sign(dx) * s; A.step += s * 1.5; A.moving = true; A.face = dx > 0 ? 'right' : 'left'; }
     }
     // inside the walls, and with a big Kin, never where it has to stand
     const room = big ? Math.max(26, iw - A.wide - 12) : iw - 13, lo = !big || A.side > 0 ? 13 : iw - room, hi = A.side > 0 ? room : iw - 13;
@@ -10750,9 +10852,22 @@ function stepHome(A, G, dt, away) {
   }
   if (A.F) { const L = A.L; L.u = A.x / 2; L.v = -A.x / 2; L.moving = A.moving; L.still = A.moving ? 0 : L.still + dt; L.act = A.up && !away ? a : null; stepKinF(A.F, L, dt); if (!A.up && A.mini && !A.F.seq && !A.F.treat && !A.F.zoom) A.F.still = Math.max(A.F.still, 61); }
 }
+// their Kin before them on the way to `A.tx`: it backs up as they come (`kinGreet`), if there is room for it past where they
+// stop. `come`, it runs up first, as it does when you get home
+function greetKin(A, iw, come) {
+  const F = A.F; if (!F || reduce || F.zoom || F.treat || (!come && F.seq)) return false;
+  const x = F.u - F.v, s = come ? -1 : Math.sign(A.tx - A.x), q = kinSpr(F.k, F.plan === 'float' ? 's-swim0' : 's-stand', false), B = q.ink0 ||= inkBox(q), front = B.x + B.w - q.ax, back = q.ax - B.x, gap = 9 + front;
+  if (!come && ((x - A.x) * s < 2 || (A.tx - x) * s < -gap)) return false;     // it is behind them, or well past where they are going
+  const lo = back + 2, hi = iw - back - 2, end = A.tx + s * gap;
+  if (end < lo || end > hi) { if (!come) return false; A.tx = Math.min(A.x, lo + gap); }
+  F.seq = F.pend = null; F.greet = { s, gap, lo, hi, t: 0, stage: come ? 'come' : 'back', turn: come ? 9 : 1.5 }; if (!come) F.step += 9600;
+  return true;
+}
 // where they got to: whatever they went over for, a moment with their Kin, or on to the next thing
 function atRest(A, iw) {
   const a = A.act, U = A.go && USES[A.go.k];
+  // home, with your Kin at your feet: you turn to it first
+  if (A.hail) { A.hail = false; A.brisk = 0; if (A.F) { A.face = A.F.u - A.F.v > A.x ? 'right' : 'left'; A.wait = 2.8; A.tx = A.x; emote(a, 'heart', 2, 0.2); if (!A.F.seq) kinPlay(A.F, KIN_REACT[A.F.plan].pet, 'heart'); return; } }
   if (A.using) { A.using = null; a.talking = false; a.gest = 0; }
   if (U) { A.using = A.go; A.go = null; A.face = U[0]; A.wait = 5 + Math.random() * 5; emote(a, U[2], 2.2, 0.7); return; }
   A.face = 'down'; A.wait = 2 + Math.random() * 5; A.tx = 15 + Math.random() * (iw - 30);
@@ -10777,7 +10892,7 @@ function stepInside(dt) {
   const ky = input.dir().y; if (ky) { IN.ride = null; IN.stop = null; IN.vy = ky * (input.run() ? 900 : 340); }
   IN.moving = !!D || !!IN.ride || Math.abs(IN.vy) > 0 || Math.abs(IN.y - was) > 0.05; IN.way = Math.sign(IN.y - was) || IN.way || 1;
   // THE LIFT: at the middle of the view (under your finger while you run it), then at the landing nearest
-  const going = !!(D || IN.ride || Math.abs(IN.vy) > 60), here = IN.y + mid + EYE, lo = floorRow(G, 0), hi = floorRow(G, G.n);
+  const near = !!(IN.ride && IN.ride.near), going = !near && !!(D || IN.ride || Math.abs(IN.vy) > 60), here = IN.y + mid + EYE, lo = floorRow(G, 0), hi = floorRow(G, G.n);
   const nearest = IN.stop != null ? IN.stop : nearHome(G, here);
   const goal = going ? Math.max(lo, Math.min(hi, D && D.lift ? IN.y + D.at + EYE : here)) : floorRow(G, nearest);
   if (!IN.carSet) { IN.car = goal; IN.carSet = true; }
@@ -10785,7 +10900,7 @@ function stepInside(dt) {
   if (Math.abs(IN.car - c0) > 0.05) IN.moving = true;
   const at = nearHome(G, IN.car);
   if (D && D.lift && at !== D.was) { D.was = at; if (performance.now() - IN.tick > 70) { IN.tick = performance.now(); buzz('select'); } }
-  IN.at = at; IN.rest = going || Math.abs(IN.car - floorRow(G, at)) > 1 ? 0 : IN.rest + dt;
+  IN.at = at; IN.rest = going || near || Math.abs(IN.car - floorRow(G, at)) > 1 ? 0 : IN.rest + dt;
   const mine = myFloor(), ppl = homesIn();
   const inCar = IN.out; IN.out = !!home && home.mini && !(at === mine && IN.rest > 0.15) && !IN.walk;
   // it lands with a dip and a light, its doors open, and at your own floor you walk in from it
@@ -10826,8 +10941,10 @@ function goOutside() {
 // out of the lift at your own door: in from its side, and your Kin runs over, glad
 function stepOut(G, r) {
   const A = r && roomOf(r, G); if (!A || !A.up) return;
-  const hi = Math.min(G.iw - 13, A.hi || G.iw); A.tx = Math.min(hi, Math.max(A.lo || 13, Math.min(A.x, G.iw * 0.62))); A.x = Math.max(A.x, hi); A.wait = 0; A.go = A.using = null; A.act.talking = false; A.act.squash = 0;
-  if (A.F && !A.F.seq) { kinPlay(A.F, KIN_REACT[A.F.plan].hello || KIN_REACT[A.F.plan].pet, 'heart'); }
+  // (a big Kin has the room on your left, so that is its side from here)
+  if (A.F && A.wide > KIN_WIDE) { A.side = A.F.side = -1; A.lo = Math.min(G.iw - 13, A.wide + 12); A.hi = G.iw - 13; }
+  const hi = Math.min(G.iw - 13, A.hi || G.iw); A.tx = Math.min(hi, Math.max(A.lo || 13, hi - 74, Math.min(A.x, G.iw * 0.62))); A.x = hi; A.wait = 0; A.go = A.using = null; A.ask = false; A.brisk = 24; A.hail = true; A.act.talking = false; A.act.squash = 0;
+  greetKin(A, G.iw, true);
 }
 // the first and last storey on the screen
 const inView = (G) => [Math.max(0, Math.floor((IN.y - ROOF_H) / RH)), Math.min(G.n - 1, Math.floor((IN.y + BH - ROOF_H) / RH))];
@@ -10999,7 +11116,17 @@ function drawInside() {
   paintPlates(G, seen, night > 0.5);
 }
 // the names on the slabs: real type in Tria's own face, a button each for VoiceOver (a finger's tap is the canvas's)
-const plates = $('#plates');
+const plates = $('#plates'), liftBox = $('#lift'), liftIn = $('#liftIn');
+// counted up from the lobby, so up is up
+liftIn.addEventListener('input', () => { if (scene !== 'inside') return; closeCard(); buzz('select'); IN.leave = false; IN.walk = null; rideTo(homesIn().length - +liftIn.value, reduce ? 0 : 0.5); sayLift(homesIn().length - +liftIn.value); });
+const floorSay = (i) => { const r = homesIn()[i]; return r ? `${nameOf(r)}, ${aptName(places.get(r.id))}${r.on === false ? ', lights off' : ''}` : 'Lobby'; };
+const sayLift = (i) => { const s = floorSay(i); if (liftIn.said !== s) { liftIn.said = s; liftIn.setAttribute('aria-valuetext', s); } };
+function paintLift(G) {
+  liftBox.hidden = false;
+  const key = [G.sx, G.n, PX].join(); if (liftBox.key !== key) { liftBox.key = key; liftIn.max = G.n; liftBox.style.left = G.sx * PX + 'px'; liftBox.style.width = SHAFT_W * PX + 'px'; liftBox.style.height = 60 * PX + 'px'; }
+  liftBox.style.transform = `translateY(${(IN.car - IN.view.top - 57) * PX}px)`;
+  const i = IN.ride && IN.stop != null ? IN.stop : IN.at; if (i >= 0) { if (+liftIn.value !== G.n - i) liftIn.value = G.n - i; sayLift(i); }
+}
 function paintPlates(G, seen, dark) {
   while (IN.labels.length < seen.length) { const el = document.createElement('button'); el.type = 'button'; el.className = 'plate'; el.innerHTML = '<b></b><span></span>'; el.addEventListener('click', () => { const r = residents.find(q => q.id === el.dataset.id); if (r) askHome(r); }); plates.appendChild(el); IN.labels.push(el); }
   plates.classList.toggle('dark', dark);
@@ -11010,12 +11137,14 @@ function paintPlates(G, seen, dark) {
     if (el.dataset.say !== was) { el.dataset.say = was; el.firstChild.textContent = name; el.lastChild.textContent = room; }
     el.dataset.id = A.r.id;
     el.style.setProperty('--u', PX + 'px'); el.style.setProperty('--c', A.r.on || A.r.id === me.id ? hueOf(A.r) : '#86949a');
+    if (!ONEHOME) { const all = A.r.id === me.id ? `Your home, ${room}. Decorate` : `${name}, ${room}, ${A.r.on === false ? 'lights off' : 'lights on'}`; if (el.all !== all) { el.all = all; el.setAttribute('aria-label', all); } }
     el.style.width = (G.W - 14) * PX + 'px'; el.style.height = (RH - IH) * PX + 'px'; el.style.transform = `translate(${(G.x0 + 13) * PX}px,${(y + IH) * PX}px)`;
   });
   // who you're passing, beside the lift while your finger runs it
   const D = IN.drag && IN.drag.lift, r = D ? homesIn()[IN.at] : null;
-  prompt.hidden = !D;
-  if (D) { prompt.textContent = r ? `${nameOf(r)}, ${aptName(places.get(r.id))}` : 'Lobby'; prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
+  if (!ONEHOME) paintLift(G);
+  prompt.hidden = !D; prompt.classList.toggle('ride', !!D);
+  if (D) { const say = r ? `${esc(nameOf(r))}<span>${esc(aptName(places.get(r.id)))}</span>` : 'Lobby'; if (prompt.laid !== say) { prompt.laid = say; prompt.innerHTML = say; } prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
   // at your own door, the pad offers to do it up, with the way out beside it (Zoe, 2027-01-01: "go outside button next to
   // decorate"), and in the lobby, the way out alone
   const spot = atHome() ? 'home' : atLobby() ? 'lobby' : ''; if (spot !== IN.decor) { IN.decor = spot; setDock(); }
@@ -11026,11 +11155,15 @@ const atHome = () => scene === 'inside' && !!home && IN.at === myFloor() && IN.r
 /* —— TOUCH: a drag is the tower under your finger and a flick lets it run; on the shaft it runs the lift. A tap on
    someone says hi as it does in the city, on their Kin pets it, anywhere else in a home is who lives there —— */
 function askHome(r) {
-  const A = roomOf(r, inGeo());
-  if (r.id === me.id || !A.up || !inTria || !r.username) { buzz('pick'); return showResident(r); }
+  const A = roomOf(r, inGeo()), i = homesIn().indexOf(r); visit(i);
+  // your own is the Home maker, no card between (Zoe, 2027-01-01: "remove the share card and make tapping the apt go to the
+  // editor"). The lift is at your door for when you are done
+  if (r.id === me.id) { buzz('pick'); return openHomeMaker(); }
+  if (!A.up || !inTria || !r.username) { buzz('pick'); if (!A.up && A.mini && !reduce) emote(A.act, 'z', 2.2); IN.met = i; return showResident(r); }
   sayHiHome(A);
 }
 function sayHiHome(A) {
+  const i = homesIn().indexOf(A.r); visit(i); IN.met = i;   // (this is the hello, so stopping there isn't another)
   hiFrom(A, 0.28); if (IN.out) { waveOf(inMe, 1, true); }
   if (inTria && A.r.username) { buzz('pick'); closeCard(); IN.hi = A; A.wait = 30; say({ cd: 'person', username: A.r.username, act: 'hi', hi: hiStrip(A.mini) }); return; }
   showResident(A.r);
@@ -11084,6 +11217,7 @@ function inTap(x, y) {
 // in from the square: the lobby first, then the lift takes you up to your own door (or `at`, where you were)
 function goInside(at) {
   if (WATCH || !lotsNow[0]) return;
+  if (scene === 'city') giveWay(true);
   closeCard(); keepPos(); scene = 'inside'; player.goal = null; input.pad.x = input.pad.y = 0;
   prompt.hidden = true; promptKey = ''; target = null;
   Object.assign(IN, { vy: 0, ride: null, drag: null, hold: null, carSet: false, rest: 0, open: 0, door: 0, land: 9, cheer: -1, leave: false, walk: null, met: -1, stop: null, at: -1, decor: '' }); plates.hidden = false;
@@ -11092,9 +11226,19 @@ function goInside(at) {
   IN.want = at && i < 0 ? at : '';   // (someone whose home the account hasn't said yet: resettle rides on to them)
   if (i >= 0) { IN.y = yFor(G, i); IN.stop = i; } else { IN.y = G.max; if (mine >= 0) rideTo(mine, Math.min(2.2, 0.9 + G.n * 0.03)); }
   draw();
-  try { if (!localStorage.getItem('triacity.hint.lift')) { localStorage.setItem('triacity.hint.lift', '1'); setTimeout(() => { if (scene === 'inside' && !cardOpen) toast('Drag the lift to ride. Tap someone to say hi.'); }, 1800); } } catch { /* private */ }
+  // told once: how it works, or while there is nobody else to ride to, who will be
+  const alone = homesIn().length < 2, hint = alone ? 'triacity.hint.alone' : 'triacity.hint.lift';
+  try { if (!localStorage.getItem(hint)) { localStorage.setItem(hint, '1'); setTimeout(() => { if (scene === 'inside' && !cardOpen && MAKERS.every(m => $(m).hidden)) toast(alone ? 'Your friends move in here as they make a Mini.' : 'Drag the lift to ride. Tap someone to say hi.'); }, 1800); } } catch { /* private */ }
 }
-function leaveInside() { plates.hidden = true; prompt.hidden = true; IN.leave = false; IN.walk = null; IN.drag = IN.hold = IN.ride = null; IN.rooms.clear(); try { sessionStorage.removeItem(INSIDE_KEY); } catch { /* private */ } }
+// the place you leave, as it was, going as the next one is there behind it
+function giveWay(into) {
+  if (reduce || QUIET || document.hidden || !started || !$('#loading').classList.contains('gone')) return;
+  for (const el of document.querySelectorAll('.was')) el.remove();
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.className = 'was' + (into ? ' in' : ''); c.setAttribute('aria-hidden', 'true');
+  c.style.width = cv.style.width; c.style.height = cv.style.height; c.getContext('2d').drawImage(cv, 0, 0); cv.after(c);
+  setTimeout(() => c.remove(), 320);
+}
+function leaveInside() { plates.hidden = true; prompt.hidden = true; prompt.classList.remove('ride'); prompt.laid = ''; IN.leave = false; IN.walk = null; IN.drag = IN.hold = IN.ride = null; IN.rooms.clear(); try { sessionStorage.removeItem(INSIDE_KEY); } catch { /* private */ } }
 // THE HOUSE in the bar (Zoe, 2027-01-01: "add home icon to the top bar instead of my home"): your own home from wherever
 // you are, and once you are in it, doing it up
 function goMine() {
@@ -11115,7 +11259,7 @@ function resettle() {
   if (w >= 0) { IN.want = ''; rideTo(w); }
 }
 
-function goCity() { closeCard(); if (scene === 'inside') leaveInside(); scene = 'city'; setTitle(); setDock(); cam.free = false; layout(); }
+function goCity() { closeCard(); if (scene === 'inside') { giveWay(false); leaveInside(); } scene = 'city'; setTitle(); setDock(); cam.free = false; layout(); }
 
 /* ════ THE MAKER ═══════════════════════════════════════════════════════════════════════════════════════
    Reworked 2026-11-29 (Zoe: "design them to be subtly animated on top, remove the background cards and add
@@ -11251,8 +11395,20 @@ function starterMini(id) {
 // THE MAKERS' ONE WAY UP AND DOWN: straight from one to another it is there at once and the switch's thumb slides over
 const MAKERS = ['#maker', '#kinMaker', '#homeMaker'];
 let makerGone = 0, makerWas = 0;
-function riseMaker(i) { const el = $(MAKERS[i]); el.classList.toggle('instant', performance.now() - makerGone < 250); el.style.setProperty('--from', makerWas); el.hidden = false; }
-function sinkMaker(i) { $(MAKERS[i]).hidden = true; makerGone = performance.now(); makerWas = i; }
+// What is under one is out of reach while it is up, so VoiceOver and Tab stay in it, and go back to the button that opened it
+let makerFrom = '';
+const BEHIND = ['#cv', '#plates', '.app'];
+function riseMaker(i) {
+  const el = $(MAKERS[i]), at = document.activeElement; if (at && at.closest('.app')) makerFrom = at.dataset.do || '';
+  el.classList.toggle('instant', performance.now() - makerGone < 250); el.style.setProperty('--from', makerWas); el.hidden = false;
+  for (const s of BEHIND) $(s).inert = true;
+  el.tabIndex = -1; el.focus({ preventScroll: true });
+}
+function sinkMaker(i) {
+  $(MAKERS[i]).hidden = true; makerGone = performance.now(); makerWas = i;
+  for (const s of BEHIND) $(s).inert = false;
+  setTimeout(() => { if (!MAKERS.every(m => $(m).hidden)) return; const at = document.activeElement, el = makerFrom && document.querySelector(`.app [data-do="${makerFrom}"]`); makerFrom = ''; if (el && (!at || at === document.body)) el.focus({ preventScroll: true }); }, 0);
+}
 const goMaker = (k) => k === 'kin' ? openKinMaker() : k === 'home' ? openHomeMaker() : openMaker(!home);
 function openMaker(first) {
   closeCard();
@@ -17331,6 +17487,49 @@ function kinMove(F, gu, gv, sp, dt) {
   if (Math.abs(sx) > 0.25 * d) F.face = sx > 0 ? 'right' : 'left';
   return d - s < 0.6;
 }
+/* FACE TO FACE (2027-01-01, Zoe: "as the mini walks in and the kin greets them they kind of fight to walk toward each
+   other. can we do a backwards walk animation for kin?"). In a home there is one line to walk, so a Kin running up to its
+   Mini ran through it, turned, and came after it. Now it never does (`F.greet`, { s: the side of its Mini it is on, gap,
+   turn, lo, hi }): `come`, it trots up and stops a step short with a hop; `back`, as its Mini comes on it BACKS UP before
+   it, its own walk run backwards, its eyes on its Mini, at its Mini's pace; `lead`, past `turn` seconds, it turns and goes
+   ahead. When its Mini stops it is right there beside it, looking up. Its steps are counted down going back, so every
+   rig's own walk plays in reverse. `lo` and `hi` are the walls. Started by `greetKin` */
+const KIN_HOP = [0, 2, 3, 2, 0];
+function kinGreet(F, L, dt) {
+  const M = F.greet, x = F.u - F.v, lx = L.u - L.v, d = F.u + F.v, near = lx + M.s * M.gap, hi = F.plan === 'float' ? 1 : 2;
+  const put = (to, back) => { const by = to - x; F.u += by / 2; F.v -= by / 2; F.step = Math.max(0, F.step + (back ? -1 : 1) * Math.abs(by) / Math.SQRT2); F.moving = Math.abs(by) > 0.01; };
+  M.t += dt; F.pend = null; F.still = 0; F.crumbs.length = 0; F.settled = false;
+  F.face = M.s < 0 ? 'right' : 'left';
+  // (a tap on it, or its Mini gone: that is the end of it)
+  if (F.seq || M.t > 14) { F.greet = null; return kinPoseF(F); }
+  if (M.stage === 'come') {
+    // up to a few steps off, slowing as it gets there, then a hop on the spot
+    const to = near + M.s * 9, left = (to - x) * -M.s;
+    if (left > 1 && M.hop == null) { put(x - M.s * Math.min(left, Math.max(26, Math.min(96, left * 3)) * dt)); if (F.rig === 'bird' && left > 46) F.wantUp = 5; if (kinHop(F.k)) F.up = kinHopUp(F.k, F.step); return kinPoseF(F); }
+    if (M.hop == null) { M.hop = 0; emoteK(F, 'heart', 1.5); }
+    M.hop += dt * 14;
+    if (M.hop < KIN_HOP.length) { F.up = KIN_HOP[Math.floor(M.hop)]; return kinPoseF(F, (F.plan === 'float' ? 's-swim' + (Math.floor(M.hop) & 1) : 's-stand') + '+happy+wag'); }
+    M.stage = 'back'; M.t = 0; F.step += 9600;   // (room to count down in, a whole number of every walk)
+  }
+  // on its feet before its Mini, and never into the wall
+  const over = (near - x) * M.s;
+  if (M.stage === 'back' && M.t > M.turn) M.stage = 'lead';
+  const lead = M.stage === 'lead';
+  if (over > 0) { const to = Math.max(M.lo, Math.min(M.hi, x + M.s * Math.min(over, 90 * dt))); put(to, !lead); if (lead) F.face = M.s < 0 ? 'left' : 'right'; }
+  if (L.moving && F.moving) {
+    M.slow = 0;
+    // a hopper hops back; what walks on two frames gives a little bounce, so going back reads as glad and not as sliding
+    if (kinHop(F.k)) F.up = kinHopUp(F.k, F.step); else if (!lead && F.rig !== 'bird' && !kinSculpted(F.k)) F.up = Math.floor(F.step / 5) % 2 ? hi : 0;
+    if (F.up && F.plan === 'float') F.up = 1;
+    const p = kinPoseF(F); if (!lead && !p.includes('+')) F.pose = p + '+happy' + (Math.floor(t * 6) % 2 ? '+wag' : '');
+    return F.pose;
+  }
+  if (L.moving && (M.slow = (M.slow || 0) + dt) < 0.25) return kinPoseF(F, (F.plan === 'float' ? 's-swim0' : 's-stand') + '+happy');
+  if (L.moving) { if (over < 1) return kinPoseF(F, (F.plan === 'float' ? 's-swim0' : 's-stand') + '+happy+wag'); F.greet = null; return kinPoseF(F); }   // (the wall behind it: its Mini goes by, as it always did)
+  // they have stopped: it is beside its Mini already, so here is where it stays
+  F.greet = null; F.side = M.s; F.spot = 0; F.settled = true; F.hid = 0; F.face = M.s < 0 ? 'right' : 'left';
+  return kinPoseF(F);
+}
 function stepKinF(F, L, dt) {
   const S = KIN_SPECIES[F.k.species], R = KIN_REACT[F.plan];
   F.moving = false; F.up = 0; F.wantUp = 0; F.dt = dt;
@@ -17357,6 +17556,9 @@ function stepKinF(F, L, dt) {
   }
   if (F.pend && (F.pend.in -= dt) <= 0) { const P = F.pend; F.pend = null; kinPlay(F, P.seq, P.bubble); F.still = Math.min(F.still, 2); }
   const far = hyp(L.u - F.u, L.v - F.v);
+  // how fast its Mini is going, eased: a slow walk is followed at a slow walk
+  if (dt > 0) { const was = F.at || [L.u, L.v], sp = Math.min(RUN, hyp(L.u - was[0], L.v - was[1]) / dt); F.lsp = (F.lsp || 0) + (sp - (F.lsp || 0)) * Math.min(1, dt * 8); F.at = [L.u, L.v]; }
+  if (F.greet) return kinGreet(F, L, dt);
   // too far, or lost: it catches up in a burst of sparkles
   if (far > KIN_FAR || F.crumbs.length >= 90) {
     const c = F.crumbs[F.crumbs.length - 1] || L;
@@ -17401,7 +17603,9 @@ function stepKinF(F, L, dt) {
   for (const c of F.crumbs) { trail += hyp(c.u - pu, c.v - pv); pu = c.u; pv = c.v; }
   trail += hyp(L.u - pu, L.v - pv);
   if (trail > gap + 2 && F.crumbs.length) {
-    const sp = trail > 44 + gx ? RUN * 1.08 : trail > 22 + gx ? WALK * 1.25 : WALK * 0.85;
+    // (behind a Mini who is only strolling it strolls too, a touch faster the further back it is. At its own pace it
+    // caught up and stopped every few frames, and flickered between walking and standing)
+    const sp = trail > 44 + gx ? RUN * 1.08 : trail > 22 + gx ? WALK * 1.25 : L.moving ? Math.min(WALK * 0.85, Math.max(6, F.lsp * (0.8 + (trail - gap - 2) * 0.12))) : WALK * 0.85;
     F.run = trail > 44 + gx;
     // under its Mini (walking straight down the screen, it's right behind): heel out to one side of the trail
     const c0 = F.crumbs[0], c1 = F.crumbs[1] || L, du = c1.u - c0.u, dv = c1.v - c0.v, dl = hyp(du, dv) || 1;
@@ -18349,13 +18553,14 @@ const hmCv = $('#hmCv');
 // the room as it is in the tower, without the tower's own wall
 const hmSize = () => { const Z = homeSize(Math.ceil(innerWidth / insidePX())); return { ...Z, ox: 0, W: Z.iw }; };
 const hmNight = () => hmPartNow() === 'lights' || lightNow().night > 0.5;
-// the ring round what is picked: a white line hugging its own outline, or its frame if it is a window
+// the ring round what is picked: a white line two pixels wide hugging its own outline, or its frame if it is a window (one
+// pixel was lost against a pale wall)
 function hmRing(g, q) {
   if (!q) return;
-  if (!q.s) { g.strokeStyle = K; g.strokeRect(q.x - 2.5, q.y - 2.5, q.w + 5, q.h + 5); g.strokeStyle = '#ffffff'; g.strokeRect(q.x - 1.5, q.y - 1.5, q.w + 3, q.h + 3); return; }
+  if (!q.s) { g.strokeStyle = K; g.strokeRect(q.x - 3.5, q.y - 3.5, q.w + 7, q.h + 7); g.strokeStyle = '#ffffff'; g.strokeRect(q.x - 2.5, q.y - 2.5, q.w + 5, q.h + 5); g.strokeRect(q.x - 1.5, q.y - 1.5, q.w + 3, q.h + 3); return; }
   const s = q.s, W = s.width, H = s.height;
-  if (!s.ring) { const c = s.ring = canvasOf(W + 4, H + 4), x = c.getContext('2d'), ink = (a, b) => a >= 0 && b >= 0 && a < W && b < H && s.alpha[b * W + a]; for (const [r, col] of [[2, K], [1, '#ffffff']]) { x.fillStyle = col; for (let b = -2; b < H + 2; b++) for (let a = -2; a < W + 2; a++) { if (ink(a, b)) continue; let on = false; for (let v = -r; v <= r && !on; v++) for (let u = -r; u <= r && !on; u++) on = Math.abs(u) + Math.abs(v) <= r && ink(a + u, b + v); if (on) x.fillRect(a + 2, b + 2, 1, 1); } } }
-  g.drawImage(s.ring, q.x - 2, q.y - 2);
+  if (!s.ring) { const c = s.ring = canvasOf(W + 6, H + 6), x = c.getContext('2d'), ink = (a, b) => a >= 0 && b >= 0 && a < W && b < H && s.alpha[b * W + a]; for (const [r, col] of [[3, K], [2, '#ffffff']]) { x.fillStyle = col; for (let b = -3; b < H + 3; b++) for (let a = -3; a < W + 3; a++) { if (ink(a, b)) continue; let on = false; for (let v = -r; v <= r && !on; v++) for (let u = -r; u <= r && !on; u++) on = Math.abs(u) + Math.abs(v) <= r && ink(a + u, b + v); if (on) x.fillRect(a + 3, b + 3, 1, 1); } } }
+  g.drawImage(s.ring, q.x - 3, q.y - 3);
 }
 /* IT MOVES AS YOU DO IT UP (2027-01-01, the microanimations sweep). One thing moves at a time, for under half a second,
    over the home drawn without it (`hmHold`), so a drag never draws a home again either:
@@ -18413,7 +18618,7 @@ function drawRoller(g, x, y, hex) {
 }
 function hmStage() {
   if (!HX.R || $('#homeMaker').hidden) return;
-  const Z = HX.Z, dpr = devicePixelRatio || 1, room = hmCv.parentNode.clientWidth, W = Z.W + 2, H = IH + 2, k = Math.max(1, Math.floor(room * dpr / W)) / dpr, L = lightNow(), dark = hmNight();
+  const Z = HX.Z, dpr = devicePixelRatio || 1, room = hmCv.parentNode.clientWidth, W = Z.W + 2, H = IH + 2, tall = Math.max(innerHeight * 0.42, 150), k = Math.max(1, Math.floor(Math.min(room * dpr / W, tall * dpr / H))) / dpr, L = lightNow(), dark = hmNight();
   if (hmCv.width !== W) { hmCv.width = W; hmCv.height = H; }
   HX.k = k; hmCv.style.width = W * k + 'px'; hmCv.style.height = H * k + 'px';
   const S = HX.shot ||= hmDraw(HX.R), g = hmCv.getContext('2d'), sky = dark && L.night <= 0.5 ? ['#0b1836', '#102044', '#1c2c5c'] : [0, 2, 4].map(i => L.sky[i]), wipe = HX.wipe, fx = HX.fx, D = HX.drag, hand = D && D.moved && D.i && HX.held && HX.held.i === D.i ? HX.held : null;
@@ -18438,7 +18643,20 @@ function hmStage() {
   if (B && B.age > 0 && B.age < 0.5 && q) drawSparkles(g, q.x + q.w / 2, q.y + q.h / 2, B.age, 0.5, hmHue());
   g.restore();
   g.strokeStyle = K; g.strokeRect(0.5, 0.5, W - 1, H - 1);
+  if (!D && !wipe) hmThings(S, k);
 }
+// WHAT IS IN IT, as buttons over the picture, left to right. Tab comes to them once, the arrows go along them, and with one
+// picked the arrows move it (the stage's keys)
+const thingsBox = $('#hmThings'), hmNameOf = (i) => GOODS[i.k].n + (GOODS[i.k].at === 'win' ? ' window' : '');
+function hmThings(S, k) {
+  const key = k + '|' + HX.R.items.indexOf(HX.sel); if (HX.thingsOf === S && thingsBox.key === key) return;
+  HX.thingsOf = S; thingsBox.key = key;
+  const was = thingsBox.contains(document.activeElement), put = [...S.put].sort((a, b) => a.x + a.w / 2 - b.x - b.w / 2), on = HX.sel ? put.findIndex(q => q.i === HX.sel) : -1;
+  thingsBox.style.cssText = `left:${hmCv.offsetLeft}px;top:${hmCv.offsetTop}px;width:${hmCv.offsetWidth}px;height:${hmCv.offsetHeight}px`;
+  thingsBox.innerHTML = put.map((q, n) => `<button type="button" data-thing="${HX.R.items.indexOf(q.i)}" tabindex="${n === Math.max(0, on) ? 0 : -1}" aria-pressed="${n === on}" aria-label="${esc(hmNameOf(q.i))}" style="left:${(q.x + 1) * k}px;top:${(q.y + 1) * k}px;width:${q.w * k}px;height:${q.h * k}px"></button>`).join('');
+  if (was) { const el = thingsBox.children[Math.max(0, on)]; if (el) el.focus({ preventScroll: true }); }
+}
+thingsBox.addEventListener('click', (e) => { const b = e.target.closest('[data-thing]'), i = b && HX.R.items[+b.dataset.thing]; if (!i) return; e.stopPropagation(); buzz('select'); if (HX.sel === i) hmAct('back'); else hmPick(i); });
 // one loop: every frame while something is on its way, ten times a second while what is in the home moves by itself, and
 // not at all when neither is so
 function hmWake() {
@@ -18521,21 +18739,33 @@ function hmPaint(fresh = true) {
   // one of a few is a radio, ringed; what a tap brings in is a button, and never is
   const tile = (id, name, on) => `<button class="opt" type="button" data-put="${id}" ${on === undefined ? `aria-label="Add ${esc(name)}"` : `role="radio" aria-checked="${on}" aria-label="${esc(name)}"`}><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(name)}</span></button>`;
   const grid = (html, one) => `<div class="mk-grid wrap"${one ? ` role="radiogroup" aria-label="${esc(ps.find(p => p[0] === part)[1])}"` : ''}>${html}</div>`;
-  if (part === 'looks') { let one = false; box.innerHTML = '<div class="hm-looks" role="radiogroup" aria-label="Looks">' + hmLooks().map(([k, n]) => { const on = !one && hmKey(hmLookOf(k)) === now; one ||= on; return `<button class="fit" type="button" role="radio" aria-checked="${on}" data-look="${k}" aria-label="${esc(n)}"><span class="hm-look"><canvas aria-hidden="true"></canvas></span><span aria-hidden="true">${esc(n)}</span></button>`; }).join('') + '</div>'; }
+  // the same pictures as are there: only what is ringed changes, and each is drawn again in its place. Written anew at every
+  // tap, they blinked, and VoiceOver lost its place
+  const same = !fresh && box.firstElementChild && box.of === part + (sel ? '+' : ''); box.of = part + (sel ? '+' : '');
+  if (same) { let one = false; for (const b of box.querySelectorAll('[role="radio"]')) { const on = b.dataset.look ? !one && hmKey(hmLookOf(b.dataset.look)) === now : sel ? sel.k === b.dataset.put : HX.R[part][0] === b.dataset.put; if (b.dataset.look) one ||= on; b.setAttribute('aria-checked', String(on)); } }
+  else if (part === 'looks') { let one = false; box.innerHTML = '<div class="hm-looks" role="radiogroup" aria-label="Looks">' + hmLooks().map(([k, n]) => { const on = !one && hmKey(hmLookOf(k)) === now; one ||= on; return `<button class="fit" type="button" role="radio" aria-checked="${on}" data-look="${k}" aria-label="${esc(n)}"><span class="hm-look"><canvas aria-hidden="true"></canvas></span><span aria-hidden="true">${esc(n)}</span></button>`; }).join('') + '</div>'; }
   else if (hmFinish(part)) box.innerHTML = grid(Object.entries(FINISH[part][0]).map(([id, v]) => tile(id, v[0], HX.R[part][0] === id)).join(''), true);
   else box.innerHTML = grid(Object.values(GOODS).filter(g => g.part === part).map(g => tile(g.id, g.n, sel ? sel.k === g.id : undefined)).join(''), !!sel);
   hmHint();
   // the pictures, as many as fit in this frame and the rest in the next ones
-  HX.todo = [...box.querySelectorAll('canvas')].map(c => () => { if (!c.isConnected) return; const b = c.closest('button'); if (b.dataset.look) hmLook(c, b.dataset.look); else hmPicture(c, part, b.dataset.put); });
+  HX.todo = (same && part === 'looks' ? [] : [...box.querySelectorAll('canvas')]).map(c => () => { if (!c.isConnected) return; const b = c.closest('button'); if (b.dataset.look) hmLook(c, b.dataset.look); else hmPicture(c, part, b.dataset.put); });
   const until = performance.now() + (fresh ? 10 : 24); while (HX.todo.length && performance.now() < until) HX.todo.shift()(); if (HX.todo.length) hmWake();
   rowsBack(box, xs, fresh); paintCols($('#hmCols'), hmColsHtml(part), fresh);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } else box.scrollTop = y;
+}
+// a colour a look came in that its own row has no swatch for: its name from any other row, or the palette's nearest (it
+// said Custom, in a home nobody had touched)
+const HM_COLOR = { '#ffe08a': 'Starlight', '#c8d4d6': 'Silver' };
+function hmColorName(hex) {
+  const own = HM_COLOR[hex] || [...Object.values(SHADES).flat(), ...PALETTE].filter(c => c[0] === hex).map(c => c[1])[0]; if (own) return own;
+  const at = (h) => [1, 3, 5].map(n => parseInt(h.slice(n, n + 2), 16)), a = at(hex), far = (c) => at(c[0]).reduce((s, v, n) => s + (v - a[n]) ** 2, 0);
+  return [...PALETTE].sort((p, q) => far(p) - far(q))[0][1];
 }
 // THE DOCK: what is picked and what can be done to it, then its colours; or the colours of the finish you are on
 function hmColsHtml(part) {
   const hue = hmHue();
   const row = (slot, label, set, cur) => {
-    const list = [['', 'Yours', yoursIn(set, hue)], ...SHADES[set].map(([hex, n]) => [hex, n, hex])]; if (cur && !list.some(c => c[0] === cur)) list.splice(1, 0, [cur, 'Custom', cur]);
+    const list = [['', 'Yours', yoursIn(set, hue)], ...SHADES[set].map(([hex, n]) => [hex, n, hex])]; if (cur && !list.some(c => c[0] === cur)) list.splice(1, 0, [cur, hmColorName(cur), cur]);
     return crHtml(label, (list.find(c => c[0] === cur) || list[0])[1], list.map(([v, n, hex], i) => ({ attr: `data-slot="${slot}" data-k="c${slot}" data-v="${v}"`, on: v === cur, hex, name: n, gap: i === 1 })));
   };
   if (hmFinish(part)) {
@@ -18548,8 +18778,11 @@ function hmColsHtml(part) {
     (g.c ? row(1, g.c[0], g.c[1], i.c) : '') + (g.c2 ? row(2, g.c2[0], g.c2[1], i.d) : '');
 }
 function hmFoot() {
-  $('#hmFoot').innerHTML = (HX.asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
+  const f = $('#hmFoot'), html = (HX.asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
     `<button class="pill tight ic" type="button" data-foot="undo" aria-label="Undo"${HX.past.length ? '' : ' disabled'}>${hmIco('undo')}</button><button class="pill go" type="button" data-foot="done">Done</button>`;
+  if (f.laid === html && f.firstElementChild) return;
+  const key = f.contains(document.activeElement) && document.activeElement.dataset.foot; f.laid = html; f.innerHTML = html;
+  const to = HX.asking ? f.querySelector('.ask-sheet') : key && f.querySelector(`[data-foot="${key}"]:not(:disabled)`); if (to) { if (HX.asking) to.tabIndex = -1; to.focus({ preventScroll: true }); }
 }
 // the line under the stage: what a tap does, now
 function hmHint() {
@@ -18630,9 +18863,10 @@ const hmLift = (e) => {
   hmGo(D.y < LINE ? 'wall' : 'floor');
 };
 hmCv.addEventListener('pointerup', hmLift); hmCv.addEventListener('pointercancel', hmLift);
-hmCv.addEventListener('keydown', (e) => {
+$('#hmStage').addEventListener('keydown', (e) => {
   const d = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d && HX.sel) { e.preventDefault(); hmChange(() => hmMove(HX.sel, d[0], d[1])); }
+  else if (d) { e.preventDefault(); const all = [...thingsBox.children], at = all.indexOf(document.activeElement), to = all[(at + (d[0] + d[1] > 0 ? 1 : -1) + all.length) % all.length]; if (to) { for (const b of all) b.tabIndex = b === to ? 0 : -1; to.focus({ preventScroll: true }); } }
   else if ((e.key === 'Delete' || e.key === 'Backspace') && HX.sel) { e.preventDefault(); hmAct('out'); }
 });
 $('#hmTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === HX.tab) return; HX.tab = b.dataset.tab; buzz('select'); hmPaint(); HX.stir = true; hmWake(); });
@@ -18681,10 +18915,13 @@ $('#hmSeg').addEventListener('click', (e) => { const b = e.target.closest('[data
    pane again, so it is the picture that took its place that does it —— */
 const POPS = '.opt,.fit,.cr-sw,.part,.tab,.hm-act,.pill.ic,.top-b';
 addEventListener('click', (e) => {
-  const b = !reduce && e.target.closest && e.target.closest(POPS), box = b && b.parentNode.closest('[id]'); if (!box) return;
+  const b = e.target.closest && e.target.closest(POPS), box = b && b.parentNode.closest('[id]'); if (!box) return;
   const say = JSON.stringify(b.dataset), kind = b.classList[0];
   setTimeout(() => {
     const el = b.isConnected ? b : [...box.querySelectorAll('.' + kind)].find(q => JSON.stringify(q.dataset) === say); if (!el) return;
+    // (the one you were on went with the old pane: its place in the new one is where VoiceOver and a keyboard are still)
+    if (el !== b && (!document.activeElement || document.activeElement === document.body || document.activeElement.matches('.maker'))) el.focus({ preventScroll: true });
+    if (reduce) return;
     el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); clearTimeout(el.popOff); el.popOff = setTimeout(() => el.classList.remove('pop'), 480);
   }, 0);
 }, true);
