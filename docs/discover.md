@@ -4,6 +4,16 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Add yours is on the card (2026-12-31)
+
+**Zoe: "put the add yours on the card for dailies like places".** It was one
+button under the answers. Now every answer's tile has it at its foot, at the
+inset My Circle's cards use (0.9rem), under the answer's own row rather than
+over it, and it swipes with the tile. With no answers yet it is on the empty
+card. Gone once you've answered, as before. The Friday ask is a field to type
+in, so it stays under the answers. "Under the answers there is only Add yours"
+below is history.
+
 ## The daily's swipe is shared (2026-12-30)
 
 My Circle's cards ride the same carousel ([docs/moments.md](moments.md)): the drag, the

@@ -8146,7 +8146,7 @@ button.card-song-play:active { transform: scale(0.9); }
    Drawn as one quote ("combine the carousel design and the quote repost for a
    cleaner design"): the question on the bare paper where a quote's sentence
    goes, the answers under it as the quote's tiles (.card-quoted) in the feed
-   carousel's box (.deck), then Add yours. */
+   carousel's box (.deck), Add yours at each one's foot. */
 .daily-stack {
   position: relative;
   max-width: var(--feed-width);
@@ -8260,6 +8260,10 @@ button.card-song-play:active { transform: scale(0.9); }
 }
 .daily-none p { margin: 0; font-size: 0.92rem; font-weight: 300; line-height: 1.45; text-wrap: balance; }
 .daily-stack .daily-answer { width: 100%; min-height: 52px; margin: 1rem 0 0; font-weight: 700; font-size: 0.95rem; }
+/* On the card, at a place's inset (.home-card-go), under the answer's own row
+   and over the tile's link. */
+.daily-ans .card-quoted > .daily-answer { z-index: 2; order: 3; flex: none; width: auto; margin: 0.35rem 0.9rem 0.9rem; }
+.daily-none:has(> .daily-answer) { align-content: space-between; padding: 1.6rem 0.9rem 0.9rem; }
 .daily-stack .daily-ask { margin-top: 1rem; }
 .daily-stack .daily-ask .daily-answer { margin-top: 0; }
 .daily-stack .daily-ask-field { background: var(--surface); }

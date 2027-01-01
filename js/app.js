@@ -16813,8 +16813,8 @@
      Swipe left for the next, right for the last one. It ENDS, it never loops.
      The face leads every tile, over the picture too, so it holds its place
      from one answer to the next. A tap opens the post. Over the question, how
-     long is left and the bulb that suggests one (openSuggestSheet); under the
-     answers, Add yours until you have, and nothing else. Yesterday was a second
+     long is left and the bulb that suggests one (openSuggestSheet); at each
+     tile's foot, Add yours until you have, and nothing under them. Yesterday was a second
      tab here for a day (Zoe: "remove yesterday").
 
      ONE COMPONENT, three places: Discover (#discover-pair), a daily's own link
@@ -16911,6 +16911,11 @@
     const mine = myAnswer(occ, list);
     const n = list.length;
     const asking = open && !mine && askable(occ);
+    // Add yours is ON the card, every answer's, as a place's button is on its
+    // own (Zoe, 2026-12-31: "put the add yours on the card for dailies like
+    // places"). The Friday ask is a field to type in, so it stays under them.
+    const add = !open || mine || asking ? ''
+      : `<button type="button" class="daily-answer publish-fill">${DAILY_CTA}</button>`;
 
     // Built out of the page, so a picture deep in the stack isn't fetched until
     // the swipe gets near it.
@@ -16935,17 +16940,18 @@
               `<span class="daily-count visually-hidden" aria-live="polite"></span>` +
               `<button type="button" class="daily-step daily-step--next" data-step="1" aria-label="Next answer">${svgIcon('chevron')}</button>` +
             `</div>`
-          : `<div class="daily-none"><p>${open ? 'Nobody’s answered yet. Go first?' : 'This one went by without an answer.'}</p></div>`) +
-        (!open || mine ? '' : asking ? dailyAskEl()
-          : `<button type="button" class="daily-answer publish-fill">${DAILY_CTA}</button>`) +
+          : `<div class="daily-none"><p>${open ? 'Nobody’s answered yet. Go first?' : 'This one went by without an answer.'}</p>${add}</div>`) +
+        (asking ? dailyAskEl() : '') +
       `</section>`;
     const root = box.content.firstElementChild;
     const cards = list.map(dailyAnswerEl);
+    if (add) cards.forEach(el => el.querySelector('.card-quoted').insertAdjacentHTML('beforeend', add));
     if (n) root.querySelector('.daily-deck').prepend(...cards);
     host.replaceChildren(root);
 
     root.querySelector('.daily-idea')?.addEventListener('click', () => leave(openSuggestSheet));
-    root.querySelector('button.daily-answer[type="button"]')?.addEventListener('click', () => leave(() => answerDaily(occ)));
+    root.querySelectorAll('button.daily-answer[type="button"]').forEach(b =>
+      b.addEventListener('click', () => leave(() => answerDaily(occ))));
     wireDailyAsk(root, occ, again);
     if (askFocus && root.querySelector('.daily-ask-field')) root.querySelector('.daily-ask-field').focus({ preventScroll: true });
     askFocus = false;
