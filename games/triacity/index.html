@@ -2974,12 +2974,13 @@ const MARKS = ['None', 'Freckles', 'Moles', 'Beauty mark', 'Vitiligo', 'Birthmar
 const MAKEUP = ['None', 'Liner', 'Wing', 'Lip tint', 'Glam', 'Glitter', 'Gems'];
 const BEARD = ['None', 'Stubble', 'Mustache', 'Goatee', 'Beard'];
 const HAIR = ['Buzz', 'Fade', 'Broccoli', 'Fluffy', 'Curtains', 'Wolf', 'Mullet', 'Shag', 'Butterfly', 'Bob', 'Pixie', 'Waves', 'Sleek', 'Half up', 'Curls', 'Coils', 'Afro', 'Locs', 'Braids', 'Cornrows', 'Bantu knots', 'Bun', 'Slick bun', 'Space buns', 'Pony', 'Pigtails',
-  'Low taper', 'Fringe', 'Edgar', 'French crop', 'Blowout', 'Burst fade', 'Two block', 'Side part', 'Slick back', 'Flow', '360 waves', 'Twists', 'Short locs', 'High top'];
+  'Low taper', 'Fringe', 'Edgar', 'French crop', 'Blowout', 'Burst fade', 'Two block', 'Side part', 'Slick back', 'Flow', '360 waves', 'Twists', 'Short locs', 'High top', 'Braided pixie'];
 // the barbershop's fourteen (2026-12-28) are kept on the end, `was` holds a guessed Mini to the hair it always had,
 // and the maker's row (`order`) puts them with the short cuts, short to long
 HAIR.was = 26;
 HAIR.order = ['Buzz', '360 waves', 'Fade', 'Low taper', 'Burst fade', 'Edgar', 'French crop', 'Fringe', 'Broccoli', 'Blowout', 'Side part', 'Slick back', 'Two block', 'Curtains', 'Fluffy', 'Flow', 'Mullet', 'Wolf', 'High top', 'Twists', 'Short locs'].map(n => HAIR.indexOf(n));
 HAIR.order.push(...HAIR.map((_, i) => i).filter(i => !HAIR.order.includes(i)));
+HAIR.order.splice(HAIR.order.indexOf(HAIR.indexOf('Pixie')) + 1, 0, HAIR.order.pop());   // the Braided pixie, last made, sits by the Pixie
 const HAIR_C = paletted([['#1c1a20', 'Ink'], ['#2e1f1a', 'Espresso'], ['#4a2e20', 'Brunette'], ['#6e3f24', 'Chestnut'], ['#8e3a22', 'Auburn'], ['#b35a2a', 'Copper'], ['#d0702e', 'Ginger'], ['#c98f4a', 'Honey'], ['#e9cf8c', 'Butter'], ['#ece6da', 'Platinum'], ['#f6f4f0', 'White'], ['#b9bec4', 'Silver'], ['#f58ab8', 'Bubblegum'], ['#b0243a', 'Cherry'], ['#a68cf0', 'Lilac'], ['#00c9ce', 'Tria'], ['#3b6fd8', 'Ocean'], ['#8fdcc0', 'Mint']], ['Butter']);
 const DYE = ['None', 'Money piece', 'Skunk', 'Tips', 'Split', 'Peekaboo'];
 const TOP = ['Tee', 'Graphic tee', 'Baby tee', 'Ringer tee', 'Layered tee', 'Tank', 'Cami', 'Hoodie', 'Sweater', 'Stripes', 'Button-up', 'Rugby', 'Jersey', 'Turtleneck', 'Sweater vest', 'Kurta'];
@@ -3227,10 +3228,17 @@ function scalp(hs, x, y, back) {
   const y0 = f[0] + (back ? 2 : 0);
   return (back || side) && y >= y0 ? Math.min(0.8, f[1] + (y - y0) * f[2]) : 0;
 }
+// the Braided pixie's two small braids: from in front they hang behind the ears and over the shoulders, from behind
+// (`back`) they start at the nape, either side of it. Two wide, a tie, then a one-pixel tail
+const BRAID_TIE = 17;
+function pixieBraid(x, y, back) {
+  const i = Math.min(x, MW - 1 - x) - (back ? 7 : 5);             // 0 the outer column, 1 the inner
+  return y >= (back ? 12 : 11) && y <= BRAID_TIE + 2 && (i === 0 || i === 1) && !(y === BRAID_TIE + 2 && i === 1);
+}
 function hairBack(L, x, y) {
   const hs = L.hs, ax = Math.abs(x + 0.5 - 12), n = (s) => hash(x, y, s);
   switch (hs) {
-    case 'Buzz': case 'Fade': case 'Broccoli': case 'Pixie': case 'Cornrows': case 'Slick bun': return false;
+    case 'Buzz': case 'Fade': case 'Broccoli': case 'Pixie': case 'Braided pixie': case 'Cornrows': case 'Slick bun': return false;
     case 'Low taper': case 'Fringe': case 'Edgar': case 'French crop': case 'Blowout': case 'Side part': case '360 waves': case 'Twists': case 'High top': return false;
     case 'Two block': return HM(x, y) && y <= 8;
     case 'Slick back': return HM(x, y) && y <= 10;
@@ -3306,6 +3314,10 @@ function hairFront(L, x, y) {
       || ((x >= 5 && x <= 7 || x >= 16 && x <= 18) && y >= 13 && y <= 23 && Math.abs((x <= 7 ? 6 : 17) + Math.round(Math.sin(y * 0.9) * 0.8) - x) <= 1);
     case 'Bob': return (h && y <= 6 && !(y === 6 && hash(x, 6, 3) > 0.7)) || (y === 7 && x === 11) || (side && x >= 5 && x <= 18 && y <= 13) || ((x === 4 || x === 19) && y === 13);
     case 'Pixie': return crown || (y === 4 && x >= 6 && x <= 14) || (y === 5 && x >= 6 && x <= 10) || (y === 6 && x >= 6 && x <= 7) || (side && h && y <= 8);
+    case 'Braided pixie':
+      // a choppy crown, the fringe swept long to one side in pieces, a wisp before each ear; the braids are pixieBraid's
+      return crown || (up && y === -1 && (x === 9 || x === 12 || x === 13)) || (h && y === 4 && x >= 6 && x <= 15) || (y === 5 && x >= 6 && x <= 12 && x !== 11) || (y === 6 && (x <= 8 && x >= 6 || x === 10))
+        || (side && h && y <= 8) || ((x === 6 || x === 17) && y === 9);
     case 'Sleek': return crown || (part(1, 1.6) && y <= 6) || (side && x >= 5 && x <= 18 && y <= 13) || ((x === 6 || x === 7 || x === 16 || x === 17) && y >= 13 && y <= 24);
     case 'Half up': return crown || (part(1, 1.5) && y <= 6) || (side && x >= 5 && x <= 18 && y <= 13) || ((x === 6 || x === 7 || x === 16 || x === 17) && y >= 13 && y <= 22) || (up && inE(x, y, 12, -1.3, 2.6, 2));
     case 'Curls': return (inE(x, y, 12, 7.4, 8.6, 8.4) && y <= 5) || (y === 6 && x >= 6 && x <= 17 && (x + Math.floor(hash(x, 0, 3) * 2)) % 2 === 0) || (side && inE(x, y, 12, 7.4, 8.6, 8.4) && y <= 12);
@@ -3407,6 +3419,10 @@ function miniPixels(m, pose = 'stand') {
     // locs are ropes, one lit and one shaded column about; braids a diagonal plait
     if (L.hs === 'Locs' && y >= 4) return x % 2 ? tone(c, -0.3) : (y % 3 === 0 ? tone(c, 0.16) : c);
     if (L.hs === 'Braids' && y >= 10) { const d = (y * 2 + x) % 3; return d === 0 ? tone(c, -0.26) : d === 1 ? tone(c, 0.12) : c; }
+    if (L.hs === 'Braided pixie' && pixieBraid(x, y, P.includes('back'))) {
+      const s = mod(y, 3), o = Math.min(x, W - 1 - x) % 2;           // a strand over, a strand under, the gap between
+      return y === BRAID_TIE ? '#e8e0d0' : s === 2 ? tone(c, -0.34) : s === o ? tone(c, 0.18) : tone(c, -0.08);
+    }
     if (L.hs === 'Cornrows' && y <= 7) return x % 2 ? tone(c, -0.38) : (y % 2 ? c : tone(c, 0.16));
     // short twists and locs are roped from the root; 360 waves are rings out from the crown; slicked hair is combed lines
     if (L.hs === 'Twists' || L.hs === 'Short locs') return x % 2 ? tone(c, -0.32) : (mod(y, 3) === 0 ? tone(c, 0.2) : c);
@@ -3419,6 +3435,7 @@ function miniPixels(m, pose = 'stand') {
     return c;
   };
   const hcol = (x, y) => hcolOf(hc, x, y);
+  const braids = (back) => { for (let y = 11; y <= BRAID_TIE + 2; y++) for (let x = 0; x < W; x++) if (pixieBraid(x, y, back)) set(x, y, hcol(x, y)); };
 
   /* 1, BEHIND: a wheelchair's push handles, the hair at the back, a backpack */
   dy = UP;
@@ -3962,6 +3979,7 @@ function miniPixels(m, pose = 'stand') {
       set(x, y, c);
     }
     if (L.hs === 'Pony') set(17, 3, '#e8e0d0');
+    if (L.hs === 'Braided pixie' && !P.includes('back')) braids(false);
   }
   /* 16, FACE JEWELRY (2026-12-16), after the facial hair and the fringe so neither hides it: a septum ring had
      sat on the mouth's top row and read as teeth, a nose ring ran into a smile's corner, and a bindi under any
@@ -4209,7 +4227,7 @@ function miniPixels(m, pose = 'stand') {
           set(x, y, L.hairHidden ? L.hatc : hairPx(x, y));
         } else if (!inHead && (k === 'mark' || k === 'beard') && y <= 16) { const c0 = cur; cur = rFace; set(x, y, skin); cur = c0; }
       }
-      if (!L.hairHidden) { for (let y = 8; y < 30; y++) for (let x = 0; x < W; x++) if (hairBack(L, x, y)) set(x, y, hcol(x, y)); }
+      if (!L.hairHidden) { for (let y = 8; y < 30; y++) for (let x = 0; x < W; x++) if (hairBack(L, x, y)) set(x, y, hcol(x, y)); if (L.hs === 'Braided pixie') braids(true); }
     } else {
       if (turn) {
         shift([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ['mark', 'beard'], 1);
@@ -4305,7 +4323,7 @@ function tinyPixels(m, pose = 'stand') {
   const { skin, hc, hs } = L, base = String(pose).split('+')[0];
   const lift = L.chair ? -1 : base === 'walk0' ? 0 : base === 'walk1' ? 1 : -1;
   const len = { Buzz: 2, Fade: 2, Broccoli: 2, Fluffy: 4, Curtains: 4, Wolf: 6, Mullet: 6, Shag: 6, Butterfly: 8, Bob: 5, Pixie: 3, Waves: 9, Sleek: 9, 'Half up': 8, Curls: 5, Coils: 3, Afro: 5, Locs: 9, Braids: 10, Cornrows: 3, 'Bantu knots': 3, Bun: 3, 'Slick bun': 2, 'Space buns': 3, Pony: 3, Pigtails: 3,
-    'Two block': 3, 'Slick back': 1, Flow: 4, 'Short locs': 5 }[hs] || 2;
+    'Two block': 3, 'Slick back': 1, Flow: 4, 'Short locs': 5, 'Braided pixie': 5 }[hs] || 2;
   dy = L.chair ? 1 : 0;
   // the body: arms, the top, the layer
   const tc = L.tc, oc = L.oc, out = L.outer !== 'None', vest = L.outer === 'Puffer vest';
@@ -4379,7 +4397,7 @@ function tinyPixels(m, pose = 'stand') {
     if (hs === 'Cornrows') for (let x = 2; x <= 7; x += 2) { set(x, 0, tone(hc, -0.35)); set(x, 1, tone(hc, -0.35)); }
     if (hs === 'Buzz' || hs === 'Fade' || hs === 'Broccoli') { set(1, 2, mix(hc, skin, 0.5)); set(8, 2, mix(hc, skin, 0.5)); if (hs === 'Buzz') for (let x = 2; x <= 7; x++) set(x, 0, mix(hc, skin, 0.25)); }
     if (hs === 'Broccoli' || hs === 'Coils') { set(2, -1, hc); set(4, -1, hc); set(5, -1, hc); set(7, -1, hc); }
-    if (['Fluffy', 'Wolf', 'Shag', 'Bob', 'Curls', 'Mullet', 'Pixie'].includes(hs)) for (let x = 2; x <= 7; x++) if (hs === 'Bob' || hs === 'Shag' || (x + (hs === 'Curls' ? 1 : 0)) % 2 === 0 || x === 2 || x === 7) set(x, 3, hc);
+    if (['Fluffy', 'Wolf', 'Shag', 'Bob', 'Curls', 'Mullet', 'Pixie', 'Braided pixie'].includes(hs)) for (let x = 2; x <= 7; x++) if (hs === 'Bob' || hs === 'Shag' || (x + (hs === 'Curls' ? 1 : 0)) % 2 === 0 || x === 2 || x === 7) set(x, 3, hc);
     if (hs === 'Fluffy' || hs === 'Wolf') { set(3, -1, hc); set(6, -1, hc); }
     if (['Curtains', 'Waves', 'Butterfly', 'Sleek', 'Half up'].includes(hs)) { set(2, 3, hc); set(3, 3, hc); set(6, 3, hc); set(7, 3, hc); }
     // the barbershop's: faded sides, then what tells each apart at this size
@@ -4396,7 +4414,7 @@ function tinyPixels(m, pose = 'stand') {
       if (hs === 'Burst fade') for (let x = 3; x <= 6; x++) set(x, -1, hc);
       if (hs === 'Two block' || hs === 'Side part') for (let x = 4; x <= 6; x++) set(x, -1, hc);
     }
-    if (!FADES[hs] && !['Buzz', 'Fade', 'Broccoli', 'Cornrows'].includes(hs)) for (let y = 3; y <= 2 + len; y++) { const c = y >= 6 && L.dye === 'Tips' ? c2 : (hs === 'Braids' || hs === 'Locs') && y >= 7 && y % 2 ? tone(hc, -0.2) : hc; set(1, y, c); set(8, y, L.dye === 'Split' || L.dye === 'Money piece' && y <= 5 ? c2 : c); }
+    if (!FADES[hs] && !['Buzz', 'Fade', 'Broccoli', 'Cornrows'].includes(hs)) for (let y = 3; y <= 2 + len; y++) { const c = y >= 6 && L.dye === 'Tips' ? c2 : ((hs === 'Braids' || hs === 'Locs') && y >= 7 || hs === 'Braided pixie' && y >= 4) && y % 2 ? tone(hc, -0.2) : hc; set(1, y, c); set(8, y, L.dye === 'Split' || L.dye === 'Money piece' && y <= 5 ? c2 : c); }
     if (L.dye === 'Money piece') { set(2, 3, c2); set(7, 3, c2); }
     if (hs === 'Mullet') { set(1, 6, hc); set(8, 6, hc); set(1, 7, hc); set(8, 7, hc); }
     if (hs === 'Afro') for (let y = 3; y <= 4; y++) { set(0, y, hc); set(9, y, hc); }

@@ -23,6 +23,15 @@ corners, and both makers, being paper, step in whole. The dock's rule is as wide
 as the maker, not the window, so it never runs through the clock. CyberDefense
 keeps its strip. Needs a new binary; on an older one the strip stays.
 
+## The Braided pixie (2026-12-31)
+
+Zoe: "add a mini haircut, a kiind of pixie with dual small braids on the back
+sides". A choppy pixie with a side-swept fringe and two small braids, each with
+a tie. `pixieBraid` is where they hang: behind the ears and onto the shoulders
+from in front, either side of the nape from behind. The plait and the tie are
+coloured in `hcolOf`, so a dye keeps both. Last in `HAIR`, moved beside the
+Pixie in `HAIR.order`.
+
 ## The barbershop's fourteen (2026-12-28)
 
 Zoe: "add more trending and gen z mens haircuts to minis". Fourteen new hair
