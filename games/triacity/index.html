@@ -3012,7 +3012,13 @@ const MOUTH = ['Soft', 'Smile', 'Grin', 'Braces', 'Smirk', 'Open', 'Pout', 'Full
 const BLUSH = ['None', 'Soft', 'Rosy'];
 const MARKS = ['None', 'Freckles', 'Moles', 'Beauty mark', 'Vitiligo', 'Birthmark', 'Scar', 'Smile lines'];
 const MAKEUP = ['None', 'Liner', 'Wing', 'Lip tint', 'Glam', 'Glitter', 'Gems'];
-const BEARD = ['None', 'Stubble', 'Mustache', 'Goatee', 'Beard'];
+const BEARD = ['None', 'Stubble', 'Mustache', 'Goatee', 'Beard',
+  'Pencil mustache', 'Handlebar', 'Horseshoe', 'Soul patch', 'Van Dyke', 'Circle beard', 'Chin strap', 'Sideburns', 'Mutton chops', 'Boxed beard', 'Long beard'];
+// on the end (2027-01-01), `was` for a guessed Mini, and the maker's row runs lips, chin, cheeks, full
+BEARD.was = 5;
+BEARD.order = ['None', 'Stubble', 'Pencil mustache', 'Mustache', 'Handlebar', 'Horseshoe', 'Soul patch', 'Goatee', 'Van Dyke', 'Circle beard', 'Chin strap', 'Sideburns', 'Mutton chops', 'Boxed beard', 'Beard', 'Long beard'].map(n => BEARD.indexOf(n));
+// the ones with hair over the lip, which the mouth steps down for
+const LIP_HAIR = ['Mustache', 'Goatee', 'Beard', 'Pencil mustache', 'Handlebar', 'Horseshoe', 'Van Dyke', 'Circle beard', 'Boxed beard', 'Long beard'];
 const HAIR = ['Buzz', 'Fade', 'Broccoli', 'Fluffy', 'Curtains', 'Wolf', 'Mullet', 'Shag', 'Butterfly', 'Bob', 'Pixie', 'Waves', 'Sleek', 'Half up', 'Curls', 'Coils', 'Afro', 'Locs', 'Braids', 'Cornrows', 'Bantu knots', 'Bun', 'Slick bun', 'Space buns', 'Pony', 'Pigtails',
   'Low taper', 'Fringe', 'Edgar', 'French crop', 'Blowout', 'Burst fade', 'Two block', 'Side part', 'Slick back', 'Flow', '360 waves', 'Twists', 'Short locs', 'High top', 'Braided pixie',
   'Shaved', 'Crew cut', 'Ivy League', 'Comb over', 'Brushed back', 'Tapered afro', 'Faux hawk', 'Undercut', 'Quiff', 'Pompadour'];
@@ -3999,7 +4005,7 @@ function miniPixels(m, pose = 'stand') {
   const tint = L.makeup === 'Lip tint' || L.makeup === 'Glam';
   const lip = tint ? mix(skin, '#c0304a', 0.62) : mix(skin, '#a8323e', 0.42), dark = '#3a1418', tongue = '#e46a7e';
   // the mouth a row down under a mustache, and under a septum ring, which hangs where a mouth's top row was
-  const my = L.beard === 'Mustache' || L.beard === 'Goatee' || L.beard === 'Beard' || L.piercing === 'Septum' ? 1 : 0;
+  const my = LIP_HAIR.includes(L.beard) || L.piercing === 'Septum' ? 1 : 0;
   const MO = { Soft: [[11, 13, lip], [12, 13, lip]], Smile: [[10, 12, lip], [13, 12, lip], [11, 13, lip], [12, 13, lip]],
     Grin: [[10, 12, dark], [11, 12, white], [12, 12, white], [13, 12, dark], [11, 13, dark], [12, 13, dark]],
     Braces: [[10, 12, dark], [11, 12, '#dfe6e9'], [12, 12, '#9aa4aa'], [13, 12, dark], [11, 13, dark], [12, 13, dark]],
@@ -4028,9 +4034,24 @@ function miniPixels(m, pose = 'stand') {
     const bc = tone(hc, -0.08), stub = mix(skin, hc, lum(skin) < 0.45 ? 0.18 : 0.26);
     if (L.beard === 'Stubble') { for (let y = 11; y <= 14; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (x + y) % 2 === 0 && !(y >= 12 && x >= 10 && x <= 13 && y <= 13) && (y >= 13 || x <= 7 || x >= 16)) set(x, y, stub); }
     else {
-      box(10, 12, 13, 12, bc);
-      if (L.beard === 'Goatee') box(10, 14, 13, 14, bc);
-      if (L.beard === 'Beard') { for (let y = 9; y <= 14; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (y >= 13 || x <= 7 || x >= 16 || (y === 12)) && !(y === 13 && x >= 11 && x <= 12)) set(x, y, hcol(x, y + 20)); box(9, 15, 14, 15, bc); }
+      const B = L.beard, lip = () => box(10, 12, 13, 12, bc);
+      const full = () => { for (let y = 9; y <= 14; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (y >= 13 || x <= 7 || x >= 16 || (y === 12)) && !(y === 13 && x >= 11 && x <= 12)) set(x, y, hcol(x, y + 20)); box(9, 15, 14, 15, bc); };
+      // the face's own outline, `from` a row down to the chin
+      const jaw = (from, to, c) => { for (let y = from; y <= to; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (!inFace(x - 1, y) || !inFace(x + 1, y) || !inFace(x, y + 1))) set(x, y, c); };
+      if (B === 'Mustache') lip();
+      if (B === 'Goatee') { lip(); box(10, 14, 13, 14, bc); }
+      if (B === 'Beard') { lip(); full(); }
+      if (B === 'Pencil mustache') for (const x of [9, 10, 11]) both(x, 12, mix(skin, hc, 0.55));
+      if (B === 'Handlebar') { box(9, 12, 14, 12, bc); both(8, 12, bc); both(7, 11, bc); }
+      if (B === 'Horseshoe') { lip(); for (let y = 12; y <= 14; y++) both(9, y, bc); }
+      if (B === 'Soul patch') box(11, 14, 12, 14, bc);
+      if (B === 'Van Dyke') { box(9, 12, 14, 12, bc); box(11, 14, 12, 15, bc); }
+      if (B === 'Circle beard') { lip(); both(9, 12, bc); both(9, 13, bc); box(9, 14, 14, 14, bc); box(10, 15, 13, 15, bc); }
+      if (B === 'Chin strap') jaw(10, 15, bc);
+      if (B === 'Sideburns') for (let y = 7; y <= 11; y++) both(6, y, bc);
+      if (B === 'Mutton chops') for (let y = 8; y <= 13; y++) for (let x = 6; x <= (y < 11 ? 6 : y < 12 ? 7 : 9); x++) if (inFace(x, y)) both(x, y, hcol(x, y + 20));
+      if (B === 'Boxed beard') { const soft = mix(skin, hc, 0.7); lip(); jaw(10, 14, soft); for (let x = 6; x <= 17; x++) if (inFace(x, 14) && x !== 11 && x !== 12) set(x, 14, soft); box(10, 14, 13, 14, soft); }
+      if (B === 'Long beard') { lip(); full(); box(8, 15, 15, 15, (x, y) => hcol(x, y + 20)); box(9, 16, 14, 16, (x, y) => hcol(x, y + 20)); box(10, 17, 13, 17, bc); box(11, 18, 12, 18, bc); }
     }
   }
   /* 15, THE HAIR IN FRONT */
@@ -4447,10 +4468,20 @@ function tinyPixels(m, pose = 'stand') {
   if (L.blush !== 'None') { set(2, 5, mix(skin, '#ff6f86', 0.4)); set(7, 5, mix(skin, '#ff6f86', 0.4)); }
   if (L.mouth === 'Grin' || L.mouth === 'Open' || L.mouth === 'Braces') { set(4, 5, '#3a1418'); set(5, 5, '#3a1418'); }
   else if (L.mouth === 'Smile') set(5, 5, tone(skin, -0.35));
-  if (L.beard === 'Beard') { for (let x = 3; x <= 6; x++) set(x, 6, hc); both(2, 5, hc); set(4, 5, hc); set(5, 5, hc); }
-  if (L.beard === 'Mustache' || L.beard === 'Goatee') { set(4, 5, hc); set(5, 5, hc); }
-  if (L.beard === 'Goatee') { set(4, 6, hc); set(5, 6, hc); }
-  if (L.beard === 'Stubble') { set(3, 6, mix(skin, hc, 0.35)); set(5, 6, mix(skin, hc, 0.35)); }
+  const B = L.beard;
+  if (B === 'Beard' || B === 'Long beard') { for (let x = 3; x <= 6; x++) set(x, 6, hc); both(2, 5, hc); set(4, 5, hc); set(5, 5, hc); }
+  if (B === 'Long beard') { set(4, 7, hc); set(5, 7, hc); }
+  if (B === 'Boxed beard') { for (let x = 3; x <= 6; x++) set(x, 6, mix(skin, hc, 0.7)); both(2, 5, mix(skin, hc, 0.7)); }
+  if (['Mustache', 'Goatee', 'Handlebar', 'Horseshoe', 'Van Dyke', 'Circle beard', 'Boxed beard'].includes(B)) { set(4, 5, hc); set(5, 5, hc); }
+  if (B === 'Handlebar') both(3, 5, hc);
+  if (B === 'Horseshoe') both(3, 6, hc);
+  if (B === 'Goatee' || B === 'Van Dyke' || B === 'Circle beard') { set(4, 6, hc); set(5, 6, hc); }
+  if (B === 'Soul patch') set(4, 6, hc);
+  if (B === 'Pencil mustache') { set(4, 5, mix(skin, hc, 0.55)); set(5, 5, mix(skin, hc, 0.55)); }
+  if (B === 'Chin strap') { for (let x = 3; x <= 6; x++) set(x, 6, hc); both(2, 4, hc); both(2, 5, hc); }
+  if (B === 'Sideburns' || B === 'Mutton chops') both(2, 4, hc);
+  if (B === 'Mutton chops') { both(2, 5, hc); both(3, 5, hc); }
+  if (B === 'Stubble') { set(3, 6, mix(skin, hc, 0.35)); set(5, 6, mix(skin, hc, 0.35)); }
   if (L.glasses === 'Shades') { for (const x of [2, 3, 4, 5, 6, 7]) set(x, 4, '#141a20'); }
   else if (L.glasses !== 'None') { set(2, 4, '#2a2226'); set(4, 4, '#2a2226'); set(5, 4, '#2a2226'); set(7, 4, '#2a2226'); }
   if (L.piercing === 'Bindi') set(4, 3, '#c8283c');

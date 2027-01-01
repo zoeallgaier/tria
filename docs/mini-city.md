@@ -4,6 +4,13 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Facial hair, sixteen choices (2027-01-01)
+
+Zoe: "add more facial hair mini options". On the end of `BEARD`: Pencil mustache, Handlebar, Horseshoe, Soul patch,
+Van Dyke, Circle beard, Chin strap, Sideburns, Mutton chops, Boxed beard, Long beard. `BEARD.order` is the maker's
+row, `BEARD.was` (5) keeps a guessed Mini as it was. A style with hair over the lip goes in `LIP_HAIR`, so the mouth
+steps down. Each has a line in the little Mini too.
+
 ## Inside Mini Heights (2026-12-31)
 
 Zoe: "deep research tiny tower mechanics and create a scrollable view of everyone's

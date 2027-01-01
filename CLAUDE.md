@@ -235,6 +235,7 @@ The bullets below are what to know before you open it.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).
 - **No Santa hat on Minis or Kin** (2026-12-28): its place in `HAT` is kept (`gone`, `keptIx`); new options only go on the end.
 - **Fourteen barbershop cuts** (2026-12-28): Low taper to High top, on the end of `HAIR`, shown by `HAIR.order`; a fade is a line in `FADES`. Then the Braided pixie (`pixieBraid`) and ten classic cuts, Shaved to Pompadour (both 2026-12-31).
+- **Sixteen facial hair choices** (2027-01-01, were five): on the end of `BEARD`, shown by `BEARD.order`; `LIP_HAIR` steps the mouth down.
 - **Outfits** (2026-12-22): the Mini maker's hanger, up to twelve saved outfits on
   your home (`home.outfits`, `rackHtml`); needs `outfits.sql` (`Store.outfitsReady`).
   No Shuffle in either maker since the same day.
