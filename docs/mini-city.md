@@ -29,7 +29,7 @@ says where you are.
   and how far down it (d: 0 at the buildings' feet, more toward you, less behind), `xOf` and `dOf` read it back, `scrS` puts
   it on the screen. Walking, Kin, taps and the animals never knew.
 - **The art** is the same models traced from the front (`frontSteps`), in slabs so no frame waits; Mini Heights a storey at
-  a time (`towerSteps`). `renderISteps`, the isometric tracer, is kept for `gen-daily-box.js` and the charms alone.
+  a time (`towerSteps`). `renderISteps`, the isometric tracer, is kept for `gen-daily-box.js` alone.
 - **The ground** is baked in tiles as you come to it (`groundTile`), and the far country is three layers behind it that
   move slower the further off they are (`farTile`, 0.12, 0.3, 0.55), by whole pixels.
 - **Birds fly side on** (`BIRD_ART`, two beats each). The ones drawn from above are gone.
