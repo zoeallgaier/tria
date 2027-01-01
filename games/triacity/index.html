@@ -4035,7 +4035,10 @@ function miniPixels(m, pose = 'stand') {
     if (L.beard === 'Stubble') { for (let y = 11; y <= 14; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (x + y) % 2 === 0 && !(y >= 12 && x >= 10 && x <= 13 && y <= 13) && (y >= 13 || x <= 7 || x >= 16)) set(x, y, stub); }
     else {
       const B = L.beard, lip = () => box(10, 12, 13, 12, bc);
-      const full = () => { for (let y = 9; y <= 14; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (y >= 13 || x <= 7 || x >= 16 || (y === 12)) && !(y === 13 && x >= 11 && x <= 12)) set(x, y, hcol(x, y + 20)); box(9, 15, 14, 15, bc); };
+      // what hangs below the chin (rows 15 on) is past the face the turn shifts within, so it steps over here,
+      // and from behind it is never drawn (2027-01-01, a turned beard left a bare band)
+      const under = (x0, y0, x1, y1, c) => { if (P.includes('back')) return; const t = P.includes('turn') ? 1 : 0; box(x0 + t, y0, x1 + t, y1, typeof c === 'function' ? (x, y) => c(x - t, y) : c); };
+      const full = () => { for (let y = 9; y <= 14; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (y >= 13 || x <= 7 || x >= 16 || (y === 12)) && !(y === 13 && x >= 11 && x <= 12)) set(x, y, hcol(x, y + 20)); under(9, 15, 14, 15, bc); };
       // the face's own outline, `from` a row down to the chin
       const jaw = (from, to, c) => { for (let y = from; y <= to; y++) for (let x = 6; x <= 17; x++) if (inFace(x, y) && (!inFace(x - 1, y) || !inFace(x + 1, y) || !inFace(x, y + 1))) set(x, y, c); };
       if (B === 'Mustache') lip();
@@ -4045,13 +4048,13 @@ function miniPixels(m, pose = 'stand') {
       if (B === 'Handlebar') { box(9, 12, 14, 12, bc); both(8, 12, bc); both(7, 11, bc); }
       if (B === 'Horseshoe') { lip(); for (let y = 12; y <= 14; y++) both(9, y, bc); }
       if (B === 'Soul patch') box(11, 14, 12, 14, bc);
-      if (B === 'Van Dyke') { box(9, 12, 14, 12, bc); box(11, 14, 12, 15, bc); }
-      if (B === 'Circle beard') { lip(); both(9, 12, bc); both(9, 13, bc); box(9, 14, 14, 14, bc); box(10, 15, 13, 15, bc); }
+      if (B === 'Van Dyke') { box(9, 12, 14, 12, bc); box(11, 14, 12, 14, bc); under(11, 15, 12, 15, bc); }
+      if (B === 'Circle beard') { lip(); both(9, 12, bc); both(9, 13, bc); box(9, 14, 14, 14, bc); under(10, 15, 13, 15, bc); }
       if (B === 'Chin strap') jaw(10, 15, bc);
       if (B === 'Sideburns') for (let y = 7; y <= 11; y++) both(6, y, bc);
       if (B === 'Mutton chops') for (let y = 8; y <= 13; y++) for (let x = 6; x <= (y < 11 ? 6 : y < 12 ? 7 : 9); x++) if (inFace(x, y)) both(x, y, hcol(x, y + 20));
       if (B === 'Boxed beard') { const soft = mix(skin, hc, 0.7); lip(); jaw(10, 14, soft); for (let x = 6; x <= 17; x++) if (inFace(x, 14) && x !== 11 && x !== 12) set(x, 14, soft); box(10, 14, 13, 14, soft); }
-      if (B === 'Long beard') { lip(); full(); box(8, 15, 15, 15, (x, y) => hcol(x, y + 20)); box(9, 16, 14, 16, (x, y) => hcol(x, y + 20)); box(10, 17, 13, 17, bc); box(11, 18, 12, 18, bc); }
+      if (B === 'Long beard') { lip(); full(); under(8, 15, 15, 15, (x, y) => hcol(x, y + 20)); under(9, 16, 14, 16, (x, y) => hcol(x, y + 20)); under(10, 17, 13, 17, bc); under(11, 18, 12, 18, bc); }
     }
   }
   /* 15, THE HAIR IN FRONT */
@@ -4292,7 +4295,7 @@ function miniPixels(m, pose = 'stand') {
     const hairPx = (x, y) => { const thin = scalp(L.hs, x, y, true); return thin ? mix(L.hs === '360 waves' ? hcol(x, y) : hc, skin, thin) : hcol(x, y); };
     const shift = (rows, kinds, by) => {
       const moved = [];
-      for (const y of rows) for (let x = 0; x < W; x++) { const k = kindAt(x, y); if (kinds.includes(k)) moved.push([x, y, px[at(x, y)], reg[at(x, y)]]); }
+      for (const y of rows) for (let x = 0; x < W; x++) { const k = kindAt(x, y); if (kinds.includes(k) && !(k === 'beard' && y > 14)) moved.push([x, y, px[at(x, y)], reg[at(x, y)]]); }
       for (const [x, y] of moved) { px[at(x, y)] = skin; reg[at(x, y)] = rFace; }
       for (const [x, y, c, r] of moved) { const xx = x + by, k = kindAt(xx, y); if (xx >= 0 && xx < W && inFace(xx, y) && (k === 'skin' || k === 'mark')) { px[at(xx, y)] = c; reg[at(xx, y)] = r; } }
     };
@@ -4478,9 +4481,10 @@ function tinyPixels(m, pose = 'stand') {
   if (B === 'Goatee' || B === 'Van Dyke' || B === 'Circle beard') { set(4, 6, hc); set(5, 6, hc); }
   if (B === 'Soul patch') set(4, 6, hc);
   if (B === 'Pencil mustache') { set(4, 5, mix(skin, hc, 0.55)); set(5, 5, mix(skin, hc, 0.55)); }
-  if (B === 'Chin strap') { for (let x = 3; x <= 6; x++) set(x, 6, hc); both(2, 4, hc); both(2, 5, hc); }
-  if (B === 'Sideburns' || B === 'Mutton chops') both(2, 4, hc);
-  if (B === 'Mutton chops') { both(2, 5, hc); both(3, 5, hc); }
+  // down the sides they stay under the eyes' row, and soft beside it, or they run into the eyes
+  if (B === 'Chin strap') { for (let x = 3; x <= 6; x++) set(x, 6, hc); both(2, 5, hc); }
+  if (B === 'Sideburns') both(2, 4, mix(skin, hc, 0.55));
+  if (B === 'Mutton chops') { both(2, 4, mix(skin, hc, 0.55)); both(2, 5, hc); both(3, 6, hc); }
   if (B === 'Stubble') { set(3, 6, mix(skin, hc, 0.35)); set(5, 6, mix(skin, hc, 0.35)); }
   if (L.glasses === 'Shades') { for (const x of [2, 3, 4, 5, 6, 7]) set(x, 4, '#141a20'); }
   else if (L.glasses !== 'None') { set(2, 4, '#2a2226'); set(4, 4, '#2a2226'); set(5, 4, '#2a2226'); set(7, 4, '#2a2226'); }
