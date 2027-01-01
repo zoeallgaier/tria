@@ -7,8 +7,9 @@ and Zoe's words; within a section, later notes override earlier ones, and
 ## The suggestion box by the sundial (2026-12-31)
 
 Zoe: "put the suggestion box by the sundial on the city". `suggestO`, at
-`SUGGEST_AT`, on the open stone before the dial (beside the Newsstand, its first
-spot, the kiosk hid it). In Tria's teal, a ? on its front, a slip in its lid.
+`SUGGEST_AT`, on the open stone between the Café and the dial (later that day:
+"put the daily suggestion box between the cafe and the sundial"; it stood before
+the dial, and beside the Newsstand, its first spot, the kiosk hid it). In Tria's teal, a ? on its front, a slip in its lid.
 Near it A says Suggest; that or a tap opens Suggest a daily over the city
 (`{cd: go, to: suggest}`), or the daily's sheet where nobody can suggest. It has
 no round sign over it: it says what it is. **The daily's face is traced from this

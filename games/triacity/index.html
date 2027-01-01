@@ -4789,9 +4789,10 @@ const COMMONS_AT = { name: 'The Commons', small: 'Activities', sub: 'The town pa
   go: [['activities', 'See activities']], ink: '#3f8a2e', icon: 'tree', u: FOUNTAIN.cu, v: FOUNTAIN.cv, badge: [0, 0, 86] };
 const SUNDIAL = { name: 'The Sundial', small: 'Today’s daily', sub: 'Answer today’s question.',
   go: [['daily', 'Today’s daily']], ink: '#c99a2e', icon: 'sun', u: PLAZA.cu, v: PLAZA.cv, badge: [0, 0, 64] };
-// (on the open stone before the dial, clear of the walks round it and of the kiosks, which hide what is behind them)
+// (on the open stone between the Café and the dial, clear of the walks round it and of the kiosks, which hide what
+// is behind them. Zoe, 2026-12-31: "put the daily suggestion box between the cafe and the sundial")
 const SUGGEST_AT = { name: 'The Suggestion Box', small: 'Suggest a daily', sub: 'Ask something everyone could answer.',
-  go: [['suggest', 'Suggest a daily']], u: PLAZA.cu + 30, v: PLAZA.cv + 100 };
+  go: [['suggest', 'Suggest a daily']], u: PLAZA.cu - 121, v: PLAZA.cv + 45 };
 const FLIGHT_AT = { name: 'The Sunbird', small: 'A solar plane', sub: 'It flies in and out all day. Place takes are in the airport.', go: [['places', 'See places']] };
 const MEADOW_AT = { name: 'The Wind Meadow', small: 'Wind turbines', sub: 'They power Mini City, along with the sun.' };
 const BOT_AT = {
