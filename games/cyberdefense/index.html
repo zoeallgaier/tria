@@ -1032,19 +1032,26 @@ function tree(u, v, z, cu, cv, r, h, s) {
    trace casts each screen pixel's view ray through that grid, turned by the piece's heading, so
    a turned piece keeps flat faces: each face is one model face with one world normal, which
    picks its ramp step. Tops take step 3; sides take 2 when they face the light, 1 when not. */
-function voxelize(model, R, Z, h = 1, from, boxes) {
+/* Each step of it is a generator that yields once a row, so the background queue (bakeSome) can put a sprite down
+   half done and pick it up next frame. `whole` takes one straight through, for whatever is needed now. */
+const whole = g => { let r; do r = g.next(); while (!r.done); return r.value; };
+const voxelize = (...a) => whole(voxelizeG(...a)), trace = (...a) => whole(traceG(...a)), paint = (...a) => whole(paintG(...a));
+function* voxelizeG(model, R, Z, h = 1, from, boxes) {
   const N = Math.round(2 * R / h), NZ = Math.round(Z / h);
   const g = from ? from.g.slice() : new Uint16Array(N * N * NZ), cmin = from ? from.cmin.slice() : new Int16Array(N * N).fill(NZ);
   const c = q => Math.round(q / h);
   for (const [u0, u1, v0, v1, z0, z1] of boxes || [[-R, R, -R, R, 0, Z]])
-    for (let iz = c(z0); iz < c(z1); iz++) for (let iv = c(v0 + R); iv < c(v1 + R); iv++) for (let iu = c(u0 + R); iu < c(u1 + R); iu++) {
-      const k = model((iu + 0.5) * h - R, (iv + 0.5) * h - R, (iz + 0.5) * h), i = (iz * N + iv) * N + iu;
-      g[i] = k ? matId(k) : 0;
-      if (k && iz < cmin[iv * N + iu]) cmin[iv * N + iu] = iz;
+    for (let iz = c(z0); iz < c(z1); iz++) for (let iv = c(v0 + R); iv < c(v1 + R); iv++) {
+      yield;
+      for (let iu = c(u0 + R); iu < c(u1 + R); iu++) {
+        const k = model((iu + 0.5) * h - R, (iv + 0.5) * h - R, (iz + 0.5) * h), i = (iz * N + iv) * N + iu;
+        g[i] = k ? matId(k) : 0;
+        if (k && iz < cmin[iv * N + iu]) cmin[iv * N + iu] = iz;
+      }
     }
   return { R, Z, h, N, NZ, g, cmin };
 }
-function trace(vx, angle = 0) {
+function* traceG(vx, angle = 0) {
   const { R, Z, h, N, NZ, g } = vx, ca = Math.cos(angle), sa = Math.sin(angle);
   const E = Math.ceil(R * (Math.abs(ca) + Math.abs(sa)) - 1e-9);   // half-extent of the turned footprint
   const w = 4 * E + 4, hh = 2 * E + Z + 4, ax = w / 2, ay = Z + E + 2;
@@ -1054,6 +1061,7 @@ function trace(vx, angle = 0) {
   const D = [(-ca - sa) / h, (sa - ca) / h, -1 / h], st = D.map(Math.sign), dl = D.map(d => d ? Math.abs(1 / d) : Infinity);
   const P = [0, 0, 0], cell = [0, 0, 0], tm = [0, 0, 0], lim = [N, N, NZ];
   for (let py = 0; py < hh; py++) for (let px = 0; px < w; px++) {
+    if (!px) yield;
     const X = px + 0.5 - ax, Y = py + 0.5 - ay, U = X / 2 + Y + Z, V = -X / 2 + Y + Z;
     P[0] = (U * ca + V * sa + R) / h; P[1] = (-U * sa + V * ca + R) / h; P[2] = NZ;
     for (let a = 0; a < 3; a++) {
@@ -1075,7 +1083,7 @@ function trace(vx, angle = 0) {
 
 // colour a trace into a canvas; over remaps ramps (OFF, SPENT). The canvas carries ax, ay (the
 // ground point), top (first opaque row), mask (opaque pixels, for picking) and em (emissives).
-function paint(tr, over, { outline = true, white = false, post } = {}) {
+function* paintG(tr, over, { outline = true, white = false, post } = {}) {
   const { vx, w, h, hit, face, ca, sa } = tr, { N, NZ, g, cmin } = vx, NN = N * N, hv = vx.h;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data;
@@ -1100,6 +1108,7 @@ function paint(tr, over, { outline = true, white = false, post } = {}) {
   let anyEm = false;
   const set = (D, i, hex, a = 255) => { const n = parseInt(hex.slice(1), 16); D[i * 4] = n >> 16; D[i * 4 + 1] = (n >> 8) & 255; D[i * 4 + 2] = n & 255; D[i * 4 + 3] = a; };
   for (let i = 0; i < w * h; i++) {
+    if (i % w === 0) yield;
     const k = hit[i]; if (k < 0) continue;
     const M = MATS[g[k]], ramp = (over && over[M.ramp]) || M.ramp, f = face[i], z = zOf(k);
     let s;
@@ -1122,6 +1131,7 @@ function paint(tr, over, { outline = true, white = false, post } = {}) {
     set(d, i, col);
     if (!white && EMISSIVE.has(ramp)) { set(ed, i, col); anyEm = true; }
   }
+  yield;
   if (post) post(d, w, h, tr);
   if (outline) {
     const op = i => d[i * 4 + 3] > 0, o = [];
@@ -1131,6 +1141,7 @@ function paint(tr, over, { outline = true, white = false, post } = {}) {
     }
     for (const i of o) set(d, i, K);
   }
+  yield;
   x.putImageData(im, 0, 0);
   if (anyEm) ex.putImageData(eim, 0, 0);
   c.ax = tr.ax; c.ay = tr.ay; c.em = anyEm ? e : null;
@@ -1138,7 +1149,8 @@ function paint(tr, over, { outline = true, white = false, post } = {}) {
   for (let i = 0; i < w * h; i++) if (d[i * 4 + 3]) { c.mask[i] = 1; if (c.top === h) c.top = Math.floor(i / w); }
   return c;
 }
-const render = (model, R, Z, over, opts, hv = 1) => paint(trace(voxelize(model, R, Z, hv)), over, opts);
+function* renderG(model, R, Z, over, opts, hv = 1) { return yield* paintG(yield* traceG(yield* voxelizeG(model, R, Z, hv)), over, opts); }
+const render = (...a) => whole(renderG(...a));
 
 // draw several sprites into one, aligned on their ground points
 function stack(...imgs) {
@@ -1805,33 +1817,54 @@ const arbDockModel = (u, v, z) => {
 const HEAD_DIRS = 32, headCache = new Map(), HEAD_VOX = {};
 // each head's [model, R, Z], voxelized at half size so a turning head keeps its detail
 const HEADS = { turret: [turretHead, 13, 18], missile: [missileHead, 12, 20], missileOut: [missileOutHead, 12, 20], rail: [railHead, 13, 18], ion: [ionHead, 12, 20], mech: [mechTorso, 11, 30], arbiter: [arbTorso, 12, 34] };
-const headVox = kind => HEAD_VOX[kind] || (HEAD_VOX[kind] = voxelize(HEADS[kind][0], HEADS[kind][1], HEADS[kind][2], 0.5));
+function* headVoxG(kind) { return HEAD_VOX[kind] || (HEAD_VOX[kind] = yield* voxelizeG(HEADS[kind][0], HEADS[kind][1], HEADS[kind][2], 0.5)); }
+const headVox = kind => HEAD_VOX[kind] || whole(headVoxG(kind));
+const headAt = aim => ((Math.round(aim / (Math.PI * 2) * HEAD_DIRS) % HEAD_DIRS) + HEAD_DIRS) % HEAD_DIRS;
+// one heading, i of HEAD_DIRS, baked into the cache (warm() asks for them here, whether or not one could stand in)
+function* headG(kind, i, over, tag = '') {
+  const key = kind + i + tag;
+  if (!headCache.has(key)) {
+    const c = yield* paintG(yield* traceG(yield* headVoxG(kind), i / HEAD_DIRS * Math.PI * 2), over);
+    if (!headCache.has(key)) headCache.set(key, c);
+  }
+  return headCache.get(key);
+}
 // aim is a ground angle (atan2 of dv, du); the head is rendered turned that way, 32 steps a turn
 function head(kind, aim, over, tag = '', s = 0) {
-  const i = ((Math.round(aim / (Math.PI * 2) * HEAD_DIRS) % HEAD_DIRS) + HEAD_DIRS) % HEAD_DIRS, key = kind + i + tag;
+  const i = headAt(aim), key = kind + i + tag;
   let c = headCache.get(key);
   if (!c) {
-    const bake = () => headCache.get(key) || (headCache.set(key, paint(trace(headVox(kind), i / HEAD_DIRS * Math.PI * 2), over)), headCache.get(key));
+    const bake = () => headG(kind, i, over, tag);
     // not baked yet: in play the nearest heading that is stands in for a frame or two while this one bakes
     // in the background (a head turning onto it mid-fight never stalls a frame). With none to stand in, it bakes now
     for (let d = 1; d <= HEAD_DIRS / 2 && !c; d++) c = headCache.get(kind + (i + d) % HEAD_DIRS + tag) || headCache.get(kind + (i - d + HEAD_DIRS) % HEAD_DIRS + tag);
-    if (c && started) need('head|' + key, bake); else c = bake();
+    if (c && started) need('head|' + key, bake); else c = whole(bake());
   }
   return s ? dmg(c, s, wreckJob('head' + kind, headVox(kind), s, over, i + tag, i / HEAD_DIRS * Math.PI * 2)) : c;
 }
 // the Warden's legs in pose f, walking toward ground angle a (16 headings), voxelized the first time they're asked for
 // (up: the Arbiter's)
 const MECH_LEG_VOX = [], legCache = new Map();
-const legVox = (f, up) => { const k = f + (up ? 8 : 0); return MECH_LEG_VOX[k] || (MECH_LEG_VOX[k] = voxelize(mechLegModel(f, up), 8, 16, 0.5)); };
+function* legVoxG(f, up) { const k = f + (up ? 8 : 0); return MECH_LEG_VOX[k] || (MECH_LEG_VOX[k] = yield* voxelizeG(mechLegModel(f, up), 8, 16, 0.5)); }
+const legVox = (f, up) => whole(legVoxG(f, up));
+const legKey = (f, i, on, up) => (f + (up ? 8 : 0)) * 64 + i * 2 + (on ? 1 : 0);
+function* legsG(f, i, on, up = false) {
+  const key = legKey(f, i, on, up);
+  if (!legCache.has(key)) {
+    const c = yield* paintG(yield* traceG(yield* legVoxG(f, up), i / MECH_LEG_DIRS * Math.PI * 2), on ? null : OFF);
+    if (!legCache.has(key)) legCache.set(key, c);
+  }
+  return legCache.get(key);
+}
 function mechLegs(f, a, on, s = 0, up = false) {
   const i = ((Math.round(a / (Math.PI * 2) * MECH_LEG_DIRS) % MECH_LEG_DIRS) + MECH_LEG_DIRS) % MECH_LEG_DIRS, ang = i / MECH_LEG_DIRS * Math.PI * 2;
-  const at = j => (f + (up ? 8 : 0)) * 64 + j * 2 + (on ? 1 : 0), key = at(i);
+  const at = j => legKey(f, j, on, up), key = at(i);
   let c = legCache.get(key);
   if (!c) {
     // as for a head: the nearest heading already baked stands in while this one bakes in the background
-    const bake = () => legCache.get(key) || (legCache.set(key, paint(trace(legVox(f, up), ang), on ? null : OFF)), legCache.get(key));
+    const bake = () => legsG(f, i, on, up);
     for (let d = 1; d <= MECH_LEG_DIRS / 2 && !c; d++) c = legCache.get(at((i + d) % MECH_LEG_DIRS)) || legCache.get(at((i - d + MECH_LEG_DIRS) % MECH_LEG_DIRS));
-    if (c && started) need('legs|' + key, bake); else c = bake();
+    if (c && started) need('legs|' + key, bake); else c = whole(bake());
   }
   return s ? dmg(c, s, wreckJob('headmlegs', legVox(f, up), s, on ? null : OFF, key, ang)) : c;
 }
@@ -1928,7 +1961,7 @@ function wellGrowModel(k, g) {
     return rr > g * 0.9 - 0.08 ? 'well@4' : full(u, v, z);                   // its broken lip, catching the light
   };
 }
-const wellGrowBake = (k, i) => () => render((m => (u, v, z) => m(u * 0.75, v * 0.75, z))(wellGrowModel(k, WELL_GROW[i])), 32, 2, null, { outline: false });
+const wellGrowBake = (k, i) => () => renderG((m => (u, v, z) => m(u * 0.75, v * 0.75, z))(wellGrowModel(k, WELL_GROW[i])), 32, 2, null, { outline: false });
 const wellGrowSpr = (k, i) => need(`wellGrow|${k}|${i}`, wellGrowBake(k, i));
 
 /* —— bots: four hostile classes, each turned to 8 headings and two frames ——
@@ -2253,7 +2286,7 @@ const SPR = {
   // the ground the Borer is under: their red, dashed, bright and dim for the blink
   bite: [tileMark(RAMP.eye[3], 'rgba(255,93,87,.16)', true), tileMark(RAMP.eye[2], 'rgba(255,93,87,.07)', true)],
 };
-const DRONE_VOX = {};
+const DRONE_VOX = {}, VOX_BAKE = {};   // (VOX_BAKE: the same voxels, a row at a time)
 // how many frames a bot's loop has, and the headings it can ever face (the Borer only turns its maw between the camera's two sides)
 const framesOf = k => DRONE_ART[k].frames || 2, dirsOf = k => DRONE_ART[k].dirs || [0, 1, 2, 3, 4, 5, 6, 7];
 for (const [k, A] of Object.entries(DRONE_ART)) {
@@ -2262,14 +2295,20 @@ for (const [k, A] of Object.entries(DRONE_ART)) {
   // for them in the background)
   const vox = DRONE_VOX[k] = [];
   for (let f = 0; f < framesOf(k); f++) {
-    let v = null; const get = () => v || (v = voxelize(A.m(f), A.R, A.Z, A.h ?? 0.5));
+    let v = null;
+    const bake = function* () { return v || (v = yield* voxelizeG(A.m(f), A.R, A.Z, A.h ?? 0.5)); }, get = () => v || whole(bake());
+    (VOX_BAKE[k] ||= [])[f] = bake;
     if (A.lazy) Object.defineProperty(vox, f, { get, enumerable: true }); else vox[f] = get();
   }
   SPR.drone[k] = Array.from({ length: 8 }, (_, d) => Array.from({ length: framesOf(k) }, (_, f) => {
     let c = null;
-    const get = () => c || (c = (() => { const t = trace(vox[f], d * Math.PI / 4); return { img: paint(t), hit: paint(t, null, { white: true }) }; })());
+    const bake = function* () {
+      if (c) return c;
+      const t = yield* traceG(yield* VOX_BAKE[k][f](), d * Math.PI / 4), made = { img: yield* paintG(t), hit: yield* paintG(t, null, { white: true }) };
+      return c || (c = made);
+    }, get = () => c || whole(bake());
     if (!A.lazy) return get();
-    return { get img() { return get().img; }, get hit() { return get().hit; } };
+    return { bake, get img() { return get().img; }, get hit() { return get().hit; } };
   }));
 }
 
@@ -2286,12 +2325,13 @@ const reMat = (M, ramp) => matId(ramp + (M.round ? '~' : '') + (M.idx >= 0 ? '@'
 const sootOf = m => SOOT_OF[m] ?? (SOOT_OF[m] = MATS[m].ramp === 'eye' ? m : reMat(MATS[m], 'soot'));
 const darkOf = m => DARK_OF[m] ?? (DARK_OF[m] = DARK[MATS[m].ramp] ? reMat(MATS[m], DARK[MATS[m].ramp]) : m);
 const EMBERS = [matId('eye@1'), matId('eye@2')];
-function wreckPlan(kind, vx, s) {
+function* wreckPlanG(kind, vx, s) {
   const key = kind + s; if (PLANS[key]) return PLANS[key];
   const { N, NZ, h, R, g } = vx, seed = seedOf(kind), spins = kind.startsWith('head') || kind.startsWith('bot');
   const at = (iu, iv, iz) => iu >= 0 && iv >= 0 && iz >= 0 && iu < N && iv < N && iz < NZ && g[(iz * N + iv) * N + iu] > 0;
   const cand = [];
   for (let iz = Math.ceil(2 / h); iz < NZ; iz++) for (let iv = 0; iv < N; iv++) for (let iu = 0; iu < N; iu++) {
+    if (!iu) yield;
     if (!g[(iz * N + iv) * N + iu]) continue;
     if (!at(iu, iv, iz + 1) || !at(iu + 1, iv, iz) || !at(iu, iv + 1, iz) || (spins && (!at(iu - 1, iv, iz) || !at(iu, iv - 1, iz)))) cand.push(iu, iv, iz);
   }
@@ -2304,12 +2344,13 @@ function wreckPlan(kind, vx, s) {
   }
   return (PLANS[key] = holes);
 }
-function wreckVox(vx, kind, s) {
+function* wreckVoxG(vx, kind, s) {
   let byStage = WRECKED.get(vx); if (!byStage) WRECKED.set(vx, byStage = []);
   if (byStage[s]) return byStage[s];
-  const holes = wreckPlan(kind, vx, s), { N, NZ, h, R, g } = vx, out = g.slice(), seed = seedOf(kind);
+  const holes = yield* wreckPlanG(kind, vx, s), { N, NZ, h, R, g } = vx, out = g.slice(), seed = seedOf(kind);
   const thr = s === 2 ? 0.57 : 0.69, hot = s === 2 ? 0.07 : 0;
   for (let iz = Math.ceil(1.5 / h); iz < NZ; iz++) for (let iv = 0; iv < N; iv++) for (let iu = 0; iu < N; iu++) {
+    if (!iu) yield;
     const i = (iz * N + iv) * N + iu, m = g[i]; if (!m) continue;
     const u = (iu + 0.5) * h - R, v = (iv + 0.5) * h - R, z = (iz + 0.5) * h;
     let near = Infinity;
@@ -2324,31 +2365,34 @@ function wreckVox(vx, kind, s) {
 
 // Sprites that aren't needed at boot bake a few at a time between frames, mostly while the menu is up.
 // Anything asked for before it's ready draws intact for a frame or two.
-// A bake can't be cut short once it starts, so one only starts when the time left looks like it fits: JOB is a
-// running guess at what one costs. In play a frame bakes only in the headroom the sim and the draw left it,
-// and when there's never any (a slow phone, a covered board) one still goes every STARVE frames, so the
-// queue keeps moving without every frame paying for it
-const BAKE = [], BAKED = new Map(), QUEUED = new Set(), STARVE = 12;
-let JOB = 4, starved = 0;
+// A job is a generator (see `whole`), put down when its time is up and picked up next frame, so a big sprite never holds
+// a frame. In play the queue gets BAKE_MS at most, out of the headroom the sim and the draw left, and always BAKE_MIN,
+// so it keeps moving on a slow phone or a covered board. (2026-12-30: a job used to run whole, up to 50 ms on a Mac,
+// and one was forced through every 12 frames, which was the lag.)
+const BAKE = [], BAKED = new Map(), QUEUED = new Set(), ASKED = new Set(), BAKE_MS = 4, BAKE_MIN = 1;
+let baking = null;   // the job on the bench: [key, generator]
+// wanted now: to the front, even if it's waiting further back (that copy is skipped when its turn comes)
 function need(key, fn) {
   const c = BAKED.get(key); if (c) return c;
-  if (!QUEUED.has(key)) { QUEUED.add(key); BAKE.unshift([key, fn]); }
+  if (!ASKED.has(key)) { ASKED.add(key); QUEUED.add(key); if (baking?.[0] !== key) BAKE.unshift([key, fn]); }
   return null;
 }
 function later(key, fn) { if (!QUEUED.has(key)) { QUEUED.add(key); BAKE.push([key, fn]); } }
 function bakeSome(ms) {
-  if (!BAKE.length) return;
-  const t0 = performance.now();
-  if (ms < JOB && ++starved < STARVE) return;
-  starved = 0;
-  for (let n = 0; BAKE.length; n++) {
-    const s = performance.now();
-    if (n && s - t0 + JOB > ms) break;
-    const [k, fn] = BAKE.shift(); BAKED.set(k, fn() || true);
-    JOB = JOB * 0.8 + (performance.now() - s) * 0.2;
-  }
+  if (!baking && !BAKE.length) return;
+  const end = performance.now() + ms;
+  do {
+    if (!baking) {
+      const j = BAKE.shift(); if (!j) return;
+      if (BAKED.has(j[0])) continue;
+      baking = [j[0], j[1]()];
+    }
+    const r = baking[1].next();
+    if (r.done) { BAKED.set(baking[0], r.value || true); baking = null; }
+  } while (performance.now() < end);
 }
-const wreckJob = (kind, vx, s, over, tag, angle = 0) => [`${kind}|${tag}|${s}`, () => paint(trace(wreckVox(vx, kind, s), angle), over)];
+const wreckJob = (kind, vx, s, over, tag, angle = 0) => [`${kind}|${tag}|${s}`, function* () { return yield* paintG(yield* traceG(yield* wreckVoxG(vx, kind, s), angle), over); }];
+const botWreck = (k, d, f) => [`bot|${k}|${d}${f}`, function* () { return yield* paintG(yield* traceG(yield* wreckVoxG(yield* VOX_BAKE[k][f](), 'bot' + k, 1), d * Math.PI / 4)); }];
 const dmg = (intact, s, job) => s ? need(...job) || intact : intact;
 
 // Ground marks: scorch where something burned, rubble where a building stood. No outline, like the pools.
@@ -5102,7 +5146,7 @@ const sinkOf = h => h.type === 'borer' && h.emerge < 1 ? Math.round((1 - ease(Ma
 // the sprite a bot is drawn with this frame
 function droneImg(h, p) {
   const img = SPR.drone[h.type][p.d][p.f].img;
-  return h.hp < h.max * 0.5 ? need(`bot|${h.type}|${p.d}${p.f}`, () => paint(trace(wreckVox(DRONE_VOX[h.type][p.f], 'bot' + h.type, 1), p.d * Math.PI / 4))) || img : img;
+  return h.hp < h.max * 0.5 ? need(...botWreck(h.type, p.d, p.f)) || img : img;
 }
 function drawDrone(h) {
   if (h.under) return;   // the Borer underground shows only as the ground it heaves
@@ -6433,7 +6477,7 @@ function frame(now) {
   quake = Math.max(0, quake - dt * 2.6);
   if (!paused || !started || S.dying > 0 || S.gone.length || now < wakeUntil) draw();
   // behind the menu it bakes freely; in play, only in what's left of the frame
-  bakeSome(paused || !started ? 10 : FRAME_MS - (performance.now() - t0));
+  bakeSome(paused || !started ? 10 : Math.max(BAKE_MIN, Math.min(BAKE_MS, FRAME_MS - (performance.now() - t0))));
   if (WATCH) {
     if (++watchDrawn === 2) { tria({ cd: 'live' }); setTimeout(keepStill, 1500); }
     // Reduce Motion: one still picture of it
@@ -6444,8 +6488,13 @@ function frame(now) {
 for (const ev of ['pointerdown', 'pointermove', 'pointerup', 'keydown']) addEventListener(ev, () => wake(), { passive: true, capture: true });
 // bake damaged sprites and every turret heading in the background, Base first since it's hit most
 function warm() {
+  // one heading of every head that has a dark or a spent look, first of all, so there's always one to stand in and none
+  // has to be baked on the spot mid-fight (the plain looks have theirs from the pad's icons)
+  const soon = (kind, ...looks) => later('soon:' + kind, function* () { for (const [over, tag] of looks) yield* headG(kind, headAt(Math.PI * 0.5), over, tag); });
+  soon('turret', [OFF, 'off']); soon('missile', [OFF_SPENT, 'off']); soon('missileOut', [null, ''], [OFF_SPENT, 'off']);
+  soon('rail', [OFF, 'off']); soon('ion', [SPENT, 'spent'], [OFF_SPENT, 'off']);
   // the Borer's headings are painted lazily: get them all done in the background long before wave 30
-  for (const d of dirsOf('borer')) for (let f = 0; f < framesOf('borer'); f++) later(`spr|borer|${d}${f}`, () => { SPR.drone.borer[d][f].img; });
+  for (const d of dirsOf('borer')) for (let f = 0; f < framesOf('borer'); f++) later(`spr|borer|${d}${f}`, SPR.drone.borer[d][f].bake);
   // the deep wells cracking open, long before wave 13
   for (let k = 0; k < WELL_LOOKS; k++) WELL_GROW.forEach((_, i) => later(`wellGrow|${k}|${i}`, wellGrowBake(k, i)));
   for (const s of [1, 2]) VOX.base.forEach((vx, f) => later(...wreckJob('base', vx, s, null, f)));
@@ -6455,37 +6504,33 @@ function warm() {
     for (const kind of ['turretBase', 'missileBase']) [0, 1].forEach(L => later(...wreckJob(kind, VOX[kind], s, L ? null : OFF, L)));
   }
   for (let i = 0; i < HEAD_DIRS; i++) {
-    const a = i / HEAD_DIRS * Math.PI * 2;
-    later('warm:t' + i, () => { head('turret', a); head('turret', a, OFF, 'off'); });
-    later('warm:m' + i, () => { head('missile', a); head('missileOut', a); head('missile', a, OFF_SPENT, 'off'); head('missileOut', a, OFF_SPENT, 'off'); });
+    later('warm:t' + i, function* () { yield* headG('turret', i); yield* headG('turret', i, OFF, 'off'); });
+    later('warm:m' + i, function* () { yield* headG('missile', i); yield* headG('missileOut', i); yield* headG('missile', i, OFF_SPENT, 'off'); yield* headG('missileOut', i, OFF_SPENT, 'off'); });
   }
   // the refits and the Auger come later in a run, so they bake after everything you start with
   for (let i = 0; i < HEAD_DIRS; i++) {
-    const a = i / HEAD_DIRS * Math.PI * 2;
-    later('warm:r' + i, () => { head('rail', a); head('rail', a, OFF, 'off'); });
-    later('warm:p' + i, () => { head('ion', a); head('ion', a, SPENT, 'spent'); head('ion', a, OFF_SPENT, 'off'); });
+    later('warm:r' + i, function* () { yield* headG('rail', i); yield* headG('rail', i, OFF, 'off'); });
+    later('warm:p' + i, function* () { yield* headG('ion', i); yield* headG('ion', i, SPENT, 'spent'); yield* headG('ion', i, OFF_SPENT, 'off'); });
   }
   for (const s of [1, 2]) {
     VOX.auger.forEach((vx, f) => [0, 1].forEach(L => later(...wreckJob('auger', vx, s, L ? null : OFF, f * 2 + L))));
     for (const kind of ['railBase', 'ionBase']) [0, 1].forEach(L => later(...wreckJob(kind, VOX[kind], s, L ? null : OFF, L)));
   }
   for (const k of Object.keys(DRONE_ART)) for (const d of dirsOf(k)) for (let f = 0; f < framesOf(k); f++)
-    later(`bot|${k}|${d}${f}`, () => paint(trace(wreckVox(DRONE_VOX[k][f], 'bot' + k, 1), d * Math.PI / 4)));
+    later(...botWreck(k, d, f));
   // the Warden comes last of all (wave 28): its upper body at every heading, loaded, spent and off, and its legs in every
   // pose at every heading. Its damaged looks bake when first asked for
   for (let i = 0; i < HEAD_DIRS; i++) {
-    const a = i / HEAD_DIRS * Math.PI * 2;
-    later('warm:w' + i, () => { head('mech', a); head('mech', a, SPENT, 'spent'); head('mech', a, OFF_SPENT, 'off'); });
+    later('warm:w' + i, function* () { yield* headG('mech', i); yield* headG('mech', i, SPENT, 'spent'); yield* headG('mech', i, OFF_SPENT, 'off'); });
   }
   for (let f = 0; f < MECH_POSE.length; f++) for (let i = 0; i < MECH_LEG_DIRS; i++)
-    later(`warm:l${f}|${i}`, () => { const a = i / MECH_LEG_DIRS * Math.PI * 2; mechLegs(f, a, true); mechLegs(f, a, false); });
+    later(`warm:l${f}|${i}`, function* () { yield* legsG(f, i, true); yield* legsG(f, i, false); });
   // and the Arbiter (wave 37) after it, the same way
   for (let i = 0; i < HEAD_DIRS; i++) {
-    const a = i / HEAD_DIRS * Math.PI * 2;
-    later('warm:a' + i, () => { head('arbiter', a); head('arbiter', a, SPENT, 'spent'); head('arbiter', a, OFF_SPENT, 'off'); });
+    later('warm:a' + i, function* () { yield* headG('arbiter', i); yield* headG('arbiter', i, SPENT, 'spent'); yield* headG('arbiter', i, OFF_SPENT, 'off'); });
   }
   for (let f = 0; f < MECH_POSE.length; f++) for (let i = 0; i < MECH_LEG_DIRS; i++)
-    later(`warm:al${f}|${i}`, () => { const a = i / MECH_LEG_DIRS * Math.PI * 2; mechLegs(f, a, true, 0, true); mechLegs(f, a, false, 0, true); });
+    later(`warm:al${f}|${i}`, function* () { yield* legsG(f, i, true, true); yield* legsG(f, i, false, true); });
 }
 function start() {
   // (nothing is baked ahead here, a heading is drawn the first time it's faced)

@@ -4894,6 +4894,17 @@ const Store = (() => {
       outfits ? sb.from('city_homes').select('outfits').eq('user_id', me.id).maybeSingle() : null,
     ]);
     if (all.error) return null;
+    // a Kin made before kin.sql ran is only on this phone: it goes up the first time the account is found without
+    // one, so everyone sees it with no edit needed. `updated_at` is left alone, the home itself hasn't changed
+    const own = kin && me && (all.data || []).find(r => r.user_id === me.id);
+    if (own && !own.kin) {
+      let kept = null;
+      try { kept = (JSON.parse(localStorage.getItem(`triacity.home.${me.id}`) || 'null') || {}).kin; } catch { /* private */ }
+      if (kept && Array.isArray(kept.list) && kept.list.length) {
+        const { error } = await sb.from('city_homes').update({ kin: kept }).eq('user_id', me.id).is('kin', null);
+        if (error) console.warn('[tria] Kin not saved:', error.message); else own.kin = kept;
+      }
+    }
     const rack = mine && !mine.error && mine.data && Array.isArray(mine.data.outfits) ? mine.data.outfits : undefined;
     return (all.data || []).map(r => ({ id: r.user_id, mini: r.mini, room: r.room, kin: r.kin && typeof r.kin === 'object' ? r.kin : null,
       outfits: me && r.user_id === me.id ? rack : undefined, at: Date.parse(r.updated_at) || 0 }));

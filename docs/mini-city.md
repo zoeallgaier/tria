@@ -1081,7 +1081,7 @@ answers, `Store.cityLightsSeen` lights anyone with a post, comment or like the r
 last 36 hours. `r.on` rides `init`, `{tria: lights}` if it lands later; the cards say Lights on or off, and Mini Heights' own card says how they work, as a fun fact under its description (`factHtml`, `.card-fact`: an i in `--heart`, extra room over it and no line; `showLot`, Zoe, 2026-12-27: "add some copy bout how the lights work"). **A lit window wears its resident's colour** (Zoe, 2026-12-03: "every window light signaling a users activity on mini heights to be the users' color preference"): `cityInk` in app.js hands each resident's heart as a hex (`ink`: a pick's hex, a photo's `heartsFrom(...).dk`, `#00c9ce` for Tria's own, a white light for None; a photo not yet sampled follows as `{tria: inks}`), and `windowArt(k, ink)` paints the lit room's wall, curtain, bulb and glow in it, and your own glass too (the heart bubble still says which is yours).
 **Your window wears a heart bubble** (`drawHomeMark`, `HOME_MARK`; Zoe: "redesign the indicator above
 my space to be cuter"; it was a teal pin): a white speech bubble with a teal heart, floating on a soft
-bob, the heart beating every 3.2s and a sparkle winking at its shoulder, still under Reduce Motion. Up to 24 residents walk the
+bob, the heart beating every 3.2s and a sparkle winking at its shoulder, still under Reduce Motion. Every resident who has made a Mini (2026-12-31), and guessed ones up to 24, walk the
 paths. Drag pans, a tap opens a card. **The Mini** is v3 since 2026-11-29 (Zoe: "audit and redesign
 Tria Minis ... MODERN designs despite the 8bit design", "create cool gen z
 starter outfits", a favourite board (a skull tee, a belt and wallet chain,

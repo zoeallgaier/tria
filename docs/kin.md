@@ -22,6 +22,19 @@ scarf like a bib, a bow you couldn't read.
 Checked headless in WebKit: 13,925 drawings (all 244 breeds, every wear, standing, walking, sitting, lying, asleep), none threw,
 none cut off, and with None on every breed the same pixel for pixel. A bat asleep hides its bow, as it did.
 
+## The horse, redrawn (2026-12-31)
+
+Zoe: "redesign the horse ew". It was the pet head with a cone for a snout: a cat facing you, a pig side on, no neck.
+The quad rig still runs it (coat, wear, moods, eyes); its shape is its own now, off one `HORSE` form.
+
+- **A long face** (`kinHorseHead`) ending in a broad soft muzzle, its nostrils wide apart (`kinHorseFace`: dark on a dark
+  coat, pink on a pale one, paler on a black one so it shows). Eyes set wide. Small `leaf` ears, a kind of their own.
+- **An arched neck** (`kinHorseNeck`), the mane in locks down it (`kinHorseMane`, `kinHorseNape`, `kinLock`) in two shades
+  (`kinHair2`), a forelock clear of the eyes, a full tail (`kinHorseTail`).
+- **Facing you it stands** (`kinHorseLegs`), it never sits like a dog. Begging it tucks its forelegs, on its back its legs wave.
+- Socks stop at the knee (the bay's black points); a blaze runs the whole face, with white feet (`kinHorseBlaze`).
+- **The pony** is the same drawing at pet size, shorter in the leg and shaggier (`shag`).
+
 ## The shadows, measured (2026-12-30)
 
 Zoe: "audit and fix the shadows on all kin". Every Kin stood on one ellipse, its width off `F.g` alone. Measured over
@@ -1031,8 +1044,7 @@ the face and 'face' over it, `kinQuadFine`):
 - **Elephant**: folds down the trunk (its own drawing since 2026-12-23, above), flecks of wrinkled skin, a crease over the
   feet, toenails, tusks on the African ones (none on the Asian).
 - **Cow**: pink inner ears, cloven hooves, the Highland's shaggy coat (its face and patches are their own since 2026-12-23, above).
-- **Horse**: the mane and tail in strands (lighter strands on a black mane), a
-  soft dark muzzle, the line of the jaw side on, darker inner ears, a lit hoof.
+- **Horse**: its own drawing since 2026-12-31, above; here only a lit hoof.
 
 **The coats at the grown size** (`kinFineCoat`, a big cat's in `kinCatCoat`
 since the redraw above): patches are soft blots off value noise so
@@ -1928,8 +1940,13 @@ A Kin is drawn no taller than the Mini's shoulder, so it never hides the person.
 - **It goes where you go.** When you go into a place in Tria (a sheet over the
   city), your Kin sits on that place's teal mat and looks up at the door. When you
   come back, it's there. In a wheelchair it walks beside you, not behind.
-- **Everyone's Kin.** A resident's Kin walks with that resident's walker (the 24),
-  off the same walkers' graph, culled with `near` before its sprite is asked for
+- **Everyone's Kin** (2026-12-31, Zoe: "everyone should be able to see everyone
+  elses kin if made"). Every resident who has made a Mini walks the city, with
+  their Kin if one is out ("every mini should also be visible", the same day), and
+  guessed Minis fill the walks up to 24 (`seedWalkers`, `walkLateHomes` for homes
+  that come late). Nobody else's is seen until `kin.sql` has run; then a Kin made
+  before it goes up by itself the next time its owner's city loads
+  (`Store.cityHomes`). A Kin left home isn't out, so it isn't seen. It walks off the same walkers' graph, culled with `near` before its sprite is asked for
   (the rule since 2026-12-12). In Discover's card (`?watch`) your Kin follows the
   autopilot.
 - **Depth.** It is an item in `depthOrder` with its own footprint, like a walker.

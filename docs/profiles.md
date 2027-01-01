@@ -546,8 +546,35 @@ provider's name kept as the display name.
 **The edge is dotted since 2026-12-27** (Zoe: "those should be dotted intead of
 dashed lines methinks"): 2px round dots, an SVG mask on `.tip::before`, since
 WebKit draws a thin `dotted` border as squares. It was 1.5px dashes.
-2.6.1 adds no new tip: one for the rail's places was written and taken out the
-same day (Zoe: "no places tutorial").
+
+**All cleared and brought up to date 2026-12-31** (Zoe: "clear and update all
+tutorials with the dotted lines for the new Ui with places and circles in the
+menu and everything. add tutorials for creating a mini if they arent signed
+in"). Every key carries `TIPS_V` (`tria:tip:v2:<key>:<me>`), so everyone meets
+every tip once more; raise it to clear them again. The field's own two keys
+(`CIRCLES_DRAGGED`, `CIRCLES_PINCHED`) are v2 with them. New: **places** (My
+Circle's cards: swipe, tap, hold to take one off; going in or a hold spends
+it) and **mini** (Make a Mini, `needsMini`: no home on this phone, nor on the
+account once it answers). Signed out is the web only, since the app signed out
+is the sign-in form: My Circle's pitch has the city's live card under it
+(`renderGuestPitch`, `#guest-tip`), its button Make your Mini, and the city
+keeps that Mini on the device (`triacity.home.local`; it does NOT follow them
+into an account yet). `#home-tip` sits right under the cards, above the plans,
+in the order mini, places, side. (A places tip was refused in 2.6.1, "no
+places tutorial"; this asks for one.)
+
+**2.6.1's and 2.6.2's, the same day** (Zoe: "need for fonts and other new 2.6.1
+2.6.2 features"): **fonts** then **charms** under Edit profile's head buttons
+(`pfTipKey`, one a page, so **paper** waits for both; opening either's sheet
+spends it), **daily** under Discover's daily (`#daily-tip`; the suggestion box
+spends it), and two in Mini City itself.
+**Each by its own button** (Zoe, the same evening: "put tutorials in the correct
+places like otfits in mini city"; Kin and Outfits were by My Circle's city card
+for an hour): **kin** under the city's header, whose dog it means, and
+**outfits** over the Mini maker's foot, by the hanger (`CITY_TIPS`, the card's
+CSS copied there and kept equal by hand, the same keys, `TIPS_V` handed over as
+`city.tips`), till you have one. **side** is at the top of My Circle, under the
+menu button (`#side-tip`), no longer under the cards.
 
 **A tip is `.tip` (`tipHtml`)** (Zoe: "a tutorial category of cards that
 combines the users color preference (color itself not bg) and the dotted
@@ -564,13 +591,13 @@ head's gap** (`--account-gap` over it; the feed or tabs under it bring their
 own, the tabs 12px less since their glyphs stand in by that much).
 **A dotted card means a tip and nothing else**: the empty circle's dashed
 first post went the same day. Each is told once per device and reader
-(`tria:tip:<key>:<me>`, `tipSeen`, `spendTip`), spent by its x (a LIGHT
+(`tria:tip:v2:<key>:<me>`, `tipSeen`, `spendTip`), spent by its x (a LIGHT
 tap) or quietly by doing the thing it teaches, and **a page shows one at a
 time** (`firstTip`, `paintTipHost`). `TIPS` holds them: **moments** (under
-the rail, while friends have faces; a like spends it; honours the old
-`tria:song-hint-seen:v6` key), **side** (My Circle's `#home-tip` under the
-bar's menu, "One at a time ... view one circle or friend", not on a
-brand-new empty circle nor while the Moments tip shows; opening the sidebar
+the rail, while friends have faces; a like spends it), **mini** and
+**places** (above), **side** (My Circle's `#home-tip`, "Circles and people",
+the menu and its Explore circles row, not on a brand-new empty circle, nor
+while the Moments tip shows, nor beside a docked sidebar; opening the sidebar
 spends it), **takes** (the composer, under the note box whose star it
 points at, plain posts only, not a daily or a Moment; Zoe: "put takes on
 the publish page"; pressing the star spends it), **paper** (Edit profile,

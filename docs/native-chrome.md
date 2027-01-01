@@ -195,7 +195,7 @@ learn what a "Discover filter" or a "daily" is.
 
 `icon` and `glyph` are SVG MARKUP — the drawing itself, the same one the web
 puts in the DOM. Markup is presentation, which is the only kind of app
-vocabulary allowed across this bridge: native can draw a triad of circles
+vocabulary allowed across this bridge: native can draw a magnifier
 without ever learning it means Discover. A control's `id` is the web element's
 own id and is equally opaque; it goes out on a tap and app.js decides what it
 meant.
@@ -326,8 +326,8 @@ given free, and it is what to reach for if this ever needs revisiting.
 **The glyphs are drawn, not imported.** `TriaSVG` renders the same markup
 `ICONS` holds in app.js — see the renderer's own section below. SF Symbols were
 cheaper and wrong: the material is what goes to the system, not the identity,
-and Tria's Discover mark is a triad of circles that no symbol in the library
-says.
+and no symbol in the library says Tria's own marks (the woven triad of circles,
+Discover's until 2026-12-31).
 
 **The + is TINTED GLASS, and it is the one place the native chrome departs from
 the web on purpose.** On the web this disc is the one OPAQUE member of the

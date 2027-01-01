@@ -6074,6 +6074,11 @@ button.poll-option:disabled { cursor: default; }
    deck's. */
 .home-cards { margin: 0 auto 1.4rem; }
 .home-cards[hidden] { display: none; }
+/* Their tip sits by them, on the cards' own gap; signed out it is over the one card. */
+.home-cards:has(+ .tip-host:not([hidden])),
+.guest-pitch .tip-host { margin-bottom: 0.95rem; }
+.guest-pitch .about-body + .tip-host { margin-top: 1.8rem; }
+.guest-pitch .tip-host[hidden] + .home-cards { margin-top: 1.8rem; }
 .home-deck {
   display: grid;             /* every card in the one cell, so all are one size */
   cursor: grab;
@@ -6140,23 +6145,7 @@ button.poll-option:disabled { cursor: default; }
   background: var(--bg);
   -webkit-tap-highlight-color: transparent;
 }
-/* Circles: the field's orbs (.live-orb wears .cx-node's glass, below). */
-.live-orbs { position: absolute; inset: 0; animation: live-drift var(--drift-for, 24s) ease-in-out infinite alternate; }
-.live-orb {
-  position: absolute;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  width: calc(var(--r) * 2);
-  height: calc(var(--r) * 2);
-  border-radius: 50%;
-  animation: live-float var(--float, 8s) ease-in-out var(--float-at, 0s) infinite alternate;
-}
-.live-orb .community-pic { width: var(--pic); height: var(--pic); }
-@keyframes live-drift { from { transform: translateX(var(--drift, 0px)); } to { transform: translateX(calc(var(--drift, 0px) * -1)); } }
-@keyframes live-float { from { transform: translate(-2px, 2.5px); } to { transform: translate(2px, -2.5px); } }
-.home-card-window.is-away :is(.live-orbs, .live-orb) { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .live-orbs, .live-orb { animation: none; } .home-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .home-card { transition: none; } }
 
 /* ── TIPS (tipHtml, 2026-11-08) ──────────────────────────────────────────────
    The tutorial card, Zoe's: "the users color preference (color itself not
@@ -6239,6 +6228,11 @@ button.poll-option:disabled { cursor: default; }
 .compose-tip { margin: 0.9rem 0 0; }
 /* Edit profile's, over the Background color row, clear of the box above. */
 .pf-tip { margin: 1.1rem 0 0.35rem; }
+/* Fonts' and Charms', between the head's buttons and the name's box. */
+.pf-tip--head { margin: 0 0 1rem; }
+/* The daily's, under its stack on the cards' gap, the pair's own 2rem after it. */
+.view--discover .discover-pair:has(+ .tip-host:not([hidden])) { margin-bottom: 0.95rem; }
+#daily-tip { margin-bottom: 2rem; }
 /* Under a tip the tabs come up by the 12px their glyphs already stand in
    from the strip's edge, so the gap under the tip reads as the gap over it. */
 .profile-tip:not([hidden]) + .profile-tabs,
@@ -11047,125 +11041,6 @@ body.postbar-chip .sheet-scrim--thread .sheet-items {
    others"), so every sheet a feed raises tops out at the same line. */
 .sheet-scrim--people .sheet { max-height: min(66dvh, 640px); }
 
-/* MY CIRCLE'S SIDEBAR (2026-11-01, openFeedSide). The sheet's own surface and
-   6px inset, stood on end against the LEFT edge (the right until 2026-11-05,
-   when its button moved left and the bell took the bar back): from the foot of
-   the status bar down, the display's corner at its outer foot and the panel's
-   32px everywhere else. Comes and goes sideways, by the same spring. */
-.sheet-scrim--side {
-  align-items: stretch;
-  justify-content: flex-start;
-  padding: calc(env(safe-area-inset-top) + 6px) 6px 6px;
-  /* The feed goes soft behind it (Zoe, 2026-11-04: "subtly"), a lighter dim
-     than every other sheet's because the blur does half the parting. The
-     radius is fixed and only the scrim's opacity fades, so the frozen page is
-     sampled at one depth and never re-blurred on the way in. */
-  background: color-mix(in srgb, #000 22%, transparent);
-  -webkit-backdrop-filter: blur(var(--glass-blur-veil));
-  backdrop-filter: blur(var(--glass-blur-veil));
-}
-.sheet-scrim--side .sheet {
-  --side-corner: max(32px, calc(env(safe-area-inset-bottom) + 16px));
-  width: min(84vw, 340px);
-  max-width: none;
-  max-height: none;
-  padding: 18px 0 0;
-  border-radius: 32px 32px 32px var(--side-corner);
-  transform: translateX(calc(-100% - 24px));
-}
-.sheet-scrim--side .sheet-grab { display: none; }
-.sheet-scrim--side .sheet-title {
-  padding: 0 1.25rem 0.5rem;
-  text-align: left;
-}
-.sheet-scrim--side .sheet-items {
-  flex: 1;
-  overscroll-behavior: contain;
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-}
-/* A list's name folds it, and stays in view while its rows pass under. */
-.feed-side-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 48px;
-  margin-top: 0.3rem;
-  padding: 0 1.25rem;
-  border: 0;
-  background: var(--surface);
-  color: var(--muted);
-  font-family: var(--font-body);
-  font-size: 0.8rem;
-  font-weight: 700;
-  -webkit-tap-highlight-color: transparent;
-}
-.feed-side-chev {
-  width: 18px;
-  height: 18px;
-  color: var(--muted);
-  transition: transform var(--dur-move) var(--ease);
-}
-.feed-side-group.is-open .feed-side-chev { transform: rotate(180deg); }
-.feed-side-fold {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--dur-move) var(--ease);
-}
-.feed-side-group.is-open .feed-side-fold { grid-template-rows: 1fr; }
-.feed-side-fold > div { min-height: 0; overflow: hidden; }
-.feed-side-row {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  width: calc(100% - 16px);
-  min-height: 52px;
-  margin-inline: 8px;
-  padding: 0.4rem 0.75rem 0.4rem 0.6rem;
-  border: 0;
-  border-radius: var(--radius-soft);
-  background: none;
-  color: var(--text);
-  font-size: 1rem;
-  text-align: left;
-  -webkit-tap-highlight-color: transparent;
-}
-.feed-side-row:active { background: color-mix(in srgb, var(--text) 8%, transparent); }
-/* Where you are wears the reader's band, a commit's wash. */
-.feed-side-row.is-on { font-weight: 700; }
-.feed-side-row.is-on::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--pill-band);
-  opacity: var(--pill-wash);
-}
-.feed-side-row .avatar,
-.feed-side-pic,
-.feed-side-all {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  font-size: 1.1rem;
-}
-.feed-side-all { display: grid; place-items: center; }
-.feed-side-all svg { width: 26px; height: 26px; }
-.feed-side-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.feed-side-check { flex-shrink: 0; width: 18px; height: 18px; }
-.feed-side-find { width: calc(100% - 32px); min-height: 52px; margin: 1rem 16px 0; border-radius: var(--radius-pill); }
 /* A SHEET'S LIST RUNS TO THE PANEL'S FOOT (Zoe, 2026-10-29: "still seeing
    bottom crop on likes and rsvps"). The panel's own bottom padding sat UNDER
    the scrolling list, so a long list was cut on a straight line with bare
@@ -13113,7 +12988,7 @@ a.guest-join { display: block; text-align: center; text-decoration: none; }
    crosses another lies over it with no darker lens. Bare paper until its
    colour resolves, then it fades in. One drawing for the page's discs and the
    card's little ones. */
-:is(.cx-node, .cxm-node, .live-orb)::after {
+:is(.cx-node, .cxm-node)::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -13126,7 +13001,7 @@ a.guest-join { display: block; text-align: center; text-decoration: none; }
   opacity: 0;
   transition: opacity 0.6s ease;
 }
-:is(.cx-node, .cxm-node, .live-orb).is-inked::after { opacity: 1; }
+:is(.cx-node, .cxm-node).is-inked::after { opacity: 1; }
 
 /* ── THE CIRCLES CARD (Zoe, 2026-11-07), off Discover since 2026-12-23 ─────
    (kept, unused; the guest card wears its .circles-card-acts.)
@@ -13303,13 +13178,13 @@ body.circles-live .topbar--bare::before { opacity: 1; }
    drew a hard band under the rim. Change one, change the other. Solid, and
    strong enough for its words (setGel): black on paper, white on ink, where
    the two lights are shorter than the rail's so neither reaches them. */
-:is(.cx-node, .live-orb) { --cap: 49%; --foot: 45%; }
-:is(.cx-node, .live-orb).is-inked { color: #14171a; }
+.cx-node { --cap: 49%; --foot: 45%; }
+.cx-node.is-inked { color: #14171a; }
 @media (prefers-color-scheme: dark) {
-  :is(.cx-node, .live-orb) { --cap: 27%; --foot: 27%; }
-  :is(.cx-node, .live-orb).is-inked { color: #fff; }
+  .cx-node { --cap: 27%; --foot: 27%; }
+  .cx-node.is-inked { color: #fff; }
 }
-:is(.cx-node, .live-orb)::after {
+.cx-node::after {
   z-index: -2;
   background:
     radial-gradient(ellipse 75% var(--foot) at 50% 104%, rgba(255, 255, 255, 0.6), transparent),
@@ -13319,7 +13194,7 @@ body.circles-live .topbar--bare::before { opacity: 1; }
     inset 0 calc(var(--r) * -0.136) calc(var(--r) * 0.318) color-mix(in srgb, var(--gel-raw, transparent) 60%, transparent),
     0 calc(var(--r) * 0.09) calc(var(--r) * 0.227) color-mix(in srgb, var(--gel-raw, transparent) 26%, transparent);
 }
-:is(.cx-node, .live-orb)::before {
+.cx-node::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -13329,7 +13204,7 @@ body.circles-live .topbar--bare::before { opacity: 1; }
   opacity: 0;
   transition: opacity 0.6s ease;
 }
-:is(.cx-node, .live-orb).is-inked::before { opacity: 1; }
+.cx-node.is-inked::before { opacity: 1; }
 /* THE FOLD (--fold, the frame's, 0 to 1): a circle drawn small, zoomed out
    or far out in the lens, gives up its words and its face comes to the
    middle and grows (Zoe, 2026-11-08: "zoom out ... like watchos"). The face
@@ -13403,9 +13278,9 @@ body.circles-live .topbar--bare::before { opacity: 1; }
 .cx-sub-fav { color: var(--heart); }
 /* A favourite's bookmark wears the heart's gradient (--heart-ink), every
    place it is drawn solid. */
-.cx-sub-fav svg, .toolbar-fav.is-fav svg, .feed-side-fav.is-fav svg,
+.cx-sub-fav svg, .toolbar-fav.is-fav svg,
 .community-card-fav.is-fav svg { stroke: var(--heart-ink); }
-.cx-sub-fav svg path, .toolbar-fav.is-fav svg path, .feed-side-fav.is-fav svg path,
+.cx-sub-fav svg path, .toolbar-fav.is-fav svg path,
 .community-card-fav.is-fav svg path { fill: var(--heart-ink); }
 /* A friend of yours in the circle: a small face leading its size, ringed in
    the paper so it reads as cut out of the disc, the daily's stack in little. */
@@ -13440,30 +13315,9 @@ body.circles-live .topbar--bare::before { opacity: 1; }
 }
 @media (min-width: 681px) { .cx-peek { padding-inline: 1.3rem; } }
 /* FAVOURITE CIRCLES: the bookmark at the end of a circle page's bar and of
-   every circle's row in the sidebar, solid in --heart while it is one, as a
-   pinned post's pin is. In the sidebar it is its own button over the row's
-   end; the row keeps clear of it, its check standing just before it. */
+   every circle's card on a profile's circles page, solid in --heart while it is
+   one, as a pinned post's pin is. */
 .toolbar-fav.is-fav { color: var(--heart); }
-.feed-side-line { position: relative; }
-.feed-side-line > .feed-side-row { padding-right: 52px; }
-.feed-side-fav {
-  position: absolute;
-  top: 50%;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--muted);
-  transform: translateY(-50%);
-  -webkit-tap-highlight-color: transparent;
-}
-.feed-side-fav svg { width: 18px; height: 18px; transition: transform 0.12s var(--ease-soft); }
-.feed-side-fav.is-fav { color: var(--heart); }
-.feed-side-fav:active svg { transform: scale(0.86); }
 .cx-peek img { -webkit-user-drag: none; }
 /* The copy that flies from the sheet to the page (handHeadOver): fixed over
    everything, its corner its origin, and never in the way of a finger. */
@@ -14723,13 +14577,11 @@ html[data-side] .mv-page::before {
 /* ── An open Duo in landscape (2026-12-29) ───────────────────────────────────
    The app at tablet width, which nothing had met before the Duo: the wide rules
    above were written for a browser, with the nav rail in the left column and no
-   band on the bar. Here the rail is never drawn, so that column was bare paper.
-   It holds the side menu now (syncSideDock in app.js), and a page that takes the
-   whole screen gives the column up. The header is the phone's: its band, its
+   band on the bar. Here the rail is never drawn, so its column is given up (it
+   held the side menu until that went, 2026-12-31). The header is the phone's: its band, its
    hairline and its small title, at the top edge. */
 @media (min-width: 681px) {
   html[data-chrome="native"] { --topbar-h: 60px; --sidebar-w: 0px; }
-  html[data-chrome="native"][data-dock] { --sidebar-w: 272px; }
   html[data-chrome="native"] .topbar {
     --toolbar-mid: calc(env(safe-area-inset-top) + var(--topbar-h) / 2);
     --toolbar-pad: 1.25rem;
@@ -14747,45 +14599,6 @@ html[data-side] .mv-page::before {
     --new-posts-top: calc(env(safe-area-inset-top) + var(--topbar-h) + 0.5rem);
   }
 }
-/* The hamburger opens what is already there. Discover's becomes a back chevron
-   while a search is open, and that one stays. */
-html[data-dock] .toolbar-side[aria-haspopup="dialog"] { display: none; }
-/* The nav rail's glass, in the screen's own shape (Zoe, 2026-12-29: "should
-   match the edges of the duo"): the same 8px off the top, the side and the
-   foot, its corner the display's less that, so the two curves run parallel.
-   The home indicator is in the middle of the screen, clear of it. 55px is the
-   open Duo's corner, the only screen this stands on. The first and last rows
-   come in 14px, which keeps their round ends off the curve. */
-.side-dock {
-  --dock-in: 8px;
-  position: fixed;
-  z-index: 100;
-  left: var(--dock-in);
-  top: calc(env(safe-area-inset-top) + var(--dock-in));
-  bottom: var(--dock-in);
-  width: calc(var(--sidebar-w) - var(--dock-in));
-  padding: 14px 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-radius: calc(55px - var(--dock-in));
-  border: var(--glass-edge);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-rim), var(--glass-lift);
-  -webkit-user-select: none;
-  user-select: none;
-}
-/* Nothing passes under a list's name here, so it needs no paper of its own. */
-.side-dock .feed-side-head { position: static; min-height: 44px; background: none; }
-.side-dock .feed-side-row { border-radius: 26px; }
-.side-dock .feed-side-row,
-.side-dock .feed-side-head { font-family: var(--font-body); }
-.side-dock :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.side-dock .feed-side-check { display: none; }
-/* What comes up over a page stands over that page, not half over the sidebar:
-   every sheet, every menu and the toast share the header's middle. */
-html[data-dock] .sheet-scrim { padding-left: calc(var(--sidebar-w) + 6px); }
-html[data-dock] .bar-menu { left: calc(var(--sidebar-w) + 6px); }
-html[data-dock] .toast { left: calc(50% + var(--sidebar-w) / 2); max-width: min(88vw - var(--sidebar-w), 340px); }
 /* A sheet's own bar stays 8px inside it (the sheet stops at 520px). */
 body.thread-live .postbar-form { max-width: 504px; }
 /* What runs off the page's side edge ends at the clock's column, in the middle

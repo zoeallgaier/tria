@@ -386,6 +386,8 @@
     // a ring and eight dots. The admin's Dailies tab is a copy of this one.
     daily:   '<circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="3.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.08" cy="5.919" r="1.3" fill="currentColor" stroke="none"/><circle cx="20.6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.08" cy="18.08" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="20.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.919" cy="18.08" r="1.3" fill="currentColor" stroke="none"/><circle cx="3.4" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.919" cy="5.919" r="1.3" fill="currentColor" stroke="none"/>',
     plus:    '<path d="M12 5v14"/><path d="M5 12h14"/>',
+    // Fonts' tip (TIPS): an Aa.
+    fonts:   '<path d="M2.8 18 7.6 6l4.8 12"/><path d="M4.5 13.8h6.2"/><circle cx="17.6" cy="14.8" r="3.2"/><path d="M20.8 11.4V18"/>',
     // The tab bar's centre + (Zoe, 2026-11-05): heavier than the toolbar's,
     // so it sits with the solid tab marks beside it. Never lit, so no `On`.
     newTab:  '<path d="M12 5v14" stroke-width="2.3"/><path d="M5 12h14" stroke-width="2.3"/>',
@@ -416,8 +418,6 @@
              '<path class="check-arm" pathLength="1" d="m15.5 12.5 2.2 2.2 4.2-4.2"/>',
     // Bare check — the poll's "your pick" mark.
     check:   '<path d="M5 12.5 10 17.5 19 7"/>',
-    // My Circle's sidebar: a hamburger in uneven lines, softer than a stack of three.
-    sidebar: '<path d="M4.5 7h15"/><path d="M4.5 12h9.5"/><path d="M4.5 17h12.5"/>',
     // MINIGAMES (2026-11-28): a game pad, rounded to the set's line, its cross
     // and two buttons. The sidebar's CyberDefense row.
     games:   '<path d="M8 7.5h8a4.5 4.5 0 0 1 4.4 3.6l.8 4.2a2.5 2.5 0 0 1-4.3 2.2L15 15.5H9l-1.9 2a2.5 2.5 0 0 1-4.3-2.2l.8-4.2A4.5 4.5 0 0 1 8 7.5Z"/><path d="M8.5 10v3.4M6.8 11.7h3.4"/><path d="M15.3 11h.01M17.2 12.6h.01"/>',
@@ -471,7 +471,11 @@
              '<path d="M16.08 7.07 18.93 8 18.51 5.03"/>' +
              '<path d="M7.92 16.93 5.07 16 5.49 18.97"/>',
     // Magnifier for the Friends search field, and the X it morphs into when open.
+    // Discover's tab too since 2026-12-31 (Zoe: "I feel like discover should be
+    // a search icon no?"); the triad is circles' alone now. Lit, it is the same
+    // lens drawn HEAVIER, not filled: a solid lens reads as a blob on a stick.
     search:  '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/>',
+    searchOn: '<circle cx="10.5" cy="10.5" r="6" stroke-width="3"/><path d="m15 15 4.5 4.5" stroke-width="3"/>',
     close:   '<path d="M6 6 18 18"/><path d="M18 6 6 18"/>',
     // A message's swipe: the arrow that answers.
     reply:   '<path d="M9.5 6 4.5 11l5 5"/><path d="M4.5 11H14a5.5 5.5 0 0 1 5.5 5.5V18"/>',
@@ -729,7 +733,7 @@
   // being visited. See updatesAreNew, and the rule it sits inside.
   const NAV = [
     { route: '#/',         key: 'myCircle', label: 'My Circle' },
-    { route: '#/discover', key: 'circle',   label: 'Discover' },
+    { route: '#/discover', key: 'search',   label: 'Discover' },
     // THE + IS THE CENTRE TAB (Zoe, 2026-11-05). An ACTION, not a place: a tap
     // raises the New sheet and lights nothing, and a swipe between the tabs
     // goes straight past it (TriaPager reads `action`). On the web it is the
@@ -1136,11 +1140,9 @@
        `shot` says the page may be pictured where it stands. Only My Circle and
        Discover keep their place (TAB_SCROLL); the other three open at their top,
        so a picture from halfway down would show a page you won't land on. */
-    // Not with the sidebar standing beside the page: the picture that slides is
-    // the whole window's, and the sidebar would go with it.
     const swipeRoute = () => {
       const path = (location.hash || '#/').split('?')[0];
-      return told.chrome && !sideDocked() && !overlaid() && !typing() && NAV.some(n => n.route === path && !n.rail) ? path : '';
+      return told.chrome && !overlaid() && !typing() && NAV.some(n => n.route === path && !n.rail) ? path : '';
     };
     const swipeShot = (route) => TAB_SCROLL.has(route) || window.scrollY <= 4;
 
@@ -2276,7 +2278,6 @@
         // The gate goes up only once the bars are real, so the web nav is never
         // hidden in the frames before native has drawn anything.
         document.documentElement.dataset.chrome = 'native';
-        syncSideDock();
         try {
           window.Capacitor.nativeCallback('TriaChrome', 'addListener',
             { eventName: 'chromeTap' }, (ev) => {
@@ -7783,50 +7784,21 @@
   let activeFilter = 'all';
   let activeTag = null;
 
-  // A sidebar pick narrows the feed, and the wordmark's place names it. Not a
-  // control: the Instagram style dial that lived here came out (Zoe, 2026-11-01).
+  // The feed is the whole circle: its dial came out 2026-11-01, its sidebar 2026-12-31.
   function feedMatches(p) {
     return !activeFilter.startsWith('u:') || p.author === activeFilter.slice(2);
   }
-  // The mark in step with the filter. MutationObserver carries it to native.
+  // The wordmark, plain. MutationObserver carries it to native.
   function syncFeedMark() {
     const el = document.getElementById('toolbar-mark');
-    const on = feedSideRows().find(f => f.key === activeFilter);
-    if (!on) activeFilter = 'all';
+    activeFilter = 'all';
     if (!el) return;
-    const narrowed = activeFilter !== 'all';
-    el.classList.toggle('is-narrowed', narrowed);
-    el.querySelector('.toolbar-mark-word').textContent = narrowed ? on.label : '';
-    el.setAttribute('aria-label', narrowed ? `Showing ${on.label}` : 'Tria');
-    view.querySelector('.view--home')?.classList.toggle('is-narrowed', narrowed);
+    el.classList.remove('is-narrowed');
+    el.querySelector('.toolbar-mark-word').textContent = '';
+    el.setAttribute('aria-label', 'Tria');
   }
-  function pickFeed(key) {
-    // From Discover's sidebar: My Circle, reading that pick, from its top.
-    if ((location.hash || '#/').split('?')[0] !== '#/') {
-      activeFilter = key;
-      dropNewPosts();
-      pathScroll.delete('#/');
-      go('#/');
-      return;
-    }
-    if (key === activeFilter) return;
-    activeFilter = key;
-    dropNewPosts();
-    renderFeed();
-    scrollTop(true);
-  }
-
-  /* MY CIRCLE'S SIDEBAR (Zoe, 2026-11-01: "like reddit almost"). The hamburger
-     on the bar's right slides a tall panel in off the screen's edge: Friends, every
-     circle you're in by name, then your people, friends and follows as one list
-     ("friends can include following"). A pick is an activeFilter key,
-     `c:<id>` or `u:<username>`, so the mark names it, the tab's re-tap
-     clears it and the New posts capsule still counts.
-
-     A CIRCLE IS THE ONE PICK WIDER THAN THE FEED. Store.feed keeps a circle's
-     posts to you and your friends, and here you asked for the room, so it reads
-     all of them, strangers' too (feedPool). A row is here whether or not it has
-     a post: this is a list of where you belong, not of what's new. */
+  // A `c:<id>` or `u:<username>` filter was the sidebar's pick (2026-11-01 to
+  // 2026-12-31, in git with the sidebar). Nothing sets one now.
   const feedPool = () => activeFilter.startsWith('c:')
     ? Store.communityPosts(activeFilter.slice(2))
     : Store.feed();
@@ -7891,187 +7863,6 @@
     btn.setAttribute('aria-pressed', String(on));
     btn.setAttribute('aria-label', favLabel(on));
   }
-  function feedSideRows() {
-    const people = new Set([...Store.friends(), ...Store.following()]);
-    const favs = favCircles();
-    const mine = new Set(Store.myCommunities().map(c => String(c.id)));
-    return [
-      // Favourites first, joined or not.
-      ...[...favs].map(id => Store.communities().find(c => String(c.id) === id)).filter(Boolean)
-        .filter(c => !(c.owner && Blocks.has(c.owner)) && (!c.inviteOnly || mine.has(String(c.id))))
-        .map(c => ({ key: `c:${c.id}`, fav: true, circle: c, label: c.name, art: () => communityPicHtml(c, 'feed-side-pic', 36) }))
-        .sort(byLabel),
-      ...Store.myCommunities()
-        .filter(c => !favs.has(String(c.id)))
-        .filter(c => !(c.owner && Blocks.has(c.owner)))
-        .map(c => ({ key: `c:${c.id}`, circle: c, label: c.name, art: () => communityPicHtml(c, 'feed-side-pic', 36) }))
-        .sort(byLabel),
-      ...[...people]
-        .filter(name => !Blocks.has(name))
-        .map(name => Store.user(name)).filter(Boolean)
-        .map(u => ({ key: `u:${u.username}`, label: u.name || u.username, art: () => avatarEl(u, { px: 36 }) }))
-        .sort(byLabel),
-    ];
-  }
-  function feedSideRowHtml({ key, label, art, circle }) {
-    const on = key === activeFilter;
-    const row = `<button class="feed-side-row${on ? ' is-on' : ''}" type="button" data-filter="${esc(key)}"` +
-        `${on ? ' aria-current="true"' : ''}>` +
-        art() +
-        `<span class="feed-side-name">${esc(label)}</span>` +
-        (on ? svgIcon('check', 'feed-side-check') : '') +
-      `</button>`;
-    if (!circle) return row;
-    // A circle's row wears its bookmark at its end (Zoe, 2026-11-09: "put
-    // save icons on the menu itself"), its own button beside the pick, so a
-    // tap on it saves and never picks. The row stays in its list until the
-    // sidebar is opened again, so nothing jumps under the finger.
-    const fav = isFavCircle(circle);
-    return `<div class="feed-side-line">${row}` +
-        `<button class="feed-side-fav${fav ? ' is-fav' : ''}" type="button" data-circle="${esc(String(circle.id))}" ` +
-          `aria-pressed="${fav}" aria-label="${favLabel(fav)}">${favBtnInner(fav)}</button>` +
-      `</div>`;
-  }
-  // The left edge's swipe, from TriaViewController, on My Circle and Discover.
-  // Not while Discover's mark is a back chevron (a search is open).
-  window.triaOpenSide = () => {
-    const mark = document.querySelector('#toolbar-page .toolbar-side');
-    if (sideDocked()) return;   // already standing beside the page
-    if (mark && mark.getAttribute('aria-haspopup') === 'dialog' && !sheetOpen && !momentsAway) openFeedSide();
-  };
-  // The menu's rows, for the drawer and the dock. `folds` remembers which lists
-  // the dock has open; the drawer starts from the defaults every time.
-  function feedSideHtml(rows, folds = {}) {
-    // A list folds under its own name. Circles start open and People closed
-    // (Zoe), unless the person you're reading is in there.
-    const section = (title, list, byDefault) => {
-      if (!list.length) return '';
-      const open = folds[title] ?? byDefault;
-      return `<section class="feed-side-group${open ? ' is-open' : ''}" data-fold="${title}">` +
-        `<button class="feed-side-head" type="button" aria-expanded="${open}">` +
-          title + svgIcon('chevDown', 'feed-side-chev') +
-        `</button>` +
-        `<div class="feed-side-fold"${open ? '' : ' inert'}><div>${list.map(feedSideRowHtml).join('')}</div></div>` +
-      `</section>`;
-    };
-    const friends = { key: 'all', label: 'Friends', art: () => `<span class="feed-side-all">${ICON_ALL}</span>` };
-    return feedSideRowHtml(friends) +
-      // No Explore circles row and no game rows (Zoe, 2026-12-20: "remove mini city and cyberdef
-      // from the leftsidemenu", "remove circles from sidebar menu too"): only picks are left; the
-      // Moments rail's places are the way to the field and the games.
-      section('Favorites', rows.filter(r => r.fav), true) +
-      section('Circles', rows.filter(r => r.key.startsWith('c:') && !r.fav), true) +
-      section('People', rows.filter(r => r.key.startsWith('u:')), activeFilter.startsWith('u:')) +
-      (rows.length ? '' : `<button class="pill-quiet feed-side-find" type="button">Find people and circles</button>`);
-  }
-  // `leave` runs what a pick does: the drawer closes first, the dock just goes.
-  function wireFeedSide(box, leave, onFold) {
-    box.addEventListener('click', (e) => {
-      if (e.target.closest('.feed-side-find')) return leave(() => go('#/discover'));
-      const fav = e.target.closest('.feed-side-fav');
-      if (fav) {
-        const c = Store.community(fav.dataset.circle) ||
-          Store.communities().find(x => String(x.id) === fav.dataset.circle);
-        if (c) syncFavBtn(fav, toggleFavCircle(c));
-        return;
-      }
-      const head = e.target.closest('.feed-side-head');
-      if (head) {
-        const open = head.parentElement.classList.toggle('is-open');
-        head.setAttribute('aria-expanded', open);
-        head.nextElementSibling.inert = !open;
-        onFold?.(head.parentElement.dataset.fold, open);
-        return;
-      }
-      const row = e.target.closest('.feed-side-row');
-      if (!row) return;
-      // A circle or a person is a way to their page, not a pick (Zoe,
-      // 2026-12-20: "tapping a circle or user in the leftsidemnu should just
-      // go to that page instead of filter the feed"). Friends is still the
-      // whole feed. goKept: close's callback runs with no user activation.
-      const key = row.dataset.filter;
-      if (key.startsWith('c:')) {
-        const c = Store.community(key.slice(2)) ||
-          Store.communities().find(x => String(x.id) === key.slice(2));
-        return leave(() => { if (c) goKept(communityRoute(c)); });
-      }
-      if (key.startsWith('u:')) {
-        return leave(() => goKept(`#/u/${encodeURIComponent(key.slice(2))}`));
-      }
-      box.querySelector('.feed-side-row.is-on')?.classList.remove('is-on');
-      row.classList.add('is-on');
-      leave(() => pickFeed(key));
-    });
-  }
-  function openFeedSide() {
-    // Found it: the sidebar's tip is spent.
-    if (!tipSeen('side')) spendTip('side');
-    openSheet({
-      title: 'My Circle',
-      side: true,
-      scrimClass: 'sheet-scrim--side',
-      head: feedSideHtml(feedSideRows()),
-      wire: (scrim, close) => wireFeedSide(scrim.querySelector('.sheet-items'), close),
-    });
-  }
-
-  /* THE SIDEBAR STANDS OPEN ON AN OPEN DUO IN LANDSCAPE (2026-12-29, Zoe: "the
-     sidebarmenu should appear on horizontal tablet mode"). The same rows as the
-     drawer, always there beside the page, on every page but the ones that take
-     the whole screen. The tabs are not in it: the system's bar has them in the
-     strip on the other side. In the app only; a wide browser has the nav rail.
-     html[data-dock] is the one gate: app.css gives the column its width
-     (--sidebar-w) and puts the hamburger away. */
-  const dockWide = window.matchMedia('(min-width: 681px)');
-  const sideDocked = () => document.documentElement.hasAttribute('data-dock');
-  const dockFolds = {};
-  let dockPrint = '';
-  function syncSideDock() {
-    const path = (location.hash || '#/').split('?')[0];
-    const on = document.documentElement.dataset.chrome === 'native' && dockWide.matches
-      && Store.isAuthed() && !document.body.classList.contains('gate')
-      && !path.startsWith('#/welcome') && !path.startsWith('#/games/');
-    const was = sideDocked();
-    let dock = document.getElementById('side-dock');
-    if (on !== was) {
-      // A drawer left open would be the same list twice.
-      if (on && document.querySelector('.sheet-scrim--side')) dismissSheet();
-      document.documentElement.toggleAttribute('data-dock', on);
-    }
-    if (!on) { dock?.remove(); dockPrint = ''; return; }
-    if (!dock) {
-      dock = document.createElement('aside');
-      dock.id = 'side-dock';
-      dock.className = 'side-dock';
-      dock.setAttribute('aria-label', 'Your circles and people');
-      document.getElementById('nav').after(dock);
-      wireFeedSide(dock, (then) => then(), (name, open) => { dockFolds[name] = open; });
-    }
-    // Rebuilt only when the list itself changed, so a face never blinks on a
-    // page change; where you are is a class moved between rows.
-    const html = feedSideHtml(feedSideRows(), dockFolds);
-    const print = feedSideRows().map(r => [r.key, r.label, !!r.fav,
-      r.circle ? r.circle.avatar : Store.user(r.key.slice(2))?.avatar].join('|')).join('\n');
-    if (print !== dockPrint) {
-      dockPrint = print;
-      const at = dock.scrollTop;
-      dock.innerHTML = html;
-      dock.scrollTop = at;
-    }
-    const slug = path.startsWith('#/c/') ? path.split('/').slice(0, 3).join('/') : '';
-    dock.querySelectorAll('.feed-side-row').forEach((row) => {
-      const key = row.dataset.filter;
-      const c = key.startsWith('c:') && slug
-        && Store.communities().find(x => String(x.id) === key.slice(2));
-      const here = key === 'all' ? path === '#/'
-        : key.startsWith('u:') ? path === `#/u/${encodeURIComponent(key.slice(2))}`
-        : !!c && communityRoute(c) === slug;
-      row.classList.toggle('is-on', here);
-      if (here) row.setAttribute('aria-current', 'page'); else row.removeAttribute('aria-current');
-    });
-  }
-  if (dockWide.addEventListener) dockWide.addEventListener('change', syncSideDock);
-
   // The toolbar's filter control: the sliders glyph, WEARING the active type's
   // hue whenever a filter is on, so a closed menu still tells you the feed is
   // narrowed. Tapping it opens the filter dial.
@@ -8202,12 +7993,12 @@
     const btn = e.target.closest && e.target.closest('a.toolbar-chats');
     if (btn) chatsFrom = btn.dataset.from || '#/';
   }, true);
-  // The sidebar's mark. `toolbar-side` is what the left edge's swipe looks for.
-  const sideBtnEl = (id = 'home-side-btn') =>
-    `<button class="toolbar-btn toolbar-side" type="button" id="${id}" ` +
-      `aria-haspopup="dialog" aria-label="Your circles and people">` +
-      svgIcon('sidebar') +
-    `</button>`;
+  // The three circles: the way to the circles page (Zoe, 2026-12-31: "get rid
+  // of the menu, the circles icon goes to circles page"). It opened a sidebar.
+  const circlesBtnEl = () =>
+    `<a class="toolbar-btn toolbar-circles" href="#/circles" aria-label="Circles">` +
+      svgIcon('circle') +
+    `</a>`;
 
   // The dial's rows: Post, Activity, and the Daily (Zoe, 2026-10-22). It
   // listed every type (Note, Find, Frame, Poll, Activity) and Music, and that
@@ -8448,18 +8239,16 @@
     // No nameplate since 1.8: the wordmark centred on the bar is the page's
     // name (mountToolbar's `mark`), and no small title either, because the
     // mark never leaves.
-    mountToolbar({ leading: sideBtnEl(), actions: chatsBtnEl('#/'), mark: true });
+    mountToolbar({ leading: circlesBtnEl(), actions: chatsBtnEl('#/'), mark: true });
     view.innerHTML =
       `<section class="view view--home">` +
+        `<div class="tip-host" id="side-tip" hidden></div>` +
         `<div class="np-host" id="np-host"></div>` +
         `<div class="home-cards" id="home-cards" hidden></div>` +
-        `<div class="week-cards" id="week-cards" hidden></div>` +
         `<div class="tip-host" id="home-tip" hidden></div>` +
+        `<div class="week-cards" id="week-cards" hidden></div>` +
         `<div class="feed" id="feed"></div>` +
       `</section>`;
-
-    document.getElementById('home-side-btn')
-      ?.addEventListener('click', () => openFeedSide());
 
     renderFeed();
   }
@@ -10183,17 +9972,37 @@
      time, the first unspent in its own order, so a fresh install meets them
      a visit apart rather than as a stack. `text` may be a function, for a
      tip whose words depend on the shell or the state. */
+  // A tip's mark is the mark on the thing it teaches: change one, change both.
   const TIPS = {
     // The rail's, under the faces (it was the week card hint, v4 to v6).
     // Voice (Zoe: "use as little words to get the point across"): a title
     // that names the thing, then one short line of how. Never where to
     // find it: a tip is drawn by its feature, so it needs no button either.
     moments: { ico: 'moment', title: 'Moments',
-      text: 'Here for a day. Tap a face to watch, double tap to like, pull up to reply.' },
+      text: 'Here for a day. Tap the + to add yours, or a face to watch. Pull up to reply.' },
     takes: { ico: 'star', title: 'Takes',
-      text: 'Tap the star to rate a film, show, book or podcast.' },
-    side: { ico: 'sidebar', title: 'One at a time',
-      text: () => `Open the menu${nativeShell() ? ', or swipe in from the edge,' : ''} to view one circle or friend.` },
+      text: () => `Tap the star to rate a film, show, book${Store.placeTakesReady() ? ', podcast or place' : ' or podcast'}.` },
+    // My Circle's cards (homeCardKeys), and the Mini you haven't made, signed out too (renderGuestPitch).
+    places: { ico: 'grid', title: 'Places',
+      text: () => homeCardKeys().length > 1 ? 'Swipe between them, tap to go in, hold to take one off.'
+        : 'Tap to go in, hold to take it off.' },
+    mini: { ico: 'friends', title: 'Make a Mini',
+      text: () => Store.isAuthed() ? 'A little you, with a home in Mini City. Tap the city to make yours.'
+        : 'A little you, to walk around Mini City. No account needed.' },
+    // The three circles on My Circle's bar, the way to #/circles (2026-12-31, when the sidebar went).
+    side: { ico: 'circle', title: 'Circles', text: 'Tap the three circles to find yours and explore more.' },
+    // 2.6.1's and 2.6.2's (Zoe, 2026-12-31: "need for fonts and other new 2.6.1 2.6.2 features"). Kin's and
+    // Outfits' are in Mini City itself, by their buttons (its CITY_TIPS, told TIPS_V by cityInit).
+    daily: { ico: 'daily', title: 'The daily',
+      text: () => {
+        const occ = todaysDaily();
+        return (occ && stackAnswers(occ).length > 1 ? 'Swipe the answers, double tap to like.' : 'One question a day, for everyone.') +
+          (Store.dailySuggestReady() ? ' Tap the box to suggest a question.' : '');
+      } },
+    fonts: { ico: 'fonts', title: 'Fonts',
+      text: 'One for titles, one for everything else. Only you see them.' },
+    charms: { ico: 'charm', title: 'Charms',
+      text: 'Wear two: your Mini, a Kin, a sticker or ones you’ve earned.' },
     paper: { ico: 'tint', title: 'Background color',
       text: 'Your color tints your pages. Friends’ pages show theirs.' },
     tabs: { ico: 'grid', title: 'Tabs',
@@ -10203,14 +10012,12 @@
     // Not "Explore circles": the bar already says so.
     field: { ico: 'circle', title: 'Getting around' },
   };
-  // The Moments hint's own key before it was a tip: whoever waved it off
-  // has met Moments.
-  const TIP_WAS = { moments: () => `tria:song-hint-seen:v6:${Store.session()}` };
-  const tipKey = (k) => `tria:tip:${k}:${Store.session() || 'guest'}`;
+  // ALL CLEARED 2026-12-31 (Zoe: "clear and update all tutorials"): raising
+  // TIPS_V tells every tip again, to everyone, once.
+  const TIPS_V = 'v2';
+  const tipKey = (k) => `tria:tip:${TIPS_V}:${k}:${Store.session() || 'guest'}`;
   function tipSeen(k) {
-    try {
-      return !!localStorage.getItem(tipKey(k)) || !!(TIP_WAS[k] && localStorage.getItem(TIP_WAS[k]()));
-    } catch { return true; }
+    try { return !!localStorage.getItem(tipKey(k)); } catch { return true; }
   }
   // The first unspent of a page's own order; `keys` may hold falsy entries
   // for tips that don't apply here.
@@ -10259,17 +10066,53 @@
     host.hidden = !k;
     if (k) wireTips(host);
   }
-  // MY CIRCLE'S, over the feed, under the bar whose menu it points at: the
-  // sidebar. Not while the rail carries the Moments tip (one at a time), and
-  // not on a brand-new account's empty circle, whose own two buttons are
-  // the way in. (Takes' is in the composer, by its star.)
+  // MY CIRCLE'S, under its cards: the Mini you haven't made, the cards
+  // themselves, then the three circles on the bar. Not while the rail carries
+  // the Moments tip (one at a time). The circles' is not on a brand-new
+  // account's empty circle, whose own two buttons are the way in. (Takes' is
+  // in the composer, by its star.)
   function paintHomeTip() {
     const host = view.querySelector('#home-tip');
     if (!host) return;
-    const k = !Store.isAuthed() || !Store.friends().length || view.querySelector('#np-host .tip')
+    const cards = homeCardKeys();
+    const k = !Store.isAuthed() || view.querySelector('#np-host .tip')
       ? null
-      : firstTip(['side']);
-    paintTipHost(host, k);
+      : firstTip([
+        cards.includes('triacity') && !tipSeen('mini') && needsMini() && 'mini',
+        cards.length && 'places',
+        Store.friends().length && 'side',
+      ]);
+    // the circles' is up under its button, the cards' by the cards
+    paintTipHost(host, k === 'side' ? null : k);
+    paintTipHost(view.querySelector('#side-tip'), k === 'side' ? k : null);
+  }
+  // No Mini yet. This phone's own home answers at once; else the account's do,
+  // off the ask the city's card makes anyway, and the tip is painted again
+  // when they land. Until then, or if they can't be read, nobody is told to
+  // make one they may already have.
+  let homeAsked = null;   // { ask, home }: home is undefined until the answer lands, null for none
+  function phoneHome() {
+    const me = Store.currentUser();
+    try { return JSON.parse(localStorage.getItem(`triacity.home.${me ? me.id : 'local'}`) || 'null'); } catch { return null; }
+  }
+  function accountHome() {
+    const me = Store.currentUser();
+    const ask = cardCityAsk();
+    if (homeAsked?.ask !== ask) {
+      const mine = homeAsked = { ask, home: undefined };
+      ask.homes.then((homes) => {
+        if (!homes) return;
+        mine.home = homes.find(h => h.id === me.id) || null;
+        if (homeAsked === mine) paintHomeTip();
+      }, () => {});
+    }
+    return homeAsked.home;
+  }
+  function needsMini() {
+    if (phoneHome()?.mini) return false;
+    if (!Store.currentUser()) return true;
+    const home = accountHome();
+    return home !== undefined && !home?.mini;
   }
 
   /* A REPLY IS A MESSAGE, from the viewer's Reply pill or a pull up (it was
@@ -12580,6 +12423,7 @@
         `aria-label="Save changes">${svgIcon('check')}</button>`,
     });
 
+    const pfTipKey = welcome ? null : firstTip(['fonts', Store.charmsReady() && 'charms', 'paper']);
     view.innerHTML =
       `<section class="view">` +
         // The page's heading, present but not drawn. The bar names this page in
@@ -12631,6 +12475,9 @@
                 : '') +
             `</div>` +
           `</div>` +
+          // The head's buttons' tips, under them: Fonts, then Charms. One a
+          // page, so Background color's waits for both.
+          (pfTipKey && pfTipKey !== 'paper' ? `<div class="tip-host pf-tip pf-tip--head">${tipHtml(pfTipKey)}</div>` : '') +
           `<input id="pf-file" type="file" accept="image/*" hidden>` +
           // The crop surface: the round frame, its caption, its way back out, in
           // a centred column on the same axis as the resting avatar it replaces,
@@ -12695,7 +12542,7 @@
           // says it can (iOS switches only between icons in the binary).
           // Its tip sits on the row it is about (Zoe: a tip is by its
           // feature, so it needs no button).
-          (!welcome && !tipSeen('paper') ? `<div class="tip-host pf-tip">${tipHtml('paper')}</div>` : '') +
+          (pfTipKey === 'paper' ? `<div class="tip-host pf-tip">${tipHtml('paper')}</div>` : '') +
           settingRowHtml('paper', 'Background color', colourLabel(paperPick())) +
           (nativeShell() ? settingRowHtml('icon', 'App icon color', 'My theme', true) : '') +
           settingRowHtml('music', 'Open songs in', musicLabel()) +
@@ -12800,6 +12647,9 @@
     const paperValEl = view.querySelector('#paper-value');
     const pfTip = view.querySelector('.pf-tip');
     if (pfTip) wireTips(pfTip);
+    for (const k of ['fonts', 'charms']) {
+      view.querySelector(`#pf-${k}`)?.addEventListener('click', () => { if (!tipSeen(k)) spendTip(k); });
+    }
     view.querySelector('#paper-pick').addEventListener('click', () => {
       if (!tipSeen('paper')) spendTip('paper');   // found it
       colourSheet({
@@ -16733,6 +16583,7 @@
      sees it until it runs. The words outlive the sheet until they're sent. */
   let suggestWords = '';
   function openSuggestSheet() {
+    if (!tipSeen('daily')) spendTip('daily');
     let unlift = () => {};
     openSheet({
       title: 'Suggest a daily',
@@ -18240,19 +18091,24 @@
      corner. EACH CARD IS ONLY THE VIEW OF ITS PLACE, LIVE, edge to edge ("the card should only be the view of the
      other place"), its button on it in the reader's colour ("include the buttons below in the card and make it
      the users color like daily add yours"): the city with your Mini out walking (its Kin
-     along), the Base holding off a wave by itself, your circles as the field's glass orbs. The two games run their
-     own page in a frame (`?watch`, liveFrame); the circles are drawn here (circlesWindow). Only the one in front runs.
+     along), the Base holding off a wave by itself. Each runs its
+     own page in a frame (`?watch`, liveFrame). Only the one in front runs.
      A frame taken out of the page and put back loads again, so a card's node is made once a page and never moved:
      a repaint only adds a missing one or takes one off. */
-  const HOME_CARDS = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense'], ['circles', 'Circles']];
-  const HOME_CARD_GO = { triacity: 'Visit Mini City', cyberdefense: 'Play CyberDefense', circles: 'Explore circles' };
+  // Circles was the third until 2026-12-31: it is the sidebar's Explore circles row now (feedSideHtml).
+  const HOME_CARDS = [['triacity', 'Mini City'], ['cyberdefense', 'CyberDefense']];
+  const HOME_CARD_GO = { triacity: 'Visit Mini City', cyberdefense: 'Play CyberDefense' };
   let homeCardAt = '';                          // the one in front, so the deck is where you left it
+  // Signed out it is the city alone, under My Circle's pitch: a visitor can make a Mini (renderGuestPitch).
+  function homeCardKeys() {
+    if (!Store.isAuthed()) return ['triacity'];
+    const off = cardsOff();
+    return HOME_CARDS.map(([k]) => k).filter(k => !off.has(k));
+  }
   function paintHomeCards() {
     const host = view.querySelector('#home-cards');
     if (!host) return;
-    const off = cardsOff();
-    const keys = !Store.isAuthed() ? [] : HOME_CARDS.map(([k]) => k)
-      .filter(k => !off.has(k) && (k !== 'circles' || exploreList().length));
+    const keys = homeCardKeys();
     host.hidden = !keys.length;
     if (!host._deck && keys.length) host._deck = mountHomeDeck(host);
     host._deck?.show(keys);
@@ -18298,7 +18154,8 @@
     // The button is the way in, and so is a tap anywhere on its card.
     deck.addEventListener('click', (e) => {
       if (!e.target.closest('.home-card')) return;
-      goKept(keys[top] === 'circles' ? '#/circles' : keys[top] === 'triacity' ? CITY_HOME : '#/games/cyberdefense');
+      if (Store.isAuthed() && !tipSeen('places')) spendTip('places');
+      goKept(keys[top] === 'triacity' ? CITY_HOME : '#/games/cyberdefense');
     });
     const io = new IntersectionObserver((at) => {
       if (!deck.isConnected) { io.disconnect(); cards.forEach(el => el._drop?.()); return; }
@@ -18337,10 +18194,10 @@
     el.className = 'home-card';
     el.dataset.place = k;
     el.innerHTML = `<div class="home-card-window" aria-hidden="true"></div>` +
-      `<button type="button" class="home-card-go publish-fill">${HOME_CARD_GO[k]}</button>`;
+      `<button type="button" class="home-card-go publish-fill">${
+        k === 'triacity' && !Store.isAuthed() && needsMini() ? 'Make your Mini' : HOME_CARD_GO[k]}</button>`;
     const win = el.firstElementChild;
-    if (k === 'circles') circlesWindow(el, win);
-    else if (k === 'triacity') {
+    if (k === 'triacity') {
       liveFrame(el, win, {
         src: 'games/triacity/index.html?watch',
         // recent only, since the light moves on
@@ -18413,48 +18270,6 @@
     };
   }
 
-  /* CIRCLES, LIVE: Explore circles' own field in little (circleField, so a circle's area is its members), the
-     biggest CARD_ORBS as its glass orbs in their own themes (.live-orb, setGel), folded to their faces as the field
-     seen whole is, each floating and the whole drifting slowly across when it runs past the card. */
-  const CARD_ORBS = 9;
-  function circlesWindow(el, win) {
-    const build = () => {
-      const W = win.clientWidth, H = win.clientHeight;
-      if (!W || !H) return;
-      const list = exploreList().slice()
-        .sort((a, b) => Store.communitySize(b.id) - Store.communitySize(a.id)).slice(0, CARD_ORBS);
-      const sig = JSON.stringify([W, H, darkScheme(), list.map(c => [c.id, c.avatar, c.accent, Store.communitySize(c.id)])]);
-      if (win.dataset.sig === sig) return;
-      win.dataset.sig = sig;
-      const mid = (H - 66) / 2;                 // over the button: its 52px and the inset under it
-      const rMax = Math.min(W, H - 66) * 0.31;
-      const field = circleField(list, { rMin: rMax * 0.5, rMax, gap: 5 });
-      settleField(field, { gx: 0.0005, gy: 0.0005 * Math.max(1, W / H) });
-      const { nodes } = field, b = fieldBounds(nodes);
-      const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-      const spare = Math.max(0, (b.x1 - b.x0) - W + 16) / 2;
-      win.innerHTML = `<div class="live-orbs" style="--drift:${spare.toFixed(1)}px;--drift-for:${Math.round(18 + spare / 2)}s">` +
-        nodes.map((nd, i) => {
-          const pic = Math.round(nd.r * 1.05);
-          return `<span class="live-orb" style="--r:${nd.r.toFixed(1)}px;left:${(W / 2 + nd.x - cx - nd.r).toFixed(1)}px;` +
-            `top:${(mid + nd.y - cy - nd.r).toFixed(1)}px;--pic:${pic}px;` +
-            `--float:${(6 + nd.seed * 4).toFixed(1)}s;--float-at:${(-i * 1.7).toFixed(1)}s">` +
-            communityPicHtml(nd.c, 'live-orb-pic', pic) + `</span>`;
-        }).join('') + `</div>`;
-      const orbs = win.querySelectorAll('.live-orb'), paper = paperOf('--surface');
-      nodes.forEach((nd, i) => circleInks(nd.c).then((inks) => {
-        if (!inks || !orbs[i].isConnected) return;
-        setGel(orbs[i], inks, paper);
-        setInks(orbs[i], inks, paper);
-      }));
-    };
-    el._paint = build;
-    const ro = new ResizeObserver(() => { if (el.isConnected) build(); });
-    ro.observe(win);
-    el._show = (inView, front) => win.classList.toggle('is-away', !(inView && front));
-    el._drop = () => ro.disconnect();
-  }
-
   /* TAKING A CARD OFF (Zoe, 2026-12-20, of the rail's places: "if I hold down on mini city or cyber defense or
      circles, allow me to remove it (or add back from profile settings)"). A hold on a card raises a sheet with
      Remove from My Circle; Edit profile's Cards on My Circle puts any back. Kept on the device, per account
@@ -18522,7 +18337,8 @@
   function holdHomeCard(b) {
     const slug = b.dataset.place;
     const name = (HOME_CARDS.find(([k]) => k === slug) || [])[1];
-    if (!name) return;
+    if (!name || !Store.isAuthed()) return;   // a visitor's one card stays
+    if (!tipSeen('places')) spendTip('places');
     view.querySelector('#home-cards')?._deck?.drop();   // the finger is the sheet's now, not a swipe's
     hapticTap('LIGHT');
     openSheet({
@@ -20191,7 +20007,8 @@
   // circle, by its back) lands where you were looking, not at the start.
   let circlesCam = null;
   // A drag made here on this device: the hint has done its job.
-  const CIRCLES_DRAGGED = 'tria:circles-dragged';
+  // (v2: told again with every other tip, 2026-12-31.)
+  const CIRCLES_DRAGGED = 'tria:circles-dragged:v2';
   const LENS = 0.3;          // how much of itself a circle at the edge gives up
   const GROW_MS = 620;       // one circle's rise on arrival
   const RIPPLE_MS = 4200;    // a lively circle's ripple, once every this often
@@ -20199,7 +20016,7 @@
   const OPEN_AT = 70;        // px of pull up on the sheet that opens the circle
   const GLIDE_W = 11;        // the camera's and the lens's spring, per second (~0.55s to settle)
   // A pinch here is the field's, never the page's.
-  const CIRCLES_PINCHED = 'tria:circles-pinched';
+  const CIRCLES_PINCHED = 'tria:circles-pinched:v2';
   const ZOOM_FLOOR = 0.3;    // the farthest out, however many circles there are
   // A circle folds to its face once it is drawn under FOLD_AT of its size
   // (the lens and the zoom together), and opens again over UNFOLD_AT: its
@@ -23725,6 +23542,7 @@
         `<div class="discover-body" id="discover-body"></div>` +
         // THE PAIR, under the circles card: the daily, alone (Mini City's card is My Circle's, homeCardEl)
         `<div class="discover-pair" id="discover-pair" hidden></div>` +
+        `<div class="tip-host" id="daily-tip" hidden></div>` +
         // THE SQUARE (Store.square): its own box under the body, never inside
         // its innerHTML, so a repaint up there (a join, a pull) diffs these
         // cards in place instead of rebuilding and re-rising every post.
@@ -23745,6 +23563,7 @@
       const show = !searching && !place && !!occ;
       pairEl.hidden = !show;
       if (show) mountDailyStack(pairEl);
+      paintTipHost(view.querySelector('#daily-tip'), show && Store.isAuthed() ? firstTip(['daily']) : null);
     }
     const squareFeed = view.querySelector('#square-feed');
     const squareFoot = view.querySelector('#square-foot');
@@ -34696,7 +34515,7 @@
         for (const [id, hex] of pairs) { const r = residents.find(x => x.id === id); if (r && hex) { r.ink = hex; inks[id] = hex; } }
         if (sent && Object.keys(inks).length) post({ tria: 'inks', inks });
       });
-    const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents };
+    const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents, tips: TIPS_V };
     // whose lights are on (city-lights.sql: opened Tria today or yesterday; until it runs, a sign of
     // life this reader can see), handed over with the homes, or behind them if it comes later
     const lightsOn = (set) => { for (const r of residents) r.on = set.has(String(r.id)); };
@@ -34965,7 +34784,18 @@
             `</div>` +
           `</div>` +
         `</div>` +
+        // A MINI BEFORE AN ACCOUNT (Zoe, 2026-12-31: "add tutorials for
+        // creating a mini if they arent signed in"): the city's live card,
+        // the one My Circle has, and the tip over it. The city plays signed
+        // out and keeps that Mini on this device.
+        (kind === 'circle'
+          ? `<div class="tip-host" id="guest-tip" hidden></div>` +
+            `<div class="home-cards" id="home-cards" hidden></div>`
+          : '') +
       `</section>`;
+    if (kind !== 'circle') return;
+    paintTipHost(view.querySelector('#guest-tip'), needsMini() ? firstTip(['mini']) : null);
+    paintHomeCards();
   }
 
   // Every control that writes, signed out. Capture phase on window, so it runs
@@ -35067,7 +34897,6 @@
     if (!Store.isAuthed() && (nativeShell() || Store.isRecovering()
                               || Store.pendingProfile() || GUEST_GATE.has(gatePath))) {
       document.body.classList.add('gate');
-      syncSideDock();
       NativeChrome.forgetPages();
       // The signed-out front door is the ACCOUNT FORM, in every shell. It used to
       // be an install-first welcome ("add Tria to your home screen, then sign in
@@ -35291,7 +35120,8 @@
       switch (path) {
         case '#/':         renderHome(); break;
         case '#/discover': renderDiscover(); break;
-        case '#/circles':  renderExploreCircles(); break;
+        // Been there: the three circles' tip is spent.
+        case '#/circles':  if (!tipSeen('side')) spendTip('side'); renderExploreCircles(); break;
         case '#/games':    replaceHash('#/'); break;   // the games menu is gone (2026-12-02); the sidebar has each game
         case '#/friends':  go('#/discover'); break;   // Friends folded into Discover; keep old links alive
         case '#/updates':  renderUpdates(); break;
@@ -35332,8 +35162,6 @@
       // A chat seeks from its own opening, which drops to the foot a beat later.
       if (path.startsWith('#/p/')) seekNow();
     });
-
-    syncSideDock();
     nudgeNav();           // installed shells: re-composite the nav's frosted layer
     // Deliberately NO background re-pull here: a refresh landing on the heels of
     // a navigation rebuilds rows under a page the reader has only just been
@@ -35570,7 +35398,6 @@
     const live = () => here() && !typing();                // half-typed comment
     if (!live()) { if (here()) owedPaint = path; return; }
     const paint = () => {
-      syncSideDock();                                      // its rows are the world's too
       owedPaint = null;                                    // screen has caught up
       if (path === '#/') renderFeed();
       else if (path === '#/discover') { if (!discoverRepaint?.(force)) renderDiscover(); }

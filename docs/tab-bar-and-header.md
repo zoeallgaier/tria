@@ -4,6 +4,18 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## No sidebar (2026-12-31)
+
+Zoe: "get rid of the menu, the circles icon goes to circles page". The three circles
+on My Circle's bar are a link to `#/circles` (`circlesBtnEl`, `.toolbar-circles`), and
+the sidebar is gone with everything it was: the drawer, its left edge swipe, the
+Duo's standing copy (`syncSideDock`, `data-dock`), its lists of Favorites, circles and
+People, and the feed narrowed to one of them. Every section below that speaks of it is
+history; the code is in git. `sideEdge` in TriaViewController.swift still claims My
+Circle's left edge and calls `window.triaOpenSide`, which no longer exists, so the
+swipe does nothing (and never goes back, as on any tab). The **side** tip is titled
+Circles now, and going to `#/circles` spends it.
+
 ## An iPhone Duo, open and closed (2026-12-29)
 
 Zoe: "make sure duo support is fully uxui hig designed and up to standard. the
@@ -74,8 +86,9 @@ a tap, and the tint and the dot were the system's. Needs a new binary.
 **Like Instagram** (Zoe; picked in https://claude.ai/artifact/7jHUB4GeuiKsUczsQqkytd).
 Each tab's `<key>On` in ICONS is its outline grown solid: My Circle is now a
 BUBBLE (the Moments mark's larger one alone, its shine cut through when solid;
-the ring and dot is in git), Discover's triad is INTERLACED (the outline's lines
-cut into three solid discs), Chats' two bubbles part on a seam, Profile fills.
+the ring and dot is in git), Discover is a MAGNIFIER since 2026-12-31 (Zoe: "I
+feel like discover should be a search icon no?"; `search`, and `searchOn` is the
+same lens at a 3 stroke, never filled), Chats' two bubbles part on a seam, Profile fills.
 Natively it is the item's `selectedImage` with no title (the label is its
 `accessibilityLabel`); on the web capsule the solid svg sits before the outline
 and shows only on `aria-current` or `--under`, and `.nav-label` is hidden there
@@ -164,6 +177,11 @@ when Updates first left the tab bar.
 
 ## My Circle's sidebar (2026-11-01)
 
+**Explore circles is a row under Friends** (2026-12-31, Zoe: "make the circles under
+friends on the sidemenu not a place card"), in the drawer and the Duo's dock, to
+`#/circles`; no circles to explore, no row. The live card led the menu, untitled, for
+an hour before it ("nvm just the regular button").
+
 **A circle or a person is a way to their page, not a pick** (2026-12-20, Zoe:
 "tapping a circle or user in the leftsidemnu should just go to that page instead
 of filter the feed"): a circle row goes to `#/c/<slug>`, a person's to
@@ -171,7 +189,8 @@ of filter the feed"): a circle row goes to `#/c/<slug>`, a person's to
 Friends still picks the whole feed. The `c:`/`u:` filter machinery below
 (`feedMatches`, `feedPool`) stays but nothing sets it now.
 
-**The uneven hamburger on the bar's LEFT slides a tall panel in off the screen's
+**The three circles on the bar's LEFT (Zoe, 2026-12-31: "make the sidebarmenu icon
+the circles icon"; an uneven hamburger until then, still `ICONS.sidebar`) slide a tall panel in off the screen's
 left edge**, on My Circle and Discover (the right, My Circle only, until
 2026-11-05, when the bell took the bar back; a pick from Discover goes to My
 Circle reading it, `pickFeed`) (Zoe: "like reddit almost", `openFeedSide`, `ICONS.sidebar`,

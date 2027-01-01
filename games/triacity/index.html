@@ -515,6 +515,19 @@ html.live body > :not(#live){display:none!important}
 .ld-word{width:clamp(7rem,28vw,11.5rem);aspect-ratio:1650/1028;-webkit-mask:url(../../icons/wordmark.svg) center/contain no-repeat;mask:url(../../icons/wordmark.svg) center/contain no-repeat;
   background:var(--splash-band,linear-gradient(115deg,#00c9ce,#00cc9e))}
 @media (prefers-reduced-motion: reduce){.card,.maker,.mk-pane.swap > *{animation:none}}
+/* A TIP (CITY_TIPS): Tria's dotted card, app.css's .tip to the number, kept equal by hand. On solid paper over the town */
+.ctip{flex:none;width:100%;max-width:560px;margin-inline:auto;padding:8px 14px}
+.tip{position:relative;display:flex;flex-direction:column;gap:.3rem;padding:.85rem 1rem .95rem;border:2px solid transparent;border-radius:var(--radius-soft,24px);
+  background:var(--bg);background-clip:border-box;text-align:left;transition:opacity var(--dur-quick) var(--ease)}
+.tip::before{--tip-dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect style='x:1px;y:1px;width:calc(100%25 - 2px);height:calc(100%25 - 2px)' rx='23' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-dasharray='0 5'/%3E%3C/svg%3E");
+  content:"";position:absolute;inset:-2px;pointer-events:none;background:color-mix(in srgb,var(--heart) 85%,transparent);
+  -webkit-mask:var(--tip-dots) 0 0/100% 100% no-repeat;mask:var(--tip-dots) 0 0/100% 100% no-repeat}
+.tip.is-leaving{opacity:0}
+.tip-kicker{display:flex;align-items:center;gap:.45rem;margin:0 2rem 0 0;font:italic 400 1.22rem/1.15 var(--font-title);color:var(--mention-ink,var(--heart))}
+.tip svg{width:17px;height:17px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tip-kicker svg{color:var(--heart)}
+.tip-text{margin:0 .5rem 0 0;text-wrap:pretty;font-size:.92rem;line-height:1.42;color:var(--text)}
+.tip-x{position:absolute;top:.15rem;right:.15rem;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--muted);background:none;border:0;border-radius:50%;cursor:pointer}
 </style>
 </head>
 <body>
@@ -527,6 +540,7 @@ html.live body > :not(#live){display:none!important}
     </div>
     <div class="tops" id="tops" hidden></div>
   </header>
+  <div class="ctip" id="kinTip" hidden></div>
   <div class="stage" id="stage"></div>
   <div class="pad" id="pad">
     <div class="dpad" id="dpad" role="group" aria-label="Walk"><svg viewBox="0 0 128 128" aria-hidden="true"><path class="u" d="M54 26l10-10 10 10"/><path class="d" d="M54 102l10 10 10-10"/><path class="l" d="M26 54l-10 10 10 10"/><path class="r" d="M102 54l10 10-10 10"/></svg><span class="knob" id="knob"></span></div>
@@ -556,6 +570,7 @@ html.live body > :not(#live){display:none!important}
   </div>
   <div class="mk-dock"><div class="mk-cols" id="mkCols"></div><div class="mk-parts" id="mkParts" role="tablist" aria-label="Parts"></div>
   <div class="mk-tabs" id="mkTabs" role="tablist" aria-label="Make your Mini"></div></div>
+  <div class="ctip" id="rackTip" hidden></div>
   <div class="mk-foot" id="mkFoot"></div>
 </section>
 <section class="maker" id="kinMaker" hidden aria-label="Your Kin">
@@ -6717,7 +6732,9 @@ function bakeShadows() {
 
 /* ════ THE WALKERS: residents' Minis out along the walks, node to node, stopping a while now and then, glancing
    about, waving when you come by, and now and then a little bubble over their heads (Zoe's sprite board:
-   "we need microanimations"). Up to 24 of them. The walks are a graph of points, joined where they meet */
+   "we need microanimations"). Everyone who has made a Mini is out, with their Kin (2026-12-31, Zoe: "everyone
+   should be able to see everyone elses kin if made", "every mini should also be visible"); the city's guesses only
+   fill the walks up to WALK_N. The walks are a graph of points, joined where they meet */
 const ROUTES = [];
 {
   const MS = HIGH.v0 + 18, SQ = PLAZA.v0 + 18, PS = PS_MID, FC = (FORECOURT.v0 + FORECOURT.v1) / 2, BFC = (BASEWALK.v0 + BASEWALK.v1) / 2, BW = (BASEW.u0 + BASEW.u1) / 2, F = FOUNTAIN.cv, T = LOTS[0];
@@ -6770,19 +6787,31 @@ let walkers = [];
    before walks out of Mini Heights' portal the first time it does, a sparkle at the door, a wave and a little
    bubble, and joins the walks from there. Newcomers walk ahead of the 24, so they're out to be met. The first
    visit ever on a phone counts everyone as home already. Kept per phone, ids only (`triacity.seen`) */
-const SEEN_KEY = 'triacity.seen';
+const SEEN_KEY = 'triacity.seen', WALK_N = 24;
+function newWalker(r, k) {
+  const at = Math.floor(hash(k, strHash(r.id) % 997, 1) * NODES.length), mini = cleanMini(r.mini, r.id);
+  const w = { r, mini, from: at, to: at, f: 1, u: NODES[at].u, v: NODES[at].v, wait: hash(k, 3) * 3, face: 'down', act: newAct(k) };
+  w.act.chair = optName('mobility', mini.mobility) === 'Wheelchair';
+  return w;
+}
+const madeOne = (r) => !!r.mini || !!outKin(r.kin);
+// the homes can come after the walks were seeded: anyone whose Mini or Kin is only now known comes out
+function walkLateHomes() {
+  if (!walkers.length) return;
+  const out = new Set(walkers.map(w => w.r.id));
+  for (const r of residents) if (r.id !== me.id && !out.has(r.id) && madeOne(r)) walkers.push(newWalker(r, walkers.length));
+}
 function seedWalkers() {
   let seen = null;
   try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch { /* private */ }
   const others = residents.filter(r => r.id !== me.id), had = Array.isArray(seen) ? new Set(seen) : null;
   const fresh = had ? others.filter(r => !had.has(r.id)).slice(-3) : [];
-  const list = [...fresh, ...others.filter(r => !fresh.includes(r))].slice(0, 24);
+  const rest = others.filter(r => !fresh.includes(r)), made = rest.filter(madeOne);
+  const list = [...fresh, ...made, ...rest.filter(r => !madeOne(r)).slice(0, Math.max(0, WALK_N - fresh.length - made.length))];
   if (!WATCH) try { localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...(seen || []), ...others.map(r => r.id)])].slice(-600))); } catch { /* full */ }
   const portal = LOTS[0], out = nearestNode(portal.cu, portal.fv + 26);
   walkers = list.map((r, k) => {
-    const at = Math.floor(hash(k, strHash(r.id) % 997, 1) * NODES.length), mini = cleanMini(r.mini, r.id);
-    const w = { r, mini, from: at, to: at, f: 1, u: NODES[at].u, v: NODES[at].v, wait: hash(k, 3) * 3, face: 'down', act: newAct(k) };
-    w.act.chair = optName('mobility', mini.mobility) === 'Wheelchair';
+    const w = newWalker(r, k);
     // a newcomer starts inside the portal, a beat apart from the next, and walks out to the walk before it
     if (fresh.includes(r)) Object.assign(w, { from: out, to: out, u: portal.cu, v: portal.fv + 2, wait: 0, face: 'down', intro: { delay: 0.8 + fresh.indexOf(r) * 2.2, age: -1 } });
     return w;
@@ -9313,7 +9342,36 @@ const ICON_DOG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 7.4C
 const askMenu = (q, what, label) => `<div class="ask-scrim" data-foot="keep"></div><div class="ask-sheet" role="dialog" aria-modal="true" aria-label="${q}">` +
   `<span class="ask-grab" aria-hidden="true"></span><p class="ask-title">${q}</p>` +
   `<button class="ask-row danger" type="button" data-foot="${what}"><svg class="ask-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l.85 12.5h9.3L17.5 7"/><path d="M10 10.5v6"/><path d="M14 10.5v6"/></svg><span>${label}</span></button></div>`;
+/* TIPS IN THE CITY (Zoe, 2026-12-31: "put tutorials in the correct places like otfits in mini city"): Tria's dotted
+   cards, each by the button it teaches, no button of its own, an x. Kin's is under the header, whose dog it means,
+   till you have one; Outfits' is over the maker's foot, by the hanger, till you've saved one. Told once, on Tria's
+   own key (`tria:tip:<TIPS_V>:<key>:<me>`, the version handed over as `city.tips`), and gone when its button is pressed */
+let tipsV = '';
+const CITY_TIPS = {
+  kin: { at: '#kinTip', ico: () => ICON_DOG, title: 'Meet a Kin', text: 'A companion for your Mini. Tap the dog to make one.',
+    on: () => !!home && scene === 'city' && !myKinHome().list.length },
+  outfits: { at: '#rackTip', ico: () => ICON_HANGER, title: 'Outfits', text: 'Like this look? Tap the hanger to save it.',
+    on: () => !!home && !makerFirst && !mkRack && !asking && !(home.outfits || []).length },
+};
+const cityTipKey = (k) => `tria:tip:${tipsV}:${k}:${me.username || 'guest'}`;
+function cityTipSeen(k) { try { return !!localStorage.getItem(cityTipKey(k)); } catch { return true; } }
+function paintCityTip(k) {
+  const T = CITY_TIPS[k], box = $(T.at), show = !!tipsV && !WATCH && !cityTipSeen(k) && T.on();
+  if (show === !box.hidden) return;
+  box.hidden = !show;
+  box.innerHTML = show ? `<aside class="tip" aria-label="${T.title}, a tip"><p class="tip-kicker">${T.ico()}<span>${T.title}</span></p><p class="tip-text">${T.text}</p>` +
+    `<button type="button" class="tip-x" aria-label="Got it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></aside>` : '';
+  if (show) box.querySelector('.tip-x').addEventListener('click', () => { buzz('select'); spendCityTip(k); });
+}
+function spendCityTip(k) {
+  if (!tipsV || cityTipSeen(k)) return;
+  try { localStorage.setItem(cityTipKey(k), '1'); } catch { /* private */ }
+  const box = $(CITY_TIPS[k].at);
+  box.firstElementChild?.classList.add('is-leaving');
+  setTimeout(() => paintCityTip(k), reduce ? 0 : 220);
+}
 function setDock() {
+  paintCityTip('kin');
   const mid = $('#mid');
   // (2026-12-20) with a home, My Mini and My Kin sit up in the bar's right where the weather chip was, and the
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
@@ -9673,6 +9731,7 @@ function paintFoot() {
   $('#mkFoot').innerHTML = sheet + (asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
     (home ? `<button class="pill tight ic" type="button" data-foot="rack" aria-label="Outfits">${ICON_HANGER}</button>` : '') +
     `<button class="pill go" type="button" data-foot="done">${makerFirst && !home ? 'Move in' : 'Done'}</button>`;
+  paintCityTip('outfits');
   if (mkRack) for (const c of document.querySelectorAll('#mkFoot .pk canvas')) drawMini1(c, applyFit({ ...draft }, home.outfits[+c.closest('[data-rack]').dataset.rack]));
 }
 // a group: pictures of you wearing each, or (a colour in a part with no pictures) its swatches, named
@@ -9975,7 +10034,7 @@ $('#mkFoot').addEventListener('click', (e) => {
   const b = e.target.closest('[data-foot]'); if (!b) return;
   const k = b.dataset.foot;
   if (k === 'sheetx') { mkSheet = null; mkRack = false; buzz('select'); paintFoot(); }
-  else if (k === 'rack') { mkRack = true; mkSheet = null; asking = false; buzz('select'); paintFoot(); }
+  else if (k === 'rack') { spendCityTip('outfits'); mkRack = true; mkSheet = null; asking = false; buzz('select'); paintFoot(); }
   else if (k === 'keep') { asking = false; mkThen = null; buzz('select'); paintFoot(); }
   else if (k === 'discard') { const th = mkThen; mkThen = null; closeMaker(); if (th) th(); }
   else if (k === 'done') {
@@ -10086,6 +10145,7 @@ const KF = (o) => ({ plan: 'flutter', kind: 'butterfly', ...o });
 // shared proportions
 const BIGCAT = { ear: 'round', es: 0.95, tail: 'long', curl: true, sn: 0.9, hw: 5.8, bh: 4.2, pale: true };
 const DEER = { ear: 'side', es: 1.3, tail: 'stub', sn: 1.6, hw: 5, hh: 4.8, leg: 4, bh: 3.8, hoof: true };
+const HORSE = { ear: 'leaf', es: 1, sn: 2.3, hw: 4.5, hh: 4.2, bw: 6.4, bh: 3.9, leg: 5.6, parts: ['horsemane'], tail: 'horse', hoof: true, nonose: true };
 const ELE = { ear: 'none', parts: ['trunk', 'bigear'], sn: 0, hw: 6, hh: 5.4, bw: 6.6, bh: 4.8, leg: 3, tail: 'tuft', nonose: true };
 const DINO_COATS = [['#6cb85a', 'Green'], ['#e88a3a', 'Orange'], ['#4a8ad0', 'Blue'], ['#f08aa0', 'Pink'], ['#9a6ac0', 'Purple'], ['#c9a272', 'Sand'], ['#8a6a4a', 'Brown'], ['#e8c34a', 'Yellow'], ['#3e6a4a', 'Forest'], ['#f4e6c4', 'Cream'], ['#5a4a6a', 'Night'], ['#c8502e', 'Red']];
 // the dinosaurs' groups (2026-12-28): each a species, its animals its breeds, grown, on the shared coats. `kinds` keeps
@@ -10305,10 +10365,10 @@ const KIN_SPECIES = {
     coats: [['#9a5a34', 'Bay'], ['#b0643a', 'Chestnut'], ['#e0b56a', 'Palomino'], ['#a9a5a2', 'Grey'], ['#f4f0ea', 'White'], ['#2c2828', 'Black'], ['#f2e6cc', 'Cream']],
     patterns: ['solid', 'socks', 'blaze', 'patches', 'spots', 'dapple'], names: ['Clover', 'Dusty', 'Sugar', 'Apple', 'Pony', 'Sundance'],
     forms: [
-      ['Bay', KQ({ ear: 'pointy', es: 0.85, sn: 2.2, hh: 4.6, hw: 4.8, parts: ['horsemane'], tail: 'horse', leg: 4.8, bh: 3.8, hoof: true }), ['Bay', 'Black', 'socks'], 'Bay horse'],
-      ['Palomino', KQ({ ear: 'pointy', es: 0.85, sn: 2.2, hh: 4.6, hw: 4.8, parts: ['horsemane'], tail: 'horse', leg: 4.8, bh: 3.8, hoof: true }), ['Palomino', 'Cream', 'solid'], 'Palomino horse'],
-      ['Appaloosa', KQ({ ear: 'pointy', es: 0.85, sn: 2.2, hh: 4.6, hw: 4.8, parts: ['horsemane'], tail: 'horse', leg: 4.8, bh: 3.8, hoof: true }), ['White', 'Black', 'spots'], 'Appaloosa'],
-      ['Pony', KQ({ ear: 'pointy', es: 0.8, sn: 1.6, hh: 4.8, hw: 5.2, parts: ['horsemane'], tail: 'horse', leg: 3, bh: 4.2, hoof: true }), ['Chestnut', 'Cream', 'solid'], 'Shetland pony'],
+      ['Bay', KQ(HORSE), ['Bay', 'Black', 'socks'], 'Bay horse'],
+      ['Palomino', KQ(HORSE), ['Palomino', 'Cream', 'solid'], 'Palomino horse'],
+      ['Appaloosa', KQ(HORSE), ['White', 'Black', 'spots'], 'Appaloosa'],
+      ['Pony', KQ({ ...HORSE, leg: 3.4, bh: 4.2, shag: 1 }), ['Chestnut', 'Cream', 'solid'], 'Shetland pony'],
     ] },
   Alpaca: { plan: 'quad', sound: 'heart', treat: 'apple', flav: ['ear', 'sniff', 'wag', 'yawn'], line: 'Fluffy, curious, a bit dramatic.',
     coats: [['#f5f0e6', 'White'], ['#d6b48a', 'Fawn'], ['#8a6244', 'Brown'], ['#a29d98', 'Grey'], ['#2f2b2c', 'Black'], ['#ece0c8', 'Cream']],
@@ -11030,6 +11090,7 @@ function kinEar(p, G, d, [kind, es], c, r) {
   } else if (s) {
     const near = d > 0, x = near ? G.e1x : G.e2x, y = (near ? G.e1y : G.e2y) - up, k = near ? 1 : 0.92, back = near ? fl : 0;
     if (kind === 'pointy') q.poly([[x - 2.1 * es * k, y + 1.4], [x - 0.5 - back, y - 3.9 * es * k], [x + 1.8 * es * k, y + 1.2]], c, r);
+    else if (kind === 'leaf') q.poly([[x - 1.3 * k, y + 1.4], [x - 1.5 * k - back * 0.8, y - 1], [x - 0.1 - back * 1.6, y - 3.5 * es * k], [x + 1.2 * k - back * 0.5, y - 1], [x + 1.1 * k, y + 1.4]], c, r);
     else if (kind === 'round') q.ell(x + (near ? -0.5 : 0.7) - back * 0.5, y - 0.7, 1.95 * es * k, 2 * es * k, c, r);
     else if (kind === 'long') { q.ell(x + (near ? -1 : 0.7) - back * 0.6, y - 3.5 * es, 1.55 * Math.max(0.85, es) * k, 4.5 * es, c, r, near ? -0.2 : 0.1); q.ell(x, y + 0.4, 1.1, 1.4, c, r); }
     else if (kind === 'tiny') q.ell(x - back * 0.4, y + (capy ? 0.5 : 0.1), 1.35 * k, 1.35 * k, c, r);
@@ -11038,6 +11099,7 @@ function kinEar(p, G, d, [kind, es], c, r) {
   } else {
     const x = (v) => cx + d * v, out = d < 0 ? fl : 0;
     if (kind === 'pointy') q.poly([[x(R * 0.99), hy - f.hh * 0.2], [x(R * 0.86 + out), top - 3.5 * es - up], [x(Math.max(f.hw * 0.12, R * 0.9 - 4.7 * es)), top + 0.9]], c, r);
+    else if (kind === 'leaf') q.poly([[x(1.5), top + 1.3], [x(1.7), top - 1.2], [x(3.1 + out * 1.2), top - 3.3 * es], [x(4.1 + out * 0.6), top - 0.8], [x(3.9), top + 1.9]], c, r);
     else if (kind === 'round') q.ell(x(R * 0.72 + up * 0.7 + out * 0.5), top + 0.1 - up * 0.5, 2.25 * es, 2.2 * es, c, r);
     else if (kind === 'long') { es = Math.min(es, (top - 1.2) / 7.6);   /* a long neck's (an alpaca's) keep under the top of the canvas */ const bx = Math.max(f.hw * 0.42, 1.7 * es + 0.3); q.ell(x(bx + 0.5 * es + out * 0.6), top - 3.1 * es, 1.6 * Math.max(0.85, es), 4.5 * es, c, r, d * 0.13); q.ell(x(bx), top + 0.4, 1.25, 1.6, c, r); }
     else if (kind === 'tiny') { const e = capy ? 1.5 : 1.35; q.ell(x(capy ? f.hw * 0.85 : R * 0.7 + up * 0.8), top + (capy ? 0.9 : 0.6) - up * 0.4, e, e, c, r); }
@@ -11091,7 +11153,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   const sh = has('shake') ? 1 : has('shake2') ? -1 : 0, wag = has('wag') ? 1 : 0;
   const leg = base === 'hop' ? Math.max(1, f.leg - 1.5) : f.leg;
   // a capybara's head sits low and forward on its barrel, the crown just over the line of its back, no neck
-  const capy = S.fx === 'capy';
+  const capy = S.fx === 'capy', horse = f.tail === 'horse';
   let bx = 12 + sh, by = GY - leg - f.bh + 1.5, ba = 0;
   let hx = bx + f.bw - (capy ? 1.6 : 0.8), hy = capy ? by + f.bh * 0.2 - f.hh * 0.78 : by - f.bh - f.hh * 0.25;
   const lying = base === 'lie' || base === 'sleep';
@@ -11101,12 +11163,13 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   if (base === 'sniff') { hy += 2.4; hx += 0.6; }
   // a long neck lifts the head (an alpaca, a brachiosaurus)
   if (f.neck) { hy -= f.neck * (lying ? 0.5 : 0.8); hx += f.neck * 0.3; }
+  if (horse) { hx += base === 'sniff' ? 2 : 1.2; hy += base === 'sniff' ? 1.4 : lying ? -0.9 : base === 'bow' ? 0 : -2; }
   const dk = tone(C, -0.14), fx = bx + f.bw - 2.2, rx = bx - f.bw + 2.4, d = base === 'walk0' ? 1 : base === 'walk1' ? -1 : 0;
   const three = k.body === 'Three legs', wheels = k.body === 'Wheels';
   // the far legs, behind everything
   if (!lying) {
     if (base === 'sit') { p.line(fx + 1.3, by, fx + 1.3, GY, 2, dk, KR.far); }
-    else if (base === 'bow') { p.line(fx + 1.2, GY - 0.5, fx + 4.2, GY - 0.5, 2, dk, KR.far); if (!wheels) p.line(rx + 1.2, by + 1, rx + 1.2, GY, 2, dk, KR.far); }
+    else if (base === 'bow') { if (horse) p.line(fx + 1.4, by + 1, fx + 4.6, GY, 2, dk, KR.far); else p.line(fx + 1.2, GY - 0.5, fx + 4.2, GY - 0.5, 2, dk, KR.far); if (!wheels) p.line(rx + 1.2, by + 1, rx + 1.2, GY, 2, dk, KR.far); }
     else { p.line(fx + 1.2, by + 1, fx + 1.2 - d, GY, 2, dk, KR.far); if (!wheels) p.line(rx + 1.2, by + 1, rx + 1.2 + d, GY, 2, dk, KR.far); }
   }
   // the far ear, behind the head
@@ -11146,7 +11209,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
     if (!three) p.line(fx, by, fx, GY, 2, C, KR.near);
     if (!wheels) { p.ell(rx + 0.6, GY - 2, 2.8, 2.2, C, KR.near); p.line(rx + 0.6, GY, rx + 3.2, GY, 1, C, KR.near); }
   } else if (base === 'bow') {
-    if (!three) p.line(fx, GY - 0.5, fx + 3, GY - 0.5, 2, C, KR.near);
+    if (!three) horse ? p.line(fx, by + 1, fx + 2.6, GY, 2, C, KR.near) : p.line(fx, GY - 0.5, fx + 3, GY - 0.5, 2, C, KR.near);
     if (!wheels) p.line(rx, by + 1, rx, GY, 2, C, KR.near);
   } else {
     if (!three) p.line(fx, by + 1, fx + d, GY, 2, C, KR.near);
@@ -11160,7 +11223,8 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   const cTop = hy - f.hh * 0.82, cEnd = hx + f.hw + f.sn, cBot = hy + f.hh * 0.8;
   if (capy) {
     p.poly([[hx - 0.5, cTop], [cEnd - 1, cTop + 1.4], [cEnd + 0.3, cTop + 2.4], [cEnd + 0.3, cBot - 1.2], [cEnd - 0.9, cBot], [hx - 0.5, cBot]], C, KR.head);
-  } else if (f.sn > 0) p.ell(snx, sny, f.sn + 0.9, 1.7, C, KR.head);
+  } else if (horse) kinHorseHead(p, G);
+  else if (f.sn > 0) p.ell(snx, sny, f.sn + 0.9, 1.7, C, KR.head);
   Object.assign(G, { snx, sny }); kinQuadPart(p, 'head', G);
   // the near ear
   kinEar(p, G, 1, kinds[1], kinHangs(kinds[1][0]) ? tone(C, -0.16) : C, KR.ear);
@@ -11184,7 +11248,7 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
   // the face on the real pixels (kinFine): the eye, the nose and the mouth one pixel each, grown or not
   const EX = at(hx + f.hw * (capy ? 0.5 : 0.36)), EY = at(hy - (capy ? 1.4 : 0.8));
   const trunk = (f.parts || []).includes('trunk');
-  const nx = trunk ? hx + f.hw * 0.5 : capy ? cEnd - 1 : f.sn > 0 ? snx + f.sn + 0.6 : hx + f.hw - 0.4, ny = trunk ? hy + 2.6 : capy ? cTop + 2.6 : f.sn > 0 ? sny - 0.9 : hy + 0.6;
+  const nx = horse ? hx + 6 : trunk ? hx + f.hw * 0.5 : capy ? cEnd - 1 : f.sn > 0 ? snx + f.sn + 0.6 : hx + f.hw - 0.4, ny = horse ? hy + 2.3 : trunk ? hy + 2.6 : capy ? cTop + 2.6 : f.sn > 0 ? sny - 0.9 : hy + 0.6;
   const NX = at(nx), NY = at(ny);
   Object.assign(G, { ex, ey, EX, EY, nx, ny, NX, NY }); kinQuadPart(p, 'coat', G);
   if (u > 1) kinQuadFine(p, 'coat', G);
@@ -11215,9 +11279,10 @@ function kinQuadSide(k, S, f, base, has, C, C2, keepC) {
 
 // THE QUAD, FACING YOU, sitting: sit, beg (paws up), belly (on its back, paws in the air)
 function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
-  const W = 29, H = 32, GY = 30, cx = 14, p = kinFine(W, H, kinGrow(k)), F = p.px, at = p.at, u = p.u, CX = at(cx), wag = has('wag') ? 1 : 0, es = f.es, capy = S.fx === 'capy';
+  const W = 29, H = 32, GY = 30, cx = 14, p = kinFine(W, H, kinGrow(k)), F = p.px, at = p.at, u = p.u, CX = at(cx), wag = has('wag') ? 1 : 0, es = f.es, capy = S.fx === 'capy', horse = f.tail === 'horse';
   const belly = base === 'belly', three = k.body === 'Three legs', wheels = k.body === 'Wheels';
-  const byF = belly ? GY - 3.2 : GY + 0.2 - f.fy, hyF = belly ? GY - 3 - f.hh - 1.2 : byF - f.fy - f.hh + 2.2 - (f.neck ? f.neck * 0.7 : 0);
+  // a horse stands for you, it never sits like a dog: its chest up on its legs (kinHorseLegs)
+  const byF = belly ? GY - 3.2 : GY + 0.2 - f.fy - (horse ? f.leg - 0.6 : 0), hyF = horse ? (belly ? GY - 12.6 : byF - f.fy - 5) : belly ? GY - 3 - f.hh - 1.2 : byF - f.fy - f.hh + 2.2 - (f.neck ? f.neck * 0.7 : 0);
   const dk = tone(C, -0.12), mir = (pts) => pts.map(([x, y]) => [2 * cx - x, y]);
   const G = { k, S, f, base, has, C, C2, keepC, GY, W, wag, s: false, cx, hx: cx, hy: hyF, bx: cx, by: byF, u, CX };
   const kinds = kinEarsOf({ ...k, earView: 'f' }, f), hung = (n) => kinHangs(kinds[n < 0 ? 0 : 1][0]);
@@ -11232,6 +11297,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
     else kinQuadTailF(p, G);
     if (f.tail === 'bushy') kinTint(p, [KR.tail], (x) => x > cx + 7.6, '#f7f3ec');
     if (wheels) { p.ell(cx - 6.2, GY - 1.6, 1.8, 1.8, '#3a3a40', KR.far); p.ell(cx + 6.2, GY - 1.6, 1.8, 1.8, '#3a3a40', KR.far); }
+    else if (horse) kinHorseLegs(p, G, KR.far);
     else { const q = f.hs || 1; p.ell(cx - 3.9 * q, GY - 1.7 * q, 2.4 * q, 2.1 * q, dk, KR.far); p.ell(cx + 3.9 * q, GY - 1.7 * q, 2.4 * q, 2.1 * q, dk, KR.far); }
   }
   const top = hyF - f.hh;
@@ -11241,8 +11307,10 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   kinQuadPart(p, 'body', G);
   if (belly) {
     kinTint(p, [KR.body], (x, y) => inE(x, y, cx, byF + 0.4, f.bw * 0.6, f.bh * 0.55), (x, y, c) => tone(c, 0.22));
-    for (const [x, y] of [[cx - 4, GY - 7.2], [cx + 4, GY - 7.2], [cx - 6.3, GY - 4.4], [cx + 6.3, GY - 4.4]]) p.ell(x, y, 1.3, 1.4, C, KR.near);
-  } else if (base === 'beg') { p.ell(cx - 2.2, byF - 1.5, 1.4, 1.2, C, KR.near); if (!three) p.ell(cx + 2.2, byF - 1.5, 1.4, 1.2, C, KR.near); }
+    if (horse) kinHorseLegs(p, G, KR.near);
+    else for (const [x, y] of [[cx - 4, GY - 7.2], [cx + 4, GY - 7.2], [cx - 6.3, GY - 4.4], [cx + 6.3, GY - 4.4]]) p.ell(x, y, 1.3, 1.4, C, KR.near);
+  } else if (horse) kinHorseLegs(p, G, KR.near);
+  else if (base === 'beg') { p.ell(cx - 2.2, byF - 1.5, 1.4, 1.2, C, KR.near); if (!three) p.ell(cx + 2.2, byF - 1.5, 1.4, 1.2, C, KR.near); }
   else { if (!three) p.ell(cx - 2, GY - 0.6, 1.4, 1.1, C, KR.near); p.ell(cx + 2, GY - 0.6, 1.4, 1.1, C, KR.near); }
   // a big cat's tail curls up its side and hooks in at the tip, the tiger cub's (Zoe's reference), its tip dark
   if (!belly && f.tail === 'long' && f.curl) {
@@ -11255,7 +11323,8 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   const sw = f.hw * 0.62, sBot = hyF + f.hh + 1.6;
   if (capy) {
     p.poly([[cx - sw, hyF], [cx + sw, hyF], [cx + sw, sBot - 1], [cx + sw - 1, sBot], [cx - sw + 1, sBot], [cx - sw, sBot - 1]], C, KR.head);
-  } else if (f.sn > 0.5) p.ell(cx, hyF + 1.9, 1.8 + f.sn * 0.35, 1.4, C, KR.head);
+  } else if (horse) kinHorseHead(p, G);
+  else if (f.sn > 0.5) p.ell(cx, hyF + 1.9, 1.8 + f.sn * 0.35, 1.4, C, KR.head);
   kinQuadPart(p, 'head', G);
   for (const n of [-1, 1]) if (hung(n)) kinEar(p, G, n, kinds[n < 0 ? 0 : 1], tone(C, -0.16), KR.ear);
   // the pattern
@@ -11268,11 +11337,11 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   kinEarCoat(p, G, kinds);
   if (k.body === 'Grey muzzle') kinTint(p, [KR.head], muzzle, (x, y, c) => mix(c, '#dcd9d2', 0.6));
   // the face
-  const exL = cx - Math.round(f.hw * (capy ? 0.72 : 0.48)), exR = cx + Math.round(f.hw * (capy ? 0.72 : 0.48)), ey = Math.round(hyF - (capy ? 1.4 : 0.4));
+  const exL = cx - Math.round(f.hw * (capy ? 0.72 : horse ? 0.68 : 0.48)), exR = cx + Math.round(f.hw * (capy ? 0.72 : horse ? 0.68 : 0.48)), ey = Math.round(hyF - (capy ? 1.4 : 0.4));
   if (P === 'panda') for (const [x, d] of [[exL, -1], [exR, 1]]) kinTint(p, [KR.head], (X, Y) => ((X - x - d * 0.2) / 2.2) ** 2 + ((Y - ey - 0.4 - (X - x) * d * 0.4) / 2.2) ** 2 <= 1, C2);
   // the face on the real pixels (kinFine), mirrored on the middle column
-  const EXL = CX - at(f.hw * (capy ? 0.72 : 0.48)), EXR = 2 * CX - EXL, EY = at(hyF - (capy ? 1.4 : 0.4));
-  const ny = capy ? hyF + f.hh * 0.55 : hyF + 1.2 + (f.nonose ? (S === KIN_SPECIES.Cow ? 1 : 1.4) : 0), NY = at(ny);
+  const EXL = CX - at(f.hw * (capy ? 0.72 : horse ? 0.68 : 0.48)), EXR = 2 * CX - EXL, EY = at(hyF - (capy ? 1.4 : 0.4));
+  const ny = horse ? hyF + 4.6 : capy ? hyF + f.hh * 0.55 : hyF + 1.2 + (f.nonose ? (S === KIN_SPECIES.Cow ? 1 : 1.4) : 0), NY = at(ny);
   Object.assign(G, { ex: exL, ey, exL, exR, EX: EXL, EXL, EXR, EY, ny, NY }); kinQuadPart(p, 'coat', G);
   if (u > 1) kinQuadFine(p, 'coat', G);
   const bgEye = F.col[EY * F.W + EXL] || C, eyeC = kinEyeOn(bgEye, S), happy = has('happy') || belly ? (m) => m === 'happy' || has(m) : has;
@@ -11294,7 +11363,7 @@ function kinQuadFront(k, S, f, base, has, C, C2, keepC) {
   else if (k.mouth === 'Grin' && !has('tongue')) { for (const x of [CX - 1, CX, CX + 1]) F.put(x, NY + 1, KIN_MOUTH, KR.dot); F.put(CX, NY + 2, KIN_PINK, KR.dot); }
   else {
     if (capy) F.put(CX, NY + 2, KIN_EYE, KR.dot);
-    else { F.put(CX - 1, NY + 1, KIN_EYE, KR.dot); F.put(CX + 1, NY + 1, KIN_EYE, KR.dot); }
+    else { F.put(CX - 1, NY + 1, KIN_EYE, KR.dot); F.put(CX + 1, NY + 1, KIN_EYE, KR.dot); if (horse) F.put(CX, NY + 2, KIN_EYE, KR.dot); }
     // the silly lil tongue: a blep is its tip, Tongue out hangs to one side
     if (has('tongue') || k.mouth === 'Blep') { F.put(CX, NY + 2, KIN_PINK, KR.dot); F.put(CX, NY + 1, KIN_MOUTH, KR.dot); }
     else if (k.mouth === 'Tongue out') { F.put(CX, NY + 1, KIN_MOUTH, KR.dot); F.put(CX, NY + 2, KIN_PINK, KR.dot); F.put(CX + 1, NY + 2, KIN_PINK, KR.dot); F.put(CX + 1, NY + 3, '#e07f98', KR.dot); }
@@ -11935,6 +12004,7 @@ function kinQuadPart(p, stage, G) {
     if (!s) {
       // facing you: what stands behind the head
       if (has('mane')) kinCatMane(p, G);
+      if (has('horsemane')) kinHorseNape(p, G);
       if (has('frill')) { p.ell(cx, hy - 1.2, f.hw + 3, f.hh + 2.4, C2, KR.far); kinFringe(p, cx, hy - 1.2, f.hw + 3, f.hh + 2.4, 9, tone(C2, -0.2), KR.far, Math.PI * 1.05, Math.PI * 1.95, 7); }
       if (has('bigear')) for (const d of [-1, 1]) if (G.kinds[d < 0 ? 0 : 1][0] === 'big') { p.ell(cx + d * (f.hw + 1.4 * es), hy + 0.6, 2.4 * es, 3.4 * es, tone(C, -0.06), KR.tail, d * 0.2); kinTint(p, [KR.tail], (x, y) => inE(x, y, cx + d * (f.hw + 1.6 * es), hy + 0.8, 1.4 * es, 2.3 * es), mix(C, KIN_PINK, 0.35)); }
       if (has('spines')) { p.ell(cx, by - 2, f.bw + 1.4, f.bh + 3.4, C2, KR.far); kinFringe(p, cx, by - 2, f.bw + 1.4, f.bh + 3.4, 18, C2, KR.far, Math.PI * 0.95, Math.PI * 2.05, 9); }
@@ -11943,6 +12013,7 @@ function kinQuadPart(p, stage, G) {
     }
   } else if (stage === 'body') {
     if (s && has('mane')) kinCatMane(p, G);
+    if (has('horsemane')) kinHorseNeck(p, G);
     if (s && has('frill')) { p.ell(hx - f.hw * 0.4, hy - 0.8, 2.8, f.hh + 1.8, C2, KR.tail, -0.3); kinFringe(p, hx - f.hw * 0.4, hy - 0.8, 2.8, f.hh + 1.8, 6, tone(C2, -0.2), KR.tail, Math.PI * 0.9, Math.PI * 1.6, 7); }
     if (has('wool')) {
       // a fleece: puffs round the body but its underside
@@ -11987,7 +12058,7 @@ function kinQuadPart(p, stage, G) {
       if (has('cheeks')) p.ell(hx + f.hw * 0.3, hy + f.hh * 0.45, 2.2, 1.8, tone(C, 0.08), KR.head);
       if (has('tricera')) { p.path([[hx + f.hw * 0.1, top + 1.4], [hx + f.hw * 0.5, top - 0.6], [hx + f.hw * 0.95, top - 1.8]], (i) => (i === 1 ? 2 : 1), KIN_HORN, KR.ear); p.line(snx + f.sn * 0.35, sny - 1.6, snx + f.sn * 0.55, sny - 2.6, 1, KIN_HORN, KR.ear); }
       if (has('crestbump')) p.ell(hx + f.hw * 0.2, top + 0.4, 1.4, 1.2, C, KR.head);
-      if (has('horsemane')) { p.path([[hx - f.hw * 0.3, top + 0.6], [hx - f.hw * 0.8, hy - 0.6], [bx + f.bw * 0.45, by - f.bh + 0.2]], 2, C2, KR.ear); p.ell(hx + 0.2, top + 0.8, 1.4, 1, C2, KR.ear); }
+      if (has('horsemane')) kinHorseMane(p, G);
       if (has('spines')) { kinTint(p, [KR.head], (x, y) => x < hx - f.hw * 0.05 && y < hy + 0.8, C2); kinFringe(p, hx - 0.4, hy - 0.2, f.hw, f.hh, 6, C2, KR.head, Math.PI * 0.8, Math.PI * 1.55, 3); }
       if (has('fluff')) for (const [a, b] of [[-0.4, 0.4], [-0.1, 0.7], [0.2, 0.5]]) p.put(hx + f.hw * a, hy + f.hh + b, tone(C, 0.1), KR.head);
     } else {
@@ -12005,13 +12076,14 @@ function kinQuadPart(p, stage, G) {
       if (has('cheeks')) for (const d of [-1, 1]) p.ell(cx + d * f.hw * 0.75, hy2 + 1.4, 2, 1.8, tone(C, 0.08), KR.head);
       if (has('tricera')) { for (const d of [-1, 1]) p.path([[cx + d * f.hw * 0.45, top + 1.6], [cx + d * f.hw * 0.55, top - 0.4], [cx + d * f.hw * 0.5, top - 1.8]], (i) => (i === 1 ? 2 : 1), KIN_HORN, KR.ear); p.put(cx, hy2 + 0.6, KIN_HORN, KR.ear); p.put(cx, hy2 - 0.2, KIN_HORN, KR.ear); }
       if (has('crestbump')) p.ell(cx, top + 0.5, 1.6, 1.2, C, KR.head);
-      if (has('horsemane')) p.ell(cx, top + 1, 1.6, 1.4, C2, KR.ear);
+      if (has('horsemane')) kinHorseMane(p, G);
       if (has('spines')) kinTint(p, [KR.head], (x, y) => y < hy2 - f.hh * 0.4, C2);
       if (has('fluff')) for (const d of [-1, 1]) { p.put(cx + d * (f.hw + 0.9), hy2 + 1.6, C, KR.head); p.put(cx + d * (f.hw + 0.4), hy2 + 2.8, C, KR.head); }
     }
   } else if (stage === 'coat') {
     const ex = G.ex, ey = G.ey;
     if (f.hoof) kinTint(p, [KR.far, KR.near], (x, y) => y >= GY - 0.5, KIN_HOOF);
+    if (has('horsemane')) kinHorseFace(p, G);
     if (f.pale) {
       const pale = (x, y, c) => mix(c, '#f6efe0', 0.6);
       if (s) kinTint(p, [KR.body], (x, y) => y > by + f.bh * 0.45, pale);
@@ -12219,20 +12291,8 @@ const KIN_FINE = {
       (H.kept ||= []).push(KIN_COW_NOSTRIL);
     }
   },
-  Horse(stage, H) {
-    const { p, F, f, C, C2, s, hx, hy, cx, k, fi } = H;
-    if (stage === 'coat') {
-      // the mane and tail in strands, a darker soft muzzle, the line of the jaw, the inside of the ears
-      const strand = tone(C2, lum(C2) < 0.3 ? 0.2 : -0.18);
-      kinFineTint(F, (x, y, c, r) => (c === C2 && (r === KR.ear || r === KR.tail) && (x + (y >> 1)) % 3 === 0 ? strand : null));
-      if (s) {
-        kinTint(p, [KR.head], (x, y) => x > H.snx + f.sn * 0.1 && y > H.sny - 1.6, (x, y, c) => mix(c, '#3a2c28', 0.22));
-        const jx = hx - 0.2, jy = hy + 0.7, a = f.hw * 0.6, b = f.hh * 0.62;
-        kinTint(p, [KR.head], (x, y) => { const q = ((x - jx) / a) ** 2 + ((y - jy) / b) ** 2; return q > 0.62 && q <= 1 && y > jy - 0.4 && x < jx + a * 0.35; }, (x, y, c) => tone(c, -0.16));
-      } else kinTint(p, [KR.head], (x, y) => inE(x, y, cx, H.ny + 0.7, 2.3, 1.6), (x, y, c) => mix(c, '#3a2c28', 0.22));
-      kinHooves(H, false);
-    } else kinBigNose(H, tone(C, -0.5));
-  },
+  Horse(stage, H) { if (stage === 'coat') kinHooves(H, false); },
+
 };
 // THE COATS AT THE GROWN SIZE (kinFine): a tiger's stripes, a leopard's rosettes, a cheetah's spots, a cow's
 // patches and a fawn's dots drawn in real pixels, so each is a mark and not a doubled block. Gives false for the rest
@@ -12453,6 +12513,89 @@ function kinFineCoat(p, P, G) {
   }
   return false;
 }
+/* THE HORSE (redrawn 2026-12-31, Zoe: "redesign the horse ew"): it was the pet head with a cone for a snout, so it read
+   as a cat facing you and a pig side on. Now it has what makes a horse one: a long face that ends in a broad soft
+   muzzle with its nostrils wide apart, small leaf ears close together, an arched neck with the mane falling down it in
+   locks, a forelock over the brow, a full tail to the ground, and legs. Facing you it STANDS. The quad rig keeps its
+   coat, wear, moods and eyes; the pony is the same drawing at pet size, shorter in the leg and shaggier (`shag`) */
+// a lock of hair along a curve, fat in the middle, to a point
+function kinLock(p, pts, w, c, r) {
+  const [a, b, d] = pts;
+  for (let i = 0; i <= 16; i++) { const t = i / 16, m = 1 - t, q = w * (t < 0.35 ? 0.72 + t * 0.8 : 1 - (t - 0.35) * 0.95); p.ell(m * m * a[0] + 2 * m * t * b[0] + t * t * d[0], m * m * a[1] + 2 * m * t * b[1] + t * t * d[1], q, q, c, r); }
+}
+// its hair's second shade, so the locks tell apart: lighter on dark hair, darker on light
+const kinHair2 = (c) => tone(c, lum(c) < 0.3 ? 0.13 : -0.13);
+function kinHorseNeck(p, G) {
+  const { f, C, s, hx, hy, bx, by, cx } = G;
+  if (s) p.poly([[hx - f.hw * 0.85, hy - 0.6], [hx + f.hw * 0.25, hy + f.hh * 0.6], [bx + f.bw * 0.98, by - 0.2], [bx + f.bw * 0.5, by + f.bh * 0.5], [bx - f.bw * 0.05, by - f.bh * 0.85]], C, KR.body);
+  else if (G.base !== 'belly') p.poly([[cx - 2.7, hy], [cx + 2.7, hy], [cx + 3.2, by], [cx - 3.2, by]], C, KR.body);
+}
+function kinHorseHead(p, G) {
+  const { C, s, hx, hy, cx } = G;
+  if (s) { p.poly([[hx + 1, hy - 3.6], [hx + 3.4, hy - 2], [hx + 7, hy + 1.3], [hx + 6, hy + 4.6], [hx + 0.5, hy + 4]], C, KR.head); p.ell(hx + 5, hy + 2.9, 2.3, 1.95, C, KR.head); }
+  else { p.poly([[cx - 4.4, hy + 1], [cx + 4.4, hy + 1], [cx + 3.2, hy + 5], [cx - 3.2, hy + 5]], C, KR.head); p.ell(cx, hy + 4.7, 3.6, 2.3, C, KR.head); }
+}
+// the legs facing you, on the real pixels so they mirror: the hind pair behind and wider, the fore pair in front
+function kinHorseLegs(p, G, r) {
+  const { C, CX, by, GY, k, u } = G, F = p.px, far = r === KR.far, w = Math.round(2 * u), x0 = Math.round((far ? 2.6 : 1.1) * u), y1 = p.at(GY) - (far ? 1 : 0);
+  for (const d of [-1, 1]) {
+    if (!far && d > 0 && k.body === 'Three legs') continue;
+    // on its back they wave in the air either side; begging, the fore pair tucks up, hooves down
+    const up = G.base === 'belly' ? [[5, -2.6], [6.9, -6.6], [7.1, -8]] : !far && G.base === 'beg' ? [[2, -7.2], [3, -5.6], [2.6, -4.6]] : null;
+    if (up) {
+      const [a, b, c] = up.map(([x, y]) => [d * p.at(x), p.at(GY + y)]), W = Math.round(1.7 * u);
+      const seg = (m, n, col) => { const N = 24; for (let i = 0; i <= N; i++) { const x = Math.abs(m[0]) + (Math.abs(n[0]) - Math.abs(m[0])) * i / N, y = m[1] + (n[1] - m[1]) * i / N; for (let e = 0; e < W; e++) for (let h = 0; h < 2; h++) F.put(CX + d * (Math.round(x) + e - (W >> 1)), y + h, col, KR.near); } };
+      seg(a, b, C); seg(b, c, KIN_HOOF); continue;
+    }
+    for (let y = p.at(by + 0.5); y <= y1; y++) for (let i = 0; i < w; i++) F.put(CX + d * (x0 + i), y, far ? tone(C, -0.14) : C, r);
+  }
+}
+// what of the mane shows behind the head facing you: it falls to its right (the left of the picture, the side you see side on)
+function kinHorseNape(p, G) {
+  const { f, C2, hx, hy } = G, d2 = kinHair2(C2), g = f.shag ? 1.25 : 1;
+  kinLock(p, [[hx - 2, hy - 3.4], [hx - 7 * g, hy], [hx - 5.2 * g, hy + 7.4]], 1.9 * g, d2, KR.far);
+  kinLock(p, [[hx - 2, hy - 2], [hx - 5.4 * g, hy + 2], [hx - 3.8, hy + 8.8]], 1.8 * g, C2, KR.far);
+  if (f.shag) kinLock(p, [[hx + 2, hy - 3.4], [hx + 7.4, hy], [hx + 5.6, hy + 6]], 1.9, d2, KR.far);
+}
+function kinHorseMane(p, G) {
+  const { f, C2, s, hx, hy, bx, by, cx } = G, d2 = kinHair2(C2), g = f.shag ? 1.2 : 1, T = hy - f.hh;
+  if (s) {
+    // down the crest from the poll to the withers, each lock falling back over the neck, the nearest the head on top
+    const a = [hx - 1.4, T + 0.5], e = [bx + f.bw * 0.1, by - f.bh * (hy > by - f.bh - 1 ? 0.5 : 0.9)], low = hy > by - f.bh - 1, n = 5;
+    const m = low ? [(a[0] + e[0]) / 2, (a[1] + e[1]) / 2 + 0.6] : [hx - f.hw * 1.05, hy - 0.4];   // (head down, the crest lies flat)
+    for (let i = n - 1; i >= 0; i--) {
+      const t = i / (n - 1), q = 1 - t, x = q * q * a[0] + 2 * q * t * m[0] + t * t * e[0], y = q * q * a[1] + 2 * q * t * m[1] + t * t * e[1];
+      kinLock(p, [[x, y], [x - 1.9, y + 1.2], [x - 0.9, y + 4.6 * g - t * 1.4]], 1.45 * g, i % 2 ? d2 : C2, KR.ear);
+    }
+    kinLock(p, [[hx - 0.8, T + 0.3], [hx + 1.6, T + 0.1], [hx + 2.6, T + 2.9 * g]], 1.15 * g, C2, KR.ear);
+  } else {
+    // the forelock, parted a little to one side
+    kinLock(p, [[cx + 0.6, T + 0.2], [cx + 1.8, T + 0.8], [cx + 1.3, T + 2.5]], 0.9 * g, d2, KR.ear);
+    kinLock(p, [[cx + 0.2, T + 0.1], [cx - 0.9, T + 1.2], [cx - 0.3, T + 3.4]], 1.15 * g, C2, KR.ear);
+  }
+}
+function kinHorseTail(p, G, tx, ty) {
+  const { f, C2, s, wag, GY, base } = G, d2 = kinHair2(C2), g = f.shag ? 1.15 : 1, d = s ? -1 : 1, end = base === 'sit' || G.lying ? GY - 0.6 : GY - 1.4;
+  const w = wag * 1.2;
+  kinLock(p, [[tx - d * 0.4, ty], [tx + d * (3.6 + w), ty - 1], [tx + d * (3.3 + w), end]], 1.75 * g, d2, KR.tail);
+  kinLock(p, [[tx - d * 0.4, ty + 0.2], [tx + d * (2.4 + w * 0.6), ty], [tx + d * (1.9 + w), end - 0.9]], 1.5 * g, C2, KR.tail);
+}
+// a white blaze down the long face, from under the forelock to the muzzle
+function kinHorseBlaze(p, G, W) {
+  const { s, hx, hy, cx, f } = G;
+  if (s) kinTint(p, [KR.head], (x, y) => x > hx + 1.6 && y < hy + 2.4 && y < hy - 2.4 + (x - hx - 1.6) * 0.86 + 0.5, W);
+  else kinTint(p, [KR.head], (x, y) => y < hy + 4 && Math.abs(x - cx) <= (y < hy - f.hh * 0.3 ? 1.1 : 0.8 + Math.max(0, y - hy) * 0.16), W);
+}
+// the muzzle: soft and dark on a dark coat, pink-grey on a pale one, and its nostrils
+function kinHorseFace(p, G) {
+  const { C, s, hx, hy, cx, k, S, keepC, CX } = G, F = p.px, at = p.at, pale = lum(C) > 0.45;
+  const soft = pale ? mix(C, '#d99c92', 0.42) : lum(C) < 0.2 ? mix(C, '#9a8480', 0.4) : mix(C, '#2e2220', 0.42);
+  kinTint(p, [KR.head], s ? (x, y) => inE(x, y, hx + 6, hy + 3.5, 2.6, 2.4) : (x, y) => inE(x, y, cx, hy + 5.2, 3.9, 2.1), soft);
+  const own = !k.nose || k.nose === 'Natural', n = own ? (pale ? '#8a5750' : lum(C) < 0.25 ? '#0f0c0c' : '#2a1a18') : kinNoseHex(k, S);
+  if (s) F.put(at(hx + 6), at(hy + 2.3), n, KR.dot);
+  else for (const d of [-1, 1]) F.put(CX + d * at(1.7), at(hy + 3.7), n, KR.dot);
+  keepC.push(n);
+}
 // antlers from (x, y): a reindeer's branch, an elk calf's velvet nubs, a moose calf's first little palm
 function kinAntler(p, f, x, y, c, r, d, front) {
   const a = f.antler, s = front ? d : -1;
@@ -12467,7 +12610,7 @@ function kinQuadTail(p, G, tx, ty) {
   const { f, C, C2, wag, GY } = G, t = f.tail;
   if (t === 'tuft') { p.path([[tx, ty], [tx - 1.6, ty + 1.4], [tx - 2.4, ty + 3.4 - wag]], 1, C, KR.tail); p.ell(tx - 2.6, ty + 4.2 - wag, 1.1, 1.3, G.S.patterns.includes('mane') ? C2 : tone(C, -0.3), KR.tail); }
   else if (t === 'piggy') p.path([[tx + 0.4, ty], [tx - 1, ty - 0.6], [tx - 1.4, ty - 1.8], [tx - 0.4, ty - 2.2], [tx - 0.2, ty - 1.2]], 1, C, KR.tail);
-  else if (t === 'horse') p.path([[tx, ty - 0.4], [tx - 1.8, ty + 0.8], [tx - 2.4 - wag * 0.6, ty + 3.4], [tx - 2.2 - wag, ty + 5.6]], (i) => (i < 3 ? 3 : 2), C2, KR.tail);
+  else if (t === 'horse') kinHorseTail(p, G, tx, ty);
   else if (t === 'otter') p.path([[tx + 0.6, ty + 0.6], [tx - 2.4, ty + 1.6], [tx - 5.4, ty + 2.6 - wag]], (i) => (i === 1 ? 3 : 2), C, KR.tail);
   else if (t === 'scaly') p.path([[tx + 0.6, ty], [tx - 2.4, ty + 1.2], [tx - 4.6, ty + 3.4], [tx - 5.4, GY - 0.6]], (i) => [0, 4, 3, 2][i], C, KR.tail);
   else if (t === 'dino' || t === 'spiky' || t === 'club') {
@@ -12485,7 +12628,7 @@ function kinQuadTailF(p, G) {
     if (t === 'spiky') for (const x of [7.4, 9.2]) p.line(cx + x, GY - 2, cx + x + 0.6, GY - 4.2, 1, KIN_HORN, KR.tail);
     if (t === 'club') p.ell(cx + 10.4, GY - 1.4 - wag, 1.8, 1.5, tone(C, -0.1), KR.tail);
   } else if (t === 'tuft') { p.path([[cx + 4, GY - 1.6], [cx + 6.6, GY - 2.4], [cx + 7.4, GY - 4.6 - wag]], 1, C, KR.tail); p.ell(cx + 7.6, GY - 5.4 - wag, 1.1, 1.3, G.S.patterns.includes('mane') ? C2 : tone(C, -0.3), KR.tail); }
-  else if (t === 'horse') p.path([[cx + 3.6, by - 0.6], [cx + 5.4, by + 1.6], [cx + 5.6 + wag, GY - 0.6]], 2, C2, KR.tail);
+  else if (t === 'horse') kinHorseTail(p, G, cx + 2.6, by - 0.6);
   else if (t === 'pom') { p.path([[cx + 4.5, GY - 2], [cx + 6.6, GY - 4.4]], 2, C, KR.tail); p.ell(cx + 7 + wag * 0.5, GY - 6, 1.7, 1.7, C, KR.tail); }
 }
 /* THE MARKS (2026-12-28, Zoe: "polish and update and maybe add more coat patterns for kin"): every four-legged Kin's
@@ -12563,7 +12706,9 @@ function kinMarks(p, P, G) {
     return true;
   }
   if (P === 'socks') {
-    if (sp === 'Red panda' || sp === 'Horse') return false;
+    if (sp === 'Red panda') return false;
+    // a horse's: up to the knee and no more (a bay's black points, a chestnut's white socks)
+    if (sp === 'Horse') { kinTint(p, legs, (x, y) => y >= GY - f.leg * 0.62, C2); return true; }
     if (s) paw(1.5, C2); else { paw(9, C2); kinTint(p, [KR.far], (x, y) => y >= GY - 0.5, C2); }
     if (sp === 'Pig') muzzle(C2, 0.7);
     return true;
@@ -12647,7 +12792,7 @@ function kinMarks(p, P, G) {
   }
   if (P === 'blaze' || P === 'tricolor') {
     const W = sp === 'Horse' ? KIN_CREAM : C2, rust = '#b4562a';
-    if (sp === 'Horse') { blaze(W); return true; }
+    if (sp === 'Horse') { kinHorseBlaze(p, G, W); kinTint(p, legs, (x, y) => y >= GY - 1.8, W); return true; }
     if (P === 'tricolor') {
       // the tan between the dark and the white: the cheeks, a dot over each eye, the tops of the socks
       if (s) hd([[0.55, 0.55, 0.5, 0.44]], rust); else hd([[-0.52, 0.55, 0.34, 0.36], [0.52, 0.55, 0.34, 0.36]], rust);
@@ -16057,6 +16202,7 @@ const KM_SECOND_OF = { Mosasaurus: 'Ridge and fin', Plesiosaurus: 'Markings', An
 const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Xeno: 'Ribs', Umbra: 'Glow', Goblin: 'Shorts', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Crab: 'Spots' };
 function openKinMaker(id) {
   if (!home) { openMaker(true); return; }
+  spendCityTip('kin');
   closeCard(); $('#toast').classList.remove('show');
   if (player) player.goal = null;
   const K = myKinHome(), k = id === 'new' ? null : K.list.find(x => x.id === (id || K.out)) || K.list[0] || null;
@@ -16554,6 +16700,7 @@ async function start(city) {
   residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), dm: r.dm === true, mini: r.mini || null, kin: r.kin && typeof r.kin === 'object' ? r.kin : null, n: +r.n > 0 ? Math.floor(+r.n) : 0, on: r.on !== false, ink: typeof r.ink === 'string' ? r.ink : null })) : [];
   if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null, on: true, ink: null });
   if (DEMO) for (let k = 0; k < 61; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null, kin: k % 3 === 1 ? (() => { const sp = KIN_NAMES[k % KIN_NAMES.length], x = freshKin(sp); return { v: 1, out: x.id, list: [x] }; })() : null, on: hash(k, 5, 190) > 0.45, ink: DEMO_INKS[k % DEMO_INKS.length] });
+  if (city && typeof city.tips === 'string') tipsV = city.tips;
   home = readHome();
   const theirs = city && city.home;
   if (theirs && theirs.mini && (!home || (+theirs.at || 0) > home.at)) { home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), kin: theirs.kin ? cleanKinHome(theirs.kin) : (home && home.kin) || null, outfits: theirs.outfits ? cleanOutfits(theirs.outfits) : (home && home.outfits) || [], at: +theirs.at || 0 }; try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } }
@@ -16744,6 +16891,7 @@ window.addEventListener('message', (e) => {
       setDock();
     }
     for (const w of walkers) w.mini = cleanMini(w.r.mini, w.r.id);
+    walkLateHomes();
     draw();
   }
   else if (m.tria === 'inks' && m.inks && typeof m.inks === 'object') {

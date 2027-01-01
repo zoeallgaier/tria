@@ -4,6 +4,20 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## CyberDefense's lag, the sprite queue (2026-12-30)
+
+Zoe: "cyberdefense is laggy." It was never the drawing or the simulation (under 1 ms a
+frame with 37 pieces up). It was the background queue (`BAKE`, about 680 sprites after
+Start): a sprite baked whole, up to 50 ms on a Mac, and one was forced through every 12
+frames. **A bake is a generator now** (`voxelizeG`, `traceG`, `paintG`, `wreckVoxG`,
+yielding once a row; `whole` runs one straight through), so `bakeSome` puts a sprite down
+half done and picks it up next frame: `BAKE_MS` 4 at most in play, `BAKE_MIN` 1 always.
+A sprite asked for by the board (`need`) jumps the queue even if it was waiting further
+back, and `warm` bakes one dark and one spent heading of each head first, to stand in.
+**A new job goes in as a generator, never a plain function.** Same maths, same pixels:
+all 1,719 sprites hash the same as before. The draft in `Tria Minigames/` is older and
+doesn't have this.
+
 ## Your best is a charm (2026-12-30)
 
 The CyberDefense charm wears your high score and follows it

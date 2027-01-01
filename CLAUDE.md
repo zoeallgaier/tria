@@ -124,7 +124,8 @@ The bullets below are what to know before you open it.
 - **The app icon comes in every accent** (`node gen-alt-icons.js`, rerun after
   redrawing the icon); My theme follows the profile by default.
 - **Tips** are dotted cards in `--heart`, no button, one a page, by what they
-  teach (`TIPS`, `tipHtml`). **A dotted card means a tip and nothing else.**
+  teach (`TIPS`, `tipHtml`). **A dotted card means a tip and nothing else.** All cleared 2026-12-31
+  (`TIPS_V`), with Places and Make a Mini new; signed out (web), My Circle's pitch has the city's card.
 - First run (`#/welcome`, `needsWelcome`), the new friend's stars, and your own
   profile's back when a link pushed you there (`selfPushed`).
 
@@ -133,8 +134,8 @@ The bullets below are what to know before you open it.
 - A circle is a feed for an interest at `#/c/<slug>`; its posts are an audience
   (`'community'`). **No chat.** Public circles' posts are readable by anyone;
   invite-only ones are members only (`community_invites`). An invite is a DM.
-- **Explore circles** (`#/circles`, off the sidebar since 2026-12-20, reached
-  from My Circle's Circles card) is a field of glass orbs, each in its theme (2026-12-25, `setGel`), area by members, a
+- **Explore circles** (`#/circles`, reached from the circles icon on My Circle's
+  bar since 2026-12-31) is a field of glass orbs, each in its theme (2026-12-25, `setGel`), area by members, a
   pinch to zoom, a lens, a tap lifts one into THE STANDARD SHEET, a pull up opens
   it. **Navigation from the field goes through `goKept`** (WebKit's back swipe
   skips entries made without user activation).
@@ -143,7 +144,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/discover.md](docs/discover.md) — Discover
 
-- **No Explore circles card since 2026-12-23** (it's on My Circle). **No Mini City card since 2026-12-20** (on My Circle since 2026-12-30): the pair is the daily
+- **No Explore circles card since 2026-12-23** (the circles icon on My Circle's bar). **No Mini City card since 2026-12-20** (on My Circle since 2026-12-30): the pair is the daily
   alone. Before: **the pair**: the daily
   and the Mini City card at half width, the city card the live city (`?watch`,
   your Mini walking by itself), made once a page outside the repainted body so
@@ -170,12 +171,12 @@ The bullets below are what to know before you open it.
   advances by itself. Photos and clips edge to edge with a folded caption.
 - **The rail is you, then your people** (your face, a + on its bottom left, named Your moments with none up),
   in an 84 cell (2026-12-29, was 76); seen wears a thin grey ring.
-- **Three live cards under it** (2026-12-30, were the rail's places), full width in the daily's carousel (`wireSwipeDeck`): Mini City, CyberDefense, Circles
-  (`HOME_CARDS`, `liveFrame`, `circlesWindow`). A hold takes one off, Edit profile's Cards on My Circle puts it back (`cardsOff`).
+- **Two live cards under it** (2026-12-30, were the rail's places), full width in the daily's carousel (`wireSwipeDeck`): Mini City, CyberDefense
+  (`HOME_CARDS`, `liveFrame`); Circles is the bar's icon since 2026-12-31. A hold takes one off, Edit profile's Cards on My Circle puts it back (`cardsOff`).
 
 ### [docs/tab-bar-and-header.md](docs/tab-bar-and-header.md) — chrome and navigation
 
-- The tab bar is a real `UITabBar` (`TriaChromeBar`): My Circle, Discover, +,
+- The tab bar is a real `UITabBar` (`TriaChromeBar`): My Circle, Discover (a magnifier), +,
   Updates, Profile, solid when current, no labels. **The tab bar is on the tabs
   and nowhere else**; every other page goes back by its chevron.
 - The header's material is CSS (`.topbar::before`) in the app too, native only
@@ -183,9 +184,9 @@ The bullets below are what to know before you open it.
   down on every route; profiles, chats and circles hold theirs (`holdsHeader`).
 - **On an iPhone Duo the bar stands on its side** (2026-12-24): the page stops short
   of it (`clearSides`, `TriaSideStrip`, `html[data-side]`). A native bar sets `chromeZ`.
-  **Open on its side the sidebar stands** (2026-12-29, `syncSideDock`, `html[data-dock]`); Mini City alone runs under the strip (`bleeds`).
+  **No sidebar since 2026-12-31**, drawer or Duo; Mini City alone runs under the strip (`bleeds`).
 - Swipe between tabs (`TriaPager`, pictures only, the web view never moves),
-  swipe a message to reply, My Circle's sidebar (native edge swipe), the web nav,
+  swipe a message to reply, the web nav,
   and 1.4's native chrome (renderer only; app.js owns the route).
 
 ### [docs/brand-and-polish.md](docs/brand-and-polish.md) — brand, light, refresh, THE BUTTON
@@ -249,6 +250,7 @@ The bullets below are what to know before you open it.
 
 - **What they wear, redrawn** (2026-12-31): one `kinWearAt` for every rig; round the neck is measured off the picture
   (`kinNeck`), the pictures are `KIN_PINS` in two sizes, a bow finds its spot clear of the eyes (`spot`).
+- **The horse, redrawn** (2026-12-31): a long face, a neck, the mane in locks; facing you it stands (`HORSE`, `kinHorse*`, `kinLock`). The pony is the same, small.
 - **The shadows are measured** (2026-12-30): `kinFoot` reads each off the Kin's own picture (feet, length, body); never a size by hand.
 - **Asleep in a C** (2026-12-28): long-tailed sculpted Kin and the little lizards curl in an open half circle, never a ring (`dinoCurl`, `dinoCurls`).
 - **The Goblin** (2026-12-28): Mythical, one breed, on its own upright rig (`goblinRig`, `goblinFace`, `goblinOn`); its second

@@ -4,6 +4,13 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Circles is off the deck, in the menu (2026-12-31)
+
+Zoe: "make the circles under friends on the sidemenu not a place card".
+**The deck is Mini City and CyberDefense**; Explore
+circles is a row in the sidebar ([tab-bar-and-header.md](tab-bar-and-header.md)). It is out of `HOME_CARDS`, so Cards on My Circle no longer lists it.
+Where the section below counts three, it is history.
+
 ## The places are cards under the rail (2026-12-30)
 
 Zoe: "circles cyberdef and mini city should be card on the top of the feed instead

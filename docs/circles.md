@@ -49,6 +49,14 @@ them out (an invite-only one only while you're in it). **Not on the lifted
 sheet on Explore circles** (Zoe: "save does not need to be on the circles
 sheets"; it was there for an hour).
 
+## The way in is the three circles on My Circle's bar (2026-12-31)
+
+`#/circles` is the page the bar's circles icon opens (`circlesBtnEl`); the sidebar it
+used to open is gone ([tab-bar-and-header.md](tab-bar-and-header.md)), and the
+sidebar's Favorites list with it. A favorite still shows on the circle's bar, on a
+profile's circles page and on its disc. Where the sections below say otherwise they
+are history.
+
 ## The field in the rail's glass (2026-12-25)
 
 Zoe: "I like the way the circles look on moments can you make them look like
