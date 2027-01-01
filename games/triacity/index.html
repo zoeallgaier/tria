@@ -4962,7 +4962,7 @@ function groundAt(x, d) {
   }
   if (k === 'apron') {
     // the runway along the back, out past the terminal; the apron before it
-    if (d < -1 && d > -27 && x > STAND - 92) {
+    if (d < -1 && d > -27 && x > PLACE.airport.x) {
       if (d > -3 || d < -25) return '#f4f4f0';
       if (Math.abs(d + 14) < 1.2 && mod(x, 34) < 18) return '#f4f4f0';
       return h > 0.9 ? GC.tarL : h < 0.06 ? '#3e464e' : GC.tar;
