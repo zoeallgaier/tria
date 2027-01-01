@@ -4,6 +4,47 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Inside Mini Heights (2026-12-31)
+
+Zoe: "deep research tiny tower mechanics and create a scrollable view of everyone's
+apartment in such a way similar but with mini city's existing look and feel". The
+tower cut open from the front (`scene === 'inside'`, `goInside`, `drawInside`): the
+roof garden, a home a storey from the first resident's down, the lobby. In by A at
+Mini Heights' door (**Go in**, it was Look) or **Go inside** on its card; the back disc
+and Escape are the city again.
+
+**From Tiny Tower**: one named floor a storey in a side cutaway, decor dealt to each
+home, a lift you run by hand with someone riding in it, finding a person by name.
+**Left out on purpose**: coins, stock, timers, missions, alerts. Nothing waits for you
+and nothing counts. Everything else is the city's: materials, light, outline, hour,
+weather, Minis and Kin.
+
+- **A home is dealt, never stored** (`homeOf`): wall, floor, window, furniture and
+  pictures by a hash of its resident's id, in their colour. The same on every phone, no
+  SQL, and it says nothing about them. My Space's `room` is not read.
+- **Lights on** (Tria today or yesterday): up and wandering, their Kin with them.
+  **Lights off**: asleep, the room dim; the face is drawn again a little over the dusk
+  (`A.tuck`) on a white pillow, so a sleeper of any colour can be seen. **No Mini
+  yet**: boxes.
+- **The lift** (`IN.car`) follows the view and stops at the nearest landing. Drag it and
+  half a screen is the whole tower, the name you are passing beside it, a tick a
+  landing. You ride in it and step out at your own home. Stop where someone is up and
+  you wave, and they wave back, once a stop.
+- **Taps**: a Mini says hi (the city's sheet, `{cd: person, act: hi}`), a Kin is petted,
+  elsewhere in a home is who lives there, a landing calls the lift. My home and Find
+  someone are the two pills at the foot. The names on the slabs are real buttons for
+  VoiceOver (`#plates`); a finger's tap goes through to the canvas.
+- **A big Kin stands beside its person** (`KIN_WIDE`, 34 wide), never over them or over
+  the bed, and their Mini keeps to its own end of the room.
+- **The front view** is `frontSpr`, renderISteps' rules seen head on. Furniture is a row
+  in `FURN`: width, depth, height, whether a window fits over it, its model. A room is
+  drawn once (`shellOf`) with its window cut through to the sky.
+- It opens again where you were after a profile or a chat, for half an hour
+  (`triacity.inside`, this session only). Reduce Motion arrives at once.
+
+Checked headless in WebKit at four sizes, day, dusk, night and rain, and in a frame as
+Tria frames it. 62 homes scrolled end to end draw at about 20ms a frame.
+
 ## The suggestion box by the sundial (2026-12-31)
 
 Zoe: "put the suggestion box by the sundial on the city". `suggestO`, at
@@ -471,7 +512,7 @@ while live, as it's parked, on `pagehide`; `placePlayer` resumes from it), see d
 
 **My Space is gone, and the bar is three matched pieces (2026-12-12)** (Zoe: "do a uxui audit and fix the header and
 any other oddidies in mini city", then mid-audit "remove my space"). **No way into My Space** remains: the dock is
-My Mini alone, Mini Heights' card and its action button say Look (no Go home), the Furniture Store has no door
+My Mini alone, Mini Heights' card and its action button said Look (no Go home; **Go in** since 2026-12-31, see the top), the Furniture Store has no door
 ("Opening soon"), and a first Move in stays in the city. Your window and its heart bubble stay. The room's code
 (`roomModel`, `goHome`, `drawRoomView`, `roomMini`, the lot, pick up and drop) is still in the file, unreachable;
 delete it if My Space isn't coming back. **THE BAR over the city**: the line under the title ran wider than its

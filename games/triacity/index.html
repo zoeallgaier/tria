@@ -202,6 +202,14 @@ html.live body > :not(#live){display:none!important}
 .prompt{position:fixed;left:0;top:0;z-index:3;margin:-6px 0 0;pointer-events:none;padding:5px 12px 6px;border-radius:999px;font-weight:700;font-size:.84rem;line-height:1.2;white-space:nowrap;color:var(--text);
   background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
 
+/* INSIDE MINI HEIGHTS: who lives in each home, on the slab under it (paintPlates). A tap goes through to the canvas */
+.plates{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;color:#14262c}
+.plates.dark{color:#eef4f4}
+.plate{position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:0 7px 0 3px;border:0;background:none;color:inherit;font-size:.78rem;line-height:1;text-align:left;pointer-events:none}
+.plate[hidden]{display:none}
+.plate b{min-width:0;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate span{flex:none;font-weight:400}
+
 /* TRIA'S TOAST: the ink pill over the foot */
 .toast{position:fixed;left:50%;bottom:calc(172px + env(safe-area-inset-bottom,0px));transform:translate(-50%,.8rem);z-index:50;width:max-content;
   max-width:min(88vw,340px);padding:.95rem 1.3rem;background:var(--text);color:var(--bg);border-radius:var(--radius-soft);font-size:.9rem;
@@ -532,6 +540,7 @@ html.live body > :not(#live){display:none!important}
 </head>
 <body>
 <canvas id="cv" aria-label="Mini City"></canvas>
+<div class="plates" id="plates" hidden></div>
 <div class="app">
   <header class="bar">
     <div class="crumb">
@@ -6671,6 +6680,7 @@ function bakeSolids() {
   for (const s of [-1, 1]) solids.push({ box: [PLANE_AT.u + FAN_X0, PLANE_AT.v + s * FANS - 4, PLANE_AT.u + FAN_X1, PLANE_AT.v + s * FANS + 4] });
 }
 const blocked = (u, v) => {
+  if (scene === 'inside') return false;              // a home's floor, not the town's
   if (u < 10 || u > WORLD_W - 10 || v < SHORE + 6 || v > WORLD_H - 14) return true;
   if (wet(u, v)) return true;
   for (const s of solids) {
@@ -7160,7 +7170,7 @@ function layout() {
   NMIN = 1; NMAX = Math.round((base + 1) * dpr);
   const CITY = Math.max(Math.ceil(dpr * 1.2), Math.round(base * dpr * 0.67));
   // watching, about a visit's own distance (Zoe: "zoom out the view a bit"; it was 1.6 art px a point)
-  const N = WATCH ? Math.max(1, Math.round(dpr * 1.25)) : scene === 'room' ? NDEF : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
+  const N = WATCH ? Math.max(1, Math.round(dpr * 1.25)) : scene === 'room' || scene === 'inside' ? NDEF : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
   PX = N / dpr;
   BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
   cv.width = BW; cv.height = BH; off.width = BW; off.height = BH; glowCv.width = BW; glowCv.height = BH; relCv.width = BW; relCv.height = BH;
@@ -8881,6 +8891,7 @@ let roomOrigin = { ox: 0, oy: 0 };
 function draw() {
   if (!BW) return;
   if (scene === 'room') { if (SPR.room) drawRoom(); }
+  else if (scene === 'inside') drawInside();
   else drawCity();
 }
 // the camera eases after your Mini unless you've dragged to look about
@@ -8936,8 +8947,9 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
   if (!document.hidden) {
     t += dt;
-    stepWalkers(dt); stepBots(dt); stepFauna(dt); wxStep(dt);
-    if (scene === 'city') { stepPlayer(dt); stepKins(dt); followCam(dt); } else stepRoom(dt);
+    wxStep(dt);
+    if (scene === 'inside') stepInside(dt); else { stepWalkers(dt); stepBots(dt); stepFauna(dt); }
+    if (scene === 'inside') { /* stepped */ } else if (scene === 'city') { stepPlayer(dt); stepKins(dt); followCam(dt); } else stepRoom(dt);
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
       if (!(frame.n = (frame.n || 0) + 1) % 30) sortJobs();
@@ -8947,7 +8959,7 @@ function frame(now) {
   }
   // pixel art moves in beats; while you walk or look about, every frame (watching, 30 a second: a card going by
   // as Discover scrolls, its Mini always walking, never needs 60, and the draw is nearly all of what it costs)
-  const busy = scene === 'city' ? (player && player.moving) || camEasing || dragging || pinch : roomMini.padMoving;
+  const busy = scene === 'city' ? (player && player.moving) || camEasing || dragging || pinch : scene === 'inside' ? IN.moving : roomMini.padMoving;
   const beat = Math.floor(t * 15), tick = WATCH ? Math.floor(t * 30) : frame.tick + 1;
   if ((busy && tick !== frame.tick) || frame.dirty || beat !== frame.beat) { frame.beat = beat; frame.tick = tick; frame.dirty = false; draw(); }
   requestAnimationFrame(frame);
@@ -9022,7 +9034,7 @@ addEventListener('keydown', (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'w', 'a', 's', 'd', 'Shift'].includes(k)) { input.keys.add(k); if (player) player.goal = null; if (k.startsWith('Arrow')) e.preventDefault(); }
   else if ((k === ' ' || k === 'Enter' || k === 'e') && !e.repeat) { e.preventDefault(); pressA(); }
-  else if (k === 'Escape') { if (cardOpen) closeCard(); else if (scene === 'room') goCity(); }
+  else if (k === 'Escape') { if (cardOpen) closeCard(); else if (scene !== 'city') goCity(); }
 });
 addEventListener('keyup', (e) => { const k = e.key.length === 1 ? e.key.toLowerCase() : e.key; input.keys.delete(k); if (k === 'Shift') input.keys.delete('Shift'); });
 addEventListener('blur', () => { input.keys.clear(); input.pad.x = input.pad.y = 0; input.padRun = false; });
@@ -9033,7 +9045,7 @@ function findTarget() {
   const T = [];
   lotsNow.forEach((lot, li) => {
     const L = lot.L;
-    T.push({ key: 'lot:' + li, u: L.cu, v: L.fv + 14, r: 40, z: LOBBY - 8, name: L.name, verb: 'Look', go: () => showLot(li) });
+    T.push({ key: 'lot:' + li, u: L.cu, v: L.fv + 14, r: 40, z: LOBBY - 8, name: L.name, verb: 'Go in', go: () => { buzz('pick'); goInside(); } });
   });
   for (const P of PLACES) T.push({ key: 'place:' + P.id, u: P.cu + P.door, v: frontV(P) + 12, r: 38, name: P.name, verb: 'Go in', go: enter(P) });
   T.push({ key: 'sundial', u: PLAZA.cu, v: PLAZA.cv, r: SUN_R + 30, name: SUNDIAL.name, verb: 'Go', go: enter(SUNDIAL) });
@@ -9090,6 +9102,7 @@ function sayHi(w) {
 }
 function pressA() {
   buzz('pick');
+  if (scene === 'inside') return;
   if (scene === 'room') { waveOf(roomMini.act, 1.1, true); roomMini.tu = roomMini.u; roomMini.tv = roomMini.v; return; }
   if (cardOpen) { const b = stage.querySelector('[data-card^="go:"],[data-kin]'); if (b) b.click(); return; }
   if (target) { target.go(); return; }
@@ -9099,6 +9112,7 @@ function pressA() {
 const prompt = $('#prompt');
 let promptKey = '';
 function paintPrompt() {
+  if (scene === 'inside') return;
   target = cardOpen ? null : findTarget();
   const key = target ? target.name + target.verb : '';
   if (key !== promptKey) {
@@ -9116,6 +9130,7 @@ function paintPrompt() {
 let dragging = false, down = null, pinch = null;
 const pts = new Map();
 cv.addEventListener('pointerdown', (e) => {
+  if (scene === 'inside') { inDown(e); return; }
   // a first finger means no other is down: a lift this frame never heard (a sheet rose over it mid touch) would
   // otherwise stay in `pts`, and the next tap be read as the second finger of a pinch, doing nothing
   if (e.isPrimary) { pts.clear(); pinch = null; }
@@ -9148,6 +9163,7 @@ function carryMini(e) {
   m.flip = false; m.back = false;
 }
 cv.addEventListener('pointermove', (e) => {
+  if (scene === 'inside') { inMove(e); return; }
   if (!pts.has(e.pointerId)) return;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pinch && pts.size === 2) {
@@ -9167,6 +9183,7 @@ cv.addEventListener('pointermove', (e) => {
   if (dragging) { cam.free = true; cam.x = down.cx - dx / PX; cam.y = down.cy - dy / PX; clampCam(); }
 });
 const endDrag = (e) => {
+  if (scene === 'inside') { inUp(e); return; }
   pts.delete(e.pointerId);
   if (pinch) { if (pts.size < 2) pinch = null; return; }
   if (grab && e.pointerId === grab.id) {
@@ -9180,7 +9197,7 @@ const endDrag = (e) => {
 };
 cv.addEventListener('pointerup', endDrag);
 cv.addEventListener('pointercancel', endDrag);
-cv.addEventListener('wheel', (e) => { if (scene !== 'city') return; e.preventDefault(); const n = Math.round(PX * (devicePixelRatio || 1)) + (e.deltaY > 0 ? -1 : 1); setZoom(Math.max(NMIN, Math.min(NMAX, n))); }, { passive: false });
+cv.addEventListener('wheel', (e) => { if (scene === 'inside') { e.preventDefault(); const G = inGeo(); IN.ride = null; IN.stop = null; IN.vy = 0; IN.y = Math.max(G.min, Math.min(G.max, IN.y + e.deltaY / PX)); frame.dirty = true; return; } if (scene !== 'city') return; e.preventDefault(); const n = Math.round(PX * (devicePixelRatio || 1)) + (e.deltaY > 0 ? -1 : 1); setZoom(Math.max(NMIN, Math.min(NMAX, n))); }, { passive: false });
 function setZoom(n) {
   zoomN = n; try { sessionStorage.setItem(ZOOM_KEY, String(n)); } catch { /* private */ }
   // the zoom keeps what's in the middle of the screen in the middle
@@ -9272,7 +9289,7 @@ function skyGlyph() {
   return dark ? 'moon' : 'sun';
 }
 function setTitle() {
-  $('#title').textContent = 'Mini City';
+  $('#title').textContent = scene === 'inside' ? LOTS[0].name : 'Mini City';
   const lived = residents.length;
   $('#reads').innerHTML = `<span><b>${lived}</b> ${lived === 1 ? 'resident' : 'residents'}</span>`;
 }
@@ -9376,10 +9393,11 @@ function setDock() {
   // (2026-12-20) with a home, My Mini and My Kin sit up in the bar's right where the weather chip was, and the
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
   const tops = $('#tops');
-  mid.innerHTML = home ? '' : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
+  const inside = scene === 'inside';
+  mid.innerHTML = home ? (inside ? `<button class="pill" type="button" data-do="myhome">My home</button><button class="pill" type="button" data-do="find">Find someone</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
   tops.hidden = !home;
   tops.innerHTML = home ? `<button class="top-b" type="button" data-do="mini" aria-label="My Mini">${ICON_PERSON}</button><button class="top-b" type="button" data-do="kin" aria-label="${home.kin && home.kin.list && home.kin.list.length ? 'My Kin' : 'Meet a Kin'}">${ICON_DOG}</button>` : '';
-  $('#pad').classList.toggle('one', !home);
+  $('#pad').classList.toggle('one', !home || inside);
 }
 const dockClick = (e) => {
   const b = e.target.closest('[data-do]'); if (!b) return;
@@ -9387,6 +9405,8 @@ const dockClick = (e) => {
   buzz('select');
   if (k === 'mini' || k === 'make') openMaker(!home);
   else if (k === 'kin') openKinMaker();
+  else if (k === 'myhome') { closeCard(); rideTo(myFloor()); }
+  else if (k === 'find') findHome();
 };
 $('#mid').addEventListener('click', dockClick);
 $('#tops').addEventListener('click', dockClick);
@@ -9435,6 +9455,7 @@ stage.addEventListener('click', (e) => {
 // a card's button, or A at a place's door: where its key goes
 function follow(k) {
   if (k === 'go:mini') { buzz('select'); openMaker(!home); }
+  else if (k === 'go:inside') { buzz('select'); goInside(); }
   else if (k === 'go:share') { buzz('select'); shareMini(); }
   else if (k === 'go:wxhere') { buzz('select'); wxAskWhere(true); }
   else if (k === 'go:wxpick') { wxPicker(); }
@@ -9465,7 +9486,7 @@ function showLot(li) {
   const more = ppl.length > 3 ? ` and ${ppl.length - 3} more` : '';
   const on = ppl.filter(r => r.on !== false).length;
   const sub = `${ppl.length} ${ppl.length === 1 ? 'home' : 'homes'} lived in, ${on} with the lights on.` + (names.length ? ` ${names.join(', ')}${more} live here.` : '');
-  showCard(L.name, `${lot.floors} floors`, sub, null);
+  showCard(L.name, `${lot.floors} floors`, sub, [['inside', 'Go inside']]);
   // how the lights work (Zoe, 2026-12-27: "add some copy bout how the lights work on mini heights on it's card")
   stage.querySelector('.card-main').insertAdjacentHTML('beforeend', factHtml('A window glows in its resident’s color if they’ve opened Tria today or yesterday.'));
 }
@@ -9493,7 +9514,645 @@ function goHome() {
   prompt.hidden = true; promptKey = ''; target = null; setAct('Wave', false);
   setTitle(); setDock(); layout();
 }
-function goCity() { closeCard(); scene = 'city'; setTitle(); setDock(); cam.free = false; layout(); }
+/* ════ INSIDE MINI HEIGHTS (2026-12-31) ═════════════════════════════════════════════════════════════════
+   Zoe: "deep research tiny tower mechanics and create a scrollable view of everyone's apartment in such a way
+   similar but with mini city's existing look and feel". The tower cut open from the front, a home a storey, and you
+   scroll it: the roof garden, Room 1 under it, down to the lobby. What is Tiny Tower's: a storey a home with its name
+   on the slab under it, decor dealt to each one, the lift you work by hand, finding someone, a stop where they live.
+   What is left out, on purpose: coins, stock, timers, missions, alerts. Nothing here waits for you or counts.
+   What is the city's: the materials, the light and the 1px outline (`frontSpr`, renderISteps' rules seen head on),
+   the hour, the weather and the sky, which show through every window, the Minis, the Kin and their lives.
+   A HOME (`homeOf`) is dealt by its resident's id, as a guessed Mini is, and wears their colour: nothing is stored, so
+   it needs no SQL, and it says nothing about them. Lights on (Tria today or yesterday): they are up and about.
+   Lights off: asleep in bed, the room dim. Not moved in yet: boxes.
+   THE LIFT is down the right. It rides at the middle of the view and stops at the nearest landing; a finger on its
+   shaft runs it, the whole tower in half a screen, with the name of who you are passing. You ride in it, and step out
+   when it stops at your own home; stop at someone's who is up and the two of you wave */
+const RH = 72, IH = 62, ROOM_D = 30, ROOF_H = 92, LOB_H = 92, SHAFT_W = 32, WALL_L = 5, WALL_M = 3, WALL_R = 4;
+const INSIDE_KEY = 'triacity.inside';
+const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, drag: null, rest: 0, met: -1, tick: 0, moving: false, rooms: new Map(), labels: [], shells: new Map(), spr: new Map() };
+
+/* —— THE FRONT VIEW: a lazy voxel trace as renderISteps', looking north and a little down: a unit up is a pixel, a unit
+   back half a pixel up, so a thing shows its front and its top. Models are (u, v, z) with v 0 at the front, going back
+   negative; the sprite's anchor is the model's front edge on the floor —— */
+function frontSpr(model, { u0, u1, d, z1 }) {
+  u0 = Math.floor(u0); u1 = Math.ceil(u1); d = Math.ceil(d); z1 = Math.ceil(z1);
+  const W = u1 - u0, H = z1 + Math.ceil(d / 2) + 2, cells = new Map();
+  const at = (iu, iv, iz) => {
+    if (iu < 0 || iv < 0 || iz < 0 || iu >= W || iv >= d || iz >= z1) return 0;
+    const i = (iz * d + iv) * W + iu; let m = cells.get(i);
+    if (m === undefined) { const k = model(u0 + iu + 0.5, -(iv + 0.5), iz + 0.5); m = k ? matId(k) : 0; cells.set(i, m); }
+    return m;
+  };
+  const px = new Uint8ClampedArray(W * H * 4), F = new Int8Array(W * H).fill(-1), V = new Int16Array(W * H), Z = new Int16Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const s = H - 2 - y + 0.5, i = y * W + x; if (s < 0) continue;
+    for (let iv = 0; iv < d; iv++) {
+      const a = Math.floor(s - iv / 2), b = Math.floor(s - (iv + 1) / 2);
+      if (a < 0) break;
+      if (at(x, iv, a)) { F[i] = 2; V[i] = iv; Z[i] = a; break; }
+      if (b !== a && b >= 0 && at(x, iv, b)) { F[i] = 0; V[i] = iv; Z[i] = b; break; }
+    }
+  }
+  const set = (i, hex) => { const n = hexInt(hex); px[i * 4] = n >> 16; px[i * 4 + 1] = (n >> 8) & 255; px[i * 4 + 2] = n & 255; px[i * 4 + 3] = 255; };
+  const dark = (x, iv, iz, f) => { const v = iv + 0.5 - (f === 2 ? 1 : 0), z = iz + 0.5 + (f === 0 ? 1 : 0); for (const s of SHADE_STEPS) if (at(Math.floor(x + 0.5 + LIGHT[0] * s), Math.floor(v - LIGHT[1] * s), Math.floor(z + LIGHT[2] * s))) return true; return false; };
+  const round = (x, iv, iz) => { let nu = 0, nv = 0, nz = 0; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (let q = -2; q <= 2; q++) if (!at(x + a, iv + b, iz + q)) { nu += a; nv -= b; nz += q; } return facing(nu, nv, nz); };
+  let glow = null;
+  for (let i = 0; i < W * H; i++) {
+    const f = F[i]; if (f < 0) continue;
+    const x = i % W, M = MATS[at(x, V[i], Z[i])];
+    let s;
+    if (M.round) s = Math.round(1.6 + round(x, V[i], Z[i]) * 2.2) + M.shift;
+    else if (M.idx >= 0) s = M.idx;
+    else { s = (f === 0 ? 3 : 2) + M.shift; if (f === 0 && i + W < W * H && F[i + W] === 2 && Z[i + W] >= Z[i] - 2) s += 1; }
+    if (!M.emit && !M.flat) { if (dark(x, V[i], Z[i], f)) s -= 1; if (f === 2 && Z[i] < 1) s -= 1; }
+    set(i, RAMP[M.ramp][Math.max(0, Math.min(4, s))]);
+    if (M.emit) (glow || (glow = [])).push(i, M.emit);
+  }
+  const o = [], op = (i) => F[i] >= 0;
+  for (let i = 0; i < W * H; i++) { const x = i % W; if (!op(i) && ((x > 0 && op(i - 1)) || (x < W - 1 && op(i + 1)) || (i >= W && op(i - W)) || (i + W < W * H && op(i + W)))) o.push(i); }
+  for (const i of o) set(i, K);
+  const c = spriteOf(W, H, -u0, H - 2, px, glow); delete c.kept;
+  return c;
+}
+// a resident's colour as a ramp of its own, for what's upholstered in it
+function inkRamp(hex) {
+  hex = /^#[0-9a-f]{6}$/i.test(hex || '') ? hex.toLowerCase() : '#00c9ce';
+  const name = 'i' + [...hex.slice(1)].map(c => 'abcdefghijklmnop'[parseInt(c, 16)]).join('');
+  RAMP[name] ||= [tone(hex, -0.72), tone(hex, -0.48), tone(hex, -0.24), hex, tone(hex, 0.5)];
+  return name;
+}
+
+/* —— THE FURNITURE: each [width, depth, height, low?, model(ink ramp)], `low` where a window or a picture fits over it —— */
+const inB = (x, y, z, x0, x1, y0, y1, z0, z1) => x >= x0 && x < x1 && y >= y0 && y < y1 && z >= z0 && z < z1;
+const BOOKS = ['blush', 'aero', 'gold', 'sprout', 'lupin', 'cream', 'ember', 'tria'];
+const book = (x, row, s) => { const k = Math.floor(x / 2), h = hash(k, row, s); return h < 0.12 ? null : { m: BOOKS[Math.floor(h * 97) % BOOKS.length] + (mod(x, 2) < 1 ? '@3' : '@2'), h: 5 + Math.floor(hash(k, row, s + 1) * 3) }; };
+const FURN = {
+  bed: [32, 16, 36, false, () => (x, y, z) => {
+    const ax = Math.abs(x);
+    if (y < -13) { const top = 34 - Math.max(0, ax - 10) ** 2 * 0.3; return ax < 15.5 && z < top ? (z > top - 2 ? 'timber+' : mod(x + 16, 6) < 1 ? 'timber-' : 'timber') : null; }
+    if (ax > 14) return z < 5 ? 'timber' : null;
+    if (z < 5) return ax > 11 || z > 2 ? 'timber' : null;
+    if (z < 11) return 'pearl';
+    if (y < -10) return ax < 12 && z < 27 - Math.max(0, ax - 8) ** 2 * 0.3 ? (z > 25.4 ? 'pearl@4' : 'pearl+') : null;
+    return y < -6 && ax < 11 && z < 15 ? 'pearl@4' : null;
+  }],
+  duvet: [32, 16, 18, false, (i) => (x, y, z) => {
+    const ax = Math.abs(x); if (ax > 14.6 || y < -9 || z < 3) return null;
+    if (z > 14.5 - (ax > 13 ? 1.5 : 0)) return null;
+    if (y < -6) return 'pearl@4';
+    return mod(x + 14, 7) < 1 || mod(z - y, 7) < 1 ? i + '-' : i;
+  }],
+  shelf: [26, 8, 46, false, () => (x, y, z) => {
+    const ax = Math.abs(x); if (ax > 12 || y < -7) return null;
+    if (ax > 10.5 || z > 43 || mod(z, 11) < 1.6) return 'timber';
+    if (y < -6) return 'timber@1';
+    const row = Math.floor(z / 11), zz = mod(z, 11) - 1.6;
+    if (row === 2 && x > 3) return inB(x, y, zz, 5, 9, -5, -2, 0, 3) ? 'pearl' : hyp(x - 7, y + 3.5, zz - 5) < 3 ? 'sprout~' : null;
+    const b = y < -1.5 && book(x + 12, row, 940); return b && zz < b.h ? b.m : null;
+  }],
+  desk: [30, 11, 34, false, (i) => (x, y, z) => {
+    const ax = Math.abs(x); if (ax > 14) return null;
+    if (z < 15) return ax > 12.5 && (y > -2 || y < -9) ? 'timber-' : x > 5 && ax < 12.5 && y < -1.5 ? (z < 2 ? null : mod(z, 6.5) < 1 ? 'timber-' : Math.abs(x - 9) < 1.2 && y > -2.6 ? 'gold@4' : 'timber') : null;
+    if (z < 17) return 'timber+';
+    if (inB(x, y, z, -10, 4, -8, -6.5, 20, 31)) return x < -9 || x >= 3 || z < 21 || z >= 30 ? 'chrome@1' : mod(z, 3) < 1 && x < 1 - hash(Math.floor(z), 1, 941) * 6 ? i + '@4!' : 'aero@2!';
+    if (inB(x, y, z, -4.5, -1.5, -7.5, -6, 17, 20)) return 'chrome';
+    if (inB(x, y, z, -8, 2, -4, -1.5, 17, 18)) return 'pearl';
+    return hyp(x - 9, y + 5) < 2 && z < 21 ? (y > -5 ? i : i + '-') : null;
+  }],
+  sofa: [38, 13, 20, true, (i) => (x, y, z) => {
+    const ax = Math.abs(x); if (ax > 18) return null;
+    if (z < 2) return ax > 15 ? 'timber-' : null;
+    if (ax > 14.5) return z < 13 ? i : null;
+    if (y < -8) return z < 19 ? (ax < 0.6 ? i + '-' : i + '+') : null;
+    if (z < 9) return ax < 0.6 || z < 4 ? i + '-' : i;
+    return x > 6 && x < 13 && y < -5 && z < 16 ? 'cream+' : null;
+  }],
+  kitchen: [36, 10, 48, false, (i) => (x, y, z) => {
+    const ax = Math.abs(x); if (ax > 17) return null;
+    if (z < 17) { if (z < 2) return y < -2 ? 'chrome@1' : null; if (y < -1 || Math.abs(x + 9) < 7) { if (x < -2 && x > -16) return z > 14 ? (mod(x, 3) < 1 ? 'gold@4' : 'chrome') : inB(x, 0, z, -14, -4, -1, 1, 4, 12) ? 'solar@1' : 'chrome+'; return mod(x - 7, 9) < 1 ? 'pearl-' : z > 11 && z < 12.5 && mod(x - 7, 9) > 6 ? 'gold@4' : 'pearl'; } return null; }
+    if (z < 19) return 'timber+';
+    if (z >= 35 && y < -4) return z > 46 ? 'pearl+' : mod(x, 11.4) < 1 ? 'pearl-' : z < 37 ? 'tria@3!' : i + '+';
+    if (hyp(x + 9, y + 5) < 3 && z < 24) return z < 22.5 ? 'ember~' : 'chrome';
+    if (inB(x, y, z, 6, 14, -7, -3, 19, 22)) return 'timber';
+    return inB(x, y, z, 6, 14, -8, -2, 22, 28) && vnoise(x / 2, z / 2, 944) > 0.35 ? 'sprout~' : null;
+  }],
+  plant: [16, 12, 42, false, (i) => (x, y, z) => z < 9 ? (hyp(x, y + 6) < 3.4 + z * 0.16 ? (z > 7.4 ? i + '+' : i + '~') : null) : puffTree(x, y, z - 8, 0, -6, 25, 7.5, 945)],
+  cactus: [12, 8, 30, true, (i) => (x, y, z) => {
+    if (z < 7) return hyp(x, y + 4) < 3.6 ? i + '~' : null;
+    if (hyp(x, y + 4) < 2.4 && z < 26) return 'mint~';
+    if (Math.abs(y + 4) < 1.4 && ((x > 0 && x < 5.4 && Math.abs(z - 14) < 1.4) || (Math.abs(x - 4.6) < 1.4 && z > 13 && z < 21) || (x < 0 && x > -5 && Math.abs(z - 18) < 1.3) || (Math.abs(x + 4.4) < 1.3 && z > 17 && z < 23))) return 'mint~';
+    return hyp(x, y + 4, z - 26.5) < 1.6 ? 'blush@4' : null;
+  }],
+  lamp: [14, 10, 44, false, () => (x, y, z) => { const r = hyp(x, y + 5); if (z < 2) return r < 4 ? 'chrome' : null; if (z > 30 && z < 41) return r < 6.4 - (z - 30) * 0.24 ? 'cream@4!' : null; return r < 1 && z < 42 ? 'chrome' : null; }],
+  records: [26, 10, 30, true, () => (x, y, z) => {
+    const ax = Math.abs(x); if (ax > 12) return null;
+    if (z < 2) return ax > 10 ? 'timber-' : null;
+    if (z < 15) return ax > 11 || z < 3.5 || z > 13.5 || ax < 0.6 ? 'timber' : y < -7 ? 'timber@1' : y < -1.5 && z < 12 ? BOOKS[Math.floor(hash(Math.floor(x), 2, 942) * 8)] + '@3' : null;
+    if (z < 19 && x < 4) return z > 18 ? (hyp(x + 4, y + 5) < 4.2 ? (hyp(x + 4, y + 5) < 1.3 ? 'ember@3' : 'chrome@0') : 'timber+') : 'timber+';
+    return inB(x, y, z, 5, 11.5, -7, -1.5, 15, 28) ? (y > -2.5 && (hyp(x - 8.2, z - 19) < 2.4 || hyp(x - 8.2, z - 24.5) < 1.4) ? 'chrome@1' : 'timber@1') : null;
+  }],
+  easel: [22, 9, 42, false, (i) => (x, y, z) => {
+    const ax = Math.abs(x);
+    if (inB(x, y, z, -9, 9, -5, -3.6, 15, 34)) { if (ax > 8 || z < 16 || z > 33) return 'pearl@4'; const r = 24 + vnoise(x / 4, 3, 946) * 5; return hyp(x - 3, z - 28) < 2.6 ? 'gold@4' : z < 20 ? 'aero@2' : z < r - 2 ? i + '@2' : z < r ? i + '@3' : 'blush@4'; }
+    if (inB(x, y, z, -10, 10, -5, -2.5, 13.5, 15)) return 'timber+';
+    if (y > -7 && y < -5 && z < 40 && Math.abs(ax - (40 - z) * 0.22) < 0.9) return 'timber';
+    return null;
+  }],
+  scope: [20, 12, 38, true, () => (x, y, z) => {
+    const q = (x + 8) * 0.55 + 20;
+    if (Math.abs(y + 6) < 2.6 && x > -8 && x < 9 && Math.abs(z - q) < 2.8) return x > 7 ? 'gold@4' : x < -6 ? 'chrome@1' : 'pearl~';
+    for (const a of [-1, 0, 1]) if (z < 23 && hyp(x - a * (23 - z) * 0.3, y + 6 - (a ? 0 : (23 - z) * 0.2)) < 0.9) return 'timber';
+    return null;
+  }],
+  tank: [26, 10, 34, false, () => (x, y, z) => {
+    const ax = Math.abs(x); if (ax > 12) return null;
+    if (z < 13) return ax < 0.6 || z < 1.5 ? 'timber-' : 'timber';
+    if (z > 30) return z < 32 ? 'chrome' : null;
+    if (y > -1.2) { for (const [fx, fz, m] of [[-5, 25, 'gold@4!'], [4, 21, 'ember@4!'], [7, 27, 'gold@4!']]) if (hyp((x - fx) * 0.7, z - fz) < 1.5 || (x - fx > 1.6 && x - fx < 3.4 && Math.abs(z - fz) < x - fx - 1)) return m; if (z < 15) return 'cream@3'; if (hash(Math.floor(x / 2), 0, 943) > 0.6 && z < 16 + hash(Math.floor(x / 2), 1, 943) * 11) return 'mint@2'; return ax > 11 ? 'chrome' : 'aero@2!'; }
+    return 'aero@2';
+  }],
+  piano: [36, 11, 32, true, () => (x, y, z) => {
+    const ax = Math.abs(x); if (ax > 17) return null;
+    if (y < -5) return z < 29 ? (inB(x, 0, z, -6, 6, -1, 1, 21, 28) && y > -6 ? 'cream@4' : z > 27 ? 'bark+' : 'bark') : null;
+    if (z > 14 && z < 17) return z < 15.5 || ax > 15.5 ? 'bark' : mod(x, 2) < 0.9 && y < -2.2 ? 'chrome@0' : 'pearl@4';
+    return ax > 15 && z < 14 ? 'bark' : null;
+  }],
+  chair: [22, 13, 24, true, (i) => (x, y, z) => {
+    const ax = Math.abs(x); if (ax > 10) return null;
+    if (z < 3) return ax > 7.5 ? 'timber-' : null;
+    if (y < -8) return z < 23 - Math.max(0, ax - 6) ** 2 * 0.3 ? i + '+' : null;
+    if (ax > 7) return z < 13 ? i : null;
+    return z < 9 ? i + '-' : z < 10.5 ? 'cream+' : null;
+  }],
+  boxes: [38, 14, 26, false, () => (x, y, z) => {
+    for (const [x0, x1, y0, z0, z1] of [[-17, -2, -11, 0, 12], [0, 16, -12, 0, 14], [-12, 1, -10, 12, 21], [4, 13, -10, 14, 22]]) if (inB(x, y, z, x0, x1, y0, y0 + 9, z0, z1)) return Math.abs(x - (x0 + x1) / 2) < 1.2 ? 'cream+' : z > z1 - 1 ? 'timber+' : 'timber';
+    return null;
+  }],
+  desk0: [44, 12, 24, false, () => (x, y, z) => { const ax = Math.abs(x); if (ax > 20) return inB(ax, y, z, 20, 21, -11, 0, 17, 19) ? 'timber+' : null; if (z < 17) return y > -2 && z > 4 && z < 13 ? (mod(x, 5) < 1 ? 'timber-' : 'timber') : z < 2 ? 'chrome' : 'pearl'; if (z < 19) return 'timber+'; return hyp(x - 13, y + 6, z - 20) < 2.4 ? 'gold~' : hyp(x + 13, y + 6) < 1.8 && z < 21.5 ? 'pearl' : hyp(x + 13, y + 6, z - 23) < 2.6 ? 'blush~' : null; }],
+};
+function furn(kind, ink) {
+  const key = kind + '|' + ink; let s = IN.spr.get(key);
+  if (!s) { const [w, d, z, , m] = FURN[kind]; if (IN.spr.size > 400) IN.spr.clear(); s = frontSpr(m(inkRamp(ink)), { u0: -w / 2 - 1, u1: w / 2 + 1, d, z1: z }); IN.spr.set(key, s); }
+  return s;
+}
+
+/* —— A HOME, dealt by its resident's id: a wall, a floor, a window, and furniture until the room is full. It is the
+   same on everyone's phone, and a narrower phone leaves the last of it out —— */
+const WALLS = ['paint', 'paper', 'panel', 'brick', 'slat', 'garden'], FLOORS = ['boards', 'check', 'stone', 'boards'];
+const WINDOWS_IN = [{ k: 'round', w: 28, h: 28 }, { k: 'arch', w: 24, h: 30 }, { k: 'wide', w: 34, h: 23 }];
+function homeOf(r, iw, movedIn) {
+  const seed = strHash('home' + r.id) % 99991; let n = 0;
+  const rnd = () => hash(seed, ++n, 950), pick = (l) => l[Math.floor(rnd() * l.length)];
+  const H = { wall: pick(WALLS), floor: pick(FLOORS), win: pick(WINDOWS_IN), rug: pick(['round', 'long', '']), lights: rnd() > 0.66, art: Math.floor(rnd() * 5), items: [], bed: 0 };
+  if (!movedIn) { H.wall = 'paint'; H.rug = ''; H.lights = false; H.art = -1; const f = rnd() < 0.5, at = (q) => Math.round(iw * (f ? 1 - q : q)), with1 = pick(['', 'plant', 'lamp', 'cactus', 'chair']);
+    H.items = [{ k: 'boxes', x: at(0.22 + rnd() * 0.08) }]; if (with1) H.items.push({ k: with1, x: at(0.5) }); H.winX = at(0.78); return H; }
+  const pool = ['shelf', 'desk', 'kitchen', 'plant', 'lamp', 'easel', 'tank', 'cactus', 'plant'], low = ['sofa', 'records', 'scope', 'piano', 'chair', 'sofa', 'records'];
+  for (const l of [pool, low]) for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; }
+  // the bed, something low with the window over it, then whatever fits; the bed at either end
+  const row = ['bed', low[0]], room = () => iw - 6 - row.reduce((a, k) => a + FURN[k][0] + 2, 0);
+  for (const k of pool) if (!row.includes(k) && row.length < 6 && room() >= FURN[k][0] + 2) row.push(k);
+  const rest = row.splice(2); if (rest.length > 1) row.splice(1, 0, rest.shift());
+  row.push(...rest);
+  if (rnd() < 0.5) row.reverse();
+  const gap = (iw - 4 - row.reduce((a, k) => a + FURN[k][0], 0)) / row.length;
+  let x = 2;
+  for (const k of row) { const w = FURN[k][0], at = Math.round(x + gap / 2 + w / 2); H.items.push({ k, x: at }); if (k === 'bed') H.bed = at; if (k === low[0]) H.winX = at; x += w + gap; }
+  H.winX = Math.max(H.win.w / 2 + 3, Math.min(iw - H.win.w / 2 - 3, H.winX));
+  return H;
+}
+// a wall's ink at a pixel, `z` up from the floor, in the resident's colour let down to a wall's
+function wallInk(H, hue, x, z) {
+  const base = mix('#f5ecd8', hue, 0.3), deep = mix(tone(hue, -0.25), '#a7977d', 0.45), top = IH - ROOM_D / 2;
+  let c = base;
+  if (H.wall === 'paper') c = mod(x, 10) < 5 ? base : mix(base, hue, 0.16);
+  else if (H.wall === 'panel') c = z < 20 ? (z > 18 ? tone(deep, 0.5) : mod(x, 9) < 1 ? tone(deep, -0.15) : mix(deep, '#f5ecd8', 0.35)) : base;
+  else if (H.wall === 'brick') { const row = Math.floor(z / 4); c = mod(z, 4) < 1 || mod(x + (row & 1) * 5, 10) < 1 ? '#a7977d' : hash(Math.floor((x + (row & 1) * 5) / 10), row, 951) > 0.6 ? '#c87a5e' : '#b86a50'; }
+  else if (H.wall === 'slat') c = mod(x, 5) < 1 ? '#7a5534' : mod(x, 5) < 2 ? '#c9a06a' : '#a37a4e';
+  else if (H.wall === 'garden') c = z > 10 && vnoise(x / 3, z / 3, 952) > 0.42 + Math.abs(z - 30) * 0.006 ? RAMP.sprout[hash(x, z, 953) > 0.95 ? 4 : vnoise(x / 2, z / 2, 954) > 0.55 ? 3 : 2] : base;
+  if (z < 3) c = z < 1 ? '#86949a' : '#eef4f4';
+  if (z > top - 4) c = tone(c, z > top - 2 ? -0.3 : -0.14);
+  return x < 2 ? tone(c, -0.14) : c;
+}
+function floorInk(H, hue, x, r) {
+  if (H.floor === 'check') return (Math.floor(x / 9) + Math.floor(r / 4)) & 1 ? '#e6f0f0' : mix(hue, '#c0d0d4', 0.55);
+  if (H.floor === 'stone') return mod(r, 5) < 1 || mod(x + (Math.floor(r / 5) & 1) * 9, 18) < 1 ? '#b3a184' : hash(Math.floor((x + (Math.floor(r / 5) & 1) * 9) / 18), Math.floor(r / 5), 955) > 0.5 ? '#dccbab' : '#d2c09e';
+  const b = Math.floor(r / 3); return mod(r, 3) < 1 ? '#7a5534' : hash(Math.floor((x + b * 17) / 26), b, 956) > 0.6 ? '#c9a06a' : mod(x + b * 17, 26) < 1 ? '#7a5534' : '#b48a5a';
+}
+const paneHit = (W, dx, dz) => { const x = Math.abs(dx), h = W.h / 2; if (W.k === 'round') return hyp(dx, dz) < W.w / 2 ? W.w / 2 - hyp(dx, dz) : 0; const hw = W.w / 2; if (x >= hw || Math.abs(dz) >= h) return 0; if (W.k === 'arch' && dz > h - hw) { const q = hw - hyp(x, dz - (h - hw)); return Math.max(0, q); } return Math.min(hw - x, h - Math.abs(dz)); };
+/* A ROOM'S PICTURE, made once a resident, colour and width: the wall with its window cut right through to the sky,
+   the floor, the furniture, and what of it shines after dark on a canvas of its own */
+function shellOf(r, iw, movedIn, kinIn) {
+  const hue = /^#[0-9a-f]{6}$/i.test(r.ink || '') ? r.ink : '#00c9ce', key = [r.id, hue, iw, movedIn, kinIn].join('|');
+  let S = IN.shells.get(key); if (S) return S;
+  const H = homeOf(r, iw, movedIn), c = document.createElement('canvas'), gl = document.createElement('canvas');
+  c.width = gl.width = iw; c.height = gl.height = IH;
+  const g = c.getContext('2d'), gg = gl.getContext('2d'), fl = ROOM_D / 2, line = IH - fl;
+  const P = (x, y, w, h, hex) => { g.fillStyle = hex; g.fillRect(x, y, w, h); };
+  const winZ = line - 27;   // the window's middle, rows down
+  for (let y = 0; y < IH; y++) for (let x = 0; x < iw; x++) {
+    if (y >= line) { P(x, y, 1, 1, y === line ? tone(floorInk(H, hue, x, 1), -0.25) : floorInk(H, hue, x, y - line)); continue; }
+    const q = paneHit(H.win, x + 0.5 - H.winX, winZ - y - 0.5);
+    if (q > 2) { const dx = Math.abs(x - H.winX), dy = Math.abs(y - winZ); if (dx < 0.6 || (dy < 0.6 && H.win.k !== 'wide')) P(x, y, 1, 1, '#ffffff'); continue; }
+    P(x, y, 1, 1, q > 0 ? (q > 1 ? '#8798a0' : '#ffffff') : wallInk(H, hue, x, line - y - 1));
+  }
+  // curtains either side, in their colour, and a sill
+  const cw = H.win.w / 2;
+  if (movedIn && H.win.k !== 'round') for (const s of [-1, 1]) for (let y = -2; y < H.win.h + 3; y++) for (let k = 0; k < 5; k++) P(Math.round(H.winX + s * (cw + 2 - k) - (s > 0 ? 1 : 0)), winZ - H.win.h / 2 + y | 0, 1, 1, k === 0 ? K : tone(hue, k % 2 ? 0.1 : -0.18));
+  if (movedIn && H.win.k !== 'round') P(Math.round(H.winX - cw - 5), (winZ - H.win.h / 2 | 0) - 3, H.win.w + 10, 1, '#4e3220');
+  // pictures over what's low or beside the window, clear of both
+  const busy = [[H.winX - cw - 7, H.winX + cw + 7], ...H.items.filter(i => !FURN[i.k][3]).map(i => [i.x - FURN[i.k][0] / 2, i.x + FURN[i.k][0] / 2])];
+  if (H.art >= 0) for (let x = 11, n = 0; x < iw - 11 && n < 2; x++) if (!busy.some(([a, b]) => x + 9 > a && x - 9 < b)) {
+    const y = 6, k = (H.art + n * 2) % 5; n++;
+    P(x - 8, y, 16, 13, K); P(x - 7, y + 1, 14, 11, k % 2 ? '#ffffff' : '#c9a06a'); P(x - 5, y + 3, 10, 7, ['#8fd0e8', '#f5ecd8', '#2a2050', '#ffd8b8', '#e6f0f0'][k]);
+    if (k === 0) { for (let i = 0; i < 10; i++) { const h = 2 + Math.round(2 * Math.abs(Math.sin(i * 0.9))); P(x - 5 + i, y + 10 - h, 1, h, '#5e4fb0'); } P(x + 2, y + 4, 2, 2, '#ffe08a'); }
+    else if (k === 1) { P(x - 2, y + 4, 2, 2, hue); P(x + 1, y + 4, 2, 2, hue); P(x - 3, y + 5, 7, 2, hue); P(x - 2, y + 7, 5, 1, hue); P(x - 1, y + 8, 3, 1, hue); }
+    else if (k === 2) { P(x + 1, y + 4, 2, 3, '#ffe08a'); for (const [a, b] of [[-4, 4], [-2, 8], [3, 8], [-1, 5]]) P(x + a, y + b, 1, 1, '#ffffff'); }
+    else if (k === 3) { P(x - 5, y + 7, 10, 3, '#1d7c94'); P(x - 1, y + 5, 3, 2, '#e46a7e'); }
+    else { P(x - 4, y + 4, 4, 5, '#00c9ce'); P(x + 1, y + 5, 3, 3, '#e0b23a'); }
+    x += 20;
+  }
+  if (H.lights) for (let x = 2; x < iw - 2; x++) { const sag = Math.round(4 - 3 * Math.cos(mod(x, 26) / 26 * Math.PI * 2)); P(x, sag, 1, 1, '#46565c'); if (x % 6 === 3) { const b = ['#ffe08a', '#ff9fb2', '#a6fff6'][(x / 6 | 0) % 3]; P(x, sag + 1, 1, 2, b); gg.fillStyle = b; gg.fillRect(x, sag + 1, 1, 2); } }
+  // the rug, then the furniture standing along the wall, each with its shade on the floor
+  if (H.rug) { const cx = Math.round(iw / 2), rx = H.rug === 'long' ? 34 : 24; for (let y = 0; y < 9; y++) { const hw = H.rug === 'long' ? rx : Math.round(rx * Math.sqrt(Math.max(0, 1 - ((y - 4) / 4.6) ** 2))); P(cx - hw, IH - 11 + y, hw * 2, 1, y === 0 || y === 8 ? tone(hue, -0.3) : y === 2 || y === 6 ? mix(hue, '#ffffff', 0.6) : mix(hue, '#f5ecd8', 0.25)); } }
+  const base = IH - 7;
+  for (const it of H.items) {
+    const w = FURN[it.k][0]; g.fillStyle = 'rgba(24,14,10,0.28)'; g.fillRect(Math.round(it.x - w / 2), base - 1, w, 3);
+    for (const k of it.k === 'bed' ? ['bed', 'duvet'] : [it.k]) { const s = furn(k, hue); g.drawImage(s, Math.round(it.x - s.ax), base - s.ay); if (s.glow) gg.drawImage(s.glow, Math.round(it.x - s.ax), base - s.ay); }
+  }
+  // the same with its lights on after dark: what shines, and the lamp's warmth on the walls and never on the sky outside
+  const lit = document.createElement('canvas'); lit.width = iw; lit.height = IH;
+  const lg = lit.getContext('2d'), lamp = H.items.find(i => i.k === 'lamp'), p = poolSpr(26, '#ffd98a');
+  lg.drawImage(c, 0, 0); lg.globalCompositeOperation = 'source-atop'; lg.globalAlpha = 0.34; lg.drawImage(p, Math.round((lamp ? lamp.x : iw / 2) - p.ax), 18 - p.ay);
+  lg.globalAlpha = 1; lg.globalCompositeOperation = 'source-over'; lg.drawImage(gl, 0, 0);
+  S = { c, lit, H, hue };
+  if (IN.shells.size > 60) IN.shells.delete(IN.shells.keys().next().value);
+  IN.shells.set(key, S);
+  return S;
+}
+
+/* —— THE ROOF AND THE LOBBY: the tower's own crown and podium, seen from the front: the white arch lit teal along its
+   underside with the triad at its crown, trees and solar glass; the portal, the name, a desk —— */
+function inRoof(tw) {
+  const key = 'roof' + tw; let s = IN.spr.get(key); if (s) return s;
+  const hw = tw / 2, A = 34;
+  s = frontSpr((x, y, z) => {
+    const ax = Math.abs(x); if (ax > hw) return null;
+    if (z < 5) return z < 1.5 && y > -1.5 ? 'tria@3!' : 'pearl@4';
+    const zc = z - 5, za = A * (1 - (x / (hw - 5)) ** 2);
+    if (y < -14 && y > -19 && ax < hw - 1) { if (zc >= za && zc < za + 7) return zc < za + 1.6 ? 'tria@3!' : zc > za + 5.8 ? 'pearl@4' : 'pearl+'; }
+    if (ax < 18 && y < -15 && y > -18) for (const [cx, cz, k] of TRIAD_AT) if (Math.abs(hyp(x - cx, zc - A - 7 - cz) - 8) < 1.1) return k;
+    if (y > -5 && y < -1 && ax < hw - 2) return bedAt(x, y, zc, 7, 960, 'pearl+');
+    return solar(x, y, zc, { u0: -hw * 0.62, u1: -hw * 0.12, v0: -14, v1: -5, z0: 12, k: 1 }) || puffTree(x, y, zc, hw * 0.3, -10, 27, 9, 961) || puffTree(x, y, zc, hw * 0.56, -9, 20, 7, 962) || puffTree(x, y, zc, -hw * 0.8, -9, 18, 6, 963);
+  }, { u0: -hw - 1, u1: hw + 1, d: 24, z1: ROOF_H - 14 });
+  IN.spr.set(key, s); return s;
+}
+function inLobby(iw) {
+  const key = 'lobby' + iw; let S = IN.spr.get(key); if (S) return S;
+  const c = document.createElement('canvas'), gl = document.createElement('canvas'), hw = iw / 2, name = lettering('MINI HEIGHTS', 73), D = 34;
+  c.width = gl.width = iw; c.height = gl.height = LOB_H;
+  const g = c.getContext('2d'), gg = gl.getContext('2d'), px = Math.round(-hw + 26), ar = 15;
+  const s = frontSpr((x, y, z) => {
+    if (z < 1) return y < -D + 3 ? 'pearl' : (Math.floor((x + 200) / 12) + Math.floor(-y / 8)) & 1 ? 'pearl+' : 'mint+';
+    if (y > -D + 3) return y < -D + 4 && name.on(x, z) ? 'tria@1=' : null;
+    // the portal to the square, the tall lit glass either side of it, a wall of leaves by the lift
+    const d = x - px, top = 26 + Math.sqrt(Math.max(0, ar * ar - d * d));
+    if (Math.abs(d) < ar && z < top) return top - z < 1.6 || ar - Math.abs(d) < 1.5 ? 'tria@3' : Math.abs(d) < 0.8 ? 'pearl@4' : Math.abs(d) > 2.5 && Math.abs(d) < 3.8 && z > 12 && z < 20 ? 'gold@4' : mod(d * 0.7 + z, 23) < 2 ? 'aero@4' : 'aero@3';
+    if (Math.abs(d) < ar + 3 && z < top + 3) return 'pearl@4';
+    if (z < 3) return 'chrome';
+    if (z > 76) return 'pearl@4';
+    if (z > 62) return z < 63.4 ? 'tria@3!' : 'pearl';
+    if (x > hw - 20 && z > 8 && z < 58) return livingAt(x, z, 964);
+    return mod(x + 200, 26) < 2 ? 'pearl@4' : 'cream+';
+  }, { u0: -hw, u1: hw, d: D, z1: LOB_H - 18 });
+  const put = (q, x, y) => { g.drawImage(q, Math.round(x - q.ax), y - q.ay); if (q.glow) gg.drawImage(q.glow, Math.round(x - q.ax), y - q.ay); };
+  put(s, hw, LOB_H - 2);
+  for (const [k, x] of iw > 130 ? [['desk0', 0.54], ['plant', 0.79]] : [['plant', 0.6]]) put(furn(k, '#00c9ce'), iw * x, LOB_H - 10);
+  S = { c, gl }; IN.spr.set(key, S); return S;
+}
+
+/* —— WHERE EVERYTHING IS: world rows down from the roof's top; `IN.y` the row at the top of the screen —— */
+const homesIn = () => (lotsNow[0] ? lotsNow[0].people : []);
+function inGeo() {
+  const tw = Math.min(BW - 8, 188), x0 = Math.round((BW - tw) / 2), iw = tw - WALL_L - WALL_M - SHAFT_W - WALL_R, n = homesIn().length;
+  const lob = ROOF_H + n * RH, ground = lob + LOB_H, max = Math.round(ground + 18 + padArt - BH), min = Math.min(max, -Math.round(barArt + 4));
+  return { tw, x0, ix: x0 + WALL_L, iw, sx: x0 + WALL_L + iw + WALL_M, n, lob, ground, min, max, top: barArt, bot: BH - padArt };
+}
+// the row a home's floor is on (n is the lobby's), and the scroll that sets it in the middle of what shows
+const floorRow = (G, i) => (i >= G.n ? G.ground - 4 : ROOF_H + i * RH + IH - 4);
+const yFor = (G, i) => Math.max(G.min, Math.min(G.max, floorRow(G, i) - 27 - (G.top + G.bot) / 2));
+const nearHome = (G, row) => Math.max(0, Math.min(G.n, Math.round((row - ROOF_H - IH + 4) / RH)));
+const myFloor = () => homesIn().findIndex(r => r.id === me.id);
+function rideTo(i, d) {
+  const G = inGeo(), to = yFor(G, i);
+  IN.vy = 0; IN.stop = i;
+  if (reduce) { IN.y = to; IN.ride = null; IN.carSet = false; frame.dirty = true; return; }
+  IN.ride = { from: IN.y, to, t: 0, d: d || Math.min(1.7, 0.45 + Math.abs(to - IN.y) / 900) };
+}
+// who lives in a storey, alive: their Mini walking about, their Kin with it, at the city's own beat
+const MINI_OF = new WeakMap();
+const miniOfR = (r) => { if (r.id === me.id) return home && home.mini; if (!r.mini) return null; let m = MINI_OF.get(r.mini); if (!m) MINI_OF.set(r.mini, m = cleanMini(r.mini, r.id)); return m; };
+function roomOf(r, iw) {
+  let A = IN.rooms.get(r.id); const k = strHash(r.id) % 997;
+  if (!A) { const x = Math.round(iw * (0.3 + hash(k, 1, 970) * 0.4)); A = { r, act: newAct(k), x, tx: x, wait: 1 + hash(k, 2, 970) * 5, face: 'down', step: 0, moving: false, L: { u: x / 2, v: -x / 2, moving: false, still: 2, act: null }, F: null }; IN.rooms.set(r.id, A); }
+  A.r = r; A.mini = miniOfR(r); A.up = !!A.mini && r.on !== false; A.act.chair = !!A.mini && optName('mobility', A.mini.mobility) === 'Wheelchair';
+  const kin = outKin(r.id === me.id ? home && home.kin : r.kin);
+  if (!kin) A.F = null;
+  else if (!A.F || A.F.key !== kinKey(kin) || A.F.id !== kin.id || A.F.k.name !== kin.name) {
+    const s = A.x > iw / 2 ? -1 : 1, x = A.x + 20 * s;
+    A.F = newKinF(kin, x / 2, -x / 2, r.id, r.id === me.id); A.F.settled = true; A.F.spot = 0; A.F.side = A.side = s; A.wide = inkBox(kinSpr(A.F.k, A.F.pose, A.F.flip)).w; if (A.wide > KIN_WIDE) A.tx = A.x = s > 0 ? Math.max(13, Math.min(A.x, iw - A.wide - 12)) : Math.min(iw - 13, Math.max(A.x, A.wide + 12)); A.F.still = A.up || !A.mini ? 2 : 100;
+  }
+  return A;
+}
+function stepHome(A, iw, dt, away) {
+  const a = A.act;
+  A.moving = false;
+  if (A.up && !away) {
+    if (A.wait > 0) A.wait -= dt;
+    else if (!reduce) {
+      const dx = A.tx - A.x, s = Math.min(Math.abs(dx), 17 * dt);
+      if (Math.abs(dx) < 0.5) { A.wait = 3 + Math.random() * 7; A.tx = 15 + Math.random() * (iw - 30); A.face = 'down'; }
+      else if (a.wave <= 0 && !a.waveQ) { A.x += Math.sign(dx) * s; A.step += s * 1.5; A.moving = true; A.face = dx > 0 ? 'right' : 'left'; }
+    }
+    const big = A.F && A.wide > KIN_WIDE ? Math.max(26, iw - A.wide - 12) : iw - 13, lo = A.side > 0 ? 13 : Math.min(iw - 26, iw - big), hi = A.side > 0 ? big : iw - 13;
+    if (A.x < lo || A.x > hi) { const to = Math.max(lo, Math.min(hi, A.x)); A.x += Math.sign(to - A.x) * Math.min(Math.abs(to - A.x), 40 * dt); }
+    A.tx = Math.max(lo, Math.min(hi, A.tx));
+    const fid = stepAct(a, dt, A.moving); if (fid) A.wait = Math.max(A.wait, fid + 0.4);
+  } else if (A.mini && !away) {
+    // asleep: a z now and then
+    if (a.bubble) { if ((a.bubble.t -= dt) < 0) a.bubble = null; } else if (!reduce && !A.F && (a.bubbleT -= dt) < 0) { a.bubbleT = 5 + Math.random() * 6; emote(a, 'z', 2.2); }
+  }
+  if (A.F) { const L = A.L; L.u = A.x / 2; L.v = -A.x / 2; L.moving = A.moving; L.still = A.moving ? 0 : L.still + dt; L.act = A.up && !away ? a : null; stepKinF(A.F, L, dt); if (!A.up && A.mini && !A.F.seq && !A.F.treat && !A.F.zoom) A.F.still = Math.max(A.F.still, 61); }
+}
+let inMe = null;                           // you, in the lift
+function stepInside(dt) {
+  const G = inGeo(), mid = (G.top + G.bot) / 2, D = IN.drag, was = IN.y;
+  inMe ||= newAct(99);
+  if (D && D.lift) { IN.y += (Math.max(G.min, Math.min(G.max, D.y0 + (D.at - D.from) * D.gain)) - IN.y) * (1 - Math.exp(-dt * 16)); }
+  else if (!D && IN.ride) {
+    const R = IN.ride; R.t += dt; const q = Math.min(1, R.t / R.d), e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2;
+    IN.y = R.from + (Math.max(G.min, Math.min(G.max, R.to)) - R.from) * e; if (q >= 1) IN.ride = null;
+  } else if (!D) {
+    IN.y += IN.vy * dt; IN.vy *= Math.exp(-dt * 2.1); if (Math.abs(IN.vy) < 5) IN.vy = 0;
+    // past an end it comes back
+    const edge = Math.max(G.min, Math.min(G.max, IN.y)); if (edge !== IN.y) { IN.vy *= Math.exp(-dt * 14); IN.y = reduce ? edge : edge + (IN.y - edge) * Math.exp(-dt * 11); if (Math.abs(IN.y - edge) < 0.4) IN.y = edge; }
+  }
+  // keys walk the view up and down
+  const ky = input.dir().y; if (ky) { IN.ride = null; IN.stop = null; IN.vy = ky * (input.run() ? 900 : 340); }
+  IN.moving = !!D || !!IN.ride || Math.abs(IN.vy) > 0 || Math.abs(IN.y - was) > 0.05;
+  // THE LIFT: at the middle of the view (under your finger while you run it), then at the landing nearest
+  const going = !!(D || IN.ride || Math.abs(IN.vy) > 60), here = IN.y + mid + 27, lo = floorRow(G, 0), hi = floorRow(G, G.n);
+  const nearest = IN.stop != null ? IN.stop : nearHome(G, here);
+  const goal = going ? Math.max(lo, Math.min(hi, D && D.lift ? IN.y + D.at + 27 : here)) : floorRow(G, nearest);
+  if (!IN.carSet) { IN.car = goal; IN.carSet = true; }
+  const c0 = IN.car; IN.car += (goal - IN.car) * (reduce ? 1 : 1 - Math.exp(-dt * (going ? 18 : 9))); if (Math.abs(goal - IN.car) < 0.4) IN.car = goal;
+  if (Math.abs(IN.car - c0) > 0.05) IN.moving = true;
+  const at = nearHome(G, IN.car);
+  if (D && D.lift && at !== D.was) { D.was = at; if (performance.now() - IN.tick > 70) { IN.tick = performance.now(); buzz('select'); } }
+  IN.at = at; IN.rest = going || Math.abs(IN.car - floorRow(G, at)) > 1 ? 0 : IN.rest + dt;
+  const mine = myFloor(), ppl = homesIn();
+  IN.out = !!home && home.mini && !(at === mine && IN.rest > 0.15);
+  stepAct(inMe, dt, false); inMe.chair = !!home && optName('mobility', home.mini.mobility) === 'Wheelchair';
+  const a = Math.max(0, Math.floor((IN.y - ROOF_H) / RH)), b = Math.min(G.n - 1, Math.floor((IN.y + BH - ROOF_H) / RH));
+  for (let i = a; i <= b; i++) stepHome(roomOf(ppl[i], G.iw), G.iw, dt, i === mine && IN.out);
+  // stopped where someone is up: you wave, and they turn and wave back. Once a stop
+  if (IN.rest > 0.35 && IN.met !== at) {
+    IN.met = at; try { sessionStorage.setItem(INSIDE_KEY, JSON.stringify({ id: ppl[at] ? ppl[at].id : '', at: Date.now() })); } catch { /* private */ }
+    if (at < G.n && at !== mine && IN.out) { const A = roomOf(ppl[at], G.iw); if (A.up) { waveOf(inMe, 1, true); hiFrom(A, 0.3); } }
+  }
+}
+function hiFrom(A, after) { A.act.fid = null; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; A.face = 'down'; waveOf(A.act, 1.3, true, after); emote(A.act, 'hi', 2.2, after); }
+
+// what the city draws of a Kin (its shadow, bubble, treat, sparkles) asks `scr` where the ground is: lent a home's floor
+function onFloorOf(x, y, fn) { const was = [cam.x, cam.y]; cam.x = -x; cam.y = -y; try { fn(); } finally { [cam.x, cam.y] = was; } }
+function drawMiniAt(s, x, foot, mine) {
+  const fy = foot - (s.ay - soleRow(s));
+  ctx.fillStyle = 'rgba(16,36,30,0.28)'; ctx.fillRect(x - 9, fy - 1, 18, 2); ctx.fillRect(x - 6, fy - 2, 12, 4);
+  if (mine) { ctx.fillStyle = 'rgba(0,201,206,0.7)'; ctx.fillRect(x - 10, fy + 1, 20, 1); }
+  ctx.drawImage(s, x - s.ax, foot - s.ay);
+}
+// a Kin on its home's floor, kept inside its walls. A big one (a Theropod, a whale) stands beside its person and never
+// over them, or beside the bed they are asleep in: `stepHome` leaves it the room
+const KIN_WIDE = 34;
+function kinAtHome(A, G, y, bed) {
+  const F = A.F, s = kinSpr(F.k, F.pose, F.flip), z = (F.plan === 'float' ? kinFloatZ(F) + (reduce ? 0 : Math.round(Math.sin(t * 2.2 + F.seed) * 1.5)) : 0) + (F.up || 0), B = s.ink0 ||= inkBox(s);
+  let at = F.u - F.v; const lo = s.ax - B.x + 1, hi = G.iw - (B.x + B.w - s.ax) - 1, was = at;
+  A.wide = Math.max(A.wide || 0, B.w);
+  if (A.wide > KIN_WIDE && (A.up || bed)) {
+    const sd = A.up ? A.side : bed < G.iw / 2 ? 1 : -1, x = A.up ? A.x : bed, off = A.up ? 9 : 17;
+    at = sd > 0 ? Math.max(at, x + off + s.ax - B.x) : Math.min(at, x - off - (B.x + B.w - s.ax));
+  }
+  const k = { F, s, z, u: F.u, v: F.v, shift: Math.round((lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, at))) - was), ground: y + IH - 2 };
+  onFloorOf(G.ix + k.shift, k.ground, () => { k.c = scr(k.u, k.v, k.z); k.x = k.c.x - s.ax; k.y = k.c.y - s.ay; drawKinShadow(k); ctx.drawImage(s, k.x, k.y); });
+  return (A.kIt = k);
+}
+const bubbleOf = (a, x, y) => { const b = a.bubble; if (b && !(b.in > 0)) drawBubble(x, y, b.kind, (b.d || 2.4) - b.t, b.t); };
+function drawInside() {
+  if (!lotsNow[0]) return;
+  const L = lightNow(), G = inGeo(), night = L.night, top = Math.round(IN.y), ppl = homesIn(), mine = myFloor(), beat = reduce ? 0 : Math.floor(t * 3);
+  const gy = G.ground - top, rowY = (w) => w - top;
+  // THE SKY behind it all, in every window: higher up there is more of it
+  const h = Math.round(BH * 0.72), hz = Math.round(Math.min(BH + 60, gy - 30 + (G.max - top) * -0.8));
+  ctx = main; ctx.fillStyle = L.sky[0]; ctx.fillRect(0, 0, BW, BH);
+  ctx.save(); ctx.translate(0, Math.max(hz, h * 0.72 | 0) - h); paintSky(h); ctx.restore();
+  ctx = octx; octx.clearRect(0, 0, BW, BH);
+  if (hz < BH) { octx.save(); octx.beginPath(); octx.rect(0, Math.max(0, hz), BW, BH); octx.clip(); drawSea(hz, L); octx.restore(); }
+  if (gy - 14 < BH) {
+    ctx.fillStyle = GC.grass; ctx.fillRect(0, gy - 14, BW, BH); ctx.fillStyle = GC.grassL; ctx.fillRect(0, gy - 14, BW, 1);
+    for (let x = 0; x < BW; x += 3) if (hash(x, 1, 971) > 0.5) { ctx.fillStyle = hash(x, 2, 971) > 0.8 ? WILDFLOWERS[x % 7] : GC.grassD; ctx.fillRect(x, gy - 12 + Math.floor(hash(x, 3, 971) * 9), 1, 2); }
+    for (let y = Math.max(0, gy - 1); y < BH; y++) { const r = y - gy + 1; ctx.fillStyle = r < 1 ? GC.kerbLit : r % 8 === 0 ? GC.promJ : (r >> 3) % 2 ? GC.pave : GC.paveLit; ctx.fillRect(0, y, BW, 1); }
+    ctx.fillStyle = GC.promJ; for (let x = (G.x0 % 16); x < BW; x += 16) ctx.fillRect(x, gy + 1, 1, BH);
+    // on a wide screen, the town's trees either side
+    for (let k = 0; k < 8; k++) { const s = treeSpr(['aspen', 'maple', 'aspen_1', 'aspen'][k % 4], false) || SPR.plants.aspen; if (!s) continue; for (const d of [-1, 1]) { const x = BW / 2 + d * (G.tw / 2 + 34 + k * 52); if (x > -40 && x < BW + 40) blit(s, x, gy - 3 - (k % 3) * 3); } }
+  }
+  washLayer(L);
+  ctx = main; ctx.drawImage(off, 0, 0);
+  if (hz < BH) drawHaze(hz, L);
+  drawWeather(0, true, L, Math.min(BH - 1, Math.max(0, gy)));
+  // THE BUILDING, washed by the hour: the walls, the slabs, the shaft, every room as it is with its lights off
+  ctx = octx; octx.clearRect(0, 0, BW, BH);
+  const bodyTop = Math.max(0, rowY(ROOF_H)), bodyH = Math.min(BH, gy) - bodyTop, rx = G.x0 + G.tw - WALL_R;
+  const a = Math.max(0, Math.floor((top - ROOF_H) / RH)), b = Math.min(G.n - 1, Math.floor((top + BH - ROOF_H) / RH)), seen = [];
+  if (bodyH > 0) {
+    for (const [x, w] of [[G.x0, WALL_L], [G.sx - WALL_M, WALL_M], [rx, WALL_R]]) { ctx.fillStyle = '#c0d0d4'; ctx.fillRect(x, bodyTop, w, bodyH); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, bodyTop, 1, bodyH); }
+    ctx.fillStyle = K; ctx.fillRect(G.x0 - 1, bodyTop, 1, bodyH); ctx.fillRect(G.x0 + G.tw, bodyTop, 1, bodyH); ctx.fillRect(G.ix - 1, bodyTop, 1, bodyH); ctx.fillRect(rx, bodyTop, 1, bodyH);
+    // the shaft: dark glass, its mullions, two rails
+    ctx.fillStyle = '#0f4354'; ctx.fillRect(G.sx, bodyTop, SHAFT_W, bodyH); ctx.fillStyle = '#15627a'; ctx.fillRect(G.sx + 2, bodyTop, SHAFT_W - 4, bodyH); ctx.fillStyle = '#1b7088'; ctx.fillRect(G.sx + 6, bodyTop, 5, bodyH);
+    ctx.fillStyle = '#86949a'; ctx.fillRect(G.sx + 3, bodyTop, 1, bodyH); ctx.fillRect(G.sx + SHAFT_W - 4, bodyTop, 1, bodyH);
+  }
+  const roofY = rowY(ROOF_H); let roof = null;
+  if (roofY > 0) { roof = inRoof(G.tw); ctx.drawImage(roof, G.x0 - 1, roofY - roof.ay); }
+  const lobY = rowY(G.lob); let lob = null;
+  if (lobY < BH) { lob = inLobby(G.iw); ctx.drawImage(lob.c, G.ix, lobY); }
+  for (let i = a; i <= b; i++) {
+    const r = ppl[i], A = roomOf(r, G.iw), y = rowY(ROOF_H + i * RH), S = shellOf(r, G.iw, !!A.mini, !!A.F); seen.push([i, A, y, S]);
+    ctx.drawImage(S.c, G.ix, y);
+    if (r.on === false) {
+      ctx.save(); ctx.beginPath(); ctx.rect(G.ix, y, G.iw, IH); ctx.clip();
+      if (A.mini && S.H.bed) {
+        // tucked in: the bust on the pillow, its chin at the sheet, the duvet over the rest
+        const m = charmSpr(A.mini, 'stand+blink' + (!reduce && mod(t + A.act.k, 3.4) > 2 ? '+breathe' : '')), q = furn('duvet', S.hue), x = G.ix + S.H.bed, foot = y + IH - 7;
+        const B = m.ink0 ||= inkBox(m), my = foot - 13 - (B.y + B.h); A.headY = my + B.y; A.tuck = { m, x: x - m.ax, y: my, to: foot - q.ay + (q.ink0 ||= inkBox(q)).y };
+        ctx.drawImage(m, x - m.ax, my); ctx.drawImage(q, x - q.ax, foot - q.ay);
+      }
+      if (A.F) kinAtHome(A, G, y, A.mini ? S.H.bed : 0);
+      ctx.restore();
+    }
+    // the landing, and the slab's own light and its leaves at the end
+    ctx.fillStyle = '#e6f0f0'; ctx.fillRect(G.sx, y + IH, SHAFT_W, 3); ctx.fillStyle = '#00c9ce'; ctx.fillRect(G.sx, y + IH + 3, SHAFT_W, 1);
+    for (let q = 0; q < 26; q++) { const d = hash(q, i, 972); if (d < 0.35) continue; ctx.fillStyle = RAMP.sprout[d > 0.95 ? 4 : d > 0.65 ? 3 : 2]; ctx.fillRect(G.x0 - 1 + Math.floor(hash(q, i, 973) * (q < 12 ? 5 : 2)), y + IH - 3 + q, 2, 1); }
+  }
+  washLayer(L);
+  ctx = main; ctx.drawImage(off, 0, 0);
+  const glowA = Math.min(1, night * 1.1);
+  if (roof && roof.glow && night > 0.04) { ctx.globalAlpha = glowA; ctx.drawImage(roof.glow, G.x0 - 1, roofY - roof.ay); ctx.globalAlpha = 1; }
+  if (lob) { ctx.globalAlpha = Math.min(1, night); ctx.drawImage(lob.c, G.ix, lobY); ctx.globalAlpha = 1; }
+  drawList = [];
+  for (const [i, A, y, S] of seen) {
+    const foot = y + IH - 4, lit = A.r.on !== false;
+    ctx.save(); ctx.beginPath(); ctx.rect(G.ix, y, G.iw, IH); ctx.clip();
+    // lights on: the room as it is by day, whatever the hour
+    if (lit && night > 0.02) {
+      ctx.globalAlpha = Math.min(1, night * 1.15); ctx.drawImage(S.lit, G.ix, y); ctx.globalAlpha = 1;
+    }
+    const away = i === mine && IN.out;
+    // (lights off: a hand of dusk over it all, sleeper too)
+    if (!lit) { ctx.fillStyle = `rgba(14,20,48,${0.3 + night * 0.16})`; ctx.fillRect(G.ix, y, G.iw, IH); }
+    // (and their face a little above it, whatever its colour and however dark the room)
+    if (!lit && A.mini && S.H.bed && A.tuck) { const q = A.tuck; ctx.save(); ctx.beginPath(); ctx.rect(G.ix, y, G.iw, q.to - y); ctx.clip(); ctx.globalAlpha = 0.34 + night * 0.12; ctx.drawImage(q.m, q.x, q.y); ctx.restore(); }
+    if (A.mini && !A.up && S.H.bed) bubbleOf(A.act, G.ix + S.H.bed + 10, Math.max(y + 14, A.headY + 6));
+    let it = null;
+    if (A.up && !away) { const { pose, flip } = poseOf(A.face, A.moving, A.step, A.act, t), s = miniSpr(A.mini, pose, flip, false), x = Math.round(G.ix + A.x); it = { s, x: x - s.ax, y: foot - s.ay - hopOf(A.act), cx: x }; }
+    if (it) drawMiniAt(it.s, it.cx, it.y + it.s.ay, i === mine);
+    const k = A.F ? (lit ? kinAtHome(A, G, y) : A.kIt) : null;
+    if (it) { bubbleOf(A.act, it.cx, it.y - 1 + Math.max(0, 14 - (it.y - y))); drawList.push({ kind: 'mini', A, s: it.s, x: it.x, y: it.y }); }
+    if (k) { onFloorOf(G.ix + k.shift, k.ground, () => drawKinOver(k, Math.max(k.y, y + 14))); drawList.push({ kind: 'kin', F: k.F, s: k.s, x: k.x, y: k.y }); }
+    ctx.restore();
+    // THE SLAB is the name plate, by day white and after dark slate, their colour at its end lit while they are
+    const plate = y + IH; ctx.fillStyle = K; ctx.fillRect(G.ix, plate, G.iw, RH - IH); ctx.fillStyle = night > 0.5 ? '#1c2c36' : '#eef4f4'; ctx.fillRect(G.ix, plate + 1, G.iw, RH - IH - 2);
+    ctx.fillStyle = K; ctx.fillRect(G.ix + 3, plate + 3, 4, 4); ctx.fillStyle = lit ? S.hue : '#86949a'; ctx.fillRect(G.ix + 3, plate + 3, 4, 4);
+  }
+  // THE LIFT, over its shaft, hung on its cable, lit inside, arrows on it while it waits
+  const cf = Math.round(IN.car) - top + 1, cx = G.sx + 2, cw = SHAFT_W - 4, ch = 55, ct = cf - ch;
+  ctx.save(); ctx.beginPath(); ctx.rect(G.sx, Math.max(0, roofY), SHAFT_W, BH); ctx.clip();
+  ctx.fillStyle = '#262e32'; ctx.fillRect(cx + cw / 2 - 1, Math.max(0, roofY), 1, Math.max(0, ct - Math.max(0, roofY))); ctx.fillRect(cx + cw / 2 + 1, Math.max(0, roofY), 1, Math.max(0, ct - Math.max(0, roofY)));
+  ctx.fillStyle = K; ctx.fillRect(cx - 1, ct - 1, cw + 2, ch + 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(cx, ct, cw, ch + 3); ctx.fillStyle = '#c0d0d4'; ctx.fillRect(cx, cf + 1, cw, 2);
+  ctx.fillStyle = '#fbe9c4'; ctx.fillRect(cx + 1, ct + 2, cw - 2, ch - 2); ctx.fillStyle = '#f0d49a'; ctx.fillRect(cx + 1, cf - 18, cw - 2, 18); ctx.fillStyle = '#a37a4e'; ctx.fillRect(cx + 1, cf - 5, cw - 2, 5); ctx.fillStyle = '#00c9ce'; ctx.fillRect(cx + 1, ct + 1, cw - 2, 1);
+  if (home && home.mini && IN.out) { const { pose, flip } = poseOf('down', false, 0, inMe, t), s = miniSpr(home.mini, pose, flip, false), x = cx + cw / 2; drawMiniAt(s, x, cf - 1, true); drawList.push({ kind: 'me', s, x: x - s.ax, y: cf - 1 - s.ay }); }
+  if (!(IN.drag && IN.drag.lift)) { ctx.fillStyle = '#8ff4ee'; const n = beat % 3 === 2 ? 1 : 0; for (let q = 0; q < 4; q++) { ctx.fillRect(cx + cw / 2 - 1 - q, ct - 9 - n + q, 2 * q + 2, 1); if (IN.at < G.n) ctx.fillRect(cx + cw / 2 - 1 - q, cf + 13 + n - q, 2 * q + 2, 1); } }
+  ctx.restore();
+  if (IN.out) bubbleOf(inMe, cx + cw / 2, Math.max(G.top + 16, ct - 2));
+  IN.view = { G, top, seen };
+  paintPlates(G, seen, night > 0.5);
+}
+// the names on the slabs: real type in Tria's own face, a button each for VoiceOver (a finger's tap is the canvas's)
+const plates = $('#plates');
+function paintPlates(G, seen, dark) {
+  while (IN.labels.length < seen.length) { const el = document.createElement('button'); el.type = 'button'; el.className = 'plate'; el.innerHTML = '<b></b><span></span>'; el.addEventListener('click', () => { const r = residents.find(q => q.id === el.dataset.id); if (r) askHome(r); }); plates.appendChild(el); IN.labels.push(el); }
+  plates.classList.toggle('dark', dark);
+  IN.labels.forEach((el, k) => {
+    const s = seen[k]; if (!s) { el.hidden = true; return; }
+    const [, A, y] = s, p = places.get(A.r.id), name = nameOf(A.r), room = p ? aptName(p) : '', was = name + '|' + room;
+    el.hidden = false;
+    if (el.dataset.say !== was) { el.dataset.say = was; el.firstChild.textContent = name; el.lastChild.textContent = room; }
+    el.dataset.id = A.r.id;
+    el.style.width = (G.iw - 9) * PX + 'px'; el.style.height = (RH - IH) * PX + 'px'; el.style.transform = `translate(${(G.ix + 9) * PX}px,${(y + IH) * PX}px)`;
+  });
+  // who you're passing, beside the lift while your finger runs it
+  const D = IN.drag && IN.drag.lift, r = D ? homesIn()[IN.at] : null;
+  prompt.hidden = !D;
+  if (D) { prompt.textContent = r ? `${nameOf(r)}, ${aptName(places.get(r.id))}` : 'Lobby'; prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
+}
+
+/* —— TOUCH: a drag is the tower under your finger and a flick lets it run; on the shaft it runs the lift. A tap on
+   someone says hi as it does in the city, on their Kin pets it, anywhere else in a home is who lives there —— */
+function askHome(r) {
+  const G = inGeo(), i = homesIn().indexOf(r), A = roomOf(r, G.iw);
+  if (r.id === me.id || !A.up || !inTria || !r.username) { buzz('pick'); return showResident(r); }
+  sayHiHome(A, i);
+}
+function sayHiHome(A) {
+  hiFrom(A, 0.28); if (IN.out) { waveOf(inMe, 1, true); }
+  if (inTria && A.r.username) { buzz('pick'); closeCard(); IN.hi = A; A.wait = 30; say({ cd: 'person', username: A.r.username, act: 'hi', hi: hiStrip(A.mini) }); return; }
+  showResident(A.r);
+}
+function inDown(e) {
+  if (!e.isPrimary) return;
+  feelWake(); const G = inGeo(), x = e.clientX / PX, y = e.clientY / PX, lift = x >= G.sx - 2 && x < G.sx + SHAFT_W + 6 && y + IN.y > ROOF_H;
+  const stopped = Math.abs(IN.vy) > 40 || !!IN.ride;
+  IN.vy = 0; IN.ride = null;
+  IN.hold = { id: e.pointerId, x, y, y0: IN.y, lift, stopped, trail: [[performance.now(), y]] };
+  cv.setPointerCapture?.(e.pointerId);
+}
+function inMove(e) {
+  const P = IN.hold; if (!P || e.pointerId !== P.id) return;
+  const y = e.clientY / PX, G = inGeo();
+  if (!IN.drag) {
+    if (hyp(e.clientX / PX - P.x, y - P.y) * PX < 7) return;
+    closeCard(); IN.stop = null;
+    IN.drag = P.lift ? { lift: true, from: y, at: y, y0: IN.y, was: IN.at, gain: Math.max(2, (G.max - G.min) / Math.max(60, (G.bot - G.top) * 0.5)) } : { y0: IN.y, from: y };
+    if (P.lift) buzz('pick');
+  }
+  const D = IN.drag;
+  P.trail.push([performance.now(), y]); while (P.trail.length > 2 && P.trail[0][0] < performance.now() - 90) P.trail.shift();
+  if (D.lift) { D.at = Math.max(G.top + 30, Math.min(G.bot - 30, y)); return; }
+  let to = D.y0 - (y - D.from); const edge = Math.max(G.min, Math.min(G.max, to)); if (to !== edge) to = edge + (to - edge) * 0.42;
+  IN.y = to; frame.dirty = true;
+}
+function inUp(e) {
+  const P = IN.hold; if (!P || e.pointerId !== P.id) return;
+  const D = IN.drag; IN.hold = IN.drag = null;
+  if (!D) { if (e.type === 'pointerup' && !P.stopped) inTap(P.x, P.y); return; }
+  if (D.lift) { const G = inGeo(); rideTo(nearHome(G, IN.car), 0.35); return; }
+  const [t0, y0] = P.trail[0], dt = (performance.now() - t0) / 1000, y = P.trail[P.trail.length - 1][1];
+  IN.vy = e.type === 'pointerup' && dt > 0.01 && !reduce ? Math.max(-3200, Math.min(3200, (y0 - y) / dt)) : 0;
+}
+function inTap(x, y) {
+  const near = 4;
+  for (const r of [0, near]) for (let k = drawList.length - 1; k >= 0; k--) {
+    const it = drawList[k], hit = r ? [[0, -r], [0, r], [-r, 0], [r, 0]].some(([a, b]) => inkAt(it.s, x + a - it.x, y + b - it.y)) : inkAt(it.s, x - it.x, y - it.y);
+    if (!hit) continue;
+    if (it.kind === 'kin') return tapKin(it.F);
+    if (it.kind === 'me' || it.A.r.id === me.id) { const a = it.A ? it.A.act : inMe; closeCard(); waveOf(a, 1.1, true); emote(a, 'heart', 2.2); buzz('pick'); return; }
+    return sayHiHome(it.A);
+  }
+  const V = IN.view, row = V && V.seen.find(([, , ry]) => y >= ry && y < ry + RH);
+  if (row && x >= V.G.ix && x < V.G.ix + V.G.iw) return askHome(row[1].r);
+  // a landing in the shaft calls the lift there
+  if (V && x >= V.G.sx && x < V.G.sx + SHAFT_W && y + V.top > ROOF_H) { closeCard(); buzz('select'); rideTo(nearHome(V.G, y + V.top + 27)); return; }
+  closeCard();
+}
+// FIND SOMEONE: a name, and the lift takes you there
+function findHome() {
+  buzz('pick');
+  stage.innerHTML = `<div class="card" role="dialog" aria-label="Find someone"><div class="card-main"><p class="card-nm">Find someone</p>` +
+    `<input class="wx-find" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="A name" aria-label="A name"><div class="wx-hits" role="list"></div></div>` +
+    `<button class="disc card-x" type="button" aria-label="Close" data-card="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  cardOpen = true;
+  const field = stage.querySelector('.wx-find'), hits = stage.querySelector('.wx-hits');
+  const show = () => {
+    const q = field.value.trim().toLowerCase().replace(/^@/, '');
+    const list = homesIn().filter(r => r.id !== me.id && (!q || (r.name + ' ' + r.username).toLowerCase().includes(q)));
+    hits.innerHTML = list.length ? list.slice(0, 40).map(r => `<button class="pill" type="button" role="listitem" data-home="${esc(r.id)}">${esc(nameOf(r))}<small>${esc(aptName(places.get(r.id)))}</small></button>`).join('') : `<p>${q ? 'Nobody here by that name.' : 'Nobody else has moved in yet.'}</p>`;
+  };
+  field.addEventListener('input', show); show();
+  hits.addEventListener('click', (e) => { const b = e.target.closest('[data-home]'); if (!b) return; e.stopPropagation(); field.blur(); closeCard(); buzz('select'); rideTo(homesIn().findIndex(r => r.id === b.dataset.home)); });
+}
+// in from the square: the lobby first, then the lift takes you up to your own door (or `at`, where you were)
+function goInside(at) {
+  if (WATCH || !lotsNow[0]) return;
+  closeCard(); keepPos(); scene = 'inside'; player.goal = null; input.pad.x = input.pad.y = 0;
+  prompt.hidden = true; promptKey = ''; target = null;
+  Object.assign(IN, { vy: 0, ride: null, drag: null, hold: null, carSet: false, rest: 0, met: -1, stop: null }); plates.hidden = false;
+  setTitle(); setDock(); layout();
+  const G = inGeo(), i = at ? homesIn().findIndex(r => r.id === at) : -1, mine = myFloor();
+  if (i >= 0) { IN.y = yFor(G, i); IN.stop = i; } else { IN.y = G.max; if (mine >= 0) rideTo(mine, Math.min(2.2, 0.9 + G.n * 0.03)); }
+  draw();
+  try { if (!localStorage.getItem('triacity.hint.lift')) { localStorage.setItem('triacity.hint.lift', '1'); setTimeout(() => { if (scene === 'inside' && !cardOpen) toast('Drag the lift to ride. Tap someone to say hi.'); }, 1800); } } catch { /* private */ }
+}
+function leaveInside() { plates.hidden = true; prompt.hidden = true; IN.drag = IN.hold = IN.ride = null; IN.rooms.clear(); IN.shells.clear(); try { sessionStorage.removeItem(INSIDE_KEY); } catch { /* private */ } }
+
+function goCity() { closeCard(); if (scene === 'inside') leaveInside(); scene = 'city'; setTitle(); setDock(); cam.free = false; layout(); }
 
 /* ════ THE MAKER ═══════════════════════════════════════════════════════════════════════════════════════
    Reworked 2026-11-29 (Zoe: "design them to be subtly animated on top, remove the background cards and add
@@ -15664,7 +16323,7 @@ function newKinF(k, u, v, owner, mine) {
     bubble: null, sayCd: 18 + hash(seed, 3) * 30, taps: [], loveCd: 0, meetCd: 6, zoom: null, treat: null, poof: -1, side: hash(seed, 4) < 0.5 ? 1 : -1,
     seen: { wave: 0, fid: null }, walked: 0, wet: false, fx: [], swimT: 0, seed, hid: 0, spot: -1, heel: false, lat: 0 };
 }
-const kinsNow = () => { const out = myKinF ? [myKinF] : []; for (const w of walkers) if (w.kinF) out.push(w.kinF); return out; };
+const kinsNow = () => { if (scene === 'inside') return [...IN.rooms.values()].map(A => A.F).filter(Boolean); const out = myKinF ? [myKinF] : []; for (const w of walkers) if (w.kinF) out.push(w.kinF); return out; };
 // who has which Kin out: yours off `home.kin`, a neighbour's off their home; a change makes a new follower where it was
 function syncKins() {
   const mk = !WATCH && scene !== 'city' ? null : outKin(home && home.kin);
@@ -16043,7 +16702,7 @@ function kinTreat(F = myKinF) {
   F.treat = { stage: 'come', t: 0 };
 }
 function kinZoomies(F = myKinF) {
-  const by = F && (F.mine ? player : kinWalker(F)); if (!by || F.zoom) return;
+  const by = F && (scene === 'inside' ? (IN.rooms.get(F.owner) || {}).L : F.mine ? player : kinWalker(F)); if (!by || F.zoom) return;
   F.seq = null; F.treat = null;
   if (reduce) { kinPlay(F, KIN_REACT[F.plan].hello, 'heart'); return; }
   F.zoom = { t: 0, d: 2.7, a: Math.atan2(F.v - by.v, F.u - by.u), dir: Math.random() < 0.5 ? 1 : -1, cu: by.u, cv: by.v };
@@ -16664,7 +17323,7 @@ const HAPTIC = { select: 'select', pick: 'pick', place: 'place', held: 'held' };
 const buzz = (k) => say({ cd: 'haptic', kind: HAPTIC[k] || 'pick' });
 let wokeAt = 0;
 const feelWake = () => { wokeAt = performance.now(); };
-$('#back').addEventListener('click', () => { buzz('select'); if (scene === 'room') goCity(); else say({ cd: 'exit' }); });
+$('#back').addEventListener('click', () => { buzz('select'); if (scene !== 'city') goCity(); else say({ cd: 'exit' }); });
 
 
 let started = false, building = null;
@@ -16713,9 +17372,11 @@ async function start(city) {
   setTitle(); setDock(); layout();
   $('#loading').classList.add('gone');
   if (WATCH) { draw(); say({ cd: 'live' }); keepWatch.every ||= setInterval(() => { if (!watchOff) keepWatch(); }, 6000); return; }
+  // back from someone's profile, inside where you left
+  try { const q = JSON.parse(sessionStorage.getItem(INSIDE_KEY) || 'null'); if (q && home && scene === 'city' && Date.now() - q.at < 18e5) goInside(q.id || me.id); } catch { /* private */ }
   if (!home) setTimeout(() => openMaker(true), 350);
   // told once on this phone: how to get about
-  else try { if (!localStorage.getItem('triacity.hint.pad2')) { localStorage.setItem('triacity.hint.pad2', '1'); setTimeout(() => { if (!cardOpen && $('#maker').hidden && $('#kinMaker').hidden) toast('Drag the pad to walk. Push it to the edge to run.'); }, 900); } } catch { /* private */ }
+  else try { if (!localStorage.getItem('triacity.hint.pad2')) setTimeout(() => { if (scene !== 'city' || cardOpen || !$('#maker').hidden || !$('#kinMaker').hidden) return; toast('Drag the pad to walk. Push it to the edge to run.'); try { localStorage.setItem('triacity.hint.pad2', '1'); } catch { /* private */ } }, 900); } catch { /* private */ }
 }
 /* ════ THE LIVE CHARM (2026-12-30, Zoe: "on the larger pfp view, if someone uses their mini or kin as a charm make
    the charm interactive and reactive to taps like they are on the actual mini city") ════
@@ -16901,6 +17562,7 @@ window.addEventListener('message', (e) => {
   }
   else if (m.tria === 'bye' && typeof m.username === 'string' && started) {
     // the Say hi sheet closed: they wave goodbye and go on, and you wave too
+    if (IN.hi) { const A = IN.hi; IN.hi = null; if (scene === 'inside') { A.wait = 1.6; waveOf(A.act, 1, true, 0.15); if (IN.out) waveOf(inMe, 0.9, true); } }
     const w = walkers.find(q => q.r.username === m.username && q.hiHold);
     if (w) { w.hiHold = false; waveOf(w.act, 1, true, 0.15); w.wait = 1.4; }
     if (w && player) waveOf(player.act, 0.9, true);
@@ -16933,6 +17595,7 @@ wxStart();
 requestAnimationFrame(frame);
 }
 if (DEV) window.TC = {
+  IN, goInside, inGeo, rideTo, homesIn, homeOf, yFor, scene: () => scene, FURN, furn,
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
   residents: () => residents, me: () => me, showResident, closeCard,
   seasonNow, seasonKeys, SEASON_NAMES, utahDoy, treeSpr,

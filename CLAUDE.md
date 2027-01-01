@@ -229,6 +229,8 @@ The bullets below are what to know before you open it.
   Provo) and the day lay over the art.
 - Everyone lives in Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each front corner, `drawLifts`); a home's number is its resident's signup number,
   top down; a lit window means they opened Tria today or yesterday, in their colour.
+- **Inside Mini Heights** (2026-12-31, `goInside`, `drawInside`): A at its door cuts the tower open, a home a storey, scrolled or
+  run by its lift, after Tiny Tower with no coins, timers or alerts. A home is dealt by its resident's id (`homeOf`), never stored. Furniture is a row in `FURN`.
 - **The suggestion box** (2026-12-31, `suggestO`) stands before the sundial and is the daily's face too: after changing it run `node gen-daily-box.js`.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).
 - **No Santa hat on Minis or Kin** (2026-12-28): its place in `HAT` is kept (`gone`, `keptIx`); new options only go on the end.
