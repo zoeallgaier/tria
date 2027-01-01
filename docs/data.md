@@ -742,8 +742,7 @@ address and therefore a different person, and there is no way around that.
   circle → mutual friends only. `circle` means friends-only for EVERY account,
   public ones included. Any post type can be made public, activities included.
 
-- **The posts policy is a set** (`supabase/fast-reads.sql`, written 2027-01-01;
-  whether it has run is in [migrations.md](migrations.md)). `can_view_post` in
+- **The posts policy is a set** (`supabase/fast-reads.sql`, run 2027-01-01). `can_view_post` in
   the policy ran once a row, and the functions nested in it are set up afresh on
   each call: 320 ms over 2,215 posts, where the same rule with no function calls
   takes 2. `gate.visible_post_ids()` answers it once a query and the policy looks

@@ -6,22 +6,6 @@ the RPC with its REAL signature, because a wrong one answers PGRST202 whether or
 not the function exists. Verify before repeating that something is pending, and
 update this file (and the feature's doc) when you confirm one.
 
-## Run this first: `supabase/fast-reads.sql` (written 2027-01-01, not run)
-
-**Signed-out visitors get an empty or partial site until it is.** Anon is cut
-off at 3 seconds and the posts read policy costs 0.35 to 0.9 s each time it is
-applied, eight times in one signed-out load. In the 24 hours to 2027-01-01 20:00 UTC
-215 page reads of `users` (94), `comments` (62) and `posts` (59) answered 500.
-The file swaps that one policy for a set-based one with the same answer (an
-anon posts read goes from 1,965 ms to about 19 ms), and makes signed-in reads of
-posts and likes faster too. No client change and no `Store.*Ready` flag: nothing looks
-different but the speed. How it works: [data.md](data.md), "The posts policy is
-a set". Its three sanity rows should each say ok = 1.
-
-To check whether it has run: `select qual from pg_policies where policyname =
-'posts read visible'` names `gate.visible_post_ids()` after, `can_view_post` before.
-REST can't see it, except by the clock.
-
 ## Pending as of 2026-12-12 (each has a `Store.*Ready` fallback)
 
 | File | What waits on it | Fallback flag |
@@ -53,6 +37,19 @@ APNs `.p8` key. App Store Connect's privacy label needs "Product Interaction,
 linked to user" before a build with the open ping ships.
 
 ## The record of what was confirmed
+
+**`fast-reads.sql` is confirmed run** (2027-01-01, by Claude through the Supabase
+connector at Zoe's ask). Signed-out visitors had been getting an empty or partial
+site: anon is cut off at 3 seconds and the posts read policy cost 0.35 to 0.9 s
+each of the eight times one load applied it (215 reads answered 500 in the 24
+hours before). Live after it: anon posts 44 ms (was 1,965), comments 26 (1,027),
+users 37 (1,397); signed in posts 35 (796), likes 61 (913); five signed-out loads
+at once all answered, 1.1 s at the slowest over the network. Anon and all 127
+accounts read exactly the posts the old rule gives them. To check: `select qual
+from pg_policies where policyname = 'posts read visible'` names
+`gate.visible_post_ids()`. **Run it again after any older file that recreates that
+policy** (they are named in its header). How it works: [data.md](data.md), "The
+posts policy is a set".
 
 **`tree-charms.sql` is run, and nothing uses it since 2026-12-25** (Zoe: "remove the mini city christmas
 tree"): `tree_charms` is in the database with one row, seen through the Supabase connector that day. Left in place.
