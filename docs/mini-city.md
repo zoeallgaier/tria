@@ -15,7 +15,8 @@ in the middle of it: "remove the share card and make tapping the apt go to the e
 - **Tapping someone's home brings the lift to it** and scrolls only as far as keeps the home clear of the card (`visit`,
   `CARD_H`). It used to cover the home you had asked about. Inside, the card says just the room, not the building too.
 - **The pills come and go** (`setDock`, `.mid.off`, `.mid.rise`), up into place and away where they stood, never a blink.
-  Pin is as wide as its word, Decorate and Go outside share the rest. At 320 all three are on one line.
+  Two at your own door, Pin and Go outside, the same width. **No Decorate pill** (Zoe, the same day: "remove decorate
+  button"): a tap on your home, or the house in the bar, is the Home maker.
 - **The square and the tower give way to each other** (`giveWay`, `.was`): the last picture of the one you left fades over
   the next. None under Reduce Motion.
 - **Running the lift**, a chip beside it says who you are passing, name and room (`.prompt.ride`).
@@ -47,7 +48,7 @@ enough").
 Zoe: "allow people to pin their apartments on their profiles from mini heights. make sure its a beautiful animated card
 like the mini city one on circle".
 
-- **Pin** is a pill at your own door, between Decorate and Go outside (`pinHtml`, `homePin`), Pinned when it is on. The
+- **Pin** is a pill at your own door, beside Go outside (`pinHtml`, `homePin`), Pinned when it is on. The
   city only asks (`{cd: pinhome, on}`); Tria writes it (`pinHomeFromCity`) and answers `{tria: pinned, can, on}` at once
   and again once it has saved or hasn't, so the pill never says what isn't so.
 - **The card** is the city's `?home` (`ONEHOME`, `storeyStart`, `stepStorey`): one storey of Mini Heights, drawn by
@@ -129,11 +130,10 @@ marks, built, and taken out the same day ("no balcony"): don't bring it back.
   elsewhere in a home is who lives there and your own is the Home maker, a landing calls the lift. The names on the
   slabs are real buttons for VoiceOver (`#plates`).
 - **The house in the bar** (`goMine`) goes home from anywhere, and once you are there
-  opens the Home maker, as the **Decorate** pill and a tap on your own home do.
+  opens the Home maker, as a tap on your own home does.
 - **The lobby is the way out** (Zoe, 2027-01-01: "lobby should take you back outside";
   `takeOutside`): a tap on it or its landing, the lift let go there, or **Go outside**,
-  which is beside Decorate at your own door (Zoe, the same day: "go outside button next to
-  decorate") and alone in the pad at the lobby. The lift goes down if it has to, your Mini
+  in the pad beside Pin at your own door and alone at the lobby. The lift goes down if it has to, your Mini
   runs to the portal, its doors open (`stepOutside`, `drawLeaving`), and you are at the
   tower's door in the square. Only scrolled down to, it waits to be asked. A finger on the
   tower calls it off. Reduce Motion goes straight out.

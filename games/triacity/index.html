@@ -197,14 +197,11 @@ html.live body > :not(#live){display:none!important}
 .pad.in .mid .pill{flex:0 1 220px}
 .pad.in .mid .pill + .pill,.pad.in .mid .pill:has(+ .pill){flex-basis:168px}
 .pad.in .mid .pill{white-space:nowrap}
-.pad.in .mid .pill.pin-b{flex:0 0 auto}
 /* they come and go as the lift does, they never blink in and out: up into place, and away where they stood */
 .pad.in .mid{transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
 .pad.in .mid.off{opacity:0;transform:translateY(8px);pointer-events:none}
 .pad.in .mid.rise .pill{animation:rise .26s var(--ease) both}
 .pad.in .mid.rise .pill + .pill{animation-delay:.04s}
-.pad.in .mid.rise .pill + .pill + .pill{animation-delay:.08s}
-@media (max-width:360px){.pad.in .mid{gap:6px}.pad.in .mid .pill{flex:1 1 auto;padding:0 8px;font-size:.88rem}}
 .mid .pin-b svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mid .pin-b.on svg path:first-child{fill:currentColor}
 .dpad{grid-area:dpad;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
@@ -9640,7 +9637,7 @@ function spendCityTip(k) {
   box.firstElementChild?.classList.add('is-leaving');
   setTimeout(() => paintCityTip(k), reduce ? 0 : 220);
 }
-/* PIN (2027-01-01): your home on your profile, at your own door between Decorate and Go outside. Only in Tria, signed in
+/* PIN (2027-01-01): your home on your profile, at your own door beside Go outside. Only in Tria, signed in
    (`homePin.can`); what it says is always what Tria last said, so one that didn't save never looks as if it had */
 const homePin = { can: false, on: false };
 const ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.8h6l-.7 5.9 3.2 3v2H6.5v-2l3.2-3z"/><path d="M12 14.7v5.6"/></svg>';
@@ -9666,7 +9663,7 @@ function setDock() {
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
   const tops = $('#tops');
   const inside = scene === 'inside';
-  const offer = home ? (atHome() ? `<button class="pill go" type="button" data-do="decorate">Decorate</button>${pinHtml()}<button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
+  const offer = home ? (atHome() ? `${pinHtml()}<button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
   // (gone, its buttons stay where they were while they fade; nothing that says the same is written again, so what you had
   // focus on keeps it)
   const up = !mid.classList.contains('off') && mid.innerHTML !== '';
@@ -9686,7 +9683,6 @@ const dockClick = (e) => {
   if (k === 'mini' || k === 'make') openMaker(!home);
   else if (k === 'kin') openKinMaker();
   else if (k === 'home') goMine();
-  else if (k === 'decorate') openHomeMaker();
   else if (k === 'outside') takeOutside();
   else if (k === 'pin') say({ cd: 'pinhome', on: !homePin.on });   // (Tria answers {tria: pinned}, whichever way it went)
 };
@@ -9746,7 +9742,6 @@ stage.addEventListener('click', (e) => {
 // a card's button, or A at a place's door: where its key goes
 function follow(k) {
   if (k === 'go:mini') { buzz('select'); openMaker(!home); }
-  else if (k === 'go:decorate') { buzz('select'); openHomeMaker(); }
   else if (k === 'go:share') { buzz('select'); shareMini(); }
   else if (k === 'go:wxhere') { buzz('select'); wxAskWhere(true); }
   else if (k === 'go:wxpick') { wxPicker(); }
@@ -10916,7 +10911,7 @@ function stepInside(dt) {
   }
 }
 /* THE LOBBY IS THE WAY OUT (Zoe, 2027-01-01: "lobby should take you back outside"): a tap on it, or on its landing, the lift
-   let go there, or Go outside, in the pad beside Decorate at your own door and alone in the lobby. The lift goes down if it has to, your Mini runs across to the
+   let go there, or Go outside, in the pad at your own door and in the lobby. The lift goes down if it has to, your Mini runs across to the
    portal, its doors open, and you are in the square at the tower's door. Only scrolled down to, it waits to be asked. A
    finger on the tower calls it off */
 function takeOutside() {
@@ -11144,8 +11139,8 @@ function paintPlates(G, seen, dark) {
   paintLift(G);
   prompt.hidden = !D; prompt.classList.toggle('ride', !!D);
   if (D) { const say = r ? `${esc(nameOf(r))}<span>${esc(aptName(places.get(r.id)))}</span>` : 'Lobby'; if (prompt.laid !== say) { prompt.laid = say; prompt.innerHTML = say; } prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
-  // at your own door, the pad offers to do it up, with the way out beside it (Zoe, 2027-01-01: "go outside button next to
-  // decorate"), and in the lobby, the way out alone
+  // at your own door, the pad has Pin and the way out (no Decorate, Zoe, 2027-01-01: a tap on your home is that), and in the
+  // lobby, the way out alone
   const spot = atHome() ? 'home' : atLobby() ? 'lobby' : ''; if (spot !== IN.decor) { IN.decor = spot; setDock(); }
 }
 const atLobby = () => scene === 'inside' && !!home && !IN.leave && IN.at === homesIn().length && IN.rest > 0.15;
