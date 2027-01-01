@@ -1300,7 +1300,9 @@ const liftMull = (q) => LIFT_MULL.some(m => Math.abs(q - m) < 0.03);
 const liftGlass = (q) => liftMull(q) ? (q < 0.5 ? 'pearl@4=' : 'pearl@3=') : q < -0.93 ? 'aero@2=' : q > -0.74 && q < -0.6 ? 'aero@4=' : q < -0.42 ? 'aero@3=' : q < 0.36 ? 'aero@2=' : q < 0.8 ? 'aero@2=' : 'aero@1=';
 const archZ = (x) => CYL_UP + ARCH_A * (1 - (x / CYL_X) ** 2);
 const TRIAD_AT = [[0, 21, 'tria@4!'], [-7, 9, 'mint@4!'], [7, 9, 'tria@3!']];
-function towerModel(T, floors) {
+function towerModel(T, floors, every = 0) {
+  // (`every`: the storeys' own touches, their waves and vines and flowers, come round again every so many, `towerSteps`)
+  const own = every ? (f) => mod(f, every) : (f) => f;
   const D = T.D, H = LOBBY + floors * STOREY, hw = TOWER_HW, name = lettering(T.sign, LOBBY - 4), cylY = LIFT_Y;
   const cylD = (x, y) => hyp(Math.abs(x) - CYL_X, y - cylY);
   const inBlock = (x, y) => { const ax = Math.abs(x); return ax >= GAP_H && ax <= CYL_X - 4 && y <= 0 && y >= -D; };
@@ -1309,16 +1311,16 @@ function towerModel(T, floors) {
   const vine = (x, y, z) => {
     const B = bayAt(x); if (!B || B.pier > 1.6) return false;
     const fa = Math.floor((z - LOBBY - SLAB0) / STOREY) + 1; if (fa < 0 || fa > floors) return false;
-    const top = fa === floors ? H + 1 : LOBBY + fa * STOREY + SLAB0, sy = fa === floors ? 1 : slabY(x, fa);
+    const top = fa === floors ? H + 1 : LOBBY + fa * STOREY + SLAB0, sy = fa === floors ? 1 : slabY(x, own(fa));
     if (Math.abs(y - sy - 0.3) > 0.8) return false;
-    const k = hash(B.k + (x < 0 ? 40 : 0), fa, 420); if (k < 0.3) return false;
+    const k = hash(B.k + (x < 0 ? 40 : 0), own(fa), 420); if (k < 0.3) return false;
     return top - z < 5 + k * 17 && top - z > 0;
   };
   const m = (x, y, z) => {
     const ax = Math.abs(x);
     if (ax > hw + 1 || y < -D - 1 || y > 17) return null;
     if (z >= H) return crown(x, y, z - H);
-    const dc = cylD(x, y), f = z < LOBBY ? -1 : Math.floor((z - LOBBY) / STOREY), zz = z - LOBBY - f * STOREY;
+    const dc = cylD(x, y), f = z < LOBBY ? -1 : Math.floor((z - LOBBY) / STOREY), zz = z - LOBBY - f * STOREY, F = own(f);
     // THE SKY LIFTS' SHAFTS: the glass, its landings, and a lit door onto the square at the foot
     if (ax > CYL_X - CYL_R - 4 && dc < CYL_R + 2.6) {
       const q = liftAt(ax === x ? x - CYL_X : x + CYL_X, y - cylY);
@@ -1374,14 +1376,14 @@ function towerModel(T, floors) {
     if (y > 0) {
       if (ax < GAP_H || ax > CYL_X - 4) return null;
       if (vine(x, y, z)) return 'sprout~+';
-      const sy = slabY(x, f), e = Math.min(ax - GAP_H, CYL_X - 4 - ax), lim = sy - Math.max(0, 5 - e) * 0.9;
+      const sy = slabY(x, F), e = Math.min(ax - GAP_H, CYL_X - 4 - ax), lim = sy - Math.max(0, 5 - e) * 0.9;
       if (y > lim) return null;
       if (zz >= SLAB0 && zz < SLAB1) return 'pearl@4';
       if (y < sy - 3.4 || zz < SLAB1) return null;
       if (zz < BOX1) return y > sy - 0.8 ? 'pearl@4' : 'pearl+';
       if (y > sy - 0.3) return null;
       const B = bayAt(x), shrub = B && hyp(B.pier, (zz - BOX1 - 6) * 0.8) < 4;
-      if (shrub || zz < BOX1 + 2 + vnoise(x / 3, f * 5, 410) * 2.5) return shrub ? 'sprout~' : leaf(x, zz + f * 9, 411);
+      if (shrub || zz < BOX1 + 2 + vnoise(x / 3, F * 5, 410) * 2.5) return shrub ? 'sprout~' : leaf(x, zz + F * 9, 411);
       return null;
     }
     // THE GAP: a garden bridge across it every third storey, set back, glass, with a garden on its roof
@@ -1389,7 +1391,7 @@ function towerModel(T, floors) {
       // the podium's roof garden, two trees in it
       if (z - LOBBY < 40) { const k = puffTree(x, y, z - LOBBY, -9, -52, 36, 13, 452) || puffTree(x, y, z - LOBBY, 11, -26, 24, 9, 453) || puffTree(x, y, z - LOBBY, 8, -88, 30, 11, 454) || puffTree(x, y, z - LOBBY, -8, -122, 36, 13, 455); if (k) return k; }
       if (f % 3 !== 1 || y > -16 || y < -40) return null;
-      if (zz >= 40 && zz < 46) return vnoise(x / 3, y / 3 + f, 442) > 0.38 + (zz - 40) * 0.08 ? leaf(x + y, zz, 443) : zz < 41 ? 'pearl@4' : null;
+      if (zz >= 40 && zz < 46) return vnoise(x / 3, y / 3 + F, 442) > 0.38 + (zz - 40) * 0.08 ? leaf(x + y, zz, 443) : zz < 41 ? 'pearl@4' : null;
       if (zz < 8 || zz >= 40) return null;
       if (zz < 11 || zz >= 37) return 'pearl@4';
       if (y < -17.5) return 'pearl';
@@ -1398,7 +1400,7 @@ function towerModel(T, floors) {
     // THE EAST END (Zoe, 2026-12-27: "make the mini heights side windows match the front better"): the front's own
     // storey carried round behind the lift, slab, planter, shrubs and vines, at the front's bays
     if (x > SIDE_X && y < 0 && y > -D) {
-      const a = -y, o = x - SIDE_X, sy = slabY(a, f + 2), B = sideBay(a), n = B.k * 7 + f;
+      const a = -y, o = x - SIDE_X, sy = slabY(a, F + 2), B = sideBay(a), n = B.k * 7 + F;
       if (f >= 0 && B.k < 4 && B.pier < 1.6 && Math.abs(o - sy - 0.3) <= 0.8 && hash(n, 3, 525) > 0.3 && zz < SLAB0 && SLAB0 - zz < 5 + hash(n, 3, 525) * 17) return 'sprout~+';
       if (o > sy - Math.max(0, 5 - (D - a)) * 0.9) return null;
       if (zz >= SLAB0 && zz < SLAB1) return 'pearl@4';
@@ -1406,7 +1408,7 @@ function towerModel(T, floors) {
       if (zz < BOX1) return o > sy - 0.8 ? 'pearl@4' : 'pearl+';
       if (o > sy - 0.3) return null;
       const shrub = B.k < 4 && hyp(B.pier, (zz - BOX1 - 6) * 0.8) < 4;
-      return shrub ? 'sprout~' : zz < BOX1 + 2 + vnoise(a / 3, f * 5, 526) * 2.5 ? leaf(a, zz + f * 9, 522) : null;
+      return shrub ? 'sprout~' : zz < BOX1 + 2 + vnoise(a / 3, F * 5, 526) * 2.5 ? leaf(a, zz + F * 9, 522) : null;
     }
     // A STOREY'S FACE: a home's glass in each bay, set back, white between, a green wall up the gap's sides
     if (!inBlock(x, y)) return null;
@@ -1422,9 +1424,9 @@ function towerModel(T, floors) {
       if (!gapFace) return 'pearl';
       if (zz >= SLAB0 && zz < SLAB1) return 'pearl@4';
       if (zz >= SLAB1 && zz < BOX1) return 'pearl+';
-      return zz < BOX1 + 2 ? leaf(a, zz + f * 9, 520) : livingAt(a, z, 521);
+      return zz < BOX1 + 2 ? leaf(a, zz + F * 9, 520) : livingAt(a, z - (f - F) * STOREY, 521);
     }
-    if (ax < GAP_H + PAD_IN - 1) return leaf(x * 1.3, z, 444).replace('~+', '@3').replace('~', '@2');
+    if (ax < GAP_H + PAD_IN - 1) return leaf(x * 1.3, z - (f - F) * STOREY, 444).replace('~+', '@3').replace('~', '@2');
     const B = bayAt(x);
     if (B && B.dx < PANE_W / 2 && zz >= PANE_Z && zz < PANE_Z + PANE_H) return y > -3 ? null : 'aero@1';
     return 'pearl+';
@@ -1509,7 +1511,7 @@ function liftZ(k, floors, now) {
 function drawLifts(T, floors, a, glowing) {
   const A = liftArt(), g = A.tmp.getContext('2d');
   for (const k of [0, 1]) {
-    const z = reduce ? (k ? LOBBY + STOREY + BOX1 : 4) : liftZ(k, floors, t), c = scr(T.cu + (k ? CYL_X : -CYL_X), T.fv + LIFT_Y, z);
+    const z = reduce ? (k ? LOBBY + Math.min(1, floors - 1) * STOREY + BOX1 : 4) : liftZ(k, floors, t), c = scr(T.cu + (k ? CYL_X : -CYL_X), T.fv + LIFT_Y, z);
     const x = c.x - LIFT_W, y = c.y - LIFT_H;
     if (x > BW || x + 2 * LIFT_W < 0 || y > BH || y + LIFT_H + 16 < 0) continue;
     for (const [art, to] of glowing ? [[A.car, ctx], [A.glow, gctx]] : [[A.car, ctx]]) {
@@ -4871,11 +4873,11 @@ const FARMS = [{ u0: OUTW.u1, u1: PARKW.u0, v0: SHORE + 24, v1: NORTH_V - 20 }, 
 // past the town, the countryside it stands in: meadow to the east, west and south, the sea to the north
 const MARGIN = 220;
 const isoX = (u, v) => u - v, isoY = (u, v, z = 0) => (u + v) / 2 - z;
-// the residence: Tria Tower, everyone's, ten homes a storey, at least three storeys, risen one a time as people
-// move in, with no top (a list of one, so a home's place still names its tower)
+// the residence: Mini Heights, yours and your friends', a home a storey, as tall as the people in it (`settle`), with
+// no top (a list of one, so a home's place still names its tower)
 const LOTS = [
   // on the axis since THE GRID (2026-12-20), its portal over the sundial; it stood 128 west of it
-  { id: 'tower', name: 'Mini Heights', sign: 'MINI HEIGHTS', cu: AXIS, fv: PLAZA.v0, per: 2 * WING, D: 2 * HOME_D, min: 3 },
+  { id: 'tower', name: 'Mini Heights', sign: 'MINI HEIGHTS', cu: AXIS, fv: PLAZA.v0, D: 2 * HOME_D },
 ];
 /* THE PLACES (Zoe, 2026-11-29: "lets make locations on Tria city for features of Tria ... a movie theater for
    movie takes, record store for music takes, a thrift store for editing my mini, a furniture store for
@@ -5195,35 +5197,35 @@ function keepHome() {
   try { localStorage.setItem(homeKey(), JSON.stringify({ ...home, outfits: rackJson(home.outfits || []) })); } catch { /* full */ }
   say({ cd: 'home', home: { mini: home.mini, room: home.room, kin: home.kin || null, outfits: rackJson(home.outfits || []) } });
 }
-// everyone's place in Mini Heights: storey (1 up) and slot across the front, in the order they joined Tria. ONLY HOMES
-// THAT ARE LIVED IN (Zoe, 2027-01-01: "hide all the empty apartments, adjust count (keep user order) so that the tower
-// just adds and changes apt numbers as needed but people keep apts"): whoever has made a Mini, yours once you have, and
-// the rooms are numbered by them, so the next to move in only ever shifts the ones who joined after. Who that was last
-// time is kept on this phone, so the tower stands right before the account has answered; with no way to know (signed
-// out, or no answer yet) everyone has one, as before
-let places = new Map();                    // id → { lot, f, slot, apt }
+// MINI HEIGHTS IS YOU AND YOUR FRIENDS (Zoe, 2027-01-01: "mini heights should only include your mutual friends. the
+// outside building height should be accurate"): `friend` is Tria's word for it (Store.friends, mutual), and everyone
+// else is out in the city, a citizen with no room here. A HOME IS A STOREY, inside and out: the tower you walk up to has
+// exactly the storeys you scroll through, one for each home that is LIVED IN (the same day: "hide all the empty
+// apartments, adjust count (keep user order) so that the tower just adds and changes apt numbers as needed but people
+// keep apts"), so whoever has made a Mini, yours once you have, in the order they joined Tria. The next to move in only
+// ever shifts the ones who joined after. Who has one is kept on this phone, so the tower stands right before the
+// account has answered. It was everyone on Tria, ten homes a storey and never under three
+let places = new Map();                    // id → { lot, f, apt }, `f` the storey, 1 up from the lobby
 let lotsNow = [];                          // the tower: [{ L, people: [], floors }]
 const HOMED_KEY = 'triacity.homed';
 let homed = new Set((() => { try { const a = JSON.parse(localStorage.getItem(HOMED_KEY) || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch { return []; } })());
 const aptName = (p) => `Room ${p.apt}`;   // Zoe: "room number not home #"
 function livedIn() {
-  const has = (r) => !!r.mini || homed.has(r.id), known = residents.some(r => r.id !== me.id && has(r));
-  return known ? residents.filter(r => r.id === me.id ? !!home : has(r)) : residents;
+  return residents.filter(r => r.id === me.id ? !!home : r.friend && (!!r.mini || homed.has(r.id)));
 }
 function settle() {
   places = new Map(); lotsNow = LOTS.map(L => ({ L, people: livedIn(), floors: 0 }));
-  const lot = lotsNow[0], per = lot.L.per;
-  lot.floors = Math.max(lot.L.min, Math.ceil(lot.people.length / per));
+  const lot = lotsNow[0];
+  lot.floors = Math.max(1, lot.people.length);   // (with nobody in yet, one dark storey)
   // numbered TOP DOWN (Zoe, 2026-12-03: "number the apartments top down not bottom up"): the first to join has the top
-  // storey's first home, and the numbers climb reading down, left to right; a new storey goes on top, so everyone steps
-  // down one as the tower rises
-  lot.people.forEach((r, k) => places.set(r.id, { lot: 0, f: lot.floors - Math.floor(k / per), slot: k % per, apt: String(k + 1) }));
+  // storey, and the numbers climb reading down
+  lot.people.forEach((r, k) => places.set(r.id, { lot: 0, f: lot.floors - k, apt: String(k + 1) }));
 }
 const lotOfId = (id) => places.get(id);
 // a home's light: 0 nobody yet, 1 lights on, 3 lights off, 2 yours (storey f counts up from the lobby, the
 // people top down)
-const homeAt = (li, f, slot) => { const lot = lotsNow[li]; return lot.people[(lot.floors - f) * lot.L.per + slot]; };
-const lightOf = (li, f, slot) => { const p = homeAt(li, f, slot); return !p ? 0 : p.id === me.id ? 2 : p.on === false ? 3 : 1; };
+const homeAt = (li, f) => { const lot = lotsNow[li]; return lot.people[lot.floors - f]; };
+const lightOf = (li, f) => { const p = homeAt(li, f); return !p ? 0 : p.id === me.id ? 2 : p.on === false ? 3 : 1; };
 
 /* ════ THE SPRITES ═════════════════════════════════════════════════════════════════════════════════════
    Made once a city (a tower again when its storeys change), a few at a time behind the splash */
@@ -5297,9 +5299,31 @@ const KEEP = (() => {
    rest a slice a frame once you're in the city (renderISteps), nearest first. Each has a `ck`, its name among
    THE KEPT SPRITES; a kept one is taken back at once and never queued */
 let jobs = [];
+/* THE TOWER, however tall (2027-01-01, a storey a friend): tracing it takes longer, and far more memory, the taller it is,
+   so past TALL it is traced TALL storeys high, or one or two more, and its middle is laid in again until it is its
+   height. Its storeys come round every REPEAT there (the garden bridge's own beat), so a slice of that many, clear of
+   the roof over it and the podium under it, meets itself exactly */
+const TALL = 12, REPEAT = 3;
+function* towerSteps(T, floors) {
+  const high = floors >= TALL + REPEAT ? TALL + (floors - TALL) % REPEAT : floors, more = (floors - high) * STOREY;
+  const hw = Math.ceil(towerW(T) / 2), B = { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: LOBBY + high * STOREY + CROWN_Z };
+  const s = yield* renderISteps(towerModel(T, high, more ? REPEAT : 0), B);
+  if (!more) return s;
+  const { W, H, ax, ay, px, glow } = s.kept, line = W * 4, cut = CROWN_Z + Math.ceil((B.u1 - B.u0 + B.v1 - B.v0) / 2) + 24, step = REPEAT * STOREY;
+  const all = new Uint8ClampedArray(line * (H + more)), lit = [];
+  all.set(px.subarray(0, cut * line));
+  for (let y = 0; y < more; y += step) all.set(px.subarray(cut * line, (cut + step) * line), (cut + y) * line);
+  all.set(px.subarray(cut * line), (cut + more) * line);
+  for (let k = 0; k < (glow || []).length; k += 2) {
+    const i = glow[k], row = Math.floor(i / W);
+    if (row >= cut && row < cut + step) for (let y = 0; y < more; y += step) lit.push(i + y * W, glow[k + 1]);
+    lit.push(row < cut ? i : i + more * W, glow[k + 1]);
+  }
+  return spriteOf(W, H + more, ax, ay + more, all, glow && lit);
+}
 function towerJob(li) {
-  const lot = lotsNow[li], T = lot.L, floors = lot.floors, hw = Math.ceil(towerW(T) / 2), H = LOBBY + floors * STOREY;
-  return { at: [T.cu, T.fv], key: 't' + li, ck: `tower${li}:${floors}`, floors, make:() => renderISteps(towerModel(T, floors), { u0: -hw - 6, u1: hw + 6, v0: -T.D - 2, v1: 20, z1: H + CROWN_Z }),
+  const lot = lotsNow[li], T = lot.L, floors = lot.floors;
+  return { at: [T.cu, T.fv], key: 't' + li, ck: `tower${li}:${floors}`, floors, make: () => towerSteps(T, floors),
     done: (s) => { if (lotsNow[li] && lotsNow[li].floors === floors) { SPR.towers[li] = { floors, s }; bakeShadows(); } } };
 }
 // a tower whose storeys changed goes to the front of the queue
@@ -6940,10 +6964,11 @@ function seedWalkers() {
   let seen = null;
   try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch { /* private */ }
   const others = residents.filter(r => r.id !== me.id), had = Array.isArray(seen) ? new Set(seen) : null;
-  const fresh = had ? others.filter(r => !had.has(r.id)).slice(-3) : [];
+  // (only a friend with a home here comes out of Mini Heights' door)
+  const ours = others.filter(r => places.has(r.id)), fresh = had ? ours.filter(r => !had.has(r.id)).slice(-3) : [];
   const rest = others.filter(r => !fresh.includes(r)), made = rest.filter(madeOne);
   const list = [...fresh, ...made, ...rest.filter(r => !madeOne(r)).slice(0, Math.max(0, WALK_N - fresh.length - made.length))];
-  if (!WATCH) try { localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...(seen || []), ...others.map(r => r.id)])].slice(-600))); } catch { /* full */ }
+  if (!WATCH) try { localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...(seen || []), ...ours.map(r => r.id)])].slice(-600))); } catch { /* full */ }
   const portal = LOTS[0], out = nearestNode(portal.cu, portal.fv + 26);
   walkers = list.map((r, k) => {
     const w = newWalker(r, k);
@@ -7323,7 +7348,16 @@ const skyLine = () => Math.round(BH * 0.3);
 function clampCam() {
   const mx = BW / 2, my = barArt + (BH - barArt - padArt) * 0.5, g = unscr(mx, my);
   const u = Math.max(-40, Math.min(WORLD_W + 40, g.u)), v = Math.max(-140, Math.min(WORLD_H + 40, g.v));
-  if (u !== g.u || v !== g.v) { cam.x = isoX(u, v) - mx; cam.y = isoY(u, v) - my; }
+  if (u === g.u && v === g.v) return;
+  let x = isoX(u, v), y = isoY(u, v);
+  // but it goes up Mini Heights, as tall as that is: to the nearer of the two
+  const lot = lotsNow[0];
+  if (lot && SPR.towers[0]) {
+    const L = lot.L, X = mx + cam.x, Y = my + cam.y, w = towerW(L) / 2, tx = isoX(L.cu, L.fv), ty = isoY(L.cu, L.fv);
+    const x1 = Math.max(tx - w, Math.min(tx + w, X)), y1 = Math.max(ty - LOBBY - lot.floors * STOREY, Math.min(ty, Y));
+    if (hyp(x1 - X, y1 - Y) < hyp(x - X, y - Y)) { x = x1; y = y1; }
+  }
+  cam.x = x - mx; cam.y = y - my;
 }
 // a point in the world to the screen
 const scr = (u, v, z = 0) => ({ x: Math.round(u - v - cam.x), y: Math.round((u + v) / 2 - z - cam.y) });
@@ -7802,10 +7836,10 @@ function drawCity() {
     ctx.globalAlpha = Math.min(1, night * 1.1); ctx.drawImage(glowCv, 0, 0);
     ctx.globalAlpha = 1;
   }
-  // your window, marked: the heart bubble floating over it
+  // your storey, marked: the heart bubble floating over its middle window
   const mine = lotOfId(me.id);
   if (mine && home && SPR.towers[mine.lot] && SPR.towers[mine.lot].floors >= mine.f) {
-    const T = lotsNow[mine.lot].L, p = paneAt(T, mine.f - 1, mine.slot), c = scr(T.cu + p.x + PANE_W / 2, T.fv + p.y, p.z);
+    const T = lotsNow[mine.lot].L, p = paneAt(T, mine.f - 1, WING), c = scr(T.cu + p.x + PANE_W / 2, T.fv + p.y, p.z);
     drawHomeMark(c.x, c.y - 3, reduce ? 0 : t);
   }
   drawWeather(0, false, L);
@@ -7929,23 +7963,24 @@ function drawItem(it, L, beat, glows, glowing) {
   }
   if (it.kind === 'plane') jetLights(it.F, glowing);
   if (it.kind === 'tower') {
-    // each home's window: who lives there, and whether their lights are on, laid on the tower's south face
+    // a storey is one home, so all its windows are theirs: who lives there, and whether their lights are on, laid on
+    // the tower's south face
     const lot = lotsNow[it.li], T = lot.L;
     ctx.globalAlpha = a;
-    for (let f = 0; f < SPR.towers[it.li].floors; f++) for (let slot = 0; slot < T.per; slot++) {
-      const k = lightOf(it.li, f + 1, slot), who = homeAt(it.li, f + 1, slot), art = windowArt(k, who && who.ink), p = paneAt(T, f, slot), w = scr(T.cu + p.x, T.fv + p.y, p.z);
+    for (let f = 0; f < SPR.towers[it.li].floors; f++) for (let slot = 0; slot < 2 * WING; slot++) {
+      const k = lightOf(it.li, f + 1), who = homeAt(it.li, f + 1), art = windowArt(k, who && who.ink), p = paneAt(T, f, slot), w = scr(T.cu + p.x, T.fv + p.y, p.z);
       if (w.y > BH || w.y + PANE_H + PANE_W < 0 || w.x > BW || w.x + PANE_W < 0) continue;
       // the last bay's glass goes in behind the east lift, which stands out before it
-      const edge = slot === T.per - 1 ? scr(T.cu + CYL_X, T.fv + LIFT_Y).x - LIFT_W : 0;
+      const edge = slot === 2 * WING - 1 ? scr(T.cu + CYL_X, T.fv + LIFT_Y).x - LIFT_W : 0;
       for (const [g, face] of art.glow && glowing ? [[ctx, art], [gctx, art.glow]] : [[ctx, art]]) {
         if (edge) { g.save(); g.beginPath(); g.rect(w.x - 1, w.y - 4, edge - w.x + 1, PANE_H + PANE_W + 8); g.clip(); }
         g.globalAlpha = a; drawFace(g, face, w.x, w.y);
         if (edge) g.restore(); else if (g === gctx) g.globalAlpha = 1;
       }
     }
-    // the east end's: the nearest is the corner home's other window, so it shows what theirs does; behind it nobody yet
+    // and round the east end
     for (let f = 0; f < SPR.towers[it.li].floors; f++) for (const b of SIDE_BAYS) {
-      const slot = T.per - 1, k = b === 1 ? lightOf(it.li, f + 1, slot) : 0, who = b === 1 && homeAt(it.li, f + 1, slot), art = windowArt(k, who && who.ink), p = sidePaneAt(f, b), w = scr(T.cu + p.x, T.fv + p.y, p.z);
+      const k = lightOf(it.li, f + 1), who = homeAt(it.li, f + 1), art = windowArt(k, who && who.ink), p = sidePaneAt(f, b), w = scr(T.cu + p.x, T.fv + p.y, p.z);
       if (w.y > BH || w.y + PANE_H + PANE_W < 0 || w.x - PANE_W > BW || w.x < 0) continue;
       const edge = b === 1 ? scr(T.cu + CYL_X, T.fv + LIFT_Y).x + LIFT_W + 1 : 0;   // the lift stands before the first
       for (const [g, face] of art.glow && glowing ? [[ctx, art], [gctx, art.glow]] : [[ctx, art]]) {
@@ -9617,7 +9652,7 @@ const nameOf = (r) => r.id === me.id ? 'You' : (r.name || r.username || 'A resid
 // a card's fun fact, after its description (Zoe, 2026-12-27: "lets have description and funn fact ... an 'i' fun fact")
 const factHtml = (s, sm) => `<p class="card-fact${sm ? ' sm' : ''}"><svg viewBox="0 0 24 24" role="img" aria-label="Fun fact"><circle cx="12" cy="12" r="9.5"/><path d="M12 11.2v5.3M12 7.6v.01"/></svg><span>${s}</span></p>`;
 function showResident(r) {
-  const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : LOTS[0].name;
+  const p = lotOfId(r.id), where = p ? `${LOTS[p.lot].name}, ${aptName(p)}` : r.id === me.id ? LOTS[0].name : 'Mini City';
   if (r.id === me.id) return showCard(me.name || 'You', 'You', `Lives in <b class="you">${esc(where)}</b>.`, home ? [...(atHome() ? [] : [['decorate', 'Decorate']]), ...(canShareMini() ? [['share', 'Share']] : [])] : null);
   const lights = r.on === false ? ' Lights off.' : ' Lights on.';
   // their doors in Tria (Zoe, 2026-12-03: "options to message or view profiles when I tap on another mini"):
@@ -18652,9 +18687,9 @@ async function buildCity() {
 const DEMO_INKS = ['#df2a48', '#ef6bbf', '#fb7c46', '#fdb435', '#abe64c', '#54e89c', '#52def4', '#367df8', '#8564e8', '#00c9ce', '#f4f1ea'];
 async function start(city) {
   if (city && city.me && city.me.id) me = { id: String(city.me.id), name: String(city.me.name || ''), username: String(city.me.username || '') };
-  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), dm: r.dm === true, mini: r.mini || null, kin: r.kin && typeof r.kin === 'object' ? r.kin : null, room: r.room && typeof r.room === 'object' ? r.room : null, on: r.on !== false, ink: typeof r.ink === 'string' ? r.ink : null })) : [];
+  residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), dm: r.dm === true, friend: r.friend === true, mini: r.mini || null, kin: r.kin && typeof r.kin === 'object' ? r.kin : null, room: r.room && typeof r.room === 'object' ? r.room : null, on: r.on !== false, ink: typeof r.ink === 'string' ? r.ink : null })) : [];
   if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null, on: true, ink: null });
-  if (DEMO) for (let k = 0; k < 61; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', mini: k % 3 ? seededMini('d' + k) : null, kin: k % 3 === 1 ? (() => { const sp = KIN_NAMES[k % KIN_NAMES.length], x = freshKin(sp); return { v: 1, out: x.id, list: [x] }; })() : null, on: hash(k, 5, 190) > 0.45, ink: DEMO_INKS[k % DEMO_INKS.length] });
+  if (DEMO) for (let k = 0; k < 61; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', friend: k % 2 === 0, mini: k % 3 ? seededMini('d' + k) : null, kin: k % 3 === 1 ? (() => { const sp = KIN_NAMES[k % KIN_NAMES.length], x = freshKin(sp); return { v: 1, out: x.id, list: [x] }; })() : null, on: hash(k, 5, 190) > 0.45, ink: DEMO_INKS[k % DEMO_INKS.length] });
   if (city && typeof city.tips === 'string') tipsV = city.tips;
   home = readHome();
   const theirs = city && city.home;
@@ -18900,7 +18935,7 @@ if (DEV) window.TC = {
   go: (u, v, face) => { player.u = u; player.v = v; if (face) player.face = face; cam.free = false; const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
-  jobsLeft: () => jobs.length, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, suggestO, GC, windowArt, paneAt, PANE_W, PANE_H,
+  jobsLeft: () => jobs.length, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, towerSteps, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, suggestO, GC, windowArt, paneAt, PANE_W, PANE_H,
   roomMini, goHome: () => goHome(), goCity: () => goCity(), openMaker, tryOn, play, saveMaker, seedWalkers, NODES, home: () => home,
   kmTest: (sp, fm) => { kmSet('species', sp); kmSet('form', fm); },   // the maker's sweep: a species and form, as picked
   kinSpr, kinPixels, KIN_SPECIES, KIN_FAMILIES, kinRigOf, cleanKin, freshKin, kinsNow, openKinMaker, kinCharmShot, tapKin, kinTreat, kinZoomies, myKin: () => myKinF, setKin: (K) => { home.kin = cleanKinHome(K); keepHome(); setDock(); },

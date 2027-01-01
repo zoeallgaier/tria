@@ -11,6 +11,28 @@ Van Dyke, Circle beard, Chin strap, Sideburns, Mutton chops, Boxed beard, Long b
 row, `BEARD.was` (5) keeps a guessed Mini as it was. A style with hair over the lip goes in `LIP_HAIR`, so the mouth
 steps down. Each has a line in the little Mini too.
 
+## Mini Heights is you and your friends, a storey each (2027-01-01)
+
+Zoe: "mini heights should only include your mutual friends. the outside building height
+should be accurate". Notes below that say everyone lives there, ten homes a storey, at
+least three storeys, or Room 1 is Tria's first account, are history.
+
+- **Who** (`livedIn`): you once you have a Mini, and your mutual friends who have one
+  (`friend` on each of `cityInit`'s residents, `Store.friends()`), in the order they joined
+  Tria. So everyone's tower is their own, and your room number is only yours to see.
+  Everyone else still walks the city, a citizen; their card says Lives in Mini City.
+  Signed out there are no friends, so it is your own storey alone.
+- **How tall** (`settle`): a home is a storey, outside as inside, one for each person in
+  it. With nobody in yet, one dark storey.
+- **Its lights**: a storey is one home, so every window of it, round the east end too, is
+  its person's colour, or has its blinds down. Your heart bubble floats at your storey.
+- **Any height** (`towerSteps`): up to 14 storeys it is traced whole. Past that 12 to 14
+  are traced and the middle is laid in again, three storeys at a time (`TALL`, `REPEAT`,
+  `towerModel`'s `every`), which comes out pixel for pixel the same as tracing it all, in
+  the same time and memory at any height.
+- **The view climbs it** (`clampCam`): drag up the tower as far as its roof.
+- **Moving in**: only a friend new to the tower comes out of its door (`seedWalkers`).
+
 ## Inside Mini Heights, and the Home maker (2026-12-31, rebuilt 2027-01-01)
 
 Zoe: "deep research tiny tower mechanics and create a scrollable view of everyone's
@@ -35,10 +57,10 @@ just be straight on 2d to avoid awkward stretching", "add home icon to the top b
 instead of my home and remove find someone". A balcony was asked for with three question
 marks, built, and taken out the same day ("no balcony"): don't bring it back.
 
-- **Only homes that are lived in** (`livedIn`, `settle`): whoever has made a Mini, in the
-  order they joined Tria, numbered from 1. Someone moving in only shifts the ones who
+- **Only homes that are lived in** (`livedIn`, `settle`): you and the friends who have
+  made a Mini, in the order they joined Tria, numbered from 1. Someone moving in only shifts the ones who
   joined after. Kept on the phone (`triacity.homed`) so it is right before the account
-  answers; with nobody known (signed out) everyone has one. `resettle` keeps you beside
+  answers. `resettle` keeps you beside
   who you were beside. **Two counts, two words** (Zoe, 2027-01-01: "say the full mini
   city resident count outside the building but 29 inside residents", "citizens/residents"):
   over the city it is everyone, **citizens**; inside Mini Heights it is the homes lived in,

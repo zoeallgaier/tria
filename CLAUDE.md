@@ -227,7 +227,8 @@ The bullets below are what to know before you open it.
   script: **a sprite is a pure function of the code, never bake the hour, the
   weather, a person or a colour into a model.** Seasons, weather (Open-Meteo for
   Provo) and the day lay over the art.
-- Everyone lives in Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each front corner, `drawLifts`); a home's number is its resident's place among those with a Mini, in signup order (2027-01-01, `settle`),
+- **Mini Heights is you and your mutual friends, a storey each** (2027-01-01, `livedIn`, `settle`, `friend` from `cityInit`): as tall outside as inside, any height (`towerSteps`); everyone else is a citizen out in the city.
+- Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each front corner, `drawLifts`); a home's number is its resident's place among your friends with a Mini, in signup order (2027-01-01, `settle`),
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **Inside Mini Heights** (2026-12-31, `goInside`, `drawInside`): a tap on the tower (no card, 2027-01-01) or A at its door cuts it open, a home a storey, scrolled or
   run by its lift, after Tiny Tower with no coins, timers or alerts. Straight on, only homes that are lived in, **no balcony**. Furniture is a row in `GOODS`.

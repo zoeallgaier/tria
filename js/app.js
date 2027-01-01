@@ -34644,11 +34644,12 @@
   function cityInit(post, card = false) {
     const asked = card ? cardCityAsk() : { homes: Store.cityHomes(), lights: Store.cityLights() };
     const meU = Store.currentUser();
-    // oldest account first: a home's number in the city is its resident's place in signing up
-    // (numbered before blocks are left out, so a number is the same to everyone)
+    // oldest account first, the order homes are numbered in. Everyone is a citizen, and `friend`, your mutual
+    // friends, are who lives in your Mini Heights (Zoe, 2027-01-01: "mini heights should only include your mutual friends")
+    const pals = new Set(Store.friends());
     const residents = Store.users().filter(u => u && u.id && u.username)
       .map((u, k) => ({ u, k })).sort((x, y) => (x.u.joined || '￿').localeCompare(y.u.joined || '￿') || x.k - y.k)
-      .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, ink: cityInk(u), dm: canMessage(u.username), blocked: Store.isBlocked(u.username) }))
+      .map(({ u }, k) => ({ id: u.id, name: displayNameOf(u.username), username: u.username, n: k + 1, ink: cityInk(u), dm: canMessage(u.username), friend: pals.has(u.username), blocked: Store.isBlocked(u.username) }))
       .filter(r => !r.blocked).map(({ blocked, ...r }) => r);
     // a lit window wears its resident's heart (Zoe, 2026-12-03: "every window light ... the users' color
     // preference"); a photo not yet sampled on this phone follows behind the city as {tria: inks}
