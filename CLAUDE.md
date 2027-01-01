@@ -223,13 +223,17 @@ The bullets below are what to know before you open it.
 
 ### [docs/mini-city.md](docs/mini-city.md) — Mini City
 
-- `games/triacity/`, Tria's own, edited in place. An isometric voxel town traced
-  lazily (`renderISteps`), sprites kept in IndexedDB keyed by a hash of the
+- **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, ten sections; walking off a
+  side of the screen slides to the next, no load. A place is `at: [section, x]`. Replaces the isometric town and THE GRID.
+- **The Furniture Store** (2027-01-01, `SHOP`, `STOCK`, `takeGood`): walked like the street, a department a section, everything in `GOODS`
+  in it by itself. Take it home, no prices, no coins, nothing to come back for.
+- `games/triacity/`, Tria's own, edited in place. Voxel models traced from the front,
+  lazily (`frontSteps`), sprites kept in IndexedDB keyed by a hash of the
   script: **a sprite is a pure function of the code, never bake the hour, the
   weather, a person or a colour into a model.** Seasons, weather (Open-Meteo for
   Provo) and the day lay over the art.
 - **Mini Heights is you and your mutual friends, a storey each** (2027-01-01, `livedIn`, `settle`, `friend` from `cityInit`): as tall outside as inside, any height (`towerSteps`); everyone else is a citizen out in the city.
-- Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each front corner, `drawLifts`); a home's number is its resident's place among your friends with a Mini, in signup order (2027-01-01, `settle`),
+- Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each end, `drawLifts`); a home's number is its resident's place among your friends with a Mini, in signup order (2027-01-01, `settle`),
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **Inside Mini Heights** (2026-12-31, `goInside`, `drawInside`): a tap on the tower (no card, 2027-01-01) or A at its door cuts it open, a home a storey, scrolled or
   run by its lift, after Tiny Tower with no coins, timers or alerts. Straight on, only homes that are lived in, **no balcony**. Furniture is a row in `GOODS`.
@@ -248,8 +252,6 @@ The bullets below are what to know before you open it.
 - **Outfits** (2026-12-22): the Mini maker's hanger, up to twelve saved outfits on
   your home (`home.outfits`, `rackHtml`); needs `outfits.sql` (`Store.outfitsReady`).
   No Shuffle in either maker since the same day.
-- **THE GRID** (2026-12-20): one module (`GRID`, 40) round one axis; each building
-  centred in its plot with a front lawn (`plotOf`); turbines at the airport; no hedge.
 - **One palette** (2026-12-22): `PALETTE`, 42 in hue order, is every colour row in
   both makers after a part's own shades (`paletted`, `palRow`); not Skin or Metal.
   Mini lists only ever grow on the end (`.order` is the row, `.was` the old length).

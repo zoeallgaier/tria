@@ -4,6 +4,52 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Flat, a section at a time, and the Furniture Store (2027-01-01)
+
+Zoe: "redesign mini city wholly, lets make it 2d like mini heights, and have each side of the screen a new section of the
+map, like poptropica!!! reorganize the city as needed for this redesign. also build a furniture store". Then: "reesearch
+graphics mechanics and poproptica and other games as needed", and "reseaching nitrome wpuld be so slay". **This replaces
+the isometric town, THE GRID and the walks below**; the buildings, the trees, the animals and the people are the same
+models, seen straight on.
+
+**The street.** The city is one long street, seen from the front, in ten sections (`SECTIONS`), west to east: the Shore,
+the Airfield, Gallery Row, the Square, Main Street, the Market, the Commons, the Farms, the Red Rocks, the Wilds. You
+walk left and right along it and a little up and down (`WALK0` to `WALK1`, the doors to the kerb). Walk off a side of the
+screen and the camera slides over to the next one (`CROSS`, 0.55s, a cut under Reduce Motion) while your Mini walks on
+in. Nothing loads in between. A signpost at each end names what is next (`SIGNS`); tapping it walks you there. The bar
+says where you are.
+
+- **The camera never shows two sections at once** but as it slides (`camSpan`, `camIn`, `secCam`): a dead stop at each end,
+  and it looks a little ahead of the way you walk.
+- **What goes where** is `at: [section, x]` on a place. A new section is a row in `SECTIONS`, with what stands in it.
+- **Places are where their names say**: the Gallery, the Cinema and the Record Store on Gallery Row; the Café, Mini
+  Heights, the sundial, the suggestion box and the Newsstand on the Square; the Town Hall and the Library on Main Street;
+  the Thrift Store and the Furniture Store in the Market; the Base out in the Red Rocks.
+- **The coordinates did not change.** Everything still carries (u, v). `onSt(x, d)` makes one from a place along the street
+  and how far down it (d: 0 at the buildings' feet, more toward you, less behind), `xOf` and `dOf` read it back, `scrS` puts
+  it on the screen. Walking, Kin, taps and the animals never knew.
+- **The art** is the same models traced from the front (`frontSteps`), in slabs so no frame waits; Mini Heights a storey at
+  a time (`towerSteps`). `renderISteps`, the isometric tracer, is kept for `gen-daily-box.js` and the charms alone.
+- **The ground** is baked in tiles as you come to it (`groundTile`), and the far country is three layers behind it that
+  move slower the further off they are (`farTile`, 0.12, 0.3, 0.55), by whole pixels.
+- **Birds fly side on** (`BIRD_ART`, two beats each). The ones drawn from above are gone.
+- **On a door's mat, the button is the door's** (`mat`), whoever is passing. Before, a passer-by could take it.
+- **The card on My Circle** is too shallow for the whole street, so its camera comes down it with your Mini (`camDown`).
+- Where you stood is kept under a new key (`triacity.pos2`), the card's with `flat: 1`, so an old spot is never read as a new one.
+
+**The Furniture Store** is back (it was taken out on 2026-12-12, when it opened nothing). You go in, and it is walked as
+the street is, a department a section (`DEPTS`, `SHOP`): Seats, Tables, Beds, Storage, Kitchen, Play, Plants, Lights, Art,
+Rugs, For your Kin. Everything in `GOODS` but the windows stands in its department, on the floor, on a shelf or on the
+wall (`STOCK`), so **a new row in `GOODS` is in the store by itself**. Stand by a thing or tap it for its card: Take it
+home puts it in your home as it stands, in the colour you saw (`takeGood`), and Decorate opens the Home maker with it
+picked. **No prices, no coins, no stock that changes, nothing to come back for.** It keeps its lights on at night. Go out
+is at its door, or back, or Escape.
+
+**What the other games taught it.** Poptropica: a scene ends at the screen's edge, and a sign there says what is next.
+Night in the Woods: its loads between areas break the walk, so ours have none. Scroll Back (Itay Keren, on side scroller
+cameras): look ahead, ease, stop dead at the bounds. Slynyrd's Pixelblog 23 and Godot's parallax guide: far layers move
+slower, by whole pixels. Nitrome: a thing you can learn in seconds, one thumb, a chunky cartoon pixel look.
+
 ## Mini Heights, audited (2027-01-01)
 
 Zoe: "do a full uxui audit to ensure every single detail of mini heights is smooth clear accessible and beautiful". And
