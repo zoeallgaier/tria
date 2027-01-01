@@ -2990,11 +2990,12 @@ const MARKS = ['None', 'Freckles', 'Moles', 'Beauty mark', 'Vitiligo', 'Birthmar
 const MAKEUP = ['None', 'Liner', 'Wing', 'Lip tint', 'Glam', 'Glitter', 'Gems'];
 const BEARD = ['None', 'Stubble', 'Mustache', 'Goatee', 'Beard'];
 const HAIR = ['Buzz', 'Fade', 'Broccoli', 'Fluffy', 'Curtains', 'Wolf', 'Mullet', 'Shag', 'Butterfly', 'Bob', 'Pixie', 'Waves', 'Sleek', 'Half up', 'Curls', 'Coils', 'Afro', 'Locs', 'Braids', 'Cornrows', 'Bantu knots', 'Bun', 'Slick bun', 'Space buns', 'Pony', 'Pigtails',
-  'Low taper', 'Fringe', 'Edgar', 'French crop', 'Blowout', 'Burst fade', 'Two block', 'Side part', 'Slick back', 'Flow', '360 waves', 'Twists', 'Short locs', 'High top', 'Braided pixie'];
+  'Low taper', 'Fringe', 'Edgar', 'French crop', 'Blowout', 'Burst fade', 'Two block', 'Side part', 'Slick back', 'Flow', '360 waves', 'Twists', 'Short locs', 'High top', 'Braided pixie',
+  'Shaved', 'Crew cut', 'Ivy League', 'Comb over', 'Caesar', 'Flat top', 'Spikes', 'Undercut', 'Quiff', 'Pompadour'];
 // the barbershop's fourteen (2026-12-28) are kept on the end, `was` holds a guessed Mini to the hair it always had,
-// and the maker's row (`order`) puts them with the short cuts, short to long
+// and the maker's row (`order`) puts them with the short cuts, short to long. The classics (2026-12-31) the same
 HAIR.was = 26;
-HAIR.order = ['Buzz', '360 waves', 'Fade', 'Low taper', 'Burst fade', 'Edgar', 'French crop', 'Fringe', 'Broccoli', 'Blowout', 'Side part', 'Slick back', 'Two block', 'Curtains', 'Fluffy', 'Flow', 'Mullet', 'Wolf', 'High top', 'Twists', 'Short locs'].map(n => HAIR.indexOf(n));
+HAIR.order = ['Shaved', 'Buzz', '360 waves', 'Crew cut', 'Fade', 'Low taper', 'Burst fade', 'Caesar', 'Edgar', 'French crop', 'Fringe', 'Broccoli', 'Flat top', 'Spikes', 'Blowout', 'Ivy League', 'Side part', 'Comb over', 'Slick back', 'Undercut', 'Quiff', 'Pompadour', 'Two block', 'Curtains', 'Fluffy', 'Flow', 'Mullet', 'Wolf', 'High top', 'Twists', 'Short locs'].map(n => HAIR.indexOf(n));
 HAIR.order.push(...HAIR.map((_, i) => i).filter(i => !HAIR.order.includes(i)));
 HAIR.order.splice(HAIR.order.indexOf(HAIR.indexOf('Pixie')) + 1, 0, HAIR.order.pop());   // the Braided pixie, last made, sits by the Pixie
 const HAIR_C = paletted([['#1c1a20', 'Ink'], ['#2e1f1a', 'Espresso'], ['#4a2e20', 'Brunette'], ['#6e3f24', 'Chestnut'], ['#8e3a22', 'Auburn'], ['#b35a2a', 'Copper'], ['#d0702e', 'Ginger'], ['#c98f4a', 'Honey'], ['#e9cf8c', 'Butter'], ['#ece6da', 'Platinum'], ['#f6f4f0', 'White'], ['#b9bec4', 'Silver'], ['#f58ab8', 'Bubblegum'], ['#b0243a', 'Cherry'], ['#a68cf0', 'Lilac'], ['#00c9ce', 'Tria'], ['#3b6fd8', 'Ocean'], ['#8fdcc0', 'Mint']], ['Butter']);
@@ -3204,6 +3205,7 @@ function look(m) {
   Object.assign(L, { skin: c('skin'), hc: c('hairC'), hc2: c('hairC2'), ec: c('eyeC'), tc: c('topC'), tc2: c('topC2'), oc: c('outerC'), bc: c('botC'),
     sc: c('shoeC'), hatc: c('hatC'), aidc: c('aidC'), metalN: optName('metal', m.metal) });
   L.hs = L.hair;
+  if (L.hs === 'Shaved') L.dye = 'None';                         // no hair to lay a second colour in
   L.denim = m.botC <= 3;
   L.skirt = ['Mini skirt', 'Pleated', 'Maxi skirt'].includes(L.bottom);
   L.short = L.bottom === 'Shorts' || L.bottom === 'Jorts';
@@ -3234,9 +3236,11 @@ const beltHidden = (m) => { const L = look(m); return hemOf(L) > 26 || L.bottom 
 const HM = (x, y) => { const dx = Math.abs(x + 0.5 - 12) / 7.3, dy = (y + 0.5 - 7.6) / 7.6; return dy < 0 ? dx ** 3 + (-dy) ** 3 <= 1 : dx * dx + dy * dy <= 1; };
 // how much scalp shows through a cut (0 none, 1 skin): a fade's sides thin toward the ear, from behind toward the nape
 const FADES = { 'Low taper': [7, 0.3, 0.25], Fringe: [4, 0.25, 0.1], Edgar: [3, 0.45, 0.1], 'French crop': [3, 0.3, 0.1], Blowout: [5, 0.25, 0.16],
-  'Burst fade': [1, 0.35, 0.09], 'Two block': [8, 0.35, 0.1], 'Side part': [5, 0.2, 0.13], '360 waves': [5, 0.3, 0.12], Twists: [4, 0.3, 0.1], 'High top': [3, 0.4, 0.09] };
+  'Burst fade': [1, 0.35, 0.09], 'Two block': [8, 0.35, 0.1], 'Side part': [5, 0.2, 0.13], '360 waves': [5, 0.3, 0.12], Twists: [4, 0.3, 0.1], 'High top': [3, 0.4, 0.09],
+  'Crew cut': [4, 0.3, 0.12], 'Ivy League': [5, 0.22, 0.13], 'Comb over': [4, 0.3, 0.12], Caesar: [5, 0.2, 0.12], 'Flat top': [3, 0.35, 0.1], Spikes: [5, 0.2, 0.12], Undercut: [3, 0.6, 0.03], Quiff: [4, 0.3, 0.12], Pompadour: [6, 0.18, 0.14] };
 function scalp(hs, x, y, back) {
   const w = hs === 'Burst fade' ? 1 : 0, side = x <= 6 + w || x >= 17 - w;
+  if (hs === 'Shaved') return 1;
   if (hs === 'Buzz') return 0.25;
   if (hs === 'Fade' || hs === 'Broccoli') return back ? (y >= 5 ? 0.4 : 0) : side && y >= 3 ? 0.5 : 0;
   const f = FADES[hs]; if (!f) return 0;
@@ -3256,6 +3260,7 @@ function hairBack(L, x, y) {
   switch (hs) {
     case 'Buzz': case 'Fade': case 'Broccoli': case 'Pixie': case 'Cornrows': case 'Slick bun': return false;
     case 'Low taper': case 'Fringe': case 'Edgar': case 'French crop': case 'Blowout': case 'Side part': case '360 waves': case 'Twists': case 'High top': return false;
+    case 'Shaved': case 'Crew cut': case 'Ivy League': case 'Comb over': case 'Caesar': case 'Flat top': case 'Spikes': case 'Undercut': case 'Quiff': case 'Pompadour': return false;
     case 'Two block': return HM(x, y) && y <= 8;
     case 'Slick back': return HM(x, y) && y <= 10;
     case 'Burst fade': return y >= 12 && y <= 17 && ax <= 4 - (y >= 17 ? 1 : 0);
@@ -3362,6 +3367,20 @@ function hairFront(L, x, y) {
     case 'Short locs': return (inE(x, y, 12, 3, 7.8, 5) && y <= 3 && (up || h)) || (x >= 7 && x <= 16 && x % 2 === 0 && y >= 4 && y <= 5 + (hash(x, 5, 7) > 0.5 ? 1 : 0)) || (side && h && y <= 8)
       || ((x === 4 || x === 6 || x === 17 || x === 19) && y >= 4 && y <= 11 + (x % 3 === 0 ? 1 : 0));
     case 'High top': return (up && y >= -3 && y <= 2 && x >= 6 && x <= 17 && !(y === -3 && (x === 6 || x === 17))) || (h && y <= 3) || (side && h && y <= 8);
+    /* THE CLASSICS (2026-12-31). Shaved draws nothing at all */
+    case 'Shaved': return false;
+    case 'Crew cut': return (h && y <= 2) || (y === 3 && h && (x <= 7 || x >= 16)) || (up && y === 0 && x >= 7 && x <= 16) || (side && h && y <= 8);
+    case 'Ivy League': return (h && y <= 2) || (y === 3 && h && (x <= 7 || x >= 10)) || (y === 4 && h && x >= 13) || (up && y === 0 && x >= 9 && x <= 17) || (up && y === -1 && x >= 12 && x <= 15) || (side && h && y <= 8);
+    // a hard part low on one side, everything else combed over to the other
+    case 'Comb over': return (h && y <= 3 && !(x === 7 && y >= 2)) || (up && y === 0 && x >= 8 && x <= 17) || (up && y === -1 && x >= 9 && x <= 15) || (h && y === 4 && x >= 10) || (h && y === 5 && x >= 14) || (side && h && y <= 8);
+    case 'Caesar': return (h && y <= 3) || (y === 4 && x >= 6 && x <= 17) || (side && h && y <= 8);      // short, combed forward, cut level
+    case 'Flat top': return (up && y >= -2 && y <= 2 && x >= 6 && x <= 17) || (h && y <= 2) || (y === 3 && h && (x <= 7 || x >= 16)) || (side && h && y <= 8);
+    case 'Spikes': return (up && y === -2 && x >= 7 && x <= 16 && x % 3 === 1) || (up && y === -1 && x >= 6 && x <= 17 && x % 3 !== 0) || (up && y === 0 && x >= 6 && x <= 17) || (h && y <= 3) || (y === 4 && x >= 7 && x <= 16 && x % 3 === 1) || (side && h && y <= 8);
+    // long on top and thrown to one side, the sides shaved right down
+    case 'Undercut': return (inE(x, y, 12.6, 2.6, 7.4, 4.8) && y <= 2 && (up || h)) || (h && y === 3 && x >= 8) || (h && y === 4 && x >= 12) || (h && y >= 5 && y <= 7 && x >= 15 + (y >= 6 ? 1 : 0)) || (side && h && y <= 8);
+    // up off the brow and over to one side
+    case 'Quiff': return (up && ((y === -3 && x >= 13 && x <= 16) || (y === -2 && x >= 10 && x <= 17) || (y === -1 && x >= 8 && x <= 18) || (y === 0 && x >= 7 && x <= 18))) || (h && y <= 2) || (y === 3 && h && (x <= 7 || x >= 15)) || (side && h && y <= 8);
+    case 'Pompadour': return (up && ((y === -3 && x >= 8 && x <= 15) || (y === -2 && x >= 6 && x <= 17) || (y >= -1 && y <= 1 && x >= 5 && x <= 18))) || (h && y <= 2) || (y === 3 && h && (x <= 7 || x >= 16)) || (side && h && y <= 9);
     case 'Pigtails': return crown || (part(0.6, 2) && y <= 5) || (side && h && y <= 9) || inE(x, y, 3.8, 13.4, 2, 4.4) || inE(x, y, 20.2, 13.4, 2, 4.4);
   }
   return false;
@@ -3440,6 +3459,14 @@ function miniPixels(m, pose = 'stand') {
     if (L.hs === 'Twists' || L.hs === 'Short locs') return x % 2 ? tone(c, -0.32) : (mod(y, 3) === 0 ? tone(c, 0.2) : c);
     if (L.hs === '360 waves') return Math.floor(Math.hypot((x + 0.5 - 12) * 0.7, (y - 5) * 1.15)) % 2 ? tone(c, -0.3) : tone(c, 0.16);
     if (L.hs === 'Slick back') return x % 3 === 0 ? tone(c, 0.24) : x % 3 === 1 ? c : tone(c, -0.16);
+    // the classics: a comb's lines over, a brush's up, a quiff's leaning, a pompadour's roll with its one shine
+    if (L.hs === 'Comb over' || L.hs === 'Undercut') { const d = mod(y - Math.floor((x - 7) / 4), 3); return x === 7 && y === 1 ? tone(c, -0.4) : d === 0 ? tone(c, 0.2) : d === 2 ? tone(c, -0.2) : c; }
+    if (L.hs === 'Crew cut') return y <= 0 ? tone(c, x % 2 ? 0.2 : 0.06) : (x + y) % 2 ? tone(c, -0.14) : c;
+    if (L.hs === 'Ivy League') { const d = mod(x - y, 4); return x === 9 && y >= 1 && y <= 3 ? tone(c, -0.36) : d === 0 ? tone(c, 0.22) : d === 2 ? tone(c, -0.12) : c; }
+    if (L.hs === 'Flat top') return y === -2 ? tone(c, 0.24) : x % 2 ? tone(c, -0.14) : c;
+    if (L.hs === 'Caesar') return x % 3 === 0 ? tone(c, -0.2) : y === 1 ? tone(c, 0.2) : c;
+    if (L.hs === 'Quiff') { const d = mod(x + y, 4); return y > 3 ? c : d === 0 ? tone(c, 0.26) : d === 2 ? tone(c, -0.18) : c; }
+    if (L.hs === 'Pompadour') return y === -1 && x >= 7 && x <= 14 ? tone(c, 0.34) : y === 2 ? tone(c, -0.24) : y === 1 && x % 2 ? tone(c, -0.14) : c;
     if (y >= 0 && y <= 3 && x >= 7 && x <= 12 && (x + y) % 3 !== 0) return tone(c, lum(c) > 0.7 ? 0.5 : 0.3);
     const n = hash(x, Math.floor((y + (x % 3)) / 3), 31);
     if (n > 0.78) return tone(c, -0.24);
@@ -4243,7 +4270,7 @@ function miniPixels(m, pose = 'stand') {
     } else {
       if (turn) {
         shift([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], ['mark', 'beard'], 1);
-        if (!L.hairHidden) {
+        if (!L.hairHidden && L.hs !== 'Shaved') {
           const rH = R.lastIndexOf('hairF'); if (rH >= 0) cur = rH; else region('hairF');
           for (let y = 3; y <= 12; y++) for (const x of [FACE[y][0], FACE[y][0] + 1]) if (kindAt(x, y) === 'skin') set(x, y, hairPx(x, y));
           for (const y of [9, 10]) if (kindAt(5, y) === 'skin') set(5, y, hairPx(5, y));
@@ -4401,7 +4428,7 @@ function tinyPixels(m, pose = 'stand') {
   else if (L.glasses !== 'None') { set(2, 4, '#2a2226'); set(4, 4, '#2a2226'); set(5, 4, '#2a2226'); set(7, 4, '#2a2226'); }
   if (L.piercing === 'Bindi') set(4, 3, '#c8283c');
   // the hair
-  if (!L.hairHidden) {
+  if (!L.hairHidden && hs !== 'Shaved') {
     const curly = ['Curls', 'Afro', 'Coils', 'Broccoli', 'Locs', 'Burst fade', 'High top'].includes(hs);
     const c2 = L.dye !== 'None' ? L.hc2 : hc, H1 = curly ? tone(hc, -0.2) : tone(hc, 0.18);
     if (hs === 'Afro') { for (let y = -1; y <= 2; y++) for (let x = 0; x <= 9; x++) if (inE(x, y, 5, 1.6, 5.2, 3.2)) set(x, y, (x + y) % 3 ? hc : H1); }
@@ -4421,7 +4448,19 @@ function tinyPixels(m, pose = 'stand') {
     if (hs === 'Side part') { set(3, 1, tone(hc, -0.35)); set(3, 2, tone(hc, -0.35)); set(7, 3, hc); }
     if (hs === 'Slick back') for (let x = 3; x <= 6; x++) set(x, 2, x % 2 ? skin : hc);
     if (hs === 'Flow') { set(2, 3, hc); set(7, 3, hc); set(0, 6, hc); set(9, 6, hc); }
+    // the classics
+    if (hs === 'Comb over') { set(2, 1, skin); set(2, 2, skin); set(6, 3, hc); set(7, 3, hc); }
+    if (hs === 'Caesar') for (let x = 2; x <= 7; x++) set(x, 2, tone(hc, x % 2 ? -0.16 : 0));
+    if (hs === 'Undercut') { set(6, 3, hc); set(7, 3, hc); set(7, 4, hc); }
+    if (hs === 'Crew cut' || hs === 'Flat top' || hs === 'Quiff' || hs === 'Pompadour') for (let x = 3; x <= 6; x++) set(x, 2, skin);
+    if (hs === 'Ivy League') { set(3, 2, skin); set(4, 2, skin); }
     if (!L.covers) {
+      if (hs === 'Flat top') for (let x = 1; x <= 8; x++) { set(x, -1, H1); set(x, 0, hc); }
+      if (hs === 'Spikes') for (const x of [2, 4, 5, 7]) set(x, -1, x % 2 ? H1 : hc);
+      if (hs === 'Quiff') { for (let x = 4; x <= 8; x++) set(x, -1, x === 5 ? H1 : hc); set(8, 0, hc); }
+      if (hs === 'Pompadour') { for (let x = 2; x <= 7; x++) set(x, -1, x <= 4 ? H1 : hc); set(1, 0, hc); set(8, 0, hc); }
+      if (hs === 'Undercut' || hs === 'Comb over') for (let x = 4; x <= 6; x++) set(x, -1, hc);
+      if (hs === 'Ivy League') { set(5, -1, hc); set(6, -1, hc); }
       if (hs === 'High top') for (let x = 2; x <= 7; x++) set(x, -1, x % 2 ? hc : H1);
       if (hs === 'Blowout') for (const x of [1, 3, 5, 6, 8]) set(x, x === 1 || x === 8 ? 0 : -1, hc);
       if (hs === 'Burst fade') for (let x = 3; x <= 6; x++) set(x, -1, hc);

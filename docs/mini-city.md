@@ -34,6 +34,20 @@ corners, and both makers, being paper, step in whole. The dock's rule is as wide
 as the maker, not the window, so it never runs through the clock. CyberDefense
 keeps its strip. Needs a new binary; on an older one the strip stays.
 
+## The ten classic cuts (2026-12-31)
+
+Zoe: "add more classic mans cus to minis". Shaved, Crew cut, Ivy League, Comb over,
+Caesar, Flat top, Spikes, Undercut, Quiff, Pompadour, for everyone, as the
+barbershop's are. On the end of `HAIR`, among the short cuts in `HAIR.order`.
+
+- Each is a `case` in `hairFront`, a line in `FADES`, its comb in `hcolOf` and its
+  own touch in `tinyPixels`. The tall ones come down to the skull under a hat.
+- **Shaved draws no hair at all**: `scalp` is 1 (all skin) from behind, `look`
+  drops its dye, and the little Mini skips the hair. A beard keeps the hair colour.
+
+Checked headless: all ten in six poses with every hat and dye, none threw; the 41
+before them the same pixel for pixel.
+
 ## The Braided pixie (2026-12-31)
 
 Zoe: "add a mini haircut, a kiind of pixie with dual small braids on the back
