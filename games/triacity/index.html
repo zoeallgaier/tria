@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 /* WATCH (?watch, the Mini City card over My Circle's feed): the city alone, nothing to press, nothing said */
 html.watch .app,html.watch .prompt,html.watch .toast,html.watch .maker,html.watch .loading{display:none!important}
 html.watch #cv{pointer-events:none;cursor:default}
-/* ONEHOME (?home, a home pinned to a profile): the same quiet frame, one home of Mini Heights and its name plate */
+/* ONEHOME (?home, a home pinned to a profile): the same quiet frame, one home of Mini Heights and nothing else */
 html.watch .plates,html.watch .plate{pointer-events:none}
 html.face body{display:none}
 /* LIVE (?live, THE LIVE CHARM): one canvas on nothing, over the charm on Tria's page */
@@ -257,10 +257,6 @@ html.live body > :not(#live){display:none!important}
   background:color-mix(in srgb,var(--c,#86949a) 16%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#86949a) 55%,transparent)}
 .plates.dark .plate span{background:color-mix(in srgb,var(--c,#86949a) 26%,#14212a)}
 .plate span:empty{display:none}
-html.watch .plate{gap:7px}
-html.watch .plate b{font-size:clamp(.95rem,calc(var(--u,1.3px)*11.5),1.4rem)}
-/* on a profile the place has no ring round it (Zoe, 2027-01-01), only its words */
-html.watch .plate span{font-size:clamp(.64rem,calc(var(--u,1.3px)*7.2),.8rem);padding:0 .25em;background:none;box-shadow:none}
 
 /* TRIA'S TOAST: the ink pill over the foot */
 .toast{position:fixed;left:50%;bottom:calc(172px + env(safe-area-inset-bottom,0px));transform:translate(-50%,.8rem);z-index:50;width:max-content;
@@ -7402,8 +7398,8 @@ function layout() {
   NMIN = 1; NMAX = Math.round((base + 1) * dpr);
   const CITY = Math.max(Math.ceil(dpr * 1.2), Math.round(base * dpr * 0.67));
   // watching, about a visit's own distance (Zoe: "zoom out the view a bit"; it was 1.6 art px a point)
-  // (a pinned home: whole art pixels, as near as they come to the home and its slab filling the card top to bottom)
-  const N = ONEHOME ? Math.max(1, Math.round(H * dpr / RH)) : WATCH ? Math.max(1, Math.round(dpr * 1.25)) : scene === 'room' ? NDEF : scene === 'inside' ? Math.round(insidePX() * dpr) : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
+  // (a pinned home: whole art pixels, the home filling the card top to bottom, at most ten of its ceiling past the edge)
+  const N = ONEHOME ? Math.max(1, Math.floor(H * dpr / (IH - 10))) : WATCH ? Math.max(1, Math.round(dpr * 1.25)) : scene === 'room' ? NDEF : scene === 'inside' ? Math.round(insidePX() * dpr) : Math.max(NMIN, Math.min(NMAX, zoomN || CITY));
   PX = N / dpr;
   BW = Math.ceil(W / PX); BH = Math.ceil(H / PX);
   cv.width = BW; cv.height = BH; off.width = BW; off.height = BH; glowCv.width = BW; glowCv.height = BH; relCv.width = BW; relCv.height = BH;
@@ -11085,6 +11081,7 @@ function drawInside() {
     // a home just done up, or just come back to: sparkles across it
     if (i === mine && IN.cheer >= 0) for (let k = 0; k < 6; k++) { const age = IN.cheer - k * 0.14; if (age > 0 && age < 0.6) drawSparkles(ctx, G.x0 + G.ox + G.iw * (0.1 + hash(k, 1, 989) * 0.8), y + 14 + hash(k, 2, 989) * 52, age, 0.6, hueOf(A.r)); }
     ctx.restore();
+    if (ONEHOME) { if (y > 0) ctx.drawImage(ctx.canvas, 0, y + 1, BW, 1, 0, 0, BW, y + 1); continue; }   // just the apartment, and no roof over it
     // THE SLAB is the name plate (redrawn 2027-01-01, Zoe: "a much prettier design for the name and apt labels"): a beam
     // in a breath of their own colour, white by day and slate after dark, its top edge catching the light and its foot in
     // shade, and a round porch lamp at its end, lit and haloed in their colour while they are in. paintPlates sets the type
@@ -11129,21 +11126,22 @@ function paintLift(G) {
   const i = IN.ride && IN.stop != null ? IN.stop : IN.at; if (i >= 0) { if (+liftIn.value !== G.n - i) liftIn.value = G.n - i; sayLift(i); }
 }
 function paintPlates(G, seen, dark) {
+  if (ONEHOME) return;   // on a profile, just the apartment (Zoe, 2027-01-01)
   while (IN.labels.length < seen.length) { const el = document.createElement('button'); el.type = 'button'; el.className = 'plate'; el.innerHTML = '<b></b><span></span>'; el.addEventListener('click', () => { const r = residents.find(q => q.id === el.dataset.id); if (r) askHome(r); }); plates.appendChild(el); IN.labels.push(el); }
   plates.classList.toggle('dark', dark);
   IN.labels.forEach((el, k) => {
     const s = seen[k]; if (!s) { el.hidden = true; return; }
-    const [, A, y] = s, p = places.get(A.r.id), name = ONEHOME ? `${nameOf(A.r)}’s home` : nameOf(A.r), room = ONEHOME ? LOTS[0].name : p ? aptName(p) : '', was = name + '|' + room;
+    const [, A, y] = s, p = places.get(A.r.id), name = nameOf(A.r), room = p ? aptName(p) : '', was = name + '|' + room;
     el.hidden = false;
     if (el.dataset.say !== was) { el.dataset.say = was; el.firstChild.textContent = name; el.lastChild.textContent = room; }
     el.dataset.id = A.r.id;
     el.style.setProperty('--u', PX + 'px'); el.style.setProperty('--c', A.r.on || A.r.id === me.id ? hueOf(A.r) : '#86949a');
-    if (!ONEHOME) { const all = A.r.id === me.id ? `Your home, ${room}. Decorate` : `${name}, ${room}, ${A.r.on === false ? 'lights off' : 'lights on'}`; if (el.all !== all) { el.all = all; el.setAttribute('aria-label', all); } }
+    { const all = A.r.id === me.id ? `Your home, ${room}. Decorate` : `${name}, ${room}, ${A.r.on === false ? 'lights off' : 'lights on'}`; if (el.all !== all) { el.all = all; el.setAttribute('aria-label', all); } }
     el.style.width = (G.W - 14) * PX + 'px'; el.style.height = (RH - IH) * PX + 'px'; el.style.transform = `translate(${(G.x0 + 13) * PX}px,${(y + IH) * PX}px)`;
   });
   // who you're passing, beside the lift while your finger runs it
   const D = IN.drag && IN.drag.lift, r = D ? homesIn()[IN.at] : null;
-  if (!ONEHOME) paintLift(G);
+  paintLift(G);
   prompt.hidden = !D; prompt.classList.toggle('ride', !!D);
   if (D) { const say = r ? `${esc(nameOf(r))}<span>${esc(aptName(places.get(r.id)))}</span>` : 'Lobby'; if (prompt.laid !== say) { prompt.laid = say; prompt.innerHTML = say; } prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
   // at your own door, the pad offers to do it up, with the way out beside it (Zoe, 2027-01-01: "go outside button next to
@@ -19143,10 +19141,9 @@ function parkWatch(off) {
 /* ════ THE PINNED HOME (2027-01-01, `?home`) ════
    A profile's pin of somebody's home (app.js's wireHomePin). It is Mini Heights itself, one storey of it: `drawInside`
    and `stepHome` with the card for a screen, so the home is as it is in the tower, the hour and the weather in its
-   windows, what moves moving, its person and their Kin at home in it or asleep with the lights off, and its slab the
-   name plate. Nothing here is drawn apart from the tower, so a change there is a change here. No city is made: in by
-   `{tria: home, who, still}`, out `{cd: live}` once the home is whole. Under a storey's height left over, the roof or the
-   slab above shows. Nobody is `me` here, your own home too, so it is drawn as anyone sees it */
+   windows, what moves moving, its person and their Kin at home in it or asleep with the lights off. No name plate (Zoe,
+   the same day: "remove this on profiles, just the apt is enough"). Nothing here is drawn apart from the tower, so a change there is a change here. No city is made: in by
+   `{tria: home, who, still}`, out `{cd: live}` once the home is whole.  Nobody is `me` here, your own home too, so it is drawn as anyone sees it */
 let storey = null;                         // { r, still, live, hi }
 function storeyStart(m) {
   const w = m.who; if (storey || !w || typeof w !== 'object' || !w.mini || typeof w.mini !== 'object') return;
@@ -19155,14 +19152,15 @@ function storeyStart(m) {
   const r = { id: String(w.id), name: String(w.name || ''), username: '', friend: true, mini: w.mini, kin: obj(w.kin), room: obj(w.room), on: w.on !== false, ink: typeof w.ink === 'string' ? w.ink : null };
   residents = [r]; settle();
   storey = { r, still: typeof m.still === 'string' ? m.still : '', live: false, hi: -1 };
-  scene = 'inside'; IN.decor = ''; plates.hidden = false;
+  scene = 'inside'; IN.decor = '';
   layout();
 }
 function stepStorey(dt) {
   if (!storey) return;
   const G = inGeo(), A = roomOf(storey.r, G);
-  // the foot of the card is the foot of the slab; on a card too short for both, a sliver of ceiling goes, never the name
-  IN.y = ROOF_H - (BH - RH + 1); IN.moving = false;
+  // the foot of the card is the foot of the floor; on a card a little too short, a sliver of ceiling goes,
+  // and on one a little too tall, the top of its wall goes on up (drawInside)
+  IN.y = ROOF_H - (BH - IH); IN.moving = false;
   stepHome(A, G, dt, false);
   if (!storey.live && A.H && !A.stale) {
     A.fade = 1; storey.live = true; draw();
@@ -19182,12 +19180,14 @@ function storeyTap() {
 }
 /* ITS STILL, as keepWatch's: a picture of the card for Tria to lay in at once next time. The last STILLS of them */
 const STILL_AT = 'triacity.pin.', STILLS = 6;
+// (the ones from before 2027-01-01's v1814 have the name plate on them: gone as any of the city's frames opens)
+try { for (const k of Object.keys(localStorage)) if (k.startsWith(STILL_AT) && JSON.parse(localStorage.getItem(k)).v !== 2) localStorage.removeItem(k); } catch { /* private */ }
 function keepStorey() {
   if (!storey || !storey.live || !storey.still.startsWith(STILL_AT)) return;
   try {
     const kept = Object.keys(localStorage).filter(k => k.startsWith(STILL_AT) && k !== storey.still).map(k => { let at = 0; try { at = +JSON.parse(localStorage.getItem(k)).at || 0; } catch { /* not ours */ } return [k, at]; }).sort((a, b) => b[1] - a[1]);
     for (const [k] of kept.slice(STILLS - 1)) localStorage.removeItem(k);
-    localStorage.setItem(storey.still, JSON.stringify({ w: BW * PX, h: BH * PX, at: Date.now(), still: cv.toDataURL() }));
+    localStorage.setItem(storey.still, JSON.stringify({ v: 2, w: BW * PX, h: BH * PX, at: Date.now(), still: cv.toDataURL() }));
   } catch { /* full */ }
 }
 window.addEventListener('message', (e) => {

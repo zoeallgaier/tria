@@ -38,10 +38,9 @@ Zoe: "I want a much prettier design for the name and apt labels below on both th
 slab under each home (`SLAB`, 18 art pixels, was 15) is a beam in a breath of its person's colour, a lit top edge and a
 shaded foot, slate after dark. At its end a round porch lamp, lit and haloed while they are in, grey when they aren't.
 The name is Tria's serif italic (`--font-title`), the room a small enamel plaque in their colour. `drawInside` paints
-the beam and the lamp; `paintPlates` sets the type, sized by the art (`--u`, one art pixel; `--c`, their colour). The
-card on a profile is the same code, a touch smaller so a long name keeps its "home". There the place
-is only its words, no plaque and no ring (Zoe, the same day: "get rid of the outline on the pinned profile apartment
-labels"); in the tower the room numbers keep theirs.
+the beam and the lamp; `paintPlates` sets the type, sized by the art (`--u`, one art pixel; `--c`, their colour). A
+pinned home on a profile had one too, until Zoe took it off the same day ("remove this on profiles, just the apt is
+enough").
 
 ## Your home, pinned to your profile (2027-01-01)
 
@@ -52,7 +51,8 @@ like the mini city one on circle".
   city only asks (`{cd: pinhome, on}`); Tria writes it (`pinHomeFromCity`) and answers `{tria: pinned, can, on}` at once
   and again once it has saved or hasn't, so the pill never says what isn't so.
 - **The card** is the city's `?home` (`ONEHOME`, `storeyStart`, `stepStorey`): one storey of Mini Heights, drawn by
-  `drawInside` itself with no city made, so a change to the homes is a change to the card. They wave hello once.
+  `drawInside` itself with no city made, so a change to the homes is a change to the card. They wave hello once. Just the
+  apartment, edge to edge: no name plate, no roof over it, up to ten art pixels of ceiling past the top of a card.
 - **A tap** goes to that home in Mini Heights if it is yours or a friend's. Anyone else's isn't in your tower, so they
   wave instead (`{tria: tap}`).
 - Its still is `triacity.pin.<id>` in localStorage, the last six kept. The rest is in [profiles.md](profiles.md).
