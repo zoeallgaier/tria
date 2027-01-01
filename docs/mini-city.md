@@ -18,7 +18,7 @@ apartment in such a way similar but with mini city's existing look and feel". Th
 tower cut open from the front (`scene === 'inside'`, `goInside`, `drawInside`): the
 roof garden, a home a storey from the first resident's down, the lobby. In by A at
 Mini Heights' door (**Go in**), **Go inside** on its card, or the house in the bar; the
-back disc and Escape are the city again.
+back disc, Escape and the lobby (below) are the city again.
 
 **From Tiny Tower**: one named floor a storey in a side cutaway, a lift you run by hand
 with someone riding in it, decor you choose. **Left out on purpose**: coins, stock,
@@ -38,7 +38,10 @@ marks, built, and taken out the same day ("no balcony"): don't bring it back.
   order they joined Tria, numbered from 1. Someone moving in only shifts the ones who
   joined after. Kept on the phone (`triacity.homed`) so it is right before the account
   answers; with nobody known (signed out) everyone has one. `resettle` keeps you beside
-  who you were beside. The city's count is the same number.
+  who you were beside. **Two counts, two words** (Zoe, 2027-01-01: "say the full mini
+  city resident count outside the building but 29 inside residents", "citizens/residents"):
+  over the city it is everyone, **citizens**; inside Mini Heights it is the homes lived in,
+  **residents** (`setTitle`).
 - **Lights on** (Tria today or yesterday): up and wandering, their Kin with them.
   **Lights off**: in bed, chin at the sheet, the duvet drawn again over them, the room
   dim, their face a little over the dusk so a sleeper of any colour can be seen.
@@ -52,6 +55,13 @@ marks, built, and taken out the same day ("no balcony"): don't bring it back.
 - **The house in the bar** (`goMine`) goes home from anywhere, and once you are there
   opens the Home maker, as the **Decorate** pill does. One Decorate on the screen at a
   time: your own card only has it when the pill isn't up.
+- **The lobby is the way out** (Zoe, 2027-01-01: "lobby should take you back outside";
+  `takeOutside`): a tap on it or its landing, the lift let go there, or **Go outside**,
+  which is beside Decorate at your own door (Zoe, the same day: "go outside button next to
+  decorate") and alone in the pad at the lobby. The lift goes down if it has to, your Mini
+  runs to the portal, its doors open (`stepOutside`, `drawLeaving`), and you are at the
+  tower's door in the square. Only scrolled down to, it waits to be asked. A finger on the
+  tower calls it off. Reduce Motion goes straight out.
 - **A big Kin stands beside its person** (`KIN_WIDE`, 34 wide), never over them or over
   the bed.
 - It opens again where you were after a profile or a chat, for half an hour
@@ -94,6 +104,26 @@ clean organization"), and these are the rules it came out with:
   you down at your own door. Lights is shown as evening.
 - **The chips** of all three makers keep the one that is on in view and inside the
   gutter (`chipIn`).
+
+### What moves (2027-01-01)
+
+Zoe: "do a comprehensive microanimations sweep: a bunch of cute fun ones you feel
+confident doing". Mini Heights, its lift and the three makers; the street was not touched.
+
+- **The homes**: a row in `LIVES` a thing (fish swim, a fire burns, a clock's hands go, a
+  lava lamp, steam over the stove, a record turning, what is hung or potted swaying).
+  Painted over the kept picture ten times a second (`liveLayer`, `LIVE_FPS`), never baked
+  in and never modelled again; what stands in front is cut out of the layer. `less` is the
+  part a model leaves out so that it can move. A new thing that moves is a row there.
+- **People use what they have** (`USES`, `ACTIVE`): someone up plays the piano, cooks, or
+  sits down with the television, and a Kin runs over when you come home.
+- **The lift**: doors that part, a settle as it lands, and a cheer on Done.
+- **The Home maker** (`HM_FX`, `HM_WIPE`, `hmPlayFx`): a thing added drops and lands in
+  dust, a swap squeezes across, a turn flips, one taken out goes in a puff, a new wall or
+  floor is rolled on from the side.
+- **The makers' controls** (`.pop`, `POPS`): what you tapped springs, once, under half a
+  second, though its pane is painted again.
+- None of it under Reduce Motion, where every picture is whole and still.
 
 Checked headless in WebKit at four sizes, by day, dusk and night, and every flow above
 driven. 41 homes scrolled end to end draw at about 19ms a frame.
@@ -179,6 +209,11 @@ Checked headless: every style in six poses with every hat and dye, none threw;
 the 26 before them the same pixel for pixel.
 
 ## The pill header (2026-12-28)
+
+**One pill since 2027-01-01** (Zoe: "make the mini city and top icons one large pill
+instead of 2"): the crumb and `.tops` share one glass capsule the width of the bar
+(`.full`, once you have a Mini; before that there are no icons and it is only as wide as
+its words). Nothing in it moved. Below, two.
 
 Zoe: "lets go back to the pill headers for mini city". The city's bar has no
 band, so the city runs to the top of the screen, and it is two glass capsules,
@@ -536,13 +571,24 @@ and shrinks as the keys come up. The same day (Zoe: "make the mini smaller and m
 header is a better size") it went from three times its size, cut at the hips, to twice, whole, and the profile's info
 came back small beside it (`.nb-who`): name, @handle and pronouns, the stat line, the bio in one line. `--nb-air` (10px) is
 the room under it all, over the line (Zoe: "fix up bottom header padding"), and the Mini has 10px more on each side
-(`.nb-mini`, Zoe: "give the minis more side padding"). No faces beside the messages. Their profile is
-an icon in the panel's top right (`.nb-profile`), then the DM as the chat page draws it (`threadHtml`,
+(`.nb-mini`, Zoe: "give the minis more side padding"). No faces beside the messages.
+**Two tabs under that head since 2027-01-01, their posts and your messages** (Zoe: "when tapping a mini, lets use
+the same header but fill it with a persons profile feed with the tab filters", then "use the tab filters differently,
+all posts and the other tab should be messages so a user can swipe between when on mini city instead of icons", then
+"icons for the tabs pls"). The profile's own strip (`.nb-tabs`, `wireProfileTabs` with its `sheet` argument), the All
+mark and the Chats mark, tapped or swiped; it opens on Posts. **Posts** is their profile's own set (`profilePosts`,
+so the private and blocked rules are the profile's), full cards, `NEIGHBOUR_MAX` (30) then See all. **Messages** is the
+DM below, and only there is it marked read and the message bar up; words half written wait out a swipe to Posts. A
+drag to the right that starts on a bubble goes back to Posts, one to the left replies (`leftOnly`). Each tab keeps
+where you were. The name and what is under it are the way to their profile, with a chevron; the corner icon
+(`.nb-profile`) is gone. Signed out there are posts and no strip. **Menus open over the city's sheets** (`holds` on
+`openSheet`): until then a card's •••, its repost and a held message did nothing in here, since a second sheet was
+refused. The DM is as the chat page draws it (`threadHtml`,
 `patchThread`, `wireMessages`, its `.chat-head` hidden; their bubbles `--surface-2`, since a bubble's
 `--surface` is the sheet's own panel, Zoe 2026-12-12: "the other persons chats on mini menus are falling into the
 background", "use normal tokens"), and the chat page's message bar (`mountPostBar` in chat
 mode) at the foot, over the pad and button. A send goes into your DM in Messages; with no DM yet the first send
-calls `start_direct_chat`, so saying hi and leaving makes no empty chat. The sheet takes `chatLive` while open and
+calls `start_direct_chat`, so saying hi, or reading their posts, makes no empty chat. The sheet takes `chatLive` while open and
 gives it back. The bar only where `canMessage` allows; a pending request shows Open the request. Outside Tria, and
 on your own Mini, `showResident`'s card stays as below.
 

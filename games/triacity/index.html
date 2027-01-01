@@ -65,18 +65,21 @@ html.live body > :not(#live){display:none!important}
 .bar-stats b{font-weight:700;color:var(--text)}
 .bar-stats b.you{color:var(--heart)}
 /* OVER THE CITY, PILLS (2026-12-28, Zoe: "lets go back to the pill headers for mini city"): no band, the city runs to the
-   top of the screen, and the bar is two glass capsules at one height (52). THE CRUMB on the left is the back, a soft
-   round inset, with the name in the title face over the residents; .tops on the right is My Mini and My Kin. (It wore
-   the regular header's band for a day, 2026-12-27.) The bar's height and edges are the makers' bar's and .tops is
-   .mk-seg's box, so the two icons sit exactly where the makers' switch has them: change one, change the other. */
+   top of the screen. ONE PILL since 2027-01-01 (Zoe: "make the mini city and top icons one large pill instead of 2"), 52
+   tall and as wide as the phone: the back, a soft round inset, the name in the title face over the residents, and at its
+   end .tops, My Mini, My Kin and My home. With no home yet there are no icons and it is as wide as its words. The bar's
+   height and edges are the makers' bar's and .tops ends where .mk-seg does, so the icons sit exactly where the makers'
+   switch has them: change one, change the other. */
 .app > .bar::before{content:none}
-.app > .bar{height:calc(env(safe-area-inset-top,0px) + 66px);grid-template-columns:minmax(0,1fr) auto;column-gap:8px}
+.app > .bar{height:calc(env(safe-area-inset-top,0px) + 66px);grid-template-columns:minmax(0,1fr)}
 /* AN IPHONE DUO'S CLOCK AND CAMERA stand in a column down one side (2026-12-29): the city runs on under them, edge to
    edge, and what you press or read up there keeps clear. The makers are paper, so the whole of one steps in. The pad
    stays in the corners, which that column leaves empty. Both insets are 0 on every other phone */
 .app > .bar,.maker{border:0 solid transparent;border-left-width:env(safe-area-inset-left,0px);border-right-width:env(safe-area-inset-right,0px)}
-.crumb,.sky,.tops,.mk-seg{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
+.crumb,.sky,.mk-seg{background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
 .crumb{justify-self:start;min-width:0;max-width:100%;display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 5px;border-radius:999px}
+.crumb.full{justify-self:stretch;max-width:520px;padding-right:4px}
+.crumb .bar-mid{flex:1 1 auto}
 .crumb-back{flex:none;position:relative;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;cursor:pointer;color:var(--text);
   background:color-mix(in srgb,var(--text) 9%,transparent);transition:transform var(--dur-quick) var(--ease),background var(--dur-quick) var(--ease)}
 .crumb-back::after{content:"";position:absolute;inset:-6px}
@@ -84,11 +87,12 @@ html.live body > :not(#live){display:none!important}
 .crumb-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app > .bar .bar-mid{min-width:0;align-items:flex-start;text-align:left;gap:0}
 .app > .bar .bar-title{font:italic 400 1.42rem/1.05 var(--font-title,'Instrument Serif',Georgia,serif);letter-spacing:.005em}
+@media (max-width:360px){.crumb{gap:7px}.app > .bar .bar-title{font-size:1.16rem}}
 .app > .bar .bar-stats{gap:0;max-width:100%;justify-content:flex-start;line-height:1.3;font-size:.76rem}
 .app > .bar .bar-stats:empty{display:none}
 .sky{grid-column:3;justify-self:end;display:flex;align-items:center;gap:5px;height:52px;min-width:52px;padding:0 13px 0 11px;border-radius:999px;cursor:pointer;color:var(--text);
   font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums;transition:transform var(--dur-quick) var(--ease)}
-.tops{display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
+.tops{flex:none;display:flex;align-items:center;gap:2px}
 .tops[hidden]{display:none}
 .top-b{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;color:var(--text);transition:transform var(--dur-quick) var(--ease)}
 .top-b:active{transform:scale(.9);background:color-mix(in srgb,var(--text) 9%,transparent)}
@@ -182,6 +186,7 @@ html.live body > :not(#live){display:none!important}
 .pad.one .dpad,.pad.one .act{display:none}
 .pad.in .mid{min-height:50px;justify-content:center}
 .pad.in .mid .pill{flex:0 1 220px}
+.pad.in .mid .pill + .pill,.pad.in .mid .pill:has(+ .pill){flex-basis:168px}
 .dpad{grid-area:dpad;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
   background:var(--glass-bg);border:var(--glass-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
 .dpad svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--muted);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--dur-quick) var(--ease)}
@@ -550,6 +555,33 @@ html.live body > :not(#live){display:none!important}
 .mk-foot .pill:disabled{opacity:.38;cursor:default}
 @media (min-width:760px){#homeMaker .mk-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.hm-looks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+/* ════ A TAP ANSWERS (2027-01-01, the microanimations sweep): what you tapped in a maker springs, and keeps its spring
+   though the pane under it is drawn again (`.pop`, taps.js). A tab you land on does its own little thing: what stands
+   bounces, what hangs swings, a roller rolls. Each once, under half a second, and none of it under Reduce Motion */
+@media (prefers-reduced-motion: no-preference){
+  .pop.opt .opt-pic,.pop.fit canvas{animation:tap-pop .36s var(--ease)}
+  .pop.cr-sw i{animation:tap-blip .32s var(--ease)}
+  .pop.part{animation:tap-chip .26s var(--ease)}
+  .pop.ic svg,.pop.hm-act svg,.pop.top-b svg{animation:tap-pop .36s var(--ease)}
+  .pop[data-foot="undo"] svg{animation:tap-undo .36s var(--ease)}
+  .pop[data-act="flip"] svg{animation:tap-flip .34s var(--ease)}
+  .pop[data-do="home"] svg{animation:tap-house .42s var(--ease);transform-origin:50% 90%}
+  .tab.pop svg{animation:tap-hop .42s var(--ease);transform-origin:50% 95%}
+  #homeMaker .tab.pop[data-tab="room"] svg{animation-name:tap-roll;transform-origin:50% 50%}
+  #homeMaker .tab.pop[data-tab="decor"] svg{animation-name:tap-swing;transform-origin:50% 92%}
+  #homeMaker .tab.pop[data-tab="looks"] svg{animation-name:tap-pop}
+  .maker.instant .mk-seg [aria-selected="true"] svg{animation:tap-hop .42s .08s var(--ease) backwards;transform-origin:50% 95%}
+}
+@keyframes tap-pop{30%{transform:scale(.86)}62%{transform:scale(1.1)}82%{transform:scale(.98)}}
+@keyframes tap-blip{30%{transform:scale(.8)}65%{transform:scale(1.14)}}
+@keyframes tap-chip{40%{transform:scale(1.06)}}
+@keyframes tap-hop{18%{transform:scale(1.12,.82)}46%{transform:translateY(-5px) scale(.94,1.08)}72%{transform:scale(1.08,.9)}86%{transform:scale(.98,1.03)}}
+@keyframes tap-house{18%{transform:scale(1.1,.84)}44%{transform:translateY(-5px) scale(.95,1.07)}68%{transform:scale(1.1,.88)}84%{transform:scale(.98,1.03)}}
+@keyframes tap-roll{30%{transform:translateY(-4px)}65%{transform:translateY(4px)}}
+@keyframes tap-swing{20%{transform:rotate(-13deg)}48%{transform:rotate(10deg)}74%{transform:rotate(-5deg)}}
+@keyframes tap-undo{35%{transform:rotate(-50deg) scale(.92)}70%{transform:rotate(9deg)}}
+@keyframes tap-flip{50%{transform:scaleX(-1)}}
+
 /* THE SPLASH while the city builds: Tria's own boot splash (.splash-t in Tria's app.css), the wordmark
    alone at its size, so the way in from Tria's splash is one unbroken picture. Keep equal. */
 .loading{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg);transition:opacity .3s var(--ease-soft)}
@@ -580,8 +612,8 @@ html.live body > :not(#live){display:none!important}
     <div class="crumb">
       <button class="crumb-back" id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
       <div class="bar-mid"><h1 class="bar-title" id="title">Mini City</h1><p class="bar-stats" id="reads"></p></div>
+      <div class="tops" id="tops" hidden></div>
     </div>
-    <div class="tops" id="tops" hidden></div>
   </header>
   <div class="ctip" id="kinTip" hidden></div>
   <div class="stage" id="stage"></div>
@@ -9390,8 +9422,9 @@ function skyGlyph() {
 }
 function setTitle() {
   $('#title').textContent = scene === 'inside' ? LOTS[0].name : 'Mini City';
-  const lived = lotsNow[0] ? lotsNow[0].people.length : residents.length;
-  $('#reads').innerHTML = `<span><b>${lived}</b> ${lived === 1 ? 'resident' : 'residents'}</span>`;
+  // outside, everyone in the city is a citizen; inside, who lives in the tower is a resident (Zoe, 2027-01-01)
+  const inside = scene === 'inside', lived = inside && lotsNow[0] ? lotsNow[0].people.length : residents.length;
+  $('#reads').innerHTML = `<span><b>${lived}</b> ${(inside ? 'resident' : 'citizen') + (lived === 1 ? '' : 's')}</span>`;
 }
 // the weather's card: what it is, whose sky, and the switch between yours and Salt Lake City's
 function wxCard() {
@@ -9495,8 +9528,8 @@ function setDock() {
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
   const tops = $('#tops');
   const inside = scene === 'inside';
-  mid.innerHTML = home ? (atHome() ? `<button class="pill go" type="button" data-do="decorate">Decorate</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
-  tops.hidden = !home;
+  mid.innerHTML = home ? (atHome() ? `<button class="pill go" type="button" data-do="decorate">Decorate</button><button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
+  tops.hidden = !home; tops.parentNode.classList.toggle('full', !!home);
   tops.innerHTML = home ? `<button class="top-b" type="button" data-do="mini" aria-label="My Mini">${ICON_PERSON}</button><button class="top-b" type="button" data-do="kin" aria-label="${home.kin && home.kin.list && home.kin.list.length ? 'My Kin' : 'Meet a Kin'}">${ICON_DOG}</button><button class="top-b" type="button" data-do="home" aria-label="My home">${ICON_HOUSE}</button>` : '';
   $('#pad').classList.toggle('one', !home || inside); $('#pad').classList.toggle('in', !!home && inside);
 }
@@ -9508,6 +9541,7 @@ const dockClick = (e) => {
   else if (k === 'kin') openKinMaker();
   else if (k === 'home') goMine();
   else if (k === 'decorate') openHomeMaker();
+  else if (k === 'outside') takeOutside();
 };
 $('#mid').addEventListener('click', dockClick);
 $('#tops').addEventListener('click', dockClick);
@@ -9705,6 +9739,7 @@ const inkOf = (c, set, hue) => c || yoursIn(set, hue);
 
 /* —— THE GOODS —— */
 const GOODS = {};
+let LESS = false;                          // a piece made without the part of it that moves (`LIVES`)
 const good = (id, n, part, at, size, c, c2, m, more) => { GOODS[id] = { id, n, part, at, w: size[0], d: size[1], z: size[2], c, c2, m, ...more }; };
 const inB = (x, y, z, x0, x1, y0, y1, z0, z1) => x >= x0 && x < x1 && y >= y0 && y < y1 && z >= z0 && z < z1;
 const rr = (x, z, cx, cz, hx, hz, r) => rrIn(x, z, cx, cz, hx, hz, r) > 0;              // a rounded panel, from the front
@@ -9805,7 +9840,7 @@ good('desk', 'Desk', 'tables', 'floor', [42, 14, 42], ['Screen', 'fab', ''], WOO
   if (inB(x, y, z, -12, 1, -5, -2, 20, 21.4)) return mod(x, 2) < 1 ? 'pearl@4' : 'pearl@2';
   if (hyp(x - 8, y + 5) < 2 && z < 24.5) return z > 23.5 && hyp(x - 8, y + 5) < 1.2 ? 'bark@1' : A;
   if (hyp(x - 15, y + 7) < 2.2 && z < 24) return 'pearl'; return x > 11 && x < 19 && z > 23 && z < 33 && hyp(x - 15, z - 28, y + 7) < 4.4 - hash(Math.floor(x), Math.floor(z), 938) * 1.6 ? 'sprout~' : null;
-});
+}, { own: 1 });
 good('studio', 'Drawing desk', 'tables', 'floor', [40, 14, 42], ['Lamp', 'fab', ''], WOOD('Wood', '#e2c9a0'), (A, B) => (x, y, z) => {
   const ax = Math.abs(x);
   if (z < 20) return y < -2 && y > -12 && (Math.abs(ax - 15 - (18 - z) * 0.18) < 1.1 || Math.abs(ax - 15 + (18 - z) * 0.18) < 1.1 || (ax < 15 && z > 6 && z < 8 && y < -9)) ? B : null;
@@ -9953,7 +9988,7 @@ good('tv', 'TV', 'play', 'floor', [44, 12, 42], ['Show', 'fab', ''], WOOD('Cabin
   if (ax < 5 && z < 18 && y < -5 && y > -8) return 'chrome'; if (hyp(x - 19, y + 5) < 1.8 && z < 19) return 'gold@3'; if (hyp(x - 19, y + 5, z - 21) < 2.4) return 'sprout~';
   if (y > -5 || y < -8 || !rr(x, z, -1, 29, 16.5, 11, 2)) return null; if (!rr(x, z, -1, 29, 15.2, 9.6, 1.4)) return 'chrome@0';
   const q = hyp(x - 5, z - 32); return q < 4 ? 'gold@4!' : z < 24 + vnoise((x + 40) / 5, 2, 931) * 7 ? A + '@1!' : z < 27 + vnoise((x + 40) / 7, 5, 930) * 7 ? A + '@3!' : 'blush@4!';
-}, { low: 0 });
+}, { low: 0, own: 1 });
 good('arcade', 'Arcade cabinet', 'play', 'floor', [26, 18, 56], ['Cabinet', 'fab', ''], ['Stripe', 'fab', '#f4e04a'], (A, B) => (x, y, z) => {
   const ax = Math.abs(x), fr = z < 22 ? -2 : z < 27 ? 0 : z < 46 ? -8 - (z - 27) * 0.1 : -4; if (ax > 12 || y > fr || z > 55) return null;
   if (ax > 10.6) return Math.abs(z - 12 - (y + 18) * 0.6) < 3 ? B : A;
@@ -9961,7 +9996,7 @@ good('arcade', 'Arcade cabinet', 'play', 'floor', [26, 18, 56], ['Cabinet', 'fab
   if (z > 27) { if (y < fr - 1.4) return 'chrome@0'; if (!rr(x, z, 0, 36.5, 9, 8, 1.5)) return 'chrome@0'; const X = Math.floor(x + 9), Z = Math.floor(z - 28); return (Z === 13 && X % 3 === 1) || (Z === 10 && X % 3 === 0 && X > 3) ? 'blush@4!' : Z === 2 && X > 6 && X < 11 ? 'gold@4!' : Z > 3 && Z < 7 && X === 8 ? 'tria@4!' : 'solar@1='; }
   if (z > 22) return z > 26 && hyp(x + 5, y + 4) < 1.2 ? 'ember@3' : z > 26 && (hyp(x - 3, y + 4) < 1.3 || hyp(x - 6.4, y + 5) < 1.3) ? B + '@4' : 'chrome@1';
   if (hyp(x + 5, y + 4, z - 29) < 2) return 'ember~+'; return rr(x, z, 0, 9, 5, 5, 1) && y > fr - 1 ? 'chrome@0' : A;
-});
+}, { own: 1 });
 good('piano', 'Piano', 'play', 'floor', [46, 15, 44], ['Stool', 'fab', ''], WOOD('Wood', '#3b2c27'), (A, B) => (x, y, z) => {
   const ax = Math.abs(x); if (y > -4) { if (ax < 8 && z < 11) return z > 8 ? A + '+' : ax > 5.5 ? B : null; if (ax < 21 && ax > 19 && z < 15) return B; }
   if (y < -9) { if (z < 34) return ax < 21 ? (z > 32 ? B + '+' : z > 20 && y > -10.2 && rr(x, z, 0, 26, 7, 4.4, 0.6) ? (mod(z, 2.4) < 0.9 && ax < 5.5 ? 'chrome@1' : ax < 0.5 ? 'cream@2' : 'cream@4') : rr(ax, z, 13.6, 25, 5.4, 5.6, 1) && y > -10.2 ? B + '+' : B) : null; if (hyp(x + 14, y + 12) < 2 && z < 38) return 'gold@3'; if (hyp(x + 14, y + 12, z - 40) < 2.6) return 'gold@4!'; return inB(x, y, z, 6, 16, -13, -11, 34, 41) ? (inB(x, y, z, 7, 15, -13, -10, 35, 40) ? 'aero@3' : 'gold@3') : null; }
@@ -9984,10 +10019,10 @@ good('scope', 'Telescope', 'play', 'floor', [26, 14, 46], ['Tube', 'fab', ''], W
 good('tank', 'Fish tank', 'play', 'floor', [34, 12, 42], ['Coral', 'fab', ''], WOOD('Stand'), (A, B) => (x, y, z) => {
   const ax = Math.abs(x); if (ax > 16) return null; if (z < 16) return z < 2 ? (ax < 14 ? B + '-' : null) : z > 14 ? B + '+' : ax < 0.6 ? B + '-' : hyp(ax - 3, z - 9) < 1 && y > -1.2 ? 'gold@4' : rr(ax, z, 8, 8, 6, 4.6, 1) ? B : B + '-';
   if (z > 37) return z < 40 ? 'chrome@1' : null; if (ax > 15.2) return 'aero@4';
-  if (y > -1.2) { for (const [fx, fz, m, s] of [[-7, 31, 'gold@4!', 1], [6, 27, 'ember@4!', -1], [1, 33, 'pearl@4!', 1]]) { const X = (x - fx) * s; if (hyp(X * 0.66, z - fz) < 1.7 || (X < -2 && X > -4.4 && Math.abs(z - fz) < -X - 1.2)) return X > 1 && Math.abs(z - fz - 0.4) < 0.5 ? 'solar@0' : m; }
+  if (y > -1.2) { if (!LESS) for (const [fx, fz, m, s] of [[-7, 31, 'gold@4!', 1], [6, 27, 'ember@4!', -1], [1, 33, 'pearl@4!', 1]]) { const X = (x - fx) * s; if (hyp(X * 0.66, z - fz) < 1.7 || (X < -2 && X > -4.4 && Math.abs(z - fz) < -X - 1.2)) return X > 1 && Math.abs(z - fz - 0.4) < 0.5 ? 'solar@0' : m; }
     if (z < 18.4) return hash(Math.floor(x), Math.floor(z), 943) > 0.7 ? 'cream@3' : 'cream@4'; if (hyp(x - 10, z - 20) < 4 && mod(x + z, 3) < 1.7) return A + '@4!'; if (hyp(x + 2, (z - 18) * 1.3) < 4) return 'chrome@2'; const k = Math.floor(x / 2); if (x < -5 && hash(k, 0, 943) > 0.45 && z < 19 + hash(k, 1, 943) * 12) return 'mint@3!'; if (mod(Math.floor(x), 9) === 4 && mod(z, 7) < 1) return 'aero@4!'; }
   return z > 35.4 ? 'aero@4!' : z > 27 ? 'aero@3!' : 'aero@2!';
-});
+}, { own: 1 });
 good('sewing', 'Sewing table', 'play', 'floor', [38, 13, 40], ['Fabric', 'fab', ''], WOOD(), (A, B) => (x, y, z) => {
   const ax = Math.abs(x); if (z < 18) return ax > 14 && ax < 17 && (y > -3 || y < -10) ? 'chrome@0' : y < -5 && y > -8 && ((z > 3 && z < 5 && ax < 8) || (Math.abs(ax - 15 + (18 - z) * 0.3) < 0.9)) ? 'chrome@0' : null; if (z < 20.4) return ax < 18.5 ? B + '+' : null;
   if (y > -9 && y < -4) { if (inB(x, y, z, -9, 9, -9, -4, 20, 23)) return 'pearl@3'; if (x > 4 && x < 9 && z < 34) return 'pearl@4'; if (z > 29 && z < 34.6 && x > -8 && x < 9) return hyp(x - 6.5, z - 31.5) < 1.6 ? 'gold@4' : 'pearl@4'; if (Math.abs(x + 6) < 1.8 && z > 25 && z < 30) return 'pearl@3'; if (Math.abs(x + 6) < 0.6 && z > 22) return 'chrome@3'; if (Math.abs(x) < 1.2 && z < 38 && z > 34) return A; }
@@ -10025,8 +10060,8 @@ good('lamp', 'Floor lamp', 'lights', 'floor', [18, 14, 54], ['Shade', 'fab', '#f
 good('arc', 'Arc lamp', 'lights', 'floor', [46, 14, 62], ['Shade', 'metal', '#d8ac48'], ['Base', 'pot', '#ece6da'], (A, B) => (x, y, z) => { const Y = y + 7; if (z < 5) return rr(x, Y, -17, 0, 5, 5, 2) ? B : null; if (Math.abs(Y) < 1) { const P = [[-17, 5], [-16.4, 24], [-13.6, 39], [-7, 51], [2, 57], [10, 56], [15, 51]]; for (let k = 0; k < 6; k++) if (seg(x, z, P[k][0], P[k][1], P[k + 1][0], P[k + 1][1]) < 0.9) return 'chrome@3'; }
   const X = x - 15; return z > 39 && z < 51 && hyp(X, Y, (z - 41) * 0.84) < 7.6 ? (z < 41.4 ? 'gold@4!' : A + '~') : null; }, { lamp: 38, dx: 15 });
 good('tripod', 'Tripod lamp', 'lights', 'floor', [26, 16, 50], ['Shade', 'fab', '#f1efe9'], WOOD('Legs'), (A, B) => (x, y, z) => { const Y = y + 8; if (z > 33 && z < 48) return hyp(x, Y) < 8.4 ? (z > 46.6 || z < 34.4 ? A + '@3!' : A + '@4!') : null; if (z < 34) { for (const [a, b] of [[-1, 0.3], [1, 0.3], [0.1, -0.8]]) if (hyp(x - a * (34 - z) * 0.3, Y - b * (34 - z) * 0.18) < 1.1) return B; if (z > 31 && hyp(x, Y) < 2.4) return 'gold@3'; } return null; }, { lamp: 41 });
-good('lava', 'Lava lamp', 'lights', 'floor', [12, 10, 30], ['Lava', 'fab', ''], STEEL('Base'), (A, B) => (x, y, z) => { const r = hyp(x, y + 5), w = z < 9 ? 3.6 - Math.abs(z - 4) * 0.3 : z < 24 ? 3.4 - (z - 9) * 0.1 : 2.2 - (z - 24) * 0.2; if (r > w || z > 29) return null; if (z < 9 || z > 24) return B; return hyp(x + 0.6, (z - 13) * 0.8) < 1.9 || hyp(x - 0.5, z - 19) < 1.5 ? A + '@4!' : A + '@1!'; }, { lamp: 16, low: 1 });
-good('candles', 'Candles', 'lights', 'floor', [22, 12, 16], ['Wax', 'fab', '#f1efe9'], ['Tray', 'metal', '#d8ac48'], (A, B) => (x, y, z) => { if (z < 1.6) return hyp(x / 10, (y + 6) / 5.4) < 1 ? B + '+' : null; for (const [cx, cy, h] of [[-5, -6, 9], [0.4, -7, 12], [5.4, -5, 6]]) { const r = hyp(x - cx, y - cy); if (r < 2.1 && z < h) return z > h - 1 ? A + '@4' : A + '~'; if (r < 1 && z >= h && z < h + 3) return 'gold@4!'; } return null; }, { lamp: 12, low: 1 });
+good('lava', 'Lava lamp', 'lights', 'floor', [12, 10, 30], ['Lava', 'fab', ''], STEEL('Base'), (A, B) => (x, y, z) => { const r = hyp(x, y + 5), w = z < 9 ? 3.6 - Math.abs(z - 4) * 0.3 : z < 24 ? 3.4 - (z - 9) * 0.1 : 2.2 - (z - 24) * 0.2; if (r > w || z > 29) return null; if (z < 9 || z > 24) return B; return !LESS && (hyp(x + 0.6, (z - 13) * 0.8) < 1.9 || hyp(x - 0.5, z - 19) < 1.5) ? A + '@4!' : A + '@1!'; }, { lamp: 16, low: 1 });
+good('candles', 'Candles', 'lights', 'floor', [22, 12, 16], ['Wax', 'fab', '#f1efe9'], ['Tray', 'metal', '#d8ac48'], (A, B) => (x, y, z) => { if (z < 1.6) return hyp(x / 10, (y + 6) / 5.4) < 1 ? B + '+' : null; for (const [cx, cy, h] of [[-5, -6, 9], [0.4, -7, 12], [5.4, -5, 6]]) { const r = hyp(x - cx, y - cy); if (r < 2.1 && z < h) return z > h - 1 ? A + '@4' : A + '~'; if (r < 1 && z >= h && z < h + 3 && !LESS) return 'gold@4!'; } return null; }, { lamp: 12, low: 1 });
 good('paper', 'Paper lantern', 'lights', 'ceil', [28, 22, 24], ['Paper', 'fab', '#f1efe9'], null, (A) => (x, y, z) => hyp(x, y + 11, (z - 11) * 1.14) < 12.4 && z < 22 ? (mod(z, 3.4) < 1 ? A + '@3!' : A + '@4!') : z >= 21 && hyp(x, y + 11) < 2 ? 'chrome@1' : null, { lamp: 11 });
 good('bulbs', 'Globe cluster', 'lights', 'ceil', [34, 16, 32], ['Glass', 'fab', '#f2d98a'], STEEL('Cords', '#33383d'), (A, B) => (x, y, z) => { for (const [cx, cz, r, d] of [[-9, 15, 5, -8], [1, 7, 5.6, -7], [10, 18, 4.4, -9]]) { if (hyp(x - cx, y - d, z - cz) < r) return A + (hyp(x - cx + 1.6, z - cz - 1.6) < r * 0.5 ? '@4!' : '@3!'); if (Math.abs(x - cx) < 0.6 && Math.abs(y - d) < 0.6 && z > cz) return B; if (hyp(x - cx, y - d) < 1.5 && z > cz + r - 1 && z < cz + r + 2) return 'gold@3'; } return null; }, { lamp: 12 });
 good('pendant', 'Dome pendant', 'lights', 'ceil', [28, 20, 22], ['Dome', 'fab', ''], null, (A) => (x, y, z) => { const r = hyp(x, y + 10); if (z > 14) return r < 1 ? 'chrome@0' : null; if (z < 3) return z > 1 ? (r < 12 ? 'gold@4!' : null) : r < 3 ? 'gold@4!' : null; return hyp(r, (z - 3) * 1.1) < 12.6 ? (z < 4.6 ? A + '@4' : A + '~') : null; }, { lamp: 4 });
@@ -10065,7 +10100,7 @@ good('portrait', 'Your portrait', 'art', 'wall', [30, 0, 32], ['Backdrop', 'fab'
 good('kinpic', 'Kin portrait', 'art', 'wall', [34, 0, 32], ['Backdrop', 'fab', '#9cc3ea'], ['Frame', 'wood', '#7d5233'], null, { who: 'kin', up: 45, flat: (A, B) => flatSpr(34, 32, (x, y) => { const q = Math.min(x, y, 33 - x, 31 - y); return q > 2 ? (y > 24 ? tone(A, -0.14) : tone(A, 0.16)) : q > 1 ? tone(B, -0.34) : q ? B : tone(B, 0.34); }) });
 good('mirror', 'Arched mirror', 'art', 'wall', [24, 0, 40], ['Frame', 'metal', '#d8ac48'], null, null, { up: 40, flat: (A) => flatSpr(24, 40, (x, y) => { const q = y < 12 ? 12 - hyp(x - 11.5, y - 12) : Math.min(x + 0.5, 23.5 - x, 39.5 - y); return q <= 0 ? null : q < 1.3 ? tone(A, 0.3) : q < 2.4 ? tone(A, -0.1) : mod(x * 1.2 + y, 30) < 4 ? '#ffffff' : mod(x * 1.2 + y, 30) < 7 ? '#d8f0f4' : '#a8d4de'; }) });
 good('sun', 'Sun mirror', 'art', 'wall', [30, 0, 30], ['Rays', 'metal', '#d8ac48'], null, null, { up: 46, flat: (A) => flatSpr(30, 30, (x, y) => { const X = x - 14.5, Y = y - 14.5, r = hyp(X, Y), a = mod(Math.atan2(Y, X), Math.PI / 6) - Math.PI / 12; return r < 6.4 ? (mod(X + Y, 11) < 2.4 ? '#ffffff' : '#b8dce4') : r < 8.4 ? A : r < 14.8 && Math.abs(a) * r < 1.9 - (r - 8) * 0.15 ? (a < 0 ? tone(A, 0.3) : tone(A, -0.2)) : null; }) });
-good('clock', 'Clock', 'art', 'wall', [20, 0, 20], ['Rim', 'metal', '#d8ac48'], ['Face', 'fab', '#f1efe9'], null, { up: 50, flat: (A, B) => flatSpr(20, 20, (x, y) => { const X = x - 9.5, Y = y - 9.5, r = hyp(X, Y); return r > 10 ? null : r > 8 ? (Y < 0 ? tone(A, 0.2) : A) : seg(X, Y, 0, 0, -3, -3.4) < 0.7 || seg(X, Y, 0, 0, 4, -3) < 0.6 || r < 1 ? '#222328' : r > 6.2 && (Math.abs(X) < 0.6 || Math.abs(Y) < 0.6) ? tone(B, -0.5) : B; }) });
+good('clock', 'Clock', 'art', 'wall', [20, 0, 20], ['Rim', 'metal', '#d8ac48'], ['Face', 'fab', '#f1efe9'], null, { up: 50, flat: (A, B) => flatSpr(20, 20, (x, y) => { const X = x - 9.5, Y = y - 9.5, r = hyp(X, Y); return r > 10 ? null : r > 8 ? (Y < 0 ? tone(A, 0.2) : A) : !LESS && (seg(X, Y, 0, 0, -3, -3.4) < 0.7 || seg(X, Y, 0, 0, 4, -3) < 0.6 || r < 1) ? '#222328' : r > 6.2 && (Math.abs(X) < 0.6 || Math.abs(Y) < 0.6) ? tone(B, -0.5) : B; }) });
 good('ledge', 'Wall shelf', 'art', 'wall', [34, 8, 16], ['Pot', 'fab', ''], WOOD('Shelf'), (A, B) => (x, y, z) => { const ax = Math.abs(x); if (ax > 16) return null; if (z < 2) return B + '+'; if (z < 0) return null; const b = x < 0 && x > -14 && y < -1 && book(x + 40, 1, 917); if (b && z - 2 < b.h + 1) return b.m; if (hyp(x - 9, y + 4) < 2.8 && z < 6.4) return A + '~'; return hyp(x - 9, y + 4, z - 10) < 4.4 - hash(Math.floor(x), Math.floor(z), 916) ? 'sprout~' : hyp(x - 3, y + 4) < 1.6 && z < 6 ? 'gold@3' : null; }, { up: 42 });
 good('pockets', 'Wall planter', 'art', 'wall', [30, 7, 40], POT('#ece6da'), WOOD('Frame'), (A, B) => (x, y, z) => { const ax = Math.abs(x); if (y < -5.6) return ax < 14 && z < 39 ? (ax > 12.6 || z > 37.6 || z < 1.4 ? B : mod(x, 4) < 1 ? B + '-' : B + '@2') : null; for (const [cx, b, k] of [[-6.4, 24, 0], [6.4, 20, 1], [-5, 6, 1], [7, 3, 0]]) { const X = x - cx, zz = z - b; if (zz > 0 && zz < 5 && hyp(X, (y + 5.6) * 0.9) < 3 + zz * 0.24) return A + '~'; if (zz >= 5 && zz < 12 && hyp(X, y + 4, zz - 7) < 4.6 - hash(Math.floor(x), Math.floor(z), 915)) return hash(Math.floor(x), Math.floor(z), 914) > 0.9 ? 'blush@4' : k ? 'sprout~' : 'leaf~+'; if (k && zz < 3 && zz > -7 && Math.abs(Math.abs(X) - 3.4) < 0.9 && hash(Math.floor(z), Math.floor(X), 913) > 0.25) return 'sprout@2'; } return null; }, { up: 42 });
 good('macrame', 'Macrame', 'art', 'wall', [28, 0, 38], ['Cord', 'fab', '#e9dfc8'], WOOD('Rod'), null, { up: 44, flat: (A, B) => flatSpr(28, 38, (x, y) => { const ax = Math.abs(x - 13.5); if (y < 2) return ax < 14 ? (y ? tone(B, -0.2) : B) : null; if (ax > 11) return null; const end = 34 - ax * 1.3; if (y > end) return null; if (y > end - 9) return mod(x, 2) ? A : tone(A, -0.2); const q = mod(x + y, 7), p = mod(x - y + 70, 7); return q < 1 || p < 1 ? tone(A, -0.3) : hyp(q - 3.5, p - 3.5) < 1.5 ? null : A; }) });
@@ -10249,12 +10284,15 @@ function dealRoom(id, kin, look) {
 const u32 = (hex, a = 255) => { const n = hexInt(hex); return ((a << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
 const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const furnKeep = new Map();
-function furn(k, A, B, flip) {
-  const key = k + '|' + A + '|' + B + '|' + (flip ? 1 : 0); let s = furnKeep.get(key);
+function furn(k, A, B, flip, less) {
+  const key = k + '|' + A + '|' + B + '|' + (flip ? 1 : 0) + (less ? '~' : ''); let s = furnKeep.get(key);
   if (s) return s;
-  const g = GOODS[k] || LAID[k];
+  const g = GOODS[k] || LAID[k]; LESS = !!less;
   if (g.flat) { s = g.flat(A, B); if (flip) s = mirrored(s); }
   else { const m = g.m(inkRamp(A), inkRamp(B)); s = frontSpr(flip ? (x, y, z) => m(-x, y, z) : m, { u0: -g.w / 2 - 1, u1: g.w / 2 + 1, d: g.d, z1: g.z }); }
+  LESS = false;
+  // a screen and a tank shine in their own colours (a window's glow is the city's warm one, and would turn water to gold)
+  if (g.own && s.glow) { const c = canvasOf(s.width, s.height), x = c.getContext('2d'); x.drawImage(s, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(s.glow, 0, 0); s.glow = c; }
   if (furnKeep.size > 900) furnKeep.clear();
   furnKeep.set(key, s); return s;
 }
@@ -10264,7 +10302,7 @@ function mirrored(s) {
   if (s.glow) c.glow = over(s.glow);
   return c;
 }
-const pieceSpr = (i, hue) => { const g = GOODS[i.k]; return furn(i.k, inkOf(i.c, g.c[1], hue), g.c2 ? inkOf(i.d, g.c2[1], hue) : '#888888', i.f); };
+const pieceSpr = (i, hue, less) => { const g = GOODS[i.k]; return furn(i.k, inkOf(i.c, g.c[1], hue), g.c2 ? inkOf(i.d, g.c2[1], hue) : '#888888', i.f, less); };
 // the duvet over whoever is asleep: their own bed's, drawn again on top of them
 const LAID = { duvet: { w: 38, d: 24, z: 18, m: (A) => (x, y, z) => duvetAt(A, x, y, z) }, duvet5: { w: 38, d: 24, z: 13, m: (A) => (x, y, z) => duvetAt(A, x, y, z + 5, 9) } };
 // where a piece goes in a home this size: its middle across, and its picture's top left corner
@@ -10300,18 +10338,24 @@ function shellPx(R, hue, Z, px, W) {
   }
   return wins;
 }
+// (the last few shells are kept: in the maker it is mostly the things in a home that change, and the walls are the slow part)
+const SHELLS = new Map();
+function shellOf(R, hue, Z, W) {
+  const win = R.items.filter(i => GOODS[i.k].at === 'win'), key = JSON.stringify([R.wall, R.floor, R.cur, hue, Z.ox, Z.iw, win.map(i => [i.k, i.x, i.y, i.c])]); let S = SHELLS.get(key);
+  if (!S) { const c = canvasOf(W, IH), g = c.getContext('2d'), im = g.createImageData(W, IH), wins = shellPx(R, hue, Z, new Uint32Array(im.data.buffer), W); g.putImageData(im, 0, 0); S = { c, wins }; if (SHELLS.size > 3) SHELLS.delete(SHELLS.keys().next().value); SHELLS.set(key, S); }
+  return { c: S.c, wins: S.wins.map((q, n) => ({ ...q, i: win[n] })) };
+}
 function drawHome(R, hue, Z, who = {}) {
-  const W = Z.ox + Z.iw, H = { R, hue, Z, put: [], lamps: [] }, shell = canvasOf(W, IH), sg = shell.getContext('2d'), im = sg.createImageData(W, IH);
-  const wins = shellPx(R, hue, Z, new Uint32Array(im.data.buffer), W); sg.putImageData(im, 0, 0);
+  const W = Z.ox + Z.iw, H = { R, hue, Z, who, put: [], lamps: [], beat0: hash(R.items.length, strHash(hue) % 997, 999) * LIVE_FPS }, { c: shell, wins } = shellOf(R, hue, Z, W);
   for (const k of ['c', 'lit', 'f', 'flit', 'glow', 'fglow']) H[k] = canvasOf(W, IH);
   const G = Object.fromEntries(['c', 'lit', 'f', 'flit', 'glow', 'fglow'].map(k => [k, H[k].getContext('2d')]));
   // one piece onto a layer, by day and after dark alike, what shines of it apart, and where it went
   const place = (i, to, shine) => {
-    const q = GOODS[i.k], s = pieceSpr(i, hue), p = spotOf(i, s, Z), half = q.w >> 1;
+    const q = GOODS[i.k], L = who.live ? lifeOf(i.k) : null, s = pieceSpr(i, hue, L && L.less), p = spotOf(i, s, Z), half = q.w >> 1;
     for (const g of to) {
       if (q.at === 'floor') { g.fillStyle = 'rgba(20,12,20,0.26)'; g.fillRect(p.cx - half + 1, LINE + i.y - 1, q.w - 2, 2); g.fillRect(p.cx - half + 3, LINE + i.y + 1, q.w - 6, 1); }
       if (q.at === 'ceil' && i.y > 0) { g.fillStyle = '#33383d'; for (const d of i.k === 'string' ? [-half, half] : [0]) g.fillRect(p.cx + d, 0, 1, i.y + 1); }
-      g.drawImage(s, p.x, p.y);
+      if (!(L && L.sway)) g.drawImage(s, p.x, p.y);
       if (q.who) framed(g, q.who === 'mini' ? who.mini && charmSpr(who.mini) : who.kin && kinSpr(who.kin, 'f-sit', false), p, s);
     }
     if (s.glow) shine.drawImage(s.glow, p.x, p.y);
@@ -10327,19 +10371,197 @@ function drawHome(R, hue, Z, who = {}) {
   for (const i of [...floors.filter(i => i.y <= LANE), ...of('ceil')]) place(i, behind, G.glow);
   for (const i of floors) if (i.y > LANE) place(i, [G.f, G.flit], G.fglow);
   // AFTER DARK with the lights on: dusk in the corners and warm by the lamps, on what is there and never on the sky
-  const lamps = H.lamps.length ? H.lamps.slice(0, 5) : [[Z.ox + Z.iw / 2, 22]], warm = poolSpr(34, '#ffd98a');
-  for (const [g, shine] of [[G.lit, H.glow], [G.flit, H.fglow]]) {
-    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(44,26,70,0.16)'; g.fillRect(Z.ox, 0, Z.iw, IH); g.globalAlpha = 0.5;
-    for (const [lx, ly] of lamps) g.drawImage(warm, Math.round(lx - warm.ax), Math.round(ly - warm.ay));
-    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.drawImage(shine, 0, 0);
-  }
-  H.bed = H.put.find(q => GOODS[q.i.k].bed) || null;
+  for (const [g, shine] of [[G.lit, H.glow], [G.flit, H.fglow]]) { duskOver(g, H); g.drawImage(shine, 0, 0); }
+  H.bed = H.put.find(q => GOODS[q.i.k].bed) || null; H.live = null;
+  if (who.live) liveOf(H);
   return H;
+}
+function duskOver(g, { Z, lamps }, dx = 0, dy = 0) {
+  const warm = poolSpr(34, '#ffd98a');
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(44,26,70,0.16)'; g.fillRect(Z.ox - dx, -dy, Z.iw, IH); g.globalAlpha = 0.5;
+  for (const [lx, ly] of lamps.length ? lamps.slice(0, 5) : [[Z.ox + Z.iw / 2, 22]]) g.drawImage(warm, Math.round(lx - warm.ax - dx), Math.round(ly - warm.ay - dy));
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 // whoever a portrait is of, head and shoulders, in its frame
 function framed(g, s, p, fr) {
   if (!s) return; const B = s.ink0 ||= inkBox(s), w = fr.width - 10, h = fr.height - 9, shown = Math.min(B.h, h - 2);
   g.save(); g.beginPath(); g.rect(p.x + 5, p.y + 4, w, h); g.clip(); g.drawImage(s, B.x, B.y, B.w, shown, Math.round(p.x + fr.width / 2 - B.w / 2), p.y + 4 + Math.max(2, h - B.h), B.w, shown); g.restore();
+}
+/* —— WHAT MOVES IN A HOME (2027-01-01, Zoe: "do a comprehensive microanimations sweep: a bunch of cute fun ones you feel
+   confident doing"). A home's picture is made once and kept, so nothing in it is ever modelled again to move: what moves
+   is painted over the picture, a few pixels ten times a second, on a layer of its own (`liveLayer`), and what stands in
+   front of it is cut out of that layer, so a fish goes behind the fern before its tank. One row in `LIVES` a thing:
+   `draw(P, T, i, c, d)` puts pixels where its model has them (`P` across from its middle and up from its foot, `P.at`
+   from the top left of what is flat); `T` is its own clock, set off by where it stands so no two are in step; `less` is
+   the part its model leaves out of the picture when it is to move (`LESS`, no fish, no flames, no hands), `sway` the
+   whole of it, hung or potted, drawn in bands that lean a pixel. `P.on` is someone at it (`USES`).
+   Only in a home with its lights on, slowly, a pixel or two, and never under Reduce Motion, where the picture is whole —— */
+const LIVE_FPS = 10;
+const ramp = (c, n) => RAMP[inkRamp(c)][n];
+const NOTE_ART = ['..###', '..#.#', '..#..', '###..', '###..', '.#...'];
+// a note that rises from (x, z), leaning as it goes, and is gone: one in the air at a time
+function liveNote(P, x, z, T, hex, every = 2.1) {
+  const q = mod(T, every) / every, n = Math.floor(T / every); if (q > 0.82) return;
+  const px = Math.round(x + (n % 2 ? 4 : -3) + Math.sin(q * 7 + n) * 2), pz = Math.round(z + q * 20);
+  if (q > 0.7) { P(px + 1, pz - 2, 2, 2, hex, 1); return; }
+  P.art(px, pz + 5, NOTE_ART, { '#': hex }, 1);
+}
+// two curls of steam over something hot, pale on a dark wall and grey on a pale one (`H.mist`)
+function liveSteam(P, x, z, T) {
+  for (let k = 0; k < 4; k++) { const q = mod(T * 0.42 + k / 4, 1), s = k % 2 ? 1 : -1; P(Math.round(x + s + Math.sin(q * 6 + k * 2) * 1.4), Math.round(z + q * 11), q < 0.55 ? 2 : 1, 1, `rgba(${P.mist},${(0.85 * (1 - q)).toFixed(2)})`); }
+}
+// a fish, `s` the way it swims, its tail going
+function liveFish(P, x, z, s, f, body, fin) {
+  P(x - 2, z + 1, 4, 1, body, 1); P(x - 2, z, 5, 1, body, 1); P(x - 2, z - 1, 4, 1, fin, 1);
+  const e = s > 0 ? x + 1 : x - 1; if (s < 0) P(x - 3, z, 1, 1, body, 1);
+  P(e, z, 1, 1, '#16303a');
+  const tx = s > 0 ? x - 4 : x + 3; P(tx, z + (f ? 1 : 0), 2, 1, fin, 1); P(tx, z - (f ? 1 : 0), 2, 1, fin, 1); P(s > 0 ? x - 3 : x + 2, z, 1, 1, body, 1);
+}
+// WHAT IS ON: five programmes on a set 30 by 20, a few seconds each, a snow of static between
+const TV_SHOWS = [
+  // the sun over the hills going by
+  (R, T, c) => { R(0, 0, 30, 20, RAMP.blush[4]); R(19, 4 + Math.round(Math.sin(T * 0.7)), 6, 6, RAMP.gold[4]); R(20, 3 + Math.round(Math.sin(T * 0.7)), 4, 8, RAMP.gold[4]); for (let x = 0; x < 30; x++) { const a = 7 + Math.round(vnoise((x + T * 3) / 7, 5, 930) * 7), b = 3 + Math.round(vnoise((x + T * 8) / 5, 2, 931) * 6); R(x, 20 - a, 1, a, ramp(c, 3)); R(x, 20 - b, 1, b, ramp(c, 1)); } const bx = 30 - mod(T * 5, 44), by = 5 + Math.round(Math.sin(T * 2)); if (Math.floor(T * 4) % 2) { R(bx, by, 1, 1, '#33383d'); R(bx + 2, by, 1, 1, '#33383d'); R(bx + 1, by + 1, 1, 1, '#33383d'); } else R(bx, by, 3, 1, '#33383d'); },
+  // a little car on a long road
+  (R, T, c) => { R(0, 0, 30, 20, RAMP.aero[4]); R(0, 11, 30, 9, RAMP.sprout[3]); R(0, 13, 30, 6, '#4a4c52'); for (let k = 0; k < 4; k++) R(Math.round(30 - mod(T * 16 + k * 9, 36)), 16, 4, 1, '#f1efe9'); for (let k = 0; k < 2; k++) { const x = Math.round(34 - mod(T * 9 + k * 21, 42)); R(x + 1, 8, 1, 4, RAMP.bark[2]); R(x - 1, 4, 5, 5, RAMP.sprout[2]); } const y = 9 + Math.floor(T * 6) % 2; R(9, y + 2, 12, 4, ramp(c, 2)); R(12, y, 6, 3, ramp(c, 4)); R(13, y + 1, 2, 1, '#24305a'); R(16, y + 1, 1, 1, '#24305a'); R(20, y + 3, 1, 1, '#ffe08a'); R(11, 15, 2, 2, '#16181c'); R(17, 15, 2, 2, '#16181c'); },
+  // a rocket
+  (R, T, c) => { R(0, 0, 30, 20, '#1a2148'); for (let k = 0; k < 12; k++) R(Math.round(30 - mod(hash(k, 1, 990) * 30 + T * (4 + k % 3 * 4), 31)), Math.floor(hash(k, 2, 990) * 20), 1, 1, k % 3 ? '#8ea2e0' : '#ffffff'); R(Math.round(34 - mod(T * 2.4, 46)), 3, 6, 6, '#e8a33a'); const y = 9 + Math.round(Math.sin(T * 1.9) * 2); R(9, y, 9, 4, '#f1efe9'); R(18, y + 1, 2, 2, ramp(c, 3)); R(8, y - 1, 3, 1, ramp(c, 2)); R(8, y + 4, 3, 1, ramp(c, 2)); R(14, y + 1, 2, 2, '#2f86b0'); const f = 2 + Math.floor(T * 9) % 3; R(9 - f, y + 1, f, 2, '#ffb02e'); },
+  // a heart, beating
+  (R, T, c) => { R(0, 0, 30, 20, ramp(c, 1)); for (let k = 0; k < 5; k++) { const q = mod(T * 0.4 + k / 5, 1); R(2 + k * 6, Math.round(19 - q * 20), 2, 2, ramp(c, 2)); } const b = mod(T, 1) < 0.16 || (mod(T, 1) > 0.28 && mod(T, 1) < 0.4) ? 1 : 0, x = 15, y = 10; for (const [dx, dy, w] of [[-5, -4, 4], [1, -4, 4], [-6, -3, 12], [-6, -2, 12], [-6, -1, 12], [-5, 0, 10], [-4, 1, 8], [-3, 2, 6], [-2, 3, 4], [-1, 4, 2]]) R(x + dx - b, y + dy, w + 2 * b, 1, '#ff6f8f'); R(x - 4, y - 3, 2, 2, '#ffd3dc'); },
+  // a game of two bats and a ball
+  (R, T, c) => { R(0, 0, 30, 20, '#10161a'); for (let y = 1; y < 20; y += 4) R(14, y, 1, 2, '#4a5a60'); const tri = (v) => Math.abs(mod(v, 2) - 1), bx = Math.round(3 + tri(T * 0.62) * 23), by = Math.round(1 + tri(T * 0.47 + 0.3) * 16); R(bx, by, 2, 2, '#ffffff'); R(1, Math.max(0, Math.min(14, by - 2)), 1, 6, ramp(c, 4)); R(28, Math.max(0, Math.min(14, by - 3 + Math.round(Math.sin(T * 3)))), 1, 6, '#ffe08a'); },
+];
+// the hands of a clock for a time, worked out once a minute
+let clockAt = '', clockPx = [];
+function clockHands() {
+  const c = lightNow().clock, key = c.h + ':' + c.m; if (key === clockAt) return clockPx;
+  clockAt = key; clockPx = []; const mA = c.m / 60 * 2 * Math.PI, hA = (c.h % 12 + c.m / 60) / 12 * 2 * Math.PI;
+  for (let y = 2; y < 18; y++) for (let x = 2; x < 18; x++) { const X = x - 9.5, Y = y - 9.5; if (hyp(X, Y) < 1 || seg(X, Y, 0, 0, Math.sin(hA) * 3.8, -Math.cos(hA) * 3.8) < 0.75 || seg(X, Y, 0, 0, Math.sin(mA) * 6, -Math.cos(mA) * 6) < 0.6) clockPx.push([x, y]); }
+  return clockPx;
+}
+const sways = (amp, hang) => ({ sway: amp, hang });
+const LIVES = {
+  tank: { less: 1, draw(P, T) {
+    for (let k = 0; k < 3; k++) { const q = mod(T * 0.36 + k / 3, 1); P(-2 + Math.round(Math.sin(q * 9 + k) * 1.3), Math.round(21 + q * 14), q > 0.5 ? 2 : 1, q > 0.5 ? 2 : 1, '#e4fbff', 1); }
+    for (const [k, z, sp, a, b] of [[0, 31, 0.11, RAMP.gold[4], RAMP.gold[2]], [1, 25, 0.15, RAMP.ember[4], RAMP.ember[2]], [2, 34, 0.08, RAMP.pearl[4], RAMP.pearl[2]]]) { const u = mod(T * sp + k * 0.6, 2), s = u < 1 ? 1 : -1, q = u < 1 ? u : 2 - u; liveFish(P, Math.round(-10 + (q - Math.sin(q * 6.283) * 0.1) * 20), z - 1 + Math.round(Math.sin(T * 1.1 + k * 2)), s, Math.floor(T * 5 + k) % 2, a, b); }
+  } },
+  tv: { draw(P, T, i, c) {
+    const n = Math.floor(T / 6.5), into = mod(T, 6.5), R = (x, y, w, h, hex) => { const x1 = Math.min(30, x + w), y1 = Math.min(20, y + h); x = Math.max(0, x); y = Math.max(0, y); if (x1 > x && y1 > y) P(-16 + x, 38 - y, x1 - x, y1 - y, hex, 1); };
+    if (into < 0.3) { R(0, 0, 30, 20, '#8a9096'); for (let k = 0; k < 46; k++) { const h = hash(k, Math.floor(T * 10), 991); R(Math.floor(h * 97 % 1 * 15) * 2, Math.floor(h * 1009 % 1 * 20), 2, 1, k % 2 ? '#f1efe9' : '#33383d'); } }
+    else TV_SHOWS[Math.floor(hash(n, 7, 992) * TV_SHOWS.length)](R, T, c);
+    for (const [x, z] of [[-16, 38], [13, 38], [-16, 19], [13, 19]]) P(x, z, 1, 1, RAMP.chrome[0]);
+  } },
+  arcade: { draw(P, T, i, c, d) {
+    const on = P.on, sp = on ? 2.2 : 1.1, S = RAMP.solar[1], R = (x, z, w, h, hex) => P(-9 + x, z, w, h, hex, 1);
+    P(-9, 42, 18, 12, S); P(-8, 43, 16, 1, S); P(-2, 30, 11, 2, S);
+    const st = Math.floor(T * sp), fr = st % 2, mx = [0, 1, 2, 3, 2, 1][st % 6];
+    const ship = 8 + Math.round(Math.sin(T * (on ? 2.3 : 0.9)) * 7), shot = mod(T * (on ? 1.7 : 0.8), 1), sz = 32 + Math.round(shot * 11), sx = 8 + Math.round(Math.sin((Math.floor(T * (on ? 1.7 : 0.8)) / (on ? 1.7 : 0.8)) * (on ? 2.3 : 0.9)) * 7);
+    for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++) { if (hash(k + r * 3, Math.floor(T * 0.4), 993) > 0.82) continue; const x = 1 + k * 5 + mx, z = 42 - r * 4, h = r ? '#ffe08a' : '#ff9ac0'; R(x, z, 3, 1, h); R(x + 1, z - 1, 1, 1, fr ? '#16303a' : h); if (fr) { R(x, z - 1, 1, 1, h); R(x + 2, z - 1, 1, 1, h); } else { R(x, z - 1, 1, 1, h); R(x + 2, z - 1, 1, 1, h); } }
+    R(sx + 1, Math.min(43, sz), 1, 2, '#ffffff'); R(ship, 33, 3, 1, '#8ff4ee'); R(ship + 1, 34, 1, 1, '#8ff4ee');
+    // the name over it, its lights running
+    const k = Math.floor(T * (on ? 9 : 4)) % 6; for (let x = -10; x < 10; x++) if (mod(x + 20, 4) < 3 && Math.floor((x + 20) / 4) % 6 === k) P(x, 51, 1, 4, '#ffffff', 1);
+  } },
+  records: { draw(P, T, i, c) { const a = T * 4; P(-6 + Math.round(Math.cos(a) * 4.4), 23, 2, 1, Math.sin(a) > 0 ? '#c9d2d6' : '#4a5054'); P(11 + Math.floor(T * 4) % 2, 26, 1, 1, '#ffe08a'); liveNote(P, 2, 36, T, ramp(c, 2), 2.6); } },
+  lava: { less: 1, draw(P, T, i, c) {
+    const B = [[0, 0.31, 2.3], [2.1, 0.23, 2], [4.4, 0.27, 1.7]].map(([p, s, r]) => [Math.sin(T * s * 1.7 + p * 2) * 0.9, 16 + Math.sin(T * s + p) * 6.6, r]);
+    for (let z = 9; z < 24; z++) { const w = 3.4 - (z - 9) * 0.1; let x0 = 9, x1 = -9; for (let x = -4; x < 4; x++) { if (Math.abs(x + 0.5) > w) continue; let m = 0; for (const [bx, bz, r] of B) m += r * r / (((x + 0.5 - bx) ** 2) + ((z + 0.5 - bz) * 0.82) ** 2 + 0.1); if (m > 1) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } } if (x1 >= x0) P(x0, z, x1 - x0 + 1, 1, ramp(c, 4), 1); }
+  } },
+  candles: { less: 1, draw(P, T) { [[-6, 9], [-1, 12], [4, 6]].forEach(([x, h], k) => { const f = hash(Math.floor(T * 7), k, 994), up = f > 0.72 ? 3 : f < 0.16 ? 1 : 2; P(x, h + up - 1, 2, up, RAMP.gold[4], 1); P(x + (f * 10 % 1 > 0.5 ? 1 : 0), h + up, 1, 1, '#fff2b8', 1); P(x, h, 1, 1, '#ffb02e', 1); }); } },
+  clock: { less: 1, draw(P, T) { for (const [x, y] of clockHands()) P.at(x, y, 1, 1, '#222328'); const a = Math.floor(performance.now() / 1000) % 60 / 60 * 2 * Math.PI; P.at(Math.round(9.5 + Math.sin(a) * 6.9), Math.round(9.5 - Math.cos(a) * 6.9), 1, 1, '#d8343c'); } },
+  string: { draw(P, T, i, c, d) { const n = Math.floor(T * 1.5); for (let k = 0; k < 9; k++) { if (hash(k, n + k, 995) > 0.2) continue; const hex = tone(k % 2 ? d : c, -0.34); for (let q = -2; q < 2; q++) { const x = k * 8 + 4 + q, s = Math.round(1 + 7 * (1 - ((mod(x, 36) - 17.5) / 18) ** 2)), e = Math.abs(q + 0.5) < 1; P.at(x, s + 2, 1, e ? 3 : 2, hex, 1); } } } },
+  globe: { draw(P, T, i, c) {
+    const turn = T * 2.1, o = inkRamp(c);
+    for (let z = 20; z < 36; z++) { const dz = z + 0.5 - 28, w = Math.sqrt(Math.max(0, 64 - dz * dz)); let run = null; const end = (x) => { if (run) P(run[0], z, x - run[0], 1, run[1]); run = null; };
+      for (let x = -8; x < 8; x++) { const dx = x + 0.5; if (Math.abs(dx) >= w) { end(x); continue; } const land = vnoise((Math.asin(dx / w) * 8 + turn + 30) / 4.4, (z + 9) / 3.6, 929) > 0.53, m = Math.round(1.6 + facing(dx, Math.sqrt(64 - dx * dx - dz * dz), dz) * 2.2), hex = land ? RAMP.sprout[Math.max(0, Math.min(4, m + 1))] : z > 34 ? RAMP.pearl[4] : RAMP[o][Math.max(0, Math.min(4, m))]; if (!run || run[1] !== hex) { end(x); run = [x, hex]; } }
+      end(8); }
+  } },
+  stove: { draw(P, T) { liveSteam(P, -10, 30, T); const f = Math.floor(T * 6), e = hash(f, 1, 996); P(-14, 8, 3, 1, e > 0.5 ? '#ffb02e' : RAMP.ember[3], 1); P(-13, 9, 1, 1, e > 0.3 ? '#ffe08a' : RAMP.ember[4], 1); const q = mod(T, 3.4); if (q < 0.5) P(5, Math.round(27 - q * 9), 1, 1, '#bfe6ef'); else if (q < 0.7) { P(4, 23, 1, 1, '#bfe6ef'); P(6, 23, 1, 1, '#bfe6ef'); } } },
+  coffee: { draw(P, T) { liveSteam(P, 3, 15, T); } },
+  cart: { draw(P, T) { liveSteam(P, 4, 29, T); } },
+  desk: { draw(P, T) {
+    const S = RAMP.solar[1], line = T * (P.on ? 1.7 : 0.25), n = Math.floor(line); P(-9, 34, 12, 8, S, 1);
+    for (let k = 0; k < 3; k++) { const at = n - 2 + k, L = 4 + Math.floor(hash(at, 1, 941) * 7), typed = k === 2 ? Math.round(L * mod(line, 1)) : L, z = 33 - k * 3; P(-9 + Math.floor(hash(at, 2, 941) * 2) * 2, z, Math.min(9, typed), 1, ['#8ff4ee', '#ffe08a', '#ff9ac0'][mod(at, 3)], 1); if (k === 2 && Math.floor(T * 3) % 2) P(Math.min(1, -9 + typed + 2), z, 1, 2, '#ffffff', 1); }
+  } },
+  easel: { draw(P, T, i, c) { if (P.on) for (let k = 0; k < 7; k++) { const n = Math.floor(T * 1.6) - k, h = hash(n, 1, 997); P(-9 + Math.floor(h * 16), 21 + Math.floor(h * 131 % 1 * 18), 2 + n % 2, 2, [RAMP.gold[4], ramp(c, 3), RAMP.blush[4], RAMP.aero[3]][mod(n, 4)]); } } },
+  scope: { draw(P, T) { if (!P.on) return; const q = mod(T * 1.4, 3); const [x, z] = [[14, 44], [18, 39], [9, 48]][Math.floor(q)], b = q % 1; P(x, z, 1, 1, '#fff6c8', 1); if (b > 0.25 && b < 0.75) { P(x - 1, z, 3, 1, '#fff6c8', 1); P(x, z + 1, 1, 3, '#fff6c8', 1); } } },
+  piano: { draw(P, T, i, c) { if (P.on) { liveNote(P, -8, 44, T, ramp(c, 2), 1.5); liveNote(P, 8, 42, T + 0.8, '#33383d', 1.9); } const s = Math.sin(T * 3.1); if (P.on) P(Math.round(14 + s), 37, 1, 3, '#ffe08a'); } },
+  guitar: { draw(P, T, i, c) { if (P.on) liveNote(P, 2, 46, T, ramp(c, 2), 1.7); } },
+  // the portrait winks back, now and then
+  portrait: { draw(P, T) { if (P.who.mini && mod(T, 6.1) < 0.2) P.face(charmSpr(P.who.mini, 'stand+blink')); } },
+  mirror: { draw(P, T) { const q = mod(T, 7.5) / 1.1; if (q < 1) for (let y = 3; y < 37; y++) { const x = Math.round(q * 46 - 8 - y * 0.55); for (let k = 0; k < 3; k++) if (x + k > 2 && x + k < 21 && (y >= 12 || 12 - hyp(x + k - 11.5, y - 12) > 2.6)) P.at(x + k, y, 1, 1, '#ffffff'); } } },
+  ivy: sways(1.3, 1), fern: sways(1.3, 1), macrame: sways(0.9, 1), paper: sways(0.9, 1), bunting: sways(0.7, 1), palm: sways(1.2), monstera: sways(0.9), pampas: sways(1.4), tree: sways(0.8),
+};
+// a neon sign buzzes out for a blink, now and then
+const NEON_LIFE = { draw(P, T) { const q = mod(T, 8.3); if (q < 0.1 || (q > 0.2 && q < 0.3) || (q > 0.42 && q < 0.5)) P.dim(); } };
+const lifeOf = (k) => Object.hasOwn(LIVES, k) ? LIVES[k] : k.startsWith('n.') ? NEON_LIFE : null;
+const dimOf = (s) => { if (s.dim) return s.dim; const c = s.dim = canvasOf(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(40,30,62,0.62)'; g.fillRect(0, 0, s.width, s.height); return c; };
+// one layer of what moves, by day or `dark`: in the order things stand, each cut out of what is behind it. After dark what
+// does not shine is under the same dusk and the same lamps as the picture it lies on
+function livePaint(H, V, list, T, dark, using) {
+  const g = V.getContext('2d'); g.clearRect(0, 0, V.width, V.height);
+  for (const pass of dark ? [0, 1] : [2]) {
+    for (const p of list) {
+      const L = p.life, s = p.s;
+      if (p.over) { g.globalCompositeOperation = 'destination-out'; g.drawImage(s, p.x, p.y); g.globalCompositeOperation = 'source-over'; if (!L) continue; }
+      const TT = T + p.at0, cx = p.x + s.ax, foot = p.y + s.ay, f = p.i.f && !GOODS[p.i.k].flat;
+      if (L.sway) {
+        const src = pass === 1 ? s.glow : s; if (!src) continue;
+        const n = L.hang ? 4 : 5, h = Math.ceil(s.height / n); for (let b = 0; b < n; b++) { const far = L.hang ? b / (n - 1) : Math.max(0, 1 - b / (n - 2)), dx = Math.round(Math.sin(TT * 0.9 - far * 0.8) * L.sway * far), hh = Math.min(h, s.height - b * h); if (hh > 0) g.drawImage(src, 0, b * h, s.width, hh, p.x + dx, p.y + b * h, s.width, hh); }
+        continue;
+      }
+      const ink = (hex, shine) => pass === 2 || (shine ? 1 : 0) === pass ? (g.fillStyle = hex, true) : false;
+      const P = (x, z, w, h, hex, shine) => { if (ink(hex, shine)) g.fillRect(f ? cx - x - w : cx + x, foot - z, w, h); };
+      P.at = (x, y, w, h, hex, shine) => { if (ink(hex, shine)) g.fillRect(p.x + 1 + x, p.y + 1 + y, w, h); };
+      P.art = (x, z, rows, inks, shine) => rows.forEach((row, r) => { for (let k = 0; k < row.length; k++) if (row[k] !== '.' && ink(inks[row[k]], shine)) g.fillRect(cx + (f ? -x - rows[0].length : x) + k, foot - z + r, 1, 1); });
+      P.face = (m) => { if (pass !== 1) framed(g, m, p, s); }; P.dim = () => { if (pass !== 1) g.drawImage(dimOf(s), p.x, p.y); };
+      P.who = H.who; P.mist = H.mist; P.on = using === p.i; L.draw(P, TT, p.i, p.c, p.d);
+    }
+    if (pass === 0) duskOver(g, H);
+  }
+}
+// what there is to move in a home, sorted once when it is drawn: what it is painted on, and what stands before it
+function liveOf(H) {
+  const out = { b: [], f: [] };
+  for (const side of ['b', 'f']) {
+    const mine = H.put.filter(p => p.s && (side === 'f') === (p.at === 'floor' && p.i.y > LANE)), list = out[side];
+    for (const p of mine) {
+      const L = lifeOf(p.i.k), over = list.some(q => q.life && p.x < q.x + q.w + 6 && q.x - 6 < p.x + p.w && p.y < q.y + q.h && q.y - 26 < p.y + p.h);
+      if (!L && !over) continue;
+      const g = GOODS[p.i.k]; list.push({ ...p, life: L, over, at0: hash(p.i.x, p.i.y, 998) * 60, c: g.c ? inkOf(p.i.c, g.c[1], H.hue) : '', d: g.c2 ? inkOf(p.i.d, g.c2[1], H.hue) : '' });
+    }
+  }
+  const wall = hexRgb(inkOf(H.R.wall[1], 'wall', H.hue)); H.mist = (wall[0] * 0.3 + wall[1] * 0.59 + wall[2] * 0.11) > 165 ? '112,128,142' : '255,255,255';
+  H.live = out.b.some(p => p.life) || out.f.some(p => p.life) ? out : null;
+}
+/* the layers of a home for now: painted again ten times a second, each home on a beat of its own, and as they were while
+   the tower is flying past. `H.v.b.day`, `.lit` lie over what is behind you, `H.v.f` over what is before */
+function liveLayer(H, T, night, using, hold) {
+  if (!H.live) return null;
+  const at = Math.floor(T * LIVE_FPS + H.beat0), V = H.v ||= { b: {}, f: {} };
+  const want = [night < 0.9 && 'day', night > 0.01 && 'lit'].filter(Boolean), mode = want.join();
+  if (V.at === at || (hold && V.mode === mode)) return V;
+  V.at = at; V.mode = mode;
+  for (const side of ['b', 'f']) if (H.live[side].some(p => p.life)) for (const k of want) livePaint(H, V[side][k] ||= canvasOf(H.c.width, IH), H.live[side], T, k === 'lit', using);
+  return V;
+}
+/* SOMEWHERE TO BE: what someone at home goes over to and does for a while, which way they face, how far from its middle
+   they stand, and what they make of it. Only ever a thing on the floor behind them (`LANE`) */
+const USES = {
+  piano: ['up', 0, 'note'], guitar: ['down', 13, 'note'], records: ['down', 12, 'note'], arcade: ['up', -2, 'sparkle'], tv: ['up', 0, 'heart'], tank: ['up', 9, 'heart'],
+  easel: ['up', 9, 'sparkle'], scope: ['up', -7, 'sparkle'], stove: ['up', -9, 'heart'], counter: ['up', 2, 'sun'], desk: ['up', -4, 'dots'], studio: ['up', 0, 'sparkle'], sewing: ['up', 6, 'sparkle'], loom: ['up', 0, 'sparkle'],
+  globe: ['up', 9, 'sparkle'], shelf: ['up', 0, 'dots'], ladder: ['up', 0, 'dots'], fridge: ['up', 0, 'heart'], pantry: ['up', 0, 'heart'], cart: ['up', 8, 'sun'], monstera: ['up', 8, 'sun'], palm: ['up', 8, 'sun'], tree: ['up', 8, 'sun'], herbs: ['up', 0, 'sun'], planter: ['up', 0, 'sun'], vanity: ['up', 0, 'sparkle'],
+};
+const ACTIVE = new Set(['piano', 'guitar', 'arcade', 'stove', 'counter', 'desk', 'studio', 'sewing', 'loom', 'easel']);   // hands at it
+// a line of light across a pane, now and then: `inside(x, y)` is the glass
+function glint(g, x0, y0, w, h, T, every, inside) {
+  const q = mod(T, every) / 1.2; if (q >= 1) return;
+  g.fillStyle = 'rgba(255,255,255,0.62)';
+  for (let y = 0; y < h; y++) { const x = Math.round(q * (w + h * 0.6 + 6) - 4 - y * 0.6); for (const k of [0, 1, 4]) if (x + k >= 0 && x + k < w && (!inside || inside(x + k, y))) g.fillRect(x0 + x + k, y0 + y, 1, 1); }
+}
+// two small clouds rolling out from under something set down at (x, y), `age` seconds ago
+function drawDust(g, x, y, half, age, dur = 0.34) {
+  const q = age / dur; if (q < 0 || q >= 1) return;
+  const r = q < 0.3 ? 2 : q < 0.66 ? 3 : 2, out = half * 0.7 + q * 11;
+  for (const s of [-1, 1]) for (const [d, up, k] of [[0, 0, 0], [5, 1, 1]]) { const px = Math.round(x + s * (out + d * q)), py = Math.round(y - 1 - up - q * 3), rr0 = Math.max(1, r - k); g.fillStyle = `rgba(255,255,255,${(0.9 * (1 - q)).toFixed(2)})`; g.fillRect(px - rr0 + 1, py - rr0 + 1, rr0 * 2 - 1, rr0 + 1); if (rr0 > 1) g.fillRect(px - rr0 + 2, py - rr0, rr0 * 2 - 3, 1); }
 }
 
 /* ════ INSIDE MINI HEIGHTS (2026-12-31, wider since 2027-01-01) ══════════════════════════════════════
@@ -10357,7 +10579,7 @@ function framed(g, s, p, fr) {
    home; stop at someone's who is up and the two of you wave */
 const ROOF_H = 92, LOB_H = 96, SHAFT_W = 30, WALL_L = 4, WALL_M = 3, WALL_R = 4, FOOT = LINE + LANE, EYE = FOOT - (IH >> 1);
 const INSIDE_KEY = 'triacity.inside';
-const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, drag: null, rest: 0, met: -1, tick: 0, moving: false, rooms: new Map(), labels: [], spr: new Map() };
+const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, drag: null, rest: 0, met: -1, tick: 0, moving: false, open: 0, door: 1, land: 9, cheer: -1, leave: false, walk: null, rooms: new Map(), labels: [], spr: new Map() };
 // the tower's width on a screen this wide, and a home's in it: where the room begins, and the room
 function homeSize(bw) { const tw = Math.min(bw - 6, 300), ox = WALL_L, iw = tw - ox - WALL_M - SHAFT_W - WALL_R; return { tw, ox, iw, W: ox + iw }; }
 
@@ -10427,7 +10649,7 @@ const rawRoom = (r) => r.id === me.id ? home && home.room : r.room;
 const roomFor = (r, kin) => cleanRoom(rawRoom(r)) || dealRoom(r.id, kin);
 function roomOf(r, G) {
   let A = IN.rooms.get(r.id); const k = strHash(r.id) % 997;
-  if (!A) { const x = Math.round(G.iw * (0.3 + hash(k, 1, 970) * 0.4)); A = { r, act: newAct(k), x, tx: x, wait: 1 + hash(k, 2, 970) * 5, face: 'down', step: 0, moving: false, L: { u: x / 2, v: -x / 2, moving: false, still: 2, act: null }, F: null }; IN.rooms.set(r.id, A); }
+  if (!A) { const x = Math.round(G.iw * (0.3 + hash(k, 1, 970) * 0.4)); A = { r, act: newAct(k), x, tx: x, wait: 1 + hash(k, 2, 970) * 5, face: 'down', step: 0, moving: false, go: null, using: null, fade: 1, L: { u: x / 2, v: -x / 2, moving: false, still: 2, act: null }, F: null }; IN.rooms.set(r.id, A); }
   A.r = r; A.mini = miniOfR(r); A.up = !!A.mini && r.on !== false; A.act.chair = !!A.mini && optName('mobility', A.mini.mobility) === 'Wheelchair';
   const kin = outKin(r.id === me.id ? home && home.kin : r.kin);
   if (!kin) A.F = null;
@@ -10440,11 +10662,11 @@ function roomOf(r, G) {
 /* THEIR HOME'S PICTURE, made a few pieces at a time so a flick never waits on one: `until` is when this frame must be let
    go. Till it is ready there is the one from before, or nothing (`drawBlank`) */
 function homeShot(A, G, until) {
-  const raw = rawRoom(A.r), kin = A.F && A.F.k, hue = hueOf(A.r);
+  const raw = rawRoom(A.r), kin = A.F && A.F.k, hue = hueOf(A.r), live = !reduce && A.r.on !== false;
   if (!A.R || A.raw !== raw || A.withKin !== !!kin) Object.assign(A, { raw, withKin: !!kin, R: roomFor(A.r, !!kin), sig: '' });
-  const sig = [hue, G.iw, A.F ? A.F.key : ''].join('|');
-  if (A.sig !== sig || A.of !== A.mini) Object.assign(A, { sig, of: A.mini, todo: A.R.items.filter(i => GOODS[i.k].at !== 'win'), stale: true });
-  while (A.stale && performance.now() < until) { const i = A.todo.pop(); if (i) pieceSpr(i, hue); else { A.H = drawHome(A.R, hue, G, { mini: A.mini, kin }); A.stale = false; } }
+  const sig = [hue, G.iw, A.F ? A.F.key : '', live].join('|');
+  if (A.sig !== sig || A.of !== A.mini) Object.assign(A, { sig, of: A.mini, todo: A.R.items.filter(i => GOODS[i.k].at !== 'win'), stale: true, go: null, using: null });
+  while (A.stale && performance.now() < until) { const i = A.todo.pop(); if (i) { const L = live && lifeOf(i.k); pieceSpr(i, hue, L && L.less); } else { if (!A.H && !reduce) A.fade = 0; A.H = drawHome(A.R, hue, G, { mini: A.mini, kin, live }); A.stale = false; } }
   return A.H;
 }
 function stepHome(A, G, dt, away) {
@@ -10454,19 +10676,31 @@ function stepHome(A, G, dt, away) {
     if (A.wait > 0) A.wait -= dt;
     else if (!reduce) {
       const dx = A.tx - A.x, s = Math.min(Math.abs(dx), 17 * dt);
-      if (Math.abs(dx) < 0.5) { A.wait = 3 + Math.random() * 7; A.tx = 15 + Math.random() * (iw - 30); A.face = 'down'; }
+      if (Math.abs(dx) < 0.5) atRest(A, iw);
       else if (a.wave <= 0 && !a.waveQ) { A.x += Math.sign(dx) * s; A.step += s * 1.5; A.moving = true; A.face = dx > 0 ? 'right' : 'left'; }
     }
     // inside the walls, and with a big Kin, never where it has to stand
     const room = big ? Math.max(26, iw - A.wide - 12) : iw - 13, lo = !big || A.side > 0 ? 13 : iw - room, hi = A.side > 0 ? room : iw - 13;
     if (A.x < lo || A.x > hi) { const to = Math.max(lo, Math.min(hi, A.x)); A.x += Math.sign(to - A.x) * Math.min(Math.abs(to - A.x), 40 * dt); }
-    A.tx = Math.max(lo, Math.min(hi, A.tx));
+    A.tx = Math.max(lo, Math.min(hi, A.tx)); A.lo = lo; A.hi = hi;
+    // at it: their hands are busy, and nobody yawns at a piano
+    if (A.using) { a.still = 0; const busy = ACTIVE.has(A.using.k) && a.wave <= 0; a.talking = busy; if (busy && a.gest <= 0 && Math.floor(t * 2.6 + a.k) % 2) a.gest = 0.24; }
     const fid = stepAct(a, dt, A.moving); if (fid) A.wait = Math.max(A.wait, fid + 0.4);
   } else if (A.mini && !away) {
     // asleep: a z now and then
     if (a.bubble) { if ((a.bubble.t -= dt) < 0) a.bubble = null; } else if (!reduce && !A.F && (a.bubbleT -= dt) < 0) { a.bubbleT = 5 + Math.random() * 6; emote(a, 'z', 2.2); }
   }
   if (A.F) { const L = A.L; L.u = A.x / 2; L.v = -A.x / 2; L.moving = A.moving; L.still = A.moving ? 0 : L.still + dt; L.act = A.up && !away ? a : null; stepKinF(A.F, L, dt); if (!A.up && A.mini && !A.F.seq && !A.F.treat && !A.F.zoom) A.F.still = Math.max(A.F.still, 61); }
+}
+// where they got to: whatever they went over for, a moment with their Kin, or on to the next thing
+function atRest(A, iw) {
+  const a = A.act, U = A.go && USES[A.go.k];
+  if (A.using) { A.using = null; a.talking = false; a.gest = 0; }
+  if (U) { A.using = A.go; A.go = null; A.face = U[0]; A.wait = 5 + Math.random() * 5; emote(a, U[2], 2.2, 0.7); return; }
+  A.face = 'down'; A.wait = 2 + Math.random() * 5; A.tx = 15 + Math.random() * (iw - 30);
+  const on = A.H && A.H.live && Math.random() < 0.62 ? A.R.items.filter(i => Object.hasOwn(USES, i.k) && GOODS[i.k].at === 'floor' && i.y <= LANE && i !== A.did) : [], i = on[Math.floor(Math.random() * on.length)];
+  if (i) { const x = iw * i.x / 1000 + USES[i.k][1] * (i.f ? -1 : 1); if (x >= (A.lo || 13) && x <= (A.hi || iw - 13)) { A.go = A.did = i; A.tx = x; } }
+  else if (A.F && !A.F.seq && !A.F.treat && !A.F.zoom && Math.random() < 0.34) { A.face = A.F.u - A.F.v > A.x ? 'right' : 'left'; A.wait = Math.max(A.wait, 2.6); emote(a, 'heart', 2, 0.3); kinPlay(A.F, KIN_REACT[A.F.plan].pet, 'heart'); }
 }
 let inMe = null;                           // you, in the lift
 function stepInside(dt) {
@@ -10495,7 +10729,14 @@ function stepInside(dt) {
   if (D && D.lift && at !== D.was) { D.was = at; if (performance.now() - IN.tick > 70) { IN.tick = performance.now(); buzz('select'); } }
   IN.at = at; IN.rest = going || Math.abs(IN.car - floorRow(G, at)) > 1 ? 0 : IN.rest + dt;
   const mine = myFloor(), ppl = homesIn();
-  IN.out = !!home && home.mini && !(at === mine && IN.rest > 0.15);
+  const inCar = IN.out; IN.out = !!home && home.mini && !(at === mine && IN.rest > 0.15) && !IN.walk;
+  // it lands with a dip and a light, its doors open, and at your own floor you walk in from it
+  const open = IN.rest > 0.05 ? 1 : 0; if (open && !IN.open) { IN.land = 0; if (!reduce) inMe.squash = 0.12; } else if (!open && IN.open && !reduce) inMe.squash = 0.09;
+  IN.open = open; IN.land += dt; IN.door = reduce ? open : Math.max(0, Math.min(1, IN.door + (open ? dt : -dt) * 4.5));
+  if (inCar && !IN.out && at === mine && !reduce) stepOut(G, ppl[mine]);
+  if (IN.leave && !IN.walk && at === G.n && IN.rest > 0.22) { if (reduce || !home || !home.mini) return goOutside(); IN.walk = { x: G.W - 8, y: 0, age: 0, step: 0 }; buzz('select'); }
+  if (IN.walk && stepOutside(G, dt)) return;
+  if (IN.cheer >= 0 && (IN.cheer += dt) > 1.6) IN.cheer = -1;
   stepAct(inMe, dt, false); inMe.chair = !!home && optName('mobility', home.mini.mobility) === 'Wheelchair';
   const [a, b] = inView(G); for (let i = a; i <= b; i++) stepHome(roomOf(ppl[i], G), G, dt, i === mine && IN.out);
   // stopped where someone is up: you wave, and they turn and wave back. Once a stop
@@ -10504,9 +10745,35 @@ function stepInside(dt) {
     if (at < G.n && at !== mine && IN.out) { const A = roomOf(ppl[at], G); if (A.up) { waveOf(inMe, 1, true); hiFrom(A, 0.3); } }
   }
 }
+/* THE LOBBY IS THE WAY OUT (Zoe, 2027-01-01: "lobby should take you back outside"): a tap on it, or on its landing, the lift
+   let go there, or Go outside, in the pad beside Decorate at your own door and alone in the lobby. The lift goes down if it has to, your Mini runs across to the
+   portal, its doors open, and you are in the square at the tower's door. Only scrolled down to, it waits to be asked. A
+   finger on the tower calls it off */
+function takeOutside() {
+  const G = inGeo(); closeCard(); IN.leave = true; IN.walk = null;
+  if (IN.at !== G.n || IN.rest <= 0) rideTo(G.n, reduce ? 0 : Math.min(1.2, 0.45 + Math.abs(yFor(G, G.n) - IN.y) / 1400));
+}
+const LOBBY_DOOR = 30;                     // the portal's middle, across from the tower's left wall
+function stepOutside(G, dt) {
+  const W = IN.walk; W.age += dt; IN.moving = true;
+  const far = W.x - LOBBY_DOOR, s = Math.min(far, Math.max(80, Math.min(260, far * 5)) * dt); W.x -= s; W.step += s * 0.55; W.in = far < 2 ? (W.in || 0) + dt : 0;
+  W.y = Math.min(LANE, W.in * 40); if (W.in < 0.42) return false;
+  goOutside(); return true;
+}
+function goOutside() {
+  const L = lotsNow[0].L; IN.leave = false; IN.walk = null;
+  if (player && home) { Object.assign(player, { u: L.cu, v: L.fv + 26, face: 'down', moving: false, goal: null }); keepPos(); }
+  buzz('pick'); goCity(); draw();
+}
+// out of the lift at your own door: in from its side, and your Kin runs over, glad
+function stepOut(G, r) {
+  const A = r && roomOf(r, G); if (!A || !A.up) return;
+  const hi = Math.min(G.iw - 13, A.hi || G.iw); A.tx = Math.min(hi, Math.max(A.lo || 13, Math.min(A.x, G.iw * 0.62))); A.x = Math.max(A.x, hi); A.wait = 0; A.go = A.using = null; A.act.talking = false; A.act.squash = 0;
+  if (A.F && !A.F.seq) { kinPlay(A.F, KIN_REACT[A.F.plan].hello || KIN_REACT[A.F.plan].pet, 'heart'); }
+}
 // the first and last storey on the screen
 const inView = (G) => [Math.max(0, Math.floor((IN.y - ROOF_H) / RH)), Math.min(G.n - 1, Math.floor((IN.y + BH - ROOF_H) / RH))];
-function hiFrom(A, after) { A.act.fid = null; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; A.face = 'down'; waveOf(A.act, 1.3, true, after); emote(A.act, 'hi', 2.2, after); }
+function hiFrom(A, after) { A.act.fid = null; A.go = A.using = null; A.act.talking = false; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; A.face = 'down'; waveOf(A.act, 1.3, true, after); emote(A.act, 'hi', 2.2, after); }
 
 // what the city draws of a Kin (its shadow, bubble, treat, sparkles) asks `scr` where the ground is: lent a home's floor
 function onFloorOf(x, y, fn) { const was = [cam.x, cam.y]; cam.x = -x; cam.y = -y; try { fn(); } finally { [cam.x, cam.y] = was; } }
@@ -10532,6 +10799,15 @@ function kinAtHome(A, G, y, bed) {
 }
 const bubbleOf = (a, x, y) => { const b = a.bubble; if (b && !(b.in > 0)) drawBubble(x, y, b.kind, (b.d || 2.4) - b.t, b.t); };
 
+// you, on your way out: the portal's doors slide apart as you come, and the square shows between them
+function drawLeaving(G, lobY, L) {
+  const W = IN.walk, line = lobY + LOB_H - FLOOR, cx = G.x0 + LOBBY_DOOR, open = Math.round(Math.max(0, Math.min(1, (70 - (W.x - LOBBY_DOOR)) / 50)) * 12);
+  for (let d = -open; d < open; d++) { const top = Math.floor(26 + Math.sqrt(Math.max(0, 182 - (d + 0.5) ** 2))), x = cx + d; ctx.fillStyle = L.sky[4]; ctx.fillRect(x, line - top, 1, top - 11); ctx.fillStyle = GC.grass; ctx.fillRect(x, line - 11, 1, 5); ctx.fillStyle = GC.paveLit; ctx.fillRect(x, line - 6, 1, 6); if (d === -open || d === open - 1) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x, line - top, 1, top); } }
+  const run = W.in <= 0, { pose, flip } = poseOf(run ? 'left' : 'up', run || W.in < 0.3, W.step + W.in * 60, inMe, t), s = miniSpr(home.mini, pose, flip, false), x = Math.round(G.x0 + W.x), foot = line + LANE - Math.round(W.y);
+  drawMiniAt(s, x, foot, true); drawList.push({ kind: 'me', s, x: x - s.ax, y: foot - s.ay });
+  if (run) drawDust(ctx, x + 12, foot, 1, mod(W.age, 0.3), 0.3);
+}
+
 /* —— THE DRAWING: the sky, the building washed by the hour, then every home with its lights on as it is by day —— */
 function drawBlank(A, G, y) {
   const hue = hueOf(A.r), R = A.R; ctx.fillStyle = inkOf(R.wall[1], 'wall', hue); ctx.fillRect(G.x0 + G.ox, y, G.iw, LINE); ctx.fillStyle = inkOf(R.floor[1], 'floor', hue); ctx.fillRect(G.x0 + G.ox, y + LINE, G.iw, FLOOR);
@@ -10543,7 +10819,8 @@ function drawAsleep(A, G, y, H) {
   if (!bed) { const s = miniSpr(A.mini, 'stand+blink' + breath, false, false), x = Math.round(G.x0 + G.ox + Math.max(14, A.x)); drawMiniAt(s, x, y + FOOT, A.r.id === me.id); A.headAt = [x, y + FOOT - s.ay]; return; }
   const low = GOODS[bed.i.k].drop, q = furn(low ? 'duvet5' : 'duvet', inkOf(bed.i.c, 'fab', H.hue), '#888888'), x = G.x0 + bed.x + bed.s.ax, foot = y + LINE + bed.i.y;
   const m = charmSpr(A.mini, 'stand+blink' + breath), B = m.ink0 ||= inkBox(m), my = foot - (low ? 11 : 15) - (B.y + B.h);
-  ctx.drawImage(m, x - m.ax, my); ctx.drawImage(q, x - q.ax, foot - q.ay);
+  ctx.drawImage(m, x - m.ax, my);
+  if (breath) { const B2 = q.ink0 ||= inkBox(q), cut = B2.y + 6; ctx.drawImage(q, 0, 0, q.width, cut, x - q.ax, foot - q.ay - 1, q.width, cut); ctx.drawImage(q, 0, cut - 1, q.width, q.height - cut + 1, x - q.ax, foot - q.ay + cut - 1, q.width, q.height - cut + 1); } else ctx.drawImage(q, x - q.ax, foot - q.ay);
   for (const p of H.put) if (p.at === 'floor' && p !== bed && p.i.y > bed.i.y && p.i.y <= LANE) ctx.drawImage(p.s, G.x0 + p.x, y + p.y);   // what stands before the bed
   A.headAt = [x + 10, my + B.y + 6]; A.face0 = { m, x: x - m.ax, y: my, to: foot - q.ay + (q.ink0 ||= inkBox(q)).y };
 }
@@ -10581,12 +10858,16 @@ function drawInside() {
     ctx.fillStyle = '#86949a'; ctx.fillRect(G.sx + 3, bodyTop, 1, bodyH); ctx.fillRect(G.sx + SHAFT_W - 4, bodyTop, 1, bodyH);
   }
   const roof = roofY > 0 ? inRoof(G.tw) : null, lob = lobY < BH ? inLobby(G.W) : null;
-  if (roof) ctx.drawImage(roof, G.x0 - 1, roofY - roof.ay);
-  if (lob) ctx.drawImage(lob.c, G.x0, lobY);
-  const until = performance.now() + (IN.moving ? 5 : 12);
+  const sun = !reduce && night < 0.5;
+  if (roof) { ctx.drawImage(roof, G.x0 - 1, roofY - roof.ay); if (sun) [0.62, 0.4, 0.18].forEach((k, n) => { const w = Math.floor(G.tw * 0.1) - 2; glint(ctx, Math.round(G.x0 + G.tw / 2 - G.tw / 2 * k - w / 2), roofY - 25, w, 9, t - n * 0.35, 6.4); }); }
+  if (lob) { ctx.drawImage(lob.c, G.x0, lobY); if (sun) glint(ctx, G.x0 + 17, lobY + LOB_H - FLOOR - 39, 26, 37, t, 5.2, (x, y) => y >= 12 || hyp(x - 12.5, y - 13) < 12); }
+  const until = performance.now() + (IN.moving ? 5 : 12), hold = Math.abs(IN.vy) > 260 || !!(IN.drag && IN.drag.lift) || !!IN.ride, since = t - (IN.drawn || t); IN.drawn = t;
   for (let i = a; i <= b; i++) {
     const r = ppl[i], A = roomOf(r, G), y = rowY(ROOF_H + i * RH), H = homeShot(A, G, until), lit = r.on !== false; seen.push([i, A, y, H]);
-    if (H) ctx.drawImage(H.c, G.x0, y); else drawBlank(A, G, y);
+    if (H && A.fade < 1) A.fade = Math.min(1, A.fade + Math.min(0.1, since) * 4.5);
+    if (!H || A.fade < 1) drawBlank(A, G, y);
+    A.V = H && lit ? liveLayer(H, t, night, A.using, hold) : null;
+    if (H) { ctx.globalAlpha = A.fade; ctx.drawImage(H.c, G.x0, y); if (A.V && A.V.b.day && night < 0.9) ctx.drawImage(A.V.b.day, G.x0, y); ctx.globalAlpha = 1; }
     if (!lit) {
       ctx.save(); ctx.beginPath(); ctx.rect(G.x0, y, G.W, IH); ctx.clip();
       if (A.mini) drawAsleep(A, G, y, H);
@@ -10606,12 +10887,13 @@ function drawInside() {
   if (roof && roof.glow && night > 0.04) { ctx.globalAlpha = glowA; ctx.drawImage(roof.glow, G.x0 - 1, roofY - roof.ay); ctx.globalAlpha = 1; }
   if (lob) { ctx.globalAlpha = Math.min(1, night); ctx.drawImage(lob.c, G.x0, lobY); ctx.drawImage(lob.gl, G.x0, lobY); ctx.globalAlpha = 1; }
   drawList = [];
+  if (IN.walk && lob) drawLeaving(G, lobY, L);
   // a layer of a home's own lights, as bright as the hour asks
   const bright = (q, y, al) => { if (al < 0.02) return; ctx.globalAlpha = al; ctx.drawImage(q, G.x0, y); ctx.globalAlpha = 1; };
   for (const [i, A, y, H] of seen) {
     const lit = A.r.on !== false, away = i === mine && IN.out, foot = y + FOOT;
     ctx.save(); ctx.beginPath(); ctx.rect(G.x0, y, G.W, IH); ctx.clip();
-    if (lit && H) { bright(H.lit, y, litA); bright(H.glow, y, glowA); }
+    const V = A.V, fd = A.fade; if (lit && H) { bright(H.lit, y, litA * fd); bright(H.glow, y, glowA * fd); if (V && V.b.lit) bright(V.b.lit, y, litA * fd); }
     // (lights off: a hand of dusk over it all, sleeper too, and their face a little above it, whatever its colour)
     if (!lit) {
       ctx.fillStyle = `rgba(14,20,48,${0.3 + night * 0.16})`; ctx.fillRect(G.x0 + G.ox, y, G.iw, IH);
@@ -10621,21 +10903,27 @@ function drawInside() {
     let it = null;
     if (A.up && !away) { const { pose, flip } = poseOf(A.face, A.moving, A.step, A.act, t), s = miniSpr(A.mini, pose, flip, false), x = Math.round(G.x0 + G.ox + A.x); it = { s, x: x - s.ax, y: foot - s.ay - hopOf(A.act), cx: x }; drawMiniAt(s, x, it.y + s.ay, i === mine); }
     const k = A.F ? (lit ? kinAtHome(A, G, y) : A.kIt) : null;
-    if (lit && H) { bright(H.f, y, 1); bright(H.flit, y, litA); }
+    if (lit && H) { bright(H.f, y, fd); if (V && V.f.day && night < 0.9) bright(V.f.day, y, fd); bright(H.flit, y, litA * fd); if (V && V.f.lit) bright(V.f.lit, y, litA * fd); }
     if (it) { bubbleOf(A.act, it.cx, it.y - 1 + Math.max(0, 14 - (it.y - y))); drawList.push({ kind: 'mini', A, s: it.s, x: it.x, y: it.y }); }
     if (k) { onFloorOf(G.x0 + G.ox + k.shift, k.ground, () => drawKinOver(k, Math.max(k.y, y + 14))); drawList.push({ kind: 'kin', F: k.F, s: k.s, x: k.x, y: k.y }); }
+    // a home just done up, or just come back to: sparkles across it
+    if (i === mine && IN.cheer >= 0) for (let k = 0; k < 6; k++) { const age = IN.cheer - k * 0.14; if (age > 0 && age < 0.6) drawSparkles(ctx, G.x0 + G.ox + G.iw * (0.1 + hash(k, 1, 989) * 0.8), y + 14 + hash(k, 2, 989) * 52, age, 0.6, hueOf(A.r)); }
     ctx.restore();
     // THE SLAB is the name plate, by day white and after dark slate, their colour at its end lit while they are
     const plate = y + IH; ctx.fillStyle = K; ctx.fillRect(G.x0 - 1, plate, G.W + 1, RH - IH); ctx.fillStyle = night > 0.5 ? '#1c2c36' : '#eef4f4'; ctx.fillRect(G.x0, plate + 1, G.W, RH - IH - 2);
-    ctx.fillStyle = K; ctx.fillRect(G.x0 + 4, plate + 4, 7, 7); ctx.fillStyle = lit ? hueOf(A.r) : '#86949a'; ctx.fillRect(G.x0 + 5, plate + 5, 5, 5);
+    ctx.fillStyle = K; const hop = !reduce && i === IN.at && IN.land < 0.32 && IN.open ? (IN.land < 0.08 || IN.land > 0.24 ? 1 : 2) : 0; ctx.fillRect(G.x0 + 4, plate + 4 - hop, 7, 7); ctx.fillStyle = lit ? hueOf(A.r) : '#86949a'; ctx.fillRect(G.x0 + 5, plate + 5 - hop, 5, 5);
   }
   // THE LIFT, over its shaft, hung on its cable, lit inside, arrows on it while it waits
-  const cf = Math.round(IN.car) - top + 1, cx = G.sx + 2, cw = SHAFT_W - 4, ch = 55, ct = cf - ch;
+  const cf = Math.round(IN.car) - top + 1 + (!reduce && IN.open && IN.land < 0.1 ? 1 : 0), cx = G.sx + 2, cw = SHAFT_W - 4, ch = 55, ct = cf - ch;
   ctx.save(); ctx.beginPath(); ctx.rect(G.sx, Math.max(0, roofY), SHAFT_W, BH); ctx.clip();
   ctx.fillStyle = '#262e32'; ctx.fillRect(cx + cw / 2 - 1, Math.max(0, roofY), 1, Math.max(0, ct - Math.max(0, roofY))); ctx.fillRect(cx + cw / 2 + 1, Math.max(0, roofY), 1, Math.max(0, ct - Math.max(0, roofY)));
   ctx.fillStyle = K; ctx.fillRect(cx - 1, ct - 1, cw + 2, ch + 5); ctx.fillStyle = '#ffffff'; ctx.fillRect(cx, ct, cw, ch + 3); ctx.fillStyle = '#c0d0d4'; ctx.fillRect(cx, cf + 1, cw, 2);
   ctx.fillStyle = '#fbe9c4'; ctx.fillRect(cx + 1, ct + 2, cw - 2, ch - 2); ctx.fillStyle = '#f0d49a'; ctx.fillRect(cx + 1, cf - 18, cw - 2, 18); ctx.fillStyle = '#a37a4e'; ctx.fillRect(cx + 1, cf - 5, cw - 2, 5); ctx.fillStyle = '#00c9ce'; ctx.fillRect(cx + 1, ct + 1, cw - 2, 1);
+  // (its light, on for a moment as it stops)
+  if (IN.open && IN.land < 0.7 && !reduce) { ctx.fillStyle = '#ffe08a'; ctx.fillRect(cx + cw / 2 - 3, ct, 6, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(cx + cw / 2 - 1, ct, 2, 1); }
   if (home && home.mini && IN.out) { const { pose, flip } = poseOf('down', false, 0, inMe, t), s = miniSpr(home.mini, pose, flip, false), x = cx + cw / 2; drawMiniAt(s, x, cf - 1, true); drawList.push({ kind: 'me', s, x: x - s.ax, y: cf - 1 - s.ay }); }
+  // the doors, glass, shut while it runs: two halves that slide into its walls
+  { const half = (cw - 2) / 2, w = Math.round(half * (1 - IN.door)); for (const s of [0, 1]) if (w > 0) { const x = s ? cx + cw - 1 - w : cx + 1; ctx.fillStyle = 'rgba(196,236,242,0.34)'; ctx.fillRect(x, ct + 2, w, ch - 2); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(s ? x : x + w - 1, ct + 2, 1, ch - 2); if (w > 6) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; for (let y = 0; y < 14; y++) ctx.fillRect(x + 7 - (y >> 1) - (s ? 0 : 1), ct + 8 + y, 2, 1); } } }
   if (!(IN.drag && IN.drag.lift)) { ctx.fillStyle = '#8ff4ee'; const n = beat % 3 === 2 ? 1 : 0; for (let q = 0; q < 4; q++) { if (IN.at > 0) ctx.fillRect(cx + cw / 2 - 1 - q, ct - 9 - n + q, 2 * q + 2, 1); if (IN.at < G.n) ctx.fillRect(cx + cw / 2 - 1 - q, cf + 13 + n - q, 2 * q + 2, 1); } }
   ctx.restore();
   if (IN.out) bubbleOf(inMe, cx + cw / 2, Math.max(G.top + 16, ct - 2));
@@ -10659,9 +10947,11 @@ function paintPlates(G, seen, dark) {
   const D = IN.drag && IN.drag.lift, r = D ? homesIn()[IN.at] : null;
   prompt.hidden = !D;
   if (D) { prompt.textContent = r ? `${nameOf(r)}, ${aptName(places.get(r.id))}` : 'Lobby'; prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
-  // at your own door, the pad offers to do it up
-  const home0 = atHome(); if (home0 !== IN.decor) { IN.decor = home0; setDock(); }
+  // at your own door, the pad offers to do it up, with the way out beside it (Zoe, 2027-01-01: "go outside button next to
+  // decorate"), and in the lobby, the way out alone
+  const spot = atHome() ? 'home' : atLobby() ? 'lobby' : ''; if (spot !== IN.decor) { IN.decor = spot; setDock(); }
 }
+const atLobby = () => scene === 'inside' && !!home && !IN.leave && IN.at === homesIn().length && IN.rest > 0.15;
 const atHome = () => scene === 'inside' && !!home && IN.at === myFloor() && IN.rest > 0.15;
 
 /* —— TOUCH: a drag is the tower under your finger and a flick lets it run; on the shaft it runs the lift. A tap on
@@ -10680,7 +10970,7 @@ function inDown(e) {
   if (!e.isPrimary) return;
   feelWake(); const G = inGeo(), x = e.clientX / PX, y = e.clientY / PX, lift = x >= G.sx - 2 && x < G.sx + SHAFT_W + 6 && y + IN.y > ROOF_H;
   const stopped = Math.abs(IN.vy) > 40 || !!IN.ride;
-  IN.vy = 0; IN.ride = null;
+  IN.vy = 0; IN.ride = null; IN.leave = false; IN.walk = null;
   IN.hold = { id: e.pointerId, x, y, y0: IN.y, lift, stopped, trail: [[performance.now(), y]] };
   cv.setPointerCapture?.(e.pointerId);
 }
@@ -10703,7 +10993,7 @@ function inUp(e) {
   const P = IN.hold; if (!P || e.pointerId !== P.id) return;
   const D = IN.drag; IN.hold = IN.drag = null;
   if (!D) { if (e.type === 'pointerup' && !P.stopped) inTap(P.x, P.y); return; }
-  if (D.lift) { rideTo(nearHome(inGeo(), IN.car), 0.35); return; }
+  if (D.lift) { const G = inGeo(), i = nearHome(G, IN.car); if (i === G.n) takeOutside(); else rideTo(i, 0.35); return; }
   const [t0, y0] = P.trail[0], dt = (performance.now() - t0) / 1000, y = P.trail[P.trail.length - 1][1];
   IN.vy = e.type === 'pointerup' && dt > 0.01 && !reduce ? Math.max(-3200, Math.min(3200, (y0 - y) / dt)) : 0;
 }
@@ -10718,7 +11008,8 @@ function inTap(x, y) {
   const V = IN.view, row = V && V.seen.find(([, , ry]) => y >= ry && y < ry + RH);
   if (row && x >= V.G.x0 && x < V.G.x0 + V.G.W) return askHome(row[1].r);
   // a landing in the shaft calls the lift there
-  if (V && x >= V.G.sx && x < V.G.sx + SHAFT_W && y + V.top > ROOF_H) { closeCard(); buzz('select'); rideTo(nearHome(V.G, y + V.top + EYE)); return; }
+  if (V && x >= V.G.sx && x < V.G.sx + SHAFT_W && y + V.top > ROOF_H) { closeCard(); buzz('select'); const i = nearHome(V.G, y + V.top + EYE); if (i === V.G.n) takeOutside(); else rideTo(i); return; }
+  if (V && y + V.top >= V.G.lob && y + V.top < V.G.ground && x >= V.G.x0 && x < V.G.x0 + V.G.tw) { buzz('select'); return takeOutside(); }
   closeCard();
 }
 // in from the square: the lobby first, then the lift takes you up to your own door (or `at`, where you were)
@@ -10726,14 +11017,14 @@ function goInside(at) {
   if (WATCH || !lotsNow[0]) return;
   closeCard(); keepPos(); scene = 'inside'; player.goal = null; input.pad.x = input.pad.y = 0;
   prompt.hidden = true; promptKey = ''; target = null;
-  Object.assign(IN, { vy: 0, ride: null, drag: null, hold: null, carSet: false, rest: 0, met: -1, stop: null, at: -1, decor: false }); plates.hidden = false;
+  Object.assign(IN, { vy: 0, ride: null, drag: null, hold: null, carSet: false, rest: 0, open: 0, door: 0, land: 9, cheer: -1, leave: false, walk: null, met: -1, stop: null, at: -1, decor: '' }); plates.hidden = false;
   setTitle(); setDock(); layout();
   const G = inGeo(), i = at ? homesIn().findIndex(r => r.id === at) : -1, mine = myFloor();
   if (i >= 0) { IN.y = yFor(G, i); IN.stop = i; } else { IN.y = G.max; if (mine >= 0) rideTo(mine, Math.min(2.2, 0.9 + G.n * 0.03)); }
   draw();
   try { if (!localStorage.getItem('triacity.hint.lift')) { localStorage.setItem('triacity.hint.lift', '1'); setTimeout(() => { if (scene === 'inside' && !cardOpen) toast('Drag the lift to ride. Tap someone to say hi.'); }, 1800); } } catch { /* private */ }
 }
-function leaveInside() { plates.hidden = true; prompt.hidden = true; IN.drag = IN.hold = IN.ride = null; IN.rooms.clear(); try { sessionStorage.removeItem(INSIDE_KEY); } catch { /* private */ } }
+function leaveInside() { plates.hidden = true; prompt.hidden = true; IN.leave = false; IN.walk = null; IN.drag = IN.hold = IN.ride = null; IN.rooms.clear(); try { sessionStorage.removeItem(INSIDE_KEY); } catch { /* private */ } }
 // THE HOUSE in the bar (Zoe, 2027-01-01: "add home icon to the top bar instead of my home"): your own home from wherever
 // you are, and once you are in it, doing it up
 function goMine() {
@@ -17955,9 +18246,10 @@ const HM_ICO = {
   twin: '<rect x="4" y="4" width="11" height="11" rx="2.500"/><path d="M19.500 9.500v8a2 2 0 0 1-2 2h-8"/>', out: '<path d="M4.500 7h15M9 7V4.500h6V7M6.500 7l.9 12.500h9.200L17.500 7"/>', undo: '<path d="M8.500 5 4 9.500 8.500 14"/><path d="M4 9.500h9.500a5.500 5.500 0 0 1 0 11H10"/>',
 };
 const hmIco = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${HM_ICO[k]}</svg>`;
-const HX = { R: null, was: '', kept: false, tab: '', part: {}, sel: null, added: false, past: [], asking: false, then: null, shot: null, Z: null, k: 1, drag: null, burst: null, raf: 0, todo: [], looks: new Map(), fresh: false };
+const HX = { R: null, was: '', kept: false, tab: '', part: {}, sel: null, added: false, past: [], asking: false, then: null, shot: null, Z: null, k: 1, drag: null, burst: null, raf: 0, todo: [], looks: new Map(), fresh: false, fx: null, wipe: null, held: null, T: 0 };
 const hmHue = () => inkOfId(me.id);
 const hmWho = () => ({ mini: home && home.mini, kin: outKin(home && home.kin) });
+const hmDraw = (R) => drawHome(R, hmHue(), HX.Z, { ...hmWho(), live: !reduce });
 const hmKey = (R) => JSON.stringify(packRoom(R));
 const hmDirty = () => !!HX.R && hmKey(HX.R) !== HX.was;
 const hmPartNow = () => HX.part[HX.tab] || HM_PARTS[HX.tab][0][0];
@@ -17970,12 +18262,12 @@ function openHomeMaker() {
   HX.R = cleanRoom(home.room) || dealRoom(me.id, !!outKin(home.kin)); HX.was = hmKey(HX.R); HX.kept = !!cleanRoom(home.room);
   // the first time, on the looks; after that where you last were, or the room
   HX.tab = HX.tab || (HX.kept ? 'room' : 'looks');
-  Object.assign(HX, { sel: null, added: false, past: [], asking: false, then: null, drag: null, burst: null, shot: null, Z: hmSize() });
+  Object.assign(HX, { sel: null, added: false, past: [], asking: false, then: null, drag: null, burst: null, fx: null, wipe: null, held: null, shot: null, Z: hmSize() });
   HX.looks.clear();
   $('#hmTabs').innerHTML = HM_TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${HM_TAB_ICO[k]}</svg></button>`).join('');
   riseMaker(2); hmPaint(); hmFoot(); hmStage();
 }
-const closeHomeMaker = (quiet) => { sinkMaker(2); cancelAnimationFrame(HX.raf); Object.assign(HX, { raf: 0, todo: [], shot: null, asking: false, drag: null }); HX.looks.clear(); if (!quiet) buzz('select'); };
+const closeHomeMaker = (quiet) => { sinkMaker(2); cancelAnimationFrame(HX.raf); Object.assign(HX, { raf: 0, todo: [], shot: null, asking: false, drag: null, fx: null, wipe: null, held: null }); HX.looks.clear(); if (!quiet) buzz('select'); };
 function hmLeave(then) {
   if (hmDirty()) { HX.asking = true; HX.then = then || null; buzz('pick'); hmFoot(); return; }
   if (then) then(); else closeHomeMaker();
@@ -17994,43 +18286,122 @@ function hmRing(g, q) {
   if (!s.ring) { const c = s.ring = canvasOf(W + 4, H + 4), x = c.getContext('2d'), ink = (a, b) => a >= 0 && b >= 0 && a < W && b < H && s.alpha[b * W + a]; for (const [r, col] of [[2, K], [1, '#ffffff']]) { x.fillStyle = col; for (let b = -2; b < H + 2; b++) for (let a = -2; a < W + 2; a++) { if (ink(a, b)) continue; let on = false; for (let v = -r; v <= r && !on; v++) for (let u = -r; u <= r && !on; u++) on = Math.abs(u) + Math.abs(v) <= r && ink(a + u, b + v); if (on) x.fillRect(a + 2, b + 2, 1, 1); } } }
   g.drawImage(s.ring, q.x - 2, q.y - 2);
 }
+/* IT MOVES AS YOU DO IT UP (2027-01-01, the microanimations sweep). One thing moves at a time, for under half a second,
+   over the home drawn without it (`hmHold`), so a drag never draws a home again either:
+   `HX.fx` is a thing: brought in, it drops and lands with a squash and two puffs of dust (a picture pops onto the wall,
+   a lamp comes down on its cord, a rug rolls out); in your hand it is up off the floor with its shadow under it; turned
+   round, it turns; swapped, one goes down and the other comes up; a colour, a hop; taken out, it shrinks to a puff.
+   `HX.wipe` is the whole home: a roller takes a wall or a floor across, curtains are let down, a look comes in on a line
+   of sparkles, and Undo goes back the other way. None of it under Reduce Motion: the change, there */
+const HM_FX = { drop: 0.5, swap: 0.34, flip: 0.3, hop: 0.26, set: 0.34, out: 0.46 };
+const HM_WIPE = { wall: 0.62, floor: 0.56, cur: 0.4, look: 0.62, undo: 0.3 };
+const easeIO = (q) => q < 0.5 ? 2 * q * q : 1 - (2 - 2 * q) ** 2 / 2;
+// a thing by itself as it looks in the home `H`, by day or under its lamps, and (`hmHold`) the home without it
+function hmHold(i) {
+  const R = HX.R; if (HX.held && HX.held.i === i && HX.held.R === R) return HX.held;
+  const B = hmDraw({ ...R, items: R.items.filter(q => q !== i) }); return (HX.held = { ...hmPic(i, B), R, B });
+}
+function hmPic(i, H) {
+  const s = pieceSpr(i, hmHue()), g = GOODS[i.k], who = hmWho();
+  return { i, s, g, pic: [false, true].map(dark => { const c = canvasOf(s.width, s.height), x = c.getContext('2d'), p = spotOf(i, s, HX.Z); x.drawImage(s, 0, 0); if (g.who) framed(x, g.who === 'mini' ? who.mini && charmSpr(who.mini) : who.kin && kinSpr(who.kin, 'f-sit', false), { x: 0, y: 0 }, s); if (dark) { duskOver(x, H, p.x, p.y); if (s.glow) x.drawImage(s.glow, 0, 0); } return c; }) };
+}
+// a thing held up `up` pixels and squashed by (kx, ky) about where it stands, hangs or is pinned
+function hmFloat(g, H, dark, up, kx, ky, pic = H.pic[dark ? 1 : 0], s = H.s, i = H.i) {
+  const at = GOODS[i.k].at, p = spotOf(i, s, HX.Z), cx = p.cx, fy = at === 'floor' ? p.y + s.ay + 1 : at === 'ceil' ? p.y : p.y + (s.height >> 1), dx = cx - p.x, dy = fy - p.y;
+  if (at === 'floor') { const half = (GOODS[i.k].w >> 1) - 1 - Math.min(5, Math.max(0, up >> 1)); g.fillStyle = `rgba(20,12,20,${up > 0 ? 0.2 : 0.26})`; g.fillRect(cx - half, LINE + i.y - 1, half * 2, 2); g.fillRect(cx - half + 2, LINE + i.y + 1, half * 2 - 4, 1); }
+  if (kx <= 0.02 || ky <= 0.02) return;
+  if (kx === 1 && ky === 1) { g.drawImage(pic, p.x, Math.round(p.y - up)); return; }
+  const w = Math.max(1, Math.round(s.width * kx)), h = Math.max(1, Math.round(s.height * ky)); g.drawImage(pic, Math.round(cx - dx * kx), Math.round(fy - dy * ky - up), w, h);
+}
+function hmPlayFx(g, F, H, dark) {
+  const a = F.age, at = H.g.at, b = (q) => Math.sin(Math.min(1, q) * Math.PI), floor = at === 'floor';
+  const dust = (from) => { if (floor) { const p = spotOf(H.i, H.s, HX.Z); drawDust(g, p.cx, LINE + H.i.y, H.g.w / 2, a - from); } };
+  if (F.kind === 'drop' || F.kind === 'set') {
+    const fall = F.kind === 'set' ? 0.07 : 0.15, from = F.kind === 'set' ? 4 : 18;
+    if (at === 'rug') return hmFloat(g, H, dark, 0, F.kind === 'set' ? 1 : Math.min(1, 0.12 + 0.88 * easeIO(a / 0.3)), 1);
+    if (at === 'wall') { const q = a / 0.3; return hmFloat(g, H, dark, F.kind === 'set' ? 0 : 0, ...(F.kind === 'set' ? [1, 1] : Array(2).fill(q < 1 ? 0.5 + 0.5 * q + 0.14 * b(q) : 1))); }
+    if (at === 'ceil') return hmFloat(g, H, dark, F.kind === 'set' ? 0 : Math.round(a < 0.2 ? 24 * (1 - easeIO(a / 0.2)) : -3 * b((a - 0.2) / 0.16)), 1, 1);
+    if (a < fall) return hmFloat(g, H, dark, from * (1 - (a / fall) ** 2), 1, 1);
+    const q = (a - fall) / 0.1, r = (a - fall - 0.1) / 0.12;
+    return hmFloat(g, H, dark, q < 1 ? 0 : F.kind === 'set' ? 0 : Math.round(2 * b(r)), q < 1 ? 1 + 0.07 * b(q) : 1, q < 1 ? 1 - 0.1 * b(q) : 1), dust(fall);
+  }
+  if (F.kind === 'hop') { const q = a / 0.2; return hmFloat(g, H, dark, at === 'floor' ? Math.round(3 * b(q)) : 0, at === 'floor' ? 1 : 1 + 0.07 * b(q), at === 'floor' ? 1 : 1 + 0.07 * b(q)); }
+  if (F.kind === 'flip') { const q = a / 0.24, was = q < 0.5; return hmFloat(g, H, dark, 0, Math.max(0.04, Math.abs(Math.cos(Math.min(1, q) * Math.PI))), 1, was ? F.old.pic[dark ? 1 : 0] : undefined, was ? F.old.s : undefined); }
+  if (F.kind === 'swap') { if (a < 0.1) return hmFloat(g, F.old, dark, 0, 1, 1 - a / 0.1 * 0.9); const q = (a - 0.1) / 0.18; hmFloat(g, H, dark, 0, q < 1 ? 1 - 0.1 * b(q) : 1, q < 1 ? 0.15 + 0.85 * q + 0.14 * b(q) : 1); return dust(0.1); }
+  if (F.kind === 'out') { const O = F.old, q = a / 0.18, p = spotOf(O.i, O.s, HX.Z), y = p.y + O.s.height / 2; if (q < 1) hmFloat(g, O, dark, floor ? O.s.height * 0.3 * q : 0, 1 - 0.9 * q, 1 - 0.9 * q); else { const r = (a - 0.18) / 0.28; for (let k = 0; k < 6; k++) { const an = k / 6 * 6.283 + 0.5, d = 4 + r * 11, z = r < 0.5 ? 3 : 2; g.fillStyle = `rgba(255,255,255,${(0.95 * (1 - r)).toFixed(2)})`; g.fillRect(Math.round(p.cx + Math.cos(an) * d - z / 2), Math.round(y + Math.sin(an) * d * 0.8 - z / 2), z, z); } } }
+}
+// the home's picture onto the stage, with what moves in it
+function hmLay(g, S, dark) {
+  g.drawImage(dark ? S.lit : S.c, 0, 0); const V = reduce ? null : liveLayer(S, HX.T, dark ? 1 : 0, null), k = dark ? 'lit' : 'day';
+  if (V && V.b[k]) g.drawImage(V.b[k], 0, 0); g.drawImage(dark ? S.flit : S.f, 0, 0); if (V && V.f[k]) g.drawImage(V.f[k], 0, 0);
+}
+// a paint roller, wet with the new colour, its handle below
+function drawRoller(g, x, y, hex) {
+  x = Math.round(x); y = Math.round(y); g.fillStyle = K; g.fillRect(x - 4, y - 9, 8, 18); g.fillStyle = hex; g.fillRect(x - 3, y - 8, 6, 16); g.fillStyle = tone(hex, 0.35); g.fillRect(x - 2, y - 7, 1, 14);
+  g.fillStyle = K; g.fillRect(x + 4, y - 1, 5, 3); g.fillRect(x + 7, y - 1, 3, 11); g.fillRect(x + 6, y + 9, 5, 10); g.fillStyle = '#c9d2d6'; g.fillRect(x + 4, y, 4, 1); g.fillRect(x + 8, y, 1, 10); g.fillStyle = '#e8503a'; g.fillRect(x + 7, y + 10, 3, 8);
+}
 function hmStage() {
   if (!HX.R || $('#homeMaker').hidden) return;
   const Z = HX.Z, dpr = devicePixelRatio || 1, room = hmCv.parentNode.clientWidth, W = Z.W + 2, H = IH + 2, k = Math.max(1, Math.floor(room * dpr / W)) / dpr, L = lightNow(), dark = hmNight();
   if (hmCv.width !== W) { hmCv.width = W; hmCv.height = H; }
   HX.k = k; hmCv.style.width = W * k + 'px'; hmCv.style.height = H * k + 'px';
-  const S = HX.shot ||= drawHome(HX.R, hmHue(), Z, hmWho()), g = hmCv.getContext('2d'), sky = dark && L.night <= 0.5 ? ['#0b1836', '#102044', '#1c2c5c'] : [0, 2, 4].map(i => L.sky[i]);
-  sky.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, Math.round(i * H / 3), W, Math.ceil(H / 3) + 1); });
-  if (dark) for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + hash(i, 3, 980) * 0.6})`; g.fillRect(Math.floor(hash(i, 1, 980) * W), Math.floor(hash(i, 2, 980) * H * 0.7), 1, 1); }
-  g.save(); g.translate(1, 1);
-  g.drawImage(dark ? S.lit : S.c, 0, 0); g.drawImage(dark ? S.flit : S.f, 0, 0);
+  const S = HX.shot ||= hmDraw(HX.R), g = hmCv.getContext('2d'), sky = dark && L.night <= 0.5 ? ['#0b1836', '#102044', '#1c2c5c'] : [0, 2, 4].map(i => L.sky[i]), wipe = HX.wipe, fx = HX.fx, D = HX.drag, hand = D && D.moved && D.i && HX.held && HX.held.i === D.i ? HX.held : null;
+  g.imageSmoothingEnabled = false;
+  const air = () => { sky.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, Math.round(i * H / 3), W, Math.ceil(H / 3) + 1); }); if (dark) for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + hash(i, 3, 980) * 0.6})`; g.fillRect(Math.floor(hash(i, 1, 980) * W), Math.floor(hash(i, 2, 980) * H * 0.7), 1, 1); } };
+  air(); g.save(); g.translate(1, 1);
+  if (wipe) {
+    const q = easeIO(Math.min(1, wipe.age / wipe.d)), down = wipe.kind === 'cur', back = wipe.kind === 'undo', at = Math.round((Z.W + 12) * (back ? 1 - q : q)) - (back ? 12 : 0);
+    hmLay(g, wipe.from, dark);
+    g.save(); g.beginPath(); if (down) g.rect(0, 0, Z.W, IH * q); else if (back) g.rect(at, 0, Z.W, IH); else g.rect(0, 0, at, IH); g.clip(); g.translate(-1, -1); air(); g.translate(1, 1); hmLay(g, S, dark); g.restore();
+    if (wipe.kind === 'wall') drawRoller(g, at, LINE / 2 - 2 + Math.sin(wipe.age * 15) * (LINE / 2 - 14), inkOf(HX.R.wall[1], 'wall', hmHue()));
+    else if (wipe.kind === 'floor') drawRoller(g, at, LINE + 2, inkOf(HX.R.floor[1], 'floor', hmHue()));
+    else if (wipe.kind === 'look') for (let n = 0; n < 7; n++) { const y = 6 + n * 13, b = (n + Math.floor(wipe.age * 14)) % 3, x = at - 2 - (n * 7 % 5); g.fillStyle = n % 2 ? '#ffffff' : hmHue(); g.fillRect(x, y, 1, 1); if (b) { g.fillRect(x - b, y, 2 * b + 1, 1); g.fillRect(x, y - b, 1, 2 * b + 1); } }
+  } else if (hand) { hmLay(g, hand.B, dark); hmFloat(g, hand, dark, hand.g.at === 'floor' ? 4 : 0, 1, 1); }
+  else if (fx) { const h = fx.kind === 'out' ? null : hmHold(fx.i); hmLay(g, h ? h.B : S, dark); hmPlayFx(g, fx, h || fx.old, dark); }
+  else hmLay(g, S, dark);
   // the ring is on what is in your hand, what is picked, or for a moment what has just come in
-  const B = HX.burst, on = (i) => i && S.put.find(p => p.i === i), q = on((HX.drag && HX.drag.moved && HX.drag.i) || HX.sel || (B && B.i));
-  hmRing(g, q);
-  if (B && B.age < 0.5 && q) drawSparkles(g, q.x + q.w / 2, q.y + q.h / 2, B.age, 0.5, hmHue());
+  const B = HX.burst, on = (i) => i && S.put.find(p => p.i === i);
+  let q = on((D && D.moved && D.i) || HX.sel || (B && B.i));
+  if (hand) { const p = spotOf(hand.i, hand.s, Z); q = { s: hand.s, x: p.x, y: p.y - (hand.g.at === 'floor' ? 4 : 0), w: hand.s.width, h: hand.s.height }; }
+  if (!fx && !wipe) hmRing(g, q);
+  if (B && B.age > 0 && B.age < 0.5 && q) drawSparkles(g, q.x + q.w / 2, q.y + q.h / 2, B.age, 0.5, hmHue());
   g.restore();
   g.strokeStyle = K; g.strokeRect(0.5, 0.5, W - 1, H - 1);
 }
-// one loop, and only while something is left to do: the sparkles, a drag, pictures still to draw
+// one loop: every frame while something is on its way, ten times a second while what is in the home moves by itself, and
+// not at all when neither is so
 function hmWake() {
   if (HX.raf || $('#homeMaker').hidden) return;
   let last = performance.now();
   const step = (now) => {
     HX.raf = 0; if ($('#homeMaker').hidden) return;
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now; HX.T += dt;
     if (HX.burst && (HX.burst.age += dt) > (HX.sel ? 0.5 : 1.2)) HX.burst = null;
-    if (HX.stir || HX.burst || HX.still) { HX.still = !!HX.burst; HX.stir = false; hmStage(); }
-    const until = performance.now() + 9; while (HX.todo.length && performance.now() < until) HX.todo.shift()();
-    if (HX.burst || HX.still || HX.todo.length || HX.drag) HX.raf = requestAnimationFrame(step);
+    if (HX.fx && (HX.fx.age += dt) > HM_FX[HX.fx.kind]) { HX.fx = null; HX.stir = true; if (!HX.drag) HX.held = null; }
+    if (HX.wipe && (HX.wipe.age += dt) > HX.wipe.d) { HX.wipe = null; HX.stir = true; }
+    const busy = !!(HX.burst || HX.fx || HX.wipe), alive = !reduce && !!HX.shot && !!HX.shot.live, beat = Math.floor(HX.T * LIVE_FPS);
+    if (HX.stir || busy || HX.still || (alive && beat !== HX.beat)) { HX.still = busy; HX.stir = false; HX.beat = beat; hmStage(); }
+    const until = performance.now() + (HX.fx || HX.wipe ? 4 : 9); while (HX.todo.length && performance.now() < until) HX.todo.shift()();
+    if (busy || HX.still || HX.todo.length || HX.drag || alive) HX.raf = requestAnimationFrame(step);
   };
   HX.raf = requestAnimationFrame(step);
 }
-// a change: what was there goes on the pile for Undo, the home is drawn again, and sparkles say where (on `at`)
-function hmChange(fn, at) {
+// a change: what was there goes on the pile for Undo, the home is drawn again, and sparkles say where (on `at`); `how` is
+// how it gets there (`HM_FX`, `HM_WIPE`)
+function hmChange(fn, at, how) {
+  const from = HX.shot, was = HX.sel, old = !reduce && was && from && ['swap', 'flip', 'out'].includes(how) && GOODS[was.k].at !== 'win' ? hmPic(how === 'flip' ? { ...was } : was, from) : null;
   HX.past.push(hmKey(HX.R)); if (HX.past.length > 80) HX.past.shift();
-  HX.added = false; fn(); HX.asking = false; hmRedraw(at ? at() : null); hmPaint(false); hmFoot();
+  HX.added = false; fn(); HX.asking = false; hmRedraw(at ? at() : null, how, from, old); hmPaint(false); hmFoot();
 }
-function hmRedraw(at) { HX.shot = null; HX.stir = true; HX.burst = at && !reduce ? { age: 0, i: at } : null; hmWake(); }
+function hmRedraw(at, how, from, old) {
+  HX.shot = null; HX.stir = true; HX.held = HX.fx = HX.wipe = null; const i = at || HX.sel, win = i && GOODS[i.k].at === 'win';
+  if (!reduce && how) {
+    if (HM_WIPE[how]) { if (from) HX.wipe = { kind: how, age: 0, d: HM_WIPE[how], from }; }
+    else if (how === 'out' ? old : i && !win && (old || (how !== 'swap' && how !== 'flip'))) HX.fx = { kind: how, age: 0, i, old };
+  }
+  // (the sparkles wait for it to land)
+  HX.burst = at && !reduce ? { age: HX.fx && how === 'drop' ? -0.15 : HX.fx && how === 'swap' ? -0.1 : 0, i: at } : null; hmWake();
+}
 
 /* —— THE PANE: pictures of one part, each as it would be in this home —— */
 const hmSecond = (kind, id) => kind === 'wall' || kind === 'floor' ? { wall: WALLS, floor: FLOORS }[kind][id] : null;
@@ -18131,21 +18502,21 @@ function hmAdd(k) {
     for (let x = w / 2; x <= 1000 - w / 2; x += 25) { const gap = Math.min(200, ...like.map(q => Math.abs(q.x - x) - (GOODS[q.k].w / Z.iw * 1000 + w) / 2)) - Math.abs(x - 500) * 0.02; if (best < 0 || gap > best.gap) best = { gap, x }; }
     if (best !== -1) i.x = Math.round(best.x);
   }
-  buzz('place'); hmChange(() => { HX.R.items.push(i); HX.added = true; }, () => i);
+  buzz('place'); hmChange(() => { HX.R.items.push(i); HX.added = true; }, () => i, 'drop');
 }
 // another of its kind in its place: where it stood, turned as it was, in its colours where they are of the same stuff
 function hmSwap(k) {
   const i = HX.sel, a = GOODS[i.k], b = GOODS[k], n = newItem(k, { x: i.x, f: i.f }), like = (p, q) => p && q && p[1] === q[1];
   if (a.at === b.at && a.at !== 'ceil') n.y = i.y;
   if (like(a.c, b.c)) n.c = i.c; if (like(a.c2, b.c2)) n.d = i.d; if (b.c2 && n.c === n.d) n.d = b.c2[2];
-  settleItem(n); buzz('place'); hmChange(() => { HX.R.items[HX.R.items.indexOf(i)] = n; HX.sel = n; }, () => n);
+  settleItem(n); buzz('place'); hmChange(() => { HX.R.items[HX.R.items.indexOf(i)] = n; HX.sel = n; }, () => n, 'swap');
 }
 function hmAct(what) {
   const i = HX.sel; if (!i) return; const g = GOODS[i.k];
   if (what === 'back') { buzz('select'); hmGo(hmPartNow()); }
-  else if (what === 'flip') { buzz('select'); hmChange(() => { i.f = i.f ? 0 : 1; }); }
-  else if (what === 'twin') { if (HX.R.items.length >= HOME_MAX) return hmAdd(i.k); const t = settleItem({ ...i, x: i.x + (i.x > 600 ? -1 : 1) * Math.round(Math.min(300, (g.w + 6) / HX.Z.iw * 1000)) }); buzz('place'); hmChange(() => { HX.R.items.push(t); HX.sel = t; }, () => t); }
-  else if (what === 'out') { buzz('select'); hmChange(() => { HX.R.items = HX.R.items.filter(q => q !== i); HX.sel = null; }); }
+  else if (what === 'flip') { buzz('select'); hmChange(() => { i.f = i.f ? 0 : 1; }, null, 'flip'); }
+  else if (what === 'twin') { if (HX.R.items.length >= HOME_MAX) return hmAdd(i.k); const t = settleItem({ ...i, x: i.x + (i.x > 600 ? -1 : 1) * Math.round(Math.min(300, (g.w + 6) / HX.Z.iw * 1000)) }); buzz('place'); hmChange(() => { HX.R.items.push(t); HX.sel = t; }, () => t, 'drop'); }
+  else if (what === 'out') { buzz('select'); hmChange(() => { HX.R.items = HX.R.items.filter(q => q !== i); HX.sel = null; }, null, 'out'); }
 }
 // a piece moved by art pixels, or put with its middle at `cx`
 function hmMove(i, dx, dy) {
@@ -18173,15 +18544,15 @@ hmCv.addEventListener('pointerdown', (e) => {
 hmCv.addEventListener('pointermove', (e) => {
   const D = HX.drag; if (!D || D.id !== e.pointerId || !D.i) return;
   const [x, y] = hmAt(e);
-  if (!D.moved) { if (hyp(x - D.x, y - D.y) * HX.k < 5) return; D.moved = true; HX.past.push(hmKey(HX.R)); buzz('pick'); }
+  if (!D.moved) { if (hyp(x - D.x, y - D.y) * HX.k < 5) return; D.moved = true; HX.past.push(hmKey(HX.R)); buzz('pick'); HX.fx = HX.wipe = null; HX.held = null; if (GOODS[D.i.k].at !== 'win') hmHold(D.i); }
   const g = GOODS[D.i.k], up = g.at === 'wall' || g.at === 'win';
   hmPlace(D.i, x + D.ox, D.oy + (up ? D.y - y : y - D.y));
-  HX.shot = null; HX.stir = true; hmWake();
+  if (!HX.held) HX.shot = null; HX.stir = true; hmWake();
 });
 const hmLift = (e) => {
   const D = HX.drag; if (!D || D.id !== e.pointerId) return; HX.drag = null;
   // a move leaves the pane as it was; with something picked, what you moved is what is picked
-  if (D.moved) { buzz('place'); HX.asking = false; hmFoot(); if (HX.sel && HX.sel !== D.i) hmPick(D.i); else { HX.stir = true; hmWake(); } return; }
+  if (D.moved) { buzz('place'); HX.asking = false; hmFoot(); HX.shot = null; if (HX.held && !reduce) HX.fx = { kind: 'set', age: 0, i: D.i }; else HX.held = null; if (HX.sel && HX.sel !== D.i) hmPick(D.i); else { HX.stir = true; hmWake(); } return; }
   if (e.type !== 'pointerup') return;
   buzz('select');
   if (D.i) return hmPick(D.i);
@@ -18197,10 +18568,10 @@ $('#hmTabs').addEventListener('click', (e) => { const b = e.target.closest('[dat
 $('#hmParts').addEventListener('click', (e) => { const b = e.target.closest('[data-part]'); if (!b || b.dataset.part === hmPartNow()) return; buzz('select'); hmGo(b.dataset.part); });
 $('#hmOpts').addEventListener('click', (e) => {
   const l = e.target.closest('[data-look]');
-  if (l) { if (l.getAttribute('aria-checked') === 'true') return; buzz('place'); hmChange(() => { HX.R = hmLookOf(l.dataset.look); }); return; }
+  if (l) { if (l.getAttribute('aria-checked') === 'true') return; buzz('place'); hmChange(() => { HX.R = hmLookOf(l.dataset.look); }, null, 'look'); return; }
   const b = e.target.closest('[data-put]'); if (!b) return;
   const part = hmPartNow(), id = b.dataset.put;
-  if (hmFinish(part)) { if (HX.R[part][0] === id) return; buzz('select'); hmChange(() => { HX.R[part] = [...hmFinishOf(part, id)]; }); return; }
+  if (hmFinish(part)) { if (HX.R[part][0] === id) return; buzz('select'); hmChange(() => { HX.R[part] = [...hmFinishOf(part, id)]; }, null, part); return; }
   if (!HX.sel) return hmAdd(id);
   if (HX.sel.k !== id) hmSwap(id);
 });
@@ -18209,15 +18580,15 @@ $('#hmCols').addEventListener('click', (e) => {
   const b = e.target.closest('[data-slot]'); if (!b) return;
   const part = hmPartNow(), slot = +b.dataset.slot, v = b.dataset.v, i = HX.sel;
   buzz('select');
-  if (hmFinish(part)) { if (HX.R[part][slot] !== v) hmChange(() => { HX.R[part] = HX.R[part].map((q, n) => n === slot ? v : q); }); }
-  else if (i && (slot === 1 ? i.c : i.d) !== v) hmChange(() => { if (slot === 1) i.c = v; else i.d = v; });
+  if (hmFinish(part)) { if (HX.R[part][slot] !== v) hmChange(() => { HX.R[part] = HX.R[part].map((q, n) => n === slot ? v : q); }, null, part); }
+  else if (i && (slot === 1 ? i.c : i.d) !== v) hmChange(() => { if (slot === 1) i.c = v; else i.d = v; }, null, 'hop');
 });
 $('#hmX').addEventListener('click', () => hmLeave(null));
 $('#hmFoot').addEventListener('click', (e) => {
   const b = e.target.closest('[data-foot]'); if (!b) return; const what = b.dataset.foot;
-  if (what === 'undo') { const was = HX.past.pop(); if (!was) return; buzz('select'); const at = HX.R.items.indexOf(HX.sel), n = HX.R.items.length; HX.R = cleanRoom(JSON.parse(was)); HX.added = false;
+  if (what === 'undo') { const was = HX.past.pop(), from = HX.shot; if (!was) return; buzz('select'); const at = HX.R.items.indexOf(HX.sel), n = HX.R.items.length; HX.R = cleanRoom(JSON.parse(was)); HX.added = false;
     // what was picked stays picked, if it is still there and still of its kind
-    const s = at >= 0 && HX.R.items.length === n ? HX.R.items[at] : null; HX.sel = s && GOODS[s.k].part === hmPartNow() ? s : null; hmRedraw(); hmPaint(false); hmFoot(); }
+    const s = at >= 0 && HX.R.items.length === n ? HX.R.items[at] : null; HX.sel = s && GOODS[s.k].part === hmPartNow() ? s : null; hmRedraw(null, 'undo', from); hmPaint(false); hmFoot(); }
   else if (what === 'keep') { HX.asking = false; HX.then = null; buzz('select'); hmFoot(); }
   else if (what === 'discard') { const th = HX.then; HX.was = hmKey(HX.R); HX.asking = false; HX.then = null; if (th) th(); else closeHomeMaker(); }
   else if (what === 'done') hmSave();
@@ -18227,9 +18598,25 @@ function hmSave() {
   home.room = packRoom(HX.R); keepHome(); closeHomeMaker(true); buzz('place');
   // and you are set down at your own door, to see it
   if (scene === 'inside') { const G = inGeo(), i = myFloor(); IN.y = yFor(G, i); IN.stop = i; IN.ride = null; IN.vy = 0; draw(); } else goInside(me.id);
+  if (reduce) return;
+  // and it is glad: sparkles across it, and the two of you pleased with it
+  const r = homesIn()[myFloor()]; IN.cheer = 0; if (!r) return; const A = roomOf(r, inGeo()); A.go = A.using = null; A.act.talking = false; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; A.face = 'down'; waveOf(A.act, 1.3, true, 0.25); emote(A.act, 'heart', 2.4, 0.4);
+  if (A.F && !A.F.seq) kinPlay(A.F, KIN_REACT[A.F.plan].hello || KIN_REACT[A.F.plan].pet, 'heart');
 }
 addEventListener('resize', () => { if (!$('#homeMaker').hidden) { HX.Z = hmSize(); HX.shot = null; HX.looks.clear(); hmPaint(false); hmStage(); } });
 $('#hmSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) hmLeave(() => { closeHomeMaker(true); goMaker(b.dataset.go); }); });
+
+/* —— A TAP ANSWERS: whatever was tapped in a maker, or up in the bar, springs (`.pop`, in the styles). A pick paints its
+   pane again, so it is the picture that took its place that does it —— */
+const POPS = '.opt,.fit,.cr-sw,.part,.tab,.hm-act,.pill.ic,.top-b';
+addEventListener('click', (e) => {
+  const b = !reduce && e.target.closest && e.target.closest(POPS), box = b && b.parentNode.closest('[id]'); if (!box) return;
+  const say = JSON.stringify(b.dataset), kind = b.classList[0];
+  setTimeout(() => {
+    const el = b.isConnected ? b : [...box.querySelectorAll('.' + kind)].find(q => JSON.stringify(q.dataset) === say); if (!el) return;
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); clearTimeout(el.popOff); el.popOff = setTimeout(() => el.classList.remove('pop'), 480);
+  }, 0);
+}, true);
 
 /* ════ THE BRIDGE ══════════════════════════════════════════════════════════════════════════════════════
    In Tria the city is in a frame. Out: `{cd: ready | home | haptic | exit}`. In: `{tria: init}` with
@@ -18516,7 +18903,7 @@ wxStart();
 requestAnimationFrame(frame);
 }
 if (DEV) window.TC = {
-  IN, goInside, inGeo, rideTo, homesIn, yFor, scene: () => scene, GOODS, LOOKS_IN, dealRoom, cleanRoom, packRoom, HX, openHomeMaker, hmPick, hmAct, hmGo, resettle, drawFrame: () => draw(),
+  IN, goInside, inGeo, rideTo, homesIn, yFor, scene: () => scene, GOODS, LOOKS_IN, dealRoom, cleanRoom, packRoom, HX, openHomeMaker, hmPick, hmAct, hmGo, resettle, drawFrame: () => draw(), LIVES, USES, GOODS, drawHome, liveLayer, newItem, hmStage, roomOf, canvasOf, step: stepInside,
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
   residents: () => residents, me: () => me, showResident, closeCard,
   seasonNow, seasonKeys, SEASON_NAMES, utahDoy, treeSpr,

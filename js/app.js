@@ -8395,6 +8395,11 @@
       if (!down) return;
       dy = Math.max(0, side ? startX - e.clientX : e.clientY - startY);
       if (side && !dragging && Math.abs(e.clientY - startY) > dy) { down = dy < 6; return; }
+      // More across than down isn't a pull: it's a tab's swipe or a message's, and the panel holds still.
+      if (!side && !dragging) {
+        const dx = Math.abs(e.clientX - startX);
+        if (dx > 8 && dx > dy * 1.2) { down = false; return; }
+      }
       if (!dragging && dy > 6) {
         dragging = true;
         panel.style.transition = 'none';
@@ -11297,7 +11302,12 @@
   // The two walls a type tab can be, by its key: Frames and Takes.
   const WALL_TILE = { photo: frameTileHtml, take: takeWallTileHtml };
 
-  function wireProfileTabs(tabsEl, feedEl, keys, current, pick) {
+  /* IN A SHEET (`sheet`, a Mini's in Mini City, 2027-01-01) `feedEl` is the
+     sheet's own scroller: the strip stands over it and never sticks, the page's
+     scroll is nobody's business, and `again` answers a tap on the tab you're on.
+     `shared` is what has a sideways drag of its own in ONE direction, a message:
+     to the left it is a reply, to the right it is the tabs'. */
+  function wireProfileTabs(tabsEl, feedEl, keys, current, pick, sheet = null) {
     // Every listener goes with profileTabsOff, so a strip wired again (a
     // circle's, when what it holds changes) never doubles a drag on the posts.
     const ac = new AbortController();
@@ -11327,30 +11337,34 @@
     // Stuck: the strip at its stop under the header.
     const stickAt = () => parseFloat(getComputedStyle(tabsEl).top) || 0;
     const under = () => stickAt() + tabsEl.offsetHeight;
-    const stuck = () => window.scrollY > 0 && tabsEl.getBoundingClientRect().top <= stickAt() + 0.5;
+    const stuck = () => !sheet && window.scrollY > 0 && tabsEl.getBoundingClientRect().top <= stickAt() + 0.5;
     let frame = 0;
     const syncStuck = () => {
       frame = 0;
+      if (sheet) return;
       const on = tabsEl.isConnected && stuck();
       tabsEl.classList.toggle('is-stuck', on);
       document.body.classList.toggle('tabs-stuck', on);
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(syncStuck); };
-    profileTabsOff?.();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    document.body.classList.add('tabs-live');
-    profileTabsOff = () => {
-      cancelAnimationFrame(frame); frame = 0;
-      ac.abort();
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      document.body.classList.remove('tabs-live', 'tabs-stuck');
-      profileTabsOff = null;
-    };
-    syncStuck();
-    // A restored scroll lands after the render.
-    requestAnimationFrame(syncStuck);
+    // A sheet's strip holds nothing outside the sheet, so it goes with it.
+    if (!sheet) {
+      profileTabsOff?.();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      document.body.classList.add('tabs-live');
+      profileTabsOff = () => {
+        cancelAnimationFrame(frame); frame = 0;
+        ac.abort();
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+        document.body.classList.remove('tabs-live', 'tabs-stuck');
+        profileTabsOff = null;
+      };
+      syncStuck();
+      // A restored scroll lands after the render.
+      requestAnimationFrame(syncStuck);
+    }
 
     // Where the page stands with the pane's first post right under the strip.
     // Rounded up and a pixel past: a pixel short leaves the strip off its stop.
@@ -11358,7 +11372,7 @@
       const gap = parseFloat(getComputedStyle(feedEl).marginTop) || 0;
       return Math.ceil(window.scrollY + feedEl.getBoundingClientRect().top - gap - under()) + 1;
     };
-    const hold = () => { feedEl.style.minHeight = `${Math.max(0, window.innerHeight - under())}px`; };
+    const hold = () => { if (!sheet) feedEl.style.minHeight = `${Math.max(0, window.innerHeight - under())}px`; };
 
     let seq = 0, moving = false;
     function go(to) {
@@ -11367,7 +11381,8 @@
       if (to === from) {
         // The tab you're on: back to the top of its posts, if you're down them.
         settle();
-        if (stuck()) window.scrollTo({ top: paneTop(), behavior: prefersReduced() ? 'auto' : 'smooth' });
+        if (sheet) sheet.again();
+        else if (stuck()) window.scrollTo({ top: paneTop(), behavior: prefersReduced() ? 'auto' : 'smooth' });
         return;
       }
       const dir = to > from ? 1 : -1;
@@ -11447,8 +11462,9 @@
         t = null;
         if (moving || e.touches.length !== 1) return;
         const p = e.touches[0];
-        if (p.clientX < 24 || ownsSideways(e.target, root)) return;
-        t = { x: p.clientX, y: p.clientY, dx: 0, axis: '', lx: p.clientX, lt: e.timeStamp, vx: 0 };
+        const shared = !!(sheet && sheet.shared && e.target.closest(sheet.shared));
+        if (p.clientX < 24 || (!shared && ownsSideways(e.target, root))) return;
+        t = { x: p.clientX, y: p.clientY, dx: 0, axis: '', lx: p.clientX, lt: e.timeStamp, vx: 0, shared };
       }, { passive: true, signal });
       root.addEventListener('touchmove', (e) => {
         if (!t) return;
@@ -11457,7 +11473,8 @@
         if (!t.axis) {
           if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
           t.axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
-          if (t.axis === 'y') { t = null; return; }
+          // Down is the scroll's, or the sheet's own pull; left on a message is a reply.
+          if (t.axis === 'y' || (t.shared && dx < 0) || (sheet && feedEl.closest('.sheet')?.style.transform)) { t = null; return; }
           t.x = p.clientX;   // start from here, so the pane doesn't jump the slop
         }
         e.preventDefault();
@@ -11487,11 +11504,10 @@
   // rather than the page keeps the scroll and the photograph where they were.
   let pinsRepaint = null;
 
-  function renderUser(username) {
-    const u = Store.user(username);
-    if (!u) { location.hash = '#/'; return; }          // stale link → home
+  /* WHAT A PROFILE MAY SHOW YOU, asked by the profile and by a Mini's sheet in
+     Mini City (openNeighbourSheet), so the two can never disagree. */
+  function profilePosts(u) {
     const isSelf = u.username === Store.session();
-    if (!isSelf && Blocks.has(u.username)) { renderBlockedWall(u); return; }
     const isFriend = Store.isFriend(u.username);
     // A private profile fences its whole feed to friends: an outsider sees the
     // identity card and a nudge to add them, no posts. (The data layer backs this
@@ -11513,6 +11529,30 @@
       return (s.type !== 'activity' || isSelf || isFriend || s.audience === 'public' || !!s.communityId) &&
         (!locked || p.audience === 'public');
     });
+    return { list, locked };
+  }
+  // A warm nudge toward adding someone private. Full when there's nothing
+  // public to show; softened when their public posts are drawn and only the
+  // circle is held back.
+  function lockedNudgeHtml(u, soft) {
+    return `<div class="profile-locked${soft ? ' profile-locked--soft' : ''}">` +
+        svgIcon('lock', 'profile-locked-ico') +
+        `<p class="profile-locked-line">${soft
+          ? `More from ${esc(u.name)} is for friends.`
+          : `${esc(u.name)} keeps their posts for friends.`}</p>` +
+        (Store.isAuthed()
+          ? `<p class="profile-locked-sub">Add them and, once they add you back, the rest of their posts show up here.</p>`
+          : '') +
+      `</div>`;
+  }
+
+  function renderUser(username) {
+    const u = Store.user(username);
+    if (!u) { location.hash = '#/'; return; }          // stale link → home
+    const isSelf = u.username === Store.session();
+    if (!isSelf && Blocks.has(u.username)) { renderBlockedWall(u); return; }
+    const isFriend = Store.isFriend(u.username);
+    const { list, locked } = profilePosts(u);
     const friendStatus = isSelf ? null : Store.friendStatus(u.username);
     const areFriends = friendStatus === 'friends';
 
@@ -11793,19 +11833,7 @@
     // byline). Photos keep the lightbox; tags jump to the home feed filtered.
     const feedEl = view.querySelector('#feed');
 
-    // A warm nudge toward the Add-friend button (which already sits in the card
-    // above). Full when there's nothing public to show; softened when we're
-    // rendering their public posts and only the circle is held back.
-    const lockedNudge = (soft) =>
-      `<div class="profile-locked${soft ? ' profile-locked--soft' : ''}">` +
-        svgIcon('lock', 'profile-locked-ico') +
-        `<p class="profile-locked-line">${soft
-          ? `More from ${esc(u.name)} is for friends.`
-          : `${esc(u.name)} keeps their posts for friends.`}</p>` +
-        (Store.isAuthed()
-          ? `<p class="profile-locked-sub">Add them and, once they add you back, the rest of their posts show up here.</p>`
-          : '') +
-      `</div>`;
+    const lockedNudge = (soft) => lockedNudgeHtml(u, soft);
 
     /* ── The frame wall ───────────────────────────────────────────────────────
        Frames is the one dial row that changes the LAYOUT rather than just
@@ -14675,7 +14703,14 @@
      in, which closes it for every sheet at once rather than one caller at a
      time. */
   let sheetAway = null;
-  const dismissSheet = () => { if (sheetAway) sheetAway(); };
+  // Twice, for a menu standing over a sheet (`holds`, below).
+  const dismissSheet = () => { for (let n = 0; sheetAway && n < 2; n++) sheetAway(); };
+  /* ONE MENU MAY STAND OVER A SHEET THAT HOLDS POSTS OR MESSAGES (2027-01-01).
+     Sheets don't stack, and that left a card's •••, its repost and a held
+     message doing nothing at all inside Mini City's sheets: each of them opens
+     a sheet, and one was already up. A sheet that says `holds` lets one over
+     it, and has the screen back, its bar and its place, when that one goes. */
+  let sheetHolds = false;
   // Two shapes, one sheet. `items` is the ordinary list of labelled rows; `head`
   // is arbitrary markup mounted ABOVE them inside the same panel, wired by the
   // caller's `wire(scrim, close)`. The accent picker and the audience picker are
@@ -14692,9 +14727,14 @@
   // panel's slide out, for a sheet that holds something outside it (a thread's
   // comment bar): a navigation mounts the next page's bar 220ms sooner than a
   // `then` would run.
-  function openSheet({ title, items, head, wire, scrimClass, dock, onDock, rowsFirst, onClose, side }) {
-    if (sheetOpen) return;
+  function openSheet({ title, items, head, wire, scrimClass, dock, onDock, rowsFirst, onClose, side, holds }) {
+    const under = sheetOpen && sheetHolds
+      ? { away: sheetAway, live: document.body.classList.contains('thread-live') } : null;
+    if (sheetOpen && !under) return;
     sheetOpen = true;
+    sheetHolds = !!holds;
+    // The bar at the foot of the one under it goes behind the dim with it.
+    if (under) document.body.classList.remove('thread-live');
     items = items || [];
     const scrim = document.createElement('div');
     scrim.className = 'sheet-scrim' + (scrimClass ? ' ' + scrimClass : '');
@@ -14735,19 +14775,21 @@
     });
 
     const close = (then) => {
-      if (!sheetOpen) return;
-      sheetOpen = false;
-      sheetAway = null;
+      if (sheetAway !== close) return;   // gone already, or one is standing over it
+      sheetOpen = sheetHolds = !!under;
+      sheetAway = under ? under.away : null;
+      if (under && under.live) document.body.classList.add('thread-live');
       document.removeEventListener('keydown', onKey);
       if (onClose) onClose();
       scrim.classList.remove('open');
-      // A sheet over the Moments viewer leaves the viewer's lock in place.
-      document.body.style.overflow = momentsAway ? 'hidden' : '';
+      // A sheet over the Moments viewer, or over another sheet, leaves the lock in place.
+      document.body.style.overflow = under || momentsAway ? 'hidden' : '';
       if (opener && opener.focus) opener.focus();   // restore focus to the ••• trigger
       const done = () => { scrim.remove(); if (then) then(); };
       if (prefersReduced()) done(); else setTimeout(done, 220);
     };
     function onKey(e) {
+      if (sheetAway !== close) return;   // the one over it answers
       if (e.key === 'Escape') { close(); return; }
       if (e.key !== 'Tab') return;
       // Trap Tab inside the sheet so a keyboard user can't wander behind the scrim.
@@ -15641,8 +15683,9 @@
       renderPost(here, postPane);
       return;
     }
-    // a daily's answers, on Discover, its own page or the sundial's sheet
-    document.querySelectorAll('[data-stack]').forEach(host => host._restack?.());
+    // a daily's answers, on Discover, its own page or the sundial's sheet, and
+    // the posts in a Mini City sheet (a place's, a Mini's)
+    document.querySelectorAll('[data-stack], .pl-feed').forEach(host => host._restack?.());
     if (path === '#/profile') renderUser(Store.session());
     else renderFeed();
   }
@@ -24903,11 +24946,17 @@
      phone like a standard menu"). THE STANDARD SHEET over the city, wearing the thread sheet's height and its
      bar (`sheet-scrim--thread`, `thread-live`): their Mini waving hello and their name (Zoe, 2026-12-25: "minis
      and names with a wave animation like a pokemon greet sticky name instead of profile info"), held at the top
-     while the messages scroll, their profile as an icon in the panel's top right, then your DM with them as the
-     chat page draws it, and the chat page's message bar at the foot, standing where the pad was. What is sent is
-     a message in your chat with them in Messages; no chat is made until the first one goes.
+     over TWO TABS (Zoe, 2027-01-01: "use the same header but fill it with a persons profile feed", then "all posts
+     and the other tab should be messages so a user can swipe between when on mini city instead of icons"):
+       · Posts, where it opens: their profile's own feed (profilePosts, NEIGHBOUR_MAX of it, See all past that)
+       · Messages: your DM with them as the chat page draws it, and only there the chat page's message bar at the
+         foot. What is sent is a message in your chat with them in Messages; no chat is made until the first one
+         goes, and nothing is marked read until this tab is the one showing
+     The strip, its line and its swipe are the profile's (wireProfileTabs). The name is the way to their profile,
+     which was an icon in the corner. Signed out there is nobody to message, so it is the posts alone.
      `hi` is the city's hiStrip, `{src, w, h, n}`: n frames side by side, each w by h, in the order app.css's
      nb-wave and nb-idle read them. Without one the name stands alone. A tap on the Mini waves again. */
+  const NEIGHBOUR_MAX = 30;
   function openNeighbourSheet(username, hi, closed) {
     const u = Store.user(username);
     if (!u || sheetOpen) return;
@@ -24916,7 +24965,8 @@
     const can = Store.isAuthed() && canMessage(username);
     const fc = Store.friendCount(username);
     const cc = Store.communitiesReady() && Store.isAuthed() ? Store.communitiesOf(username).length : -1;
-    const posts = Store.isPrivate(username) && !Store.isFriend(username) ? -1 : Store.postsBy(username).length;
+    const first = profilePosts(u);
+    const them = `#/u/${esc(encodeURIComponent(username))}`;
     const stat = (ico, n, one, many) => `<span class="account-stat">${statIco(ico, n === 1 ? one : many)}<span class="account-stat-num">${n}</span></span>`;
     const side = (v) => Number.isInteger(v) && v > 0 && v <= 96;
     const mini = hi && typeof hi === 'object' && side(hi.w) && side(hi.h) && hi.n === 5
@@ -24929,53 +24979,146 @@
             `</button>`
           : '') +
         // who they are, small beside it (Zoe, 2026-12-25: "make the mini smaller and maybe include the
-        // profile info"): the name, the handle, the profile's stat line, the bio in one line
-        `<div class="nb-who">` +
-          `<p class="nb-name">${esc(u.name)}</p>` +
-          `<p class="nb-handle">@${esc(u.username)}${u.pronouns ? ' · ' + esc(u.pronouns) : ''}</p>` +
-          `<div class="account-stats nb-stats">` +
-            (posts >= 0 ? stat('pencil', posts, 'post', 'posts') : '') +
+        // profile info"): the name, the handle, the profile's stat line, the bio in one line. All of it is the
+        // way to their profile, the chevron saying so
+        `<a class="nb-who" href="${them}" aria-label="View ${esc(u.name)}’s profile">` +
+          `<span class="nb-name"><span>${esc(u.name)}</span>${svgIcon('chevron', 'nb-go')}</span>` +
+          `<span class="nb-handle">@${esc(u.username)}${u.pronouns ? ' · ' + esc(u.pronouns) : ''}</span>` +
+          `<span class="account-stats nb-stats">` +
+            (first.locked ? '' : stat('pencil', first.list.length, 'post', 'posts')) +
             stat('friends', fc, 'friend', 'friends') +
             (cc >= 0 ? stat('circle', cc, 'circle', 'circles') : '') +
-          `</div>` +
-          (u.bio ? `<p class="nb-bio">${esc(u.bio)}</p>` : '') +
-        `</div>` +
-        `<a class="nb-profile" href="#/u/${esc(encodeURIComponent(username))}" aria-label="View ${esc(u.name)}’s profile">${svgIcon('profile')}</a>` +
+          `</span>` +
+          (u.bio ? `<span class="nb-bio">${esc(u.bio)}</span>` : '') +
+        `</a>` +
       `</div>`;
-    // the thread, or what stands in for it before there is one
+    // the profile strip's All, and the Chats mark (Zoe, 2027-01-01: "icons for the tabs pls")
+    const TABS = [['posts', 'Posts', ICON_ALL], ['messages', 'Messages', svgIcon('chats')]];
+    const tabs = !Store.isAuthed() ? ''
+      : `<div class="nb-tabs" role="tablist" aria-label="${esc(u.name)}" style="--tabs:${TABS.length}">` +
+          TABS.map(([k, label, ico]) =>
+            `<button type="button" class="profile-tab" role="tab" data-key="${k}" aria-selected="${k === 'posts'}" ` +
+              `aria-label="${label}" title="${label}">${ico}</button>`).join('') +
+          `<span class="profile-tabs-line" aria-hidden="true"></span>` +
+        `</div>`;
+    let on = 'posts', items = null, feed = null, talk = null, list = null, wired = false;
+
+    /* POSTS. A few as the sheet rises and the rest once it has, four a frame, so the rise never waits on them.
+       `whole` is a repaint in place (a repost, refreshPostViews), which has to be as tall as what it replaces. */
+    let paints = 0;
+    const paintPosts = (whole) => {
+      const mine = ++paints;
+      const { list: all, locked } = profilePosts(u);
+      const shown = all.slice(0, NEIGHBOUR_MAX);
+      feed.innerHTML = shown.length
+        ? (all.length > shown.length ? `<div class="pl-foot"><a class="pill-quiet" href="${them}">See all</a></div>` : '') +
+          (locked ? lockedNudgeHtml(u, true) : '')
+        : locked ? lockedNudgeHtml(u, false) : `<p class="feed-empty">Nothing here yet.</p>`;
+      const tail = shown.length ? feed.firstElementChild : null;
+      let i = 0;
+      const add = (n) => {
+        for (; n > 0 && i < shown.length; n--, i++) {
+          const card = makeCard(shown[i], { solo: true });
+          card.style.animation = 'none';   // the sheet's rise is the entrance
+          feed.insertBefore(card, tail);
+        }
+      };
+      add(whole ? shown.length : 4);
+      const more = () => {
+        if (mine !== paints || !feed.isConnected || i >= shown.length) return;
+        add(4);
+        requestAnimationFrame(more);
+      };
+      if (i < shown.length) setTimeout(more, 380);
+    };
+
+    /* MESSAGES: the thread, or what stands in for it before there is one */
     const threadOf = () => c
       ? threadHtml(c)
       : `<li class="msg-empty">${can ? `Say hi. It lands in your chat with ${esc(u.name)}.`
-        : Store.isAuthed() ? `You can message friends, and people you follow.` : ''}</li>`;
+        : `You can message friends, and people you follow.`}</li>`;
     const bar = can && (!c || (c.status === 'member' && !c.archived));
-    let items = null, list = null, wired = false;
-    const toFoot = () => { if (items) items.scrollTop = items.scrollHeight; };
-    const wire = () => { if (c && !wired && list) { wired = true; wireMessages(list, c.id); wireLinkTiles(list); } };
-    const repaint = (stick) => {
-      if (!list?.isConnected) return;
-      if (holdRepaint(() => repaint(stick))) return;
+    const toFoot = () => { if (items && on === 'messages') items.scrollTop = items.scrollHeight; };
+    const wire = () => { if (c && !wired && list) { wired = true; wireMessages(list, c.id, { leftOnly: true }); wireLinkTiles(list); } };
+    const drawThread = () => {
       c = c ? Store.chat(c.id) : find();
-      const atFoot = items.scrollTop + items.clientHeight >= items.scrollHeight - 40;
       patchThread(list, threadOf());
       wire();
-      if (stick || atFoot) toFoot();
       if (c && c.status === 'member') Store.markChatRead(c.id).then(syncNavDot, () => {});
     };
+    const repaint = (stick) => {
+      if (!list?.isConnected || on !== 'messages') return;   // the tab draws it again as it comes up
+      if (holdRepaint(() => repaint(stick))) return;
+      const atFoot = items.scrollTop + items.clientHeight >= items.scrollHeight - 40;
+      drawThread();
+      if (stick || atFoot) toFoot();
+    };
+    // The message bar is the Messages tab's. It is made once and then only put away, so words half written, a
+    // photo and a reply are all there on the way back.
+    let barMade = false;
+    const showBar = (up) => {
+      if (!bar) return;
+      if (!barMade) { if (up) { barMade = true; mountBar(); } return; }
+      const el = postBarEl();
+      if (!up) el.querySelector('textarea')?.blur();
+      el.hidden = !up;
+      document.body.classList.toggle('postbar-live', up);
+      NativeChrome.sync();
+    };
+    const at = { posts: 0, messages: -1 };   // where each tab was left; the messages start at their foot
+    const show = (key) => {
+      at[on] = items.scrollTop;
+      on = key;
+      const talking = key === 'messages';
+      feed.hidden = talking;
+      talk.hidden = !talking;
+      items.parentElement.classList.toggle('is-talking', talking);
+      showBar(talking);
+      if (talking) drawThread();
+      if (at[key] < 0) toFoot(); else items.scrollTop = at[key];
+    };
+
     const was = chatLive;
     chatReply = null;
     chatSong = null;
     document.body.classList.add('thread-live');
     openSheet({
       scrimClass: 'sheet-scrim--thread sheet-scrim--neighbour',
-      head: head +
-        `<ol class="msg-list nb-thread" aria-label="Your chat with ${esc(u.name)}">${threadOf()}</ol>` +
-        (c && c.status === 'request'
-          ? `<div class="nb-request"><a class="pill-quiet" href="#/chat/${esc(encodeURIComponent(c.id))}">Open the request</a></div>` : ''),
+      holds: true,
+      head: head + tabs +
+        `<div class="feed pl-feed nb-posts"></div>` +
+        `<div class="nb-talk" hidden>` +
+          `<ol class="msg-list nb-thread" aria-label="Your chat with ${esc(u.name)}"></ol>` +
+          (c && c.status === 'request'
+            ? `<div class="nb-request"><a class="pill-quiet" href="#/chat/${esc(encodeURIComponent(c.id))}">Open the request</a></div>`
+            // the tie that would let you is on their profile
+            : !can && !c ? `<div class="nb-request"><a class="pill-quiet" href="${them}">View profile</a></div>` : '') +
+        `</div>`,
       wire: (scrim) => {
         items = scrim.querySelector('.sheet-items');
+        feed = scrim.querySelector('.nb-posts');
+        talk = scrim.querySelector('.nb-talk');
         list = scrim.querySelector('.nb-thread');
-        // out of the scroller, so the Mini and the name stay put over the messages
+        // out of the scroller, so the Mini, the name and the tabs stay put over what scrolls
         items.before(scrim.querySelector('.nb-head'));
+        const strip = scrim.querySelector('.nb-tabs');
+        if (strip) {
+          items.before(strip);
+          wireProfileTabs(strip, items, TABS.map(([k]) => k), () => on, show, {
+            shared: '.msg-bubble, .msg-photo',
+            again: () => items.scrollTo({ top: on === 'messages' ? items.scrollHeight : 0, behavior: prefersReduced() ? 'auto' : 'smooth' }),
+          });
+        }
+        paintPosts(false);
+        feed._restack = () => paintPosts(true);
+        // a tag goes where a profile's does, My Circle with it on
+        feed.addEventListener('click', (e) => {
+          const tag = e.target.closest('.tag[data-tag]');
+          if (!tag) return;
+          activeFilter = 'all';
+          activeTag = tag.dataset.tag;
+          go('#/');
+        });
         const px = scrim.querySelector('.nb-mini-px');
         px?.addEventListener('animationend', (e) => { if (e.animationName === 'nb-wave') px.classList.remove('is-waving'); });
         px?.parentElement.addEventListener('click', () => {
@@ -24984,10 +25127,7 @@
           px.classList.add('is-waving');
           hapticPick();
         });
-        wire();
         chatLive = () => repaint(false);
-        if (c && c.status === 'member') Store.markChatRead(c.id).then(syncNavDot, () => {});
-        requestAnimationFrame(() => { if (c && c.last) toFoot(); });
       },
       onClose: () => {
         chatLive = was;
@@ -24997,8 +25137,7 @@
         if (closed) closed();
       },
     });
-    if (!bar) return;
-    mountPostBar(null, {
+    const mountBar = () => mountPostBar(null, {
       submit: async (text, photo) => {
         if (!c) {
           const res = await Store.startDirectChat(username).catch(() => null);
@@ -25029,6 +25168,7 @@
     if (!occ) return;
     openSheet({
       scrimClass: 'sheet-scrim--place sheet-scrim--daily',
+      holds: true,
       head: `<div class="daily-host"></div>`,
       wire: (scrim, close) => mountDailyStack(scrim.querySelector('.daily-host'), { leave: close }),
     });
@@ -25067,6 +25207,7 @@
     openSheet({
       title: name,
       scrimClass: 'sheet-scrim--place',
+      holds: true,
       head:
         `<div class="pl-head">` +
           (sub ? `<p class="pl-sub">${esc(sub)}</p>` : '') +
@@ -25081,6 +25222,7 @@
         feed = scrim.querySelector('.pl-feed');
         foot = scrim.querySelector('.pl-foot');
         paint();
+        feed._restack = paint;
         scrim.querySelector('.pl-lists')?.addEventListener('click', (e) => {
           const b = e.target.closest('[data-list]');
           if (!b || b.dataset.list === on) return;
@@ -25373,8 +25515,10 @@
          stiffens past the threshold, and springs home as the reply lands
      Delegated from the page, so a rebuilt thread needs no rewiring. The hold
      replaced a single tap for the menu, which is what lets a tap answer at once
-     rather than waiting to see whether a second one is coming. */
-  function wireMessages(root, chatId) {
+     rather than waiting to see whether a second one is coming.
+     `leftOnly`: a drag to the right is somebody else's (a Mini's sheet, where
+     it is the way back to their posts), so only one to the left replies. */
+  function wireMessages(root, chatId, { leftOnly = false } = {}) {
     const HOLD_MS = 450;
     const DOUBLE_MS = 300;
     let press = null;
@@ -25490,7 +25634,7 @@
       // Sideways first is a swipe; touch-action leaves up and down to the page.
       const dx = e.clientX - press.x;
       if (e.type === 'pointermove' && press.touch && !press.edge && Math.abs(dx) >= 10 &&
-          Math.abs(dx) > Math.abs(e.clientY - press.y) * 1.5 && canSwipe() && press.li.isConnected) {
+          Math.abs(dx) > Math.abs(e.clientY - press.y) * 1.5 && !(leftOnly && dx > 0) && canSwipe() && press.li.isConnected) {
         clearTimeout(press.timer);
         press.swipe = swipeStart(press.li, dx);
         return;
