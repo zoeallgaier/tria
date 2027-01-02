@@ -672,6 +672,32 @@ html.live body > :not(#live){display:none!important}
 .depts button[aria-current="true"]::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
 /* on its side a phone has no height for a card over the pad, so it sits between the pad and the button */
 @media (max-height:480px){.depts{display:none} .card{left:156px;right:156px;bottom:-128px;max-width:440px;margin-inline:auto}}
+/* COINS (2027-01-01): the purse (your balance, a glass pill), a tile's price in its corner, and a price in a button */
+.coin{flex:none;width:1.15em;height:1.15em}
+.purse-row{flex:none;display:flex;justify-content:flex-end;padding:4px 14px 0;pointer-events:none}
+.purse-row:not(:has(.purse:not([hidden]))){display:none}
+/* the bar stops short of a wide screen's right side, so the purse stands up there beside it */
+@media (min-width:720px){.purse-row{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 15px);right:env(safe-area-inset-right,0px);padding-top:0}}
+.purse{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 9px;border-radius:999px;cursor:pointer;pointer-events:auto;color:var(--text);
+  font-size:.95rem;font-variant-numeric:tabular-nums;background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel);
+  transition:transform var(--dur-quick) var(--ease)}
+.purse[hidden]{display:none}
+.purse::after{content:"";position:absolute;inset:-5px -4px}
+.purse:active{transform:scale(.94)}
+.purse b{font-weight:700}
+.maker .purse{align-self:flex-start;margin-left:4px;background:var(--glass-bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+.purse .got{position:absolute;right:12px;top:100%;font-weight:700;font-size:.95rem;color:#fff;text-shadow:0 0 3px #3a2608,0 1px 2px #3a2608,0 0 1px #3a2608;pointer-events:none;animation:got 1.25s var(--ease) both}
+.maker .purse .got{color:var(--text);text-shadow:none}
+.purse.up .coin{animation:coin-up .45s var(--ease)}
+@keyframes got{0%{opacity:0;transform:translateY(16px)}22%,70%{opacity:1}100%{opacity:0;transform:translateY(-6px)}}
+@keyframes coin-up{40%{transform:scale(1.35) rotate(-14deg)}}
+@media (prefers-reduced-motion: reduce){.purse .got{animation:none}.purse.up .coin{animation:none}}
+.cost{display:inline-flex;align-items:center;gap:4px;margin-left:4px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm-tools b .cost{font-size:.86rem;margin-left:8px}
+.tag,.fit .tag{position:absolute;z-index:1;top:3px;right:3px;display:inline-flex;align-items:center;gap:3px;max-width:none;padding:2px 6px 2px 3px;border-radius:999px;overflow:visible;
+  background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 12%,transparent);color:var(--text);font-size:.74rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.tag[hidden]{display:none}
+.hm-looks .fit .tag{top:10px;right:10px}
 .ctip{flex:none;width:100%;max-width:560px;margin-inline:auto;padding:8px 14px}
 .tip{position:relative;display:flex;flex-direction:column;gap:.3rem;padding:.85rem 1rem .95rem;border:2px solid transparent;border-radius:var(--radius-soft,24px);
   background:var(--bg);background-clip:border-box;text-align:left;transition:opacity var(--dur-quick) var(--ease)}
@@ -698,6 +724,8 @@ html.live body > :not(#live){display:none!important}
     </div>
   </header>
   <nav class="depts" id="depts" aria-label="Departments" hidden></nav>
+  <div class="purse-row"><button class="purse" type="button" hidden></button></div>
+  <div class="ctip" id="coinTip" hidden></div>
   <div class="ctip" id="kinTip" hidden></div>
   <nav class="herelist" id="here" aria-label="Here"></nav>
   <div class="stage" id="stage"></div>
@@ -715,7 +743,7 @@ html.live body > :not(#live){display:none!important}
 <section class="maker" id="maker" hidden role="dialog" aria-modal="true" aria-label="Your Mini">
   <header class="bar">
     <button class="disc" id="mkX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2></div>
+    <div class="bar-mid"><h2 class="bar-title" id="mkTitle">Your Mini</h2><button class="purse" type="button" hidden></button></div>
     <div class="mk-seg" id="mkSeg" role="tablist" aria-label="Make" hidden><button type="button" role="tab" aria-selected="true" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="kin" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-home"/></svg></button></div>
   </header>
   <div class="mk-body">
@@ -736,7 +764,7 @@ html.live body > :not(#live){display:none!important}
 <section class="maker" id="kinMaker" hidden role="dialog" aria-modal="true" aria-label="Your Kin">
   <header class="bar">
     <button class="disc" id="kmX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2></div>
+    <div class="bar-mid"><h2 class="bar-title sr-only" id="kmTitle">Your Kin</h2><button class="purse" type="button" hidden></button></div>
     <div class="mk-seg" id="kmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-home"/></svg></button></div>
   </header>
   <div class="mk-body">
@@ -757,7 +785,7 @@ html.live body > :not(#live){display:none!important}
 <section class="maker" id="homeMaker" hidden role="dialog" aria-modal="true" aria-label="Your home">
   <header class="bar">
     <button class="disc" id="hmX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="bar-mid"><h2 class="bar-title sr-only">Your home</h2></div>
+    <div class="bar-mid"><h2 class="bar-title sr-only">Your home</h2><button class="purse" type="button" hidden></button></div>
     <div class="mk-seg" id="hmSeg" role="tablist" aria-label="Make"><button type="button" role="tab" aria-selected="false" data-go="mini" aria-label="Mini"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-mini"/></svg></button><button type="button" role="tab" aria-selected="false" data-go="kin" aria-label="Kin"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-kin"/></svg></button><button type="button" role="tab" aria-selected="true" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-home"/></svg></button></div>
   </header>
   <div class="mk-body">
@@ -5085,22 +5113,24 @@ function keepHome() {
 // else is out in the city, a citizen with no room here. A HOME IS A STOREY, inside and out: the tower you walk up to has
 // exactly the storeys you scroll through, one for each home that is LIVED IN (the same day: "hide all the empty
 // apartments, adjust count (keep user order) so that the tower just adds and changes apt numbers as needed but people
-// keep apts"), so whoever has made a Mini, yours once you have, in the order they joined Tria. The next to move in only
-// ever shifts the ones who joined after. Who has one is kept on this phone, so the tower stands right before the
-// account has answered. It was everyone on Tria, ten homes a storey and never under three
+// keep apts"), so whoever has made a Mini. YOU ARE AT THE TOP once you have, Room 1 in your own tower, and your friends
+// are below you in the order they joined Tria (Zoe, the same day: "the users at the top and their friends below"). The
+// next to move in only ever shifts the friends who joined after, never you. Who has one is kept on this phone, so the
+// tower stands right before the account has answered. It was everyone on Tria, ten homes a storey and never under three
 let places = new Map();                    // id → { lot, f, apt }, `f` the storey, 1 up from the lobby
 let lotsNow = [];                          // the tower: [{ L, people: [], floors }]
 const HOMED_KEY = 'triacity.homed';
 let homed = new Set((() => { try { const a = JSON.parse(localStorage.getItem(HOMED_KEY) || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch { return []; } })());
 const aptName = (p) => `Room ${p.apt}`;   // Zoe: "room number not home #"
 function livedIn() {
-  return residents.filter(r => r.id === me.id ? !!home : r.friend && (!!r.mini || homed.has(r.id)));
+  const you = home ? residents.filter(r => r.id === me.id) : [];
+  return you.concat(residents.filter(r => r.id !== me.id && r.friend && (!!r.mini || homed.has(r.id))));
 }
 function settle() {
   places = new Map(); lotsNow = LOTS.map(L => ({ L, people: livedIn(), floors: 0 }));
   const lot = lotsNow[0];
   lot.floors = Math.max(1, lot.people.length);   // (with nobody in yet, one dark storey)
-  // numbered TOP DOWN (Zoe, 2026-12-03: "number the apartments top down not bottom up"): the first to join has the top
+  // numbered TOP DOWN (Zoe, 2026-12-03: "number the apartments top down not bottom up"): you have the top
   // storey, and the numbers climb reading down
   lot.people.forEach((r, k) => places.set(r.id, { lot: 0, f: lot.floors - k, apt: String(k + 1) }));
 }
@@ -6417,6 +6447,7 @@ function spot(kind) {
   if (spottedNow.has(kind)) return;
   spottedNow.add(kind);
   say({ cd: 'found', kind });
+  if (COIN.on && !COIN.found.has(kind)) { COIN.found.add(kind); earn('animal', kind); }
 }
 // over everything, high up: A FLOCK of starlings crossing the woods now and then, A HAWK (a red-tail) soaring over
 // the foothills, and a V of CANADA GEESE going over, high, every few minutes
@@ -7437,7 +7468,7 @@ function drawCity() {
     }
     { const a = reduce ? 0.6 : t * 0.045, p = onSt(LAKE.x - 20 + Math.cos(a) * 62, LAKE.d + 2 + Math.sin(a) * 9), s = SPR.boat[reduce ? 0 : Math.floor(t * 1.4) % 2];
       if (s && seasonNow().ice < 0.3 && vis(p.u, p.v, s)) add({ kind: 'boat', s, u: p.u, v: p.v, bob: !reduce && Math.floor(t * 1.1) % 2, P: COMMONS_AT }); }
-    faunaItems(add, vis);
+    faunaItems(add, vis); coinItems(add, vis);
     for (const w of walkers) {
       if ((w.intro && w.intro.age < 0) || !near(w.u, w.v)) continue;   // a newcomer still inside the portal, or far off
       const moving = w.intro ? !reduce : w.wait <= 0 && w.f < 1 && !reduce, stepN = w.intro ? w.introStep || 0 : w.f * w.len;
@@ -8798,7 +8829,7 @@ function frame(now) {
     t += dt;
     wxStep(dt);
     if (ONEHOME) stepStorey(dt); else if (scene === 'inside') stepInside(dt); else { stepWalkers(dt); stepBots(dt); stepFauna(dt); }
-    if (scene === 'inside') { /* stepped */ } else if (scene === 'city') { stepPlayer(dt); stepKins(dt); followCam(dt); } else stepRoom(dt);
+    if (scene === 'inside') { /* stepped */ } else if (scene === 'city') { stepPlayer(dt); stepKins(dt); followCam(dt); coinStep(); } else stepRoom(dt);
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
       if (!(frame.n = (frame.n || 0) + 1) % 30) sortJobs();
@@ -8987,7 +9018,7 @@ function paintPrompt() {
     if (target) prompt.textContent = target.name;
   }
   const opens = cardOpen && stage.querySelector(CARD_DOOR);
-  setAct(target ? target.verb : opens ? (opens.dataset.kin ? 'Treat' : { 'go:take': 'Take', 'go:place': 'Decorate' }[opens.dataset.card] || 'Open') : 'Wave', !!(target || opens));
+  setAct(target ? target.verb : opens ? (opens.dataset.kin ? 'Treat' : { 'go:take': 'Take', 'go:place': 'Decorate', 'go:coins': 'Earn' }[opens.dataset.card] || 'Open') : 'Wave', !!(target || opens));
   if (!target) return;
   // over what it names, not over you (2027-01-01): a thing in the store, a door, whoever you would say hi to; and never off the side
   const A = target.lab, c = A ? scrS(A[0], A[1], A[2]) : scr(player.u, player.v, 60), half = prompt.offsetWidth / 2 + 8, x = Math.max(half, Math.min(innerWidth - half, c.x * PX));
@@ -9116,6 +9147,7 @@ function hitAt(x, y, only) {
     if (it.kind === 'mini') return () => sayHi(it.w);
     if (it.kind === 'sign') return () => walkTo(it.G);
     if (it.kind === 'good') return () => showGood(it.q);
+    if (it.kind === 'coin') return () => { closeCard(); player.goal = { ...onSt(it.c.x, it.c.d), run: Math.abs(it.c.x - xOf(player)) > 55 }; buzz('select'); };
     if (it.kind === 'kin') return () => tapKin(it.F);
     if (it.kind === 'tower') { if (only) continue; return tapTower; }   // (only right on it: a near miss is the paving at its foot)
     if (it.P) return () => showPlace(it.P);
@@ -9185,6 +9217,7 @@ function paintHere() {
       for (const l of LOTS) if (inS(l.x)) L.push([`${l.name}, go in`, () => { stand(l.x); goInside(); }]);
       for (const P of [...PLACES, SUNDIAL, SUGGEST_AT, COMMONS_AT]) if (inS(P.x)) L.push([`${P.name}, ${P.small}`, () => { stand(P.x + (P.door || 0)); enter(P)(); }]);
     }
+    if (!out.shop && COIN.on) for (const c of coinSpots()) if (c.S === out) L.push(['A coin on the street, walk to it', () => { closeCard(); player.goal = { ...onSt(c.x, c.d), run: true }; }]);
     for (const G of SIGNS) if (G.S === out) L.push([`Walk ${G.dir > 0 ? 'right' : 'left'} to ${G.to.name}`, () => out.shop ? goDept(G.to) : walkTo(G)]);
   }
   const held = box.contains(document.activeElement); box.textContent = '';
@@ -9293,8 +9326,10 @@ const askMenu = (q, what, label) => `<div class="ask-scrim" data-foot="keep"></d
    own key (`tria:tip:<TIPS_V>:<key>:<me>`, the version handed over as `city.tips`), and gone when its button is pressed */
 let tipsV = '';
 const CITY_TIPS = {
+  coins: { at: '#coinTip', ico: () => COIN_I, title: 'Coins', text: 'Spend them on your home, your Mini and your Kin. Walk the city, post, or bring a friend to earn more.',
+    on: () => COIN.on && !!home && scene === 'city' && !inShop() },
   kin: { at: '#kinTip', ico: () => ICON_DOG, title: 'Meet a Kin', text: 'A companion for your Mini. Tap the dog to make one.',
-    on: () => !!home && scene === 'city' && !myKinHome().list.length },
+    on: () => !!home && scene === 'city' && !myKinHome().list.length && !(COIN.on && !cityTipSeen('coins')) },
   outfits: { at: '#rackTip', ico: () => ICON_HANGER, title: 'Outfits', text: 'Like this look? Tap the hanger to save it.',
     on: () => !!home && !makerFirst && !mkRack && !asking && !(home.outfits || []).length },
 };
@@ -9313,7 +9348,7 @@ function spendCityTip(k) {
   try { localStorage.setItem(cityTipKey(k), '1'); } catch { /* private */ }
   const box = $(CITY_TIPS[k].at);
   box.firstElementChild?.classList.add('is-leaving');
-  setTimeout(() => paintCityTip(k), reduce ? 0 : 220);
+  setTimeout(() => { paintCityTip(k); if (k === 'coins') paintCityTip('kin'); }, reduce ? 0 : 220);
 }
 /* PIN (2027-01-01): your home on your profile, at your own door beside Go outside. Only in Tria, signed in
    (`homePin.can`); what it says is always what Tria last said, so one that didn't save never looks as if it had */
@@ -9335,7 +9370,7 @@ function lay(box, html) {
   if (key) { const el = box.querySelector(`[data-do="${key}"]`); if (el) el.focus({ preventScroll: true }); }
 }
 function setDock() {
-  paintCityTip('kin');
+  paintCityTip('coins'); paintCityTip('kin'); coinPaint();
   const mid = $('#mid');
   // (2026-12-20) with a home, My Mini, My Kin and (2027-01-01) My home sit up in the bar's right, and the
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
@@ -9376,7 +9411,7 @@ function showCard(name, small, sub, acts, keepWho, quiet) {
   stage.innerHTML =
     `<div class="card" role="dialog" aria-label="${esc(name)}">` +
       `<div class="card-main"><p class="card-nm"><span>${esc(name)}</span>${small ? `<small>${esc(small)}</small>` : ''}</p><p class="card-sub">${sub}</p>` +
-      (acts && acts.length ? `<div class="card-acts">${acts.map(([k, label], i) => `<button class="pill ${i ? '' : 'go '}tight" type="button" data-card="go:${esc(k)}">${esc(label)}</button>`).join('')}</div>` : '') +
+      (acts && acts.length ? `<div class="card-acts">${acts.map(([k, label, cost], i) => `<button class="pill ${i ? '' : 'go '}tight" type="button" data-card="go:${esc(k)}">${esc(label)}${cost ? costHtml(cost) : ''}</button>`).join('')}</div>` : '') +
       `</div>` +
       `<button class="disc card-x" type="button" aria-label="Close" data-card="x"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` +
     `</div>`;
@@ -9426,6 +9461,7 @@ function follow(k) {
   else if (k === 'go:store') { buzz('pick'); goStore(); }
   else if (k === 'go:take') takeGood();
   else if (k === 'go:putback') putBack();
+  else if (k === 'go:coins') openCoins();
   else if (k === 'go:place') { buzz('select'); openHomeMaker(); if (HX.R && HX.R.items.length) hmPick(HX.R.items[HX.R.items.length - 1]); }
   else if (k === 'go:share') { buzz('select'); shareMini(); }
   else if (k === 'go:wxhere') { buzz('select'); wxAskWhere(true); }
@@ -11280,7 +11316,9 @@ function showGood(q) {
   const n = mineHas(q.k); cardGood = q;
   if (player) player.face = Math.abs(q.x - xOf(player)) < 10 ? 'up' : q.x > xOf(player) ? 'right' : 'left';      // you look at it
   const R = home && cleanRoom(home.room), opens = q.g.yard && !(R && R.out);
-  showCard(q.g.n, q.S.name, (q.g.by ? `After ${esc(q.g.by)}. ` : '') + (opens ? 'It goes on a balcony, and opens one in your home if you take it.' : n ? `You have ${n === 1 ? 'one' : n} at home.` : 'Take it home, it’s yours.'), [['take', n ? 'Take another' : 'Take it home'], ...(n ? [['decorate', 'Decorate']] : [])]);
+  const cost = home ? billOf(['good:' + q.k]).sum : 0, short = cost - COIN.n;
+  showCard(q.g.n, q.S.name, (q.g.by ? `After ${esc(q.g.by)}. ` : '') + (n && !opens ? `You have ${n === 1 ? 'one' : n} at home.` : !cost ? opens ? 'It goes on a balcony, and opens one in your home if you take it.' : 'Take it home, it’s yours.' : short > 0 ? `It’s ${coinWord(cost)}, and you have ${COIN.n}.` : opens ? 'Yours for good, and it opens a balcony in your home.' : 'Yours for good, in any color, as many as you like.'),
+    short > 0 && cost ? [['coins', 'Earn', short]] : [['take', n ? 'Take another' : 'Take it home', cost], ...(n ? [['decorate', 'Decorate']] : [])]);
 }
 let cardGood = null;
 // into your home as it stands, at the freest spot for it; a home nobody has touched is first made yours as it was dealt
@@ -11289,6 +11327,7 @@ function takeGood() {
   if (!home) return openMaker(true);
   let R = cleanRoom(home.room) || dealRoom(me.id, !!outKin(home.kin)); const opens = q.g.yard && !R.out;
   if (R.items.length >= HOME_MAX) { showCard('Your home is full', '', 'Take something out first, then come back for it.', [['decorate', 'Decorate']]); return; }
+  const bill = billOf(['good:' + q.k]); if (bill.sum) { if (!COIN.busy) toast('One moment.'); return pay(bill, () => { cardGood = q; $('#toast').classList.remove('show'); takeGood(); tookFrom = null; showCard(q.g.n, '', opens ? 'It’s yours, and out on your new balcony. Put it wherever you like.' : `It’s yours, and ${R.out && q.g.yard ? 'on your balcony' : 'in your home'}. Put it wherever you like.`, [['place', 'Decorate']], false, true); }); }
   if (opens) R = moveYard(R, 'l', NO_YARD);      // made for a balcony: it brings one with it
   const before = home.room, i = newItem(q.k, q.c); i.x = freeSpot(R.items, q.g, ROOM_W, R.out); R.items.push(settleItem(i, R.out));
   home.room = packRoom(R); keepHome(); buzz('place');
@@ -12476,7 +12515,7 @@ function drawDust(g, x, y, half, age, dur = 0.34) {
    similar but with mini city's existing look and feel". The tower cut open from the front, a home a storey, and you
    scroll it: the roof garden, Room 1 under it, down to the lobby. What is Tiny Tower's: a storey a home with its name
    on the slab under it, the lift you work by hand, finding someone, a stop where they live. What is left out, on
-   purpose: coins, stock, timers, missions, alerts. Nothing here waits for you or counts.
+   purpose: stock, timers, missions, alerts. Nothing here waits for you. (Coins are COINS', and only for what is in a home.)
    ONLY HOMES THAT ARE LIVED IN (Zoe: "hide all the empty apartments, adjust count (keep user order)"): `settle`.
    A HOME is the whole width of the tower (`homeSize`) but the lift, down the right. What is in it is THE HOMES'
    (`drawHome`). Lights on (Tria today or yesterday): they are up and about. Lights off: asleep, the room dim. It is drawn at the city's own scale, so a Mini is the size they are in
@@ -13220,8 +13259,8 @@ function inMove(e) {
   IN.y = to; frame.dirty = true;
 }
 /* WHERE THE LIFT GOES WHEN YOU LET GO (2027-01-01, Zoe: "make the swipe up on the elevator lead into the apartment and outside
-   easier"). A QUICK SWIPE is an express, by its way alone, never by how far it got: up is your own home, or past it the
-   next one up; down is your own home from over it, or else outside. It used to be whichever landing the car had got to,
+   easier"). A QUICK SWIPE is an express, by its way alone, never by how far it got: up is your own home, at the top of your
+   tower; down is outside. It used to be whichever landing the car had got to,
    which trails the finger, so a short swipe up from the lobby counted as the lobby and put you out in the square. A SLOW
    DRAG is the floor under your finger, and always at least the next one the way you went. Only going down leads out */
 const SWIPE = 20, SWIPE_MS = 450;          // a swipe: this far at least, in points, and over by then
@@ -13231,7 +13270,7 @@ function liftLands(P, D, e) {
   const G = inGeo(), way = swiped(P), mine = myFloor(), letGo = e.type === 'pointerup';
   const to = (i, d) => { if (i === G.n && letGo && liftOut(G, P)) takeOutside(); else rideTo(i, d); };
   if (letGo && way && e.timeStamp - P.t0 < SWIPE_MS) {   // (the finger's own clock: a frame busy drawing a home can't make a swipe a drag)
-    const i = way < 0 ? (mine >= 0 && mine < P.at ? mine : Math.max(0, P.at - 1)) : mine > P.at ? mine : G.n;
+    const i = way > 0 ? G.n : mine >= 0 ? mine : Math.max(0, P.at - 1);   // (yours is the top one, so up is always home)
     return to(i, Math.min(1.1, 0.4 + Math.abs(yFor(G, i) - IN.y) / 1600));
   }
   // (where the finger is asking for, not where the car has got to)
@@ -13465,7 +13504,7 @@ function openMaker(first) {
   draft = { ...(home ? home.mini : starterMini(me.id)) };
   // what a close is weighed against: your Mini, or the starter a first one began as, so a Mini made and then
   // closed by the X asks first as an edit does (it was lost without a word, 2026-12-19 audit)
-  savedKey = miniKey(draft);
+  savedKey = miniKey(draft); mkHad = tagHad = new Set(home ? miniKeys(home.mini) : []);
   if (!first && !lastTab) { lastTab = 'clothes'; partOf.clothes = 'Fits'; }   // an edit opens on Fits till you go elsewhere
   makerTab = first ? 'body' : lastTab;
   asking = false;
@@ -13475,13 +13514,13 @@ function openMaker(first) {
   $('#mkTitle').classList.toggle('sr-only', !!home); $('#mkSeg').hidden = !home;
   $('#mkName').textContent = me.name || 'You';
   $('#mkTabs').innerHTML = TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-selected="${k === makerTab}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${TAB_ICO[k]}</svg></button>`).join('');
-  riseMaker(0);
+  riseMaker(0); coinPaint();
   mkThen = null; mkSheet = null; mkSheetUp = false; mkRack = false;
   mkHintNow(); paintFoot(); paintOpts(); mkLoop(true);
 }
 // the line under your name: a first Mini says what this is; an edit, once changed, says you can hold to compare
 function mkHintNow() {
-  const h = $('#mkHint'), s = makerFirst && !home ? 'Make a little you, then move into your home in Mini City.' : home && isDirty() ? 'Hold yourself to see how you were.' : '';
+  const h = $('#mkHint'), s = makerFirst && !home ? 'Make a little you, then move into your home in Mini City.' : shortLine(mkBill()) ? shortLine(mkBill()) : home && isDirty() ? 'Hold yourself to see how you were.' : '';
   h.textContent = s; h.hidden = !s;
 }
 /* THE FOOT'S SHEETS: Outfits (and Your Kin) rise over a clear dim; `mkSheetUp` says whether one was already up (a
@@ -13555,12 +13594,20 @@ function rackHtml() {
   const first = on >= 0 ? { attr: 'data-rack="drop"', pic: PK_TAKE, name: 'Take off rack' } : rack.length < RACK_MAX ? { attr: 'data-rack="save"', pic: PK_ADD, name: 'Save this' } : null;
   return pickerHtml('Outfits', [...(first ? [first] : []), ...rack.map((f, i) => ({ attr: `data-rack="${i}"`, on: i === on, pic: '<canvas aria-hidden="true"></canvas>', name: `Outfit ${i + 1}` }))]);
 }
+const mkBill = () => billOf(miniKeys(draft), mkHad);
+const mkDoneHtml = () => doneHtml(mkBill(), makerFirst && !home ? 'Move in' : 'Done');
+// Done says what it comes to, so a pick writes it again: it alone, whatever sheet is up over it
+function mkDone() {
+  const b = $('#mkFoot').querySelector(':scope > .pill.go'); if (!b || b.laid === mkDoneHtml()) return;
+  const at = b === document.activeElement; b.insertAdjacentHTML('afterend', mkDoneHtml()); const n = b.nextElementSibling; n.laid = mkDoneHtml(); b.remove(); if (at) n.focus({ preventScroll: true });
+}
+let mkHad = null;
 function paintFoot() {
   const sheet = mkRack ? sheetHtml('Outfits', rackHtml(), mkSheetUp) : '';
   mkSheetUp = mkRack;
   $('#mkFoot').innerHTML = sheet + (asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
     (home ? `<button class="pill tight ic" type="button" data-foot="rack" aria-label="Outfits">${ICON_HANGER}</button>` : '') +
-    `<button class="pill go" type="button" data-foot="done">${makerFirst && !home ? 'Move in' : 'Done'}</button>`;
+    mkDoneHtml();
   paintCityTip('outfits');
   if (mkRack) for (const c of document.querySelectorAll('#mkFoot .pk canvas')) drawMini1(c, applyFit({ ...draft }, home.outfits[+c.closest('[data-rack]').dataset.rack]));
 }
@@ -13569,7 +13616,7 @@ function groupHtml([k, label, kind]) {
   const list = LISTS[k], cur = draft[k];
   const head = `<span class="mk-k" id="mk-${k}">${label} <b>${esc(optName(k, cur))}</b></span>`;
   const items = kind === 'sw' ? swatchesHtml(k, list, (i) => cur === i, (i) => `data-k="${k}" data-i="${i}"`)
-    : rowOf(k).map(i => [list[i], i]).map(([o, i]) => `<button class="opt${kind === 'full' ? ' opt--full' : ''}" type="button" role="radio" data-k="${k}" data-i="${i}" data-crop="${kind}" aria-checked="${cur === i}" aria-label="${esc(o)}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(o)}</span></button>`).join('');
+    : rowOf(k).map(i => [list[i], i]).map(([o, i]) => `<button class="opt${kind === 'full' ? ' opt--full' : ''}" type="button" role="radio" data-k="${k}" data-i="${i}" data-crop="${kind}" aria-checked="${cur === i}" aria-label="${esc(o)}${tagSay([k + ':' + i])}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(o)}</span>${WEAR_PRICE[k] ? tagHtml([k + ':' + i]) : ''}</button>`).join('');
   return `<div class="mk-group">${head}<div class="${kind === 'sw' ? 'mk-sws' : 'mk-grid'}" role="radiogroup" aria-labelledby="mk-${k}">${items}</div></div>`;
 }
 // a part's groups: its colours go to the dock as rows (when it has pictures; `dockSws`), the rest lie in the pane
@@ -13602,7 +13649,7 @@ function paintOpts(fresh = true) {
   const box = $('#mkOpts'), y = box.scrollTop, xs = rowsAt(box);
   if (onFits()) {
     box.innerHTML = `<div class="mk-fits" role="radiogroup" aria-label="Fits">` + FITS.map((f, i) =>
-      `<button class="fit" type="button" role="radio" data-fit="${i}" aria-checked="${wearing(draft, f)}"><canvas aria-hidden="true"></canvas><span>${esc(f.name)}</span></button>`).join('') + `</div>`;
+      `<button class="fit" type="button" role="radio" data-fit="${i}" aria-checked="${wearing(draft, f)}" aria-label="${esc(f.name)}${tagSay(miniKeys(f.set))}"><canvas aria-hidden="true"></canvas><span>${esc(f.name)}</span>${tagHtml(miniKeys(f.set))}</button>`).join('') + `</div>`;
   } else {
     const p = partNow();
     // a part whose pick would be hidden says so, and its pictures leave off what hides it (bareFor): hair under a
@@ -13802,7 +13849,7 @@ function paintMaker(force = false) {
 }
 // any change made while the X is asking means keep editing, so Done comes back
 function changed() {
-  if (asking) { asking = false; paintFoot(); }
+  if (asking) { asking = false; paintFoot(); } else mkDone();
 }
 $('#mkTabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-tab]'); if (!b || b.dataset.tab === makerTab) return;
@@ -13876,10 +13923,12 @@ $('#mkFoot').addEventListener('click', (e) => {
   else if (k === 'done') {
     // a twirl and a wave, then in you go, once the wave is done
     if (mkSaving) return;
-    if (reduce || (home && !isDirty())) { saveMaker(); return; }
-    mkSaving = true; play(MK_REACT.done); buzz('pick');
-    setTimeout(() => { mkSaving = false; if (!$('#maker').hidden) saveMaker(); }, seqLen(MK_REACT.done) * 1000 + 40);
-  }
+    pay(mkBill(), () => {
+      if (reduce || (home && !isDirty())) { saveMaker(); return; }
+      mkSaving = true; play(MK_REACT.done); buzz('pick');
+      setTimeout(() => { mkSaving = false; if (!$('#maker').hidden) saveMaker(); }, seqLen(MK_REACT.done) * 1000 + 40);
+    });
+  } else if (k === 'earn') openCoins();
 });
 let mkSaving = false;
 addEventListener('resize', () => { if (!$('#maker').hidden) paintMaker(); });
@@ -13888,7 +13937,7 @@ function saveMaker() {
   if (!first && !isDirty()) { closeMaker(); return; }
   home = home || { v: 1, mini: null, room: blankRoom(), at: 0 };
   home.mini = cleanMini(draft, me.id);
-  keepHome();
+  keepHome(); coinKeep();
   sinkMaker(0); mkLoop(false); asking = false;      // (never `hidden` by hand: what is behind stays `inert`, and the city was dead after a save)
   buzz(first ? 'held' : 'place');
   for (const w of walkers) if (w.r.id === me.id) w.mini = home.mini;
@@ -20321,7 +20370,8 @@ function openKinMaker(id) {
   const K = myKinHome(), k = id === 'new' ? null : K.list.find(x => x.id === (id || K.out)) || K.list[0] || null;
   kmLoad(k);
   if (kmNew) kmTab = 'kind';
-  riseMaker(1);
+  tagHad = new Set(K.list.flatMap(kinKeys));
+  riseMaker(1); coinPaint();
   $('#kmTabs').innerHTML = KM_TABS.map(([key, label]) => `<button class="tab" type="button" role="tab" data-tab="${key}" aria-selected="${key === kmTab}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${KM_TAB_ICO[key]}</svg></button>`).join('');
   if (!KM_TABS.some(t => t[0] === kmTab)) kmTab = 'kind';
   kmPaint(); kmLoop(true);
@@ -20420,7 +20470,8 @@ function kmGroup(key, label, items, cur, crop = true) {
   const g = { crop, idx: [] };
   const body = items.map(([v, l, x]) => {
     kmPics.push(x); g.idx.push(kmPics.length - 1);
-    return `<button class="opt" type="button" role="radio" data-kk="${esc(key)}" data-v="${esc(v)}" data-pic="${kmPics.length - 1}" aria-checked="${v === cur}" aria-label="${esc(l)}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(l)}</span></button>`;
+    const kk = key === 'species' || key === 'find' ? 'kin:' + x.species : key === 'wear' ? 'kinwear:' + v : '';
+    return `<button class="opt" type="button" role="radio" data-kk="${esc(key)}" data-v="${esc(v)}" data-pic="${kmPics.length - 1}" aria-checked="${v === cur}" aria-label="${esc(l)}${kk ? tagSay([kk]) : ''}"><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(l)}</span>${kk ? tagHtml([kk]) : ''}</button>`;
   }).join('');
   kmGroups.push(g);
   return `<div class="mk-group"><div class="mk-grid" role="radiogroup" aria-label="${esc(label)}">${body}</div></div>`;
@@ -20588,14 +20639,15 @@ $('#kmParts').addEventListener('click', (e) => {
 });
 // the line under the name: once something changed, hold to see how it was
 function kmHintNow() {
-  const h = $('#kmHint'), s = !kmNew && kmDirty() ? 'Hold your Kin to see how it was.' : '';
+  const h = $('#kmHint'), s = shortLine(kmBill()) || (!kmNew && kmDirty() ? 'Hold your Kin to see how it was.' : '');
   h.textContent = s; h.hidden = !s;
 }
+const kmBill = () => billOf(kinKeys(kmDraft), tagHad);
 function kmFoot() {
   const f = $('#kmFoot');
   const sheet = kmMine ? sheetHtml('Your Kin', kmYoursHtml(), kmSheetUp) : '';
   kmSheetUp = kmMine;
-  f.innerHTML = (sheet ? sheet : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + (myKinHome().list.length ? `<button class="pill tight ic" type="button" data-foot="mine" aria-label="Your Kin">${ICON_DOG}</button>` : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : '<button class="pill go" type="button" data-foot="done">Done</button>'}`;
+  f.innerHTML = (sheet ? sheet : kmAsking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') + (myKinHome().list.length ? `<button class="pill tight ic" type="button" data-foot="mine" aria-label="Your Kin">${ICON_DOG}</button>` : '') + `${kmNew && kmNext() ? `<button class="pill go" type="button" data-foot="next">Next: ${esc(kmNext()[1])}</button>` : doneHtml(kmBill(), 'Done')}`;
   if (kmMine) kmYoursDraw(f);
   if (kmSheet || kmMine) { const on = $('#kmFoot .mk-cs [aria-checked="true"]'); if (on) on.scrollIntoView({ block: 'nearest' }); }
 }
@@ -20747,7 +20799,8 @@ $('#kmFoot').addEventListener('click', (e) => {
   else if (what === 'mine') { kmMine = true; kmSheet = null; kmAsking = false; buzz('select'); kmFoot(); }
   else if (what === 'keep') { kmAsking = false; kmThen = null; buzz('select'); kmFoot(); }
   else if (what === 'discard') { const th = kmThen; kmThen = null; kmAsking = false; kmSaved = kmDraft ? kmKey(kmDraft) : ''; if (th) th(); else closeKinMaker(); }
-  else if (what === 'done') kmSave();
+  else if (what === 'done') { if (kmNew && myKinHome().list.length >= KIN_MAX) kmSave(); else pay(kmBill(), kmSave); }
+  else if (what === 'earn') openCoins();
   else if (what === 'next') { const n = kmNext(); if (n) { kmTab = n[0]; buzz('select'); kmPaint(); } }
 });
 function kmSave() {
@@ -20822,7 +20875,8 @@ function openHomeMaker() {
   Object.assign(HX, { sel: null, added: false, past: [], yard: null, memo: {}, asking: false, then: null, drag: null, burst: null, fx: null, wipe: null, held: null, shot: null, Z: hmSize() });
   HX.looks.clear();
   $('#hmTabs').innerHTML = HM_TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${HM_TAB_ICO[k]}</svg></button>`).join('');
-  riseMaker(2); hmPaint(); hmFoot(); hmStage();
+  HX.had = tagHad = new Set(homeKeys(HX.R));
+  riseMaker(2); coinPaint(); hmPaint(); hmFoot(); hmStage();
 }
 const closeHomeMaker = (quiet) => { sinkMaker(2); cancelAnimationFrame(HX.raf); Object.assign(HX, { raf: 0, todo: [], shot: null, asking: false, drag: null, fx: null, wipe: null, held: null }); HX.looks.clear(); if (!quiet) buzz('select'); };
 function hmLeave(then) {
@@ -21038,14 +21092,15 @@ function hmPaint(fresh = true) {
   for (const b of document.querySelectorAll('#hmTabs [data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === HX.tab));
   $('#hmParts').innerHTML = ps.length < 2 ? '' : ps.map(([k, label]) => `<button class="part" type="button" role="tab" data-part="${k}" aria-selected="${k === part}">${label}</button>`).join('');
   chipIn($('#hmParts'));
+  const keyIn = (id) => (hmFinish(part) ? part : 'good') + ':' + id;
   // one of a few is a radio, ringed; what a tap brings in is a button, and never is
-  const tile = (id, name, on) => `<button class="opt" type="button" data-put="${id}" ${on === undefined ? `aria-label="Add ${esc(name)}"` : `role="radio" aria-checked="${on}" aria-label="${esc(name)}"`}><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(name)}</span></button>`;
+  const tile = (id, name, on) => `<button class="opt" type="button" data-put="${id}" ${on === undefined ? `aria-label="Add ${esc(name)}${tagSay([keyIn(id)])}"` : `role="radio" aria-checked="${on}" aria-label="${esc(name)}${tagSay([keyIn(id)])}"`}><span class="opt-pic"><canvas aria-hidden="true"></canvas></span><span class="opt-nm" aria-hidden="true">${esc(name)}</span>${tagHtml([keyIn(id)])}</button>`;
   const grid = (html, one) => `<div class="mk-grid wrap"${one ? ` role="radiogroup" aria-label="${esc(ps.find(p => p[0] === part)[1])}"` : ''}>${html}</div>`;
   // the same pictures as are there: only what is ringed changes, and each is drawn again in its place. Written anew at every
   // tap, they blinked, and VoiceOver lost its place
   const same = !fresh && box.firstElementChild && box.of === part + (swap ? '+' : ''); box.of = part + (swap ? '+' : '');
   if (same) { let one = false; for (const b of box.querySelectorAll('[role="radio"]')) { const on = part === 'bal' ? b.dataset.look === 'bal:' + (HX.R.out || '') : b.dataset.look ? !one && hmKey(hmLookOf(b.dataset.look)) === now : swap ? swap.k === b.dataset.put : !!HX.R[part] && HX.R[part][0] === b.dataset.put; if (b.dataset.look) one ||= on; b.setAttribute('aria-checked', String(on)); } }
-  else if (part === 'looks') { let one = false; box.innerHTML = '<div class="hm-looks" role="radiogroup" aria-label="Looks">' + hmLooks().map(([k, n]) => { const on = !one && hmKey(hmLookOf(k)) === now; one ||= on; return `<button class="fit" type="button" role="radio" aria-checked="${on}" data-look="${k}" aria-label="${esc(n)}"><span class="hm-look"><canvas aria-hidden="true"></canvas></span><span aria-hidden="true">${esc(n)}</span></button>`; }).join('') + '</div>'; }
+  else if (part === 'looks') { let one = false; box.innerHTML = '<div class="hm-looks" role="radiogroup" aria-label="Looks">' + hmLooks().map(([k, n]) => { const on = !one && hmKey(hmLookOf(k)) === now; one ||= on; return `<button class="fit" type="button" role="radio" aria-checked="${on}" data-look="${k}" aria-label="${esc(n)}${tagSay(homeKeys(hmLookOf(k)))}">${tagHtml(homeKeys(hmLookOf(k)))}<span class="hm-look"><canvas aria-hidden="true"></canvas></span><span aria-hidden="true">${esc(n)}</span></button>`; }).join('') + '</div>'; }
   else if (part === 'bal') box.innerHTML = '<div class="hm-looks" role="radiogroup" aria-label="Balcony">' + BALS.map(([k, n]) => `<button class="fit" type="button" role="radio" aria-checked="${(HX.R.out || '') === k}" data-look="bal:${k}" aria-label="${k ? 'Balcony ' + n.toLowerCase() : 'No balcony'}"><span class="hm-look"><canvas aria-hidden="true"></canvas></span><span aria-hidden="true">${n}</span></button>`).join('') + '</div>';
   else if (hmFinish(part)) box.innerHTML = grid(Object.entries(hmSet(part)).map(([id, v]) => tile(id, v[0], !!HX.R[part] && HX.R[part][0] === id)).join(''), true);
   else box.innerHTML = grid(goodsIn(part).map(g => tile(g.id, g.n, swap ? swap.k === g.id : undefined)).join(''), !!swap);
@@ -21078,23 +21133,24 @@ function hmColsHtml(part) {
   }
   const i = HX.sel; if (!i) return '';
   const g = GOODS[i.k], act = (k, label) => `<button class="hm-act${k === 'out' ? ' danger' : ''}" type="button" data-act="${k}" aria-label="${label}">${hmIco(k)}</button>`;
-  return `<div class="hm-tools"><button class="hm-act" type="button" data-act="back" aria-label="Back to ${esc(HM_PARTS[HX.tab].find(p => p[0] === part)[1])}">${hmIco('back')}</button><b>${esc(g.n)}${g.at === 'win' ? ' window' : ''}</b><span class="hm-acts">${g.at === 'win' || g.at === 'rug' ? '' : act('flip', 'Turn it round')}${act('twin', 'Add another')}${act('out', 'Take it out')}</span></div>` +
+  return `<div class="hm-tools"><button class="hm-act" type="button" data-act="back" aria-label="Back to ${esc(HM_PARTS[HX.tab].find(p => p[0] === part)[1])}">${hmIco('back')}</button><b>${esc(g.n)}${g.at === 'win' ? ' window' : ''}${billOf(['good:' + i.k], HX.had).sum ? costHtml(priceOf('good:' + i.k)) : ''}</b><span class="hm-acts">${g.at === 'win' || g.at === 'rug' ? '' : act('flip', 'Turn it round')}${act('twin', 'Add another')}${act('out', 'Take it out')}</span></div>` +
     (g.c ? row(1, g.c[0], g.c[1], i.c) : '') + (g.c2 ? row(2, g.c2[0], g.c2[1], i.d) : '');
 }
+const hmBill = () => billOf(homeKeys(HX.R), HX.had);
 function hmFoot() {
   const f = $('#hmFoot'), html = (HX.asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
-    `<button class="pill tight ic" type="button" data-foot="undo" aria-label="Undo"${HX.past.length ? '' : ' disabled'}>${hmIco('undo')}</button><button class="pill go" type="button" data-foot="done">Done</button>`;
+    `<button class="pill tight ic" type="button" data-foot="undo" aria-label="Undo"${HX.past.length ? '' : ' disabled'}>${hmIco('undo')}</button>` + doneHtml(hmBill(), 'Done');
   if (f.laid === html && f.firstElementChild) return;
   const key = f.contains(document.activeElement) && document.activeElement.dataset.foot; f.laid = html; f.innerHTML = html;
   const to = HX.asking ? f.querySelector('.ask-sheet') : key && f.querySelector(`[data-foot="${key}"]:not(:disabled)`); if (to) { if (HX.asking) to.tabIndex = -1; to.focus({ preventScroll: true }); }
 }
 // the line under the stage: what a tap does, now
 function hmHint() {
-  const part = hmPartNow(), h = $('#hmHint'), s = HX.sel ? hmMany(part) ? 'Drag it to move it. Tap another to add it.' : 'Drag it to move it. Tap another to swap it.'
+  const part = hmPartNow(), h = $('#hmHint'), s = shortLine(hmBill()) || (HX.sel ? hmMany(part) ? 'Drag it to move it. Tap another to add it.' : 'Drag it to move it. Tap another to swap it.'
     : HX.added ? 'Drag it into place. Tap it to change it.'
     : part === 'looks' ? 'Start from a look, then make it yours.' : part === 'bal' ? 'A quarter of your home, open to the sky.'
     : hmTabOf(part) === 'out' && !HX.R.out ? 'Tap one and your home opens a balcony for it.' : hmTabOf(part) === 'out' && !hmFinish(part) ? 'Tap one to put it on your balcony.'
-    : hmFinish(part) ? 'Tap anything in your home to change it.' : 'Tap one to add it to your home.';
+    : hmFinish(part) ? 'Tap anything in your home to change it.' : 'Tap one to add it to your home.');
   if (h.textContent !== s) h.textContent = s;
 }
 
@@ -21204,7 +21260,8 @@ $('#hmFoot').addEventListener('click', (e) => {
     const s = at >= 0 && HX.R.items.length === n ? HX.R.items[at] : null; HX.sel = s && GOODS[s.k].part === hmPartNow() ? s : null; hmRedraw(null, 'undo', from); hmPaint(false); hmFoot(); }
   else if (what === 'keep') { HX.asking = false; HX.then = null; buzz('select'); hmFoot(); }
   else if (what === 'discard') { const th = HX.then; HX.was = hmKey(HX.R); HX.asking = false; HX.then = null; if (th) th(); else closeHomeMaker(); }
-  else if (what === 'done') hmSave();
+  else if (what === 'done') pay(hmBill(), hmSave);
+  else if (what === 'earn') openCoins();
 });
 function hmSave() {
   if (!hmDirty()) return closeHomeMaker();
@@ -21218,6 +21275,185 @@ function hmSave() {
 }
 addEventListener('resize', () => { if (!$('#homeMaker').hidden) { HX.Z = hmSize(); HX.shot = null; HX.looks.clear(); hmPaint(false); hmStage(); } });
 $('#hmSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) hmLeave(() => { closeHomeMaker(true); goMaker(b.dataset.go); }); });
+
+/* ════ COINS (2027-01-01) ═════════════════════════════════════════════════════════════════════════════════════════
+   Zoe: "we need a point or coin system built into mini city to earn kin and mini extras, outfits, etc and especially
+   apartment customization. The coins should be earned by interacting with the app and others. exploring the city and
+   espeically just using and posting on tria and espeically espeacially sharing tria with a friend. a little healthy
+   friction to encourage users."
+   THE ACCOUNT KEEPS THEM (supabase/coins.sql, a ledger): Tria hands the city `{tria: coins}` and answers `{cd: buy |
+   earn | keep | coins}`. With none of that (the SQL not run, signed out, the page alone) `COIN.on` is false and
+   everything in here is free, no purse, no prices.
+   HOW IT GOES:
+   - TRY EVERYTHING, PAY AT DONE. Nothing is ever locked or greyed out. A tile wears its price till it's yours, any of it
+     goes on you or in your home while the maker is open, and Done is where it's paid for, all at once (`billOf`, `pay`).
+   - ONCE, FOR GOOD. A thing bought is yours in every colour and as many as you like. Nothing is sold back or runs out.
+   - WHAT YOU HAD IS YOURS: what you came into a maker with is never on the bill, and the first time coins are seen
+     everything you had made goes down as owned (`coinKeep`). A first Mini is free, whatever it has on, and so is the
+     furnished home it is given.
+   - A THING IS NAMED by what it is and never its colour: `good:eames`, `wall:brick`, `top:9` (a Mini's lists only grow
+     on the end, so its place is its name), `kin:Dragon`, `kinwear:Scarf`.
+   WHAT IS NEVER FOR SALE: anything about who someone is. Skin, body, face, hair, facial hair, makeup, piercings,
+   glasses, every mobility and health choice, headwear of faith or culture, pride pins, a kurta, bangles, a cross, a
+   service vest, a Kin in any body. A new one of those goes in the free lists in the same change. Colours are free too.
+   The balance lives in here and in its own sheet: never on the tab bar, the icon or a push (the no COUNT rule) —— */
+const COIN = { on: false, n: 0, have: new Set(), been: new Set(), found: new Set(), street: new Set(), day: '', kept: true, busy: false };
+const GOLD = ['#f2c230', '#ffe58a', '#c98a1e', '#5a3a12'];
+const COIN_I = '<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.200" fill="#8a5a14"/><circle cx="10" cy="10" r="8" fill="#f2c230"/><path d="M3.400 8.600A6.800 6.800 0 0 1 10 3.200" fill="none" stroke="#ffe99a" stroke-width="1.500" stroke-linecap="round"/><g fill="#8a5a14"><circle cx="10" cy="7.200" r="1.900"/><circle cx="7" cy="12.200" r="1.900"/><circle cx="13" cy="12.200" r="1.900"/></g></svg>';
+const costHtml = (n) => `<span class="cost">${COIN_I}${n}</span>`;
+const coinWord = (n) => n === 1 ? '1 coin' : n + ' coins';
+
+/* THE PRICES. A home's are by what part of it a thing is and how big, more for the later ones and most for a design piece
+   (`by`), so a new row in GOODS has a price by itself. A whole new look is about two weeks of using Tria, or one friend */
+const FREE_GOODS = new Set(('bed futon sofa chair bench pouf side round desk coffee shelf coats dresser trunk stove fridge counter tv records guitar easel bike snake cactus ivy tree ' +
+  'lamp candles pendant string portrait mirror clock a.peaks a.bloom w.square w.wide w.arch r.round r.runner kinbed toys kinpic ' +
+  'cordchair webchair stump tomato lavpot pottrio cooler logs rb.flowers festoon').split(' '));      // (the first balcony comes with a chair, flowers and lights, so those are)
+const PART_PRICE = { beds: 45, seats: 30, tables: 25, storage: 30, kitchen: 35, play: 40, music: 40, hobby: 35, art: 15, lights: 20, plants: 12, rugs: 20, windows: 20, kin: 15, patio: 30, garden: 15, fire: 35, perch: 15 };
+const FINISH_PRICE = { wall: [30, ['paint', 'half', 'stripe', 'board']], floor: [30, ['boards', 'carpet', 'tile']], cur: [20, ['none', 'drapes', 'blind', 'sheer']],
+  rail: [25, ['glass', 'bars', 'picket']], deck: [25, ['planks', 'snap', 'concrete']], shade: [25, ['none', 'flags']] };      // the balcony itself is free
+// what a Mini can wear that isn't free, by name; anything not here is
+const WEAR_PRICE = {
+  top: { 'Graphic tee': 15, 'Baby tee': 15, 'Ringer tee': 15, 'Layered tee': 20, Stripes: 15, Rugby: 20, Jersey: 25, Turtleneck: 20, 'Sweater vest': 20 },
+  outer: { Leather: 35, Puffer: 30, 'Puffer vest': 30, Flannel: 25, 'Track jacket': 30, Varsity: 35, Fleece: 25, Bomber: 35, Blazer: 30 },
+  bottom: { Flares: 20, Cargo: 20, Parachute: 25, 'Track pants': 20, Jorts: 20, Pleated: 20, Overalls: 25 },
+  shoes: { 'Dad shoes': 20, Court: 20, 'High-tops': 25, Platforms: 30, Checkers: 25, Skate: 20, Terrace: 25, Runners: 25, 'Cowboy boots': 35, Loafers: 25, 'Mary Janes': 25, Clogs: 25, Shearling: 30 },
+  hat: { Headphones: 40, Backwards: 15, Trucker: 20, Bucket: 20 }, neck: { Choker: 15, Layered: 20, Pendant: 15, Pearls: 25, Bow: 15 },
+  wrist: { 'Studded cuff': 15, Watch: 25, Sweatband: 10, Rings: 15 }, belt: { Studded: 15, 'Wallet chain': 20 },
+  carry: { Tote: 15, 'Sling bag': 20, 'Mini bag': 20, 'Iced matcha': 20, Camera: 40, Skateboard: 45 },
+};
+// the everyday animals are free, so a first Kin always is; a rarer one is something to walk the city for
+const KIN_PRICE = { Bear: 60, Deer: 60, Elephant: 120, 'Big cat': 120, Horse: 80, Alpaca: 60, Ferret: 40, 'Red panda': 80, Pangolin: 80, Capybara: 80, Otter: 60, Primate: 80, Bat: 50,
+  Parrot: 40, Owl: 50, Toucan: 60, Penguin: 60, Condor: 80, Shoebill: 80, Hummingbird: 50, 'Bearded dragon': 40, Chameleon: 60, 'Sea turtle': 80, Axolotl: 80, Salamander: 40,
+  Jellyfish: 60, Pufferfish: 60, Seahorse: 60, Octopus: 80, Dolphin: 100, Orca: 120, Whale: 150, Shark: 120, Dragonfly: 40, Firefly: 50, Spider: 40,
+  Theropod: 150, Sauropod: 150, Ornithischian: 150, Pterosaur: 150, Marine: 150, Dragon: 200, Xeno: 180, Umbra: 180, Goblin: 150 };
+const KINWEAR_PRICE = { Bell: 10, Bandana: 15, Scarf: 20, Flower: 15 };
+function priceOf(key) {
+  const i = key.indexOf(':'), kind = key.slice(0, i), id = key.slice(i + 1);
+  if (kind === 'good') { const g = GOODS[id]; return !g || FREE_GOODS.has(id) ? 0 : Math.max(5, Math.round((PART_PRICE[g.part] || 20) * (0.55 + g.w / 60) * (g.by ? 1.6 : EARLIER.has(id) ? 1 : 1.25) / 5) * 5); }
+  if (FINISH_PRICE[kind]) return FINISH_PRICE[kind][1].includes(id) ? 0 : FINISH_PRICE[kind][0];
+  if (WEAR_PRICE[kind]) return WEAR_PRICE[kind][optName(kind, +id)] || 0;
+  return (kind === 'kin' ? KIN_PRICE[id] : kind === 'kinwear' ? KINWEAR_PRICE[id] : 0) || 0;
+}
+const homeKeys = (R) => ['wall:' + R.wall[0], 'floor:' + R.floor[0], 'cur:' + R.cur[0], ...(R.out ? Object.keys(YARD).map(k => k + ':' + R[k][0]) : []), ...R.items.map(i => 'good:' + i.k)];
+const miniKeys = (m) => Object.keys(WEAR_PRICE).map(k => k + ':' + m[k]);
+const kinKeys = (k) => k ? ['kin:' + k.species, 'kinwear:' + k.wear] : [];
+// what of these is still to be paid for: nothing twice, and nothing in `had` (what was there when you came in)
+function billOf(keys, had) {
+  const list = [], seen = new Set(); let sum = 0;
+  if (COIN.on && home) for (const k of keys) { if (seen.has(k) || COIN.have.has(k) || (had && had.has(k))) continue; seen.add(k); const c = priceOf(k); if (c) { list.push({ k, c }); sum += c; } }
+  return { list, sum };
+}
+// a tile's price, and the words for it: nothing once it's yours. `data-tag` is what it prices, so a coin coming in or a
+// thing bought repaints every price there is (`paintTags`)
+let tagHad = null;
+const tagHtml = (keys) => { if (!COIN.on || !home) return ''; const B = billOf(keys, tagHad); return `<span class="tag" aria-hidden="true" data-tag="${esc(keys.join('|'))}"${B.sum ? '' : ' hidden'}>${COIN_I}${B.sum}</span>`; };
+const tagSay = (keys) => { const s = billOf(keys, tagHad).sum; return s ? ', ' + coinWord(s) : ''; };
+function paintTags() {
+  for (const el of document.querySelectorAll('.maker:not([hidden]) [data-tag]')) { const s = billOf(el.dataset.tag.split('|'), tagHad).sum; el.hidden = !s; if (s) el.innerHTML = COIN_I + s; }
+}
+// a maker's Done: itself when there is nothing to pay, what it comes to when you have it, and the way to more when you don't
+const doneHtml = (B, label) => {
+  const off = COIN.busy ? ' disabled' : '', n = B.list.length;
+  if (!B.sum) return `<button class="pill go" type="button" data-foot="done"${off}>${label}</button>`;
+  if (B.sum > COIN.n) return `<button class="pill go" type="button" data-foot="earn" aria-label="${coinWord(B.sum - COIN.n)} short. See how to earn them">Earn ${costHtml(B.sum - COIN.n)} more</button>`;
+  return `<button class="pill go" type="button" data-foot="done" aria-label="${n > 1 ? `Get all ${n}` : 'Get it'} for ${coinWord(B.sum)}"${off}>${n > 1 ? `Get all ${n}` : 'Get it'}${costHtml(B.sum)}</button>`;
+};
+const shortLine = (B) => B.sum > COIN.n ? `That’s ${coinWord(B.sum)}, and you have ${COIN.n}.` : '';
+/* PAYING: Tria takes the coins, all of it or none, and only then is anything saved. A button is handed back however it
+   goes, and asking twice costs once (the ledger passes over what is already yours) */
+let buyN = 0; const buying = new Map();
+function pay(B, then) {
+  if (!B.sum) return then();
+  if (COIN.busy) return;
+  if (B.sum > COIN.n) return openCoins();
+  COIN.busy = true; coinPaint();
+  const id = ++buyN, end = (ok, short) => {
+    if (!buying.delete(id)) return; clearTimeout(late); COIN.busy = false; coinPaint();
+    if (ok) { buzz('held'); then(); } else toast(short ? `That’s ${coinWord(short)} more than you have.` : 'Couldn’t reach Tria, so nothing was spent. Try again.');
+  }, late = setTimeout(() => end(false), 12000);
+  buying.set(id, end);
+  if (inTria) say({ cd: 'buy', id, things: B.list });
+  else { for (const x of B.list) COIN.have.add(x.k); COIN.n -= B.sum; end(true); }
+}
+function openCoins() {
+  buzz('pick'); spendCityTip('coins');
+  if (inTria) say({ cd: 'coins' }); else toast('Open Mini City in Tria to earn coins.');
+}
+// what Tria says you have. `got`, with a `kind`, is what an `earn` just came to
+function coinsIn(m) {
+  const C = m.coins && typeof m.coins === 'object' ? m.coins : null, set = (l) => new Set(Array.isArray(l) ? l.map(String) : []), was = COIN.on;
+  if (!C) { if (m.coins === null) COIN.on = false; coinPaint(); return; }
+  Object.assign(COIN, { on: true, n: Math.max(0, Math.round(+C.balance) || 0), have: set(C.have), been: set(C.been), found: set(C.found), street: set(C.street), day: String(C.day || ''), kept: C.kept === true });
+  COIN.spots = null;
+  coinKeep(); coinPaint();
+  if (!was && started) { setDock(); layout(); }
+  // `news`: a friend joined with your invite, which outranks a new part of the city said in the same breath
+  if (typeof m.news === 'string' && !QUIET) { COIN.told = performance.now(); toast(m.news.slice(0, 140)); }
+  if (+m.got > 0) {
+    purseGot(+m.got);
+    if (m.kind === 'place' && SECT[m.ref] && !(performance.now() - COIN.told < 5000)) toast(`${SECT[m.ref].name}, for the first time. ${coinWord(+m.got)}.`);
+  }
+}
+// everything you had before coins is yours, told to the account once
+function coinKeep() {
+  if (!COIN.on || COIN.kept || !home || QUIET) return;
+  COIN.kept = true;
+  const K = myKinHome(), keys = [...homeKeys(cleanRoom(home.room) || dealRoom(me.id, !!outKin(home.kin))), ...miniKeys(home.mini), ...(home.outfits || []).flatMap(f => miniKeys(f.set)), ...K.list.flatMap(kinKeys)].filter(priceOf);
+  for (const k of keys) COIN.have.add(k);
+  say({ cd: 'keep', keys: [...new Set(keys)] });
+}
+/* THE PURSE, in three places and one thing: under the city's bar on the right, and in a home's, a Mini's and a Kin's maker,
+   between the X and the switch. A tap is Tria's sheet of ways to earn */
+function coinPaint() {
+  const on = COIN.on && !!home && !QUIET;
+  for (const b of document.querySelectorAll('.purse')) {
+    b.hidden = !on; if (!on) continue;
+    const s = String(COIN.n); if (b.of !== s) { b.of = s; b.innerHTML = `${COIN_I}<b>${s}</b>`; b.setAttribute('aria-label', `${coinWord(COIN.n)}. Ways to earn more`); }
+  }
+  paintCityTip('coins'); paintTags();
+  if (!$('#maker').hidden) { mkDone(); mkHintNow(); } if (!$('#kinMaker').hidden && kmDraft) { kmFoot(); kmHintNow(); } if (!$('#homeMaker').hidden && HX.R) { hmFoot(); hmHint(); }
+}
+function purseGot(n) {
+  const b = [...document.querySelectorAll('.purse')].find(x => x.offsetParent); if (!b) return;
+  b.querySelector('.got')?.remove(); b.insertAdjacentHTML('beforeend', `<span class="got" aria-hidden="true">+${n}</span>`);
+  b.classList.remove('up'); void b.offsetWidth; b.classList.add('up'); clearTimeout(b.off); b.off = setTimeout(() => { b.classList.remove('up'); b.querySelector('.got')?.remove(); }, 1300);
+}
+addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.purse')) openCoins(); });
+/* OUT IN THE CITY: each of its parts the first time you walk into it, each animal the first time you spot it, and six coins
+   lying about the street, yours alone, in six different parts of it, new ones in the morning */
+function earn(kind, ref) {
+  if (!COIN.on || QUIET) return;
+  ref = String(ref);
+  if (inTria) say({ cd: 'earn', kind, ref });
+  else { const got = { place: 10, animal: 15, street: 2 }[kind]; coinsIn({ coins: { balance: COIN.n + got, have: [...COIN.have], been: [...COIN.been], found: [...COIN.found], street: [...COIN.street], day: COIN.day, kept: true }, got, kind, ref }); }
+}
+function coinSpots() {
+  if (COIN.spots) return COIN.spots;
+  const seed = strHash(me.id + COIN.day) % 99991, parts = SECTIONS.map(S => [hash(seed, S.i, 991), S]).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+  return (COIN.spots = parts.slice(0, 6).map((S, n) => ({ n, S, x: Math.round(S.x0 + 50 + hash(seed, n, 992) * (S.w - 100)), d: Math.round(WALK0 + 14 + hash(seed, n, 993) * (WALK1 - WALK0 - 26)) })).filter(c => !COIN.street.has(String(c.n))));
+}
+const COIN_SPR = [];
+function coinSpr() {
+  // a turn in six: face on, going, its edge, and back
+  if (!COIN_SPR.length) for (const w of [4.6, 3.6, 2, 0.6, 2, 3.6]) {
+    const W = 11, H = 11, px = new Array(W * H).fill(null);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const a = (x - 5) / w, b = (y - 5) / 4.6, r = a * a + b * b; if (r > 1.02) continue; const rim = r > 0.62, c = w > 3 && [[5, 3], [3, 6], [7, 6]].some(([p, q]) => Math.abs((x - 5) * 4.6 / w + 5 - p) < 0.8 && y === q); px[y * W + x] = c ? GOLD[2] : rim ? (a + b < -0.3 ? GOLD[1] : a + b > 0.7 ? GOLD[2] : GOLD[0]) : a + b < -0.5 ? GOLD[1] : GOLD[0]; }
+    const s = pixCanvas({ W, H, px }, false, GOLD[3]); s.glow = pixCanvas({ W, H, px }, false, GOLD[3]); COIN_SPR.push(s);      // (it shines after dark, so it can be found)
+  }
+  return COIN_SPR[reduce ? 0 : Math.floor(t * 7) % 6];
+}
+function coinItems(add, vis) {
+  if (!COIN.on || !home || QUIET) return;
+  for (const c of coinSpots()) { const p = onSt(c.x, c.d), s = coinSpr(), z = reduce ? 4 : 4 + Math.round(Math.sin(t * 3 + c.n) * 1.5); if (vis(p.u, p.v, s, z)) add({ kind: 'coin', c, s, u: p.u, v: p.v, z }); }
+}
+function coinStep() {
+  if (!COIN.on || !home || QUIET || !player || cardOpen) return;
+  const x = xOf(player), d = dOf(player), S = sectAt(x); if (S.shop) return;
+  if (!COIN.been.has(S.id) && $('#loading').classList.contains('gone')) { COIN.been.add(S.id); earn('place', S.id); }
+  for (const c of coinSpots()) if (Math.abs(c.x - x) < 11 && Math.abs(c.d - d) < 11) {
+    COIN.street.add(String(c.n)); COIN.spots = COIN.spots.filter(q => q !== c); hereWas = null; buzz('place'); emote(player.act, 'sparkle', 1.1); earn('street', c.n); break;
+  }
+}
 
 /* —— A TAP ANSWERS: whatever was tapped in a maker, or up in the bar, springs (`.pop`, in the styles). A pick paints its
    pane again, so it is the picture that took its place that does it —— */
@@ -21277,6 +21513,7 @@ async function start(city) {
   home = readHome();
   const theirs = city && city.home;
   if (theirs && theirs.mini && (!home || (+theirs.at || 0) > home.at)) { home = { v: 1, mini: cleanMini(theirs.mini, me.id), room: theirs.room || blankRoom(), kin: theirs.kin ? cleanKinHome(theirs.kin) : (home && home.kin) || null, outfits: theirs.outfits ? cleanOutfits(theirs.outfits) : (home && home.outfits) || [], at: +theirs.at || 0 }; try { localStorage.setItem(homeKey(), JSON.stringify(home)); } catch { /* full */ } }
+  if (DEV && Q.has('coins')) coinsIn({ coins: { balance: +Q.get('coins') || 0, have: [], kept: true, day: '2027-01-01' } });
   settle();
   if (!player) placePlayer();
   if (!started) { started = true; layout(); building = buildCity(); }   // laid out first, so it knows the first screen
@@ -21519,6 +21756,8 @@ window.addEventListener('message', (e) => {
   else if (m.tria === 'init') start(m.city || {});
   else if (m.tria === 'where') wxGotWhere(m);
   else if (m.tria === 'pinned') setPin(m);
+  else if (m.tria === 'coins') coinsIn(m);
+  else if (m.tria === 'bought') { if (m.coins) coinsIn(m); const end = buying.get(+m.id); if (end) end(m.ok === true, +m.short || 0); }
   else if (m.tria === 'homes' && Array.isArray(m.homes)) {
     // everyone's Minis, from the account: a resident's own, in place of the city's guess
     const by = new Map(m.homes.map(h => [String(h.id), h]));
@@ -21575,6 +21814,7 @@ wxStart();
 requestAnimationFrame(frame);
 }
 if (DEV) window.TC = {
+  COIN, priceOf, billOf, homeKeys, miniKeys, kinKeys, coinSpots, coinsIn, KIN_PRICE, WEAR_PRICE, FREE_GOODS, optName, kmSet,
   IN, goInside, inGeo, rideTo, homesIn, yFor, scene: () => scene, GOODS, LOOKS_IN, dealRoom, cleanRoom, packRoom, HX, openHomeMaker, hmPick, hmAct, hmGo, resettle, drawFrame: () => draw(), LIVES, USES, GOODS, drawHome, liveLayer, newItem, hmStage, roomOf, canvasOf, moveYard, furnOf: (k, hue) => pieceSpr(newItem(k), hue), step: stepInside, sayHiHome, askHome, callOn, treatSpr, TREAT_ART, hello: (h) => { HELLOS.splice(0, HELLOS.length, h, h); lastHello = ''; }, inMe: () => inMe, kinMouth, noseOf,
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
   residents: () => residents, me: () => me, showResident, closeCard,

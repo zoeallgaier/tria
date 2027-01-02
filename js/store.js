@@ -1609,7 +1609,8 @@ const Store = (() => {
   // profile row (see schema.sql). With "Confirm email" on, signUp returns NO
   // session until the link is clicked (see the !data.session branch below); with
   // it off, signUp hands back a live session and we're straight in.
-  async function signup({ name, username, email, password }) {
+  // `invite` is the form's Invite code field; without it, the link they followed.
+  async function signup({ name, username, email, password, invite }) {
     username = String(username || '').trim().toLowerCase();
     // Signup asks for the handle only; the name is set on the first run's
     // Create your profile, and until then it is the handle (users.name is
@@ -1631,8 +1632,11 @@ const Store = (() => {
       if (!error && free === false) return { ok: false, error: 'That username is taken.' };
     } catch { /* RPC absent — rely on the DB constraint below */ }
 
+    const held = heldInvite();
+    const code = invite === undefined ? (held ? held.code : '') : inviteCodeOf(invite);
+    const from = code ? { invite: code, invite_source: held && held.code === code ? held.source : 'code' } : {};
     const { data, error } = await sb.auth.signUp({
-      email, password, options: { data: { username, name } },
+      email, password, options: { data: { username, name, ...from } },
     });
     if (error) {
       const m = /already|registered/i.test(error.message) ? 'That email already has an account.'
@@ -1640,6 +1644,7 @@ const Store = (() => {
         : error.message;
       return { ok: false, error: m };
     }
+    dropInvite();   // it's with the account now, which redeems it once the email is confirmed
     // Confirm-email on: no session yet. Signal the view to show a positive "check
     // your inbox" screen (with resend), not a red error — the account was created.
     if (!data.session) return { ok: false, pending: true, email };
@@ -1910,7 +1915,7 @@ const Store = (() => {
     return adminAsked;
   }
 
-  async function claimProfile({ name, username }) {
+  async function claimProfile({ name, username, invite }) {
     username = String(username || '').trim().toLowerCase();
     name = String(name || '').trim() || username;   // the handle stands in, as at signup
     if (!/^[a-z0-9_]{2,20}$/.test(username))
@@ -1929,6 +1934,15 @@ const Store = (() => {
         return { ok: false, error: 'Tria can’t finish your profile right now. (The database is missing supabase/oauth-signin.sql.)' };
       return { ok: false, error: error.message || 'Couldn’t save that, try again.' };
     }
+
+    // A friend's link or code, now there is somebody to befriend. Best effort, and
+    // before the world is read, so their friend is in it.
+    const held = heldInvite();
+    const code = invite === undefined ? (held ? held.code : '') : inviteCodeOf(invite);
+    if (code) try {
+      await sb.rpc('redeem_invite_code', { p_code: code, p_source: held && held.code === code ? held.source : 'code' });
+    } catch { /* the account is made either way */ }
+    dropInvite();
 
     // The row exists now, so re-read the world as its owner: the same hydrate
     // the password path runs, which is what fills state.session and clears
@@ -4945,8 +4959,104 @@ const Store = (() => {
     if (error) { console.warn('[tria] city home not saved:', error.message); return { ok: false }; }
     return { ok: true };
   }
+  /* MINI CITY'S COINS (coins.sql, 2027-01-01). What you have, what is yours and
+     what pays, all of it my_coins()'s answer:
+     { balance, have, kept, day, pay, done, been, found, street, lately }.
+     `coinsReady` is false until the function answers, and everything in Mini City
+     is free till then. Nothing here GIVES a coin for using Tria, the database does
+     that as the post or the comment lands; only the city's three (a place, an
+     animal, one off the street) are asked for, and it says what they were worth. */
+  let coinsLive = null;
+  const noFunction = (e) => !!e && (e.code === 'PGRST202' || e.code === '42883');
+  async function coins() {
+    if (!state.session || coinsLive === false) return null;
+    const { data, error } = await sb.rpc('my_coins');
+    if (error) { if (noFunction(error)) coinsLive = false; return null; }   // anything else is a blip
+    coinsLive = true;
+    return data && typeof data === 'object' ? data : null;
+  }
+  const coinsReady = () => coinsLive === true && !!state.session;
+  // [{ k: a thing's key, c: its price }], all of them or none:
+  // { ok: true, balance, have } or { ok: false, short, balance }, and { ok: false } when it couldn't be asked
+  async function buyWithCoins(things) {
+    if (!coinsReady()) return { ok: false };
+    const { data, error } = await sb.rpc('buy_with_coins', { p_things: things });
+    if (error) { console.warn('[tria] coins not spent:', error.message); return { ok: false }; }
+    return data && typeof data === 'object' ? data : { ok: false };
+  }
+  // one of the city's own: { got, balance }, got nought when it was already yours
+  async function cityCoins(kind, ref) {
+    if (!coinsReady()) return null;
+    const { data, error } = await sb.rpc('city_coins', { p_kind: kind, p_ref: String(ref) });
+    return error || !data ? null : data;
+  }
+  // what was in your home before there were coins, yours for good (once an account); my_coins()'s answer
+  async function keepWithCoins(keys) {
+    if (!coinsReady()) return null;
+    const { data, error } = await sb.rpc('keep_with_coins', { p_keys: keys });
+    return error || !data ? null : data;
+  }
+
+  /* INVITES (add-invites.sql). Your code is `zoe-4k2`, its link
+     triaonline.com/i/zoe-4k2, and whoever joins with it is your friend at once,
+     so it only ever goes out through the share sheet or a code held up in
+     person, never onto a page.
+     A link followed before there is an account is HELD on this phone for a month
+     (holdInvite), and goes up with the signup's own metadata, where the database
+     redeems it once the email is confirmed. An Apple or Google sign-in carries no
+     metadata, so claimProfile redeems it there. */
+  const INVITE_KEY = 'tria:invite';
+  const INVITE_MS = 30 * 86400e3;
+  // what somebody typed, or the whole link pasted, as the code it is, or ''. The
+  // hyphen is the app's: "zoe 4k2" and "zoe4k2" are both zoe-4k2
+  function inviteCodeOf(text) {
+    let c = String(text || '').trim().toLowerCase().replace(/^.*\/i\//, '').replace(/[?#/].*$/, '').replace(/[\s_]+/g, '-');
+    if (/^[a-z0-9]{4,9}$/.test(c)) c = c.slice(0, -3) + '-' + c.slice(-3);
+    return /^[a-z0-9]{1,6}-[a-z0-9]{3}$/.test(c) ? c : '';
+  }
+  function holdInvite(code, source = 'link') {
+    code = inviteCodeOf(code);
+    if (code) try { localStorage.setItem(INVITE_KEY, JSON.stringify({ code, source, at: Date.now() })); } catch { /* private */ }
+  }
+  function heldInvite() {
+    try {
+      const h = JSON.parse(localStorage.getItem(INVITE_KEY) || 'null');
+      return h && inviteCodeOf(h.code) && Date.now() - h.at < INVITE_MS ? { code: inviteCodeOf(h.code), source: String(h.source || 'link') } : null;
+    } catch { return null; }
+  }
+  const dropInvite = () => { try { localStorage.removeItem(INVITE_KEY); } catch { /* private */ } };
+  // your own code, or null
+  async function myInvite() {
+    if (!state.session) return null;
+    const { data, error } = await sb.rpc('my_invite');
+    return error || typeof data !== 'string' ? null : data;
+  }
+  // whose a code is: { username, name, avatar, accent }, false for nobody's, null when it couldn't be asked
+  async function resolveInvite(code) {
+    code = inviteCodeOf(code);
+    if (!code) return false;
+    try {
+      const { data, error } = await sb.rpc('resolve_invite', { p_code: code });
+      if (error) return null;
+      const r = Array.isArray(data) ? data[0] : data;
+      return r && r.username ? r : false;
+    } catch { return null; }
+  }
+  // Use one from inside an account. An account is only ever invited once, so `from` is whoever that was
+  async function redeemInvite(code, source = 'code') {
+    code = inviteCodeOf(code);
+    if (!code || !state.session) return { ok: false, error: 'That doesn’t look like a code.' };
+    const { data, error } = await sb.rpc('redeem_invite_code', { p_code: code, p_source: source });
+    if (error) return { ok: false, error: 'Couldn’t use that code, try again.' };
+    dropInvite();
+    try { await refresh(); } catch { /* the next pull has them */ }
+    return { ok: true, from: typeof data === 'string' ? data : null };
+  }
   return {
     noteOpen,
+    // Mini City's coins, and invites
+    coins, coinsReady, buyWithCoins, cityCoins, keepWithCoins,
+    inviteCodeOf, holdInvite, heldInvite, dropInvite, myInvite, resolveInvite, redeemInvite,
     // Minigames
     probeGames, gamesReady, saveRun, bestRun, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeOutfits, outfitsReady,
     init, refresh, keepNow, whenFresh, primePost, threadPrint, newerPosts, reloadChats,

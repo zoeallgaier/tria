@@ -4,6 +4,40 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Coins (2027-01-01)
+
+Zoe: "we need a point or coin system built into mini city to earn kin and mini extras, outfits, etc and especially
+apartment customization. The coins should be earned by interacting with the app and others. exploring the city and
+espeically just using and posting on tria and espeically espeacially sharing tria with a friend. a little healthy friction
+to encourage users. this is a priority." This replaces "no prices, no coins" everywhere it was written. What to know:
+
+- **The account keeps them**, in a ledger (`supabase/coins.sql`, `coin_ledger`): every coin in or out is a row, a balance
+  is their sum, and what you own is the same table. No client writes it. Posts, comments, friendships and the rest pay by
+  triggers on rows Tria already writes, and **a trigger swallows its own errors**: a fault costs ten coins, never a post.
+  Until it is run `Store.coinsReady` is false, and the city is as it was: no purse, no prices, everything free.
+- **What pays is one function, `coin_pay()`**, and the app's list of ways to earn is read from it (`COIN_WAYS` is only the
+  words). Bringing a friend is worth the most by a long way: 150 when they join, 100 more with their first post, and they get 100.
+  Then a new friend 20 (each of you), a post 10 (three a day), the daily 10 on top, comments 3 (five a day), a vote or a plan
+  answered 2, a chat 2 (three people a day), opening Tria 5, a CyberDefense run 5. In the city: a section walked to for the first time 10,
+  an animal found 15, and six coins on the street a day at 2 (`coinSpots`, `street`).
+- **What pays nothing, on purpose**: likes, being liked or commented on (a popularity score), a bare repost, coming back days in a
+  row. No streaks, nothing runs out, a day off costs nothing, and **coins are never sold for money**.
+- **Try everything, pay at Done** (`billOf`, `pay`). Nothing is locked or grey. A tile wears its price until it is yours, and Done says what
+  it all comes to, or how many more you need and opens the ways to earn. Tria takes the coins, all or none, before anything is saved.
+- **Once, for good**, in every colour and as many as you like. What you had before coins is yours (`coinKeep`, once), what you
+  came into a maker with is never on the bill, and a first Mini and its furnished home are free.
+- **Prices** (`priceOf`): a home's by the part a thing is (`PART_PRICE`) and how wide, more for the later ones and most for a
+  design piece (`by`), so **a new row in `GOODS` has a price by itself**. Finishes are `FINISH_PRICE`, each with a few that are
+  free; a few of everything is free (`FREE_GOODS`). A balcony is free, with a chair, flowers, lights and plain finishes, and
+  what you dress it with has prices. A Mini's clothes are `WEAR_PRICE`, a Kin is `KIN_PRICE`, and the everyday animals are free.
+- **Never for sale: anything about who someone is.** Skin, body, hair, faces, glasses, mobility and health, headwear of faith or
+  culture, pride pins, a service vest. A new one of those stays out of the price lists.
+- **The number lives in the city** (the purse, and the sheet it opens), never on a tab, the icon, a profile or a push. It is not
+  the count the no COUNT rule refuses: it doesn't climb at you, and nothing asks for it to be cleared. Nobody sees anyone else's.
+- **The bridge**: Tria sends `{tria: 'coins'}` (balance, what you own, where you've been, `news`) and `{tria: 'bought'}`; the city asks with
+  `{cd: 'coins'}` (open the sheet), `buy`, `earn` and `keep`. `COIN_SVG` in app.js and `COIN_I` in the city are equal by hand.
+- **Invites are how a friend counts** ([social-links.md](social-links.md), Stage 3): your link is `/i/<code>`, and the same code can be typed at sign up.
+
 ## The balcony, and things for it (2027-01-01)
 
 Zoe: "allow an option for a quarter of the mini heights apt to be a an outdoor balconcy type section. allow customization
@@ -241,7 +275,7 @@ the street is, a department a section (`DEPTS`, `SHOP`): Seats, Tables, Beds, St
 Rugs, For your Kin. Everything in `GOODS` but the windows stands in its department, on the floor, on a shelf or on the
 wall (`STOCK`), so **a new row in `GOODS` is in the store by itself**. Stand by a thing or tap it for its card: Take it
 home puts it in your home as it stands, in the colour you saw (`takeGood`), and Decorate opens the Home maker with it
-picked. **No prices, no coins, no stock that changes, nothing to come back for.** It keeps its lights on at night. Go out
+picked. A thing that isn't yours yet has its price on its card (Coins, above); **no stock that changes, no sales, no timers.** It keeps its lights on at night. Go out
 is at its door, or back, or Escape.
 
 **What the other games taught it.** Poptropica: a scene ends at the screen's edge, and a sign there says what is next.
@@ -320,8 +354,11 @@ should be accurate". Notes below that say everyone lives there, ten homes a stor
 least three storeys, or Room 1 is Tria's first account, are history.
 
 - **Who** (`livedIn`): you once you have a Mini, and your mutual friends who have one
-  (`friend` on each of `cityInit`'s residents, `Store.friends()`), in the order they joined
-  Tria. So everyone's tower is their own, and your room number is only yours to see.
+  (`friend` on each of `cityInit`'s residents, `Store.friends()`). **You are at the top**
+  (Zoe, the same day: "the mini heights should be the users at the top and their friends
+  below"), Room 1, and your friends are below you in the order they joined Tria. It was
+  everyone in that order, you among them. So everyone's tower is their own, and a room
+  number is only what you see in yours.
   Everyone else still walks the city, a citizen; their card says Lives in Mini City.
   Signed out there are no friends, so it is your own storey alone.
 - **How tall** (`settle`): a home is a storey, outside as inside, one for each person in
@@ -340,13 +377,13 @@ least three storeys, or Room 1 is Tria's first account, are history.
 Zoe: "deep research tiny tower mechanics and create a scrollable view of everyone's
 apartment in such a way similar but with mini city's existing look and feel". The
 tower cut open from the front (`scene === 'inside'`, `goInside`, `drawInside`): the
-roof garden, a home a storey from the first resident's down, the lobby. In by A at
+roof garden, a home a storey from your own down, the lobby. In by A at
 Mini Heights' door (**Go in**), a tap on the tower itself (Zoe, 2027-01-01: "just make
 tapping the tower go inside no card"; `tapTower`, its card is gone), or the house in the bar; the
 back disc, Escape and the lobby (below) are the city again.
 
 **From Tiny Tower**: one named floor a storey in a side cutaway, a lift you run by hand
-with someone riding in it, decor you choose. **Left out on purpose**: coins, stock,
+with someone riding in it, decor you choose (bought with coins since 2027-01-01, above). **Left out on purpose**: stock,
 timers, missions, alerts. Nothing waits for you and nothing counts. Everything else is
 the city's: materials, outline, hour, weather, Minis and Kin.
 
@@ -360,9 +397,9 @@ instead of my home and remove find someone". A balcony on every home was built a
 the same day ("no balcony"). Later that day she asked for one as an option, which is the one there is
 (The balcony, at the top).
 
-- **Only homes that are lived in** (`livedIn`, `settle`): you and the friends who have
-  made a Mini, in the order they joined Tria, numbered from 1. Someone moving in only shifts the ones who
-  joined after. Kept on the phone (`triacity.homed`) so it is right before the account
+- **Only homes that are lived in** (`livedIn`, `settle`): you at the top, then the friends who have
+  made a Mini in the order they joined Tria, numbered from 1. Someone moving in only shifts the friends who
+  joined after, never you. Kept on the phone (`triacity.homed`) so it is right before the account
   answers. `resettle` keeps you beside
   who you were beside. **Two counts, two words** (Zoe, 2027-01-01: "say the full mini
   city resident count outside the building but 29 inside residents", "citizens/residents"):
@@ -380,8 +417,8 @@ the same day ("no balcony"). Later that day she asked for one as an option, whic
   once a stop. Ask for them or their Kin and you go in (Going in, at the top).
 - **A quick swipe on the lift is home or out** (Zoe, the same day: "make the swipe up on the
   elevator lead into the apartment and outside easier"; `liftLands`, `SWIPE`, `SWIPE_MS`), by
-  its way alone, never how far it got: **up is your own home**, or from there the next one
-  up; **down is outside**, or your own home from over it. It was whichever landing the car
+  its way alone, never how far it got: **up is your own home**, at the top; **down is
+  outside**. It was whichever landing the car
   had reached, and the car trails the finger, so a short swipe up from the lobby counted as
   the lobby and put you out in the square. Timed by the finger's own clock (`e.timeStamp`),
   so a frame busy drawing a home can't make a swipe a drag.
