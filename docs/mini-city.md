@@ -10,11 +10,15 @@ Zoe: "now that mini city is all freinds only, make it live so its always everyon
 version of this where minis are tracked live based on actual user activity on app. the lights on and off should be within
 the hour too". The street still had all of Tria walking it, at random, on or not. Now:
 
-- **Out on the street is a friend who is on Tria this minute**, and nobody else: mutual friends only, no strangers, no guessed
-  crowd. A friend with no Mini yet is still out, as their guessed one. An empty street is an empty street.
+- **A friend is out on the street while they are on Tria, this minute** (mutual friends; `outNow`). One with no Mini yet is
+  still out, as their guessed one.
+- **Strangers walk too** (the same day, Zoe: "let strangers walk around so people can meet others outside"; for a few hours it
+  was friends and nobody else). Whoever is not your friend is about the city whether or not they are on, as before, and a tap
+  is Say hi. **Nothing says a stranger is on**: Tria never sends it, so never draw it or count it. Live strangers would also have
+  been nobody: one signed in person was on in the hour it was checked.
 - **Lights on is on within the hour**, in the windows, inside, and on a profile's pinned home (there, for friends; to anyone
   else they are in, as before). It was today or yesterday.
-- **The bar says who is out**: "3 friends out now", "Just you, for now" (`HERE`, `setTitle`). It was the citizens.
+- **The bar says who is out**: "3 friends out now", friends only (`HERE`, `setTitle`). With none out it is the citizens, as it was.
 
 **How** (`supabase/here-now.sql`, WHO IS HERE in the app). While Tria is on screen it calls `im_here` once a minute, every 20s
 with the city open, and each answer is `{ now, hour }`, ids of your mutual friends. **The database keeps that rule** (both
@@ -29,7 +33,7 @@ anyone was doing. A poll and not a socket: the call that says you are here is th
   **Going off** (`leave`, `stepGoing`): a wave, and off the side. Out of sight, or under Reduce Motion, they are just gone. With
   the Say hi sheet open they stay till it closes, and a home you are in keeps its lights till you leave it (`lightsHere`).
 - **They keep up with you** (`stepNear`, `NEAR_N` 4): where on the street somebody is was never said, only that they are on. So
-  walk to another section and whoever is out finds their way over, one every few seconds. Three people along the whole street was nobody.
+  walk to another section and whoever is out finds their way over, one every few seconds, friends first and then strangers.
 - **An older version of the app never beats**, so its person is never out; Tria opened, a post or a comment in the last hour still
   lights their window.
 - **Without the SQL** (`Store.hereMissing()`, `{tria: here, off}`), signed out, or `?demo`: as it was, everyone walks.
@@ -634,7 +638,7 @@ least three storeys, or Room 1 is Tria's first account, are history.
   below"), Room 1, and your friends are below you in the order they joined Tria. It was
   everyone in that order, you among them. So everyone's tower is their own, and a room
   number is only what you see in yours.
-  Everyone else walked the city too, a citizen, until 2027-01-02 (The city is live, at the top).
+  Everyone else walks the city, a citizen, on Tria or not (The city is live, at the top).
   Signed out there are no friends, so it is your own storey alone.
 - **How tall** (`settle`): a home is a storey, outside as inside, one for each person in
   it. With nobody in yet, one dark storey.

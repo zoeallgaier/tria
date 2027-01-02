@@ -223,8 +223,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/mini-city.md](docs/mini-city.md) — Mini City
 
-- **The city is live** (2027-01-02, `hereBeat`, `im_here`, `HERE`, `here-now.sql`, `Store.hereMissing`): out on the street is your mutual friends on Tria
-  this minute, lights on is within the hour. Only who, never when or what; never widen it past friends, never invent a crowd.
+- **The city is live** (2027-01-02, `hereBeat`, `im_here`, `HERE`, `here-now.sql`, `Store.hereMissing`): a mutual friend is out on the street while
+  on Tria, lights on is within the hour. Strangers walk too, on or not, to be met; **never say a stranger is on**. Only who, never when or what.
 - **The audit's rules** (2027-01-02): no answer is never "no home" or "no coins" (`due`, `coinsMissing`), nothing changes while a buy is on its way
   (`payHolds`), a new place wants a `lab` and a new animal its line in `ABOUT`. One sheet or tip at a time.
 - **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, eight sections (no Farms, no Red Rocks since 2027-01-02); walking off a
@@ -263,7 +263,7 @@ The bullets below are what to know before you open it.
   never how far it got; a slow drag is any floor.
 - **The pad and the button work in Mini Heights** (2027-01-02, THE PAD, INSIDE, `steer`, `stepLift`, `inTarget`): left and right walk you, up and down are the lift,
   the button uses what you are by, in a friend's home too. A new thing in `USES` wants its word (`VERB_HOW`, `VERB_OF`), or it says Look. Pin is in the Home maker's foot.
-- **The way out is the lobby** (2027-01-01, `takeOutside`), Go out on the button there. Friends out now over the city, residents inside (the homes lived in).
+- **The way out is the lobby** (2027-01-01, `takeOutside`), Go out on the button there. Friends out now over the city (citizens with none), residents inside (the homes lived in).
 - **The name plates** (2027-01-01) (`drawInside`, `paintPlates`) are the tower's only. A profile's pinned home (`?home`, `ONEHOME`) is just the apartment, no plate.
 - **What moves in a home** (2027-01-01) is a row in `LIVES`, painted over the kept picture (`liveLayer`), never baked in; the makers' moves are `HM_FX` and `.pop`. None under Reduce Motion.
 - **Everything in a home is used** (2027-01-01): a seat is a row in `SITS`, what a Mini does `USES` and `HOW`, a Kin `KIN_USES` and `KIN_HOW`; **a new thing wants its row**. Before you move a Mini yourself, `A.using = null` (they hop down).

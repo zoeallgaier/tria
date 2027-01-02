@@ -34841,8 +34841,9 @@
         if (sent && Object.keys(inks).length) post({ tria: 'inks', inks });
       });
     const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents, tips: TIPS_V, pin: homePinState() };
-    // THE CITY IS LIVE (WHO IS HERE, below): who is out on the street is your friends on Tria now, told to it
-    // again with every beat (`{tria: here}`). Not signed out, nor with here-now.sql not run: everyone walks then
+    // THE CITY IS LIVE (WHO IS HERE, above): a friend is out on the street while they are on Tria, told to it again
+    // with every beat (`{tria: here}`); anyone else walks it whether they are on or not, which is never said. Not
+    // signed out, nor with here-now.sql not run: everyone walks then
     city.live = !!meU && !Store.hereMissing();
     const known = city.live && Store.here(HERE_EVERY * 1.5);
     if (known) city.here = hereSaid(known);
