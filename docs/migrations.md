@@ -25,6 +25,7 @@ update this file (and the feature's doc) when you confirm one.
 | `supabase/animal-charms.sql` | Mini City's animal charms (checked false 2026-12-20: anon `rpc/charms_valid` with `["fox"]`) | `Store.animalCharmsReady` |
 | `supabase/cyber-charm.sql` | the CyberDefense charm (checked false 2026-12-30: anon `rpc/charms_valid` with `["cd:1"]`). **Holds every key `animal-charms.sql` does: run this one alone, never that one after it** | `Store.cyberCharmReady` |
 | `supabase/kin.sql` | Kin on the account and others' Kin seen in Mini City (`city_homes.kin`, written 2026-12-20, after `tria-city.sql`; **RUN, confirmed 2026-12-31**: anon `GET city_homes?select=kin&limit=1` answers `[]`) | `Store.kinReady` |
+| `supabase/coins.sql` | Mini City's coins, the ledger and every way to earn (written 2027-01-01, after `add-invites.sql`). To check: anon `POST rpc/my_coins` answers PGRST202 until it is run and 42501 after. It pays everyone already here a start of 200 to 500 | `Store.coinsReady` (until then no purse and no prices, everything in the city free) |
 | `supabase/drop-circle-chats.sql` | deleting circles' old chats (REST can't verify) | client hides them anyway |
 
 Also not done: the `nudge` Edge Function's REV 2026-11-12b (Send me a test) is

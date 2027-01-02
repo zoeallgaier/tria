@@ -211,6 +211,11 @@ on a different device, because it is in the database row, not the session.
 
 **Client.**
 
+**Built 2027-01-01, with Mini City's coins** ([mini-city.md](mini-city.md), Coins), which pay for a friend who joins:
+`renderInvite`, `takeInvite`, `inviteFieldHtml`, `Store.resolveInvite` and `redeemInvite`. A code is held on the phone for 30 days
+(`tria:invite`), so a link opened before signing up still counts. There is no `#/invite` page: the coins sheet holds your link, its QR and
+the code to type. Reset and the list of who came in are not built.
+
 - `#/i/<code>` at `/i/<code>`. Signed out: the warm landing page, drawn from
   `resolve_invite` — avatar, accent, name, public pins, "Zoe invited you to
   Tria." Primary button joins, secondaries are log in and the App Store.
@@ -219,11 +224,10 @@ on a different device, because it is in the database row, not the session.
 - The app's signup form gains an optional **Invite code** field, because
   installing from the App Store drops the link and every fix for that is a paid
   service or a clipboard hack. This is why the code has to be typeable.
-- `#/invite`: the Invite page. Copy, Share, QR, Reset, and the list of who came
-  in through your link.
+- `#/invite`: the Invite page, with Reset and the list of who came in through
+  your link (not built, the coins sheet does the sharing).
 - **Share Tria at the foot of Discover shares your invite link**, not the bare
-  homepage ([app.js:12353](../js/app.js#L12353) today sends
-  `https://triaonline.com`).
+  homepage (since 2027-01-01).
 
 **QR needs an encoder and there is no build step.** [`js/vendor/`](../js/vendor/)
 holds exactly one file today. Either it gains a small QR library the same way, or
