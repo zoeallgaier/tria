@@ -265,7 +265,7 @@ The bullets below are what to know before you open it.
   Reduce Motion. `sheetTop` and `.sheet-scrim--neighbour .sheet`'s height are kept equal by hand.
 - **Saying hi opens a sheet with two tabs** (2027-01-01, `openNeighbourSheet`): their posts and your messages, swiped or tapped, the message bar only on the second. A sheet that `holds` lets menus open over it.
 - **The suggestion box** (2026-12-31, `suggestO`) stands before the sundial and is the daily's face too: after changing it run `node gen-daily-box.js`.
-- **The name in the bar drops a list of every place** (2027-01-01, `openTravel`, `travelTo`), sections with their places under them, read off `SECTIONS` and `PLACES`;
+- **The name in the bar drops a list of every place** (2027-01-01, `openTravel`, `travelTo`), sections with their places under them, read off `SECTIONS` and `PLACES`, a line glyph each (`SPOT_ICO`, a new one wants its line);
   a tap sets you down at the door. Put somebody down somewhere with `setDown`.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).
 - **No Santa hat on Minis or Kin** (2026-12-28): its place in `HAT` is kept (`gone`, `keptIx`); new options only go on the end.

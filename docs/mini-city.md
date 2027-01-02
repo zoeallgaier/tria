@@ -131,6 +131,11 @@ of all the locations all clean", a clean hierarchy.
   end of the row. Where you are wears your band and says You're here, and the list opens scrolled to it.
 - **It is read off `SECTIONS`, `PLACES`, `LOTS` and the three spots as it opens** (`spotsIn`): a new section or place is in it
   by itself, so never write one in by hand. A place by its section's own name (the Commons) is that section's row.
+- **Every row has a glyph** (2027-01-02, `SPOT_ICO`, `spotIcon`, Zoe: "use tria branded icons", "with proper design and
+  heiratchy"): Tria's line glyphs on the 24 grid, as the makers' tabs are, by a section's or place's id (`pic` on the sundial
+  and the suggestion box, which have none). Two weights: a section's is 24 in the row's ink, a place's 20 in `--muted`, standing
+  under the first letter of its section's name (set in less on the narrowest phones). A new section or place wants its line in
+  `SPOT_ICO`; without one its row only keeps the space. Pixel pictures were drawn first and taken back the same day.
 - **A tap sets you down there** (`travelTo`, `setDown`): at a place's door, its button lit to go in, or in the middle of a
   section, your Kin beside you, one place fading into the next. It works from inside Mini Heights and the store too, where
   your own row only puts the list away. It never opens a place for you: you land outside.

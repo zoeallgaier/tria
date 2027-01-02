@@ -131,13 +131,17 @@ html.live body > :not(#live){display:none!important}
 .tv{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:calc(100% - 12px);min-height:44px;margin:0 6px;padding:0 14px;border:0;border-radius:16px;background:none;text-align:left;cursor:pointer;
   font-weight:400;font-size:1rem;line-height:1.2}
 .tv b{flex:none;font-weight:inherit}
-/* its picture (`spotIcon`), two points to one of its pixels so each stays square */
-.tv img,.tv i{flex:none;width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
+/* its glyph (`spotIcon`), in two weights as the names are: a section's at full size in the row's ink, a place's smaller and let
+   down to the muted ink, standing under the first letter of its section's name, so the eye runs down the sections first */
+.tv svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.travel ul ul .tv svg{width:20px;height:20px;stroke-width:1.9;color:var(--muted)}
+.travel ul ul .tv[aria-current] svg{color:var(--text)}
 .tv small{flex:1 1 0;min-width:0;text-align:right;font-weight:300;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv-sect{font:italic 400 1.36rem/1.1 var(--font-title);letter-spacing:.005em}
 .tv-sect small{font:300 .82rem/1.2 var(--font-body);letter-spacing:0}
-.travel ul ul .tv{padding-left:34px}
-@media (max-width:340px){.travel ul ul .tv{padding-left:24px;gap:8px}}
+.travel ul ul .tv{padding-left:50px;gap:11px}
+@media (max-width:384px){.tv{gap:10px;padding:0 12px}.travel ul ul .tv{padding-left:46px;gap:8px}}
+@media (max-width:340px){.tv{gap:8px;padding:0 8px}.travel ul ul .tv{padding-left:24px;gap:7px}.tv small{font-size:.76rem}}
 .tv:active{background:color-mix(in srgb,var(--text) 8%,transparent)}
 /* where you are: the band washed under it, and said */
 .tv[aria-current]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
@@ -9789,402 +9793,38 @@ function paintHere() {
    each what stands in it, read off SECTIONS and PLACES as it opens, so a new one of either is in it by itself. A tap sets you
    down there: at a place's door (the button goes in), or in the middle of a section. A place by its section's own name (the
    Commons) is that section's row. It is a list, never a map: that was built and taken out */
-/* THE PLACES' PICTURES (2027-01-02, Zoe: "add icons (pixel emojis in mini city style) on the dropdown quick travel"): one each,
-   by a section's or a place's id, fourteen pixels a side in the city's own colours, lit from the left. The dark line round it is
-   put on by `spotIcon`, never drawn here. Each is the one thing you would know the place by. A new place wants its picture: with
-   none its row only keeps the space */
-const SPOT_INK = { k: '#2a1710', w: '#fdf8ec', e: '#e3dccb', s: '#c9d0d6', g: '#8f99a3', G: '#565f6b', r: '#e2493f', R: '#a92d33', o: '#f0913f', O: '#c8643c',
-  y: '#f8d35a', Y: '#d99c2c', l: '#86cb62', L: '#55a045', d: '#2f7040', c: '#a4e3ef', b: '#4a97e0', B: '#2b5fa8', n: '#24305a',
-  p: '#b795f2', P: '#6e4fd0', V: '#43308c', t: '#ecca96', T: '#c08a56', u: '#87593a', U: '#5c3b26', q: '#1fcdb6', Q: '#00938c', m: '#f5b3a8' };
-const SPOT_ART = {
-  shore: `
-......r.......
-....rrwrR.....
-..rrrwwwrRR...
-.rrrwwwwwrRR..
-.rrrwwwwwrRRR.
-rrrrwwwwwrrRRR
-r..r..u..r..RR
-......u.......
-......u.......
-......u.......
-......u...yy..
-..yyyyuyyyyyy.
-yyyyyyuyyyyyYY
-bbwbbbwbbbwbbb`,
-  airfield: `
-......r.......
-......g.......
-...wwwwwwss...
-..wwwwwwwsss..
-..bcbbcbbbBB..
-..ccbccbbbBB..
-..cbbcbbbBBB..
-...bbbbbbBB...
-...wwwwwsss...
-.....wwss.....
-.....wrrs.....
-.....wwss.....
-.....wrrs.....
-.LlllwwssLLLL.`,
-  airport: `
-..........www.
-.........wwws.
-........wwws..
-.bb....wwws...
-.bbbbbwwws....
-..bbbbwwsb....
-....bwwwbb....
-....wwwbbb....
-.r.wwws.bbb...
-.rrwws..bbb...
-..rrs....bb...
-...rr....bB...
-....rr........
-..............`,
-  row: `
-....tttttt....
-..tttttttttt..
-.ttrrtttbbttt.
-.ttrrtttbbtttt
-ttttttttttttyy
-tttttttttttyyy
-tyytttttttttyt
-tyyttttt..tttt
-ttttttt...tttT
-.ttllttt..ttT.
-.tTlltttttTT..
-..TTttttTTT...
-....TTTTT.....
-..............`,
-  gallery: `
-YyyyyyyyyyyyyY
-yccccccccccccY
-ycccccccccyycY
-ycccccccccyycY
-yccccwcccccccY
-ycccwwwccccccY
-yccwwggcccLccY
-yccggGGccLLLcY
-ycggGGGGLLLLLY
-yLLLLLLLLLLLLY
-ylllllLLLLLLLY
-yllllllllLLLLY
-YYYYYYYYYYYYYY
-..............`,
-  cinema: `
-....ww..ww....
-..wwwywwwyww..
-.wwywwwwwwwyw.
-.wywwwywwywww.
-.wwwwwwwwwwyw.
-.rrwwrrrwwRR..
-.rrwwrrrwwRR..
-.rrwwrrrwwRR..
-..rwwrrrwwR...
-..rwwrrrwwR...
-..rwwrrrwwR...
-..rrwwrwwRR...
-..rrwwrwwRR...
-..............`,
-  records: `
-....GGGGGG....
-..GGnnnnnnGG..
-.GnnnnnnnngnG.
-.GnnGGGGnngnG.
-GnnGnnnnGnnnnG
-GnGnnppPnGnnnG
-GnGnppPPPnGnnG
-GnGnpPwPPnGnnG
-GnGnPPPPPnGnnG
-GnnGnPPPnGnnnG
-.GngnGGGGnnnG.
-.GngnnnnnnnnG.
-..GGnnnnnnGG..
-....GGGGGG....`,
-  square: `
-.....yyyy.....
-....ywwyyY....
-....ywyyyY....
-....yyyyYY....
-.....GGGG.....
-......gG......
-.gggggGGGGGGG.
-.g....gG....G.
-.rr...gG...rr.
-rmrr..gG..rmrr
-rrrR..gG..rrrR
-.lL...gG...lL.
-......gG......
-....ggGGGG....`,
-  tower: `
-...wwwwwwww...
-..wweeeeeeee..
-..wyyennnyye..
-..wyyennnyye..
-..weeeeeeeee..
-..wnnneyynne..
-..wnnneyynne..
-..weeeeeeeee..
-..wyyennnyye..
-..wyyennnyye..
-..weeeeeeeee..
-..weeeqqQeee..
-..weeeqqQeee..
-.LlLeeqqQeLLL.`,
-  cafe: `
-...s....s.....
-...s....s.....
-....s....s....
-....s....s....
-.uuuuuuuuu....
-wwwwwwwwwwwss.
-wwwwwwwwwws..s
-wqqqqqqqqqs..s
-wqqqqqqqqqs..s
-wwwwwwwwwwsss.
-.wwwwwwwwss...
-..wwwwwsss....
-eeeeeeeeeeee..
-..ssssssss....`,
-  news: `
-wwwwwwwwwww...
-wnnnnnnnnnws..
-wnnnnnnnnnws..
-wwwwwwwwwwwss.
-wbbbbwggggwss.
-wbybbwwwwwwss.
-wbbbbwggggwss.
-wlllbwwwwwwss.
-wwwwwwggggwss.
-wgggggggggwss.
-wwwwwwwwwwwss.
-wggggggwwwwss.
-wwwwwwwwwwwsG.
-.ssssssssssG..`,
-  sundial: `
-.....yyyy.....
-...yyyyyyyy...
-..yywwuuwwYY..
-.yywwwwwwwwYY.
-.yywwwwwoOwYY.
-yywwwwwooOwwYY
-yuwwwwoooOwwuY
-yuwwwooooOwwuY
-yywwooooOOwwYY
-.yywggggggwYY.
-.yywwwggggwYY.
-..YYwwuuwwYY..
-...YYYYYYYY...
-.....YYYY.....`,
-  suggest: `
-.....wwwww....
-.....wggwe....
-.....wwwwe....
-.....wggwe....
-.tttUwwwweUtt.
-ttttUUUUUUUttT
-TTTTTTTTTTTTTT
-qqqqqqqqqqqQQQ
-qqqqqwwwqqqQQQ
-qqqqwqqqwqqQQQ
-qqqqqqqwqqqQQQ
-qqqqqqwqqqqQQQ
-qqqqqqqqqqqQQQ
-qqqqqqwqqqqQQQ`,
-  main: `
-......gG......
-......gG......
-bbbbbbbbbbbb..
-bwwwwwwwbwwbb.
-bbbbbbbbbbbbBB
-BBBBBBBBBBBBB.
-......gG......
-..LLLLLLLLLLLL
-.LLwwLwwwwwwwL
-LLLLLLLLLLLLLL
-.ddddddddddddd
-......gG......
-......gG......
-....llllLL....`,
-  hall: `
-......r.......
-......rrr.....
-......rr......
-......g.......
-.....www......
-...wwwwwss....
-..wwwwyywsss..
-wwwwwwwwwwssss
-.wsnwsnwsnwsg.
-.wsnwsnwsnwsg.
-.wsnwsnwsnwsg.
-.wsnwsnwsnwsg.
-wwwwwwwwwwsssg
-eeeeeeeeeeeggg`,
-  library: `
-..rrrrrrrrrr..
-.rrrrrrrrrrrR.
-.rRwwwwwwwwwe.
-.rrrrrrrrrrrR.
-bbbbbbbbbbbb..
-bbbbyybbbbbbB.
-bBwwwwwwwwwwe.
-bbbbbbbbbbbbB.
-..LLLLLLLLLLL.
-.LLLLLLyyLLLLd
-.Ldwwwwwwwwwwe
-.LLLLLLLLLLLLd
-..............
-..............`,
-  market: `
-.rrrwwwrrrwww.
-.rrrwwwrrrwww.
-rrrwwwrrrwwwRR
-rrrwwwrrrwwwRR
-rrrwwwrrrwwwRR
-.r..w..r..w.R.
-.u..........U.
-.u..rr..oo..U.
-.u.rrRlooOl.U.
-uuuuuuuuuuuuUU
-tttttttttttTTT
-tTTTTTTTTTTTTT
-tttttttttttTTT
-.u..........U.`,
-  thrift: `
-.....gg.......
-.......g......
-......g.......
-..pppgggPPP...
-.pppPgwgPPPP..
-pppppPPPPPPPP.
-pppppppPPPPPV.
-pp.pppppPPP.V.
-...wwwwwwww...
-...pppppPPP...
-...wwwwwwww...
-...pppppPPP...
-...pppppPPV...
-..............`,
-  furniture: `
-...oooooooo...
-..ooooooooOO..
-..ooOooooOoO..
-..ooooooooOO..
-..ooOooooOoO..
-ooooooooooOOOO
-ooOoooooooOoOO
-ooOoooooooOoOO
-ooOwwwwwwwOoOO
-ooOOOOOOOOOoOO
-ooooooooooOOOO
-ooooooooooOOOO
-.uu........UU.
-.uu........UU.`,
-  commons: `
-......cc......
-....c.cc.c....
-...c.cccc.c...
-...c..cc..c...
-......cc......
-...wwwwwwss...
-....wsssss....
-......wg......
-.c....wg....c.
-.c....wg....c.
-wwwwwwwwwwwsss
-.wcbcbcbcbcbg.
-..wsssssssgg..
-...wssssggg...`,
-  farms: `
-.....rrrr.....
-...rrrrrrRR...
-..rrrrwwrrRR..
-.rrrrrwwrrrRR.
-rrrrrrrrrrrrRR
-wwwwwwwwwwwwww
-.rrrrrrrrrrRR.
-.rrwwwwwwwwRR.
-.rrwwrrrrwwRR.
-.rrwrwrrwrwRR.
-.rrwrrwwrrwRR.
-.rrwrwrrwrwRR.
-.rrwwrrrrwwRR.
-yyYyyyYyyYyyYY`,
-  rocks: `
-...oooooooo...
-..ooooooooooO.
-.oooooooooooO.
-.ooOOOOOOOooOO
-oooO......OoOO
-ooO........OOO
-ooO........OOO
-ooO........oOO
-OOO........OOR
-ooO........oOO
-ooOO......ooOO
-oooO......ooOR
-OOOOO....OOORR
-ttttttttttttTT`,
-  void: `
-......l.......
-.....wll......
-.....wlL......
-....wwlLL..l..
-....wllLL.wlL.
-.l..wllLL.wlL.
-wlL.wllLLwllLL
-wlL.wllLLwllLL
-wlLLwllLLwllLL
-wlLLwllLLwllLd
-wlLLwllLLwlLLd
-.LLLLllLLLLLd.
-PPPPPPPPPPPPPP
-.VVVVVVVVVVVV.`,
-  base: `
-......pp......
-....pppPPP....
-ppppppppPPPPPP
-pwwwwwwwPPPPPV
-pwpppppwPPPPPV
-pwppppwwwPPPPV
-pwppppwwwPPPPV
-pwpppwwwwwPPPV
-.pwpppwwwPPPV.
-.pwpppwPwPPPV.
-..ppppPPPPPV..
-...pppPPPPV...
-....ppPPPV....
-......PV......`,
-  wilds: `
-......l.......
-.....llL......
-.....llL......
-....lllLL.....
-...lllLLLd....
-.....lLL......
-....lllLL.....
-...lllLLLd....
-..llllLLLLd...
-....llLLd.....
-...lllLLLd....
-..llllLLLLd...
-.lllllLLLLLd..
-......uU......`,
+/* THE PLACES' GLYPHS (2027-01-02, Zoe: "use tria branded icons"): one each, by a section's or a place's id, Tria's line glyphs as
+   the makers' tabs are (TAB_ICO): a 24 grid, one line, round ends, in the row's own ink, nothing filled. Each is the one thing
+   you would know the place by. Pixel pictures were drawn first and taken back the same day. A new place wants its line here:
+   with none its row only keeps the space */
+const SPOT_ICO = {
+  shore: '<path d="M3.5 12a8.5 8.5 0 0 1 17 0ZM12 3.500V2.500M12 12v8M8.500 12c0-4 1.300-7 3.500-8.500 2.200 1.500 3.500 4.500 3.500 8.500M5 20.500h14"/>',
+  airfield: '<path d="M6 5.500h12l-1.800 6H7.800ZM12 5.500v-3M9.500 11.500v9M14.500 11.500v9M6 20.500h12M9.500 16h5"/>',
+  airport: '<path d="M12 2.800c-1 0-1.700 1-1.700 2.400v4L3.200 13.600v2l7.100-2v4.200L8 19.600v1.600l4-1.100 4 1.100v-1.600l-2.300-1.800v-4.200l7.100 2v-2l-7.100-4.400v-4c0-1.400-.7-2.400-1.700-2.400Z"/>',
+  row: '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2.100-1 1.800-2.200-.4-1.700.5-2.900 2.200-2.900h1.700c1.700 0 2.800-1.300 2.800-3.400 0-4.700-3.800-8.500-8.500-8.500Z"/><path d="M7.600 12.500v.01M9.300 8.300v.01M13.700 7.300v.01M17 10.300v.01"/>',
+  gallery: '<rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="8.500" cy="9.300" r="1.500"/><path d="m4 17 4.600-4 3 2.600 4-4.100 4.700 4.500"/>',
+  cinema: '<path d="M4 10.500h16v7.500a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4 10.500l-.6-3.200 15.700-3.300.6 3.200ZM8.300 6.300l2.200 2.800M13.300 5.200l2.200 2.800"/>',
+  records: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2.800"/><path d="M12 12v.01M6.500 12A5.500 5.500 0 0 1 12 6.500M17.500 12a5.500 5.500 0 0 1-5.500 5.500"/>',
+  square: '<path d="M9 3.500h6l1.200 6H7.800ZM12 9.500v11M8.500 20.500h7M9.500 13h5"/>',
+  cafe: '<path d="M4.500 9.500h12v5.500a4.500 4.500 0 0 1-4.500 4.500H9A4.500 4.500 0 0 1 4.500 15ZM16.500 11h1.200a2.500 2.500 0 0 1 0 5h-1.300M8.500 3.500v2.500M12.500 3.500v2.500"/>',
+  tower: '<rect x="6" y="3" width="12" height="17.500" rx="1.800"/><path d="M10 7v.01M14 7v.01M10 10.500v.01M14 10.500v.01M10 14v.01M14 14v.01M10.300 20.500V17.500h3.400v3M3.500 20.500h17"/>',
+  sundial: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 15.500 14.500 7v8.500ZM12 3.500v1.500M20.500 12H19M5 12H3.500M12 20.500V19"/>',
+  suggest: '<path d="M4 11.500h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM8 11.500V5A1.500 1.500 0 0 1 9.500 3.500h5A1.500 1.500 0 0 1 16 5v6.500M10.700 7.300h2.600M9.500 15.500h5"/>',
+  news: '<path d="M4 4.500h12.500V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2ZM16.500 9h4v9a2 2 0 0 1-4 0M7.200 8.200h6M7.200 12h6M7.200 15.500h3.500"/>',
+  main: '<path d="M12 2.800v1.700M12 9.500v2M12 16.500v4M5 4.500h11.500L19.500 7l-3 2.500H5ZM19 11.500H7.500L4.500 14l3 2.500H19ZM9 20.500h6"/>',
+  hall: '<path d="M3.800 9.500 12 4l8.200 5.500ZM6 9.500v8M10 9.500v8M14 9.500v8M18 9.500v8M3.500 20.500h17M4.800 17.500h14.400"/>',
+  library: '<path d="M12 6.500C10 5 7.300 4.500 3.500 4.700v13.600c3.800-.2 6.500.3 8.500 1.800 2-1.500 4.700-2 8.500-1.800V4.700C16.700 4.500 14 5 12 6.500ZM12 6.500v13.600"/>',
+  market: '<path d="M5.200 4h13.600l1.700 5a2.830 2.830 0 0 1-5.670 0 2.830 2.830 0 0 1-5.660 0A2.830 2.830 0 0 1 3.500 9ZM5 12v8.500h14V12M9.500 20.500V16h5v4.500"/>',
+  thrift: '<path d="M10 6.300a2 2 0 1 1 2.900 1.800c-.6.300-.9.700-.9 1.400v.8l8 5.400c1.400 1 .8 2.800-.8 2.800H4.800c-1.600 0-2.200-1.800-.8-2.800l8-5.400"/>',
+  furniture: '<path d="M6 10.500V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3.500M8 14.500v-2a2.200 2.200 0 1 0-3.500 1.800V18h15v-3.700a2.200 2.200 0 1 0-3.500-1.800v2ZM6.500 18v2.500M17.500 18v2.500"/>',
+  commons: '<path d="M12 15.500c-4.200 0-7-2-7-5 0-2 1.200-3.400 2.800-3.900C8.300 4.600 9.900 3.300 12 3.300s3.700 1.300 4.200 3.300c1.600.5 2.800 1.900 2.800 3.900 0 3-2.800 5-7 5ZM12 10.500v10M12 13.300l2.500-2.300M7.500 20.500h9"/>',
+  farms: '<path d="M4 20.500V10l2.500-4.500L12 3l5.500 2.500L20 10v10.500ZM8 20.500v-7h8v7M8 13.500l8 7M16 13.500l-8 7M11 8.500h2"/>',
+  rocks: '<path d="M3.500 20.500V11c0-4 3-7 7-7h3c4 0 7 3 7 7v9.500h-5V13a3.500 3.500 0 0 0-7 0v7.500Z"/>',
+  void: '<path d="M12 3 7.500 8.500 9 20.500h6l1.500-12ZM7.500 8.500 12 10.500l4.500-2M12 10.500v10M6.800 13 3.500 15.500l1.200 5H9M17.200 13l3.300 2.500-1.200 5H15"/>',
+  base: '<path d="M12 3.200 19 5.800v5.400c0 4.500-2.800 7.700-7 9.600-4.200-1.900-7-5.100-7-9.600V5.800ZM12.800 8l-3 4.300h4.400l-3 4.200"/>',
+  wilds: '<path d="M12 3 7.500 9h2L5.800 13.500h2.400L4.500 18h15l-3.700-4.500h2.400L14.500 9h2ZM12 18v3"/>',
 };
-const spotKept = {};
-function spotIcon(id) {
-  const A = SPOT_ART[id]; if (!A) return '<i></i>';
-  if (spotKept[id]) return spotKept[id];
-  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 16;
-  const rows = A.trim().split('\n'), ink = (i, j) => SPOT_INK[(rows[j] || '')[i]];
-  for (let j = -1; j < 15; j++) for (let i = -1; i < 15; i++) {
-    const on = ink(i, j) || ((ink(i - 1, j) || ink(i + 1, j) || ink(i, j - 1) || ink(i, j + 1)) && SPOT_INK.k);
-    if (on) { x.fillStyle = on; x.fillRect(i + 1, j + 1, 1, 1); }
-  }
-  return spotKept[id] = `<img src="${c.toDataURL('image/png')}" alt="" draggable="false">`;
-}
+const spotIcon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SPOT_ICO[id] || ''}</svg>`;
 const travelBox = $('#travel'), whereBtn = $('#where');
 const travelWaits = ['#back', '#tops', '.purse-row', '#depts', '#kinTip', '#here', '#stage', '#pad', '#plates'].map($);
 let travelling = false, travelOff = 0, travelKeyed = false;
