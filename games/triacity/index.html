@@ -5323,7 +5323,7 @@ function queueJobs() {
   for (const [k, B] of [['rover0', roverO(0, false)], ['rover1', roverO(1, false)], ['roverB', roverO(0, true)], ['drone0', droneO(0)], ['drone1', droneO(1)], ['harvester0', harvesterO(0)], ['harvester1', harvesterO(1)]])
     one(SECT.farms.x0 + 300, 'bot:' + k, B, { u0: -17, u1: 17, v0: -9, v1: 13, z1: 34 }, (s) => { SPR.bots[k] = s; });
   for (const [k, [m, w, d, h]] of Object.entries(VOID_MODELS)) one(SECT.void.x0 + VOID_X, 'void:' + k, m, { u0: -w, u1: w, v0: -d, v1: d, z1: h }, (s) => { VOIDSPR[k] = s; });
-  for (const [k, [m, S, r, h]] of Object.entries(BOT_MODELS)) for (const f of [0, 1]) one(SECT.void.x0 + VOID_X, 'void:' + k + f, cdScaled(m(f), S), { u0: -Math.ceil(r * S), u1: Math.ceil(r * S), v0: -Math.ceil(r * S), v1: Math.ceil(r * S), z1: Math.ceil(h * S) }, (s) => { VOIDSPR[k + f] = s; });
+  for (const k of Object.keys(BOT_LOOK)) for (const q of botPoses(k)) jobs.push({ at: SECT.void.x0 + VBOTS.find(b => b.kind === k).a, ck: 'void:' + k + q, make: () => botSteps(k, q), done: (s) => { VOIDSPR[k + q] = s; } });
   for (let fr = 0; fr < 2; fr++) one(LAKE.x, 'boat' + fr, boatO(fr), { u0: -15, u1: 15, v0: -11, v1: 11, z1: 7 }, (s) => { SPR.boat[fr] = s; });
   for (const k of ['E', 'S', 'rot', 'up']) { const m = jetModel(JET_POSES[k]); one(STAND, 'jet:' + k, m, m.box, (s) => { SPR.planes[k] = s; }); }
   // the plants stand everywhere: each kind where its nearest stands
@@ -5457,7 +5457,7 @@ const boatO = (fr) => (x, y, z) => {
    still shows a little in them. What light there is comes off the Base, its servers and the Lithium, and lies on the
    slabs in steps, never a gradient. Out past it the bots prowl. They never come near a Mini: one that puts a foot in the
    light is seen off by a turret and runs. Nobody wins, nothing is counted, and under Reduce Motion they stand —— */
-const KIT_S = 3, VOT_S = 2.5, MEGA_S = 1.9;
+const KIT_S = 3;
 const cdIn = (u, v, z, u0, u1, v0, v1, z0, z1) => u >= u0 && u < u1 && v >= v0 && v < v1 && z >= z0 && z < z1;
 const cdShade = (ramp, nu, nv, nz, more = 0) => `${ramp}@${Math.max(0, Math.min(4, Math.round(1.7 + facing(nu, nv, nz) * 2.1 + more)))}`;
 // what the Base has out on the slabs, each the game's own model at KIT_S: [model, half its width, its depth, its height]
@@ -5560,66 +5560,321 @@ const cdRockO = (r, h, seed, n = 5) => {
 };
 for (const [k, r, h, s, n] of [['rock', 13, 15, 21, 4], ['rock2', 18, 24, 34, 5], ['spire', 17, 64, 47, 5], ['spire2', 13, 44, 58, 4]]) VOID_MODELS[k] = [cdRockO(r, h, s, n), r + 6, r + 6, h + 14];
 for (const [k, r, h, s] of [['scrub', 9, 14, 11], ['tree', 17, 42, 19]]) VOID_MODELS[k] = [(x, y, z) => cdTree(x, y, z, 0, 0, r, h, s), Math.ceil(r * 1.3), Math.ceil(r * 1.3), h + 4];
-/* THE BOTS, the game's five and its boss, the same shapes at the city's size, each in the two frames of its walk. They face
-   along the street. Cold slate and oxblood, told apart by their outline, and red only where they look out of */
-const BOT_MODELS = {
-  walker: [(f) => (u, v, z) => {
-    const st = f ? 1.5 : -1.5;
-    if (z < 8 && (hyp(u - st, v - 2.2) < 1.35 || hyp(u + st, v + 2.2) < 1.35)) return z < 1 ? 'cdHusk-' : z > 3.6 && z < 4.3 ? 'cdHusk-' : 'cdHusk';
-    if (Math.abs(u) < 2.7 && Math.abs(v) < 4 && z >= 7 && z < 12) return z >= 11.4 ? 'cdHusk@4' : z < 7.7 ? 'cdHusk-' : 'cdHusk+';
-    if (Math.abs(u - (f ? -0.5 : 0.5)) < 1.5 && Math.abs(Math.abs(v) - 5) < 1.1 && z >= 4.6 && z < 12) return z >= 11.2 ? 'cdHusk@4' : z < 6 ? 'cdHusk@1' : 'cdHusk';
-    if (u > -2.6 && u < 3.3 && Math.abs(v) < 2.7 && z >= 12.4 && z < 17) return z >= 14 && z < 15.6 && u >= 0 ? cdGlow('cdEye', 3) : z >= 16.4 ? 'cdHusk@4' : u < -1.8 ? 'cdHusk' : 'cdHusk+';
-    return Math.abs(u) < 1.6 && Math.abs(v) < 1.6 && z >= 12 && z < 12.4 ? 'cdHusk-' : null;
-  }, VOT_S, 9, 18],
-  runner: [(f) => (u, v, z) => {
-    if (hyp(u / 3.8, v / 3, (z - 4.3) / 2.1) < 1) return u > 2.1 && z > 3.9 && z < 5.2 ? cdGlow('cdEye', 3) : mod(u, 2) < 0.4 && z > 4 ? 'cdPlate~' : 'cdPlate~+';
-    for (let k = 0; k < 6; k++) {
-      const side = k < 3 ? 1 : -1, a = side * (Math.PI / 2 + (k % 3 - 1) * 0.85 + ((k + f) % 2 ? 0.24 : -0.24)), c = Math.cos(a), s = Math.sin(a), q = u * c + v * s, perp = Math.abs(-u * s + v * c);
-      if (q > 2.2 && q < 6.8 && perp < 0.75 && Math.abs(z - (4.9 - (q - 3.9) ** 2 * 0.55)) < 0.95) return q > 5.8 ? 'cdHusk-' : 'cdHusk+';
+/* THE BOTS, SCULPTED (2027-01-01, Zoe: "redesign all the bots on mini city cyberdef to be more detailed versions of the
+   game and make them more detailed like minis"). They were the game's own few boxes blown up, two frames each. Now each is
+   a solid, traced a pixel at a time as the sculpted Kin are (dinoSolid, dinoTraceSteps), with what the game only hints at:
+   knees and hands, plates with bolts in them, treads whose links go round, a visor with something looking about in it.
+   Still the game's five and its boss: cold slate and oxblood, told apart by their outline, red only where they look out of
+   or what drives them. A rig is a row in BOT_RIGS in the game's own units (forward, down, out toward you), posed by `A`:
+   `p` how far through its step (null standing), `f` the frame, `b` a breath, `look` its head turned to you, `scan` where
+   its eye is along the visor, `hit`; it hands back its lamps. How each is seen is BOT_LOOK, its poses `botPoses` */
+// THE SOLID, for machines: the sculpted Kin's (dinoSolid) with hard edges. Every piece is its own group unless `g` says
+// otherwise, so a line falls where one plate passes another. `over(f, d, w, nf, nd, nw)` paints on it, measured from
+// the piece's own middle: f ahead, d down, w out, and the way its surface faces there
+function botSolid() {
+  const S = dinoSolid(), parts = S.parts;
+  const put = (o, F, m, R, d) => { parts.push({ g: 1000 + parts.length, k: 0.05, ...o, F, at: m, c: F(m), R, d: (x, y, z) => { const q = F.inv(x, y, z); return d(q[0] - m[0], q[1] - m[1], q[2] - m[2]); } }); };
+  const two = (a, b, r) => Math.min(Math.max(a, b), 0) + hyp(Math.max(a, 0), Math.max(b, 0)) - r;
+  // how far (f, d) is outside a polygon
+  const poly = (P, x, y) => {
+    let m = 1e9, s = 1;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const ex = P[j][0] - P[i][0], ey = P[j][1] - P[i][1], wx = x - P[i][0], wy = y - P[i][1], t = clamp01((wx * ex + wy * ey) / (ex * ex + ey * ey || 1e-6)), dx = wx - ex * t, dy = wy - ey * t;
+      m = Math.min(m, dx * dx + dy * dy);
+      const a = y >= P[i][1], b = y < P[j][1], c = ex * wy > ey * wx; if ((a && b && c) || (!a && !b && !c)) s = -s;
     }
-    return null;
-  }, VOT_S, 8, 9],
-  panzer: [(f) => (u, v, z) => {
-    const tu = Math.max(-5, Math.min(5, u));
-    if (Math.abs(Math.abs(v) - 5) < 1.8 && hyp(u - tu, z - 2.3) < 2.3) { const w = hyp(mod(u + 1.7, 3.4) - 1.7, z - 2.3); return hyp(u - tu, z - 2.3) < 1.5 && Math.abs(u) < 6 ? (w < 1.25 ? (w < 0.5 ? 'cdTread@1' : 'cdHusk') : 'cdTread@1') : mod(Math.floor(u + f * 1.5), 3) ? 'cdTread+' : 'cdTread@4'; }
-    if (Math.abs(u) < 6.2 - Math.max(0, z - 7) * 0.7 && Math.abs(v) < 4.8 && z >= 3 && z < 9.2) return u >= 3.8 && z >= 5.6 && z < 7.2 ? cdGlow('cdEye', 3) : z >= 8.5 ? 'cdPlate@4' : Math.abs(u + 1) < 0.25 || z < 5 ? 'cdPlate' : 'cdPlate+';
-    const r = hyp(u + 0.5, v, (z - 9) * 1.2);
-    return r < 3.4 && z >= 9 ? (Math.abs(u + 0.5) < 1.9 && z < 11 && z > 9.5 ? (f ? cdGlow('cdEye', 3) : cdGlow('cdEye', 2)) : 'cdHusk~') : null;
-  }, VOT_S, 8, 13],
-  infiltrator: [(f) => (u, v, z) => {
-    if (u < -5.4 || u > 7.4) return null;
-    const half = (7.4 - u) * 0.55, top = 2 + (7.4 - u) * 0.17;
-    if (Math.abs(v) < half && z >= 2.2 - (u > 3 ? (u - 3) * -0.12 : 0) && z < top + 0.9) return u > 2.4 && u < 6 && z > top - 0.9 && z < top + 0.2 ? cdGlow('cdEye', 3) : z > top + 0.2 ? 'cdShade@4' : z < 2.9 ? 'cdShade' : 'cdShade+';
-    if (Math.abs(v) < 1.7 && u < 2.6 && u > -4 && z >= 4 && z < 5.6 - Math.max(0, u) * 0.4) return 'cdShade@4';
-    return f && Math.abs(u + 4) < 1 && Math.abs(v) < 1.7 && z >= 1.1 && z < 2.2 ? cdGlow('cdEye', 2) : null;
-  }, VOT_S, 8, 8],
-  sniper: [(f) => (u, v, z) => {
-    if (u < -5.4 || u >= 9.6) return null;
-    const av = Math.abs(v), st = f ? 1.1 : -1.1;
-    if (z < 5 && (hyp(u - st, v - 1.8) < 1.1 || hyp(u + st, v + 1.8) < 1.1)) return z < 1 ? 'cdShade-' : 'cdShade+';
-    if (u >= 2 && z >= 5.2 && z < 6.5 && av < 1) return u >= 8 ? 'cdHusk+' : 'cdHusk';
-    if (u >= 8 && u < 9.2 && z >= 4.7 && z < 7 && av < 1.4) return 'cdHusk';
-    if (Math.abs(u) < 2.1 && av < 2.4 && z >= 4 && z < 7) return 'cdShade';
-    if (u >= -5.2 && u < 3 && z >= 6.8 && z < 8 && av < (3 - u) * 0.7) return z > 7.4 ? 'cdShade@4' : 'cdShade+';
-    if (u >= -1.7 && u < 2.6 && av < 1.9 && z >= 8 && z < 11) return u >= 0.3 && z >= 9 && z < 10 ? cdGlow('cdEye', 3) : z >= 10.3 ? 'cdShade@4' : 'cdShade+';
-    return f && u >= -3.2 && u < -2 && av < 1.3 && z >= 5 && z < 6.4 ? cdGlow('cdEye', 2) : null;
-  }, VOT_S, 10, 12],
-  mega: [(f) => (u, v, z) => {
-    const av = Math.abs(v), dv = av - 8.5, rr = hyp(u - 18.5, z - 5.5);
-    if (av < 15 && rr < 6.2) { if (av > 13.5 && rr < 1.3) return 'cdHusk@4'; if (rr < 4.6) return 'cdHusk~'; if (mod(Math.floor((Math.atan2(z - 5.5, u - 18.5) + f * Math.PI / 8) / (Math.PI / 4)), 2) === 0) return 'cdTread~+'; }
-    if (Math.abs(av - 14.5) < 1 && u >= 9 && u < 19 && z >= 4 && z < 7.4) return z >= 6.6 ? 'cdPlate@4' : 'cdPlate+';
-    if (Math.abs(dv) < 5 && u >= -20 && u < 13) { const tu = Math.max(-16.5, Math.min(9.5, u)), q = hyp(u - tu, z - 3.5); if (q < 3.5) { const wu = Math.round((u + 1) / 6) * 6 - 1, w = hyp(u - wu, z - 3.5); return q < 2.5 && w < 2 && u > -19 && u < 12 ? (w < 0.8 ? 'cdTread' : 'cdHusk') : mod(Math.floor(u / 2 + f), 2) ? 'cdTread@4' : 'cdTread+'; } }
-    if (av < 14.5 && u >= -19 && z >= 6 && z < 12 && u < 14 - (z - 6) * 0.9) return z >= 8 && z < 10 && u >= 10.5 - (z - 6) * 0.9 ? cdGlow('cdEye', 3) : z >= 11.3 ? 'cdPlate@4' : mod(u + 19, 8) < 0.6 || z < 7 ? 'cdPlate' : 'cdPlate+';
-    if (Math.abs(av - 10.5) < 3 && u >= -13 && u < 7 - (z - 12) * 1.5 && z >= 12 && z < 14) return z >= 13.3 ? 'cdPlate@4' : 'cdPlate+';
-    if (av < 6 && u >= -8 && z >= 12 && z < 19 && u < 8 - (z - 12) * 0.8) return z >= 15 && z < 16.2 && u >= 1 ? 'cdTread' : z >= 18.3 ? 'cdHusk@4' : 'cdHusk+';
-    if (Math.abs(u - 1) < 0.7 && Math.abs(v + 3.5) < 0.8 && z >= 19 && z < 25) return 'cdHusk+';
-    if (Math.abs(u - 1) < 1.4 && Math.abs(v + 3.5) < 1.2 && z >= 25 && z < 27) return f ? cdGlow('cdEye', 3) : cdGlow('cdEye', 1);
-    const sr = hyp(u + 16.5, av - 9.5); if (sr < 1.8 && z >= 12 && z < 22) return z >= 21 ? 'cdTread@4' : 'cdTread~+';
-    const cu = u + 11.5, cz = z - 18, cr = hyp(cu, v, cz);
-    if (cr < 5.8 && cr > 4.6 && z >= 12 && (Math.abs(Math.sin(2 * Math.atan2(v, cu) + 0.5)) < 0.24 || Math.abs(cz) < 0.7 || z < 14.5)) return 'cdHusk~+';
-    return cr < 4.2 ? cdGlow('cdEye', (hyp(cu + 1.2, cz - 1.2) < 1.5 ? 4 : hyp(cu + 0.6, cz - 0.6) < 3 ? 3 : 2) - (f ? 0 : 1)) : null;
-  }, MEGA_S, 26, 28],
+    return s * Math.sqrt(m);
+  };
+  const mid = (P) => { const a = P.map(p => p[0]), b = P.map(p => p[1]), f0 = Math.min(...a), f1 = Math.max(...a), d0 = Math.min(...b), d1 = Math.max(...b); return [(f0 + f1) / 2, (d0 + d1) / 2, hyp(f1 - f0, d1 - d0) / 2]; };
+  const B = {
+    parts, put,
+    box: (o, F, m, h, r = 0.3) => put(o, F, m, hyp(...h), (f, d, w) => { const a = Math.abs(f) - h[0] + r, b = Math.abs(d) - h[1] + r, c = Math.abs(w) - h[2] + r; return Math.min(Math.max(a, b, c), 0) + hyp(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) - r; }),
+    ball: (o, F, m, r) => put(o, F, m, r, (f, d, w) => hyp(f, d, w) - r),
+    // a drum: `ax` the way its axle runs (0 ahead, 1 up, 2 across), h half its length
+    cyl: (o, F, m, R, h, ax = 2, r = 0.2) => put(o, F, m, hyp(R, h), (f, d, w) => two((ax === 0 ? hyp(d, w) : ax === 1 ? hyp(f, w) : hyp(f, d)) - R + r, Math.abs(ax === 0 ? f : ax === 1 ? d : w) - h + r, r)),
+    ring: (o, F, m, R, r, ax = 2) => put(o, F, m, R + r, (f, d, w) => { const [a, b, c] = ax === 0 ? [d, w, f] : ax === 1 ? [f, w, d] : [f, d, w]; return hyp(hyp(a, b) - R, c) - r; }),
+    // a side profile [ahead, down] carried across, `half` wide (or a function of where it is)
+    hull: (o, F, P, half, r = 0.3, w0 = 0) => { const [a, b, R] = mid(P), h = typeof half === 'function' ? half : () => half, far = Math.max(...P.map(p => h(p[0], p[1]))); put(o, F, [a, b, w0], hyp(R, far), (f, d, w) => two(poly(P, f + a, d + b) + r, Math.abs(w) - h(f + a, d + b) + r, r)); },
+    // the same seen from above: a plan [ahead, out], both sides of it, `thick` and how high it `lies` by where it is
+    plan: (o, F, P, thick, lies, r = 0.1) => { const [a, , R] = mid(P), out = Math.max(...P.map(p => p[1])); put(o, F, [a, 0, 0], hyp(R, out) + 2, (f, d, w) => { const v = Math.abs(w); return two(poly(P, f + a, v) + r, Math.abs(d - lies(f + a, v)) - thick(f + a, v) + r, r) * 0.8; }); },
+    tube: (o, pts, rs) => { const g = o.g || 1000 + parts.length; S.tube({ k: 0.3, ...o, g }, pts, rs); },
+  };
+  return B;
+}
+// a limb from A to B as a frame: its `d` runs down it
+const botLimb = (A, B) => dinoFrame(A, Math.atan2(A[0] - B[0], B[1] - A[1]), 0);
+// where a joint is between two lengths, bent forward (1) or back (-1)
+function botKnee(h, a, l1, l2, bend = 1) {
+  const dx = a[0] - h[0], dy = a[1] - h[1], n = hyp(dx, dy) || 1, L = Math.min(l1 + l2 - 0.02, n), q = (l1 * l1 - l2 * l2 + L * L) / (2 * L), e = Math.sqrt(Math.max(0, l1 * l1 - q * q));
+  return [h[0] + dx / n * q + dy / n * e * bend, h[1] + dy / n * q - dx / n * e * bend, h[2] + (a[2] - h[2]) * q / L];
+}
+// a foot's path: on the ground going back for half of it, lifted and carried forward for the rest: [ahead, up, pitch]
+const botStep = (p, A, lift) => { p = mod(p, 1); if (p < 0.5) return [A * (1 - 4 * p), 0, 0]; const u = (p - 0.5) * 2, s = u * u * (3 - 2 * u); return [-A + 2 * A * s, Math.sin(u * Math.PI) * lift, Math.cos(u * Math.PI) * 0.5]; };
+const botEye = (k) => cdGlow('cdEye', k);
+// a tread: a belt of links round its wheels, `go` links along; the wheels [ahead, down, radius, spokes] sit proud of it
+function botTrack(B, F, w0, half, f0, f1, R, go, long, wheels, dim = 0) {
+  const L = f1 - f0, belt = 2 * (L + Math.PI * R), link = belt / Math.round(belt / long), band = R * 0.3, sgn = Math.sign(w0), m = [(f0 + f1) / 2, -R, w0], rad = (f, d) => hyp(f + m[0] - Math.max(f0, Math.min(f1, f + m[0])), d);
+  const along = (f, d) => f > f1 ? L + Math.atan2(f - f1, -d) * R : f < f0 ? 2 * L + Math.PI * R + Math.atan2(f0 - f, d) * R : d < 0 ? f - f0 : L + Math.PI * R + f1 - f;
+  const link1 = (f, d) => mod(along(f + m[0], d) / link - go, 1);
+  B.put({ m: 'cdTread', dim, over: (f, d, w, nf, nd, nw) => { const c = link1(f, d), gap = c > 0.78; return Math.abs(nw) > 0.6 ? (rad(f, d) < R - band * 0.55 ? 'cdTread@1' : gap ? 'cdTread@1' : 'cdTread@3') : gap ? 'cdTread@0' : c < 0.26 ? 'cdTread@4' : 'cdTread@3'; } }, F, m, L / 2 + R + half,
+    (f, d, w) => { const r = rad(f, d); return Math.max(r - R, Math.abs(w) - half, R - band - r); });
+  B.put({ m: 'cdTread@0', dim }, F, m, L / 2 + R, (f, d, w) => Math.max(rad(f, d) - R + band * 0.9, Math.abs(w) - half * 0.6));
+  for (const [f, d, r, n] of wheels) B.cyl({ m: 'cdHusk', dim, over: (a, b, w, nf, nd, nw) => {
+    if (Math.abs(nw) < 0.6) return 'cdHusk@1'; const q = hyp(a, b); if (q < 0.55) return 'cdHusk@4'; if (q > r - 0.5) return b < -0.2 ? 'cdHusk@4' : 'cdHusk@3';
+    return n && mod(Math.atan2(b, a) / Math.PI / 2 * n - go, 1) < 0.5 ? 'cdHusk@1' : 'cdHusk@2'; } }, F, [f, d, w0 + sgn * half * 0.7], r, half * 0.34, 2, 0.1);
+}
+
+const BOT_RIGS = {
+  // THE DRONE: the foot soldier. A box of a head with one slot to see out of, plated shoulders, hands, a pack on its back
+  walker(B, A) {
+    const p = A.p, go = p !== null, bob = go ? 0.45 * Math.abs(Math.sin(p * Math.PI * 2)) - 0.25 : A.b * 0.16, hip = (go ? -7.7 : -8) - bob, hit = A.hit;
+    for (const s of [-1, 1]) {
+      const dim = s < 0 ? 0.2 : 0, w = s * 2.05, [fx, fy, ft] = go ? botStep(p + (s > 0 ? 0 : 0.5), 2.5, 1.7) : hit ? [s * 1.6 - 1.2, 0, 0] : [s * 0.9, 0, 0];
+      const H = [0, hip, w], K = [fx - 0.5 - ft * 0.7, -1.5 - fy, w], N = botKnee(H, K, 3.5, 3.4), T = botLimb(H, N), C = botLimb(N, K), E = dinoFrame([fx - 0.3, -fy, w], ft, 0);
+      B.cyl({ m: 'cdTread+', dim }, dinoFrame(H), [0, 0, 0], 1.35, 1.15);
+      B.box({ m: 'cdHusk-', dim }, T, [0, 1.9, 0], [1.05, 1.7, 1.05], 0.5);
+      // the shin's greave, a band round it, a pad on the knee
+      B.hull({ m: 'cdHusk', dim, over: (f, d) => d > 1.05 ? 'cdHusk-' : null }, C, [[-0.9, 0.5], [-1.25, 1.5], [-0.9, 3.5], [1, 3.5], [1.45, 1.5], [1.1, 0.3]], 1.25, 0.35);
+      B.box({ m: 'cdHusk+', dim }, dinoFrame(N, 0.2), [0.55, 0, 0], [0.85, 1, 1.15], 0.4);
+      B.hull({ m: 'cdHusk', dim, over: (f, d) => d > 0.45 ? 'cdTread@1' : null }, E, [[-1.8, 0], [-1.8, -1.2], [-0.5, -1.8], [0.8, -1.6], [2.5, -0.9], [2.8, 0]], 1.35, 0.25);
+    }
+    const sway = go ? Math.sin(p * Math.PI * 2) : 0, T = dinoFrame([0, hip - 0.4, 0], hit ? -0.3 : go ? 0.07 : 0.02, 0);
+    B.box({ m: 'cdHusk-', over: (f, d, w) => Math.abs(w) < 0.9 && f > 0 ? 'cdHusk' : null }, T, [0, 0, 0], [1.7, 1.05, 2.5], 0.4);
+    B.cyl({ m: 'cdTread', over: (f, d) => mod(d, 0.8) < 0.4 ? 'cdTread@4' : null }, T, [0, -1.5, 0], 1.75, 0.9, 1);
+    // the chest: a wide breastplate over ribs, a seam down it, a light on its heart
+    B.hull({ m: 'cdHusk', over: (f, d, w, nf, nd, nw) => nf > 0.3 && Math.abs(d + 0.4) < 0.5 && Math.abs(w - 1.2) < 0.85 ? botEye(3) : nf > 0.3 && Math.abs(d + 0.4) < 0.95 && Math.abs(w - 1.2) < 1.35 ? 'cdTread@0' : nf > 0.35 && Math.abs(w) < 0.2 ? 'cdHusk-' : d > 1.1 ? (mod(w, 1.3) < 0.55 && nf > 0.3 ? 'cdTread@1' : 'cdHusk-') : nw > 0.6 && Math.abs(f + 0.3) < 0.2 ? 'cdHusk-' : null },
+      T, [[-1.9, -2], [-2.3, -5.2], [-1.6, -6.3], [1.5, -6.3], [2.9, -5.2], [2.7, -3.4], [1.6, -2]], (f, d) => 2.5 + clamp01((-2 - d) / 3) * 1.1, 0.35);
+    B.box({ m: 'cdTread+', over: (f, d, w, nf, nd, nw) => (nw > 0.5 || nf < -0.5) && mod(d + 0.1, 0.9) < 0.42 ? 'cdTread@0' : null }, T, [-3.1, -4.5, 0], [1, 1.7, 2.1], 0.3);
+    B.cyl({ m: 'cdHusk~' }, T, [-3.3, -6.3, 1], 0.55, 0.7, 1); B.cyl({ m: 'cdHusk~' }, T, [-3.3, -6.3, -1], 0.55, 0.7, 1);
+    for (const s of [-1, 1]) {
+      const dim = s < 0 ? 0.2 : 0, a = hit ? -1.1 + s * 0.3 : go ? -s * sway * 0.42 - 0.08 : -0.1 + s * 0.03, U = dinoFrame(T([0.1, -5.2, s * 4.4]), -a, 0), e = U([0, 3.1, s * 0.15]), L = dinoFrame(e, -a - 0.42, 0);
+      B.tube({ m: 'cdHusk-', dim }, [U([0, 0, 0]), e], [0.85, 0.8]);
+      B.cyl({ m: 'cdTread', dim, over: (f, d, v, nf, nd, nw) => nw * s > 0.6 && hyp(f, d) < 0.42 ? 'cdHusk@4' : null }, L, [0, 0, 0], 0.9, 0.95);
+      B.hull({ m: 'cdHusk', dim, over: (f, d) => d > 0.75 ? 'cdHusk-' : null }, L, [[-0.9, 0.5], [-1.1, 1.2], [-0.8, 3.1], [0.8, 3.1], [1.1, 1.2], [0.9, 0.5]], 0.95, 0.3);
+      // a hand: a palm, two fingers and a thumb
+      B.box({ m: 'cdTread@4', dim }, L, [0, 3.5, 0], [0.75, 0.55, 0.7], 0.2);
+      for (const [f, v] of [[0.5, -0.35], [0.5, 0.4], [-0.55, 0]]) B.tube({ m: 'cdTread@4', dim }, [L([f, 3.8, v]), L([f * 1.5, 4.5, v]), L([f * 0.9, 5, v])], [0.36, 0.34, 0.26]);
+      // the shoulder's plate, the one oxblood thing on it
+      B.hull({ m: 'cdPlate', dim, over: (f, d, v, nf, nd, nw) => d > 0.75 ? 'cdPlate-' : nw * s > 0.6 && hyp(Math.abs(f) - 0.95, d - 0.05) < 0.3 ? 'cdPlate@4' : null }, T, [[-1.7, -4.3], [-1.9, -5.9], [-1, -7], [1, -7], [1.9, -5.9], [1.7, -4.3]], 1.25, 0.45, s * 4.7);
+    }
+    B.cyl({ m: 'cdTread', over: (f, d) => mod(d, 0.7) < 0.35 ? 'cdTread@4' : null }, T, [0.2, -6.7, 0], 1.15, 0.7, 1);
+    // the head, which turns to you
+    const Q = dinoFrame(T([0.3, -7, 0]), hit ? -0.25 : 0.02, A.look * 0.75), scan = A.scan;
+    B.box({ m: 'cdHusk-', over: (f, d, w, nf) => nf > 0.5 && mod(w, 0.95) < 0.42 ? 'cdTread@0' : null }, Q, [0.5, -0.45, 0], [2.1, 0.7, 2], 0.25);
+    B.box({ m: 'cdHusk', over: (f, d, w, nf, nd, nw) => {
+      if (f > -0.4 && nd > -0.5 && (nf > 0.3 || Math.abs(nw) > 0.5) && d > -0.95 && d < 1.05) { const side = nf > 0.3 ? w : Math.sign(w) * (2.5 + (2.6 - f)); if (f < 0.1 || d < -0.62 || d > 0.75) return 'cdTread@0'; return Math.abs(side - scan) < 0.95 ? botEye(4) : Math.abs(side - scan) < 2 ? botEye(3) : botEye(2); }
+      return Math.abs(nw) > 0.5 && f < -1.5 && f > -1.9 ? 'cdHusk-' : d > 1.25 ? 'cdHusk-' : null; } }, Q, [0, -2.7, 0], [2.6, 1.95, 2.5], 0.4);
+    B.hull({ m: 'cdHusk+' }, Q, [[-2.7, -4], [-2.5, -5], [1.5, -5.1], [3.2, -4.2], [3.2, -3.7], [-2.7, -3.7]], 2.7, 0.25);
+    B.box({ m: 'cdPlate+' }, Q, [-0.5, -5.2, 0], [1.9, 0.4, 0.75], 0.2);
+    for (const s of [-1, 1]) B.cyl({ m: 'cdTread+', over: (f, d, w, nf, nd, nw) => Math.abs(nw) > 0.6 && hyp(f, d) < 0.45 ? 'cdHusk@4' : null }, Q, [-0.9, -2.5, s * 2.7], 1.05, 0.4);
+    B.tube({ m: 'cdHusk@4' }, [Q([-1.4, -3.2, 2.85]), Q([-2.1, -7.4, 2.85])], [0.22, 0.2]); B.ball({ m: botEye(A.f % 2 ? 4 : 2) }, Q, [-2.15, -7.7, 2.85], 0.42);
+    return [[...Q([4, -2.6, 0]), 5.5], [...T([4, -4.3, 1.7]), 2.6]];
+  },
+
+  // THE RUNNER: low and quick on six legs, its shell three plates that slide over each other, a fistful of eyes
+  runner(B, A) {
+    const p = A.p, go = p !== null, y = -4.9 - (go ? Math.abs(Math.sin(p * Math.PI * 4)) * 0.35 : A.b * 0.2) + (A.hit ? 1.1 : 0), F = dinoFrame([0, y, 0], A.hit ? -0.2 : 0.07, 0);
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) {
+      const dim = s < 0 ? 0.24 : 0, [fx, fy] = go ? botStep(p + ((i + (s > 0 ? 1 : 0)) % 2 ? 0.5 : 0), 1.6, 1.7) : [0, 0], out = A.hit ? 1.1 : 1;
+      const H = F([2.3 - i * 2.3, 0.9, s * 2.3]), E = [[6.5, 0.6, -6.1][i] * out + fx, -fy, s * (i === 1 ? 6.4 : 5.4)], N = [H[0] + (E[0] - H[0]) * 0.5, -5.9 - fy * 0.7 + (A.hit ? 1.4 : 0), H[2] + (E[2] - H[2]) * 0.55];
+      B.ball({ m: 'cdTread@4', dim }, dinoFrame(H), [0, 0, 0], 0.85);
+      B.tube({ m: 'cdHusk', dim }, [H, N], [0.62, 0.72]); B.ball({ m: 'cdTread+', dim }, dinoFrame(N), [0, 0, 0], 0.85);
+      const M = [N[0] + (E[0] - N[0]) * 0.55, N[1] + (E[1] - N[1]) * 0.5, N[2] + (E[2] - N[2]) * 0.62];
+      B.tube({ m: 'cdHusk+', dim }, [N, M], [0.62, 0.6]); B.tube({ m: 'cdHusk@4', dim }, [M, E], [0.42, 0.14]);
+    }
+    B.box({ m: 'cdHusk-', over: (f, d, w, nf, nd, nw) => nw > 0.4 && mod(f, 1.5) < 0.5 ? 'cdTread@0' : null }, F, [-0.3, 0.8, 0], [4, 0.85, 2.1], 0.5);
+    // (each plate's back edge stands over the next, so a dark line and a bright one cross it)
+    B.put({ m: 'cdPlate~', over: (f, d, v, nf, nd) => { if (d > 0.5) return 'cdPlate@1'; const q = f + d * 0.25 - Math.abs(v) * 0.12; for (const e of [-2.5, 0.1, 2.5]) { if (Math.abs(q - e) < 0.24) return 'cdPlate@0'; if (q > e && q - e < 0.72) return 'cdPlate@4'; } return null; } },
+      F, [-0.4, 0.3, 0], 5.3, (f, d, v) => { const q = f + d * 0.25 - Math.abs(v) * 0.12, e = [-2.5, 0.1, 2.5].reduce((m, c) => q > c && q - c < 2.6 ? Math.max(m, 0.3 * (1 - (q - c) / 2.6)) : m, 0); return Math.max((hyp(f / 5, d / 3.2, v / 3.2) - 1) * 3.2 - e, d - 1) * 0.85; });
+    for (const s of [-1, 1]) { B.cyl({ m: 'cdHusk', over: (f, d, w, nf) => nf < -0.6 && hyp(d, w) < 0.5 ? botEye(A.f % 2 ? 3 : 2) : null }, F, [-5.8, 0.1, s * 0.95], 0.75, 0.6, 0); }
+    B.tube({ m: 'cdHusk@3' }, [F([-3.2, -2, 0.8]), F([-4.4, -4, 0.8]), F([-5.9, -4.9, 0.8])], [0.2, 0.17, 0.14]); B.ball({ m: botEye(A.f % 2 ? 2 : 4) }, F, [-6, -5, 0.8], 0.36);
+    const Q = dinoFrame(F([4.1, 0.1, 0]), 0.05, A.look * 0.6);
+    B.hull({ m: 'cdHusk', over: (f, d, w, nf) => {
+      if (nf > -0.3 && f > 0.1 && Math.abs(d + 0.1) < 0.62) { const v = Math.abs(w); return v > 0.35 && v < 1.35 ? botEye(4) : v > 1.6 && Math.abs(d + 0.1) < 0.4 ? botEye(3) : 'cdTread@0'; } return d < -0.9 ? 'cdHusk+' : d > 0.8 ? 'cdHusk-' : null; } }, Q, [[-1, -1.7], [1.2, -1.8], [2.6, -0.9], [2.7, 0.5], [1.6, 1.6], [-1, 1.7]], 2.1, 0.45);
+    for (const s of [-1, 1]) { const j = go ? Math.sin(p * Math.PI * 4) * 0.25 : A.b * 0.3; B.tube({ m: 'cdHusk@3' }, [Q([1.4, 1.5, s * 1.3]), Q([2.9, 2.3, s * (1.3 + j)]), Q([3.6, 3.1, s * 0.5])], [0.5, 0.42, 0.16]); }
+    return [[...Q([4.6, 0, 0]), 3.4]];
+  },
+
+  // THE PANZER: a bomb on treads. Sloped oxblood plate, skirts over its tracks, its core in a cage where you can see it
+  panzer(B, A) {
+    const go = A.p || 0, F = dinoFrame([0, -0.1, 0], A.hit ? -0.06 : 0, 0), bob = A.p === null ? 0 : (A.f % 2) * 0.12;
+    for (const s of [-1, 1]) botTrack(B, F, s * 4.9, 1.75, -4.7, 4.7, 2.75, go, 2.08, [[4.7, -2.75, 1.75, 5], [-4.7, -2.75, 1.75, 5], [-1.6, -2.3, 1.45], [1.6, -2.3, 1.45]], s < 0 ? 0.2 : 0);
+    const G = dinoFrame([0, -bob, 0], A.hit ? -0.1 : 0, 0);
+    B.hull({ m: 'cdPlate', over: (f, d, w, nf, nd, nw) => nw > 0.5 && (Math.abs(f - 1.4) < 0.16 || Math.abs(f + 2.6) < 0.16) ? 'cdPlate-' : d > 1.5 ? 'cdPlate-' : nd < -0.6 && Math.abs(Math.abs(w) - 3.2) < 0.2 ? 'cdPlate-' : null },
+      G, [[-5.7, -3.2], [-6.2, -6.6], [-5.2, -9], [2, -9], [6.2, -6], [5.6, -3.2]], 4, 0.4);
+    // the skirts, a plate a wheel, bolted, a burst's warning on the last of them
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const f0 = -3.85 + k * 3.85;
+      B.hull({ m: 'cdPlate', dim: s < 0 ? 0.2 : 0, over: (f, d, w, nf, nd, nw) => nw * s < 0.5 ? null : k === 0 && Math.abs(d - 0.15) < 0.62 ? (mod(f + d, 1.7) < 0.85 ? 'cdPaint@1' : 'cdPlate@0') : hyp(Math.abs(f) - 1.3, d + 0.55) < 0.24 ? 'cdPlate@4' : d > 0.95 ? 'cdPlate-' : null },
+        G, [[f0 - 1.85, -6.3], [f0 - 1.85, -4.6], [f0 - 1.1, -3.9], [f0 + 1.1, -3.9], [f0 + 1.85, -4.6], [f0 + 1.85, -6.3]], 0.4, 0.15, s * 6.5); }
+    B.box({ m: 'cdPlate+', over: (f, d, w, nf, nd) => nd < -0.6 && mod(f, 2.2) < 0.3 ? 'cdPlate' : null }, G, [0, -6.5, 5], [6, 0.35, 1.9], 0.2); B.box({ m: 'cdPlate', dim: 0.2 }, G, [0, -6.5, -5], [6, 0.35, 1.9], 0.2);
+    // its one eye, under a hood on the glacis, and two hooks
+    const V = dinoFrame(G([4.1, -7.6, 0]), 0.08, A.look * 0.35);
+    B.box({ m: 'cdHusk-', over: (f, d, w, nf, nd, nw) => (nf > 0.5 || Math.abs(nw) > 0.5 && f > 0.3) && d > -0.55 && d < 0.6 && Math.abs(w) < 2.9 ? (Math.abs(w - A.scan) < 0.9 ? botEye(4) : botEye(3)) : nf > 0.5 || f > 0 ? 'cdTread@0' : null }, V, [0.7, 0.1, 0], [1.5, 1, 2.7], 0.2);
+    B.hull({ m: 'cdPlate+' }, V, [[-1.6, -1.6], [2, -1.5], [2.7, -0.9], [-1.6, -0.7]], 3.1, 0.15);
+    for (const s of [-1, 1]) { B.ring({ m: 'cdHusk@4' }, G, [6.3, -3.9, s * 2.5], 0.6, 0.27); B.tube({ m: 'cdTread@4', dim: s < 0 ? 0.2 : 0 }, [G([-4.6, -8.3, s * 2.9]), G([-5.9, -8.9, s * 2.9]), G([-6.3, -10.9, s * 2.9])], [0.62, 0.62, 0.68]); }
+    // the core
+    const c = [-1.3, -11.2, 0], q = [3, 4, 3, 2][A.f % 4];
+    B.cyl({ m: 'cdHusk', over: (f, d, w, nf, nd) => nd > -0.5 && mod(Math.atan2(w, f) * 8 / Math.PI, 2) < 0.5 ? 'cdHusk@4' : null }, G, [-1.3, -9.2, 0], 3.6, 0.6, 1); B.cyl({ m: 'cdTread' }, G, [-1.3, -9.8, 0], 3, 0.3, 1);
+    B.ball({ m: botEye(2), over: (f, d, w) => { const r = hyp(f + 0.5, d + 0.5, w - 1.9); return botEye(r < 1 ? Math.min(4, q + 1) : r < 1.9 ? q : Math.max(1, q - 1)); } }, G, c, 2.45);
+    for (const a of [0.15, 1.2, 2.25]) { const R = dinoFrame(G(c), 0, a); B.ring({ m: 'cdHusk+' }, R, [0, 0, 0], 2.85, 0.3); }
+    B.cyl({ m: 'cdHusk+' }, G, [-1.3, -14.1, 0], 1.2, 0.3, 1);
+    return [[...G([-1.3, -11.2, 1]), 6], [...V([3.4, 0.4, 0]), 4]];
+  },
+
+  // THE INFILTRATOR: near black, folded flat, a slit for an eye, hung on its own red light. It banks so you see its shape
+  infiltrator(B, A) {
+    const roll = A.hit ? 0.2 : 0, F = dinoFrame([0, -4, 0], A.hit ? -0.22 : 0.04, A.look * 0.3), fl = [0, 0.9, 0.35, 1.2][A.f % 4];
+    // the wings: one cut plate, its leading edge catching light, seams along it
+    const wing = [[4.6, 0], [0.6, 3], [-3.7, 7.6], [-5.9, 7.6], [-4.2, 4], [-6, 2], [-4.6, 0]];
+    B.plan({ m: 'cdShade', over: (f, d, w, nf, nd) => { const v = Math.abs(w), x = f - 0.65, e = x + v * 1.02; return nd > 0.3 ? 'cdShade@1' : v > 6.9 ? 'cdHusk@3' : e > 3 ? 'cdHusk@3' : Math.abs(e - 1.5) < 0.2 || Math.abs(v - 4.6) < 0.18 ? 'cdShade@2' : 'cdShade@4'; } }, F, wing, (f, v) => 0.5 - v * 0.035, (f, v) => 0.2 + v * (0.12 + roll));
+    for (const s of [-1, 1]) { B.ball({ m: botEye(A.f % 4 === 0 ? 4 : 2) }, F, [-5, 1 + roll * 7, s * 7.4], 0.42);
+      // fins, canted out
+      botFin(B, F, s); }
+    B.hull({ m: 'cdShade', over: (f, d, w, nf, nd, nw) => {
+      const g = f + 1.2, s = d - 0.32 + g * 0.05; if (g > 1.6 && g < 7 && nd < 0.6 && Math.abs(nw) + nf > 0.3) { if (g > 2.1 && g < 6.5 && s > -0.3 && s < 0.34) return Math.abs(g - 4.3 - A.scan * 0.8) < 0.75 ? botEye(4) : botEye(3); if (Math.abs(s) < 0.78) return 'cdShade@0'; }
+      return nd < -0.3 && Math.abs(w) < 0.32 ? 'cdHusk@3' : g < 0.4 && g > -2.8 && nw > 0.3 && mod(g, 1.1) < 0.42 && Math.abs(d + 0.5) < 0.5 ? 'cdShade@0' : null; } },
+      F, [[-5, -0.6], [-3.6, -2.3], [-0.6, -2.7], [3, -1.7], [7.4, 0.1], [3, 0.9], [-4.2, 1]], (f) => Math.max(0.3, 2.1 - Math.max(0, f + 1) * 0.21), 0.25);
+    // two nozzles behind, their flames long and short
+    for (const s of [-1, 1]) { const q = (A.f + (s > 0 ? 0 : 2)) % 4; B.cyl({ m: 'cdHusk+' }, F, [-5, -0.7, s * 1.1], 0.95, 0.6, 0); B.tube({ m: botEye(3) }, [F([-5.4, -0.7, s * 1.1]), F([-6.6 - [0.2, 1.3, 0.6, 1.7][q], -0.7, s * 1.1])], [0.72, 0.15]); B.tube({ m: botEye(4) }, [F([-5.4, -0.9, s * 1.3]), F([-6.3 - [0, 0.6, 0.2, 0.8][q], -0.8, s * 1.3])], [0.5, 0.12]); }
+    // the jet it stands on
+    B.cyl({ m: 'cdHusk', over: (f, d) => d > 0.15 ? 'cdHusk+' : null }, F, [-1.9, 1.35, 0], 1.55, 0.55, 1);
+    B.tube({ m: botEye(3), raw: 1 }, [F([-1.9, 1.9, 0]), F([-2.1, 2.9 + fl, 0])], [1.05, 0.2]); B.tube({ m: botEye(4) }, [F([-1.9, 1.9, 0.5]), F([-2, 2.5 + fl * 0.6, 0.5])], [0.62, 0.15]);
+    return [[...F([-1.9, 3.4, 0]), 4.4], [...F([5, 0.4, 3]), 3]];
+  },
+
+  // THE SNIPER: down on one knee under a mantle of blades, its long rifle up, one round eye at the scope
+  sniper(B, A) {
+    const br = A.b * 0.16, hip = [-1.6, -4.4, 0];
+    // the far leg down behind it, the near one planted before it
+    { const H = [-1.8, -4.3, -1.7], N = [-0.9, -0.95, -1.9], E = [-5.4, -0.8, -1.9], dim = 0.22; B.tube({ m: 'cdShade+', dim }, [H, N], [1.25, 1]); B.ball({ m: 'cdHusk', dim }, dinoFrame(N), [0, 0, 0], 1.15); B.tube({ m: 'cdShade', dim }, [N, E], [0.95, 0.75]); B.box({ m: 'cdShade+', dim }, dinoFrame(E, 0.35), [-0.5, -0.1, 0], [0.7, 1.3, 1], 0.3); }
+    { const H = [-1.5, -4.5, 1.8], E = [3, -1.3, 2.3], N = botKnee(H, E, 4.5, 4), T = botLimb(H, N), C = botLimb(N, E);
+      B.box({ m: 'cdShade+' }, T, [0, 2.1, 0], [1.25, 2.1, 1.15], 0.5); B.hull({ m: 'cdShade+', over: (f, d) => f > 0.5 ? 'cdHusk' : Math.abs(d) < 0.2 ? 'cdShade@1' : null }, C, [[-0.8, 0.2], [-1.2, 1.4], [-0.7, 3.8], [0.9, 3.8], [1.4, 1.4], [1.1, 0.1]], 1.15, 0.3);
+      B.cyl({ m: 'cdTread+', over: (f, d, w, nf, nd, nw) => nw > 0.6 && hyp(f, d) < 0.5 ? 'cdHusk@4' : null }, dinoFrame(N), [0, 0, 0], 1.15, 1.3);
+      B.hull({ m: 'cdShade+', over: (f, d) => d > 0.4 ? 'cdShade@0' : f > 1.2 ? 'cdHusk' : null }, dinoFrame([3, 0, 2.3]), [[-1.5, 0], [-1.4, -1.3], [0.4, -1.6], [2.5, -0.7], [2.7, 0]], 1.25, 0.25); }
+    const T = dinoFrame([hip[0], hip[1] - br, 0], 0.2, 0);
+    B.box({ m: 'cdShade' }, T, [0, 0, 0], [1.6, 1.1, 2.3], 0.4);
+    B.hull({ m: 'cdShade+', over: (f, d, w, nf, nd, nw) => nw > 0.5 && mod(d, 1.1) < 0.3 && d > 0 ? 'cdShade@1' : null }, T, [[-1.6, -0.8], [-2, -4.4], [1.9, -4.6], [2.3, -3], [1.5, -0.8]], 2.3, 0.4);
+    // the vent on its back, which catches on the beat
+    B.box({ m: 'cdTread+', over: (f, d, w, nf, nd, nw) => (nf < -0.5 || nw > 0.5) && mod(d + 0.2, 0.85) < 0.4 ? botEye(A.f % 2 ? 3 : 1) : null }, T, [-2.5, -2.3, 0], [0.8, 1.3, 1.5], 0.2);
+    // the rifle, along its own line, shouldered
+    const aim = A.look * -0.03, R = dinoFrame([1.4, -8.1 - br, 1.5], aim, 0);
+    B.tube({ m: 'cdHusk+' }, [R([3.4, 0, 0]), R([13.2, 0, 0])], [0.5, 0.42]);
+    B.cyl({ m: 'cdHusk', over: (f, d, w, nf, nd, nw) => nw > 0.2 && mod(f, 1) < 0.45 ? 'cdTread@0' : null }, R, [5, 0, 0], 0.85, 2.3, 0);
+    B.box({ m: 'cdHusk', over: (f, d) => Math.abs(d) < 0.25 ? 'cdHusk@4' : Math.abs(f) < 0.15 ? 'cdHusk-' : null }, R, [14, 0, 0], [1.05, 0.95, 0.8], 0.15);
+    B.hull({ m: 'cdHusk', over: (f, d, w, nf, nd, nw) => nw > 0.5 && hyp(f - 0.6, d + 0.1) < 0.4 ? botEye(3) : nw > 0.5 && Math.abs(f + 1) < 0.15 ? 'cdHusk-' : d > 0.5 ? 'cdHusk-' : null }, R, [[-3.9, -0.5], [-3.9, 1.6], [-2.8, 1.7], [-1.4, 0.8], [3, 0.8], [3.2, -0.8], [-1.4, -0.9]], 0.75, 0.2);
+    B.hull({ m: 'cdHusk-' }, R, [[0.6, 0.7], [0.9, 2.5], [2.1, 2.4], [2, 0.7]], 0.5, 0.15);
+    B.cyl({ m: 'cdTread+', over: (f, d, w, nf) => nf > 0.5 ? botEye(4) : Math.abs(f) < 0.3 ? 'cdHusk@4' : null }, R, [1.4, -1.9, 0], 0.72, 1.9, 0); B.box({ m: 'cdHusk-' }, R, [1.3, -1.05, 0], [0.9, 0.35, 0.35], 0.1);
+    for (const s of [-1, 1]) B.tube({ m: 'cdHusk@3', dim: s < 0 ? 0.15 : 0 }, [R([8.4, 0.75, s * 0.35]), R([5.4, 1.15, s * 0.5])], [0.24, 0.22]);
+    // the arms: the far one out under the barrel, the near one on the grip
+    { const S0 = T([0.7, -4, -2.9]), E = [3.2, -5.6 - br, -1.4], W = R([4.2, 0.9, -0.4]); B.tube({ m: 'cdShade', dim: 0.15 }, [S0, E, W], [0.95, 0.85, 0.75]); }
+    { const S0 = T([0.3, -4, 3]), E = [0.6, -5.3 - br, 4.1], W = R([0.1, 1.1, 0.5]); B.tube({ m: 'cdShade+' }, [S0, E], [1, 0.85]); B.ball({ m: 'cdTread+' }, dinoFrame(E), [0, 0, 0], 0.95); B.tube({ m: 'cdShade+' }, [E, W], [0.9, 0.7]); B.box({ m: 'cdTread@4' }, R, [0, 1.2, 0.6], [0.65, 0.7, 0.6], 0.25); }
+    // the mantle: blades swept back off its shoulders, one over another
+    for (const [k, len, out, up] of [[0, -8.4, 4.9, 1.1], [1, -6.6, 4.2, 0], [2, -4.6, 3.3, -0.9]]) {
+      const M = dinoFrame(T([0.4, -5.1, 0]), -0.2, 0);
+      B.plan({ m: k === 1 ? 'cdShade' : 'cdShade+', over: (f, d, w) => Math.abs(w) < 0.25 ? 'cdShade@4' : Math.abs(w) > out - 0.75 ? 'cdHusk@3' : null }, M, [[1.9 - k * 0.2, 0], [1.1 - k * 0.3, out * 0.7], [-1.2, out], [len, out - 0.3], [len + 2.2, out - 2], [len + 1.2, 0.8], [len + 2, 0]], () => 0.34, (f, v) => up + v * v * 0.13 + Math.max(0, -f) * 0.34);
+    }
+    const Q = dinoFrame(T([1, -5.6, 0]), -0.12 - A.look * 0.05, A.look * 0.85);
+    B.box({ m: 'cdShade', over: (f, d, w, nf) => nf > 0.5 && d > 0.9 && mod(w, 0.9) < 0.4 ? 'cdShade@0' : null }, Q, [0.1, -1.9, 0], [1.9, 1.9, 1.9], 0.45);
+    B.hull({ m: 'cdShade+', over: (f, d, w, nf, nd, nw) => nd < -0.4 && Math.abs(w) < 0.3 ? 'cdHusk@3' : nw > 0.5 && f > 0.8 ? 'cdHusk@2' : null }, Q, [[-3.4, -1], [-2.9, -3.4], [-0.6, -4.7], [1.8, -4.4], [3, -3.3], [1.1, -3], [0.2, -0.4], [-2, -0.3]], (f, d) => 2.2 + Math.max(0, d + 3.4) * 0.12, 0.25);
+    B.cyl({ m: 'cdTread+' }, Q, [2, -2.1, 0.4], 1.15, 0.5, 0); B.ball({ m: botEye(3), over: (f, d, w) => hyp(d + 0.2, w - 0.1) < 0.45 ? botEye(4) : null }, Q, [2.2, -2.1, 0.4], 0.85);
+    B.ball({ m: botEye(2) }, Q, [1.9, -2.5, -1.2], 0.42);
+    return [[...Q([4, -2, 0.4]), 4], [...T([-4.5, -2.3, 0]), A.f % 2 ? 3.4 : 0]];
+  },
+
+  // THE MEGAPANZER: the boss. Two treads, a toothed drum across its whole front, a bridge with a mast, its core grown huge
+  mega(B, A) {
+    const go = A.p || 0, F = dinoFrame([0, 0, 0]), G = dinoFrame([0, A.p === null ? 0 : (A.f % 2) * -0.25, 0]);
+    for (const s of [-1, 1]) botTrack(B, F, s * 9, 4.6, -16, 9, 4.1, go, 2.87, [[9, -4.1, 2.7, 6], [-16, -4.1, 2.7, 6], ...[-11, -6, -1, 4].map(f => [f, -3.3, 2.25, 4])], s < 0 ? 0.2 : 0);
+    // the hull, its glacis, rows of bolts, an eye over each tread
+    B.hull({ m: 'cdPlate', over: (f, d, w, nf, nd, nw) => nw > 0.5 ? (mod(f + 1, 7) < 0.45 ? 'cdPlate-' : hyp(mod(f + 1, 7) - 1.5, d + 1.6) < 0.36 || hyp(mod(f + 1, 7) - 5.9, d + 1.6) < 0.36 ? 'cdPlate@4' : d > 1.7 ? 'cdPlate-' : null) : nd < -0.5 && mod(f + 1, 7) < 0.5 ? 'cdPlate-' : null }, G, [[-19.5, -6.6], [-20.4, -9], [-19, -12.6], [8, -12.6], [14, -7.8], [13.2, -5.8]], 13.2, 0.5);
+    for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { if (s > 0 && k === 3) { B.tube({ m: 'cdHusk-' }, [G([-2.4, -8.8, 13.3]), G([2.5, -8.3, 13.3])], [0.3, 0.3]); continue; } const f0 = -14.6 + k * 5;      // (one plate lost)
+      B.hull({ m: 'cdPlate', dim: s < 0 ? 0.2 : 0, over: (f, d, w, nf, nd, nw) => nw * s < 0.5 ? null : hyp(Math.abs(f) - 1.6, d + 0.9) < 0.46 ? 'cdPlate@4' : k === 0 && Math.abs(d - 0.5) < 0.8 ? (mod(f + d, 2) < 1 ? 'cdPaint@1' : 'cdPlate@0') : d > 1.4 ? 'cdPlate-' : null }, G, [[f0 - 2.3, -10], [f0 - 2.3, -6.7], [f0 - 1.5, -5.9], [f0 + 1.5, -5.9], [f0 + 2.3, -6.7], [f0 + 2.3, -10]], 0.5, 0.2, s * 13.6); }
+    for (const s of [-1, 1]) {
+      const V = dinoFrame(G([9.6, -13.6, s * 8.8]), 0.06, 0), dim = s < 0 ? 0.1 : 0;
+      B.box({ m: 'cdHusk-', dim, over: (f, d, w, nf) => nf > 0.5 && Math.abs(d) < 0.9 && Math.abs(w) < 2.7 ? botEye(Math.abs(w - A.scan) < 1.1 ? 4 : 3) : nf > 0.5 ? 'cdTread@0' : null }, V, [0.4, 0, 0], [2.4, 1.5, 3.1], 0.25); B.hull({ m: 'cdPlate+', dim }, V, [[-2.6, -2.2], [2.8, -2.1], [3.7, -1.2], [-2.6, -1.3]], 3.6, 0.2);
+      // the armoured ridge over each tread, raked, louvred at the back
+      B.hull({ m: 'cdPlate', dim, over: (f, d, w, nf, nd, nw) => nw > 0.5 && f < -2 && f > -7.6 && mod(f, 1.3) < 0.6 && Math.abs(d) < 0.7 ? 'cdPlate@0' : nd < -0.6 && mod(f, 4) < 0.35 ? 'cdPlate' : nd < -0.6 ? 'cdPlate+' : null }, G, [[-14, -12.4], [-14, -14.9], [3.8, -14.9], [7, -12.4]], 3.1, 0.35, s * 10.2);
+      // the stacks
+      B.cyl({ m: 'cdTread~+', dim, over: (f, d, w) => d < -4.4 ? 'cdHusk+' : d > -2.6 && d < 2.6 && mod(d, 1.5) < 0.7 && mod(Math.atan2(w, f) * 5 / Math.PI, 1) < 0.45 ? 'cdTread@0' : null }, G, [-17, -17.6, s * 9.4], 1.9, 5.4, 1); B.cyl({ m: botEye(1), dim }, G, [-17, -23.05, s * 9.4], 1.2, 0.12, 1, 0.05);
+      // the yoke: an arm out to the drum's axle, and the ram that lifts it
+      B.hull({ m: 'cdPlate+', dim, over: (f, d, w, nf, nd, nw) => nw * s > 0.5 && Math.abs(d - f * 0.12) < 0.35 && Math.abs(f) < 3.2 ? 'cdPlate-' : null }, G, [[8.5, -9.4], [8.5, -5.6], [18, -3.8], [20.6, -4.6], [20.8, -7.2], [18.6, -8.2]], 0.95, 0.4, s * 15.3);
+      B.tube({ m: 'cdTread@4', dim }, [G([4, -11, s * 14.4]), G([9.6, -9.9, s * 14.9])], [0.95, 0.95]); B.tube({ m: 'cdHusk@4', dim }, [G([9.4, -10, s * 14.9]), G([15.4, -8, s * 15.2])], [0.5, 0.5]);
+      B.cyl({ m: 'cdHusk', dim, over: (f, d, w, nf, nd, nw) => { const q = hyp(f, d); return q < 0.6 ? 'cdHusk@4' : q > 1.05 && q < 1.6 && mod(Math.atan2(d, f) * 3 / Math.PI + 1, 1) < 0.34 ? 'cdHusk@4' : null; } }, F, [18.7, -6, s * 16.4], 2, 0.5);
+    }
+    // the drum: rings of teeth, each set a little round from the next
+    const D = [18.7, -6, 0], spin = go * Math.PI / 3, TW = 4.75;
+    const tooth = (f, d, w) => { const row = Math.floor(w / TW + 0.5), a = mod((Math.atan2(d, f) - spin) * 3 / Math.PI + (row % 2 ? 0.5 : 0), 1) - 0.5, v = (w / TW - row) * 2; return Math.max(0, 1.08 - hyp(a * 3.1, v * 1.15)); };
+    B.put({ m: 'cdHusk-', over: (f, d, w, nf, nd, nw) => { if (Math.abs(nw) > 0.8 && Math.abs(w) > 13.8) return hyp(f, d) < 3.2 ? 'cdTread@1' : 'cdHusk@2'; const r = hyp(f, d); return r > 6 ? 'cdHusk@4' : r > 4.8 ? 'cdHusk@3' : Math.abs(mod(w / TW, 1) - 0.5) < 0.07 ? 'cdHusk@0' : 'cdHusk@1'; } }, F, D, 17, (f, d, w) => Math.max(hyp(f, d) - 4.3 - Math.min(1, tooth(f, d, w)) * 3.4, Math.abs(w) - 14.2) * 0.42);
+    // the bridge: a raked slate block, a dark slit with something behind it, a ladder, a hatch and a mast
+    B.hull({ m: 'cdHusk', over: (f, d, w, nf, nd, nw) => {
+      if (d > -1.6 && d < -0.1 && (nf > 0.4 && Math.abs(w) < 4.9 || nw > 0.5 && f > 0.4 && f < 4.6)) return d > -1.15 && d < -0.55 && nf > 0.4 && Math.abs(w - A.scan * 2.4) < 1.5 ? botEye(3) : 'cdTread@0';
+      if (nw > 0.5) { if (f < -2.6 && f > -5.4) { const q = f + 4; return Math.abs(Math.abs(q) - 1.2) < 0.25 || (Math.abs(q) < 1.2 && mod(d, 1.5) < 0.5) ? 'cdHusk@4' : 'cdHusk-'; } return Math.abs(f + 1.6) < 0.22 ? 'cdHusk-' : hyp(f - 0.4, d - 2.2) < 0.45 ? 'cdHusk@4' : d > 2.6 ? 'cdHusk-' : null; }
+      return nd < -0.5 && Math.abs(f + 1) < 0.25 ? 'cdHusk-' : null; } }, G, [[-7.4, -12.2], [-7.4, -19.2], [-6.4, -20.2], [3, -20.2], [8.6, -13.8], [8.9, -12.2]], 6, 0.4);
+    B.cyl({ m: 'cdHusk+' }, G, [-3.6, -20.7, 2], 1.9, 0.5, 1); B.box({ m: 'cdTread+', over: (f, d, w, nf) => nf > 0.5 ? botEye(3) : null }, dinoFrame(G([1.2, -21, 2.8]), 0, A.look), [0, 0, 0], [1.2, 0.95, 1.1], 0.2);
+    B.tube({ m: 'cdHusk+' }, [G([0.2, -20, -3]), G([0.2, -28.4, -3])], [0.62, 0.5]); B.box({ m: 'cdHusk' }, G, [0.2, -25.3, -3], [0.4, 0.35, 2.1], 0.1); B.ball({ m: botEye([1, 2, 4, 3][A.f % 4]) }, G, [0.2, -29.4, -3], 1.2);
+    B.tube({ m: 'cdHusk@4' }, [G([-5.8, -20, 4.4]), G([-7, -25, 4.4]), G([-9.4, -28.6, 4.4])], [0.3, 0.24, 0.16]);
+    // the core: a red heart in a slate cage, lines of power down to the hull
+    const c = [-12.4, -19.2, 0], q = [3, 4, 3, 2][A.f % 4];
+    B.cyl({ m: 'cdHusk', over: (f, d, w, nf, nd) => nd > -0.5 && mod(Math.atan2(w, f) * 9 / Math.PI, 2) < 0.5 ? 'cdHusk@4' : null }, G, [-12.4, -14.2, 0], 6, 1.6, 1); B.cyl({ m: 'cdTread+' }, G, [-12.4, -16, 0], 4.9, 0.5, 1);
+    B.ball({ m: botEye(2), over: (f, d, w) => { const r = hyp(f + 0.9, d + 1, w - 3.3); return botEye(r < 1.5 ? Math.min(4, q + 1) : r < 3.1 ? q : Math.max(1, q - 1)); } }, G, c, 4.4);
+    for (const a of [0.35, 1.4, 2.45]) B.ring({ m: 'cdHusk+' }, dinoFrame(G(c), 0, a), [0, 0, 0], 5.3, 0.52); B.ring({ m: 'cdHusk+' }, G, c, 5.3, 0.48, 1); B.cyl({ m: 'cdHusk+' }, G, [-12.4, -24.6, 0], 1.7, 0.5, 1);
+    for (const w of [3.2, 5.2]) B.tube({ m: 'cdTread@4' }, [G([-8.6, -15, w]), G([-7.4, -17, w + 1.2]), G([-5.8, -13, 6.9])], [0.5, 0.5, 0.5]);
+    return [[...G([-12.4, -19.2, 2]), 11], [...G([15, -10, 8.5]), 6]];
+  },
 };
+// (an Infiltrator's fin: a blade off its back, leaning out)
+function botFin(B, F, s) { const q = [[-2.4, -1.3, 2], [-4.5, -3.4, 3.1], [-5.9, -3.5, 3.2], [-5.1, -0.9, 2.1]].map(([f, d, w]) => F([f, d, w * s])), S = dinoSolid(); S.sheet({ m: 'cdShade+', g: 1000 + B.parts.length, k: 0.05, dim: s < 0 ? 0.15 : 0 }, q, 0.24); B.parts.push(...S.parts); }
+
+// how each is seen: pixels to the unit, how far it turns to you and how far over it you look, its walk's frames and the
+// ground they cover (so no foot slides and no link slips), its shadow [its middle, half as wide]
+const BOT_LOOK = {
+  walker: { u: 2.45, yaw: 0.5, tilt: 0.16, n: 8, stride: 21.5, sh: [1, 12] }, runner: { u: 2.45, yaw: 0.5, tilt: 0.3, n: 8, stride: 13.8, sh: [0, 20] }, panzer: { u: 2.6, yaw: 0.42, tilt: 0.2, n: 4, stride: 5, sh: [1, 23] },
+  infiltrator: { u: 2.9, yaw: 0.42, tilt: 0.62, n: 4, sh: [-4, 17] }, sniper: { u: 2.45, yaw: 0.34, tilt: 0.16, n: 0, sh: [-4, 15] }, mega: { u: 2, yaw: 0.36, tilt: 0.2, n: 4, stride: 5.4, sh: [2, 50] },
+};
+// its poses: 'w0' on its walk, 's0' 's1' standing, 'l0' 'l1' looking at you, 'h0' hit
+const botPoses = (kind) => ['s0', ...Array.from({ length: BOT_LOOK[kind].n }, (_, k) => 'w' + k), 's1', 'l0', 'l1', ...(kind === 'sniper' || kind === 'mega' ? [] : ['h0'])];
+function* botSteps(kind, pose) {
+  const V = BOT_LOOK[kind], f = +pose[1], how = pose[0], B = botSolid();
+  const lamps = BOT_RIGS[kind](B, { p: how === 'w' && V.n ? f / V.n : null, f: how === 'w' ? f : f * 3, b: how === 's' || how === 'l' ? f : 0, look: how === 'l' ? 1 : 0, scan: how === 's' ? [0.9, -0.9][f] : how === 'l' ? 0 : 0.4, hit: how === 'h' });
+  const D0 = dinoCam(V.u, V.yaw, 0, 0, V.tilt); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const p of B.parts) { const [x, y] = D0.at(p.c), r = (p.R + 0.6) * V.u * 1.06; x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); }
+  const ox = Math.ceil(-x0) + 2, oy = Math.ceil(-y0) + 2, W = ox + Math.ceil(x1) + 2, H = oy + Math.ceil(y1) + 2, D = dinoCam(V.u, V.yaw, ox, oy, V.tilt);
+  const G = yield* dinoTraceSteps(B.parts, D, W, H);
+  return botPaint(G, D, B.parts, lamps);
+}
+// THE PAINT: each material's five steps by the light over your left shoulder, a lip of light along an edge, a dark line
+// where one piece passes in front of another, and the red of its own eyes on the metal round them (`lamps`: [x, y, z, how far])
+function botPaint(G, D, parts, lamps) {
+  const { W, H } = G, zat = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1e9 : G.z[y * W + x]), out = Array(W * H).fill(null), lit = [], HOT = '#a81c26';
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, k = G.part[i]; if (k < 0) continue;
+    const P = parts[k], z = G.z[i], mx = G.q[i * 3], my = G.q[i * 3 + 1], mz = G.q[i * 3 + 2], nx = G.n[i * 3], ny = G.n[i * 3 + 1], nz = G.n[i * 3 + 2];
+    let key = null;
+    if (P.over) { if (P.F) { const a = P.F.inv(mx, my, mz), b = P.F.inv(mx + nx, my + ny, mz + nz); key = P.over(a[0] - P.at[0], a[1] - P.at[1], a[2] - P.at[2], b[0] - a[0], b[1] - a[1], b[2] - a[2]); } else key = P.over(mx, my, mz, nx, ny, nz); }
+    const M = MATS[matId(key || P.m)], R = RAMP[M.ramp];
+    if (M.emit) { out[i] = R[M.idx]; lit.push(i, M.emit); continue; }
+    const sx = nx * D.c - nz * D.s, sz = nx * D.s + nz * D.c, slope = Math.min(6, Math.sqrt(1 - Math.min(1, sz * sz)) / Math.max(0.05, sz)) / D.u * 1.5;
+    let v = -0.3 * sx - 0.78 * ny + 0.52 * sz, hang = 0;
+    for (let j = 1; j <= 3; j++) if (zat(x, y - j) > z + 0.8 + slope * j) { hang = j; break; }
+    if (hang) v -= 0.46 - hang * 0.08;
+    if (P.dim) v = v * 0.8 - P.dim;
+    let t = v > 0.9 ? 4 : v > 0.42 ? 3 : v > 0 ? 2 : v > -0.4 ? 1 : 0;
+    if (M.idx >= 0) t = Math.max(0, M.idx - (v < 0 ? 1 : 0) - (P.dim ? 1 : 0)); else {
+      t = Math.max(0, Math.min(4, t + M.shift));
+      if (!P.dim && ny < -0.1 && zat(x, y - 1) < z - 0.5 - slope) t = Math.min(4, t + 1);
+    }
+    let gap = 0; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = zat(x + a, y + b); if (q > z) gap = Math.max(gap, q - z - slope + (parts[G.part[(y + b) * W + x + a]].g !== P.g ? 0.4 : 0)); }
+    let c = gap > 1.3 ? mix(R[0], K, 0.7) : gap > 0.7 ? R[0] : R[t];
+    if (gap <= 1.3) { let hot = 0; for (const [lx, ly, lz, r] of lamps) { const a = lx - mx, b = ly - my, e = lz - mz, l = hyp(a, b, e); if (l < r) hot = Math.max(hot, (1 - l / r) * Math.max(0, (nx * a + ny * b + nz * e) / (l || 1))); } if (hot > 0.16) c = mix(c, HOT, hot > 0.36 ? 0.55 : 0.32); }
+    out[i] = c;
+  }
+  let x0 = W, x1 = 0, y0 = H, y1 = 0; for (let i = 0; i < W * H; i++) if (out[i]) { const x = i % W, y = (i / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  x0--; y0--; x1++; y1++;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, px = new Uint8ClampedArray(w * h * 4), on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && out[y * W + x], glow = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = x + x0, Y = y + y0, c = on(X, Y) || (on(X - 1, Y) || on(X + 1, Y) || on(X, Y - 1) || on(X, Y + 1) ? K : null); if (!c) continue; const n = hexInt(c), j = (y * w + x) * 4; px[j] = n >> 16; px[j + 1] = (n >> 8) & 255; px[j + 2] = n & 255; px[j + 3] = 255; }
+  for (let k = 0; k < lit.length; k += 2) glow.push((((lit[k] / W) | 0) - y0) * w + lit[k] % W - x0, lit[k + 1]);
+  return spriteOf(w, h, D.ox - x0, D.oy - y0, px, glow);
+}
 const KIT_AT = {
   server: { name: 'Server', small: 'CyberDefense', sub: 'Carries the Base’s light out into the Void.' },
   turret: { name: 'Turret', small: 'CyberDefense', sub: 'Keeps the bots out of the light.' },
@@ -5641,12 +5896,12 @@ const VOID_X = 480, VOID_KIT = [
   ['tree', 366, -40], ['tree', 596, -39], ['server', 616, -7], ['shards', 690, -18], ['rock2', 730, -40], ['missiles', 764, -8], ['scrub', 812, -42], ['rock', 896, -40], ['spire2', 922, -39], ['spire', 940, -36],
   ['rock', 24, 100], ['scrub', 170, 101], ['shards', 372, 109], ['rock2', 590, 104], ['scrub', 714, 100], ['rock', 912, 101],
 ].map(([kind, x, d, flip], k) => ({ kind, flip: !!flip, k, P: KIT_AT[kind], ...spotted('void', x, d) }));
-const VOIDSPR = {};                           // their sprites, a bot's by its frame ('walker0')
+const VOIDSPR = {};                           // their sprites, a bot's by its pose ('walkerw0')
 // the two that guard it, where a shot leaves them (x, z) and how far a bot dares come
 const GUARDS = [{ x: 196, m: -37, z: 25, kind: 'gun', cd: 2 }, { x: 764, m: 18, z: 46, kind: 'dart', cd: 4 }];
 // a bot's beat, `a` to `b` along the section, and the guard it has to get past: [kind, a, b, depth, how fast, guard]
-const VBOTS = [['mega', 96, 124, -39, 2.5, -1], ['walker', 84, 146, -18, 9, 0], ['runner', 88, 150, -7, 24, 0], ['panzer', 812, 862, -20, 6, 1], ['infiltrator', 800, 890, -38, 15, 1], ['sniper', 888, 888, -17, 0, -1], ['runner', 804, 872, -6, 22, 1]]
-  .map(([kind, a, b, d, sp, g], k) => ({ kind, a, b, d, sp, g, k, x: a + hash(k, 1, 264) * (b - a), dir: a > VOID_X ? -1 : 1, wait: hash(k, 3, 264) * 3, hit: 0, flee: false }));
+const VBOTS = [['mega', 70, 88, -39, 2.5, -1], ['walker', 92, 152, -5, 9, 0], ['runner', 84, 134, -22, 24, 0], ['panzer', 818, 840, -18, 6, 1], ['infiltrator', 800, 846, -38, 15, 1], ['sniper', 884, 884, -33, 0, -1], ['runner', 852, 898, -4, 22, 1]]
+  .map(([kind, a, b, d, sp, g], k) => ({ kind, a, b, d, sp, g, k, x: a + hash(k, 1, 264) * (b - a), dir: a > VOID_X ? -1 : 1, wait: hash(k, 3, 264) * 3, hit: 0, flee: false, gone: hash(k, 5, 264) * 20 }));
 const voidX = (x) => SECT.void.x0 + x;
 // how much of what you see is the Void, 0 to 1: the rest of its dark goes by this
 function voidness() {
@@ -5667,7 +5922,7 @@ function stepVoid(dt) {
     if (b.hit > 0) b.hit -= dt;
     if (b.wait > 0) { b.wait -= dt; continue; }
     if (!b.sp) continue;
-    b.x += b.dir * b.sp * (b.flee ? 3.4 : 1) * dt;
+    { const go = b.sp * (b.flee ? 3.4 : 1) * dt; b.x += b.dir * go; b.gone += go; }
     const west = b.g === 0, G = GUARDS[b.g], in0 = G && (west ? b.x > b.b : b.x < b.a);
     if (b.x <= b.b && b.x >= b.a) { if (!b.flee && Math.random() < dt / 9) b.wait = 0.6 + Math.random() * 1.4; continue; }
     b.x = Math.max(b.a, Math.min(b.b, b.x)); b.flee = false;
@@ -5771,14 +6026,17 @@ function voidPools(P) {
   P.push([V + VOID_X - 2, 12, 84, '#4a3c64'], [V + VOID_X, 4, 150, '#2a2430']);
   for (const x of [344, 616]) P.push([V + x, 6, 34, '#1c4256']);
   for (const [x, d, w] of VPOOLS) P.push([V + x, d + 2, w * 1.5, '#1f5230']);
+  for (const b of VBOTS) { const r = b.kind === 'mega' ? 58 : b.kind === 'panzer' ? 34 : b.kind === 'infiltrator' ? 22 : 0; if (r) P.push([V + b.x - (r > 50 ? b.dir * 18 : 0), b.d + 2, r, r > 30 ? '#3c1014' : '#6a1a1e']); }      // (red off a bot's core, or its jet)
 }
 function voidItems(add, vis) {
   for (const k of VOID_KIT) { const s = VOIDSPR[k.kind]; if (s && vis(k.u, k.v, s)) add({ kind: 'kit', q: k, P: k.P, s, u: k.u, v: k.v, flip: k.flip }); }
   for (const b of VBOTS) {
-    const moving = b.wait <= 0 && b.sp && !reduce, fast = b.flee ? 2.4 : 1, rate = { runner: 9, infiltrator: 8, mega: 2.4, panzer: 5 }[b.kind] || 4, p = onSt(voidX(b.x), b.d);
-    const f = moving || b.kind === 'infiltrator' ? Math.floor((reduce ? 0 : t) * rate * fast + b.k) % 2 : b.kind === 'mega' || b.kind === 'panzer' ? (reduce ? 1 : Math.floor(t * 1.3) % 2) : 0;
-    const s = VOIDSPR[b.kind + f], z = b.kind === 'infiltrator' ? 9 + (reduce ? 0 : Math.round(Math.sin(t * 2.1 + b.k) * 1.6)) : 0;
-    if (s && vis(p.u, p.v, s, z)) add({ kind: 'vbot', b, P: BOT_AT[b.kind], s, u: p.u, v: p.v, z, flip: b.dir < 0, bob: moving && b.kind === 'walker' && f });
+    const V = BOT_LOOK[b.kind], air = b.kind === 'infiltrator', moving = b.wait <= 0 && b.sp && !reduce, p = onSt(voidX(b.x), b.d);
+    // hit, on its way by the ground it has covered (a jet by the clock), or standing: turned to you if you are near
+    const near = !reduce && Math.abs(xOf(player) - voidX(b.x)) < 74, beat = reduce ? 0 : Math.floor(t * (air ? 9 : 1.1) + b.k * 0.37) % 2;
+    const pose = reduce ? 's0' : b.hit > 0.24 ? 'h0' : moving && !air ? 'w' + Math.floor(mod(b.gone / V.stride, 1) * V.n) : near && !moving ? 'l' + beat : air ? 'w' + Math.floor(t * 11 + b.k) % V.n : 's' + beat;
+    const s = VOIDSPR[b.kind + pose] || VOIDSPR[b.kind + 's0'], z = air ? 26 + (reduce ? 0 : Math.round(Math.sin(t * 2.1 + b.k) * 1.6)) : 0;
+    if (s && vis(p.u, p.v, s, z)) add({ kind: 'vbot', b, P: BOT_AT[b.kind], s, u: p.u, v: p.v, z, flip: b.dir < 0 });
   }
 }
 // laid over what stands there: a server's LEDs each to its own beat, the rig's level, a spark off a bot that was hit
@@ -5810,7 +6068,7 @@ function drawVoid(glowing) {
     for (let k = 0; k < 3; k++) { const n = Math.floor(t * 1.7 + k * 0.4), x = (hash(k, n, 288 + i) - 0.5) * 2, d = (hash(k, n, 291 + i) - 0.5) * 2; if (x * x + d * d < 0.6) { const c = scrS(voidX(p[0] + x * p[2]), p[1] + d * p[3]); put(c.x, c.y, 2, 1, '#ecfdec'); } } });
   for (const G of GUARDS) {
     const S = G.shot; if (!S) continue;
-    const a = scrS(voidX(G.x) + G.m, -7, G.z), b = S.b, e = scrS(voidX(b.x), b.d, b.kind === 'infiltrator' ? 18 : b.kind === 'walker' ? 26 : 12), q = Math.min(1, S.q);
+    const a = scrS(voidX(G.x) + G.m, -7, G.z), b = S.b, e = scrS(voidX(b.x), b.d, b.kind === 'infiltrator' ? 37 : b.kind === 'walker' ? 34 : b.kind === 'panzer' ? 20 : 12), q = Math.min(1, S.q);
     if (G.kind === 'gun') {
       if (S.q < 0.5) { put(a.x - 3, a.y - 1, 4, 3, '#c4a6ff'); put(a.x - 2, a.y, 3, 1, '#ffffff'); }
       if (S.q < 1) for (let k = 0; k < 7; k++) { const u = q - k * 0.03; if (u > 0) put(a.x + (e.x - a.x) * u, a.y + (e.y - a.y) * u, 2, 1, k < 2 ? '#ffffff' : '#9b6ef0', 1 - k / 8); }
@@ -7684,7 +7942,8 @@ function drawTown() {
     lotsNow.forEach((l, li) => { if (SPR.towers[li]) shade(l.L.x, 2, towerW(l.L) / 2 + 2, 4); });
     shade(HANGAR.x, 1, HANGAR_W + 4, 3); shade(CTRL.x, 0, 24, 3); shade(SUNDIAL.x, 3, SUN_R, 4); shade(SUGGEST_AT.x, 5, 15, 2); shade(COMMONS_AT.x, 4, 42, 5);
     for (const M of [DECOR, WILD]) for (const [u, v, k] of M) { const P = PLANTS_O[k]; if (P && inX(u - v, P.r)) shade(u - v, (u + v) / 2, TREES.has(k) ? P.r * 0.62 : P.r * 0.7, TREES.has(k) ? 3 : 1); }
-    if (inVoid) { ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#050305'; for (const k of VOID_KIT) if (k.kind !== 'shards' && VOIDSPR[k.kind]) shade(k.x, k.d + 1, VOID_MODELS[k.kind][1] * 0.86, 2); ctx.restore(); }
+    if (inVoid) { ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#050305'; for (const k of VOID_KIT) if (k.kind !== 'shards' && VOIDSPR[k.kind]) shade(k.x, k.d + 1, VOID_MODELS[k.kind][1] * 0.86, 2);
+      for (const b of VBOTS) { const [m, w] = BOT_LOOK[b.kind].sh; shade(voidX(b.x) + (b.dir < 0 ? -m : m), b.d, w, b.kind === 'mega' ? 4 : 2); } ctx.restore(); }
     if (FL && FL.z < 60) { ctx.globalAlpha *= 1 - FL.z / 60; shade(FL.x, LANE_D + 2, 50, 2); }
   }
   ctx.globalAlpha = 1;
@@ -7856,7 +8115,6 @@ function drawItem(it, L, beat, glows, glowing) {
     if (it.kind === 'me') { ctx.fillStyle = 'rgba(0,201,206,0.6)'; ctx.fillRect(c.x - 12, fy - 1, 24, 1); ctx.fillRect(c.x - 9, fy, 18, 1); ctx.fillRect(c.x - 9, fy - 2, 18, 1); ctx.fillRect(c.x - 5, fy + 1, 10, 1); ctx.fillRect(c.x - 5, fy - 3, 10, 1); }
   }
   if (it.kind === 'kin') drawKinShadow(it);
-  if (it.kind === 'vbot') { const g = scr(it.u, it.v), w = Math.round(s.width * (it.z ? 0.3 : 0.4)); ctx.fillStyle = 'rgba(4,2,4,0.42)'; ctx.fillRect(g.x - w, g.y - 1, w * 2, 2); ctx.fillRect(g.x - w + 3, g.y - 2, w * 2 - 6, 4); }
   ctx.globalAlpha = a;
   if (it.flip) { ctx.save(); ctx.translate(c.x, 0); ctx.scale(-1, 1); ctx.drawImage(s, -s.ax, y); ctx.restore(); }
   else if (it.kind === 'tree' && !reduce) {
@@ -18431,7 +18689,9 @@ function dinoCam(u, turn, ox = 0, oy = 0, tilt = DINO_TILT) {
   return { u, c, s, ox, oy, tilt, at, xy: (q) => at(q).slice(0, 2) };
 }
 // the box the parts reach on screen, near enough (each part's round bound, cut by the traced ink later)
-function dinoTrace(parts, D, W, H) {
+function dinoTrace(parts, D, W, H) { const g = dinoTraceSteps(parts, D, W, H); let r; while (!(r = g.next()).done); return r.value; }
+// (the same a few rows at a time, for a job: the Void's bots, `botSteps`)
+function* dinoTraceSteps(parts, D, W, H) {
   const N = W * H, G = { W, H, z: new Float32Array(N).fill(-1e9), part: new Int16Array(N).fill(-1), n: new Float32Array(N * 3), q: new Float32Array(N * 3) };
   const { u, c, s, ox, oy, tilt } = D, step = 1 / Math.hypot(1, tilt), wide = Math.max(1.03, 1 / step);
   const Q = parts.map((p, i) => { const [X, Y, Z] = D.at(p.c), r = (p.R + 0.5) * wide * u; return { p, i, X, Y, Z, r, r2: r * r }; }).sort((a, b) => a.p.g - b.p.g || a.i - b.i);
@@ -18449,7 +18709,7 @@ function dinoTrace(parts, D, W, H) {
     if (d < best) { best = d; hit = who; }
     return best;
   };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  for (let y = 0; y < H; y++) { if (y % 4 === 3) yield; for (let x = 0; x < W; x++) {
     near.length = 0; let z1 = -1e9, z0 = 1e9;
     for (const q of Q) { const dx = x - q.X, dy = y - q.Y; if (dx * dx + dy * dy < q.r2) { near.push(q); z1 = Math.max(z1, q.Z + q.p.R + 0.4); z0 = Math.min(z0, q.Z - q.p.R - 0.4); } }
     if (!near.length) continue;
@@ -18465,7 +18725,7 @@ function dinoTrace(parts, D, W, H) {
     G.z[i] = Z; G.part[i] = hit; const keep = hit;
     const d1 = dist(mx + e, my - e, mz - e), d2 = dist(mx - e, my - e, mz + e), d3 = dist(mx - e, my + e, mz - e), d4 = dist(mx + e, my + e, mz + e), gx = d1 - d2 - d3 + d4, gy = d3 + d4 - d1 - d2, gz = d2 + d4 - d1 - d3, l = Math.hypot(gx, gy, gz) || 1;
     hit = keep; G.n[i * 3] = gx / l; G.n[i * 3 + 1] = gy / l; G.n[i * 3 + 2] = gz / l; G.q[i * 3] = mx; G.q[i * 3 + 1] = my; G.q[i * 3 + 2] = mz;
-  }
+  } }
   return G;
 }
 
@@ -22347,7 +22607,7 @@ if (DEV) window.TC = {
   go: (x, d, face) => { Object.assign(player, onSt(x, d)); if (face) player.face = face; cam.free = false; Object.assign(secCam, { S: null, q: 1, dir: 0, ahead: 0 }); setTitle(); const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
-  jobsLeft: () => jobs.length, VOIDSPR, VBOTS, GUARDS, VOID_KIT, voidness, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, SECTIONS, SHOP, STOCK, goStore, showGood, takeGood, onSt, secCam, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, towerModel, towerSteps, FRONTS, MODELS, placeBox, frontSteps, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlO, hangarM, sundialO, suggestO, GC, windowArt, paneAt, PANE_W, PANE_H,
+  jobsLeft: () => jobs.length, VOIDSPR, botPoses, botSteps, VBOTS, GUARDS, VOID_KIT, voidness, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, SECTIONS, SHOP, STOCK, goStore, showGood, takeGood, onSt, secCam, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, towerModel, towerSteps, FRONTS, MODELS, placeBox, frontSteps, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlO, hangarM, sundialO, suggestO, GC, windowArt, paneAt, PANE_W, PANE_H,
   roomMini, goHome: () => goHome(), goCity: () => goCity(), openMaker, tryOn, play, saveMaker, seedWalkers, NODES, home: () => home,
   kmTest: (sp, fm) => { kmSet('species', sp); kmSet('form', fm); },   // the maker's sweep: a species and form, as picked
   kinSpr, kinPixels, KIN_SPECIES, KIN_FAMILIES, kinRigOf, cleanKin, freshKin, kinsNow, openKinMaker, kinCharmShot, tapKin, kinTreat, kinZoomies, myKin: () => myKinF, setKin: (K) => { home.kin = cleanKinHome(K); keepHome(); setDock(); },

@@ -86,7 +86,7 @@ those somewhere". So CyberDefense's ground is a section of its own, **the Void**
   dishes, the lattice tower and its purple beacon, the hut, a fence gone to ivy. It was the town's pearl and teal from
   2026-12-03. Still the city's own copy of a look, never shared code. It names its `boxes`: move a piece and move its box.
 - **What stands round it** is `VOID_KIT` ([what, along, how deep]): two servers, a turret, missiles, a Refinery on its pool,
-  Lithium, split rock, old trees. Each has a card (`KIT_AT`). Models are `VOID_MODELS`, the bots `BOT_MODELS`, two frames each.
+  Lithium, split rock, old trees. Each has a card (`KIT_AT`). Models are `VOID_MODELS`, the bots `BOT_RIGS` (below).
 - **The bots** (`VBOTS`, `stepVoid`): the Megapanzer, a Drone, Runners, a Panzer, an Infiltrator and a Sniper, each on its own
   beat out of the light. One that puts a foot in it is shot at, sparks and runs. **They never come near a Mini**, nobody wins,
   nothing is counted, and under Reduce Motion they stand. Red eyes open and shut out on the crags (`FAR_EYES`).
@@ -95,6 +95,29 @@ those somewhere". So CyberDefense's ground is a section of its own, **the Void**
 - **The Red Rocks keep everything else**, and the arch came up to the street where the Base stood (`archO`, after Delicate
   Arch, with a card, `ARCH_AT`), with two hoodoos and a balanced rock (`pillarO`) in a `mesa` ramp. The far arch is a butte now
   (`ROCKS`). The hawk still circles there.
+
+### The bots, sculpted (2027-01-01)
+
+Zoe: "redesign all the bots on mini city cyberdef to be more detailed versions of the game and make them more detailed like
+minis". They were the game's own few boxes blown up, two frames each.
+
+- **Each is a solid**, traced a pixel at a time as the sculpted Kin are (`botSolid` over `dinoSolid`, `dinoTraceSteps`), then
+  painted in the game's ramps by `botPaint`: five steps of light, a bright lip on an edge, a dark line where one piece passes
+  another, and the red of its own eyes on the metal round them (`lamps`).
+- **Still the game's five and its boss**, told apart by outline: the Drone (visor, plated shoulders, hands), the Runner (three
+  shell plates, six legs, a row of eyes), the Panzer (its core in a cage, warning stripes, road wheels), the Infiltrator
+  (a stealth wedge on a red jet), the Sniper (on one knee under a mantle), the Megapanzer (toothed drum, bridge, one
+  skirt plate lost). The game's second boss, the Borer, is not in the city.
+- **A rig is a row in `BOT_RIGS`**, in the game's own units, posed by `A`. How it is seen is `BOT_LOOK`; `stride` is the
+  ground its walk covers, so **a walk goes by distance (`b.gone`), never the clock**, and no foot slides. A tread moves one link
+  over its frames: `go` is 0 to 1, or the links stand still.
+- **Poses** (`botPoses`): `w0` on walking, `s0` `s1` standing, `l0` `l1` looking at you (within 74 along the street),
+  `h0` hit. `s0` is made first, so there is always something to draw. Under Reduce Motion it is all there is.
+- **Their shadows go on the ground layer** with everyone's. On the items layer the night wash turned them into pale bars.
+- **Each has its own stretch** in `VBOTS`. Two in the same slate, one before the other, lose both outlines.
+
+Checked headless: every pose drawn, a tap on each opens its card, a hit, Reduce Motion, and 1,250 Kin drawings the same
+pixel for pixel (they share the tracer). All 56 sprites take about 0.8 s on a Mac, in slices, once, then kept. Not timed on a phone.
 
 ## The places, from the name in the bar (2027-01-01)
 
