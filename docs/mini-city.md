@@ -14,7 +14,8 @@ Zoe's order, west to east: the Shore, Town Square, Gallery Row, Main Street, the
   `kind`, never its place in the row. The birds' ways over the country end at the woods, as before.
 - **The Wilds are the far side of the Airfield** (Zoe, the same day: "fold the wilds into the airfield as the last part of the
   map, then put the void after"). One section, 2080 wide, with two grounds: `LANDS` is the street by what is underfoot, and
-  only the ground asks it (`landAt`). Everything else asks `sectAt`, and there is no Wilds to walk to, name or be paid for.
+  only the ground asks it (`landAt`). Everything else asks `sectAt`, so the bar says the Airfield there and it pays no coins of its own.
+  **The Wilds is a place in the list**, under the Airfield (`WILDS_AT`, Zoe: "wilds can still be on map tho"), by the tarn.
   `SECT.wilds` is still where the woods, the tarn and the animals are placed, every one of them kept. The places list sets you
   down at a section's `mid` where it has one (between the terminal and the Sunbird), else its middle.
 - Kept spots have a new number again (`triacity.pos5`, the card's `flat: 4`).

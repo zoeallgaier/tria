@@ -4871,6 +4871,8 @@ const SUNDIAL = spotted('square', 790, 2, { name: 'The Sundial', small: 'Todayâ€
   go: [['daily', 'Todayâ€™s daily']], ink: '#c99a2e' });
 const SUGGEST_AT = spotted('square', 846, 2, { name: 'The Suggestion Box', small: 'Suggest a daily', sub: 'Ask something everyone could answer.',
   go: [['suggest', 'Suggest a daily']] });
+// (no door and no card: the woods past the airfield, a row in the places list that sets you down by the tarn)
+const WILDS_AT = spotted('wilds', 590, 20, { name: 'The Wilds', small: 'Woods and animals' });
 const FLIGHT_AT = { name: 'The Sunbird', small: 'A solar plane', sub: 'It flies in and out all day. Place takes are in the airport.', go: [['places', 'See places']] };
 const MEADOW_AT = { name: 'The Wind Turbines', small: 'Out on the airfield', sub: 'They power Mini City, along with the sun.' };
 const GATE = spotted('commons', 130, 0, {}), CTRL = spotted('airfield', 122, -2, {}), HANGAR = spotted('airfield', 228, -1, {});
@@ -9617,7 +9619,7 @@ const spotIcon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SPOT_ICO
 const travelBox = $('#travel'), whereBtn = $('#where');
 const travelWaits = ['#back', '#tops', '.purse-row', '#depts', '#kinTip', '#here', '#stage', '#pad', '#plates'].map($);
 let travelling = false, travelOff = 0, travelKeyed = false;
-const spotsIn = (S) => [...LOTS, ...PLACES, SUNDIAL, SUGGEST_AT, COMMONS_AT].filter(P => P.x >= S.x0 && P.x < S.x1).sort((a, b) => a.x - b.x);
+const spotsIn = (S) => [...LOTS, ...PLACES, SUNDIAL, SUGGEST_AT, COMMONS_AT, WILDS_AT].filter(P => P.x >= S.x0 && P.x < S.x1).sort((a, b) => a.x - b.x);
 function travelRow(o, small, here, go, sect) {
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.className = sect ? 'tv tv-sect' : 'tv'; if (here) b.setAttribute('aria-current', 'location');
