@@ -5518,7 +5518,7 @@ function painter(W, H) {
       else if (rt < r) c = tone(c, -0.1);
       out[y * W + x] = c;
     }
-    return { W, H, px: out };
+    return { W, H, px: out, reg };
   };
   return { W, H, col, reg, put, ell, line, path, poly, inPoly, tint, done };
 }
@@ -9898,7 +9898,7 @@ const ART = {
 };
 for (const [k, [n, w, h, fn]] of Object.entries(ART)) good('a.' + k, n, 'art', 'wall', [w + 4, 0, h + 4], ['Picture', 'fab', ''], ['Frame', 'wood', '#c99c62'], null, { flat: (A, B) => flatSpr(w + 4, h + 4, (x, y) => { const a = x - 2, b = y - 2, out = a < 0 || b < 0 || a >= w || b >= h; if (!out) return fn(a, b, A); return x === 0 || y === 0 ? tone(B, 0.3) : x === w + 3 || y === h + 3 ? tone(B, -0.34) : B; }), up: 44 });
 good('portrait', 'Your portrait', 'art', 'wall', [30, 0, 32], ['Backdrop', 'fab', ''], ['Frame', 'wood', '#d8ac48'], null, { who: 'mini', up: 45, flat: (A, B) => flatSpr(30, 32, (x, y) => { const q = rrIn(x + 0.5, y + 0.5, 15, 16, 15, 16, 9); return q <= 0 ? null : q > 3 ? (y > 24 ? tone(A, -0.14) : hyp(x - 10, y - 9) < 5 ? tone(A, 0.4) : tone(A, 0.24)) : q > 2 ? tone(B, -0.34) : q > 1 ? B : tone(B, 0.34); }) });
-good('kinpic', 'Kin portrait', 'art', 'wall', [34, 0, 32], ['Backdrop', 'fab', '#9cc3ea'], ['Frame', 'wood', '#7d5233'], null, { who: 'kin', up: 45, flat: (A, B) => flatSpr(34, 32, (x, y) => { const q = Math.min(x, y, 33 - x, 31 - y); return q > 2 ? (y > 24 ? tone(A, -0.14) : tone(A, 0.16)) : q > 1 ? tone(B, -0.34) : q ? B : tone(B, 0.34); }) });
+good('kinpic', 'Kin portrait', 'art', 'wall', [34, 0, 32], ['Backdrop', 'fab', '#9cc3ea'], ['Frame', 'wood', '#7d5233'], null, { who: 'kin', glass: [4, 4, 28, 26], up: 45, flat: (A, B) => flatSpr(34, 32, (x, y) => { const q = Math.min(x, y, 33 - x, 31 - y); return q > 2 ? (y > 24 ? tone(A, -0.14) : tone(A, 0.16)) : q > 1 ? tone(B, -0.34) : q ? B : tone(B, 0.34); }) });
 good('mirror', 'Arched mirror', 'art', 'wall', [24, 0, 40], ['Frame', 'metal', '#d8ac48'], null, null, { up: 40, flat: (A) => flatSpr(24, 40, (x, y) => { const q = y < 12 ? 12 - hyp(x - 11.5, y - 12) : Math.min(x + 0.5, 23.5 - x, 39.5 - y); return q <= 0 ? null : q < 1.3 ? tone(A, 0.3) : q < 2.4 ? tone(A, -0.1) : mod(x * 1.2 + y, 30) < 4 ? '#ffffff' : mod(x * 1.2 + y, 30) < 7 ? '#d8f0f4' : '#a8d4de'; }) });
 good('sun', 'Sun mirror', 'art', 'wall', [30, 0, 30], ['Rays', 'metal', '#d8ac48'], null, null, { up: 46, flat: (A) => flatSpr(30, 30, (x, y) => { const X = x - 14.5, Y = y - 14.5, r = hyp(X, Y), a = mod(Math.atan2(Y, X), Math.PI / 6) - Math.PI / 12; return r < 6.4 ? (mod(X + Y, 11) < 2.4 ? '#ffffff' : '#b8dce4') : r < 8.4 ? A : r < 14.8 && Math.abs(a) * r < 1.9 - (r - 8) * 0.15 ? (a < 0 ? tone(A, 0.3) : tone(A, -0.2)) : null; }) });
 good('clock', 'Clock', 'art', 'wall', [20, 0, 20], ['Rim', 'metal', '#d8ac48'], ['Face', 'fab', '#f1efe9'], null, { up: 50, flat: (A, B) => flatSpr(20, 20, (x, y) => { const X = x - 9.5, Y = y - 9.5, r = hyp(X, Y); return r > 10 ? null : r > 8 ? (Y < 0 ? tone(A, 0.2) : A) : !LESS && (seg(X, Y, 0, 0, -3, -3.4) < 0.7 || seg(X, Y, 0, 0, 4, -3) < 0.6 || r < 1) ? '#222328' : r > 6.2 && (Math.abs(X) < 0.6 || Math.abs(Y) < 0.6) ? tone(B, -0.5) : B; }) });
@@ -11346,10 +11346,21 @@ function framed(g, s, p, fr, spots) {
     g.save(); g.beginPath(); g.rect(p.x + x, p.y + y, w, h); g.clip(); g.drawImage(s, B.x, B.y, B.w, shown, Math.round(p.x + x + w / 2 - B.w / 2), p.y + y + top, B.w, shown); g.restore();
   }
 }
-const whoIn = (g, who) => !g.who ? null : g.who === 'mini' ? who.mini && charmSpr(who.mini) : who.kin && kinSpr(who.kin, 'f-sit', false);
+// A KIN SITS FOR ITS PORTRAIT (2027-01-01, Zoe: "kin portrait is bugged on larger kin"): one that fits the glass is in it
+// whole, on the floor of it; a bigger one is its head and what shows round it, out to the frame. Its head is found on its
+// own picture (`kinHead`), never taken for the middle of it: a long animal's middle is its back, a Brachiosaurus's only sky
+function kinFramed(g, k, [gx, gy, gw, gh]) {
+  const s = kinSpr(k, KIN_SITS, false), B = s.ink0 ||= inkBox(s), F = kinHead(k), within = (v, a, b) => Math.max(a, Math.min(b, v));
+  // across: its head in the middle, but never more than a little air past its nose or its tail
+  const x = B.w <= gw ? B.x - ((gw - B.w + 1) >> 1) : within(Math.round(F.x + F.w / 2 - gw / 2), B.x - 2, B.x + B.w + 2 - gw);
+  // and down: from just over its ears or its crest, as long as its chin is in
+  const y = B.h < gh ? B.y + B.h - Math.max(gh - 2, B.h + 1) : Math.max(F.top - 2, F.y + F.h + 1 - gh);
+  g.save(); g.beginPath(); g.rect(gx, gy, gw, gh); g.clip(); g.drawImage(s, gx - x, gy - y); g.restore();
+}
 function dressed(s, k, who) {
-  const q = GOODS[k], m = whoIn(q, who); if (!m) return s;
-  const c = canvasOf(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0); framed(g, m, { x: 0, y: 0 }, s, q.spots);
+  const q = GOODS[k], m = q.who && who[q.who]; if (!m) return s;
+  const c = canvasOf(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0);
+  if (q.who === 'kin') kinFramed(g, m, q.glass); else framed(g, charmSpr(m), { x: 0, y: 0 }, s, q.spots);
   return Object.assign(c, { ax: s.ax, ay: s.ay, alpha: s.alpha, glow: s.glow });
 }
 /* —— WHAT MOVES IN A HOME (2027-01-01, Zoe: "do a comprehensive microanimations sweep: a bunch of cute fun ones you feel
@@ -18204,6 +18215,19 @@ function kinSpr(k, pose, flip) {
 }
 // the pose a Kin is shown in, sitting for you: a quad faces you, a swimmer swims
 const kinRest = (k) => (kinPlan(k) === 'float' ? 's-swim0' : 'f-sit');
+// where a Kin's head is on its picture as it sits for a portrait (`kinFramed`), and `top`, the highest of it over its head,
+// ears and crest and all. A swimmer side on is all one piece, so its head is the end it looks out of
+const KIN_SITS = 'f-sit', KIN_HEAD = new Map();
+function kinHead(k) {
+  const key = kinKey(k); let o = KIN_HEAD.get(key); if (o) return o;
+  const { W, reg } = kinPixels(k, KIN_SITS), s = kinSpr(k, KIN_SITS, false), B = inkBox(s); let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  // (the sprite has its outline round it, so everything is one in)
+  if (kinRigOf(k) !== 'float' || kinSculpted(k)) reg.forEach((r, i) => { if (r !== KR.head) return; const x = i % W + 1, y = ((i / W) | 0) + 1; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  o = x1 < 0 ? { x: B.x + B.w - 8, y: B.y, w: 8, h: B.h } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  o.top = o.y; for (let y = B.y; y < o.y && o.top === o.y; y++) for (let x = o.x; x < o.x + o.w; x++) if (s.alpha[y * s.width + x]) { o.top = y; break; }
+  if (KIN_HEAD.size > 300) KIN_HEAD.clear();
+  KIN_HEAD.set(key, o); return o;
+}
 // YOUR KIN AS A CHARM: the whole Kin facing you (a chibi is all head, so the face reads at a byline's size), on
 // nothing, square, the Kin at its foot, 12 to the pixel, a PNG, as charmShot draws the Mini's
 function kinCharmBox(k) {

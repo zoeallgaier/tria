@@ -51,6 +51,10 @@ curtains and seven whole looks. What to know:
 - **A bed is built round `bedding`**, its covers never wider than 17.6 either side, or whoever sleeps in it pokes out.
 - **A window's `tint` may say null** for clear glass, so a pane can have colour in only some of it (Art glass, Confetti glass).
 - **Four of you** (`spots`) has your Mini in it four times, in the store too, as Your portrait now does.
+- **Kin portrait finds the head** (2027-01-01, Zoe: "kin portrait is bugged on larger kin"; `kinFramed`, `kinHead`). It took the
+  top middle of the picture, which on a long animal is its back (the Brachiosaurus's was empty sky). One that fits the glass
+  (`glass`, 28 by 26) is in it whole; a bigger one is its head, out to the frame, found by its `KR.head` pixels, its ears or
+  crest in as long as its chin is. A swimmer side on is its front end. A new Kin needs nothing. All 244 were looked at.
 - **What moves** is in `LIVES` as ever: `tvLife(x, z)` is any television, `handsAt(n)` any clock. `USES` has the new things
   to go and do (the drums, the grand piano, pinball, the pizza oven).
 - **In the store's Art department** a sculpture, a mobile or anything tall has a stretch of wall to itself (`alone`).
