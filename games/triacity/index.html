@@ -676,6 +676,8 @@ html.live body > :not(#live){display:none!important}
 .coin{flex:none;width:1.15em;height:1.15em}
 .purse-row{flex:none;display:flex;justify-content:flex-end;padding:4px 14px 0;pointer-events:none}
 .purse-row:not(:has(.purse:not([hidden]))){display:none}
+/* the bar stops short of a wide screen's right side, so the purse stands up there beside it */
+@media (min-width:720px){.purse-row{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 15px);right:env(safe-area-inset-right,0px);padding-top:0}}
 .purse{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 9px;border-radius:999px;cursor:pointer;pointer-events:auto;color:var(--text);
   font-size:.95rem;font-variant-numeric:tabular-nums;background:var(--glass-bg-panel);border:var(--glass-edge);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel);
   transition:transform var(--dur-quick) var(--ease)}
@@ -19984,9 +19986,11 @@ function coinsIn(m) {
   COIN.spots = null;
   coinKeep(); coinPaint();
   if (!was && started) { setDock(); layout(); }
+  // `news`: a friend joined with your invite, which outranks a new part of the city said in the same breath
+  if (typeof m.news === 'string' && !QUIET) { COIN.told = performance.now(); toast(m.news.slice(0, 140)); }
   if (+m.got > 0) {
     purseGot(+m.got);
-    if (m.kind === 'place' && SECT[m.ref]) toast(`${SECT[m.ref].name}, for the first time. ${coinWord(+m.got)}.`);
+    if (m.kind === 'place' && SECT[m.ref] && !(performance.now() - COIN.told < 5000)) toast(`${SECT[m.ref].name}, for the first time. ${coinWord(+m.got)}.`);
   }
 }
 // everything you had before coins is yours, told to the account once
