@@ -35,7 +35,7 @@ anyone was doing. A poll and not a socket: the call that says you are here is th
 - **Without the SQL** (`Store.hereMissing()`, `{tria: here, off}`), signed out, or `?demo`: as it was, everyone walks.
 
 Checked: the SQL in a real Postgres (a one way add, a stranger, a block, anon), the city in WebKit and Chromium with friends
-coming and going, Reduce Motion, and the whole app signed in against a pretend Supabase. **Not tried: two real phones.**
+coming and going, Reduce Motion, and the whole app signed in against a pretend Supabase. **The SQL is run** (2027-01-02, on the live database). **Not tried: two real phones.**
 Not built: two people seeing each other where they really stand.
 
 ## The audit, 2027-01-02: looks, coins, play, and how it sits in Tria
