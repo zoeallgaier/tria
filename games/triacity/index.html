@@ -5136,22 +5136,24 @@ function keepHome() {
 // else is out in the city, a citizen with no room here. A HOME IS A STOREY, inside and out: the tower you walk up to has
 // exactly the storeys you scroll through, one for each home that is LIVED IN (the same day: "hide all the empty
 // apartments, adjust count (keep user order) so that the tower just adds and changes apt numbers as needed but people
-// keep apts"), so whoever has made a Mini, yours once you have, in the order they joined Tria. The next to move in only
-// ever shifts the ones who joined after. Who has one is kept on this phone, so the tower stands right before the
-// account has answered. It was everyone on Tria, ten homes a storey and never under three
+// keep apts"), so whoever has made a Mini. YOU ARE AT THE TOP once you have, Room 1 in your own tower, and your friends
+// are below you in the order they joined Tria (Zoe, the same day: "the users at the top and their friends below"). The
+// next to move in only ever shifts the friends who joined after, never you. Who has one is kept on this phone, so the
+// tower stands right before the account has answered. It was everyone on Tria, ten homes a storey and never under three
 let places = new Map();                    // id → { lot, f, apt }, `f` the storey, 1 up from the lobby
 let lotsNow = [];                          // the tower: [{ L, people: [], floors }]
 const HOMED_KEY = 'triacity.homed';
 let homed = new Set((() => { try { const a = JSON.parse(localStorage.getItem(HOMED_KEY) || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch { return []; } })());
 const aptName = (p) => `Room ${p.apt}`;   // Zoe: "room number not home #"
 function livedIn() {
-  return residents.filter(r => r.id === me.id ? !!home : r.friend && (!!r.mini || homed.has(r.id)));
+  const you = home ? residents.filter(r => r.id === me.id) : [];
+  return you.concat(residents.filter(r => r.id !== me.id && r.friend && (!!r.mini || homed.has(r.id))));
 }
 function settle() {
   places = new Map(); lotsNow = LOTS.map(L => ({ L, people: livedIn(), floors: 0 }));
   const lot = lotsNow[0];
   lot.floors = Math.max(1, lot.people.length);   // (with nobody in yet, one dark storey)
-  // numbered TOP DOWN (Zoe, 2026-12-03: "number the apartments top down not bottom up"): the first to join has the top
+  // numbered TOP DOWN (Zoe, 2026-12-03: "number the apartments top down not bottom up"): you have the top
   // storey, and the numbers climb reading down
   lot.people.forEach((r, k) => places.set(r.id, { lot: 0, f: lot.floors - k, apt: String(k + 1) }));
 }
@@ -13330,8 +13332,8 @@ function inMove(e) {
   IN.y = to; frame.dirty = true;
 }
 /* WHERE THE LIFT GOES WHEN YOU LET GO (2027-01-01, Zoe: "make the swipe up on the elevator lead into the apartment and outside
-   easier"). A QUICK SWIPE is an express, by its way alone, never by how far it got: up is your own home, or past it the
-   next one up; down is your own home from over it, or else outside. It used to be whichever landing the car had got to,
+   easier"). A QUICK SWIPE is an express, by its way alone, never by how far it got: up is your own home, at the top of your
+   tower; down is outside. It used to be whichever landing the car had got to,
    which trails the finger, so a short swipe up from the lobby counted as the lobby and put you out in the square. A SLOW
    DRAG is the floor under your finger, and always at least the next one the way you went. Only going down leads out */
 const SWIPE = 20, SWIPE_MS = 450;          // a swipe: this far at least, in points, and over by then
@@ -13341,7 +13343,7 @@ function liftLands(P, D, e) {
   const G = inGeo(), way = swiped(P), mine = myFloor(), letGo = e.type === 'pointerup';
   const to = (i, d) => { if (i === G.n && letGo && liftOut(G, P)) takeOutside(); else rideTo(i, d); };
   if (letGo && way && e.timeStamp - P.t0 < SWIPE_MS) {   // (the finger's own clock: a frame busy drawing a home can't make a swipe a drag)
-    const i = way < 0 ? (mine >= 0 && mine < P.at ? mine : Math.max(0, P.at - 1)) : mine > P.at ? mine : G.n;
+    const i = way > 0 ? G.n : mine >= 0 ? mine : Math.max(0, P.at - 1);   // (yours is the top one, so up is always home)
     return to(i, Math.min(1.1, 0.4 + Math.abs(yFor(G, i) - IN.y) / 1600));
   }
   // (where the finger is asking for, not where the car has got to)
