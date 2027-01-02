@@ -242,10 +242,12 @@ The bullets below are what to know before you open it.
 - Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each end, `drawLifts`); a home's number is its resident's place among your friends with a Mini, in signup order (2027-01-01, `settle`),
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **Inside Mini Heights** (2026-12-31, `goInside`, `drawInside`): a tap on the tower (no card, 2027-01-01) or A at its door cuts it open, a home a storey, scrolled or
-  run by its lift, after Tiny Tower with no coins, timers or alerts. Straight on, only homes that are lived in, **no balcony**. Furniture is a row in `GOODS`.
+  run by its lift, after Tiny Tower with no coins, timers or alerts. Straight on, only homes that are lived in. Furniture is a row in `GOODS`.
 - **A tap on your own home is the Home maker** (2027-01-01, `askHome`, no card, no Share there). Write the dock's buttons with `lay`, never `innerHTML`: it keeps focus.
 - **The Home maker** (2027-01-01, `#homeMaker`, `hm*`): the third maker, from the house in the bar or a tap on your own home (no Decorate pill); walls, floor, windows, every thing and where it stands, kept in
   `home.room` (v2, no SQL). Untouched homes are dealt by id (`dealRoom`). **Nothing picked, a tap adds; a thing picked, the dock is its own and a tap swaps.** Keep those two states apart.
+- **The balcony** (2027-01-01, `R.out`, `RAILS`, `DECKS`, `OVERS`, `yard: 1`, `at: 'rail'`): a quarter of a home, either end, **only if its person asks**,
+  with a tab in the Home maker and 72 things of its own. Which side of the door a thing is on is only its `x`. Never paint anything in behind the railing: it is the real sky.
 - **Mini Heights opens at your own door, and a quick swipe on the lift is home (up) or outside (down)** (2027-01-01, `goInside`, `liftLands`), by its way,
   never how far it got; a slow drag is any floor.
 - **The way out is the lobby**, or Go outside at your own door (2027-01-01, `takeOutside`). Citizens over the city (everyone), residents inside (the homes lived in).

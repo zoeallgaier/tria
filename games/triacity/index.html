@@ -369,7 +369,7 @@ html.live body > :not(#live){display:none!important}
 /* an option's name takes two lines rather than an ellipsis ("Prosthetic a…", "Limb differe…", 2026-12-19 audit),
    and the pictures of a row line up at the top, so a long name never lifts its picture out of line */
 .opt{justify-content:flex-start}
-.opt-nm{white-space:normal;text-overflow:clip;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.opt-nm{padding-bottom:.14em;white-space:normal;text-overflow:clip;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .fit span{font-size:.85rem}
 .mk-fits{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 4px;padding:0 10px}
 /* a colour is Tria's own swatch, as the profile's colour sheet draws it (Zoe, 2026-12-03: "make color swatches the same
@@ -4906,6 +4906,10 @@ const DEPTS = [
   { part: 'lights', name: 'Lights', sign: 'LIGHTS', wall: ['star', '#24305a', '#ffe08a'], floor: ['boards', '#3b2c27', ''] },
   { part: 'art', name: 'Art', sign: 'ART', wall: ['paint', '#f1efe9', '#f1efe9'], floor: ['boards', '#e2c9a0', ''] },
   { part: 'rugs', name: 'Rugs', sign: 'RUGS', wall: ['stripe', '#dce8cf', '#f1efe9'], floor: ['boards', '#7d5233', ''] },
+  { part: 'patio', name: 'Patio', sign: 'PATIO', wall: ['board', '#cfe4e6', '#f1efe9'], floor: ['boards', '#b98a5a', ''] },
+  { part: 'garden', name: 'Garden', sign: 'GARDEN', wall: ['brick', '#c98a70', '#e6d8c0'], floor: ['stone', '#d8ccb4', ''] },
+  { part: 'fire', name: 'Fire and water', sign: 'FIRE AND WATER', wall: ['gblock', '#bfe0e6', '#f1efe9'], floor: ['concrete', '#b9b9b6', ''] },
+  { part: 'perch', name: 'Rail and lights', sign: 'RAIL AND LIGHTS', wall: ['paint', '#3b4a5a', '#f1efe9'], floor: ['boards', '#7d5233', ''] },
   { part: 'kin', name: 'For your Kin', sign: 'KIN', wall: ['dots', '#f6dccf', '#f1efe9'], floor: ['boards', '#c99c62', ''] },
 ];
 // which section a point along the street is in, the shop's among them
@@ -9450,11 +9454,12 @@ function goHome() {
 }
 /* ════ THE HOMES (2026-12-31, and every part of one yours since 2027-01-01) ═══════════════════════════════════════
    Zoe: "redesign and polish all decor, make all decor customizable using the existing UI", "add full customization for
-   everything, wall, floor, decor, windows, placement etc", "larger apts ... can be wider". (A balcony was built and
-   taken out the same day: "no balcony". The room has its width.)
+   everything, wall, floor, decor, windows, placement etc", "larger apts ... can be wider". (A quarter of it may be a
+   balcony, if its person wants one: THE BALCONY, below.)
    A HOME IS ONE RECORD, whoever made it (`room` on the saved home, `city_homes.room`, so it needed no SQL):
      { v: 2, wall: [style, colour, second], floor: [same], cur: [curtain, colour],
        items: [[kind, x, y, colour, second, flipped], …] }
+   and, with a balcony, { out: 'l' | 'r', rail, deck, shade: each [style, colour, second] }.
    x is thousandths across the room, so a home is the same home on a wider phone; y is rows
    of floor from the wall for what stands, rows up the wall for what hangs on it, rows of cord for what hangs from the
    ceiling. A colour is a hex, or '' for theirs (the resident's own). `cleanRoom` is the only way in: what it doesn't
@@ -9530,6 +9535,8 @@ const SHADES = (() => {
     pot: palRow([['#c8714a', 'Terracotta'], ['#ece6da', 'Stoneware']]),
     wall: palRow([['#f5ecd8', 'Linen'], ['#e6dfd3', 'Oatmeal'], ['#f6dccf', 'Shell'], ['#f5e3b3', 'Vanilla'], ['#dce8cf', 'Pistachio'], ['#cfe4e6', 'Mist'], ['#d9d4ee', 'Wisteria'], ['#b86a50', 'Brick'], ...wood]),
     floor: palRow([...wood, ['#d8ccb4', 'Sandstone'], ['#e6ecec', 'Marble'], ['#9aa3a6', 'Slate']]),
+    rail: palRow([['#33383d', 'Iron'], ['#c9d2d6', 'Chrome'], ['#d8ac48', 'Brass'], ['#f1efe9', 'White'], ...wood]),
+    over: palRow([['#efe2c4', 'Canvas'], ...wood]),
   };
 })();
 const yoursIn = (set, hue) => set === 'wall' ? mix('#f5ecd8', hue, 0.34) : set === 'floor' ? mix(hue, '#c8d2d2', 0.5) : hue;
@@ -10893,6 +10900,250 @@ good('kinmush', 'Mushroom house', 'kin', 'floor', [46, 16, 48], ['Cap', 'fab', '
 }));
 // three more underfoot
 RUG('mat', 'Yoga mat', 66, 13, ['Line', 'fab', '#f4f2ea'], (u, v, x, y, A, B) => x < 5 ? (Math.abs(y - 6) < 6.6 && hyp(x - 3, (y - 6) * 1) < 7 ? (mod(x + (y >> 1), 3) < 1 ? tone(A, -0.3) : tone(A, 0.1)) : null) : y > 0 && y < 12 ? (Math.abs(y - 6) < 0.6 && x > 12 && x < 58 ? B : y < 2 || x > 64 ? tone(A, 0.35) : hyp(x - 35, (y - 6) * 1.6) < 6 && hyp(x - 35, (y - 6) * 1.6) > 4.6 ? B : A) : null);
+
+/* —— FOR A BALCONY (2027-01-01, Zoe: "allow customization and add outdoor stuff") ——
+   Four parts of their own in the maker and the store: Patio, Garden, Fire and water, Rail and lights. `yard: 1`, it is made for
+   out there. All of it is no wider than a balcony (59). `at: 'rail'` hangs on the railing, its foot `drop` below the top of it.
+   `keep`: what it is called by is its colour (lavender, terracotta), so it is dealt and shown in it */
+const yd = (id, n, part, at, size, c, c2, m, more) => good(id, n, part, at, size, c, c2, m, { yard: 1, ...more });
+// a clipped or a shaggy bush lit from the upper left, a box of boards, dots of bloom, a flame (left out to move: LIVES)
+const bush = (x, z, cx, cz, rx, rz, k = 'leaf', rag = 0.24, s = 0) => { const X = (x - cx) / rx, Z = (z - cz) / rz, h = hash(Math.floor((x + 80) / 2), Math.floor(z / 2), 1240 + s); if (hyp(X, Z) > 1 - h * rag) return null; const l = X * 0.7 - Z + (h - 0.5) * 1.1; return k + (l < -0.55 ? '@4' : l < 0.3 ? '@3' : l < 0.85 ? '@2' : '@1'); };
+const crate = (x, z, w, z0, h, k, gap = 5) => { const ax = Math.abs(x), Z = z - z0; if (ax > w || Z < 0 || Z > h) return null; return Z > h - 1.4 ? k + '@4' : mod(Z, gap) < 0.9 ? k + '@1' : ax > w - 2 ? k + (x < 0 ? '@4' : '@2') : k + '@3'; };
+const dab = (x, z, L, r = 1.5) => L.some(([a, b]) => hyp(x - a, z - b) < r);
+const fire = (x, z, cx, z0, w, h) => { if (LESS) return null; const q = (z - z0) / h, X = Math.abs(x - cx - Math.sin(q * 5) * 1.2); return q < 0 || q > 1 || X > w * (1 - q) ** 0.8 ? null : X < w * 0.5 * (1 - q) ? 'gold@4!' : 'ember@4!'; };
+const tl = (k, x, z, w, h) => k + (x / w - z / h < -0.35 ? '@4' : x / w - z / h > 0.55 ? '@2' : '@3');      // lit from the upper left
+const PAINT = (n, d) => [n, 'fab', d], STONE = (n = 'Stone', d = '#d8ccb4') => [n, 'floor', d];
+
+// PATIO
+yd('cordchair', 'Cord chair', 'patio', 'floor', [30, 14, 37], PAINT('Cord', ''), STEEL('Frame', '#33383d'), (A, B) => E((x, z) => {
+  const q = hyp(x / 12.8, (z - 22) / (z > 22 ? 13.4 : 12)); if (q < 1) { if (q > 0.88) return B + (x - z < -24 ? '@4' : '@2'); const a = Math.atan2(x, z - 9); return z < 14 ? (mod(x + 40, 2) < 1 ? A + '@2' : A + '@1') : mod(a * 10.5 + 0.5, 1) < 0.56 ? (z > 24 || x < -3 ? A + '@4' : A + '@3') : A + '@1'; }
+  return seg(Math.abs(x), z, 5, 12, 10.6, 0.8) < 1 ? B + (x < 0 ? '@3' : '@1') : Math.abs(x) < 0.9 && z < 11 && z > 1 ? B + '@1' : null;
+}), { low: 1 });
+yd('adiron', 'Slatted armchair', 'patio', 'floor', [32, 16, 36], PAINT('Paint', ''), null, (A) => E((x, z) => {
+  const ax = Math.abs(x), top = 34 - (x / 9.6) ** 2 * 5, X = mod(x + 9.6, 3.84); if (ax > 8.6 && ax < 14.8 && z > 17 && z < 19.6) return A + (z > 18.6 ? '@4' : '@2'); if (ax > 10.4 && ax < 13 && z < 17) return A + (x < 0 ? '@4' : '@2');
+  if (ax < 9.6 && z > 12.4 && z < top) return X < 0.8 ? A + '@0' : z > top - 1.4 || X < 1.7 ? A + '@4' : A + '@3'; if (ax < 10.4 && z > 8 && z <= 12.4) return z > 11 ? A + '@4' : mod(z, 2) < 0.8 ? A + '@1' : A + '@2'; return ax > 7 && ax < 9 && z < 8 ? A + '@1' : null;
+}), { low: 1 });
+yd('stripechair', 'Striped deck chair', 'patio', 'floor', [28, 14, 36], PAINT('Stripe', ''), WOOD('Frame', '#c99c62'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (ax > 8.6 && ax < 10.8 && z < 34.4) return B + (x < 0 ? '@4' : '@2'); if (ax < 11.6 && z > 33 && z < 35) return B + '@4'; if (ax < 12 && z > 2.4 && z < 4.4) return B + '@3'; if (ax > 11 && ax < 12.8 && z < 15) return B + (x < 0 ? '@3' : '@1');
+  if (ax > 8.6 || z < 6) return null; const s = Math.floor(mod(x + 8.6, 5.74) / 2.87), sh = z < 9 ? 1 : z < 15 ? 2 : z > 31 ? 4 : 3; return (s ? 'cream' : A) + '@' + (s && sh < 4 ? sh + 1 : sh);
+}), { low: 1 });
+yd('sunlounge', 'Sun lounger', 'patio', 'floor', [56, 15, 28], PAINT('Towel', ''), WOOD('Frame', '#c99c62'), (A, B) => E((x, z) => {
+  const s = seg(x, z, -8, 13, -22, 23.6); if (hyp(x + 22.4, z - 24.4) < 2.8) return z > 25 ? 'pearl@4' : 'pearl@3'; if (s < 2.5 && x < -5) return mod(x - z + 80, 7) < 2 ? A + '@4' : (x + z > -2 ? A + '@3' : 'pearl@3');
+  if (x > -8 && x < 25 && z > 10.4 && z < 14) return x > 20 ? 'pearl@' + (z > 13 ? 4 : 3) : mod(x + 40, 7) < 2 ? 'pearl@4' : A + (z > 13 ? '@4' : '@3'); if (x > 9 && x < 15 && z > 8.6 && z < 10.4) return A + '@2';
+  if (x > -26 && x < 26.4 && z > 7.6 && z < 10.4) return B + (z > 9.4 ? '@4' : '@2'); if (seg(x, z, -12, 9, -17, 17) < 1) return B + '@2'; if (hyp(x - 21, z - 3.4) < 3.4) return hyp(x - 21, z - 3.4) < 1.2 ? 'cream@4' : BLACK + '@2'; return Math.abs(x + 20) < 1.4 && z < 8 ? B + '@3' : null;
+}), { low: 1 });
+yd('wovensofa', 'Woven sofa', 'patio', 'floor', [56, 18, 27], PAINT('Cushions', ''), WOOD('Cane', '#a8825a'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x), wv = (Math.floor((x + 40) / 2) + Math.floor(z / 2)) & 1; for (const [cx, k] of [[-13, 'cream'], [14, YELLOW]]) if (rr(x, z, cx, 15.6, 4.8, 4.6, 1.6)) return tl(k, x - cx, z - 15.6, 5, 5);
+  if (ax > 21.4) return rr(ax, z, 23.8, 9, 2.8, 9, 2.4) ? (z > 16.6 ? B + '@4' : wv ? B + '@3' : B + '@1') : null; if (z > 11 && z < 25) return rr(ax, z, 10.6, 17, 10.4, 7.6, 2.6) ? (ax < 0.7 ? A + '@1' : z > 23 ? A + '@4' : tl(A, x - (x < 0 ? -10 : 10), z - 17, 18, 16)) : null;
+  if (z > 6.4 && z <= 11) return ax < 0.7 ? A + '@1' : z > 10 ? A + '@4' : A + '@3'; return z > 1.4 && z <= 6.4 ? (wv ? B + '@3' : B + '@1') : z < 2 && ax > 17 && ax < 20 ? BLACK + '@1' : null;
+}), { low: 1 });
+yd('pod', 'Canopy daybed', 'patio', 'floor', [58, 20, 54], PAINT('Cushions', ''), WOOD('Cane', '#a8825a'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x), q = hyp(x / 27, (z - 13) / 39), wv = (Math.floor((x + 40) / 2) + Math.floor(z / 2)) & 1; if (z < 11) return z < 1.6 ? null : hyp(x / 26.6, Math.max(0, 6 - z) / 14) < 1 ? (z > 9.6 ? B + '@4' : wv ? B + (x < -12 ? '@4' : '@3') : B + '@1') : null;
+  for (const [cx, cz, k] of [[-14, 21, A], [1, 22, 'cream'], [13, 20.6, YELLOW]]) if (rr(x, z, cx, cz, 6.4, 5.4, 2)) return tl(k, x - cx, z - cz, 7, 7); if (z < 16.6) return ax < 24.4 ? (z > 15.4 ? A + '@4' : z < 12.4 ? A + '@2' : A + '@3') : null;
+  if (q < 1) return q > 0.9 ? (mod(Math.atan2(x, z - 13) * 9, 1) < 0.5 ? B + '@4' : B + '@2') : mod(Math.atan2(x, z - 13) * 4.4 + 0.5, 1) < 0.12 ? B + '@1' : 'cream@' + (q > 0.78 ? 4 : x < 2 ? 3 : 2); return null;
+}), { low: 1 });
+yd('porchswing', 'Porch swing', 'patio', 'ceil', [50, 14, 60], PAINT('Cushion', ''), WOOD('Bench', '#a8643c'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (z > 12 && Math.abs(ax - 21.6) < 0.9) return mod(z, 3) < 1 ? 'chrome@1' : 'chrome@3'; if (ax > 23.4) return null; if (ax > 19.8 && z > 9 && z < 12) return B + '@4'; if (ax > 20 && z > 2 && z <= 9) return B + (x < 0 ? '@3' : '@1');
+  for (const cx of [-12, 12.6]) if (rr(x, z, cx, 11, 4.6, 4.4, 1.4)) return tl(cx < 0 ? 'cream' : A, x - cx, z - 11, 5, 5); if (ax < 20 && z > 7 && z < 21) return z > 19.4 ? B + '@4' : z < 8.4 ? B + '@2' : mod(x + 20, 4) < 1.4 ? B + '@0' : B + '@3'; if (ax < 20 && z > 4 && z <= 7) return z > 6 ? A + '@4' : A + '@3'; return ax < 21 && z > 1.6 && z <= 4 ? B + '@2' : null;
+}));
+yd('lovebench', 'Garden bench', 'patio', 'floor', [52, 14, 32], PAINT('Paint', '#8fae99'), null, (A) => E((x, z) => {
+  const ax = Math.abs(x), top = 27 + Math.cos(x / 24 * 1.9) * 3.4; if (ax > 21.6 && ax < 24 && z < 19.6) return z > 17.6 ? A + '@4' : A + (x < 0 ? '@4' : '@1'); if (ax > 21.4) return null;
+  if (z > 12 && z < top) { if (z > top - 2 || z < 14) return A + (z > top - 1 || z > 13 ? '@4' : '@2'); const X = mod(x + 21.4, 10.7) - 5.35; return Math.abs(X) > 4.6 || Math.abs(Math.abs(X) - Math.abs(z - 20) * 0.66) < 0.8 ? A + '@3' : null; }
+  if (z > 8.6 && z <= 12) return z > 11 ? A + '@4' : mod(x + 40, 9) < 0.8 ? A + '@1' : A + '@3'; return ax > 18 && ax < 20.4 && z < 9 ? A + '@2' : z > 6.6 && z < 8 ? A + '@1' : null;
+}), { low: 1, keep: 1 });
+yd('mosaictbl', 'Mosaic table for two', 'patio', 'floor', [50, 15, 31], PAINT('Tiles', ''), STEEL('Iron', '#33383d'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (ax < 12.4 && z > 18 && z < 21) return z > 20 ? 'cream@4' : [A + '@3', 'cream@3', YELLOW + '@3', A + '@1'][Math.floor((x + 40) / 2) % 4]; if (Math.abs(x + 4) < 1.5 && z > 20 && z < 27) return z > 24.6 ? (Math.abs(x + 4) < 0.7 ? GREEN + '@2' : null) : GREEN + '@3'; if (z > 20.6 && hyp(x - 5, (z - 21) * 1.3) < 3.6 && z < 23) return 'pearl@3'; if (dab(x, z, [[3.6, 23.6], [6.4, 23.8]], 1.3)) return ORANGE + '@3';
+  if (ax < 9 && z < 18 && (seg(ax, z, 1, 11, 7.6, 1) < 0.9 || seg(ax, z, 1, 11, 7, 18) < 0.9)) return B + '@2'; if (ax > 12.4) { const X = ax - 18.4; if (Math.abs(X) < 5.4 && z > 11 && z < 13.6) return z > 12.6 ? A + '@4' : A + '@2'; if (Math.abs(Math.abs(X) - 4 + z * 0.04) < 0.9 && z < 11) return B + (x < 0 ? '@3' : '@1'); if (Math.abs(z - 4) < 0.7 && Math.abs(X) < 4) return B + '@1'; if (X > 3.4 && X < 5.4 && z < 27) return B + '@2'; } return null;
+}), { low: 1 });
+yd('picnic', 'Picnic table', 'patio', 'floor', [58, 18, 36], PAINT('Runner', ''), WOOD('Wood', '#c98a4e'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (z > 27 && z < 35) { const j = x + 9; if (Math.abs(j) < 2.6 && z < 34) return z > 32.6 ? 'pearl@4' : z > 31 ? 'aero@4' : dab(j, z, [[-0.6, 29.6]], 1.1) ? 'gold@4' : YELLOW + '@4'; if (Math.abs(x + 15) < 1.5 && z < 31.4) return 'aero@4'; if (x > 2 && x < 15 && z < 32 - Math.abs(x - 8.5) * 0.12) return z > 30.6 ? STRAW + '@4' : (Math.floor(x / 2) + Math.floor(z / 2)) & 1 ? STRAW + '@3' : STRAW + '@1'; if (x > 5 && x < 12 && Math.abs(hyp(x - 8.5, z - 31) - 3.4) < 0.7 && z > 31) return STRAW + '@2'; }
+  if (z > 23.6 && z < 27 && ax < 26.4) return ax < 20 && mod(x + 42, 4) < 2 && z < 26 ? 'pearl@4' : ax < 20 ? A + (z > 26 ? '@4' : '@3') : B + (z > 26 ? '@4' : '@2'); if (ax < 20 && z > 20.4 && z <= 23.6 && mod(x + 42, 4) < 3 - (z < 21.4 ? 1 : 0)) return (Math.floor((x + 42) / 4) & 1 ? A : 'pearl') + '@3';
+  if (z > 12 && z < 15 && ax < 27.4) return B + (z > 14 ? '@4' : mod(x + 40, 17) < 0.8 ? '@1' : '@3'); for (const s of [-1, 1]) if (seg(x * s, z, 15, 24, 20, 1) < 1.5) return B + (s < 0 ? '@3' : '@1'); return z > 17 && z < 19 && ax < 17 ? B + '@1' : null;
+}), { low: 1 });
+yd('parasol', 'Parasol', 'patio', 'floor', [56, 18, 66], PAINT('Canvas', ''), PAINT('Panels', '#f4f2ea'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x), q = ax / 26.4, rib = 62.6 - q ** 1.5 * 13.6, k = Math.floor((x / 26.4 * 0.5 + 0.5) ** 1 * 7), X = mod((x / 26.4 * 0.5 + 0.5) * 7, 1), hem = rib - 11.4 + q * 8.4 - Math.abs(X - 0.5) * 2.4 + 1; if (hyp(x, z - 64) < 1.5) return 'timber@4';
+  if (q < 1 && z < rib && z > hem) { const c = k & 1 ? B : A; return z < hem + 1.4 ? c + '@2' : X < 0.14 ? c + '@4' : k < 3 ? c + '@4' : k > 4 ? c + '@2' : c + '@3'; } if (ax < 1.3 && z < 58) return 'timber@' + (x < 0 ? 4 : 2); if (ax < 8 - z * 0.5 && z < 5) return 'chrome@' + (z > 3.6 ? 4 : 2); return null;
+}));
+yd('director', 'Canvas folding chair', 'patio', 'floor', [30, 14, 36], PAINT('Canvas', ''), WOOD('Frame', '#7d5233'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (ax > 9 && ax < 11.6 && z < 35 && z > 20) return B + (x < 0 ? '@4' : '@2'); if (ax <= 9.6 && z > 26 && z < 34) return z > 32.8 ? A + '@4' : z < 27.2 ? A + '@1' : tl(A, x, z - 30, 11, 9); if (ax > 8 && ax < 13.4 && z > 20 && z < 22.6) return B + '@4'; if (ax < 10.4 && z > 14 && z < 17.4 - (1 - (x / 10.4) ** 2) * 1.4) return A + (z > 15 ? '@3' : '@2');
+  if (seg(x, z, -9.4, 14.6, 9.4, 1.6) < 1.1 || seg(x, z, 9.4, 14.6, -9.4, 1.6) < 1.1) return B + (x < 0 ? '@3' : '@1'); return z < 2.4 && ax < 12 && ax > 7 ? B + '@3' : ax > 9.6 && ax < 11 && z > 15 && z < 21 ? B + '@2' : null;
+}), { low: 1 });
+yd('webchair', 'Webbed lawn chair', 'patio', 'floor', [32, 14, 35], PAINT('Webbing', ''), PAINT('Stripe', '#f4f2ea'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (ax > 12 && ax < 14.6 && z > 17.6 && z < 20) return z > 19 ? 'timber@4' : 'timber@2'; if (rr(x, z, 0, 23, 11, 10.6, 3) && !rr(x, z, 0, 23, 9.4, 9.2, 2)) return 'chrome@' + (x < 0 || z > 31 ? 4 : 2); if (ax < 9.4 && z > 13.8 && z < 32.2) { const i = Math.floor((x + 9.4) / 3.13), j = Math.floor((z - 13.8) / 3.1), h = (i + j) & 1; return mod(x + 9.4, 3.13) < 0.7 || mod(z - 13.8, 3.1) < 0.7 ? A + '@1' : (h ? (i % 3 === 1 ? B : A) : (j % 3 === 1 ? B : A)) + (h ? '@4' : '@3'); }
+  if (ax < 11 && z > 10 && z <= 13.4) return z > 12.4 ? 'chrome@4' : mod(x + 40, 3.13) < 0.7 ? A + '@1' : A + '@3'; return (ax > 11.6 && ax < 13.2 && z < 18) || (z < 1.6 && ax < 13) ? 'chrome@' + (x < 0 ? 4 : 2) : null;
+}), { low: 1 });
+yd('stump', 'Stump stools', 'patio', 'floor', [36, 13, 17], WOOD('Bark', '#8a5a3a'), PAINT('Mushrooms', '#d8343c'), (A, B) => E((x, z) => {
+  for (const [mx, mz] of [[2.4, 4.4], [5, 3]]) { if (z > mz - 1 && hyp((x - mx) / 2.6, (z - mz + 0.6) / 2) < 1) return hash(Math.floor(x), Math.floor(z), 1250) > 0.72 ? 'pearl@4' : B + '@3'; if (Math.abs(x - mx) < 0.8 && z < mz) return 'cream@4'; }
+  for (const [cx, w, h] of [[-8, 8, 15], [10, 6.4, 11]]) { const X = x - cx, r = w + (z < 2.4 ? (2.4 - z) * 0.9 : 0); if (Math.abs(X) < r && z < h) return z > h - 1.6 ? 'cream@4' : z > h - 2.6 ? 'timber@4' : mod(X + Math.sin(z * 0.5) + 40, 3) < 1 ? A + '@1' : X < -w * 0.35 ? A + '@4' : X > w * 0.45 ? A + '@2' : A + '@3'; } return z < 2 && Math.abs(x) < 16 && mod(x * 1.7, 2) < 1 ? 'sprout@3' : null;
+}), { low: 1, keep: 1 });
+yd('drumstool', 'Ceramic stool', 'patio', 'floor', [22, 14, 21], ['Glaze', 'pot', ''], null, (A) => E((x, z) => {
+  const ax = Math.abs(x), w = 6.6 + Math.sin(Math.max(0, Math.min(1, z / 19)) * Math.PI) * 2.6; if (ax > w || z > 19.4) return null; if (z > 17.8) return A + '@4'; if ((Math.abs(z - 15.4) < 0.8 || Math.abs(z - 3.6) < 0.8) && mod(x + 40.6, 3.2) < 1.5) return 'cream@4'; const q = hyp(x, z - 9.4); if (q < 4.2) return Math.abs(q - 3.4) < 0.9 ? A + '@4' : Math.abs(x) + Math.abs(z - 9.4) > 2.6 || Math.abs(Math.abs(x) - Math.abs(z - 9.4)) < 0.5 ? A + '@3' : A + '@0'; return lit3(A, x, w);
+}), { low: 1 });
+const mat = (id, n, w, h, c, c2, fn) => good(id, n, 'patio', 'rug', [w, h * 2, 0], c, c2, null, { yard: 1, flat: (A, B) => flatSpr(w, h, (x, y) => fn(x, y, A, B), null) });
+mat('r.patio', 'Striped outdoor mat', 54, 15, PAINT('Stripe', ''), TRIM('#f4f2ea'), (x, y, A, B) => x < 2 || x > 51 ? (mod(y, 2) ? B : null) : y < 1 || y > 13 ? tone(A, -0.3) : mod(x - 2, 10) < 5 ? (mod(x + y, 2) ? A : tone(A, -0.07)) : mod(x - 2, 10) < 6 || mod(x - 2, 10) > 8 ? B : mod(x + y, 2) ? B : tone(B, -0.07));
+mat('r.palmleaf', 'Leaf mat', 54, 17, PAINT('Leaf', '#3a9a4e'), TRIM('#a2d458'), (x, y, A, B) => { const X = (x - 26.5) / 26, Y = (y - 8) / 8.6, w = Math.sqrt(Math.max(0, 1 - X * X)) * (1 - Math.max(0, X) * 0.3); return Math.abs(Y) > w || (X < 0.7 && Math.abs(Y) > 0.34 && mod(x + Math.abs(y - 8) * 1.6, 9) < 1.5) ? null : Math.abs(y - 8) < 0.6 ? B : mod(x + Math.abs(y - 8) * 1.6, 9) > 7.4 ? tone(A, -0.2) : mod(x + Math.abs(y - 8) * 1.6, 9) < 3.6 ? tone(A, 0.14) : A; });
+
+// GARDEN
+yd('veg', 'Raised bed', 'garden', 'floor', [54, 14, 38], WOOD('Boards', '#a8643c'), PAINT('Tomatoes', '#d8343c'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 15) return z < 2 ? (ax > 20 && ax < 24 ? A + '@1' : null) : crate(x, z, 25, 2, 13, A, 4.4); if (z < 16.4) return ax < 23 ? 'bark@1' : null;
+  if (Math.abs(x + 13) < 0.7 && z < 36) return 'timber@4'; if (dab(x, z, [[-17, 24], [-9.6, 27.4], [-15.4, 31], [-10.4, 21]], 1.8)) return z - Math.floor(z) > -1 && B + (hash(Math.floor(x), Math.floor(z), 1251) > 0.6 ? '@4' : '@3'); { const q = bush(x, z, -13, 26, 7, 10, 'leaf', 0.5, 1); if (q) return q; }
+  for (const [cx, k] of [[0, 'lime'], [9, 'lupin']]) { const q = hyp((x - cx) / 4.8, (z - 18.4) / 4.4); if (q < 1 && z > 16) return k + (Math.abs(mod(Math.atan2(x - cx, z - 15) * 3.4, 1) - 0.5) < 0.16 ? '@4' : q > 0.7 ? '@3' : '@2'); } for (const cx of [17, 21]) for (const s of [-1.6, 0, 1.6]) if (seg(x, z, cx, 16, cx + s * 1.3, 25) < 0.7) return 'sprout@' + (s ? 3 : 4); return Math.abs(x - 14) < 1.6 && z > 20 && z < 23 ? 'pearl@4' : Math.abs(x - 14) < 0.5 && z < 21 ? 'pearl@2' : null;
+}), { keep: 1 });
+yd('tomato', 'Tomato pot', 'garden', 'floor', [28, 13, 48], POT(), PAINT('Tomatoes', '#d8343c'), (A, B) => E((x, z) => {
+  const q = pot(x, z, 0, 0, 7.4, 12, 3, A) ; if (z < 12) return Math.abs(x) < 5.6 + z * 0.17 ? (z > 9.6 ? A + '@4' : lit3(A, x, 6)) : q && null; if (dab(x, z, [[-5, 22], [5.4, 27], [-3.4, 34], [3, 18.6], [7, 36], [-7.6, 29]], 2.1)) return dab(x, z, [[-5.6, 22.6], [4.8, 27.6], [-4, 34.6], [2.4, 19.2], [6.4, 36.6], [-8.2, 29.6]], 0.8) ? 'pearl@4' : B + '@3';
+  const g = bush(x, z, 0, 28, 10.4, 15, 'leaf', 0.66, 2); if (g) return g; return Math.abs(Math.abs(x) - 8) < 0.6 && z < 45 ? 'chrome@3' : Math.abs(x) < 8 && (Math.abs(z - 20) < 0.6 || Math.abs(z - 31) < 0.6 || Math.abs(z - 42) < 0.6) ? 'chrome@2' : null;
+}), { keep: 1 });
+yd('olive', 'Olive tree', 'garden', 'floor', [42, 16, 64], ['Planter', 'pot', '#f1efe9'], null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 15) return ax < 9 && z > (ax < 7.4 ? 0 : 1) ? (z > 13.4 ? A + '@4' : lit3(A, x, 9)) : null; if (line(x, z, [[0, 15], [-2.4, 22], [1.4, 29], [-1, 36]]) < 1.9) return 'stone@' + (mod(z + x, 4) < 1 ? 1 : x < -0.6 ? 4 : 3); if (seg(x, z, 1, 28, 9, 38) < 1 || seg(x, z, -1, 32, -10, 41) < 1) return 'stone@2';
+  for (const [cx, cz, rx, rz, s] of [[-9, 45, 10, 8, 3], [9, 43, 9.6, 7.6, 4], [0, 53, 11, 8.6, 5]]) { const q = hyp((x - cx) / rx, (z - cz) / rz), h = hash(Math.floor(x / 1.5), Math.floor(z), 1252 + s); if (q < 1 - h * 0.4) return h > 0.93 ? 'lupin@1' : h > 0.66 ? 'sage@4' : h > 0.3 ? 'sage@3' : 'sage@1'; } return null;
+}));
+yd('topiary', 'Spiral topiary', 'garden', 'floor', [26, 13, 62], POT('#33383d'), null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 13) return ax < 6 + z * 0.16 ? (z > 11 ? A + '@4' : lit3(A, x, 7)) : null; if (z < 17) return ax < 1.2 ? 'bark@3' : null; const w = 10.6 * (1 - (z - 17) / 46) + 0.6, b = mod((z - 17) + x * 0.5, 8.6); if (ax > w - (b < 1.8 ? 2.4 : 0) || z > 61) return null; return b < 1.8 ? 'leaf@0' : b > 6.8 ? 'leaf@4' : x < -w * 0.3 ? 'leaf@4' : x > w * 0.4 ? 'leaf@2' : hash(Math.floor(x), Math.floor(z), 1253) > 0.75 ? 'leaf@4' : 'leaf@3';
+}));
+yd('boxball', 'Clipped box balls', 'garden', 'floor', [44, 14, 30], ['Trough', 'pot', '#9aa3a6'], null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 11) return ax < 20 && z > 0 ? (z > 9.6 ? A + '@4' : ax > 18 ? A + (x < 0 ? '@4' : '@1') : vnoise((x + 40) / 5, z / 3, 1254) > 0.64 ? A + '@2' : A + '@3') : null; return bush(x, z, -12.6, 17.4, 7.6, 7.6, 'leaf', 0.06, 6) || bush(x, z, 12.4, 16.6, 6.8, 6.8, 'leaf', 0.06, 7) || bush(x, z, 0.4, 19.4, 9.4, 9.4, 'leaf', 0.06, 8);
+}), { low: 1 });
+yd('lavpot', 'Lavender', 'garden', 'floor', [44, 13, 30], ['Trough', 'pot', '#c8714a'], PAINT('Flowers', '#8a6ad8'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 10) return ax < 18 + z * 0.1 ? (z > 8.4 ? A + '@4' : Math.abs(z - 5) < 0.6 ? A + '@1' : lit3(A, x, 19)) : null; if (ax > 20) return null; const k = Math.floor((x + 40) / 2), h = 19 + hash(k, 1, 1255) * 9 - (ax / 20) ** 3 * 5, X = mod(x + 40, 2);
+  if (z < h && z > h - 7) return X < 1 || hash(k, Math.floor(z), 1256) > 0.4 ? B + (mod(z + k, 3) < 1 ? '@2' : k % 3 ? '@3' : '@4') : null; return z < 15 + hash(k, 2, 1255) * 3 ? 'sage@' + (X < 1 ? 3 : 1) : z <= h - 7 && X < 1 ? 'sage@2' : null;
+}), { low: 1, keep: 1 });
+yd('hydrangea', 'Hydrangea', 'garden', 'floor', [38, 14, 34], POT('#f1efe9'), PAINT('Blooms', '#8fa8ec'), (A, B) => E((x, z) => {
+  if (z < 12) return Math.abs(x) < 7 + z * 0.16 ? (z > 10.4 ? A + '@4' : lit3(A, x, 8)) : null; for (const [cx, cz, r] of [[-10.6, 20, 5.6], [0, 25.6, 6.4], [11, 21, 5.6], [0.6, 15.6, 4.8]]) { const q = hyp(x - cx, z - cz); if (q < r) { const h = (Math.floor(x + 40) + Math.floor(z) * 2) % 5; return h === 0 ? 'pearl@4' : (x - cx) - (z - cz) < -2 ? B + '@4' : (x - cx) - (z - cz) > 5 ? B + '@2' : h === 2 ? B + '@4' : B + '@3'; } } return bush(x, z, 0, 19, 17, 9, 'leaf', 0.3, 9);
+}), { low: 1, keep: 1 });
+yd('sunflowers', 'Sunflowers', 'garden', 'floor', [40, 13, 64], POT('#2b58b8'), PAINT('Petals', '#f4b81e'), (A, B) => E((x, z) => {
+  if (z < 13) return Math.abs(x) < 7 + z * 0.12 ? (z > 11.4 ? A + '@4' : lit3(A, x, 8)) : null; for (const [cx, cz, r] of [[-9, 43, 7.4], [1, 55, 8], [11, 38, 6.8]]) { const q = hyp(x - cx, z - cz), a = mod(Math.atan2(z - cz, x - cx) * 2.1, 1); if (q < r * 0.44) return hash(Math.floor(x), Math.floor(z), 1257) > 0.5 ? 'timber@1' : 'bark@1'; if (q < r * (0.78 + 0.22 * Math.sin(a * Math.PI))) return a < 0.16 ? B + '@2' : x - cx < 0 ? B + '@4' : B + '@3'; }
+  for (const [lx, lz, s] of [[-7, 29, -1], [5, 33, 1], [-2, 24, 1], [8, 25, 1], [-9, 21, -1]]) { const X = (x - lx) * s; if (X > -1 && X < 7 && Math.abs(z - lz - X * 0.2) < 2.4 * Math.sin((X + 1) / 8 * Math.PI)) return Math.abs(z - lz - X * 0.2) < 0.5 ? 'leaf@4' : 'leaf@' + (s < 0 ? 3 : 2); } return line(x, z, [[-2, 13], [-5, 28], [-9, 42]]) < 0.9 || line(x, z, [[0, 13], [1, 54]]) < 0.9 || line(x, z, [[2, 13], [7, 26], [11, 38]]) < 0.9 ? 'leaf@2' : null;
+}), { keep: 1 });
+yd('bougain', 'Bougainvillea', 'garden', 'floor', [46, 13, 64], PAINT('Flowers', '#e0468e'), POT(), (A, B) => E((x, z) => {
+  if (z < 12) return Math.abs(x) < 7 + z * 0.14 ? (z > 10.4 ? B + '@4' : lit3(B, x, 8)) : null; const w = 8 + (z - 12) * 0.28, n = vnoise((x + 60) / 5, z / 5, 1258), h = hash(Math.floor((x + 40) / 2), Math.floor(z / 1.5), 1259); if (Math.abs(x) < w + n * 5 - 3 && z < 61 - Math.abs(x) * 0.26 && z > 15 + n * 4 && n > 0.3) return n > 0.47 ? (h > 0.94 ? 'pearl@4' : h > 0.6 ? A + '@4' : h < 0.24 ? A + '@1' : A + '@3') : h > 0.5 ? 'leaf@3' : 'leaf@1';
+  for (const a of [-1, -0.5, 0, 0.5, 1]) if (Math.abs(x - a * w * 0.9) < 0.6 && z < 60) return 'timber@3'; return Math.abs(x) < w * 0.9 && mod(z, 12) < 1.2 && z > 20 && z < 60 ? 'timber@2' : null;
+}), { keep: 1 });
+yd('sweetpea', 'Sweet pea obelisk', 'garden', 'floor', [26, 13, 62], PAINT('Flowers', '#f0a0c8'), ['Planter', 'pot', '#6c8a7a'], (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 13) return ax < 9 ? (z > 11.4 || ax > 7.4 ? B + (x > 0 && z < 11.4 ? '@2' : '@4') : B + '@3') : null; const w = 8.4 * (1 - (z - 13) / 50); if (hyp(x, z - 59.6) < 1.8) return 'timber@4'; const h = hash(Math.floor((x + 40) / 2), Math.floor(z / 2), 1260); if (ax < w + 2.4 && z < 53 && h > 0.44) return h > 0.84 ? A + '@4' : h > 0.72 ? VIOLET + '@4' : h > 0.58 ? 'leaf@3' : 'leaf@2'; return Math.abs(ax - w) < 0.8 || ax < 0.6 || (ax < w && mod(z, 11) < 1) ? 'timber@3' : null;
+}), { keep: 1 });
+yd('canes', 'Bamboo screen', 'garden', 'floor', [50, 13, 66], ['Trough', 'pot', '#33383d'], null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 12) return ax < 23 ? (z > 10.4 ? A + '@4' : lit3(A, x, 23)) : null; for (let k = 0; k < 9; k++) { const s = hash(k, 1, 1261), lx = -18 + k * 4.6 + s * 2, lz = 26 + hash(k, 2, 1261) * 34, d = s > 0.5 ? 1 : -1; for (const [a, b] of [[0, 0], [5, 5], [-3, -7]]) { const X = (x - lx - a * d) * d, Z = z - lz - b + X * 0.5; if (Math.abs(x) < 23.4 && X > 0 && X < 8 && Math.abs(Z) < 1.5 * Math.sin(X / 8 * Math.PI) + 0.3) return 'lime@' + (Z > 0 ? 4 : 3); } }
+  for (let k = 0; k < 8; k++) { const cx = -19 + k * 5.4 + hash(k, 3, 1261) * 1.6, X = x - cx - (z - 12) * (hash(k, 4, 1261) - 0.5) * 0.05, top = 54 + hash(k, 5, 1261) * 10; if (Math.abs(X) < 1.3 && z < top) return mod(z + k * 4, 9) < 1 ? 'lime@1' : X < -0.3 ? 'lime@3' : 'lime@2'; } return z < 15 && ax < 21 && hash(Math.floor(x), Math.floor(z), 1262) > 0.4 ? 'sprout@2' : null;
+}));
+yd('agave', 'Agave', 'garden', 'floor', [38, 14, 32], POT(), null, (A) => E((x, z) => {
+  if (z < 11) return Math.abs(x) < 7.4 + z * 0.16 ? (z > 9.4 ? A + '@4' : Math.abs(z - 5) < 0.6 ? A + '@1' : lit3(A, x, 9)) : null; for (const [t, L, w] of [[0, 20, 2.9], [-0.42, 19.4, 2.9], [0.42, 19.4, 2.9], [-0.84, 19, 2.8], [0.84, 19, 2.8], [-1.24, 17.4, 2.6], [1.24, 17.4, 2.6]]) { const X = x * Math.cos(t) - (z - 10) * Math.sin(t), l = x * Math.sin(t) + (z - 10) * Math.cos(t), ww = w * Math.min(1, (L - l) / 9) * Math.min(1, 0.6 + l / 9); if (l > 0 && l < L && Math.abs(X) < ww) return l > L - 2 ? 'ember@2' : Math.abs(X) > ww - 0.8 ? 'gold@4' : X < 0 ? 'mint@3' : 'mint@1'; } return z < 13 && Math.abs(x) < 8 ? 'stone@3' : null;
+}), { low: 1, keep: 1 });
+yd('pottrio', 'Three pots', 'garden', 'floor', [44, 14, 32], POT(), PAINT('Blooms', ''), (A, B) => E((x, z) => {
+  for (const [cx, w, h, t] of [[3.4, 7, 10, 3], [-12, 7.6, 15, 1], [15, 5, 8, 3]]) { const q = pot(x, z, cx, 0, w, h, t, A); if (q) return t === 1 && Math.abs(z - 9) < 0.7 ? A + '@1' : q; } if (dab(x, z, [[0.6, 15], [6, 14], [3.4, 18.4]], 2)) return B + '@3'; if (dab(x, z, [[0, 15.6], [5.4, 14.6], [2.8, 19]], 0.8)) return B + '@4';
+  return bush(x, z, 3.4, 13.4, 7, 5, 'leaf', 0.4, 10) || (z > 15 && z < 31 ? [[-0.5, 13], [-0.2, 15], [0.15, 15], [0.5, 13]].map(([t, L]) => { const X = (x + 12) * Math.cos(t) - (z - 14) * Math.sin(t), l = (x + 12) * Math.sin(t) + (z - 14) * Math.cos(t); return l < L && Math.abs(X) < 1.7 * Math.min(1, (L - l) / 6) ? (Math.abs(X) > 0.8 ? 'lime@4' : 'sprout@2') : null; }).find(Boolean) : null) || (hyp(x - 15, z - 11.6) < 4.6 && z > 8 ? (mod(x + 40, 2) < 0.8 ? 'mint@1' : x < 14 ? 'mint@4' : 'mint@3') : hyp(x - 15, z - 16.4) < 1.4 ? 'blush@4' : null);
+}), { low: 1, keep: 1 });
+yd('strawpot', 'Strawberry pot', 'garden', 'floor', [28, 13, 36], POT(), PAINT('Berries', '#d8343c'), (A, B) => E((x, z) => {
+  for (const [cx, cz] of [[-6.4, 9], [6, 12], [-4.6, 19], [6.6, 21.4]]) { const X = x - cx, Z = z - cz; if (dab(X, Z, [[-1.4, -3.6], [1.8, -2.6]], 1.4)) return B + (X < 0 ? '@4' : '@3'); if (Math.abs(X) < 3 && Z > -2 && Z < 0.8) return A + (Z > -0.4 ? '@4' : '@1'); if (hyp(X / 4, (Z - 2.4) / 2.6) < 1) return hash(Math.floor(x), Math.floor(z), 1263) > 0.9 ? 'pearl@4' : 'leaf@' + (X < 0 ? 4 : 3); } const w = 7 + Math.sin(Math.min(1, z / 24) * Math.PI) * 2.4; if (z < 25) return Math.abs(x) < w ? (z > 23.4 ? A + '@4' : lit3(A, x, w)) : null;
+  if (dab(x, z, [[-5, 27], [6, 28]], 1.6)) return B + '@3'; return dab(x, z, [[0, 32.4], [-4.6, 31]], 1.1) ? 'pearl@4' : bush(x, z, 0, 28.4, 10.6, 5.6, 'leaf', 0.4, 11);
+}), { keep: 1 });
+yd('glasshouse', 'Little greenhouse', 'garden', 'floor', [46, 14, 62], PAINT('Frame', '#f1efe9'), PAINT('Blooms', '#f27a6a'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x), roof = 60 - ax * 0.72; if (ax > 21.4 || z > roof) return null; if (ax > 19.8 || z > roof - 2 || z < 2 || (Math.abs(z - 43.6) < 0.9) || (ax < 0.8)) return A + (x < 0 || z > 43 ? '@4' : '@3'); if (Math.abs(ax - 10.4) < 0.6 && z > 43) return A + '@3';
+  for (const s of [3.4, 22]) { if (z > s && z < s + 1.8) return 'timber@4'; for (const [cx, k] of [[-15, 0], [-6, 1], [6, 2], [15, 0]]) { const X = x - cx, Z = z - s - 1.8, t = (k + (s > 9 ? 1 : 0)) % 3; if (Z > 0 && Z < 5 && Math.abs(X) < 2.4 + Z * 0.2) return Z > 4 ? TERRA + '@4' : TERRA + '@3'; if (Z >= 5 && Z < 14) { if (t === 0) { const q = bush(X, Z, 0, 8.4, 4, 4, 'leaf', 0.3, 12); if (q) return q; } else if (t === 1) { if (dab(X, Z, [[-2, 9], [2, 10.6], [0, 7.4]], 1.3)) return B + '@3'; if (Math.abs(X) < 2.6 && Z < 10) return 'sprout@2'; } else if (Math.abs(X + Math.sin(Z)) < 2 - Z * 0.06) return 'mint@3'; } } } return mod(x + z * 0.8 + 60, 19) < 2.4 ? 'pearl@4' : z > 43 ? 'aero@4' : 'aero@3';
+}));
+yd('hive', 'Beehive', 'garden', 'floor', [30, 13, 40], PAINT('Boxes', '#f4e6b8'), null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 5) return ax > 8 && ax < 11 ? 'timber@' + (x < 0 ? 3 : 1) : null; if (z < 7) return ax < 13.6 ? 'timber@4' : null; if (z > 33) return z < 37 && ax < 13 ? 'chrome@' + (z > 35.8 ? 4 : 2) : null; if (ax > 11) return null; const Z = mod(z - 7, 8.7); if (z < 9.4 && ax < 5) return BLACK + '@0'; return Z < 0.9 ? A + '@1' : Math.abs(Z - 5.6) < 0.9 && ax < 2.6 ? A + '@0' : z > 24.4 ? (x < -7 ? 'pearl@4' : x > 7 ? 'pearl@2' : 'pearl@3') : lit3(A, x, 11);
+}), { keep: 1 });
+yd('jmaple', 'Japanese maple', 'garden', 'floor', [48, 14, 58], PAINT('Leaves', '#c8342c'), ['Pot', 'pot', '#2f5a78'], (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 11) return ax < 11 - (z < 2 ? 1.6 : 0) ? (z > 9.2 ? B + '@4' : lit3(B, x, 11)) : null; if (z < 12.6 && ax < 8) return 'sprout@3'; for (const [cx, cz, rx, rz, s] of [[-12, 33, 10, 5.6, 1], [12, 37, 10.4, 6, 2], [-5, 45, 11.4, 6.4, 3], [6, 51, 8.4, 5, 4]]) { const X = (x - cx) / rx, Z = (z - cz) / rz, h = hash(Math.floor((x + 40) / 1.5), Math.floor(z / 1.5), 1264 + s); if (hyp(X, Z < 0 ? Z * 1.5 : Z) < 1 - h * 0.34) return X * 0.6 - Z + (h - 0.5) < -0.4 ? A + '@4' : h < 0.24 ? A + '@1' : Z < -0.2 ? A + '@2' : A + '@3'; }
+  return line(x, z, [[0, 12], [3, 20], [-1, 29], [1, 42]]) < 1.7 ? 'bark@' + (x < 1 ? 4 : 2) : seg(x, z, 2, 22, -12, 32) < 1 || seg(x, z, 0, 28, 12, 36) < 1 ? 'bark@3' : null;
+}), { keep: 1 });
+yd('fanpalm', 'Fan palm', 'garden', 'floor', [50, 14, 62], POT('#ece6da'), null, (A) => E((x, z) => {
+  if (z < 13) return Math.abs(x) < 7 + z * 0.14 ? (z > 11.4 ? A + '@4' : mod(x + 40, 2.6) < 0.8 ? A + '@2' : lit3(A, x, 8)) : null; for (const [cx, cz, t, r] of [[-13, 38, -0.9, 11], [13, 40, 0.9, 11], [-5, 49, -0.3, 12], [7, 50, 0.35, 11], [1, 32, 0.1, 9]]) { const X = x - cx, Z = z - cz, q = hyp(X, Z), a = Math.atan2(X, Z) - t; if (q < r && Math.abs(a) < 1.7) { const f = mod(a * 3.6 + 60.5, 1); if (q > r * 0.55 && Math.abs(f - 0.5) > 0.5 - (q / r - 0.5) * 0.62) continue; return f < 0.2 ? 'sprout@1' : X < 0 ? 'sprout@4' : 'sprout@3'; } }
+  for (const [cx, cz] of [[-13, 38], [13, 40], [-5, 49], [7, 50]]) if (seg(x, z, 0, 15, cx, cz) < 0.8) return 'lime@2'; return Math.abs(x) < 2 && z < 20 ? 'bark@2' : null;
+}));
+yd('grasses', 'Feather grass', 'garden', 'floor', [44, 13, 42], ['Trough', 'pot', '#33383d'], PAINT('Plumes', '#ecd9b0'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 10) return ax < 18 ? (z > 8.4 ? A + '@4' : lit3(A, x, 18)) : null; for (let k = 0; k < 13; k++) { const x0 = -14 + k * 2.3, d = (k - 6) * 1.1 + (hash(k, 1, 1268) - 0.5) * 5, top = 30 + hash(k, 2, 1268) * 10, q = (z - 10) / (top - 10); if (q < 0 || q > 1) continue; const cx = x0 + d * q * q, w = q > 0.6 ? 1.7 * Math.sin((q - 0.6) / 0.4 * Math.PI) + 0.5 : 0.6; if (Math.abs(x - cx) < w) return q > 0.6 ? B + (x < cx ? '@4' : '@3') : 'olive@' + (k % 2 ? 4 : 3); } return z < 17 && ax < 17 && mod(x + 40 + z * 0.3, 3) < 1.4 ? 'olive@3' : null;
+}), { keep: 1 });
+yd('wcan', 'Watering can', 'garden', 'floor', [32, 12, 22], PAINT('Can', ''), null, (A) => E((x, z) => {
+  const X = x + 3; if (Math.abs(X) < 7.4 && z < 13 && z > 0) return z > 11.6 || Math.abs(z - 3) < 0.6 ? A + '@4' : lit3(A, X, 7.4); if (Math.abs(hyp(X, z - 12.6) - 6) < 0.9 && z > 12) return A + '@3'; if (Math.abs(hyp(X + 7, z - 8) - 4) < 0.9 && X < -7) return A + '@4'; if (seg(x, z, 4, 4, 12, 16) < 1.1) return A + '@2'; return seg(x, z, 10.4, 17, 14, 14.4) < 1.3 ? 'gold@4' : null;
+}), { low: 1 });
+yd('barrow', 'Barrow of flowers', 'garden', 'floor', [54, 13, 32], PAINT('Barrow', ''), PAINT('Flowers', '#f49ab8'), (A, B) => E((x, z) => {
+  const w = hyp(x + 15.4, z - 5); if (w < 5) return w > 3.4 ? BLACK + '@2' : w < 1.2 ? 'chrome@4' : Math.abs(x + 15.4) < 0.6 || Math.abs(z - 5) < 0.6 ? 'chrome@3' : null; if (z > 8 && z < 18) { const t = (z - 8) / 10, a = -12 - t * 5, b = 9 + t * 5; if (x > a && x < b) return z > 16.6 ? A + '@4' : x < a + 5 ? A + '@4' : x > b - 6 ? A + '@2' : A + '@3'; } if (seg(x, z, -15, 5, 8, 8.6) < 1 || seg(x, z, 8, 9, 25, 15) < 1.1) return 'timber@4'; if (seg(x, z, 8, 9, 12, 1) < 1.2) return 'timber@2';
+  if (z > 16) { const k = Math.floor((x + 40) / 4), h = hash(k, Math.floor(z / 4), 1269); if (x > -16 && x < 13 && dab(mod(x + 40, 4) - 2, mod(z, 4) - 2, [[0, 0]], 1.6) && z < 29 - Math.abs(x + 1.6) * 0.42 && h > 0.34) return h > 0.8 ? 'pearl@4' : h > 0.66 ? YELLOW + '@4' : B + (mod(z, 4) > 2 ? '@4' : '@3'); return bush(x, z, -1.6, 18, 15, 9, 'leaf', 0.3, 13); } return null;
+}), { low: 1, keep: 1 });
+
+// FIRE AND WATER
+yd('kettlebbq', 'Kettle grill', 'fire', 'floor', [34, 14, 42], PAINT('Enamel', ''), null, (A) => E((x, z) => {
+  const X = x + 1, q = hyp(X / 11.4, (z - 25) / 10.4); if (Math.abs(X) < 2.6 && z > 35.6 && z < 38.4) return 'timber@4'; if (q < 1) { if (Math.abs(z - 25) < 1) return 'chrome@4'; if (z > 25 && Math.abs(X - 5) < 1.4 && Math.abs(z - 32) < 0.9) return 'chrome@1'; return X * 0.8 - (z - 25) < -7 ? A + '@4' : X * 0.8 - (z - 25) > 8 || z < 18 ? A + '@1' : A + '@3'; } if (x > 10 && x < 15 && z > 24 && z < 26) return 'timber@3'; if (seg(x, z, 13.4, 24, 13.4, 13) < 0.7) return 'chrome@4';
+  for (const s of [-1, 1]) if (seg(X * s, z, 5, 16, 9.6, 1.6) < 1) return 'chrome@' + (s < 0 ? 4 : 1); if (Math.abs(z - 7) < 0.7 && Math.abs(X) < 7.6) return 'chrome@2'; return hyp(X - 9.4, z - 2.4) < 2.5 ? BLACK + '@1' : null;
+}), { low: 1 });
+yd('gasgrill', 'Gas grill', 'fire', 'floor', [56, 15, 42], PAINT('Lid', ''), null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z > 24 && z < 39 && ax < 14.6) { const q = hyp(x / 14.6, Math.max(0, z - 29) / 9.6); if (q < 1) return z < 26 ? 'chrome@1' : Math.abs(z - 29) < 0.9 && ax < 10 ? 'chrome@4' : hyp(x, z - 33.6) < 2.4 ? (hyp(x - 0.4, z - 33.4) < 1 ? RED + '@3' : 'pearl@4') : z > 36 || x < -10 ? A + '@4' : x > 9 ? A + '@2' : A + '@3'; } if (z > 21.6 && z <= 24 && ax < 25.4) return ax > 15 ? 'timber@' + (z > 23 ? 4 : 2) : 'chrome@4';
+  if (x > 17 && x < 23 && z > 24 && z < 30) return z > 28.6 ? RED + '@4' : hyp(x - 20, z - 24) < 3 && z < 27 ? 'pearl@4' : x < 19 ? RED + '@3' : null; if (x < -17.4 && x > -20 && z > 24 && z < 32) return x > -19 && z > 30 ? null : YELLOW + '@4'; if (z > 17 && z <= 21.6 && ax < 15) return mod(x + 42, 7) > 2 && mod(x + 42, 7) < 5 && Math.abs(z - 19.4) < 1.5 ? BLACK + '@1' : 'chrome@3'; if (z > 3 && z <= 17 && ax < 14) return ax < 0.7 ? 'chrome@0' : Math.abs(ax - 2.6) < 0.7 && z > 8 && z < 14 ? 'chrome@4' : x < -9 ? 'chrome@3' : 'chrome@2'; return z <= 3 && hyp(ax - 11, z - 1.8) < 1.9 ? BLACK + '@1' : null;
+}), { low: 1 });
+yd('firebowl', 'Fire bowl', 'fire', 'floor', [38, 15, 32], STEEL('Bowl', '#4a4c52'), null, (A) => E((x, z) => {
+  const ax = Math.abs(x), f = fire(x, z, -4, 15, 5.4, 13) || fire(x, z, 4.6, 15, 4.6, 10) || fire(x, z, 0, 14, 6, 16); if (z > 14.4 && f) return f; if (seg(x, z, -9, 15, 6, 18.6) < 1.5 || seg(x, z, 9, 15, -5, 18.4) < 1.5) return mod(x + 40, 4) < 1 ? 'bark@1' : 'timber@2'; if (z > 13 && z < 15.6 && ax < 16.6) return A + (z > 14.6 ? '@4' : '@2'); if (z > 5 && z <= 13 && ax < 16 * Math.sqrt(Math.max(0, 1 - ((13 - z) / 8.4) ** 2))) return lit3(A, x, 14); return (ax < 8 && ax > 5.6 && z <= 6) || (z < 1.6 && ax < 9) ? A + '@1' : null;
+}), { lamp: 20, own: 1, low: 1 });
+yd('chiminea', 'Chiminea', 'fire', 'floor', [32, 15, 52], POT('#c8714a'), null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z < 7) return Math.abs(ax - 7 - (6 - z) * 0.3) < 1 || (z > 5.4 && ax < 9) ? BLACK + (x < 0 ? '@3' : '@1') : null; const q = hyp(x / 12.4, (z - 19) / 12.6), o = hyp(x / 6.4, (z - 17) / 6.4); if (o < 1) { const f = z > 12 && (fire(x, z, -1.6, 12, 3.6, 9) || fire(x, z, 2.4, 12, 3, 7)); return f || (z < 13.4 ? 'timber@1' : 'bark@0'); } if (o < 1.3) return A + '@4'; if (z > 28 && z < 50) { const w = z > 46.6 ? 5.6 : 4.4 + Math.max(0, 32 - z) * 1.1; return ax < w ? (z > 48.6 ? A + '@4' : z > 46.6 ? A + '@3' : Math.abs(z - 42) < 0.7 ? A + '@1' : lit3(A, x, w)) : null; } return q < 1 ? (Math.abs(z - 27) < 0.7 ? A + '@1' : lit3(A, x, 12)) : null;
+}), { lamp: 17, own: 1 });
+yd('firetable', 'Fire table', 'fire', 'floor', [54, 16, 27], ['Table', 'floor', '#b9b9b6'], null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z > 14) { if (ax > 15) return null; if (ax > 14 && z < 22) return 'aero@4'; const f = fire(x, z, -9, 14, 3.4, 8) || fire(x, z, -3, 14, 4, 11) || fire(x, z, 3.4, 14, 3.6, 9) || fire(x, z, 9.4, 14, 3.2, 7); if (f) return f; return z < 15.6 ? (hash(Math.floor(x), 1, 1270) > 0.5 ? 'stone@1' : 'stone@3') : z > 21 && z < 22 ? 'pearl@4' : null; }
+  if (z > 11) return ax < 25.4 ? (z > 13 ? A + '@4' : A + '@2') : null; return ax < 20.4 && z > 0 ? (ax < 0.6 ? A + '@1' : vnoise((x + 40) / 7, z / 4, 1271) > 0.66 ? A + '@2' : x < -14 ? A + '@4' : A + '@3') : null;
+}), { lamp: 16, own: 1, low: 1 });
+yd('soak', 'Cedar soaking tub', 'fire', 'floor', [54, 18, 30], WOOD('Cedar', '#c47a45'), PAINT('Towel', ''), (A, B) => E((x, z) => {
+  const X = x + 6, ax = Math.abs(X), T = x - 20; if (Math.abs(T) < 5 && z < 14) return z > 11.6 ? 'timber@4' : Math.abs(Math.abs(T) - 3.6) < 1 ? 'timber@' + (T < 0 ? 3 : 1) : null; if (Math.abs(T) < 4.2 && z < 19.6) return Math.abs(z - 16.4) < 0.5 ? B + '@1' : z > 18.4 ? B + '@4' : B + '@3'; if (z > 23) { const q = hyp(X / 18, (z - 23) / 4.2); return q < 1 ? (q > 0.84 || z < 23.9 ? A + '@4' : mod(x + z * 3 + 60, 9) < 2 ? 'aero@4' : 'aero@3') : null; }
+  return ax < 18.4 - (23 - z) * 0.1 && z > 0.4 ? (Math.abs(z - 5) < 0.9 || Math.abs(z - 17) < 0.9 ? 'chrome@' + (X < -8 ? 4 : X > 9 ? 1 : 3) : mod(X + 60, 4) < 0.9 ? A + '@1' : X < -8 ? A + '@4' : X > 10 ? A + '@2' : A + '@3') : null;
+}), { low: 1 });
+yd('tankpool', 'Stock tank pool', 'fire', 'floor', [58, 17, 24], PAINT('Float', '#f4c21e'), null, (A) => E((x, z) => {
+  const ax = Math.abs(x), f = hyp((x - 7) / 10, (z - 20) / 2.9); if (z > 16.4 && f < 1) return f < 0.34 ? 'aero@3' : mod(Math.atan2((z - 20) * 3.4, x - 7) * 1.27, 1) < 0.16 ? 'pearl@4' : z > 20.4 ? A + '@4' : A + '@3'; const q = hyp(x / 27.4, (z - 17) / 3.4); if (z > 16) return q < 1 ? (q > 0.88 ? 'chrome@4' : mod(x + z * 4 + 60, 11) < 2.4 ? 'aero@4' : 'aero@3') : null; if (ax > 27.4 || z < 0.6) return null; return z > 14.6 ? 'chrome@4' : Math.abs(z - 10.4) < 0.8 || Math.abs(z - 5.4) < 0.8 ? 'chrome@1' : mod(x + 41, 9) < 1 ? 'chrome@2' : x < -15 ? 'chrome@4' : x > 16 ? 'chrome@2' : 'chrome@3';
+}), { low: 1, keep: 1 });
+yd('fountain', 'Tiered fountain', 'fire', 'floor', [44, 16, 48], STONE(), null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (hyp(x, z - 43) < 2.2) return A + (x < 0 ? '@4' : '@3'); if (z > 38 && z < 42) return ax < 1.4 ? A + '@3' : null; for (const [b, h, w] of [[33, 5, 9], [20, 6, 14.4]]) { const q = (z - b) / h; if (q > 0 && q < 1 && ax < w * Math.sqrt(q)) return q > 0.72 ? A + '@4' : lit3(A, x, w * 0.8); if (!LESS && z > b - 9 && z < b + h - 1 && Math.abs(ax - w + 0.4) < 0.7) return mod(z + w, 4) < 1 ? 'aero@3' : 'aero@4'; } if (z > 9 && z < 34 && ax < 2.4 + Math.abs(Math.sin(z * 0.42)) * 0.9) return lit3(A, x, 2.6);
+  if (z > 9) return null; if (z > 7.4) return ax < 20.4 ? A + '@4' : null; return ax < 19 - (z < 2 ? 0 : 1) ? (z < 2 ? A + '@2' : mod(x + 40, 8) < 0.9 ? A + '@1' : lit3(A, x, 18)) : null;
+}), { keep: 1 });
+yd('tipper', 'Bamboo fountain', 'fire', 'floor', [44, 14, 34], STONE('Basin', '#9aa3a6'), null, (A) => E((x, z) => {
+  const X = x - 7; if (z < 13) { const q = hyp(X / 13.4, (z - 3) / 9.6); if (q < 1) return z > 10 && Math.abs(X) < 9 ? (mod(x + z * 3 + 60, 7) < 2 ? 'aero@4' : 'aero@3') : z > 9.4 ? A + '@4' : hash(Math.floor((x + 40) / 2), Math.floor(z / 2), 1272) > 0.8 ? 'sprout@3' : lit3(A, X, 12); if (x < -5 && hyp((x + 14) / 6.4, (z - 1) / 5) < 1) return z > 3.6 ? A + '@4' : A + '@2'; } if (Math.abs(x + 14) < 1.4 && z > 4 && z < 32) return mod(z, 9) < 1 ? 'lime@1' : x < -14 ? 'lime@4' : 'lime@3'; if (seg(x, z, -14, 29, -3, 26.4) < 1.2) return 'lime@' + (x < -6 ? 3 : 4);
+  if (!LESS && seg(x, z, -4, 21.4, 9, 14.6) < 1.6) return x > 6.4 ? 'lime@1' : Math.abs(x + 1) < 0.6 ? 'lime@1' : 'lime@' + (z + x * 0.5 > 18.6 ? 4 : 3); return Math.abs(Math.abs(x - 2) - 2.4) < 0.7 && z < 21 && z > 8 ? 'timber@2' : z < 8 && x > -20 && x < -7 && hash(Math.floor(x), 1, 1273) > 0.5 && z < 3 + hash(Math.floor(x), 2, 1273) * 6 ? 'sprout@3' : null;
+}), { low: 1, keep: 1 });
+yd('birdbath', 'Birdbath', 'fire', 'floor', [30, 14, 34], STONE(), PAINT('Bird', '#3b7fd8'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (!LESS && z > 24) { const X = x + 5; if (hyp(X / 3.6, (z - 27.4) / 2.7) < 1) return z < 26.6 ? 'cream@4' : B + '@3'; if (hyp(X - 2.4, z - 30.4) < 2.1) return X > 2.6 && Math.abs(z - 30.8) < 0.6 ? BLACK + '@0' : B + '@4'; if (X > 4 && X < 6.4 && Math.abs(z - 30) < 0.6) return 'gold@3'; if (seg(X, z, -3, 28, -6, 30) < 0.9) return B + '@2'; } if (z > 19 && z < 25) { const w = 13 * Math.sqrt((z - 19) / 6); return ax < w ? (z > 23.8 ? (ax < 11 ? 'aero@4' : A + '@4') : lit3(A, x, 11)) : null; } if (z > 5) return z < 19.4 && ax < 2.6 + Math.abs(Math.sin(z * 0.4)) ? lit3(A, x, 3) : null; return ax < 8 - z * 0.5 ? (z > 3.4 ? A + '@4' : A + '@3') : null;
+}), { low: 1, keep: 1 });
+yd('lilybowl', 'Lily bowl', 'fire', 'floor', [42, 15, 26], ['Bowl', 'pot', '#2f5a78'], PAINT('Lilies', '#f49ab8'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (z > 13.6) { for (const [cx, cz] of [[-6, 18], [8, 17]]) { const X = x - cx, Z = z - cz; for (const t of [-0.9, -0.3, 0.3, 0.9]) { const a = X * Math.cos(t) - Z * Math.sin(t), l = X * Math.sin(t) + Z * Math.cos(t); if (l > -1 && l < 5.4 && Math.abs(a) < 1.5 * Math.sin((l + 1) / 6.4 * Math.PI)) return Math.abs(t) < 0.5 ? B + '@4' : B + '@3'; } if (hyp(X, Z) < 1.3) return 'gold@4'; } if (Math.abs(x - 15) < 0.7 && z < 24) return 'sprout@2'; if (Math.abs(x - 15) < 1.4 && z > 19 && z < 24) return 'timber@2'; for (const [cx, w] of [[-12, 5], [1, 5.4], [13, 4]]) if (hyp((x - cx) / w, (z - 14.6) / 1.5) < 1) return 'leaf@' + (z > 14.8 ? 4 : 3); return z < 15 && ax < 17 ? 'aero@3' : null; }
+  return z > 12 ? (ax < 19 ? A + '@4' : null) : ax < 18.4 * Math.sqrt(Math.max(0, 1 - ((12.6 - z) / 14) ** 2)) ? (Math.abs(z - 8) < 0.6 ? A + '@4' : lit3(A, x, 17)) : null;
+}), { low: 1, keep: 1 });
+yd('oshower', 'Outdoor shower', 'fire', 'floor', [32, 14, 68], WOOD('Boards', '#a8643c'), STEEL('Pipe', '#d8ac48'), (A, B) => E((x, z) => {
+  const ax = Math.abs(x); if (Math.abs(z - 61) < 1 && x > -7 && x < 4.6) return B + '@4'; if (Math.abs(x - 3.6) < 5.6 - (z - 55) * 0.5 && z > 55 && z < 59) return z < 56 ? B + '@1' : B + (x < 3 ? '@4' : '@3'); if (Math.abs(x - 3.6) < 0.9 && z >= 59 && z < 62) return B + '@3'; if (Math.abs(x + 7) < 1 && z > 20 && z < 62) return B + (x < -7 ? '@4' : '@3'); if (Math.abs(x + 6) < 1 && z > 20 && z < 60) return B + '@0'; if (hyp(x + 7, z - 30) < 2.8) return hyp(x + 7, z - 30) < 1.2 ? B + '@1' : B + '@4'; if (Math.abs(z - 54.4) < 0.6 && Math.abs(x - 3.6) < 5.4) return A + '@0'; if (x > 6 && x < 12 && z > 30 && z < 32) return 'pearl@4'; if (x > 7 && x < 9 && z > 31 && z < 36) return 'mint@3'; if (x > 9.4 && x < 11.4 && z > 31 && z < 35) return 'blush@4';
+  if (z < 3) return ax < 14 ? (mod(x + 40, 4) < 1 ? A + '@1' : A + '@4') : null; if (z > 65 || ax > 13) return null; return ax > 11.4 ? A + (x < 0 ? '@4' : '@1') : mod(z, 5) < 0.9 ? A + '@1' : mod(z, 5) > 4 ? A + '@4' : hash(Math.floor(z / 5), Math.floor((x + 40 + hash(Math.floor(z / 5), 1, 1274) * 20) / 17), 1274) > 0.6 ? A + '@2' : A + '@3';
+}));
+yd('cooler', 'Ice chest', 'fire', 'floor', [36, 14, 26], PAINT('Chest', ''), null, (A) => E((x, z) => {
+  const ax = Math.abs(x); for (const [cx, k, h] of [[-9, GREEN, 24], [-4, 'timber', 23], [3, GREEN, 24.6], [9, RED, 22]]) { const X = Math.abs(x - cx); if (z > 15 && z < h && X < (z > h - 4 ? 0.9 : 1.8)) return z > h - 1 ? 'gold@4' : x < cx ? k + '@4' : k + '@3'; } if (z > 14 && z < 17.4 && ax < 13) return hash(Math.floor((x + 40) / 2), Math.floor(z / 1.5), 1275) > 0.4 ? 'pearl@4' : 'aero@4'; if (z > 15 || ax > 15.4) return null; if (z > 12.6) return 'pearl@4'; if (ax > 14 && z < 9) return null; if (z < 1.6) return 'chrome@1'; return rr(x, z, 0, 7, 5.6, 2.6, 1) ? 'pearl@4' : Math.abs(z - 11) < 0.6 ? 'chrome@4' : lit3(A, x, 14);
+}), { low: 1 });
+yd('heater', 'Patio heater', 'fire', 'floor', [32, 15, 66], STEEL('Steel'), null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z > 58) return ax < 14.4 * Math.sqrt(Math.max(0, 1 - ((z - 58) / 6.6) ** 2)) ? (z < 59.4 ? A + '@1' : x - z < -66 ? A + '@4' : A + '@3') : null; if (z > 47) return ax < 4.6 ? (z > 56 || z < 48.6 ? A + '@4' : mod(x + 40, 2) < 1 ? 'ember@4!' : 'gold@4!') : null; if (z > 16) return ax < 1.5 ? A + (x < 0 ? '@4' : '@2') : null; if (z > 3) return ax < 7.4 - (z > 13 ? z - 13 : 0) ? (z > 14 ? A + '@4' : lit3(A, x, 7.4)) : null; return ax < 9.4 ? A + (z > 1.6 ? '@4' : '@1') : null;
+}), { lamp: 50, own: 1 });
+yd('logs', 'Firewood', 'fire', 'floor', [44, 13, 38], STEEL('Rack', '#33383d'), null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (ax > 18 && ax < 20 && z < 36) return A + (x < 0 ? '@4' : '@2'); if (z < 4 && z > 2.4 && ax < 20) return A + '@3'; if (z < 4) return null; const j = Math.floor((z - 4) / 5.2), X = mod(x + 54 + (j & 1) * 3, 6) - 3, Z = mod(z - 4, 5.2) - 2.6, i = Math.floor((x + 54 + (j & 1) * 3) / 6), q = hyp(X, Z); if (ax > 17.6 || z > 33 - hash(i, 1, 1276) * 5) return null; return q > 2.9 ? 'bark@0' : q > 2.2 ? 'bark@' + (X < 0 ? 3 : 2) : q < 0.7 ? 'timber@1' : hash(i, j, 1277) > 0.6 ? 'timber@4' : hash(i, j, 1277) < 0.25 ? 'timber@2' : 'timber@3';
+}));
+
+// RAIL AND LIGHTS: on the railing first
+const RB = (id, n, w, z, drop, c, c2, f, more) => yd('rb.' + id, n, 'perch', 'rail', [w, 8, z], c, c2, (A, B) => E((x, zz) => f(x, zz, A, B)), { drop, ...more });
+RB('flowers', 'Rail flower box', 48, 24, 12, PAINT('Flowers', ''), ['Box', 'wood', '#f1efe9'], (x, z, A, B) => { const ax = Math.abs(x); if (z < 11) return ax < 21 + z * 0.06 ? (z > 9.6 ? B + '@4' : ax > 19.4 ? B + (x < 0 ? '@4' : '@1') : Math.abs(z - 5) < 0.6 ? B + '@2' : B + '@3') : null; const k = Math.floor((x + 40) / 5), X = mod(x + 40, 5) - 2.5, h = 15 + hash(k, 1, 1280) * 5; if (ax < 21 && hyp(X, z - h) < 2.3) return hyp(X, z - h) < 0.9 ? 'gold@4' : [A, 'pearl', A, PINK][k % 4] + (X - (z - h) < 0 ? '@4' : '@3'); if (ax < 21 && hyp(mod(x + 42, 7) - 3.5, z - 12.4) < 1.5) return A + '@4'; return ax < 21.6 && z < 15.6 + vnoise((x + 40) / 3, 1, 1281) * 4 ? (hash(Math.floor(x), Math.floor(z), 1282) > 0.5 ? 'leaf@3' : 'leaf@2') : null; });
+RB('herbs', 'Rail herb box', 46, 23, 11, STEEL('Box'), null, (x, z, A) => { const ax = Math.abs(x); if (z < 10) { if (ax > 20.4) return null; if (Math.abs(mod(x + 20.1, 13.4) - 6.7) < 3 && z > 3 && z < 7) return z > 4.4 && z < 5.6 && Math.abs(mod(x + 20.1, 13.4) - 6.7) < 2 ? 'bark@2' : 'cream@4'; return z > 8.6 ? A + '@4' : mod(z, 3) < 0.8 ? A + '@1' : lit3(A, x, 20); } const q = bush(x, z, -13.4, 14, 6.4, 6, 'lime', 0.3, 14); if (q) return q; if (ax < 6 && z < 22 - Math.abs(x) * 0.3 && mod(x + 40, 2) < 1) return z > 20 ? 'lupin@4' : 'sprout@3'; return bush(x, z, 13.4, 13.6, 6.6, 5.4, 'sage', 0.36, 15) || (z < 12 && ax < 19 ? 'bark@1' : null); }, { keep: 1 });
+RB('trail', 'Trailing ivy', 50, 27, 19, POT('#33383d'), PAINT('Blooms', '#f4f2ea'), (x, z, A, B) => { const ax = Math.abs(x); if (ax > 23.4) return null; const k = Math.floor((x + 40) / 4), end = 1 + hash(k, 1, 1283) * 11, X = mod(x + 40, 4) - 2 + Math.sin(z * 0.6 + k) * 0.6; if (z > end && z < 20 && (Math.abs(X) < 0.6 || hyp(X - ((Math.floor(z / 3) + k) & 1 ? 1.1 : -1.1), mod(z, 3) - 1.5) < 1.4)) return Math.abs(X) < 0.6 ? 'leaf@1' : X < 0 ? 'leaf@4' : 'leaf@3'; if (z > 10 && z < 18 && ax < 21) return z > 16.6 ? A + '@4' : A + '@2'; if (z >= 17) { const h = hash(Math.floor((x + 40) / 2), Math.floor(z / 2), 1284); return z < 21 + vnoise((x + 40) / 4, 2, 1285) * 5 ? (h > 0.86 ? B + '@4' : h > 0.5 ? 'leaf@4' : h > 0.2 ? 'leaf@3' : 'leaf@2') : null; } return null; }, { keep: 1 });
+RB('pots', 'Hanging pots', 50, 22, 10, PAINT('First', ''), PAINT('Second', '#f4c21e'), (x, z, A, B) => { for (const [cx, k, t] of [[-16, A, 0], [0, 'pearl', 1], [16, B, 2]]) { const X = x - cx; if (Math.abs(X) > 7) continue; if (z < 10) return Math.abs(X) < 4.4 + z * 0.16 ? (z > 7.8 ? k + '@4' : lit3(k, X, 5)) : null; if (z < 12.4 && Math.abs(Math.abs(X) - 3) < 0.7) return 'chrome@1'; if (t === 0) { if (dab(X, z, [[-3, 15], [2.4, 16.6], [0, 13]], 1.7)) return PINK + '@4'; return bush(X, z, 0, 13.4, 6, 5, 'leaf', 0.4, 16); } if (t === 1) return X > -3 && X < 3.4 && hyp(X / 3.2, (z - 14) / 5.6) < 1 ? (mod(X + 20, 2) < 0.8 ? 'mint@1' : 'mint@3') : hyp(X, z - 20) < 1.3 ? 'blush@4' : null; for (const a of [-0.8, -0.3, 0.2, 0.7]) if (seg(X, z, 0, 9, a * 7, 20 - Math.abs(a) * 4) < 0.9) return 'lime@' + (a < 0 ? 4 : 3); return null; } return null; });
+RB('bar', 'Rail table', 44, 16, 4, WOOD('Top', '#c99c62'), PAINT('Drinks', '#f28a2e'), (x, z, A, B) => { const ax = Math.abs(x); if (z < 4) return z > 1.6 ? (ax < 20 ? A + (z > 3 ? '@4' : '@2') : null) : ax > 14 && ax < 16.4 ? BLACK + '@1' : null; for (const cx of [-10, 11]) { const X = x - cx; if (Math.abs(X) < 2.6 && z < 11.4) return z > 10.2 ? 'pearl@4' : z > 9 ? 'aero@4' : X < -1 ? B + '@4' : B + '@3'; if (seg(x, z, cx + 1, 10, cx + 3.4, 15) < 0.7) return RED + '@3'; if (hyp(X + 2.6, z - 11.6) < 1.8) return 'gold@4'; } return hyp(x / 5, (z - 7.4) / 3.4) < 1 && z < 7.6 ? 'pearl@' + (x < 0 ? 4 : 3) : dab(x, z, [[-2.4, 8], [0.4, 8.6], [2.6, 8]], 1.3) ? 'olive@4' : null; }, { keep: 1 });
+RB('towels', 'Beach towels', 48, 20, 19, PAINT('First', ''), PAINT('Second', '#f4c21e'), (x, z, A, B) => { for (const [a, b, lo, k] of [[-22, -2, 2, A], [2, 21, 5, B]]) if (x > a && x < b && z < 19.4 && z > lo) { if (z > 17.6) return k + '@4'; if (z < lo + 1.6) return mod(x + 40, 2) < 1 ? 'pearl@4' : null; const X = x - a; return k === A ? (mod(z, 5) < 2 ? 'pearl@' + (X < 3 ? 4 : 3) : X < 2 ? A + '@4' : X > 17 ? A + '@2' : A + '@3') : hyp(X - 9.5, z - 11) < 4 ? 'pearl@4' : mod(Math.atan2(X - 9.5, z - 11) * 2.55, 1) < 0.5 ? B + '@3' : B + '@4'; } return null; });
+RB('quilt', 'Quilt, airing', 42, 21, 20, PAINT('First', ''), PAINT('Second', '#f1d9a8'), (x, z, A, B) => { const ax = Math.abs(x); if (ax > 18.4 || z > 20 || z < 1 + Math.sin(x * 0.5) * 0.5) return null; if (z > 18.4) return 'cream@4'; if (ax > 17 || z < 2.6) return A + '@2'; const X = mod(x + 17, 8.5), Z = mod(z - 2.6, 8), i = Math.floor((x + 17) / 8.5) + Math.floor((z - 2.6) / 8), q = Math.abs(X - 4.25) + Math.abs(Z - 4); return X < 0.8 || Z < 0.8 ? 'cream@3' : q < 2 ? 'pearl@4' : (i & 1 ? q < 4.4 : q > 4) ? A + (X + 8 - Z < 7 ? '@4' : '@3') : B + '@4'; });
+RB('pride', 'Rainbow flag', 44, 22, 21, PAINT('Hem', '#f1efe9'), null, (x, z, A) => { const ax = Math.abs(x), w = Math.sin(x * 0.34) * 0.8; if (ax > 19 || z > 21 || z < 1 + w) return null; if (z > 19.6) return A + '@4'; const k = Math.max(0, Math.min(5, Math.floor((19.6 - z + w) / 3.1))), f = Math.sin(x * 0.34 + 0.8); return [RED, ORANGE, YELLOW, GREEN, BLUE, VIOLET][k] + (f > 0.5 ? '@4' : f < -0.7 ? '@2' : '@3'); }, { keep: 1 });
+RB('birds', 'Two finches', 26, 12, 0, PAINT('First', '#e8a33a'), PAINT('Second', '#3b7fd8'), (x, z, A, B) => { if (LESS) return null; for (const [cx, s, k] of [[-6, 1, A], [6, -1, B]]) { const X = (x - cx) * s; if (hyp(X / 3.8, (z - 4) / 2.9) < 1) return z < 3 ? 'cream@4' : X < -0.6 && z < 5 ? k + '@2' : k + '@3'; if (hyp(X - 2.4, z - 7.6) < 2.3) return Math.abs(X - 3) < 0.6 && Math.abs(z - 8) < 0.6 ? BLACK + '@0' : k + '@4'; if (X > 4.4 && X < 6.4 && Math.abs(z - 7.2) < 0.7) return 'gold@3'; if (seg(X, z, -3, 4, -6.6, 2.6) < 1) return k + '@1'; } return null; }, { keep: 1 });
+RB('feeder', 'Bird feeder', 24, 34, 0, PAINT('House', ''), null, (x, z, A) => { const ax = Math.abs(x); if (ax < 0.9 && z < 16) return 'chrome@2'; if (z > 15 && z < 17) return ax < 9 ? 'timber@4' : null; if (z > 17 && z < 25) return ax < 5.4 ? (ax > 4.4 ? 'timber@3' : z < 22 ? (hash(Math.floor(x), Math.floor(z), 1286) > 0.5 ? 'gold@3' : 'timber@2') : 'aero@4') : null; return z >= 25 && ax < 9.4 - (z - 25) * 1.1 ? (z < 26.4 ? A + '@2' : x < 0 ? A + '@4' : A + '@3') : null; });
+RB('lights', 'Rail lights', 56, 17, 14, PAINT('Light', '#f2d98a'), null, (x, z, A) => { const ax = Math.abs(x); if (ax > 26) return null; const c = 9 + Math.sin(x * 0.36) * 4.4, X = mod(x + 42, 6) - 3, cx = x - X, cz = 9 + Math.sin(cx * 0.36) * 4.4 - 1; if (hyp(X, z - cz) < 1.7) return hyp(X + 0.4, z - cz - 0.5) < 0.9 ? 'pearl@4!' : A + '@4!'; return Math.abs(z - c) < 0.75 ? 'leaf@2' : hyp(mod(x + 45, 6) - 3, z - c - 1) < 1.1 ? 'leaf@4' : null; }, { lamp: 0, keep: 1 });
+// hung overhead
+yd('festoon', 'Festoon lights', 'perch', 'ceil', [58, 0, 17], PAINT('Bulbs', '#f2d98a'), null, null, { lamp: 8, keep: 1, flat: (A) => flatSpr(56, 17, (x, y) => { const c = (q) => Math.round(1 + 7 * (1 - ((mod(q, 28) - 13.5) / 14) ** 2)), k = Math.floor(x / 7), X = mod(x, 7) - 3, v = y - c(k * 7 + 3); return y === c(x) ? '#3a4448' : X === 0 && v > 0 && v < 3 ? '#262e32' : Math.abs(X) < (v === 3 || v === 7 ? 1.5 : 2.5) && v > 2 && v < 8 ? [X < 0 && v < 6 ? tone(A, 0.7) : tone(A, 0.2)] : null; }, null) });
+yd('lanterns', 'Paper lanterns', 'perch', 'ceil', [56, 16, 38], PAINT('First', ''), PAINT('Second', '#f4c21e'), (A, B) => E((x, z) => {
+  for (const [cx, cz, rx, rz, k] of [[-17, 21, 8.4, 7.4, A], [1, 11, 9, 8, 'cream'], [18, 23, 7.4, 8.8, B]]) { const X = x - cx, q = hyp(X / rx, (z - cz) / rz); if (Math.abs(X) < 2.6 && (Math.abs(z - cz - rz) < 1 || Math.abs(z - cz + rz) < 1)) return 'timber@2'; if (q < 1) return mod(z - cz + 40, 3) < 0.9 ? k + '@3!' : k + '@4!'; if (Math.abs(X) < 0.6 && z > cz && z < 36) return 'cream@2'; if (Math.abs(X) < 0.6 && z < cz && z > cz - rz - 5) return k + '@2'; } return z > 35 && z < 37 && Math.abs(x) < 26 ? 'timber@' + (z > 36 ? 4 : 2) : null;
+}), { lamp: 14 });
+yd('chime', 'Wind chime', 'perch', 'ceil', [18, 8, 36], STEEL('Pipes', '#d8ac48'), WOOD('Disc', '#7d5233'), (A, B) => E((x, z) => { const ax = Math.abs(x); if (z > 26) return z < 28.6 ? (ax < 7 ? B + (z > 27.6 ? '@4' : '@2') : null) : Math.abs(ax - (35 - z) * 0.7) < 0.6 ? 'cream@3' : null; for (const [cx, lo] of [[-5.4, 13], [-2, 9], [2, 11], [5.4, 15]]) if (Math.abs(x - cx) < 1.2 && z > lo && z < 25) return x < cx ? A + '@4' : A + '@2'; if (ax < 0.6 && z > 3) return 'cream@3'; return z < 5 && ax < 2.6 - Math.abs(z - 2.6) * 0.5 ? B + '@4' : null; }));
+yd('basket', 'Hanging basket', 'perch', 'ceil', [40, 14, 40], PAINT('Flowers', '#c84aa8'), null, (A) => E((x, z) => {
+  const ax = Math.abs(x); if (z > 26) return Math.abs(ax - (39 - z) * 0.8) < 0.6 ? 'chrome@2' : bush(x, z, 0, 24, 15, 8, 'leaf', 0.3, 17); const k = Math.floor((x + 40) / 4), e = 3 + (ax / 17) ** 2 * 2 + hash(k, 1, 1287) * 9, n = hash(Math.floor((x + 40) / 2), Math.floor(z / 2), 1288); if (ax < 17.6 * Math.sqrt(Math.max(0, 1 - ((z - 19) / (z > 19 ? 9 : 19)) ** 2)) - (k & 1) && z > e) { if (z < 20 && z > 14 && ax < 8 && n < 0.3) return 'timber@2'; return n > 0.8 ? 'pearl@4' : n > 0.44 ? A + (x < 0 ? '@4' : '@3') : n > 0.2 ? 'leaf@3' : 'leaf@1'; } return null;
+}), { keep: 1 });
+// and stood on the deck
+yd('glowball', 'Glowing orbs', 'perch', 'floor', [40, 15, 23], PAINT('Glow', '#f4f2ea'), null, (A) => E((x, z) => { for (const [cx, r] of [[-7, 10.4], [11, 6.6]]) { const q = hyp(x - cx, z - r); if (q < r) return hyp(x - cx + r * 0.34, z - r * 1.36) < r * 0.3 ? 'pearl@4!' : q > r - 1.4 ? A + '@3!' : A + '@4!'; } return null; }), { lamp: 10, low: 1, keep: 1 });
+yd('stormlamps', 'Storm lanterns', 'perch', 'floor', [36, 13, 34], STEEL('Frame', '#33383d'), null, (A) => E((x, z) => { for (const [cx, h, w] of [[-7, 25, 6.4], [9, 17, 5.2]]) { const X = x - cx, ax = Math.abs(X); if (Math.abs(hyp(X, z - h - 2) - 3.4) < 0.7 && z > h + 2) return A + '@3'; if (ax > w || z > h + 3) continue; if (z > h) return ax < w - (z - h) * 1.1 ? A + '@4' : null; if (z < 2 || ax > w - 1.2 || z > h - 1.4) return A + (X < 0 ? '@4' : '@2'); if (!LESS && z > h * 0.4 && z < h * 0.4 + 4 && ax < 1.3 - (z - h * 0.4) * 0.2) return 'gold@4!'; if (ax < 2 && z < h * 0.4) return 'cream@4'; return z > h * 0.3 && hyp(X, z - h * 0.45) < w ? 'gold@4!' : 'aero@4'; } return null; }), { lamp: 12, low: 1 });
+yd('torches', 'Garden torches', 'perch', 'floor', [30, 12, 58], WOOD('Cane', '#c9a25a'), null, (A) => E((x, z) => { for (const [cx, h] of [[-7, 45], [7, 36]]) { const X = x - cx, ax = Math.abs(X); const f = z > h && fire(x, z, cx, h, 3, 9); if (f) return f; if (z > h - 9 && z < h && ax < 2 + (z - h + 9) * 0.22) return z > h - 1.4 ? BLACK + '@2' : (Math.floor(X + 20) + Math.floor(z / 2)) & 1 ? A + '@4' : A + '@2'; if (ax < 1.1 && z < h && z > 2) return mod(z, 9) < 1 ? A + '@1' : X < 0 ? A + '@4' : A + '@2'; if (z < 3 && ax < 5) return z > 1.6 ? 'stone@3' : 'stone@1'; } return null; }), { lamp: 40, own: 1 });
+yd('pathlights', 'Path lights', 'perch', 'floor', [48, 10, 19], STEEL('Caps', '#33383d'), null, (A) => E((x, z) => { const X = mod(x + 24, 12) - 6, ax = Math.abs(X); if (Math.abs(x) > 23) return null; return z > 12 ? (ax < 4.4 - (z - 12) * 0.9 ? A + (X < 0 ? '@4' : '@3') : null) : z > 8.4 ? (ax < 2.4 ? 'gold@4!' : null) : ax < 0.8 ? A + '@2' : null; }), { lamp: 9, low: 1 });
 }
 /* —— the end of THE DESIGN PIECES —— */
 
@@ -10901,11 +11152,11 @@ RUG('mat', 'Yoga mat', 66, 13, ['Line', 'fab', '#f4f2ea'], (u, v, x, y, A, B) =>
    street where nobody else goes, and every kind of thing in THE GOODS standing in its own, so a piece added to the
    catalogue is in the shop that day. Nothing has a price, for there is no money in Mini City: what you like, you take
    home, and Decorate is right there after. Your Kin comes round with you —— */
-const SHOP_HUE = '#00c9ce', STOCK = [], SHELF_Z = 64, SHOW = ['#f27a6a', '#e8a33a', '#8fae99', '#7fa3c8', '#b7a4ea', '#f1efe9', '#b8875a', '#3a9a4e', '#f6b48e', '#127a7e', '#d8343c', '#f2d98a'];
+const SHOP_HUE = '#00c9ce', STOCK = [], SHELF_Z = 64, BAR_Z = 74, SHOW = ['#f27a6a', '#e8a33a', '#8fae99', '#7fa3c8', '#b7a4ea', '#f1efe9', '#b8875a', '#3a9a4e', '#f6b48e', '#127a7e', '#d8343c', '#f2d98a'];
 {
   let x = STORE_X;
   SHOP = DEPTS.map((D, i) => {
-    const S = { ...D, i, id: 'shop-' + D.part, shop: true, x0: x, shelf: [] }, row = { floor: i ? 34 : 78, a: 44, b: 74 }, mine = STOCK.length; let n = 0, up = row.floor + 20;
+    const S = { ...D, i, id: 'shop-' + D.part, shop: true, x0: x, shelf: [], bars: [] }, row = { floor: i ? 34 : 78, a: 44, b: 74 }, mine = STOCK.length; let n = 0, up = row.floor + 20;
     for (const g of goodsIn(D.part)) {
       if (g.at === 'win') continue;
       const w = Math.max(g.w, 24); let at, z = 0;
@@ -10919,17 +11170,19 @@ const SHOP_HUE = '#00c9ce', STOCK = [], SHELF_Z = 64, SHOW = ['#f27a6a', '#e8a33
         if (shelf) { at = x + up + w / 2; up += w + 22; z = SHELF_Z; S.shelf.push([at - x - w / 2 - 5, at - x + w / 2 + 5]); }
         else { at = x + row.floor + w / 2; if (g.z > SHELF_Z - 6) { at = Math.max(at, x + up + w / 2 - 8); up = at - x + w / 2 + 14; } row.floor = at - x + w / 2 + 16; }
       }
+      // what hangs on a railing hangs on one here
+      else if (g.at === 'rail') { at = x + up + w / 2; up += w + 18; z = BAR_Z - (g.drop || 0); S.bars.push([at - x - w / 2 - 3, at - x + w / 2 + 3]); }
       // pictures and rugs in two rows, each picture or rug going in the shorter; anything else hung goes along with the shelves
       else if (g.at === 'rug' || D.part === 'art') { n = row.a <= row.b ? 0 : 1; const k = n ? 'b' : 'a'; at = x + row[k] + w / 2; row[k] += w + 26; }
       else { at = x + up + w / 2; up += w + 20; }
       // pictures hang at eye height, every other one lower; what hangs from the ceiling comes down to where you can see it
       if (g.at === 'wall') z = Math.round((alone ? 66 : D.part === 'art' ? (n ? 44 : 84) : 82) - g.z / 2); else if (g.at === 'ceil') z = Math.round(STORE_H - 32 - g.z);
       // a colour each, off the city's palette, so a department is a showroom and not one colour; the one you see is the one you get
-      const c = g.c && !g.by && STOCK.length % 4 ? { c: SHOW[(STOCK.length * 5) % SHOW.length] } : {};
+      const c = g.c && !g.by && !(g.yard && g.keep) && STOCK.length % 4 ? { c: SHOW[(STOCK.length * 5) % SHOW.length] } : {};
       STOCK.push({ k: g.id, g, c, x: Math.round(at), d: g.at === 'rug' ? (n ? 66 : 32) : -1, z, S });
     }
     const wide = Math.round(Math.max(up, ...Object.values(row))) + 24; S.w = Math.max(340, wide);
-    if (wide < S.w) { const o = (S.w - wide) >> 1; for (const q of STOCK.slice(mine)) q.x += o; for (const e of S.shelf) { e[0] += o; e[1] += o; } }      // a small one stands in the middle of its wall
+    if (wide < S.w) { const o = (S.w - wide) >> 1; for (const q of STOCK.slice(mine)) q.x += o; for (const e of [...S.shelf, ...S.bars]) { e[0] += o; e[1] += o; } }      // a small one stands in the middle of its wall
     S.x1 = x = x + S.w; return S;
   });
 }
@@ -10967,6 +11220,8 @@ function deptArt(S) {
     if (k < 3) set(x, y, k === 2 ? '#8a6a4e' : k ? '#c9a06a' : '#e2c9a0'); else if (on) set(x, y, '#8a6a4e');
     else if (k < 6) set(x, y, tone(wall(x, STORE_H - 1 - y, wc), -0.12));
   }
+  // the railings: a rail on two brackets
+  for (const [a, b] of S.bars) for (let x = Math.round(a); x < b; x++) { const y = STORE_H - 1 - BAR_Z; set(x, y + 1, '#eef4f4'); set(x, y + 2, '#86949a'); set(x, y + 3, '#33383d'); if (Math.min(x - a, b - x) < 2) for (let k = 4; k < 20; k++) set(x, y + k, x - a < 1 || b - x < 1 ? '#33383d' : '#86949a'); }
   // the way out: a glass door in a teal frame on the street, daylight through it, a mat before it
   if (S.i === 0) for (let x = -15; x <= 15; x++) {
     const X = SHOP_DOOR - STORE_X + x, ax = Math.abs(x);
@@ -11002,20 +11257,22 @@ const mineHas = (k) => { const R = home && cleanRoom(home.room); return R ? R.it
 function showGood(q) {
   const n = mineHas(q.k); cardGood = q;
   if (player) player.face = Math.abs(q.x - xOf(player)) < 10 ? 'up' : q.x > xOf(player) ? 'right' : 'left';      // you look at it
-  showCard(q.g.n, q.S.name, (q.g.by ? `After ${esc(q.g.by)}. ` : '') + (n ? `You have ${n === 1 ? 'one' : n} at home.` : 'Take it home, it’s yours.'), [['take', n ? 'Take another' : 'Take it home'], ...(n ? [['decorate', 'Decorate']] : [])]);
+  const R = home && cleanRoom(home.room), opens = q.g.yard && !(R && R.out);
+  showCard(q.g.n, q.S.name, (q.g.by ? `After ${esc(q.g.by)}. ` : '') + (opens ? 'It goes on a balcony, and opens one in your home if you take it.' : n ? `You have ${n === 1 ? 'one' : n} at home.` : 'Take it home, it’s yours.'), [['take', n ? 'Take another' : 'Take it home'], ...(n ? [['decorate', 'Decorate']] : [])]);
 }
 let cardGood = null;
 // into your home as it stands, at the freest spot for it; a home nobody has touched is first made yours as it was dealt
 function takeGood() {
   const q = cardGood; if (!q) return;
   if (!home) return openMaker(true);
-  const R = cleanRoom(home.room) || dealRoom(me.id, !!outKin(home.kin));
+  let R = cleanRoom(home.room) || dealRoom(me.id, !!outKin(home.kin)); const opens = q.g.yard && !R.out;
   if (R.items.length >= HOME_MAX) { showCard('Your home is full', '', 'Take something out first, then come back for it.', [['decorate', 'Decorate']]); return; }
-  const before = home.room, i = newItem(q.k, q.c); i.x = freeSpot(R.items, q.g, ROOM_W); R.items.push(i);
+  if (opens) R = moveYard(R, 'l', NO_YARD);      // made for a balcony: it brings one with it
+  const before = home.room, i = newItem(q.k, q.c); i.x = freeSpot(R.items, q.g, ROOM_W, R.out); R.items.push(settleItem(i, R.out));
   home.room = packRoom(R); keepHome(); buzz('place');
   if (player) { waveOf(player.act, 1, true); emote(player.act, 'heart', 2.2); }
   const mine = residents.find(r => r.id === me.id); if (mine) mine.room = home.room;
-  showCard(q.g.n, '', 'It’s in your home. Put it wherever you like.', [['place', 'Decorate'], ['putback', 'Put it back']], false, true);
+  showCard(q.g.n, '', opens ? 'Your home has a balcony now, and it’s out there.' : R.out && q.g.yard ? 'It’s on your balcony. Put it wherever you like.' : 'It’s in your home. Put it wherever you like.', [['place', 'Decorate'], ['putback', 'Put it back']], false, true);
   tookFrom = { room: before };
 }
 let tookFrom = null;
@@ -11109,6 +11366,80 @@ const CURTAINS = {
   scallop: ['Scalloped', (dx, dz, W, H, C) => { const ax = Math.abs(dx); if (ax > W + 2 || dz > H + 3) return null; if (dz > H + 1) return C.a3; const q = Math.abs(mod(dx + 60, 8) - 4), hem = H * 0.28 - Math.sqrt(Math.max(0, 16 - q * q)); return dz > hem + 1.6 ? (mod(dx + 60, 8) < 1 ? C.a1 : dz > H * 0.28 + 1 && dz < H * 0.28 + 2.4 ? C.a4 : C.a) : dz > hem ? C.a4 : null; }],
 };
 
+/* ════ THE BALCONY (2027-01-01, Zoe: "allow an option for a quarter of the mini heights apt to be a an outdoor balcony type
+   section. allow customization and add outdoor stuff") ═══════════════════════════════════════════════════════════════
+   Nobody has one till they ask (Balcony, in the maker). Then a quarter of the home (`BALC`), at its left end or its right
+   (`out`), has no wall: a deck, a railing along the back of it, and over that the very sky the windows look at, its hour
+   and its weather. A post stands where the room ends, with a glass door folded back beside it, and everyone walks through.
+   WHAT IS OUT THERE is whatever's `x` is: nothing in a piece's row says so, and dragged past the door it is through it
+   (`spanOf` keeps a thing wholly one side or the other). What hangs on a wall stays in, what is wider than the balcony stays
+   in, and what hangs on the railing (`at: 'rail'`) stays out. `yard: 1` is a thing made for out there: it goes there when it
+   is brought home, and if there is no balcony it opens one.
+   Three finishes, by rule as the walls are. A railing is asked (u, z, C, W): along it from its left end, up from the deck,
+   the two colours' steps, how long it is; an overhead (u, y down from the floor above, C, W); a deck as a floor is —— */
+const BALC = 0.25, DOOR_W = 5, RAIL_H = 21, SOFFIT = 3;
+const posts = (u, W, gap, w = 2) => { const n = Math.max(1, Math.round((W - w) / gap)), g = (W - w) / n, q = u - Math.round(Math.round(u / g) * g); return q >= 0 && q < w ? q + 1 : 0; };      // 1 and up in a post, evenly set and one at each end
+const RAILS = {
+  glass: ['Glass', '', '', (u, z, C, W) => z > 18 ? (z > 19 ? C.a4 : C.a1) : z < 2 ? (z ? C.a : C.a2) : posts(u, W, 19) ? (posts(u, W, 19) > 1 ? C.a2 : C.a) : mod(u + z * 0.8, 19) < 2.4 ? ['#ffffff', 150] : ['#d3f0f5', 84]],
+  bars: ['Bars', '', '', (u, z, C, W) => z > 18 ? (z > 19 ? C.a4 : C.a1) : z === 2 ? C.a : posts(u, W, 5, 1) ? (z > 15 ? C.a2 : C.a) : null],
+  cable: ['Cables', 'Top rail', '#c99c62', (u, z, C, W) => z > 18 ? (z > 19 ? C.b4 : C.b1) : posts(u, W, 19) ? (posts(u, W, 19) > 1 ? C.a2 : C.a) : mod(z, 4) === 2 ? C.a1 : null],
+  tubes: ['Ship rail', 'Posts', '#f1efe9', (u, z, C, W) => posts(u, W, 19, 3) ? (posts(u, W, 19, 3) > 2 ? C.b2 : z > 19 ? C.b4 : C.b) : [20, 13, 6].includes(z) ? C.a4 : [19, 12, 5].includes(z) ? C.a1 : null],
+  scroll: ['Wrought iron', '', '', (u, z, C, W) => { if (z > 18) return z > 19 ? C.a4 : C.a1; if (z < 3) return z === 2 ? C.a : null; const n = Math.max(1, Math.round(W / 13)), g = W / n, X = mod(u + 0.5, g) - g / 2, r = Math.abs(hyp(X, z - 13.5) - 4), b = Math.abs(hyp(X * 1.15, z - 6) - 2.8); return Math.abs(X) > g / 2 - 0.6 ? C.a : r < 0.62 || b < 0.6 ? C.a : hyp(X, z - 13.5) < 1.3 ? C.a4 : null; }],
+  deco: ['Deco fans', '', '', (u, z, C, W) => { if (z > 18) return z > 19 ? C.a4 : C.a1; if (z < 1) return C.a; const n = Math.max(1, Math.round(W / 19)), g = W / n, X = mod(u + 0.5, g) - g / 2, q = hyp(X, z); return Math.abs(X) > g / 2 - 0.6 ? C.a : q > 17.6 ? null : Math.abs(q - 17) < 0.62 || Math.abs(q - 9) < 0.5 ? C.a : q < 3 ? C.a1 : mod(Math.atan2(X, z) + 1.571 + 0.157, 0.314) * q < 0.9 ? C.a1 : null; }],
+  wavy: ['Wavy bars', '', '', (u, z, C, W) => z > 18 ? (z > 19 ? C.a4 : C.a1) : z < 1 ? C.a : Math.abs(mod(u + 0.5 + Math.sin(z * 0.62) * 1.7, 6) - 3) < 0.75 ? (Math.cos(z * 0.62) > 0 ? C.a : C.a2) : null],
+  slats: ['Slats', 'Posts', '#33383d', (u, z, C, W) => z > 18 ? (z > 19 ? C.a4 : C.a1) : mod(z, 5) < 3.5 ? (mod(z, 5) < 1 ? C.a2 : mod(z, 5) > 2 ? C.a4 : hash(Math.floor(u / 9), Math.floor(z / 5), 1201) > 0.6 ? C.a1 : C.a) : posts(u, W, 28) ? C.b : null],
+  picket: ['Picket', '', '', (u, z, C, W) => { const n = Math.max(1, Math.round((W + 2) / 7)), g = (W + 2) / n, X = mod(u, g), top = 19 - Math.abs(X - 2) * 1.2; return X < 5 ? (z > top + 1 ? null : X < 1 ? C.a4 : X > 3.4 ? C.a2 : C.a) : z === 15 || z === 5 ? C.a2 : z === 14 || z === 4 ? C.a3 : null; }],
+  lattice: ['Lattice', '', '', (u, z, C, W) => z > 18 || z < 2 || posts(u, W, 28) ? (z > 19 ? C.a4 : z < 1 ? C.a2 : C.a) : mod(u + z, 6) < 1.2 ? C.a4 : mod(u - z + 60, 6) < 1.2 ? C.a1 : null],
+  bamboo: ['Bamboo', 'Rope', '#efe2c4', (u, z, C) => { const k = Math.floor(u / 3), X = mod(u, 3), h = 17 + Math.floor(hash(k, 1, 1202) * 4); return z > h ? null : z === 15 || z === 5 ? (mod(u, 6) < 5 ? C.b : C.b2) : mod(z + k * 5, 9) < 1 ? C.a3 : X < 1 ? C.a4 : X > 1.5 ? C.a2 : C.a; }],
+  rope: ['Rope', 'Posts', '#7d5233', (u, z, C, W) => { const p = posts(u, W, 27, 3); if (p) return z > 19 ? C.b4 : p > 2 ? C.b2 : p < 2 ? C.b4 : C.b; const n = Math.max(1, Math.round((W - 3) / 27)), g = (W - 3) / n, q = mod(u, g) / g, d = 3.4 * Math.sin(q * Math.PI); for (const h of [18, 9]) if (Math.abs(z - h + d) < 0.95) return mod(u + z, 3) < 1 ? C.a2 : C.a4; return null; }],
+  canvas: ['Canvas', 'Stripe', '#f1efe9', (u, z, C, W) => z === 20 ? '#eef4f4' : z === 19 ? '#86949a' : z > 17 ? (mod(u, 5) < 1 ? '#f1efe9' : null) : z < 1 ? null : z > 16 || z < 2 ? (mod(u, 12) < 6 ? C.a2 : C.b2) : mod(u, 12) < 6 ? (mod(u, 12) < 1 ? C.a4 : C.a) : mod(u, 12) < 7 ? C.b2 : C.b],
+  panels: ['Color panels', 'Second', '#f4c21e', (u, z, C, W) => { const n = Math.max(2, Math.round(W / 15)), g = W / n, X = mod(u, g), k = Math.floor(u / g); return z > 18 ? (z > 19 ? '#eef4f4' : '#86949a') : X < 1.2 || z < 1 || u > W - 2 ? '#33383d' : z < 3 ? null : z > 16 ? [C.a4, C.b4, '#ffffff'][k % 3] : [C.a, C.b, '#f1efe9'][k % 3]; }],
+  breeze: ['Breeze block', '', '', (u, z, C, W) => { if (z > 19) return C.a4; const n = Math.max(1, Math.round(W / 10)), g = W / n, X = mod(u + 0.5, g) - g / 2, Z = mod(z, 10) - 4.5, q = hyp(X, Z); return Math.abs(X) > g / 2 - 0.6 || Z < -4 ? C.a3 : q > 4.3 ? (X - Z < 0 ? C.a4 : C.a) : q > 3.2 ? C.a2 : Math.abs(X) < 0.8 || Math.abs(Z) < 0.8 ? C.a : null; }],
+  stucco: ['Plaster wall', 'Cap', '#c8714a', (u, z, C) => z > 17 ? (z > 19 ? C.b4 : z < 19 ? C.b2 : mod(u, 12) < 1 ? C.b2 : C.b) : z > 16 ? C.a2 : z < 2 ? C.a1 : vnoise(u / 7, z / 4, 1203) > 0.7 ? C.aa : vnoise(u / 7, z / 4, 1203) < 0.24 ? C.a1 : C.a],
+  brick: ['Brick wall', 'Mortar', '#d8ccb4', (u, z, C) => z > 17 ? (z > 19 ? '#f6ecd6' : z < 19 ? '#b3a184' : '#dccbab') : WALLS.brick[3](u, z + 1, C)],
+  hedge: ['Hedge', 'Blooms', '#f49ab8', (u, z, C) => { const top = 18 + vnoise(u / 4, 1, 1204) * 3.4, h = hash(Math.floor(u / 2), Math.floor(z / 2), 1205); if (z > top) return null; return hash(u, z, 1206) > 0.965 ? C.b : z > top - 1.6 ? (h > 0.4 ? '#a2d458' : '#6fb53c') : h > 0.74 ? '#6fb53c' : h < 0.24 ? '#2f6a1e' : z < 3 ? '#2f6a1e' : '#4a8f2a'; }],
+};
+const DECKS = {
+  planks: ['Decking', '', '', (x, r, C) => { const b = Math.floor(x / 8), q = mod(x, 8); return q < 1 ? C.a3 : (q === 4 && (r === 4 || r === 17)) ? C.a3 : q < 2 ? C.a4 : hash(b, 1, 1210) > 0.66 ? C.a1 : hash(b, 1, 1210) < 0.3 ? C.aa : hash(x, Math.floor(r / 5), 1211) > 0.8 ? C.a1 : C.a; }],
+  snap: ['Snap tiles', '', '', (x, r, C) => { const i = Math.floor(x / 13), j = Math.floor(r / 7), X = mod(x, 13), Y = mod(r, 7); return X < 1 || Y < 1 ? C.a3 : (i + j) & 1 ? (mod(X - 1, 3) > 1.5 ? C.a3 : Y < 2 ? C.a4 : C.a) : mod(Y - 1, 2) > 0.5 ? C.a2 : X < 2 ? C.a4 : C.aa; }],
+  lawn: ['Lawn', 'Flowers', '#f4f2ea', (x, r, C) => { const h = hash(x, r, 1212), n = vnoise(x / 8, r / 3, 1213); return h > 0.985 ? C.b : h > 0.975 ? '#ffe08a' : r < 3 ? (h > 0.5 ? '#3f7d22' : '#356e1c') : h > 0.72 ? '#8acb4a' : h < 0.2 ? '#4a8f2a' : n > 0.6 ? '#6fb53c' : '#5ca233'; }],
+  pave: ['Pavers in grass', '', '', (x, r, C) => { const j = Math.floor(r / 9), X = mod(x + (j & 1) * 12, 24), Y = mod(r, 9), h = hash(x, r, 1214); return X < 3 || Y < 2 ? (h > 0.6 ? '#8acb4a' : h < 0.25 ? '#4a8f2a' : '#5ca233') : Y < 3 ? C.a4 : Y > 7.5 || X > 22.5 ? C.a2 : vnoise(x / 5, r / 3, 1215) > 0.66 ? C.a1 : C.a; }],
+  brickp: ['Brick paving', 'Joints', '#d8ccb4', (x, r, C) => { const j = Math.floor(r / 4), X = mod(x + (j & 1) * 6, 12), h = hash(Math.floor((x + (j & 1) * 6) / 12), j, 1216); return X < 1 || mod(r, 4) < 1 ? C.b1 : mod(r, 4) < 2 ? C.a4 : h > 0.7 ? C.a1 : h < 0.2 ? C.a2 : C.a; }],
+  azul: ['Painted tile', 'Paint', '#2b58b8', (x, r, C) => { const X = mod(x, 14) - 6.5, Y = (mod(r, 7) - 3) * 2, k = (Math.floor(x / 14) + Math.floor(r / 7)) & 1, q = hyp(X, Y), a = Math.atan2(Y, X); return mod(x, 14) < 1 || mod(r, 7) < 1 ? C.a2 : k ? (Math.abs(Math.abs(X) - Math.abs(Y)) < 1.3 && q > 2 ? C.b : q < 2 ? '#e8b02e' : Math.abs(q - 6.4) < 0.7 ? C.b4 : C.a) : q < 5.4 * Math.abs(Math.cos(a * 2)) + 0.6 ? C.b : C.a; }],
+  pebble: ['Pebbles', 'Second', '#8a959b', (x, r, C) => { const j = Math.floor(r / 3), X = mod(x + (j % 3) * 2, 5), i = Math.floor((x + (j % 3) * 2) / 5), h = hash(i, j, 1217), K2 = h > 0.68 ? 'b' : 'a'; return X < 1 || (mod(r, 3) < 1 && (X < 2 || X > 3.4)) ? C.a3 : mod(r, 3) < 1 ? C[K2 + '4'] : h < 0.24 ? C.a1 : C[K2]; }],
+  sand: ['Raked sand', 'Stones', '#6c7680', (x, r, C) => { const X = mod(x + 8, 62) - 31, q = hyp(X / 2, r - 10); return q < 3.4 ? (r < 9 ? C.b4 : X > 3 ? C.b2 : C.b) : q < 4.2 ? C.a2 : mod(q < 9 ? q : r, 2.6) < 0.9 ? C.a1 : hash(x, r, 1218) > 0.9 ? C.a4 : C.a; }],
+  ...Object.fromEntries(['stone', 'tile', 'star', 'hex', 'check', 'terrazzo', 'concrete', 'penny', 'boards', 'herring', 'zig', 'wave', 'diamond'].map(k => [k, FLOORS[k]])),
+};
+const OVERS = {
+  none: ['None', '', '', () => null],
+  awning: ['Awning', 'Stripe', '#f4f2ea', (u, y, C, W) => { const n = Math.max(3, Math.round(W / 7) | 1), g = W / n, k = Math.floor(u / g), X = mod(u + 0.5, g) - g / 2, hem = 13 + Math.sqrt(Math.max(0, (g / 2) ** 2 - X * X)) * 0.8, c = k & 1 ? 'b' : 'a'; return y > hem + 1 ? null : y > hem ? C[c + '3'] : y < 5 ? C[c + '4'] : y > 11 && y < 13 ? C[c + '2'] : X < -g / 2 + 1 ? C[c + '4'] : C[c]; }],
+  pergola: ['Pergola', 'Blooms', '#f49ab8', (u, y, C, W) => { const r = posts(u, W - 3, 12, 3), v = vnoise(u / 4, 7, 1220) * 11 - 1, h = hash(Math.floor(u / 2), Math.floor(y / 2), 1221); if (y > 5 && y < 7 + v && h > 0.3) return hash(u, y, 1222) > 0.9 ? C.b : h > 0.72 ? '#a2d458' : h > 0.5 ? '#6fb53c' : '#3f7d22'; return y < 7 ? (y < 4 ? C.a4 : y > 5 ? C.a3 : C.a) : r && y < 11 ? (r < 2 ? C.a4 : r > 2 ? C.a2 : C.a) : null; }],
+  wist: ['Wisteria', 'Branch', '#7d5233', (u, y, C) => { const k = Math.floor(u / 6), len = 9 + hash(k, 1, 1223) * 14, X = mod(u, 6) - 2.5, w = 2.6 * Math.sqrt(Math.max(0, 1 - (y - 6) / len)), h = hash(u, Math.floor(y / 2), 1224); if (y < 7 && Math.abs(y - 4.5 - Math.sin(u * 0.3)) < 0.9) return C.b; if (y < 9 && h > 0.42) return h > 0.8 ? '#a2d458' : '#5ca233'; return y > 5 && y < 6 + len && Math.abs(X) < w + 0.3 ? (h > 0.66 ? C.a4 : h < 0.25 ? C.a2 : C.a) : null; }],
+  vine: ['Grape vine', 'Grapes', '#7a4ac0', (u, y, C) => { const k = Math.floor(u / 15), cx = k * 15 + 7 + Math.floor(hash(k, 2, 1225) * 4), cy = 11 + Math.floor(hash(k, 3, 1225) * 3), q = hyp((u - cx) / 3.3, (y - cy - 3) / (y < cy + 3 ? 4 : 6.4)), h = hash(Math.floor(u / 2), Math.floor(y / 2), 1226); if (q < 1) return mod(u + (y >> 1), 2) < 1 ? (u < cx ? C.b4 : C.b) : C.b2; if (y < 5) return Math.abs(y - 4 - Math.sin(u * 0.25) * 0.8) < 1 ? C.a : h > 0.5 ? '#5ca233' : null; return y < 9 + vnoise(u / 3, 2, 1227) * 7 && h > 0.26 ? (h > 0.8 ? '#a2d458' : h > 0.5 ? '#6fb53c' : '#3f7d22') : null; }],
+  sail: ['Shade sail', '', '', (u, y, C, W) => { const q = u / (W - 1), hem = 4 + 12 * Math.sin(Math.min(1, q * 1.06) * Math.PI * 0.94) ** 0.9 * (0.72 + q * 0.3); return y > hem + 1 ? null : y > hem ? C.a3 : mod(u - y * 1.6 + 60, 15) < 1 ? C.a1 : q < 0.34 + y * 0.01 ? C.a4 : q > 0.74 ? C.a1 : C.a; }],
+  drapes: ['Curtains', 'Rod', '#d8ac48', (u, y, C, W) => { const e = Math.min(u, W - 1 - u), h = LINE - 3, tie = 36, w = y < tie ? 9 - 4 * (y / tie) ** 3 : 5 + Math.min(3, (y - tie) * 0.14); if (y < 6) return y < 5 ? (y < 4 ? C.b4 : C.b2) : e < 11 ? (mod(e, 3) < 1 ? C.b : C.a1) : null; if (y > h || e > w) return null; return Math.abs(y - tie) < 1.5 ? C.b : [C.a4, C.a, C.a2][Math.floor(mod(e, 3))]; }],
+  reed: ['Reed blind', 'Cord', '#f1efe9', (u, y, C, W) => { const c = Math.abs(u - Math.round(W * 0.2)) < 1 || Math.abs(u - Math.round(W * 0.8)) < 1; if (y > 21) return null; if (y > 17) return y > 20 ? C.a3 : y < 19 ? C.a4 : mod(u, 7) < 1 ? C.a2 : C.a; return c ? C.b : mod(y, 2) < 1 ? C.a2 : hash(Math.floor(u / 8), y, 1228) > 0.5 ? C.a : C.aa; }],
+  slat: ['Timber slats', '', '', (u, y, C, W) => y < 5 ? (y < 4 ? C.a4 : C.a) : y < 9 ? (mod(u, 5) < 3 ? (mod(u, 5) < 1 ? C.a4 : y > 7 ? C.a3 : C.a) : null) : null],
+  glass: ['Glass canopy', '', '', (u, y, C, W) => { const edge = 7 + (u / W) * 4; return y > edge + 1 ? null : y > edge - 1 ? C.a : posts(u, W, 19, 1) ? C.a2 : mod(u + y * 2, 17) < 3 ? ['#ffffff', 170] : ['#c8ecf2', 110]; }],
+  clay: ['Clay tiles', '', '', (u, y, C) => { const X = mod(u, 7) - 3, r = hyp(X, Math.max(0, y - 7)); return y > 11 ? null : y < 4 ? C.a2 : r < 3.4 ? (y > 7 && r > 2.4 ? C.a3 : X < -1 ? C.a4 : X > 1.4 ? C.a2 : C.a) : y < 7 ? C.a3 : null; }],
+  raffia: ['Raffia fringe', '', '', (u, y, C) => y < 6 ? (mod(u + y, 4) < 2 ? C.a4 : C.a1) : y < 10 + hash(u, 1, 1229) * 9 ? (hash(u, 2, 1229) > 0.16 || y < 11 ? [C.a4, C.a, C.a2, C.aa][u % 4] : null) : null],
+  flags: ['Pennants', 'Second', '#f4c21e', (u, y, C, W) => { const s = 4 + Math.round(5 * (1 - ((u - W / 2) / (W / 2)) ** 2)), q = mod(u, 10) - 4.5, k = Math.floor(u / 10), v = y - s, hex = [C.a, '#f1efe9', C.b, C.a4][k % 4]; return v === 0 ? '#3a4448' : v > 0 && Math.abs(q) < 4.6 - v * 0.46 ? (v < 2 ? tone(hex, -0.2) : hex) : null; }],
+};
+const YARD = { rail: [RAILS, 'glass'], deck: [DECKS, 'planks'], shade: [OVERS, 'none'] };
+const YARD0 = { rail: ['glass', '#c9d2d6', ''], deck: ['planks', '#b98a5a', ''], shade: ['none', '', ''] };      // one as it opens
+// made for out there and standing where it may be, or no wider than it is: what can be out at all, and whether a thing is
+const mayOut = (g) => g.at === 'rail' || (g.at !== 'wall' && g.at !== 'win' && g.w <= ROOM_W * BALC);
+const isOut = (i, out) => !!out && mayOut(GOODS[i.k]) && (out === 'l' ? i.x < 1000 * BALC : i.x > 1000 * (1 - BALC));
+// from where to where across a home `Z.iw` wide: the balcony, or the room without it (the whole of it, with no balcony)
+const balcW = (iw) => Math.round(iw * BALC);
+const sideSpan = (yes, out, iw) => { const n = balcW(iw); return !out ? [0, iw] : yes ? (out === 'l' ? [0, n] : [iw - n, iw]) : out === 'l' ? [n + DOOR_W, iw] : [0, iw - n - DOOR_W]; };
+// where it is in a home's picture: its columns from `a` to `b`, and `d` where the post by the door begins. `Z.all` is nothing
+// but balcony, for the maker's pictures. At the tower's left end it runs on over the wall, to the open air
+function yardOf(R, Z) {
+  if (!R.out) return null; const end = Z.ox + Z.iw; if (Z.all) return { a: 0, b: end, d: -99 };
+  const n = balcW(Z.iw); return R.out === 'l' ? { a: 0, b: Z.ox + n, d: Z.ox + n } : { a: end - n, b: end, d: end - n - DOOR_W };
+}
+
 /* —— THE RECORD: in memory a piece is { k, x, y, c, d, f }, kept it is a short row —— */
 const HOME_MAX = 40;
 const cleanHex = (c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : '';
@@ -11116,19 +11447,22 @@ const FINISH = { wall: [WALLS, 'paint'], floor: [FLOORS, 'boards'], cur: [CURTAI
 function cleanRoom(raw) {
   if (!raw || typeof raw !== 'object' || raw.v !== 2) return null;
   const num = (v, hi) => { v = Math.round(+v); return v > 0 ? Math.min(hi, v) : 0; }, R = { v: 2 };
-  for (const [k, [set, first]] of Object.entries(FINISH)) { const a = Array.isArray(raw[k]) ? raw[k] : []; R[k] = [typeof a[0] === 'string' && Object.hasOwn(set, a[0]) ? a[0] : first, cleanHex(a[1]), cleanHex(a[2])]; }
-  R.items = (Array.isArray(raw.items) ? raw.items : []).filter(i => Array.isArray(i) && typeof i[0] === 'string' && Object.hasOwn(GOODS, i[0])).slice(0, HOME_MAX)
-    .map(i => settleItem({ k: i[0], x: num(i[1], 1000), y: num(i[2], 99), c: cleanHex(i[3]), d: cleanHex(i[4]), f: i[5] ? 1 : 0 }));
+  R.out = raw.out === 'l' || raw.out === 'r' ? raw.out : '';
+  for (const [k, [set, first]] of Object.entries(R.out ? { ...FINISH, ...YARD } : FINISH)) { const a = Array.isArray(raw[k]) ? raw[k] : YARD0[k] || []; R[k] = [typeof a[0] === 'string' && Object.hasOwn(set, a[0]) ? a[0] : first, cleanHex(a[1]), cleanHex(a[2])]; }
+  // (with no balcony there is no railing for a thing to hang on)
+  R.items = (Array.isArray(raw.items) ? raw.items : []).filter(i => Array.isArray(i) && typeof i[0] === 'string' && Object.hasOwn(GOODS, i[0]) && (R.out || GOODS[i[0]].at !== 'rail')).slice(0, HOME_MAX)
+    .map(i => settleItem({ k: i[0], x: num(i[1], 1000), y: num(i[2], 99), c: cleanHex(i[3]), d: cleanHex(i[4]), f: i[5] ? 1 : 0 }, R.out));
   return R;
 }
-const packRoom = (R) => ({ v: 2, wall: R.wall, floor: R.floor, cur: R.cur, items: R.items.map(i => [i.k, i.x, i.y, i.c, i.d, i.f]) });
+const packRoom = (R) => ({ v: 2, wall: R.wall, floor: R.floor, cur: R.cur, ...(R.out ? { out: R.out, rail: R.rail, deck: R.deck, shade: R.shade } : {}), items: R.items.map(i => [i.k, i.x, i.y, i.c, i.d, i.f]) });
 const copyRoom = (R) => cleanRoom(packRoom(R));
 // WHERE A PIECE MAY BE: `y` is the row of floor its foot is on, how far up the wall its middle is, or how far its cord
 // lets it down; clear of the skirting and the ceiling
-const yRange = (g) => g.at === 'floor' ? [3, FLOOR - 2] : g.at === 'rug' ? [Math.ceil(g.d / 4) + 1, FLOOR - Math.ceil(g.d / 4) - 1] : g.at === 'ceil' ? [0, 26] : [Math.ceil(g.z / 2) + 5, LINE - Math.ceil(g.z / 2) - 2];
-function settleItem(i) {
-  const g = GOODS[i.k], [lo, hi] = yRange(g);
-  i.x = Math.max(0, Math.min(1000, Math.round(i.x))); i.y = Math.max(lo, Math.min(Math.max(lo, hi), Math.round(i.y)));
+const yRange = (g) => g.at === 'floor' ? [3, FLOOR - 2] : g.at === 'rug' ? [Math.ceil(g.d / 4) + 1, FLOOR - Math.ceil(g.d / 4) - 1] : g.at === 'ceil' ? [0, 26] : g.at === 'rail' ? [RAIL_H, RAIL_H] : [Math.ceil(g.z / 2) + 5, LINE - Math.ceil(g.z / 2) - 2];
+function settleItem(i, out) {
+  const g = GOODS[i.k], [lo, hi] = yRange(g), q = 1000 * BALC;
+  i.x = Math.max(0, Math.min(1000, Math.round(i.x)));
+  if (out) { if (g.at === 'rail') i.x = out === 'l' ? Math.min(q - 1, i.x) : Math.max(1001 - q, i.x); else if (!mayOut(g)) i.x = out === 'l' ? Math.max(q + 1, i.x) : Math.min(999 - q, i.x); } i.y = Math.max(lo, Math.min(Math.max(lo, hi), Math.round(i.y)));
   return i;
 }
 function newItem(k, more) {
@@ -11137,10 +11471,10 @@ function newItem(k, more) {
 }
 
 // somewhere with room for a piece: the freest spot across its own row of things, in a room `iw` wide
-function freeSpot(items, g, iw) {
-  const like = items.filter(q => GOODS[q.k].at === g.at || (g.at === 'wall' && GOODS[q.k].at === 'win') || (g.at === 'win' && GOODS[q.k].at === 'wall')), w = Math.min(g.w, iw) / iw * 1000; let best = null;
-  for (let x = w / 2; x <= 1000 - w / 2; x += 25) { const gap = Math.min(200, ...like.map(q => Math.abs(q.x - x) - (GOODS[q.k].w / iw * 1000 + w) / 2)) - Math.abs(x - 500) * 0.02; if (!best || gap > best.gap) best = { gap, x }; }
-  return best ? Math.round(best.x) : 500;
+function freeSpot(items, g, iw, out) {
+  const like = items.filter(q => GOODS[q.k].at === g.at || (g.at === 'wall' && GOODS[q.k].at === 'win') || (g.at === 'win' && GOODS[q.k].at === 'wall')), [a, b] = sideSpan(!!g.yard, out, iw).map(v => v / iw * 1000), w = Math.min(g.w, iw) / iw * 1000, mid = (a + b) / 2; let best = null;
+  for (let x = a + w / 2; x <= b - w / 2; x += out && g.yard ? 8 : 25) { const gap = Math.min(200, ...like.map(q => Math.abs(q.x - x) - (GOODS[q.k].w / iw * 1000 + w) / 2)) - Math.abs(x - mid) * 0.02; if (!best || gap > best.gap) best = { gap, x }; }
+  return Math.round(best ? best.x : mid);
 }
 
 /* —— THE LOOKS: eleven ways of living, each a few walls, a few floors and what might be in it, dealt by a resident's id
@@ -11193,6 +11527,19 @@ const LOOKS_IN = {
     win: ['w.factory', 'w.triple', 'w.wide', 'w.ribbon'], bed: ['futon', 'cane'], seat: ['wishbone', 'plychair', 'bench', 'sling'], play: ['wheel', 'potting', 'printer', 'sewing', 'loom', 'writing', 'easel', 'camera', 'dress'], tall: ['potshelf', 'strings', 'ladder', 'jars'], low: ['knit', 'bookpile', 'cubes'], plant: ['herbs', 'monstera', 'bonsai', 'tree'], lamp: ['tripod', 'papercol', 'threearm'], hang: ['pendant', 'paper', 'mobile', 'fern'], art: ['darkline', 'pockets', 'ledge', 'boards', 'a.cutout'], rug: ['r.lattice', 'r.weave', 'r.braid'], ink: ['', '', '#e8a33a', '#8fae99', '#f27a6a'], wood: '#c99c62', metal: '#33383d', pot: '#c8714a' },
   spa: { n: 'Slow Sunday', lead: 1, wall: [['board', '#dcd2bc', '#f1efe9'], ['tile', '#cfe4e6', '#f1efe9'], ['slat', '#e2c9a0', '#a8643c'], ['finger', '#8fae99', '#dce8cf']], floor: [['tatami', '#d8c890'], ['stone', '#d8ccb4'], ['boards', '#e2c9a0']], cur: [['sheer', '#f1efe9'], ['shoji', '#f5ecd8'], ['none', '']],
     win: ['w.round', 'w.wide', 'w.ribbon'], bed: ['cloudbed', 'futon'], seat: ['daybed', 'hammock', 'pillows', 'peacock'], play: ['tub', 'sauna', 'pour', 'tarot', 'barre', 'rower'], tall: ['jars', 'ladder', 'strings'], low: ['bookpile', 'pouf', 'candles'], plant: ['bonsai', 'cloudtree', 'paradise', 'palm', 'snake'], lamp: ['papercol', 'globelamp', 'mushroom'], hang: ['paper', 'moss', 'bublamp', 'fern'], art: ['a.wave', 'mirror', 'a.oneline', 'pockets', 'macrame'], rug: ['r.lattice', 'r.round', 'r.mat'], ink: ['', '', '#f1efe9', '#8fae99', '#e2c9a0'], wood: '#c99c62', metal: '#d8ac48', pot: '#ece6da' },
+  // —— with a balcony (2027-01-01): `yard` is its finishes, what it is for, what grows there, what is on the rail and overhead ——
+  terrace: { n: 'Garden terrace', wall: [['paint', '#f5ecd8', '#f1efe9'], ['leaf', '#f5ecd8', '#8fae99']], floor: [['herring', '#c99c62'], ['tile', '#c8714a', '#e9dfc8']], cur: [['sheer', '#f1efe9'], ['none', '']],
+    win: ['w.arch', 'w.tall'], bed: ['cane', 'bed'], seat: ['rocker', 'wing', 'pouf'], play: ['easel', 'records'], tall: ['ladder', 'snake'], low: ['coffee', 'stand'], plant: ['snake', 'cactus'], lamp: ['lamp', 'tripod'], hang: ['ivy', 'fern'], art: ['a.bloom', 'ledge', 'mirror'], rug: ['r.braid', 'r.round'], ink: ['', '#8fae99', '#f49ab8'], wood: '#c99c62', metal: '#33383d', pot: '#c8714a',
+    yard: { rail: [['scroll', '#33383d'], ['hedge', '', '#f49ab8']], deck: [['pave', '#d8ccb4'], ['brickp', '#b8603f']], shade: [['wist', '#a98be0', '#7d5233'], ['pergola', '#7d5233', '#f49ab8']], main: ['lovebench', 'mosaictbl', 'adiron'], grow: ['hydrangea', 'boxball', 'lavpot', 'strawpot'], perch: ['rb.flowers', 'rb.trail'], hang: ['lanterns', 'chime'] } },
+  sundeck: { n: 'Sun deck', wall: [['board', '#f1efe9', '#f1efe9'], ['stripe', '#cfe4e6', '#f1efe9']], floor: [['boards', '#e2c9a0'], ['penny', '#f1efe9', '#9fc4cc']], cur: [['sheer', '#f1efe9'], ['shutter', '#9cc3ea']],
+    win: ['w.round', 'w.square'], bed: ['cane', 'futon', 'bed'], seat: ['chair', 'bean'], play: ['surfbd', 'guitar', 'globe'], tall: ['surfbd', 'ladder'], low: ['coffee', 'pouf'], plant: ['palm', 'snake'], lamp: ['tripod', 'lamp'], hang: ['paper', 'bulbs'], art: ['a.boat', 'sun', 'mirror'], rug: ['r.runner', 'r.round'], ink: ['', '#2b58b8', '#f4c21e', '#f1efe9'], wood: '#e2c9a0', metal: '#c9d2d6', pot: '#f1efe9',
+    yard: { rail: [['cable', '#c9d2d6', '#c99c62'], ['rope', '#efe2c4', '#7d5233']], deck: [['planks', '#c9a77a'], ['sand', '#ead9b0', '#8a959b']], shade: [['awning', '', '#f4f2ea'], ['sail', '#f4f2ea'], ['raffia', '#d8b46a']], main: ['sunlounge', 'stripechair', 'parasol'], grow: ['agave', 'cooler', 'pottrio'], perch: ['rb.towels', 'rb.bar'], hang: ['festoon'] } },
+  cookout: { n: 'Cookout', wall: [['brick', '#b86a50', '#d8ccb4'], ['tile', '#f1efe9', '#c8d4d6']], floor: [['boards', '#a8643c'], ['check', '#33383d', '#f1efe9']], cur: [['cafe', '#d8343c'], ['blind', '#f1efe9']],
+    win: ['w.wide', 'w.square'], bed: ['shelfbed', 'futon'], seat: ['sofa', 'bench'], play: ['stove', 'records', 'cards'], tall: ['fridge', 'shelf'], low: ['coffee', 'pouf'], plant: ['herbs', 'snake'], lamp: ['lamp', 'side'], hang: ['pendant', 'bulbs'], art: ['a.peaks', 'clock', 'ledge'], rug: ['r.kilim', 'r.check'], ink: ['', '#d8343c', '#e8a33a'], wood: '#a8643c', metal: '#33383d', pot: '#c8714a',
+    yard: { rail: [['slats', '#a8643c', '#33383d'], ['brick', '#b86a50', '#d8ccb4']], deck: [['snap', '#a8643c'], ['concrete', '#b9b9b6']], shade: [['vine', '#7d5233', '#7a4ac0'], ['slat', '#a8643c']], main: ['kettlebbq', 'firetable', 'chiminea'], grow: ['tomato', 'strawpot', 'cooler', 'stump'], perch: ['rb.herbs', 'rb.bar'], hang: ['festoon'] } },
+  stars: { n: 'Under the stars', wall: [['star', '#24305a', '#ffe08a'], ['paint', '#33303a', '#4a4c52']], floor: [['boards', '#3b2c27'], ['carpet', '#4a4470']], cur: [['drapes', '#24305a'], ['roman', '#8a5ac2']],
+    win: ['w.half', 'w.round'], bed: ['moonbed', 'tuft'], seat: ['bean', 'egg', 'chair'], play: ['globe', 'records', 'scope'], tall: ['shelf', 'ladder'], low: ['candles', 'pouf'], plant: ['snake', 'cactus'], lamp: ['lava', 'tripod'], hang: ['bulbs', 'paper'], art: ['n.moon', 'starmap'], rug: ['r.sunny', 'r.cloud'], ink: ['', '#8a5ac2', '#24305a', '#b7a4ea'], wood: '#3b2c27', metal: '#d8ac48', pot: '#33383d',
+    yard: { rail: [['glass', '#33383d'], ['deco', '#d8ac48']], deck: [['snap', '#5e3a28'], ['pebble', '#c8d4d6', '#6c7680']], shade: [['none', ''], ['flags', '#8a5ac2', '#f4c21e']], main: ['firebowl', 'soak', 'scope'], grow: ['grasses', 'glowball', 'stormlamps', 'agave'], perch: ['rb.lights'], hang: ['festoon', 'lanterns'] } },
 };
 const DEALT = 11;
 // bare walls and a floor, for someone who would rather start with nothing
@@ -11200,8 +11547,10 @@ const bareRoom = () => ({ v: 2, wall: ['paint', '#f5ecd8', '#f1efe9'], floor: ['
 function dealRoom(id, kin, look) {
   const seed = strHash('home' + id) % 99991; let n = 0;
   const rnd = () => hash(seed, ++n, 950), pick = (l) => l[Math.floor(rnd() * l.length)], keys = Object.keys(LOOKS_IN).slice(0, DEALT), first = rnd();
-  const L = LOOKS_IN[look || keys[Math.floor(first * keys.length)]], R = { v: 2, items: [] };
+  const L = LOOKS_IN[look || keys[Math.floor(first * keys.length)]], R = { v: 2, items: [] }, O = L.yard;
   for (const k of ['wall', 'floor', 'cur']) { const a = pick(L[k]); R[k] = [a[0], a[1] || '', a[2] || '']; }
+  // (a look with a balcony: the room is what is left of it, `RW` wide from `W0`)
+  const W0 = O ? balcW(ROOM_W) + DOOR_W : 0, RW = ROOM_W - W0; if (O) { R.out = 'l'; for (const k of ['rail', 'deck', 'shade']) { const a = pick(O[k]); R[k] = [a[0], a[1] || '', a[2] || '']; } }
   // one of each, never a second of anything; what a look is made of, and what is in it painted theirs or the look's
   const had = new Set(), one = (l, fits) => { const q = l.filter(k => !had.has(k) && (!fits || fits(k))); if (!q.length) return null; const k = pick(q); had.add(k); return k; };
   const ink = (c) => !c ? '' : c[1] === 'fab' ? pick(L.ink) : typeof L[c[1]] === 'string' ? L[c[1]] : c[2], own = (g) => ['art', 'windows', 'lights'].includes(g.part);
@@ -11210,30 +11559,73 @@ function dealRoom(id, kin, look) {
     if (own(g) && g.c && g.c[1] === 'fab') c = g.c[2];
     if (g.by || g.keep) { c = g.c ? g.c[2] : ''; d = g.c2 ? g.c2[2] : ''; }      // a design piece in the colours it is known by
     if (g.c2 && d === c) d = g.c2[2];
-    R.items.push(newItem(k, { x: Math.round(px / ROOM_W * 1000), c, d, ...more }));
+    R.items.push(newItem(k, { x: Math.round((W0 + px) / ROOM_W * 1000), c, d, ...more }));
   };
   const wide = (k) => GOODS[k].w, high = (k) => GOODS[k].z;
   // ALONG THE WALL: the bed at one end, something tall at the other, a seat with the window over it, something to do,
   // and a plant and a lamp in what is left, spaced evenly, so nothing stands in anything
-  const row = []; let left = ROOM_W - 8;
+  const row = []; let left = RW - 8;
   const stand = (k) => { if (!k) return null; if (left < wide(k) + 3) { had.delete(k); return null; } row.push(k); left -= wide(k) + 3; return k; };
   const bed = stand(one(L.bed)), seat = stand(one(L.seat)), lead = L.lead ? [stand(one(L.play)), stand(one(L.play)), stand(one(L.lamp))] : [], tall = stand(one(L.tall)), rest = [...lead, ...(L.lead ? [] : [stand(one(L.play))]), stand(one(L.plant)), stand(one(L.lamp)), stand(one(L.plant)), stand(one(L.play))].filter(Boolean);      // (`lead`: what the look is about goes in before the shelves)
-  const order = [bed, ...rest.slice(0, 1), seat, ...rest.slice(1), tall].filter(Boolean), at = {}, gap = (ROOM_W - 6 - order.reduce((a, k) => a + wide(k), 0)) / order.length;
+  const order = [bed, ...rest.slice(0, 1), seat, ...rest.slice(1), tall].filter(Boolean), at = {}, gap = (RW - 6 - order.reduce((a, k) => a + wide(k), 0)) / order.length;
   if (rnd() < 0.5) order.reverse();
   let x = 3; for (const k of order) { at[k] = x + gap / 2 + wide(k) / 2; x += wide(k) + gap; add(k, at[k], { y: k === seat ? 5 : 3, f: wide(k) > 20 && rnd() < 0.5 ? 1 : 0 }); }
   // ON THE WALL, over what is low: a window by the seat (two if there is room), pictures, something from the ceiling
   const busy = order.filter(k => high(k) > 40).map(k => [at[k] - wide(k) / 2, at[k] + wide(k) / 2]);
-  const free = (k) => { const w = wide(k), s = []; for (let q = w / 2 + 5; q <= ROOM_W - w / 2 - 5; q += 2) if (!busy.some(([a, b]) => q + w / 2 + 3 > a && q - w / 2 - 3 < b)) s.push(q); return s; };
+  const free = (k) => { const w = wide(k), s = []; for (let q = w / 2 + 5; q <= RW - w / 2 - 5; q += 2) if (!busy.some(([a, b]) => q + w / 2 + 3 > a && q - w / 2 - 3 < b)) s.push(q); return s; };
   const hang = (k, px, more) => { busy.push([px - wide(k) / 2, px + wide(k) / 2]); add(k, px, more); };
   { const k = one(L.win, k => free(k).length) || 'w.port', s = free(k), c = rnd() < 0.6 ? '#f1efe9' : L.wood, near = (q) => Math.abs(q - at[seat]); hang(k, s.length ? s.reduce((a, q) => near(q) < near(a) ? q : a) : at[seat], { c }); const s2 = free(k); if (s2.length && rnd() < 0.5) hang(k, pick(s2), { c }); }
   { const k = one(L.art, k => free(k).length); if (k) hang(k, pick(free(k))); }
-  { const k = one(L.hang), s = k === 'string' ? [ROOM_W * 0.3, ROOM_W / 2, ROOM_W * 0.7] : free(k); if (s.length) k === 'string' ? add(k, pick(s), { y: 0 }) : hang(k, pick(s), { y: Math.floor(rnd() * 5) }); }
+  { const k = one(L.hang), s = k === 'string' ? [RW * 0.3, RW / 2, RW * 0.7] : free(k); if (s.length) k === 'string' ? add(k, pick(s), { y: 0 }) : hang(k, pick(s), { y: Math.floor(rnd() * 5) }); }
   { const k = one(L.art, k => free(k).length); if (k) hang(k, pick(free(k))); }
   // ON THE FLOOR: a rug by the seat, something low before it, and something for whoever's Kin lives here
-  add(one(L.rug), (at[seat] + ROOM_W / 2) / 2, { y: 14 });
-  const fore = [kin && pick(['kinbed', 'kinbed', 'toys']), one(L.low, k => GOODS[k].low && high(k) < 20) || (rnd() < 0.4 && !had.has('pouf') ? 'pouf' : null)].filter(Boolean), side = at[seat] > ROOM_W / 2 ? -1 : 1;
-  fore.forEach((k, q) => add(k, Math.max(20, Math.min(ROOM_W - 20, at[seat] + side * (q ? 84 : 36))), { y: 19 }));
+  add(one(L.rug), (at[seat] + RW / 2) / 2, { y: 14 });
+  const fore = [kin && pick(['kinbed', 'kinbed', 'toys']), one(L.low, k => GOODS[k].low && high(k) < 20) || (rnd() < 0.4 && !had.has('pouf') ? 'pouf' : null)].filter(Boolean), side = at[seat] > RW / 2 ? -1 : 1;
+  fore.forEach((k, q) => add(k, Math.max(20, Math.min(RW - 20, at[seat] + side * (q ? 84 : 36))), { y: 19 }));
+  // OUT ON THE BALCONY: what it is for, something growing in what is left, something along the railing and a light over it
+  if (O) {
+    const n = balcW(ROOM_W), set = []; let room = n - 2; for (const l of [O.main, O.grow, O.grow]) { const k = one(l, k => wide(k) <= room); if (k) { set.push(k); room -= wide(k) + 1; } }
+    if (rnd() < 0.5) set.reverse(); let x = 1; const gap = room / set.length; for (const k of set) { add(k, x + gap / 2 + wide(k) / 2 - W0, { y: GOODS[k].low ? 6 : 3 }); x += wide(k) + gap + 1; }
+    { const k = one(O.perch); if (k) add(k, n / 2 - W0); } { const k = one(O.hang); if (k) add(k, n / 2 - W0, { y: 0 }); }
+    for (const i of R.items) settleItem(i, 'l');
+  }
   return R;
+}
+/* A BALCONY OPENED, MOVED OR SHUT in a home as it stands, a new home back and nothing lost: the room draws up into the three
+   quarters left to it (or spreads out again), each row of things evenly, pictures and windows clear of what is tall; its
+   potted plants go out first, for they are what most wants the air. `yard` is what was out there last time, if it has been
+   open before, else it opens with a chair, a flower box and a string of lights. Shut, what was made for out there goes with it */
+const NO_YARD = { out: 'l', items: [], ...YARD0 };                     // one with nothing on it
+const YARD_START = [['cordchair', 0], ['rb.flowers', 0], ['festoon', 0]];
+const spread = (l, a, b) => {
+  if (!l.length) return; l.sort((p, q) => p.x - q.x); const w = l.map(i => GOODS[i.k].w), s = Math.min(1, (b - a) / w.reduce((p, q) => p + q, 0)), half = (n) => Math.min(w[n], b - a) / 2;
+  for (let n = 0; n < l.length; n++) l[n].px = Math.max(a + half(n) * (n ? 0 : 1), l[n].px, n ? l[n - 1].px + (half(n - 1) + half(n)) * s : 0);
+  for (let n = l.length - 1; n >= 0; n--) l[n].px = Math.min(l[n].px, n < l.length - 1 ? l[n + 1].px - (half(n + 1) + half(n)) * s : b - half(n));
+};
+function moveYard(R0, out, yard) {
+  const R = copyRoom(R0), was = R.out, P = ROOM_W, [a0, b0] = sideSpan(false, was, P), [a, b] = sideSpan(false, out, P); if (was === out) return R;
+  let outs = R.items.filter(i => isOut(i, was)), ins = R.items.filter(i => !isOut(i, was)); const px = (i) => i.px = P * i.x / 1000;
+  ins.forEach(px); outs.forEach(px); R.out = out;
+  if (was && out) for (const i of outs) i.px += (out === 'l' ? -1 : 1) * (P - balcW(P));      // over to the other end
+  if (!was) {
+    for (const k of Object.keys(YARD)) R[k] = [...YARD0[k]];
+    if (yard) { outs = yard.items.map(i => ({ ...i })); outs.forEach(px); if (yard.out !== out) for (const i of outs) i.px += (out === 'l' ? -1 : 1) * (P - balcW(P)); for (const k of Object.keys(YARD)) R[k] = [...yard[k]]; }
+    else {
+      let room = balcW(P) - 2 - GOODS.cordchair.w; const go = ins.filter(i => { const g = GOODS[i.k], ok = g.part === 'plants' && g.at === 'floor' && g.w <= room; if (ok) room -= g.w; return ok; });
+      ins = ins.filter(i => !go.includes(i)); const [oa, ob] = sideSpan(true, out, P); let x = out === 'l' ? oa + 1 : ob - 1; const s = out === 'l' ? 1 : -1;
+      outs = [...go, ...YARD_START.map(([k]) => newItem(k))]; for (const i of outs) { const g = GOODS[i.k]; if (g.at !== 'floor') { i.px = (oa + ob) / 2; continue; } i.px = x + s * g.w / 2; x += s * (g.w + 1); if (g.part === 'plants') i.y = Math.min(i.y, 5); }
+    }
+  }
+  if (!out) { const home = outs.filter(i => !GOODS[i.k].yard); ins.push(...home.map(i => Object.assign(i, { px: a0 > 0 ? a0 : b0 }))); outs = []; }      // what was only out for the air comes in
+  // the room, drawn up or spread: where each was across it, then shoulder to shoulder
+  const k = (b - a) / (b0 - a0); for (const i of ins) i.px = a + (Math.max(a0, Math.min(b0, i.px)) - a0) * k;
+  const at = (...w) => ins.filter(i => w.includes(GOODS[i.k].at)), floor = at('floor'), tall = floor.filter(i => GOODS[i.k].z > 40);
+  spread(floor.filter(i => i.y <= LANE), a + 1, b - 1); spread(floor.filter(i => i.y > LANE), a + 1, b - 1); spread(at('ceil'), a + 1, b - 1);
+  const hung = []; for (const i of at('win', 'wall').sort((p, q) => GOODS[q.k].w - GOODS[p.k].w)) {
+    const w = GOODS[i.k].w; let best = null; for (let x = a + w / 2 + 3; x <= b - w / 2 - 3; x += 2) { const over = (q, m) => Math.max(0, (w + GOODS[q.k].w) / 2 + m - Math.abs(q.px - x)), cost = Math.abs(x - i.px) * 0.3 + tall.reduce((s, q) => s + over(q, 1), 0) * 3 + hung.reduce((s, q) => s + over(q, 3) * (Math.abs(q.y - i.y) < (GOODS[q.k].z + GOODS[i.k].z) / 2 ? 1 : 0), 0) * 6; if (!best || cost < best[0]) best = [cost, x]; } if (best) i.px = best[1]; hung.push(i);
+  }
+  R.items = [...ins, ...outs].slice(0, HOME_MAX); for (const i of R.items) { i.x = i.px / P * 1000; delete i.px; settleItem(i, out); }
+  return cleanRoom(packRoom(R));
 }
 
 /* —— A HOME'S PICTURE, made once for a home as it stands, and kept. The walls and the floors by rule into one buffer, the
@@ -11267,8 +11659,8 @@ const pieceSpr = (i, hue, less) => { const g = GOODS[i.k]; return furn(i.k, inkO
 const LAID = { duvet: { w: 38, d: 24, z: 18, m: (A) => (x, y, z) => duvetAt(A, x, y, z) }, duvet5: { w: 38, d: 24, z: 13, m: (A) => (x, y, z) => duvetAt(A, x, y, z + 5, 9) } };
 // where a piece goes in a home this size: its middle across, and its picture's top left corner
 function spotOf(i, s, Z) {
-  const g = GOODS[i.k], half = Math.min(g.w, Z.iw) / 2, cx = Math.round(Z.ox + Math.max(half, Math.min(Z.iw - half, Z.iw * i.x / 1000)));
-  return { cx, x: cx - s.ax, y: g.at === 'floor' ? LINE + i.y - s.ay : g.at === 'rug' ? LINE + i.y - (s.height >> 1) : g.at === 'ceil' ? i.y - 1 : LINE - i.y - (s.height >> 1) };
+  const g = GOODS[i.k], [a, b] = sideSpan(isOut(i, Z.out), Z.out, Z.iw), half = Math.min(g.w, b - a) / 2, cx = Math.round(Z.ox + Math.max(a + half, Math.min(b - half, Z.iw * i.x / 1000)));
+  return { cx, x: cx - s.ax, y: g.at === 'rail' ? LINE - RAIL_H + (g.drop || 0) - s.ay : g.at === 'floor' ? LINE + i.y - s.ay : g.at === 'rug' ? LINE + i.y - (s.height >> 1) : g.at === 'ceil' ? i.y - 1 : LINE - i.y - (s.height >> 1) };
 }
 // the walls and the floors, and the windows cut through: one buffer of pixels, and where the windows are
 function shellPx(R, hue, Z, px, W) {
@@ -11276,16 +11668,17 @@ function shellPx(R, hue, Z, px, W) {
   const wall = WALLS[R.wall[0]][3], floor = FLOORS[R.floor[0]][3];
   const wc = inks(R.wall, 'wall', 'wall'), fc = inks(R.floor, 'floor', 'floor'), cc = inks(R.cur, 'fab', 'fab');
   const skirt = R.wall[0] === 'paint' ? wc.b : '#f1efe9', under = tone(skirt, -0.22);
-  for (let x = 0; x < Z.iw; x++) {
-    const side = x < 2 || x > Z.iw - 3;
+  const Y = yardOf(R, Z), [r0, r1] = Z.all ? [0, 0] : sideSpan(false, R.out, Z.iw);
+  for (let x = r0; x < r1; x++) {
+    const side = x < r0 + 2 || x > r1 - 3;
     for (let y = 0; y < LINE; y++) { const z = LINE - 1 - y, h = z < 1 ? under : z < 4 ? skirt : wall(x, z, wc); put(x + Z.ox, y, y < 2 ? tone(h, y ? -0.12 : -0.28) : side ? tone(h, -0.1) : h); }
     for (let r = 0; r < FLOOR; r++) { const h = floor(x, r, fc); put(x + Z.ox, LINE + r, r < 2 ? tone(h, r ? -0.14 : -0.3) : h); }
   }
   const curtain = CURTAINS[R.cur[0]][1], wins = [];
   for (const i of R.items) {
     const w = GOODS[i.k]; if (w.at !== 'win') continue;
-    const fr = stepsOf(inkOf(i.c, 'wood', hue), '#ffffff'), half = w.w / 2, tall = w.z / 2, cy = LINE - i.y, cx = Math.round(Math.max(Z.ox + half + 3, Math.min(Z.ox + Z.iw - half - 3, Z.ox + Z.iw * i.x / 1000)));
-    for (let y = Math.max(0, Math.floor(cy - tall - 6)); y < Math.min(LINE, cy + tall + 7); y++) for (let x = Math.max(Z.ox, Math.floor(cx - half - 9)); x < Math.min(W, cx + half + 9); x++) {
+    const fr = stepsOf(inkOf(i.c, 'wood', hue), '#ffffff'), half = w.w / 2, tall = w.z / 2, cy = LINE - i.y, cx = Math.round(Math.max(Z.ox + r0 + half + 3, Math.min(Z.ox + r1 - half - 3, Z.ox + Z.iw * i.x / 1000)));
+    for (let y = Math.max(0, Math.floor(cy - tall - 6)); y < Math.min(LINE, cy + tall + 7); y++) for (let x = Math.max(Z.ox + r0, Math.floor(cx - half - 9)); x < Math.min(W, Z.ox + r1, cx + half + 9); x++) {
       const dx = x + 0.5 - cx, dz = cy - y - 0.5, q = w.inside(dx, dz); let h = null, pane;   // null the wall as it is, 0 the sky
       if (q > 0) h = w.bar(dx, dz) ? fr.a : q < 1 ? fr.a3 : w.tint && (pane = w.tint(dx, dz, hue)) ? [pane, 190] : 0;
       else if (q > -3) h = q > -1 ? fr.a : q > -2 ? (dz > 0 ? fr.a4 : fr.a1) : K;
@@ -11296,17 +11689,42 @@ function shellPx(R, hue, Z, px, W) {
     }
     wins.push({ i, at: 'win', x: cx - half - 3, y: cy - tall - 3, w: w.w + 6, h: w.z + 6 });
   }
+  if (Y) yardPx(R, hue, Y, put, inks);
   return wins;
+}
+// THE OPEN QUARTER: the deck, the railing with a dark line over it where it meets the sky, what is overhead, and the post and
+// the folded door, painted as the window frames are (the first one's colour)
+function yardPx(R, hue, Y, put, inks) {
+  const W = Y.b - Y.a, rc = inks(R.rail, 'rail', 'rail'), dc = inks(R.deck, 'floor', 'floor'), oc = inks(R.shade, 'over', 'over'), rail = RAILS[R.rail[0]][3], deck = DECKS[R.deck[0]][3], over = OVERS[R.shade[0]][3];
+  const ink = (x, y, h) => { if (h) Array.isArray(h) ? put(x, y, h[0], h[1]) : put(x, y, h); }, left = R.out === 'l';
+  for (let u = 0; u < W; u++) {
+    const x = Y.a + u; let top = -1;
+    for (let z = 0; z < RAIL_H + 2; z++) { const h = rail(u, z, rc, W); if (h) { ink(x, LINE - 1 - z, h); top = z; } }
+    if (top > 11) put(x, LINE - 2 - top, K);
+    for (let r = 0; r < FLOOR; r++) { const h = deck(u, r, dc); put(x, LINE + r, r < 2 ? tone(h, r ? -0.14 : -0.3) : h); }
+    for (let y = SOFFIT; y < LINE; y++) ink(x, y, over(u, y, oc, W));
+    put(x, 0, '#e6f0f0'); put(x, 1, '#b4c4c8'); put(x, 2, '#46565c');
+  }
+  if (Y.d < 0) return;
+  const w0 = R.items.find(i => GOODS[i.k].at === 'win'), fr = stepsOf(inkOf(w0 ? w0.c : '#f1efe9', 'wood', hue), '#ffffff');
+  // the door: two panes and a low panel, 15 across, back against the railing
+  for (let k = 0; k < 16; k++) for (let z = 0; z < 53; z++) {
+    const x = left ? Y.b - 1 - k : Y.a + k, e = Math.min(k, 14 - k), pane = e > 1 && ((z > 14 && z < 31) || (z > 32 && z < 50));
+    ink(x, LINE - 1 - z, k > 14 || z > 51 ? K : pane ? [mod(k + z, 17) < 3 ? '#ffffff' : '#d3f0f5', 120] : k === 12 && z > 22 && z < 27 ? '#d8ac48' : e > 2 && z > 3 && z < 12 ? (z > 10 || k < 4 ? fr.a2 : fr.a1) : k < 1 ? fr.a2 : k > 13 ? fr.a4 : fr.a);
+  }
+  for (let k = 0; k < DOOR_W; k++) for (let y = 0; y < LINE; y++) { const q = left ? k : DOOR_W - 1 - k; put(Y.d + k, y, q < 1 ? K : y < 2 ? fr.a2 : [0, fr.a4, fr.a, fr.a1, fr.a2][q]); }
+  for (let k = 0; k < DOOR_W; k++) for (let r = 0; r < FLOOR; r++) put(Y.d + k, LINE + r, r < 1 ? '#4e5a60' : k < 1 || k === DOOR_W - 1 ? '#86949a' : k === 2 ? '#eef4f4' : '#c9d2d6');
 }
 // (the last few shells are kept: in the maker it is mostly the things in a home that change, and the walls are the slow part)
 const SHELLS = new Map();
 function shellOf(R, hue, Z, W) {
-  const win = R.items.filter(i => GOODS[i.k].at === 'win'), key = JSON.stringify([R.wall, R.floor, R.cur, hue, Z.ox, Z.iw, win.map(i => [i.k, i.x, i.y, i.c])]); let S = SHELLS.get(key);
+  const win = R.items.filter(i => GOODS[i.k].at === 'win'), key = JSON.stringify([R.wall, R.floor, R.cur, R.out && [R.out, R.rail, R.deck, R.shade], hue, Z.ox, Z.iw, win.map(i => [i.k, i.x, i.y, i.c])]); let S = SHELLS.get(key);
   if (!S) { const c = canvasOf(W, IH), g = c.getContext('2d'), im = g.createImageData(W, IH), wins = shellPx(R, hue, Z, new Uint32Array(im.data.buffer), W); g.putImageData(im, 0, 0); S = { c, wins }; if (SHELLS.size > 3) SHELLS.delete(SHELLS.keys().next().value); SHELLS.set(key, S); }
   return { c: S.c, wins: S.wins.map((q, n) => ({ ...q, i: win[n] })) };
 }
 function drawHome(R, hue, Z, who = {}) {
-  const W = Z.ox + Z.iw, H = { R, hue, Z, who, put: [], lamps: [], beat0: hash(R.items.length, strHash(hue) % 997, 999) * LIVE_FPS }, { c: shell, wins } = shellOf(R, hue, Z, W);
+  if ((Z.out || '') !== R.out) Z = { ...Z, out: R.out };
+  const W = Z.ox + Z.iw, Y = yardOf(R, Z), H = { R, hue, Z, who, put: [], lamps: [], beat0: hash(R.items.length, strHash(hue) % 997, 999) * LIVE_FPS }, { c: shell, wins } = shellOf(R, hue, Z, W);
   for (const k of ['c', 'lit', 'f', 'flit', 'glow', 'fglow']) H[k] = canvasOf(W, IH);
   const G = Object.fromEntries(['c', 'lit', 'f', 'flit', 'glow', 'fglow'].map(k => [k, H[k].getContext('2d')]));
   // one piece onto a layer, by day and after dark alike, what shines of it apart, and where it went
@@ -11317,6 +11735,8 @@ function drawHome(R, hue, Z, who = {}) {
       if (q.at === 'ceil' && i.y > 0) { g.fillStyle = '#33383d'; for (const d of i.k === 'string' ? [-half, half] : [0]) g.fillRect(p.cx + d, 0, 1, i.y + 1); }
       if (!(L && L.sway)) g.drawImage(s, p.x, p.y);
     }
+    // (out on a balcony, what shines on the railing is behind what stands before it)
+    if (q.at === 'floor' && isOut(i, R.out)) { shine.globalCompositeOperation = 'destination-out'; shine.drawImage(s, p.x, p.y); shine.globalCompositeOperation = 'source-over'; }
     if (s.glow) shine.drawImage(s.glow, p.x, p.y);
     if (q.lamp !== undefined) H.lamps.push([p.cx + (q.dx || 0) * (i.f ? -1 : 1), q.at === 'floor' ? LINE + i.y - q.lamp : p.y + s.height / 2]);
     H.put.push({ i, at: q.at, s, x: p.x, y: p.y, w: s.width, h: s.height });
@@ -11324,22 +11744,34 @@ function drawHome(R, hue, Z, who = {}) {
   const of = (at) => R.items.filter(i => GOODS[i.k].at === at), floors = of('floor').sort((a, b) => a.y - b.y), behind = [G.c, G.lit];
   H.put.push(...wins);
   for (const g of behind) g.drawImage(shell, 0, 0);
-  for (const i of [...of('wall'), ...of('rug')]) place(i, behind, G.glow);
+  if (Y) { const cap = (k) => { const c = H[k] = canvasOf(W, 1), x = c.getContext('2d'); x.drawImage(shell, 0, 0); return x; }; cap('cap'); duskOver(cap('capLit'), H); }
+  for (const i of [...of('wall'), ...of('rail'), ...of('rug')]) place(i, behind, G.glow);
   // by day the sun comes through the windows onto the floor
   for (const q of wins) for (let r = 3; r < FLOOR - 2; r++) { const x0 = Math.max(Z.ox, Math.round(q.x + 3 + r * 0.8)), x1 = Math.min(W, Math.round(q.x + q.w - 5 + r * 0.8)); G.c.fillStyle = `rgba(255,248,214,${0.2 - r * 0.005})`; G.c.fillRect(x0, LINE + r, Math.max(0, x1 - x0), 1); }
+  // and all over the deck, and in at the door
+  if (Y) { G.c.fillStyle = 'rgba(255,248,214,0.15)'; G.c.fillRect(Y.a, LINE + 2, Y.b - Y.a, FLOOR - 2); for (let r = 2; r < FLOOR - 1; r++) { G.c.fillStyle = `rgba(255,248,214,${0.24 - r * 0.006})`; const n = 10 + Math.round(r * 0.9); G.c.fillRect(R.out === 'l' ? Y.d + DOOR_W : Y.d - n, LINE + r, n, 1); } }
   for (const i of [...floors.filter(i => i.y <= LANE), ...of('ceil')]) place(i, behind, G.glow);
   for (const i of floors) if (i.y > LANE) place(i, [G.f, G.flit], G.fglow);
   // AFTER DARK with the lights on: dusk in the corners and warm by the lamps, on what is there and never on the sky
   for (const [g, shine] of [[G.lit, H.glow], [G.flit, H.fglow]]) { duskOver(g, H); g.drawImage(shine, 0, 0); }
+  // (the room's own light, out over the deck from the door)
+  if (Y) for (let k = 0; k < 22; k++) { G.lit.fillStyle = `rgba(255,217,138,${(0.3 * (1 - k / 22)).toFixed(3)})`; G.lit.fillRect(R.out === 'l' ? Y.b - 1 - k : Y.a + k, LINE, 1, FLOOR); }
   H.bed = H.put.find(q => GOODS[q.i.k].bed) || null; H.live = null;
   if (who.live) liveOf(H);
   return H;
 }
-function duskOver(g, { Z, lamps }, dx = 0, dy = 0) {
-  const warm = poolSpr(34, '#ffd98a');
-  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(44,26,70,0.16)'; g.fillRect(Z.ox - dx, -dy, Z.iw, IH); g.globalAlpha = 0.5;
+function duskOver(g, { R, Z, lamps }, dx = 0, dy = 0) {
+  const warm = poolSpr(34, '#ffd98a'), Y = yardOf(R, Z);
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(44,26,70,0.16)'; g.fillRect(Z.ox - dx, -dy, Z.iw, IH);
+  if (Y) { g.fillStyle = 'rgba(14,22,62,0.36)'; g.fillRect(Y.a - dx, -dy, Y.b - Y.a, IH); }      // out there it is night
+  g.globalAlpha = 0.5;
   for (const [lx, ly] of lamps.length ? lamps : [[Z.ox + Z.iw / 2, 22]]) g.drawImage(warm, Math.round(lx - warm.ax - dx), Math.round(ly - warm.ay - dy));
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
+// what there is to darken on a balcony whose home has its lights off: what stands on it, and never the sky
+function yardDim(H) {
+  if (H.dim) return H.dim; const Y = yardOf(H.R, H.Z), c = H.dim = canvasOf(H.c.width, IH), g = c.getContext('2d');
+  g.beginPath(); g.rect(Y.a, 0, Y.b - Y.a, IH); g.clip(); g.drawImage(H.c, 0, 0); g.drawImage(H.f, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = 'rgb(14,20,48)'; g.fillRect(0, 0, c.width, IH); return c;
 }
 // whoever a portrait is of, head and shoulders, in its frame, or in each of a piece's `spots` ([x, y, w, h] on its picture:
 // four of you in a print, you at the booth). `dressed` is the piece with them in it, a picture of its own
@@ -11488,6 +11920,38 @@ const LIVES = {
 };
 // a neon sign buzzes out for a blink, now and then
 const NEON_LIFE = { draw(P, T) { const q = mod(T, 8.3); if (q < 0.1 || (q > 0.2 && q < 0.3) || (q > 0.42 && q < 0.5)) P.dim(); } };
+// OUT ON THE BALCONY: flames, smoke, water, whoever comes to the feeder
+function liveFlames(P, x0, x1, z0, h, T, s = 0) { for (let x = x0; x < x1; x++) { const q = (x + 0.5 - x0) / (x1 - x0), n = Math.round(Math.sin(q * Math.PI) ** 0.7 * h * (0.45 + vnoise(x / 2.1 + s * 9 + T * 1.1, T * 3.2 + s, 1290) * 0.8)); for (let z = 0; z < n; z++) P(x, z0 + z, 1, 1, z > n - 3 ? RAMP.ember[4] : z > n * 0.45 ? '#ffb02e' : RAMP.gold[4], 1); } }
+function liveSmoke(P, x, z, T) { for (let k = 0; k < 5; k++) { const q = mod(T * 0.24 + k / 5, 1), w = q < 0.3 ? 2 : 3; P(Math.round(x + Math.sin(q * 5 + k * 2) * (1 + q * 3) + q * 5), Math.round(z + q * 20), w, w - 1, `rgba(${P.mist},${(0.6 * (1 - q)).toFixed(2)})`); } }
+// a small bird, its foot at (x, z), looking the way `s` is
+function liveBird(P, x, z, s, a, peck) { const e = s > 0 ? 1 : -1, R = (dx, dz, w, h, hex) => P(e > 0 ? x + dx : x - dx - w, z + dz, w, h, hex), hd = peck ? 3 : 7; for (const [dx, dz, w, h] of [[-3, 5, 7, 5], [-7, peck ? 6 : 3, 4, 2], [1, hd + 2, 4, 4]]) { R(dx - 1, dz, w + 2, h, '#16181c'); R(dx, dz + 1, w, h + 2, '#16181c'); } R(-3, 5, 6, 4, a); R(-2, 1, 5, 1, '#f5ecd8'); R(-3, 3, 7, 2, a); R(-3, 2, 6, 1, '#f5ecd8'); R(-7, peck ? 6 : 3, 4, 2, tone(a, -0.3)); R(1, hd + 2, 4, 4, tone(a, 0.2)); R(3, hd + 1, 1, 1, '#16181c'); R(5, hd, 2, 1, '#e8a33a'); }
+Object.assign(LIVES, {
+  firebowl: { less: 1, draw(P, T) { liveFlames(P, -9, 9, 16, 14, T); for (let k = 0; k < 3; k++) { const q = mod(T * 0.5 + k / 3, 1); P(Math.round(Math.sin(q * 6 + k * 2) * 5), Math.round(26 + q * 16), 1, 1, '#ffb02e', 1); } } },
+  firetable: { less: 1, draw(P, T) { liveFlames(P, -13, -1, 15, 9, T, 1); liveFlames(P, -4, 8, 15, 11, T, 2); liveFlames(P, 4, 13, 15, 8, T, 3); } },
+  chiminea: { less: 1, draw(P, T) { liveFlames(P, -5, 5, 12, 9, T, 4); liveSmoke(P, -1, 50, T); } },
+  torches: { less: 1, draw(P, T) { liveFlames(P, -10, -4, 45, 9, T, 5); liveFlames(P, 4, 10, 36, 9, T, 6); } },
+  kettlebbq: { draw(P, T) { liveSmoke(P, 4, 32, T); if (P.on) { const q = mod(T, 1.7); if (q < 0.3) P(8, 36, 1, 1, '#ffb02e', 1); } } },
+  gasgrill: { draw(P, T) { liveSmoke(P, -2, 38, T); } },
+  soak: { draw(P, T) { liveSteam(P, -13, 27, T); liveSteam(P, 1, 27, T + 1.4); } },
+  tankpool: { draw(P, T) { for (let k = 0; k < 3; k++) { const q = mod(T * 0.16 + k / 3, 1); P(Math.round(-24 + q * 20), 19 - k % 2, 3, 1, '#e4fbff'); } } },
+  fountain: { less: 1, draw(P, T) { for (const [b, h, w] of [[33, 5, 9], [20, 6, 14]]) for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const q = mod(T * 1.5 + k / 4 + (s > 0 ? 0.1 : 0), 1); P(Math.round(s * w - (s > 0 ? 1 : 0)), Math.round(b + h - 2 - q * (b > 30 ? 10 : 13)), 1, 2, k % 2 ? '#c4f4f2' : '#8fd8e6'); } const j = Math.floor(T * 5) % 3; P(-1, 46 + j, 1, 1, '#c4f4f2'); P(1, 48 - j, 1, 1, '#c4f4f2'); P(-3, 46 - (j > 1 ? 1 : 0), 1, 1, '#8fd8e6'); P(3, 45 + (j > 1 ? 1 : 0), 1, 1, '#8fd8e6'); } },
+  // it fills, it tips, it knocks back
+  tipper: { less: 1, draw(P, T) {
+    const q = mod(T, 5.2), tip = q < 3.9 ? 0 : q < 4.2 ? (q - 3.9) / 0.3 : q < 4.7 ? 1 : q < 4.85 ? 1 - (q - 4.7) / 0.15 : 0, a = 0.16 - tip * 0.66, at = (k, w, n, hex) => P(Math.round(2 + k * Math.cos(a)), Math.round(18.4 + k * Math.sin(a) + w), 1, n, hex);
+    for (let k = -8; k <= 9; k++) at(k, k < -7 || k > 8 ? 1 : 2, k < -7 || k > 8 ? 3 : 5, '#16181c');
+    for (let k = -7; k <= 8; k++) for (const w of [-1, 0, 1]) at(k, w, 1, k === -3 || k === 5 ? RAMP.lime[1] : w > 0 ? RAMP.lime[4] : w ? RAMP.lime[2] : RAMP.lime[3]);
+    for (let z = 25; z > 20; z--) if (mod(z + T * 9, 3) < 2) P(-3, z, 1, 1, '#c4f4f2'); if (tip > 0.6) for (let z = 13; z > 9; z--) P(10, z, 2, 1, '#c4f4f2');
+  } },
+  birdbath: { less: 1, draw(P, T, i, c, d) { const q = mod(T, 6.4), s = q < 3.2 ? 1 : -1, dip = mod(q, 3.2) > 2.2 && Math.floor(q * 5) % 2; liveBird(P, s > 0 ? -5 : 4, 24, s, d, dip); if (dip) { P(s > 0 ? 2 : -4, 27, 1, 1, '#c4f4f2'); P(s > 0 ? 4 : -6, 29, 1, 1, '#c4f4f2'); } } },
+  'rb.birds': { less: 1, draw(P, T, i, c, d) { const hop = (o) => { const q = mod(T + o, 4.3); return q < 0.12 || (q > 0.24 && q < 0.36) ? 2 : 0; }; liveBird(P, -6, hop(0), mod(T, 9) < 6.5 ? 1 : -1, c, mod(T, 7.1) < 0.3); liveBird(P, 6, hop(2.1), mod(T, 11) < 8 ? -1 : 1, d, mod(T + 3, 6.3) < 0.3); if (mod(T, 12) > 11) liveNote(P, 0, 12, mod(T, 12) - 11, '#33383d', 1.2); } },
+  'rb.feeder': { draw(P, T, i, c) { const q = mod(T, 13); if (q > 8.5) return; const s = Math.floor(T / 13) % 2 ? 1 : -1, x = s * -7, hex = ['#d8343c', '#3b7fd8', '#e8a33a'][Math.floor(T / 13) % 3]; if (q < 0.7 || q > 7.8) { const k = q < 0.7 ? 1 - q / 0.7 : (q - 7.8) / 0.7, f = Math.floor(T * 12) % 2; const px = Math.round(x - s * k * 12), pz = Math.round(18 + k * 14); P(px - 2, pz, 4, 3, hex); P(px - 1, pz + (f ? 3 : -2), 3, 2, tone(hex, -0.3)); return; } liveBird(P, x, 17, s, hex, mod(q, 1.3) < 0.35); } },
+  oshower: { draw(P, T) { for (let k = 0; k < 2; k++) { const q = mod(T * 0.7 + k * 0.5, 1); P(2 + k * 5, Math.round(55 - q * 51), 1, 2, '#8fd8e6'); } } },
+  hive: { draw(P, T) { for (let k = 0; k < 4; k++) { const a = T * (1.3 + k * 0.3) + k * 1.9, x = Math.round(Math.sin(a) * (8 + k * 3) + Math.sin(a * 2.3) * 3), z = Math.round(13 + k * 6 + Math.cos(a * 1.7) * 6); P(x, z, 2, 1, '#f4c21e'); P(x + 1, z, 1, 1, '#2c2c32'); if (Math.floor(T * 10 + k) % 2) P(x, z + 1, 1, 1, '#ffffff'); } } },
+  stormlamps: { less: 1, draw(P, T) { [[-7, 10], [9, 7]].forEach(([x, z], k) => { const f = hash(Math.floor(T * 7), k, 1291), h = f > 0.7 ? 4 : f < 0.2 ? 2 : 3; P(x - 1, z, 2, h, '#fff2b8', 1); P(x - 1, z, 2, 1, '#ffb02e', 1); }); } },
+  festoon: { draw(P, T, i, c) { const n = Math.floor(T * 1.2); for (let k = 0; k < 8; k++) if (hash(k, n, 1292) > 0.88) { const q = k * 7 + 3, y = Math.round(1 + 7 * (1 - ((mod(q, 28) - 13.5) / 14) ** 2)); P.at(q - 2, y + 4, 4, 3, tone(c, -0.3), 1); } } },
+  porchswing: sways(1.5, 1), basket: sways(1.1, 1), chime: sways(1.6, 1), lanterns: sways(1.1, 1),
+  grasses: sways(1.7), olive: sways(0.8), sunflowers: sways(1.1), fanpalm: sways(1.2), jmaple: sways(0.8), canes: sways(1.3), lavpot: sways(0.9),
+});
 const lifeOf = (k) => Object.hasOwn(LIVES, k) ? LIVES[k] : k.startsWith('n.') ? NEON_LIFE : null;
 const dimOf = (s) => { if (s.dim) return s.dim; const c = s.dim = canvasOf(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(40,30,62,0.62)'; g.fillRect(0, 0, s.width, s.height); return c; };
 // one layer of what moves, by day or `dark`: in the order things stand, each cut out of what is behind it. After dark what
@@ -11552,7 +12016,11 @@ const USES = {
   longkit: ['up', -14, 'heart'], range: ['up', -5, 'heart'], espresso: ['up', -6, 'sun'], pizza: ['up', 0, 'heart'], bar: ['up', -1, 'sun'], stream: ['up', -5, 'dots'], totem: ['up', 0, 'dots'], panels: ['up', 0, 'dots'], strapped: ['up', 0, 'dots'],
   bonsai: ['up', 9, 'sun'], lemon: ['up', 9, 'sun'], paradise: ['up', 10, 'sun'], bust: ['up', 10, 'dots'], leopard: ['up', 11, 'heart'], flamingo: ['up', 10, 'heart'],
 };
-const ACTIVE = new Set(['piano', 'guitar', 'arcade', 'stove', 'counter', 'desk', 'studio', 'sewing', 'loom', 'easel', 'grand', 'synth', 'drums', 'pinball', 'stream', 'longkit', 'pizza', 'espresso']);   // hands at it
+Object.assign(USES, {
+  kettlebbq: ['up', -2, 'heart'], gasgrill: ['up', 0, 'heart'], firebowl: ['up', 12, 'heart'], firetable: ['up', 0, 'heart'], chiminea: ['up', 11, 'heart'], fountain: ['up', 12, 'sparkle'], tipper: ['up', -12, 'sparkle'], birdbath: ['up', 11, 'heart'], lilybowl: ['up', 0, 'sparkle'], cooler: ['up', 0, 'sun'],
+  veg: ['up', -6, 'sun'], tomato: ['up', 10, 'sun'], lavpot: ['up', 0, 'sun'], hydrangea: ['up', 0, 'sun'], sunflowers: ['up', 10, 'sun'], strawpot: ['up', 9, 'sun'], glasshouse: ['up', 0, 'sun'], hive: ['up', 13, 'heart'], jmaple: ['up', 9, 'sun'], barrow: ['up', 4, 'sun'],
+});
+const ACTIVE = new Set(['kettlebbq', 'gasgrill', 'veg', 'tomato', 'strawpot', 'glasshouse', 'piano', 'guitar', 'arcade', 'stove', 'counter', 'desk', 'studio', 'sewing', 'loom', 'easel', 'grand', 'synth', 'drums', 'pinball', 'stream', 'longkit', 'pizza', 'espresso']);   // hands at it
 // a line of light across a pane, now and then: `inside(x, y)` is the glass
 function glint(g, x0, y0, w, h, T, every, inside) {
   const q = mod(T, every) / 1.2; if (q >= 1) return;
@@ -11845,7 +12313,7 @@ function drawLeaving(G, lobY, L) {
 
 /* —— THE DRAWING: the sky, the building washed by the hour, then every home with its lights on as it is by day —— */
 function drawBlank(A, G, y) {
-  const hue = hueOf(A.r), R = A.R; ctx.fillStyle = inkOf(R.wall[1], 'wall', hue); ctx.fillRect(G.x0 + G.ox, y, G.iw, LINE); ctx.fillStyle = inkOf(R.floor[1], 'floor', hue); ctx.fillRect(G.x0 + G.ox, y + LINE, G.iw, FLOOR);
+  const hue = hueOf(A.r), R = A.R, [a, b] = sideSpan(false, R.out, G.iw), x = G.x0 + G.ox; ctx.fillStyle = inkOf(R.wall[1], 'wall', hue); ctx.fillRect(x + a, y, b - a, LINE); if (R.out) { ctx.fillStyle = inkOf(R.deck[1], 'floor', hue); ctx.fillRect(x, y + LINE, G.iw, FLOOR); } ctx.fillStyle = inkOf(R.floor[1], 'floor', hue); ctx.fillRect(x + a, y + LINE, b - a, FLOOR);
 }
 // someone with their lights off: tucked up in the bed, their chin at the sheet and the duvet over the rest, or, with no
 // bed in the home, dozing on their feet
@@ -11901,6 +12369,7 @@ function drawInside() {
   for (let i = a; i <= b; i++) {
     const r = ppl[i], A = roomOf(r, G), y = rowY(ROOF_H + i * RH), H = homeShot(A, G, until), lit = r.on !== false; seen.push([i, A, y, H]);
     if (H && A.fade < 1) A.fade = Math.min(1, A.fade + Math.min(0.1, since) * 4.5);
+    if (A.R.out === 'l' && G.ox) ctx.clearRect(G.x0 - 1, y + SOFFIT, G.ox + 1, LINE - SOFFIT);      // a balcony at this end: no wall, the open air
     if (!H || A.fade < 1) drawBlank(A, G, y);
     A.V = H && lit ? liveLayer(H, t, night, A.using, hold) : null;
     if (H) { ctx.globalAlpha = A.fade; ctx.drawImage(H.c, G.x0, y); if (A.V && A.V.b.day && night < 0.9) ctx.drawImage(A.V.b.day, G.x0, y); ctx.globalAlpha = 1; }
@@ -11932,7 +12401,7 @@ function drawInside() {
     const V = A.V, fd = A.fade; if (lit && H) { bright(H.lit, y, litA * fd); bright(H.glow, y, glowA * fd); if (V && V.b.lit) bright(V.b.lit, y, litA * fd); }
     // (lights off: a hand of dusk over it all, sleeper too, and their face a little above it, whatever its colour)
     if (!lit) {
-      ctx.fillStyle = `rgba(14,20,48,${0.3 + night * 0.16})`; ctx.fillRect(G.x0 + G.ox, y, G.iw, IH);
+      const [ra, rb] = sideSpan(false, A.R.out, G.iw); ctx.fillStyle = `rgba(14,20,48,${0.3 + night * 0.16})`; ctx.fillRect(G.x0 + G.ox + ra, y, rb - ra, IH); if (A.R.out && H) { ctx.globalAlpha = 0.3 + night * 0.16; ctx.drawImage(yardDim(H), G.x0, y); ctx.globalAlpha = 1; }
       if (A.mini && A.face0) { const q = A.face0; ctx.save(); ctx.beginPath(); ctx.rect(G.x0, y, G.W, q.to - y); ctx.clip(); ctx.globalAlpha = 0.34 + night * 0.12; ctx.drawImage(q.m, q.x, q.y); ctx.restore(); }
       if (A.mini && A.headAt) bubbleOf(A.act, A.headAt[0], Math.max(y + 14, A.headAt[1]));
     }
@@ -11945,7 +12414,12 @@ function drawInside() {
     // a home just done up, or just come back to: sparkles across it
     if (i === mine && IN.cheer >= 0) for (let k = 0; k < 6; k++) { const age = IN.cheer - k * 0.14; if (age > 0 && age < 0.6) drawSparkles(ctx, G.x0 + G.ox + G.iw * (0.1 + hash(k, 1, 989) * 0.8), y + 14 + hash(k, 2, 989) * 52, age, 0.6, hueOf(A.r)); }
     ctx.restore();
-    if (ONEHOME) { if (y > 0) ctx.drawImage(ctx.canvas, 0, y + 1, BW, 1, 0, 0, BW, y + 1); continue; }   // just the apartment, and no roof over it
+    if (ONEHOME) {   // just the apartment, and no roof over it
+      if (y > 0) ctx.drawImage(ctx.canvas, 0, y + 1, BW, 1, 0, 0, BW, y + 1);
+      // (over a balcony it is the slab that goes on up, and never what hangs from it)
+      if (y > 0 && A.R.out && H) { const Y = yardOf(A.R, H.Z), w = Y.b - Y.a, up = (q, al) => { ctx.globalAlpha = al; ctx.drawImage(q, Y.a, 0, w, 1, G.x0 + Y.a, 0, w, y); ctx.globalAlpha = 1; }; up(H.cap, 1); if (lit) up(H.capLit, litA); else { ctx.fillStyle = `rgba(14,20,48,${0.3 + night * 0.16})`; ctx.fillRect(G.x0 + Y.a, 0, w, y); } }
+      continue;
+    }
     // THE SLAB is the name plate (redrawn 2027-01-01, Zoe: "a much prettier design for the name and apt labels"): a beam
     // in a breath of their own colour, white by day and slate after dark, its top edge catching the light and its foot in
     // shade, and a round porch lamp at its end, lit and haloed in their colour while they are in. paintPlates sets the type
@@ -19415,33 +19889,38 @@ addEventListener('resize', () => { if (!$('#kinMaker').hidden) { kmShown = ''; k
    THE STAGE IS THE HOME, whole, as it stands in the tower. A drag only ever moves a thing, never what the pane shows. The
    line under it says what a tap does now. While Lights is open it is evening, so a lamp shows what it does. Undo is in
    the foot, a step a tap; nothing is kept until Done, which sets you down at your own door —— */
-const HM_TABS = [['looks', 'Looks'], ['room', 'Room'], ['furn', 'Furniture'], ['decor', 'Decor']];
+const HM_TABS = [['looks', 'Looks'], ['room', 'Room'], ['furn', 'Furniture'], ['decor', 'Decor'], ['out', 'Balcony']];
 const HM_PARTS = {
   looks: [['looks', 'Looks']], room: [['wall', 'Walls'], ['floor', 'Floor'], ['windows', 'Windows'], ['cur', 'Curtains']],
   furn: [['beds', 'Beds'], ['seats', 'Seats'], ['tables', 'Tables'], ['storage', 'Storage'], ['kitchen', 'Kitchen'], ['play', 'Play'], ['music', 'Music'], ['hobby', 'Hobbies']],
   decor: [['art', 'Art'], ['lights', 'Lights'], ['plants', 'Plants'], ['rugs', 'Rugs'], ['kin', 'Kin']],
+  // the balcony: whether there is one, what it is made of, what is on it. A tap on any of it with none yet opens one
+  out: [['bal', 'Balcony'], ['rail', 'Railing'], ['deck', 'Deck'], ['shade', 'Overhead'], ['patio', 'Patio'], ['garden', 'Garden'], ['fire', 'Fire and water'], ['perch', 'Rail and lights']],
 };
 const HM_TAB_ICO = {
   looks: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15h17"/><path d="M7 8.2h4v3.600H7z"/><path d="M13.800 15v-2.200a1.600 1.600 0 0 1 3.200 0V15"/>',
   room: '<path d="M4 5.5h13v4.5H4z"/><path d="M17 7.7h3v5h-8.5V15"/><path d="M10 15h3v5.5h-3z"/>',
   furn: '<path d="M6 11V8.5A2.5 2.5 0 0 1 8.5 6h7A2.5 2.5 0 0 1 18 8.500V11"/><path d="M3.500 12.800a1.800 1.800 0 0 1 3.600 0V14h9.800v-1.200a1.800 1.800 0 0 1 3.600 0V18h-17z"/><path d="M6 18v2M18 18v2"/>',
   decor: '<path d="M12 21v-6"/><path d="M7.500 21h9"/><path d="M8.500 4h7l2.500 9h-12z"/>',
+  out: '<circle cx="16.500" cy="6.500" r="2.700"/><path d="M3.500 12.500h17M3.500 20h17M5 12.500V20M9.700 12.500V20M14.300 12.500V20M19 12.500V20"/>',
 };
 // what each finish is coloured from, and what its colours are called
-const HM_FINISH = { wall: ['wall', 'Wall color'], floor: ['floor', 'Floor color'], cur: ['fab', 'Curtain color'] };
+const HM_FINISH = { wall: ['wall', 'Wall color'], floor: ['floor', 'Floor color'], cur: ['fab', 'Curtain color'], rail: ['rail', 'Railing color'], deck: ['floor', 'Deck color'], shade: ['over', 'Overhead color'] };
 const HM_ICO = {
   back: '<path d="M14.500 5.500 8 12l6.500 6.500"/>', flip: '<path d="M12 4v16"/><path d="M9 8 4 17h5z"/><path d="M15 8l5 9h-5z"/>',
   twin: '<rect x="4" y="4" width="11" height="11" rx="2.500"/><path d="M19.500 9.500v8a2 2 0 0 1-2 2h-8"/>', out: '<path d="M4.500 7h15M9 7V4.500h6V7M6.500 7l.9 12.500h9.200L17.500 7"/>', undo: '<path d="M8.500 5 4 9.500 8.500 14"/><path d="M4 9.500h9.500a5.500 5.500 0 0 1 0 11H10"/>',
 };
 const hmIco = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${HM_ICO[k]}</svg>`;
-const HX = { R: null, was: '', kept: false, tab: '', part: {}, sel: null, added: false, past: [], asking: false, then: null, shot: null, Z: null, k: 1, drag: null, burst: null, raf: 0, todo: [], looks: new Map(), fresh: false, fx: null, wipe: null, held: null, T: 0 };
+const HX = { R: null, was: '', kept: false, tab: '', part: {}, sel: null, added: false, past: [], yard: null, memo: {}, asking: false, then: null, shot: null, Z: null, k: 1, drag: null, burst: null, raf: 0, todo: [], looks: new Map(), fresh: false, fx: null, wipe: null, held: null, T: 0 };
 const hmHue = () => inkOfId(me.id);
 const hmWho = () => ({ mini: home && home.mini, kin: outKin(home && home.kin) });
 const hmDraw = (R) => drawHome(R, hmHue(), HX.Z, { ...hmWho(), live: !reduce });
 const hmKey = (R) => JSON.stringify(packRoom(R));
 const hmDirty = () => !!HX.R && hmKey(HX.R) !== HX.was;
 const hmPartNow = () => HX.part[HX.tab] || HM_PARTS[HX.tab][0][0];
-const hmFinish = (p) => Object.hasOwn(HM_FINISH, p);
+const hmFinish = (p) => Object.hasOwn(HM_FINISH, p), hmSet = (p) => (FINISH[p] || YARD[p])[0];
+const hmNow = (p) => HX.R[p] || YARD0[p];                       // a finish as it is, or as a balcony opens
+const hmSpot = (i, s) => spotOf(i, s, { ...HX.Z, out: HX.R.out });
 const hmIn = (k) => HX.R.items.filter(i => i.k === k);
 
 function openHomeMaker() {
@@ -19450,7 +19929,7 @@ function openHomeMaker() {
   HX.R = cleanRoom(home.room) || dealRoom(me.id, !!outKin(home.kin)); HX.was = hmKey(HX.R); HX.kept = !!cleanRoom(home.room);
   // the first time, on the looks; after that where you last were, or the room
   HX.tab = HX.tab || (HX.kept ? 'room' : 'looks');
-  Object.assign(HX, { sel: null, added: false, past: [], asking: false, then: null, drag: null, burst: null, fx: null, wipe: null, held: null, shot: null, Z: hmSize() });
+  Object.assign(HX, { sel: null, added: false, past: [], yard: null, memo: {}, asking: false, then: null, drag: null, burst: null, fx: null, wipe: null, held: null, shot: null, Z: hmSize() });
   HX.looks.clear();
   $('#hmTabs').innerHTML = HM_TABS.map(([k, label]) => `<button class="tab" type="button" role="tab" data-tab="${k}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${HM_TAB_ICO[k]}</svg></button>`).join('');
   riseMaker(2); hmPaint(); hmFoot(); hmStage();
@@ -19483,7 +19962,7 @@ function hmRing(g, q) {
    `HX.wipe` is the whole home: a roller takes a wall or a floor across, curtains are let down, a look comes in on a line
    of sparkles, and Undo goes back the other way. None of it under Reduce Motion: the change, there */
 const HM_FX = { drop: 0.5, swap: 0.34, flip: 0.3, hop: 0.26, set: 0.34, out: 0.46 };
-const HM_WIPE = { wall: 0.62, floor: 0.56, cur: 0.4, look: 0.62, undo: 0.3 };
+const HM_WIPE = { wall: 0.62, floor: 0.56, cur: 0.4, rail: 0.4, deck: 0.5, shade: 0.4, look: 0.62, undo: 0.3 };
 const easeIO = (q) => q < 0.5 ? 2 * q * q : 1 - (2 - 2 * q) ** 2 / 2;
 // a thing by itself as it looks in the home `H`, by day or under its lamps, and (`hmHold`) the home without it
 function hmHold(i) {
@@ -19492,11 +19971,11 @@ function hmHold(i) {
 }
 function hmPic(i, H) {
   const s = dressed(pieceSpr(i, hmHue()), i.k, hmWho()), g = GOODS[i.k];
-  return { i, s, g, pic: [false, true].map(dark => { const c = canvasOf(s.width, s.height), x = c.getContext('2d'), p = spotOf(i, s, HX.Z); x.drawImage(s, 0, 0); if (dark) { duskOver(x, H, p.x, p.y); if (s.glow) x.drawImage(s.glow, 0, 0); } return c; }) };
+  return { i, s, g, pic: [false, true].map(dark => { const c = canvasOf(s.width, s.height), x = c.getContext('2d'), p = hmSpot(i, s); x.drawImage(s, 0, 0); if (dark) { duskOver(x, H, p.x, p.y); if (s.glow) x.drawImage(s.glow, 0, 0); } return c; }) };
 }
 // a thing held up `up` pixels and squashed by (kx, ky) about where it stands, hangs or is pinned
 function hmFloat(g, H, dark, up, kx, ky, pic = H.pic[dark ? 1 : 0], s = H.s, i = H.i) {
-  const at = GOODS[i.k].at, p = spotOf(i, s, HX.Z), cx = p.cx, fy = at === 'floor' ? p.y + s.ay + 1 : at === 'ceil' ? p.y : p.y + (s.height >> 1), dx = cx - p.x, dy = fy - p.y;
+  const at = GOODS[i.k].at, p = hmSpot(i, s), cx = p.cx, fy = at === 'floor' ? p.y + s.ay + 1 : at === 'ceil' ? p.y : p.y + (s.height >> 1), dx = cx - p.x, dy = fy - p.y;
   if (at === 'floor') { const half = (GOODS[i.k].w >> 1) - 1 - Math.min(5, Math.max(0, up >> 1)); g.fillStyle = `rgba(20,12,20,${up > 0 ? 0.2 : 0.26})`; g.fillRect(cx - half, LINE + i.y - 1, half * 2, 2); g.fillRect(cx - half + 2, LINE + i.y + 1, half * 2 - 4, 1); }
   if (kx <= 0.02 || ky <= 0.02) return;
   if (kx === 1 && ky === 1) { g.drawImage(pic, p.x, Math.round(p.y - up)); return; }
@@ -19504,11 +19983,11 @@ function hmFloat(g, H, dark, up, kx, ky, pic = H.pic[dark ? 1 : 0], s = H.s, i =
 }
 function hmPlayFx(g, F, H, dark) {
   const a = F.age, at = H.g.at, b = (q) => Math.sin(Math.min(1, q) * Math.PI), floor = at === 'floor';
-  const dust = (from) => { if (floor) { const p = spotOf(H.i, H.s, HX.Z); drawDust(g, p.cx, LINE + H.i.y, H.g.w / 2, a - from); } };
+  const dust = (from) => { if (floor) { const p = hmSpot(H.i, H.s); drawDust(g, p.cx, LINE + H.i.y, H.g.w / 2, a - from); } };
   if (F.kind === 'drop' || F.kind === 'set') {
     const fall = F.kind === 'set' ? 0.07 : 0.15, from = F.kind === 'set' ? 4 : 18;
     if (at === 'rug') return hmFloat(g, H, dark, 0, F.kind === 'set' ? 1 : Math.min(1, 0.12 + 0.88 * easeIO(a / 0.3)), 1);
-    if (at === 'wall') { const q = a / 0.3; return hmFloat(g, H, dark, F.kind === 'set' ? 0 : 0, ...(F.kind === 'set' ? [1, 1] : Array(2).fill(q < 1 ? 0.5 + 0.5 * q + 0.14 * b(q) : 1))); }
+    if (at === 'wall' || (at === 'rail' && F.kind === 'set')) { const q = a / 0.3; return hmFloat(g, H, dark, F.kind === 'set' ? 0 : 0, ...(F.kind === 'set' ? [1, 1] : Array(2).fill(q < 1 ? 0.5 + 0.5 * q + 0.14 * b(q) : 1))); }
     if (at === 'ceil') return hmFloat(g, H, dark, F.kind === 'set' ? 0 : Math.round(a < 0.2 ? 24 * (1 - easeIO(a / 0.2)) : -3 * b((a - 0.2) / 0.16)), 1, 1);
     if (a < fall) return hmFloat(g, H, dark, from * (1 - (a / fall) ** 2), 1, 1);
     const q = (a - fall) / 0.1, r = (a - fall - 0.1) / 0.12;
@@ -19517,7 +19996,7 @@ function hmPlayFx(g, F, H, dark) {
   if (F.kind === 'hop') { const q = a / 0.2; return hmFloat(g, H, dark, at === 'floor' ? Math.round(3 * b(q)) : 0, at === 'floor' ? 1 : 1 + 0.07 * b(q), at === 'floor' ? 1 : 1 + 0.07 * b(q)); }
   if (F.kind === 'flip') { const q = a / 0.24, was = q < 0.5; return hmFloat(g, H, dark, 0, Math.max(0.04, Math.abs(Math.cos(Math.min(1, q) * Math.PI))), 1, was ? F.old.pic[dark ? 1 : 0] : undefined, was ? F.old.s : undefined); }
   if (F.kind === 'swap') { if (a < 0.1) return hmFloat(g, F.old, dark, 0, 1, 1 - a / 0.1 * 0.9); const q = (a - 0.1) / 0.18; hmFloat(g, H, dark, 0, q < 1 ? 1 - 0.1 * b(q) : 1, q < 1 ? 0.15 + 0.85 * q + 0.14 * b(q) : 1); return dust(0.1); }
-  if (F.kind === 'out') { const O = F.old, q = a / 0.18, p = spotOf(O.i, O.s, HX.Z), y = p.y + O.s.height / 2; if (q < 1) hmFloat(g, O, dark, floor ? O.s.height * 0.3 * q : 0, 1 - 0.9 * q, 1 - 0.9 * q); else { const r = (a - 0.18) / 0.28; for (let k = 0; k < 6; k++) { const an = k / 6 * 6.283 + 0.5, d = 4 + r * 11, z = r < 0.5 ? 3 : 2; g.fillStyle = `rgba(255,255,255,${(0.95 * (1 - r)).toFixed(2)})`; g.fillRect(Math.round(p.cx + Math.cos(an) * d - z / 2), Math.round(y + Math.sin(an) * d * 0.8 - z / 2), z, z); } } }
+  if (F.kind === 'out') { const O = F.old, q = a / 0.18, p = hmSpot(O.i, O.s), y = p.y + O.s.height / 2; if (q < 1) hmFloat(g, O, dark, floor ? O.s.height * 0.3 * q : 0, 1 - 0.9 * q, 1 - 0.9 * q); else { const r = (a - 0.18) / 0.28; for (let k = 0; k < 6; k++) { const an = k / 6 * 6.283 + 0.5, d = 4 + r * 11, z = r < 0.5 ? 3 : 2; g.fillStyle = `rgba(255,255,255,${(0.95 * (1 - r)).toFixed(2)})`; g.fillRect(Math.round(p.cx + Math.cos(an) * d - z / 2), Math.round(y + Math.sin(an) * d * 0.8 - z / 2), z, z); } } }
 }
 // the home's picture onto the stage, with what moves in it
 function hmLay(g, S, dark) {
@@ -19539,7 +20018,7 @@ function hmStage() {
   const air = () => { sky.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, Math.round(i * H / 3), W, Math.ceil(H / 3) + 1); }); if (dark) for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + hash(i, 3, 980) * 0.6})`; g.fillRect(Math.floor(hash(i, 1, 980) * W), Math.floor(hash(i, 2, 980) * H * 0.7), 1, 1); } };
   air(); g.save(); g.translate(1, 1);
   if (wipe) {
-    const q = easeIO(Math.min(1, wipe.age / wipe.d)), down = wipe.kind === 'cur', back = wipe.kind === 'undo', at = Math.round((Z.W + 12) * (back ? 1 - q : q)) - (back ? 12 : 0);
+    const q = easeIO(Math.min(1, wipe.age / wipe.d)), down = wipe.kind === 'cur' || wipe.kind === 'shade', back = wipe.kind === 'undo', at = Math.round((Z.W + 12) * (back ? 1 - q : q)) - (back ? 12 : 0);
     hmLay(g, wipe.from, dark);
     g.save(); g.beginPath(); if (down) g.rect(0, 0, Z.W, IH * q); else if (back) g.rect(at, 0, Z.W, IH); else g.rect(0, 0, at, IH); g.clip(); g.translate(-1, -1); air(); g.translate(1, 1); hmLay(g, S, dark); g.restore();
     if (wipe.kind === 'wall') drawRoller(g, at, LINE / 2 - 2 + Math.sin(wipe.age * 15) * (LINE / 2 - 14), inkOf(HX.R.wall[1], 'wall', hmHue()));
@@ -19551,7 +20030,7 @@ function hmStage() {
   // the ring is on what is in your hand, what is picked, or for a moment what has just come in
   const B = HX.burst, on = (i) => i && S.put.find(p => p.i === i);
   let q = on((D && D.moved && D.i) || HX.sel || (B && B.i));
-  if (hand) { const p = spotOf(hand.i, hand.s, Z); q = { s: hand.s, x: p.x, y: p.y - (hand.g.at === 'floor' ? 4 : 0), w: hand.s.width, h: hand.s.height }; }
+  if (hand) { const p = hmSpot(hand.i, hand.s); q = { s: hand.s, x: p.x, y: p.y - (hand.g.at === 'floor' ? 4 : 0), w: hand.s.width, h: hand.s.height }; }
   if (!fx && !wipe) hmRing(g, q);
   if (B && B.age > 0 && B.age < 0.5 && q) drawSparkles(g, q.x + q.w / 2, q.y + q.h / 2, B.age, 0.5, hmHue());
   g.restore();
@@ -19606,23 +20085,32 @@ function hmRedraw(at, how, from, old) {
 }
 
 /* —— THE PANE: pictures of one part, each as it would be in this home —— */
-const hmSecond = (kind, id) => kind === 'wall' || kind === 'floor' ? { wall: WALLS, floor: FLOORS }[kind][id] : null;
+const hmSecond = (kind, id) => kind === 'cur' ? null : hmSet(kind)[id];
 // a finish picked keeps the colour you had; its second colour is the new one's own
+// what a railing, a deck or an overhead is made of is most of what it looks like, so each has the colour it comes in
+const YARD_INK = {
+  rail: { bars: '#33383d', cable: '#33383d', tubes: '#f1efe9', scroll: '#33383d', deco: '#d8ac48', wavy: '#33383d', slats: '#a8643c', picket: '#f1efe9', lattice: '#f1efe9', bamboo: '#c9a25a', rope: '#efe2c4', canvas: '', panels: '', breeze: '#f1efe9', stucco: '#f5ecd8', brick: '#b86a50' },
+  deck: { snap: '#a8643c', pave: '#d8ccb4', brickp: '#b8603f', azul: '#f1efe9', pebble: '#d8ccb4', sand: '#ead9b0', stone: '#d8ccb4', tile: '#c8714a', star: '#2b58b8', hex: '#9aa3a6', check: '#33383d', terrazzo: '#f1efe9', concrete: '#b9b9b6', penny: '#9fc4cc', boards: '#7d5233', herring: '#c99c62' },
+  shade: { awning: '', pergola: '#a8643c', wist: '#a98be0', vine: '#7d5233', sail: '#efe2c4', drapes: '#f1efe9', reed: '#d8b46a', slat: '#a8643c', glass: '#33383d', clay: '#c8714a', raffia: '#d8b46a', flags: '' },
+};
 function hmFinishOf(kind, id) {
-  const now = HX.R[kind]; if (now[0] === id) return now;
+  const now = hmNow(kind); if (now[0] === id) return now;
+  // (a railing of wood or of brick in the gray the glass one's metal was: till you have said what colour, it is its own)
+  if (YARD[kind]) { const own = (k) => YARD_INK[kind][k] ?? YARD0[kind][1]; if (now[1] === own(now[0])) return [id, own(id), hmSecond(kind, id)[2]]; }
   const two = hmSecond(kind, id); let b = two ? two[2] : ''; if (two && two[1] && b && now[1] && palNear(b, now[1])) b = '';
   return [id, now[1], b];
 }
 // a corner of a home with one thing changed, `w` wide, from `y0` down
-function hmCorner(c, R, w, y0, h) {
+function hmCorner(c, R, w, y0, h, all) {
   const t = canvasOf(w, IH), g = t.getContext('2d'), im = g.createImageData(w, IH);
-  shellPx(R, hmHue(), { ox: 0, iw: w }, new Uint32Array(im.data.buffer), w); g.putImageData(im, 0, 0);
+  shellPx(all ? R : { ...R, out: '' }, hmHue(), { ox: 0, iw: w, all }, new Uint32Array(im.data.buffer), w); g.putImageData(im, 0, 0);
   c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#9bd5f2'; x.fillRect(0, 0, w, h); x.drawImage(t, 0, -y0);
 }
 function hmPicture(c, part, id) {
   const R = HX.R, hue = hmHue(), dpr = devicePixelRatio || 1, W = 62, H = 54, shell = (more, items = []) => ({ ...R, ...more, items });
   if (part === 'wall') hmCorner(c, shell({ wall: hmFinishOf('wall', id) }), W, 30, H);
   else if (part === 'floor') hmCorner(c, shell({ floor: hmFinishOf('floor', id) }), W, IH - H, H);
+  else if (YARD[part]) hmCorner(c, shell({ out: 'l', rail: hmNow('rail'), deck: hmNow('deck'), shade: ['none', '', ''], [part]: hmFinishOf(part, id) }), W, { rail: 36, deck: IH - 44, shade: 0 }[part], part === 'deck' ? 44 : part === 'rail' ? 46 : id === 'drapes' ? 74 : 40, true);
   else if (part === 'cur') hmCorner(c, shell({ cur: hmFinishOf('cur', id) }, [newItem('w.square', { x: 500, y: 42 })]), W, 3, H);
   else if (part === 'windows') { const i = hmIn(id)[0], g = GOODS[id]; hmCorner(c, shell({ cur: ['none', '', ''] }, [newItem(id, { x: 500, y: 42, c: i ? i.c : g.c[2] })]), Math.max(W, g.w + 14), 1, H); }
   else {
@@ -19634,14 +20122,26 @@ function hmPicture(c, part, id) {
 }
 function hmLook(c, key) {
   const put = (s) => { const dpr = devicePixelRatio || 1, k = Math.max(1, Math.floor((c.parentNode.clientWidth || 170) * dpr / s.width)) / dpr; c.width = s.width; c.height = s.height; c.style.width = s.width * k + 'px'; c.style.height = s.height * k + 'px'; c.getContext('2d').drawImage(s, 0, 0); };
-  const had = HX.looks.get(key); if (had) return put(had);
+  const yard = key.startsWith('bal:'), had = !yard && HX.looks.get(key); if (had) return put(had);      // (your own home with a balcony is never the same picture twice)
   const Z = { ...HX.Z }, S = drawHome(hmLookOf(key), hmHue(), Z, hmWho()), s = canvasOf(Z.W, IH), g = s.getContext('2d');
-  g.fillStyle = '#9bd5f2'; g.fillRect(0, 0, Z.W, IH); g.drawImage(S.c, 0, 0); g.drawImage(S.f, 0, 0); HX.looks.set(key, s); put(s);
+  g.fillStyle = '#9bd5f2'; g.fillRect(0, 0, Z.W, IH); g.drawImage(S.c, 0, 0); g.drawImage(S.f, 0, 0); if (!yard) HX.looks.set(key, s); put(s);
 }
-const hmLookOf = (key) => key === 'mine' ? cleanRoom(JSON.parse(HX.was)) : key === 'bare' ? bareRoom() : dealRoom(me.id, !!outKin(home.kin), key);
+const hmLookOf = (key) => key.startsWith('bal:') ? hmYard(key.slice(4)) : key === 'mine' ? cleanRoom(JSON.parse(HX.was)) : key === 'bare' ? bareRoom() : dealRoom(me.id, !!outKin(home.kin), key);
 // the looks there are: your home as it was when you came in (before you have made one it is one of the eleven, so that
 // one comes first), a bare one, then the rest
 const hmLooks = () => { const L0 = Object.entries(LOOKS_IN).map(([k, L]) => [k, L.n]), all = [...L0.slice(DEALT), ...L0.slice(0, DEALT)], own = HX.kept ? ['mine', 'My home'] : all.find(([k]) => hmKey(hmLookOf(k)) === HX.was); return [...(own ? [own] : []), ['bare', 'Bare'], ...all.filter(l => l !== own)]; };
+/* THE BALCONY, on the left, on the right or not at all: your home as it would be, each whole in its picture, as the looks are.
+   Picked and picked back again, it is just as it was (`HX.memo`, good until you change something), and what was on one you
+   shut is there when you open it again (`HX.yard`) */
+const BALS = [['', 'None'], ['l', 'On the left'], ['r', 'On the right']];
+function hmYard(out) {
+  const now = hmKey(HX.R), m = HX.memo[out]; if ((HX.R.out || '') === out) return HX.R;
+  return m && m.at === now ? cleanRoom(JSON.parse(m.key)) : moveYard(HX.R, out, HX.yard);
+}
+function hmOpen(out) {
+  const R = hmYard(out), was = HX.R.out || ''; if (was && !out) HX.yard = { out: was, items: HX.R.items.filter(i => isOut(i, was) && GOODS[i.k].yard).map(i => ({ ...i })), rail: HX.R.rail, deck: HX.R.deck, shade: HX.R.shade };
+  HX.memo[was] = { at: hmKey(R), key: hmKey(HX.R) }; HX.R = R;
+}
 function hmPaint(fresh = true) {
   const part = hmPartNow(), box = $('#hmOpts'), y = box.scrollTop, xs = rowsAt(box), ps = HM_PARTS[HX.tab], sel = HX.sel, swap = hmMany(part) ? null : sel, now = hmKey(HX.R);
   $('#homeMaker').classList.toggle('edit', !!sel);
@@ -19654,9 +20154,10 @@ function hmPaint(fresh = true) {
   // the same pictures as are there: only what is ringed changes, and each is drawn again in its place. Written anew at every
   // tap, they blinked, and VoiceOver lost its place
   const same = !fresh && box.firstElementChild && box.of === part + (swap ? '+' : ''); box.of = part + (swap ? '+' : '');
-  if (same) { let one = false; for (const b of box.querySelectorAll('[role="radio"]')) { const on = b.dataset.look ? !one && hmKey(hmLookOf(b.dataset.look)) === now : swap ? swap.k === b.dataset.put : HX.R[part][0] === b.dataset.put; if (b.dataset.look) one ||= on; b.setAttribute('aria-checked', String(on)); } }
+  if (same) { let one = false; for (const b of box.querySelectorAll('[role="radio"]')) { const on = part === 'bal' ? b.dataset.look === 'bal:' + (HX.R.out || '') : b.dataset.look ? !one && hmKey(hmLookOf(b.dataset.look)) === now : swap ? swap.k === b.dataset.put : !!HX.R[part] && HX.R[part][0] === b.dataset.put; if (b.dataset.look) one ||= on; b.setAttribute('aria-checked', String(on)); } }
   else if (part === 'looks') { let one = false; box.innerHTML = '<div class="hm-looks" role="radiogroup" aria-label="Looks">' + hmLooks().map(([k, n]) => { const on = !one && hmKey(hmLookOf(k)) === now; one ||= on; return `<button class="fit" type="button" role="radio" aria-checked="${on}" data-look="${k}" aria-label="${esc(n)}"><span class="hm-look"><canvas aria-hidden="true"></canvas></span><span aria-hidden="true">${esc(n)}</span></button>`; }).join('') + '</div>'; }
-  else if (hmFinish(part)) box.innerHTML = grid(Object.entries(FINISH[part][0]).map(([id, v]) => tile(id, v[0], HX.R[part][0] === id)).join(''), true);
+  else if (part === 'bal') box.innerHTML = '<div class="hm-looks" role="radiogroup" aria-label="Balcony">' + BALS.map(([k, n]) => `<button class="fit" type="button" role="radio" aria-checked="${(HX.R.out || '') === k}" data-look="bal:${k}" aria-label="${k ? 'Balcony ' + n.toLowerCase() : 'No balcony'}"><span class="hm-look"><canvas aria-hidden="true"></canvas></span><span aria-hidden="true">${n}</span></button>`).join('') + '</div>';
+  else if (hmFinish(part)) box.innerHTML = grid(Object.entries(hmSet(part)).map(([id, v]) => tile(id, v[0], !!HX.R[part] && HX.R[part][0] === id)).join(''), true);
   else box.innerHTML = grid(goodsIn(part).map(g => tile(g.id, g.n, swap ? swap.k === g.id : undefined)).join(''), !!swap);
   hmHint();
   // the pictures, as many as fit in this frame and the rest in the next ones
@@ -19682,8 +20183,8 @@ function hmColsHtml(part) {
     return crHtml(label, (list.find(c => c[0] === cur) || list[0])[1], list.map(([v, n, hex], i) => ({ attr: `data-slot="${slot}" data-k="c${slot}" data-v="${v}"`, on: v === cur, hex, name: n, gap: i === 1 })));
   };
   if (hmFinish(part)) {
-    const [set, label] = HM_FINISH[part], now = HX.R[part], two = hmSecond(part, now[0]);
-    return (part === 'cur' && now[0] === 'none' ? '' : row(1, label, set, now[1])) + (two && two[1] ? row(2, two[1], set, now[2]) : '');
+    if (!HX.R[part]) return ''; const [set, label] = HM_FINISH[part], now = HX.R[part], two = hmSecond(part, now[0]);
+    return (now[0] === 'none' || now[0] === 'lawn' || now[0] === 'hedge' ? '' : row(1, label, set, now[1])) + (two && two[1] ? row(2, two[1], set, now[2]) : '');
   }
   const i = HX.sel; if (!i) return '';
   const g = GOODS[i.k], act = (k, label) => `<button class="hm-act${k === 'out' ? ' danger' : ''}" type="button" data-act="${k}" aria-label="${label}">${hmIco(k)}</button>`;
@@ -19701,7 +20202,8 @@ function hmFoot() {
 function hmHint() {
   const part = hmPartNow(), h = $('#hmHint'), s = HX.sel ? hmMany(part) ? 'Drag it to move it. Tap another to add it.' : 'Drag it to move it. Tap another to swap it.'
     : HX.added ? 'Drag it into place. Tap it to change it.'
-    : part === 'looks' ? 'Start from a look, then make it yours.'
+    : part === 'looks' ? 'Start from a look, then make it yours.' : part === 'bal' ? 'A quarter of your home, open to the sky.'
+    : hmTabOf(part) === 'out' && !HX.R.out ? 'Tap one and your home opens a balcony for it.' : hmTabOf(part) === 'out' && !hmFinish(part) ? 'Tap one to put it on your balcony.'
     : hmFinish(part) ? 'Tap anything in your home to change it.' : 'Tap one to add it to your home.';
   if (h.textContent !== s) h.textContent = s;
 }
@@ -19713,24 +20215,27 @@ const hmPick = (i) => hmGo(GOODS[i.k].part, i);
 // AS MANY LAMPS AS YOU LIKE (2027-01-01, Zoe: "more than one lamp should be allowed"): nothing ever stopped a second one, but
 // with a lamp picked a tap on another took its place. A light never does: it joins the ones you have, and is picked itself
 const hmMany = (part) => part === 'lights';
+// something for a balcony in a home with none: it opens there and then, with nothing on it but what it opened for, in the same
+// step for Undo
+const hmNeeds = (part) => !HX.R.out && hmTabOf(part) === 'out', hmOpens = () => { HX.R = HX.yard ? hmYard('l') : moveYard(HX.R, 'l', NO_YARD); toast('Your home has a balcony now. Undo takes it back.'); };
 function hmAdd(k) {
   if (HX.R.items.length >= HOME_MAX) { toast('That is as full as a home gets. Take something out first.'); return; }
   const i = newItem(k), g = GOODS[k], Z = HX.Z;
-  i.x = freeSpot(HX.R.items, g, Z.iw);
-  buzz('place'); hmChange(() => { HX.R.items.push(i); if (HX.sel) HX.sel = i; else HX.added = true; }, () => i, 'drop');
+  buzz('place'); hmChange(() => { if (hmNeeds(g.part)) hmOpens(); i.x = freeSpot(HX.R.items, g, Z.iw, HX.R.out); settleItem(i, HX.R.out); HX.R.items.push(i); if (HX.sel) HX.sel = i; else HX.added = true; }, () => i, 'drop');
 }
 // another of its kind in its place: where it stood, turned as it was, in its colours where they are of the same stuff
 function hmSwap(k) {
-  const i = HX.sel, a = GOODS[i.k], b = GOODS[k], n = newItem(k, { x: i.x, f: i.f }), like = (p, q) => p && q && p[1] === q[1];
+  const i = HX.sel, a = GOODS[i.k], b = GOODS[k]; if (b.at === 'rail' && !HX.R.out) return hmAdd(k);
+  const n = newItem(k, { x: i.x, f: i.f }), like = (p, q) => p && q && p[1] === q[1];
   if (a.at === b.at && a.at !== 'ceil') n.y = i.y;
   if (like(a.c, b.c)) n.c = i.c; if (like(a.c2, b.c2)) n.d = i.d; if (b.c2 && n.c === n.d) n.d = b.c2[2];
-  settleItem(n); buzz('place'); hmChange(() => { HX.R.items[HX.R.items.indexOf(i)] = n; HX.sel = n; }, () => n, 'swap');
+  settleItem(n, HX.R.out); buzz('place'); hmChange(() => { HX.R.items[HX.R.items.indexOf(i)] = n; HX.sel = n; }, () => n, 'swap');
 }
 function hmAct(what) {
   const i = HX.sel; if (!i) return; const g = GOODS[i.k];
   if (what === 'back') { buzz('select'); hmGo(hmPartNow()); }
   else if (what === 'flip') { buzz('select'); hmChange(() => { i.f = i.f ? 0 : 1; }, null, 'flip'); }
-  else if (what === 'twin') { if (HX.R.items.length >= HOME_MAX) return hmAdd(i.k); const t = settleItem({ ...i, x: i.x + (i.x > 600 ? -1 : 1) * Math.round(Math.min(300, (g.w + 6) / HX.Z.iw * 1000)) }); buzz('place'); hmChange(() => { HX.R.items.push(t); HX.sel = t; }, () => t, 'drop'); }
+  else if (what === 'twin') { if (HX.R.items.length >= HOME_MAX) return hmAdd(i.k); const by = Math.round(Math.min(300, (g.w + 6) / HX.Z.iw * 1000)), out = HX.R.out, was = isOut(i, out), t = settleItem({ ...i, x: i.x + (i.x > 600 ? -1 : 1) * by }, out); if (was !== isOut(t, out)) { t.x = i.x - (i.x > 600 ? -1 : 1) * by; if (t.x < 0 || t.x > 1000 || was !== isOut(t, out)) t.x = i.x + (i.x % 250 > 125 ? -30 : 30); settleItem(t, out); } buzz('place'); hmChange(() => { HX.R.items.push(t); HX.sel = t; }, () => t, 'drop'); }
   else if (what === 'out') { buzz('select'); hmChange(() => { HX.R.items = HX.R.items.filter(q => q !== i); HX.sel = null; }, null, 'out'); }
 }
 // a piece moved by art pixels, or put with its middle at `cx`
@@ -19739,8 +20244,9 @@ function hmMove(i, dx, dy) {
   hmPlace(i, Z.ox + Z.iw * i.x / 1000 + dx, i.y + (g.at === 'wall' || g.at === 'win' ? -dy : dy));
 }
 function hmPlace(i, cx, y) {
-  const Z = HX.Z, half = Math.min(GOODS[i.k].w, Z.iw) / 2;
-  i.x = Math.max(half, Math.min(Z.iw - half, cx - Z.ox)) / Z.iw * 1000; i.y = y; settleItem(i);
+  // (which side of the door its middle is over is the side it is on)
+  const Z = HX.Z, out = HX.R.out, g = GOODS[i.k], c = cx - Z.ox, n = balcW(Z.iw), yes = !!out && mayOut(g) && (g.at === 'rail' || (out === 'l' ? c < n : c > Z.iw - n)), [a, b] = sideSpan(yes, out, Z.iw), half = Math.min(g.w, b - a) / 2;
+  i.x = Math.max(a + half, Math.min(b - half, c)) / Z.iw * 1000; i.y = y; settleItem(i, out);
 }
 const hmAt = (e) => { const r = hmCv.getBoundingClientRect(); return [(e.clientX - r.left) / HX.k - 1, (e.clientY - r.top) / HX.k - 1]; };
 // what is under a finger, front first, a few pixels of slop round a miss; what is already picked wins where it is
@@ -19771,6 +20277,7 @@ const hmLift = (e) => {
   if (e.type !== 'pointerup') return;
   buzz('select');
   if (D.i) return hmPick(D.i);
+  const n = balcW(HX.Z.iw); if (HX.R.out && (HX.R.out === 'l' ? D.x < n : D.x > HX.Z.iw - n)) return hmGo(D.y >= LINE ? 'deck' : D.y > LINE - RAIL_H - 2 ? 'rail' : D.y < 18 ? 'shade' : 'bal');
   hmGo(D.y < LINE ? 'wall' : 'floor');
 };
 hmCv.addEventListener('pointerup', hmLift); hmCv.addEventListener('pointercancel', hmLift);
@@ -19784,10 +20291,10 @@ $('#hmTabs').addEventListener('click', (e) => { const b = e.target.closest('[dat
 $('#hmParts').addEventListener('click', (e) => { const b = e.target.closest('[data-part]'); if (!b || b.dataset.part === hmPartNow()) return; buzz('select'); hmGo(b.dataset.part); });
 $('#hmOpts').addEventListener('click', (e) => {
   const l = e.target.closest('[data-look]');
-  if (l) { if (l.getAttribute('aria-checked') === 'true') return; buzz('place'); hmChange(() => { HX.R = hmLookOf(l.dataset.look); }, null, 'look'); return; }
+  if (l) { if (l.getAttribute('aria-checked') === 'true') return; buzz('place'); const b = l.dataset.look; hmChange(() => { if (b.startsWith('bal:')) hmOpen(b.slice(4)); else HX.R = hmLookOf(b); }, null, 'look'); return; }
   const b = e.target.closest('[data-put]'); if (!b) return;
   const part = hmPartNow(), id = b.dataset.put;
-  if (hmFinish(part)) { if (HX.R[part][0] === id) return; buzz('select'); hmChange(() => { HX.R[part] = [...hmFinishOf(part, id)]; }, null, part); return; }
+  if (hmFinish(part)) { const opens = hmNeeds(part); if (!opens && HX.R[part][0] === id) return; buzz('select'); hmChange(() => { if (opens) hmOpens(); HX.R[part] = [...hmFinishOf(part, id)]; }, null, opens ? 'look' : part); return; }
   if (!HX.sel) return hmAdd(id);
   if (hmMany(hmPartNow())) hmAdd(id); else if (HX.sel.k !== id) hmSwap(id);
 });
@@ -19802,7 +20309,7 @@ $('#hmCols').addEventListener('click', (e) => {
 $('#hmX').addEventListener('click', () => hmLeave(null));
 $('#hmFoot').addEventListener('click', (e) => {
   const b = e.target.closest('[data-foot]'); if (!b) return; const what = b.dataset.foot;
-  if (what === 'undo') { const was = HX.past.pop(), from = HX.shot; if (!was) return; buzz('select'); const at = HX.R.items.indexOf(HX.sel), n = HX.R.items.length; HX.R = cleanRoom(JSON.parse(was)); HX.added = false;
+  if (what === 'undo') { const was = HX.past.pop(), from = HX.shot; if (!was) return; buzz('select'); const at = HX.R.items.indexOf(HX.sel), n = HX.R.items.length; HX.R = cleanRoom(JSON.parse(was)); HX.added = false; $('#toast').classList.remove('show'); if (!HX.past.length) HX.yard = null;
     // what was picked stays picked, if it is still there and still of its kind
     const s = at >= 0 && HX.R.items.length === n ? HX.R.items[at] : null; HX.sel = s && GOODS[s.k].part === hmPartNow() ? s : null; hmRedraw(null, 'undo', from); hmPaint(false); hmFoot(); }
   else if (what === 'keep') { HX.asking = false; HX.then = null; buzz('select'); hmFoot(); }
@@ -20178,7 +20685,7 @@ wxStart();
 requestAnimationFrame(frame);
 }
 if (DEV) window.TC = {
-  IN, goInside, inGeo, rideTo, homesIn, yFor, scene: () => scene, GOODS, LOOKS_IN, dealRoom, cleanRoom, packRoom, HX, openHomeMaker, hmPick, hmAct, hmGo, resettle, drawFrame: () => draw(), LIVES, USES, GOODS, drawHome, liveLayer, newItem, hmStage, roomOf, canvasOf, step: stepInside,
+  IN, goInside, inGeo, rideTo, homesIn, yFor, scene: () => scene, GOODS, LOOKS_IN, dealRoom, cleanRoom, packRoom, HX, openHomeMaker, hmPick, hmAct, hmGo, resettle, drawFrame: () => draw(), LIVES, USES, GOODS, drawHome, liveLayer, newItem, hmStage, roomOf, canvasOf, moveYard, furnOf: (k, hue) => pieceSpr(newItem(k), hue), step: stepInside,
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
   residents: () => residents, me: () => me, showResident, closeCard,
   seasonNow, seasonKeys, SEASON_NAMES, utahDoy, treeSpr,
