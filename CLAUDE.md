@@ -223,8 +223,11 @@ The bullets below are what to know before you open it.
 
 ### [docs/mini-city.md](docs/mini-city.md) — Mini City
 
-- **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, ten sections; walking off a
+- **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, eleven sections; walking off a
   side of the screen slides to the next, no load. A place is `at: [section, x]`. Replaces the isometric town and THE GRID.
+- **The buildings, redrawn** (2027-01-01, `raise`, `FRONTS`): one big idea each and its name in `BOLD`, from one kit; **no sign floats over anything**. Keep a name's foot at 60 or higher.
+- **The Void** (2027-01-01, `voidness`, `VOID_KIT`, `VBOTS`): CyberDefense's own ground, always dark, between the Red Rocks and the Wilds, and the Base is in it
+  as it is in the game. Purple is the Base's, green Lithium, blue the servers', **red only ever a bot's**; the bots never come near a Mini.
 - **Audited, use and looks** (2027-01-01): a name stands over what it names, a card never covers it (`liftForCard`), VoiceOver has buttons (`#here`),
   a pale name board is lit from behind, **never light letters on a pale board**, and anything drawn on the sea asks `seaEnd`.
 - **For people 20 to 50** (2027-01-01, Zoe: "less kid options audience 20-50"): ask it of any new thing for a home; Kin things may be cute. Play, Music and Hobbies
@@ -260,6 +263,8 @@ The bullets below are what to know before you open it.
   Reduce Motion. `sheetTop` and `.sheet-scrim--neighbour .sheet`'s height are kept equal by hand.
 - **Saying hi opens a sheet with two tabs** (2027-01-01, `openNeighbourSheet`): their posts and your messages, swiped or tapped, the message bar only on the second. A sheet that `holds` lets menus open over it.
 - **The suggestion box** (2026-12-31, `suggestO`) stands before the sundial and is the daily's face too: after changing it run `node gen-daily-box.js`.
+- **The name in the bar drops a list of every place** (2027-01-01, `openTravel`, `travelTo`), sections with their places under them, read off `SECTIONS` and `PLACES`;
+  a tap sets you down at the door. Put somebody down somewhere with `setDown`.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).
 - **No Santa hat on Minis or Kin** (2026-12-28): its place in `HAT` is kept (`gone`, `keptIx`); new options only go on the end.
 - **Fourteen barbershop cuts** (2026-12-28): Low taper to High top, on the end of `HAIR`, shown by `HAIR.order`; a fade is a line in `FADES`. Then the Braided pixie (`pixieBraid`) and ten classic cuts, Shaved to Pompadour (both 2026-12-31).
@@ -277,6 +282,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **The Cuttlefish, the Squid and the Trilobite** (2027-01-01): `kinCuttle`, `kinSquid` (Aquatic, at their own `rad`), `dinoTrilo` (a Marine breed, asleep in a ball). A form's `room` is how much
+  further off it settles. 73 species.
 - **At home a Kin stays on the floor** (2027-01-01, `F.indoors`, `KIN_DEEP`): one line, never up the wall; Play is laps there (`kinLaps`), and what floats comes down to sleep (`F.low`).
 - **Meeting its Mini, a Kin walks backwards before it** (2027-01-01, `kinGreet`): the same walk with `F.step` counted down, so no rig draws one.
 - **What they wear, redrawn** (2026-12-31): one `kinWearAt` for every rig; round the neck is measured off the picture

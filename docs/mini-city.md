@@ -4,6 +4,87 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The buildings, redrawn, and no signs over them (2027-01-01)
+
+Zoe: "lets remove the floating icons above buildings. now that the 2d overhaul has been done, the building designs themselves
+need work. make every mini city building (minus mini heights that one is perf) better designed and cleaner, polished clearer.
+remember to keep things modern contemporary but playful." What holds now:
+
+- **Nothing floats over a building.** The round signs (`badgesNow`, `BADGE_ICONS`, `drawBadges`) are out of the code, and a
+  place has no `badge` or `icon`. The building says what it is, and the button at its door says the rest.
+- **One big idea each, and its name in BOLD** (`BOLD`, `bold`, a 7 by 9 face): the **Cinema** is a curtained stage with the film
+  on it, a marquee and a tub of popcorn; the **Record Store** a record half out of its sleeve, its levels jumping; the **Thrift
+  Store** a tee on a giant hanger; the **Furniture Store** a doll's house of five rooms, an armchair and an arc lamp on the roof;
+  the **Café** a cup on a kiosk; the **Newsstand** today's paper held up; the **Town Hall** a white colonnade, a glass dome and a
+  clock; the **Library** a stack of books with one open on top; the **Gallery** its rotunda beside a white wing with two
+  pictures in it and shapes on its roof; the **Airport** glass under one gull wing roof. The hangar and the control tower match.
+- **Drawn from the front, for the front.** Each is a function that answers a model (`cinemaO`, `recordsO` and on, listed in
+  `FRONTS`), put together from one kit, `raise()`: boxes, soft boxes, discs, balls, `word`, `window`, `room`, `doors`, `awning`,
+  `planter`. **The part laid last wins.** It works out its own box, so there is none to keep by hand. Under 100ms each to trace.
+- **The colour rule**: white or one strong colour for the walls, one accent, the teal doors. No vines, living walls, fins or solar
+  strips on these any more (`livingAt` and `strand` are the tower's).
+- **What is in a shop window is real**: `room` sets `GOODS` from the Home maker behind the glass, in the colour you ask for.
+- **After dark**: `^` on a material shines as its own colour (a room seen through a window), `!` is still warm glass, now
+  shaded from its lamps down (`WARMS`), and `flood` lights the big idea and its name. Keep `flood` over 0.72: an overcast noon
+  counts as a little dark, and a lower one would be dimmer than the day.
+- **A name's foot is at 60 or higher**, so the label at the door never covers it. Only the tower still asks `LAB_OVER`.
+- **What moves** (`drawAnim`): the film and the marquee's bulbs, the levels and the label, steam, the headlines (`HEADLINES`, real
+  words, at most fifteen letters in the first so it fits standing still), the clock's hands and the flag. Anything laid over a lit
+  part is drawn on `gctx` too, or the glow covers it. All still under Reduce Motion.
+- **The Base is not one of these**: it is the game's, and the Void's (below).
+
+## The Void, and the Red Rocks without the Base (2027-01-01)
+
+Zoe: "make the red rocks look like the acctual cyberdefense biome, darker rock bots and stuff etc. make the base look as it
+is in the cuberdef game. do it good do it clean do it pretty!", then "put another area in the red rocks tho I still want
+those somewhere". So CyberDefense's ground is a section of its own, **the Void** (`void`, between the Red Rocks and the Wilds,
+952 wide), and the Base moved into it. The name is ours, easy to change: `name` and `sign` on its row in `SECTIONS`.
+
+- **It is always dark there**, whatever the hour. `voidness()` is how much of the screen is the Void, `inVoid` is that while
+  the city is being drawn and 0 otherwise, and `voidLight` eases the sky, the wash and the night to the Void's own by it. The
+  hour still shows a little (`VOID_SKY` has a day and a night). No sun, moon or clouds over it; rain and snow fall, none lies.
+- **The colours are the game's ramps**, copied under `cd` names (`cdConc`, `cdSlab`, `cdMoss` and on, equal by hand to
+  CyberDefense's `RAMP`), and they keep the game's meaning: **purple is the Base's light and power, green is Lithium, blue is a
+  server's LEDs, and red is only ever a bot.** Light lies on the slabs in steps (`VLIT`), never a gradient. Something that shines
+  and should keep its shading is `cdGlow(ramp, step)`; a plain `!` is one flat colour.
+- **The Base is the game's** (`baseModel`, `baseGeo`, `baseAnim`), seen from the front: the geodesic radome on its drum with
+  slots of light, the ops block under its set back top floor and the turning radar bar, the turfed bunker and its lit door, two
+  dishes, the lattice tower and its purple beacon, the hut, a fence gone to ivy. It was the town's pearl and teal from
+  2026-12-03. Still the city's own copy of a look, never shared code. It names its `boxes`: move a piece and move its box.
+- **What stands round it** is `VOID_KIT` ([what, along, how deep]): two servers, a turret, missiles, a Refinery on its pool,
+  Lithium, split rock, old trees. Each has a card (`KIT_AT`). Models are `VOID_MODELS`, the bots `BOT_MODELS`, two frames each.
+- **The bots** (`VBOTS`, `stepVoid`): the Megapanzer, a Drone, Runners, a Panzer, an Infiltrator and a Sniper, each on its own
+  beat out of the light. One that puts a foot in it is shot at, sparks and runs. **They never come near a Mini**, nobody wins,
+  nothing is counted, and under Reduce Motion they stand. Red eyes open and shut out on the crags (`FAR_EYES`).
+- **The edges**: the sections either side are dimmed as you see them from the Void (`dimBeside`, `dimOff`), and the crags in
+  `farTile` are drawn light enough to take `VOID_DIM`. Its ground inks are in `VOID_HARD`, so no season tints them.
+- **The Red Rocks keep everything else**, and the arch came up to the street where the Base stood (`archO`, after Delicate
+  Arch, with a card, `ARCH_AT`), with two hoodoos and a balanced rock (`pillarO`) in a `mesa` ramp. The far arch is a butte now
+  (`ROCKS`). The hawk still circles there.
+
+## The places, from the name in the bar (2027-01-01)
+
+Zoe: "I need a way to fast travel mini city. If I tap the title of my location up top, it should drop down and show a list
+of all the locations all clean", a clean hierarchy.
+
+- **The name in the bar is a button** (`#where`, an arrow after it; at 340 wide and under the arrow stands after the line
+  below). Its target is all of the pill between the back and the icons.
+- **The list** (`#travel`, `openTravel`, `travelRow`) drops under the pill, as wide as it, on `--surface`. Two levels and no
+  more: each section in the title face, west to east, and under it what stands in it, set in, with what it holds small at the
+  end of the row. Where you are wears your band and says You're here, and the list opens scrolled to it.
+- **It is read off `SECTIONS`, `PLACES`, `LOTS` and the three spots as it opens** (`spotsIn`): a new section or place is in it
+  by itself, so never write one in by hand. A place by its section's own name (the Commons) is that section's row.
+- **A tap sets you down there** (`travelTo`, `setDown`): at a place's door, its button lit to go in, or in the middle of a
+  section, your Kin beside you, one place fading into the next. It works from inside Mini Heights and the store too, where
+  your own row only puts the list away. It never opens a place for you: you land outside.
+- **A tap anywhere else puts it away**, the bar's icons and the back included (they do nothing while it is down), and Escape.
+  The arrows, Home and End move in it from a keyboard, and the city behind is `inert`. Only a keyboard puts focus on a row
+  (`travelKeyed`); from a finger it goes to the list itself, so no row wears a ring. Nobody walks while it is down.
+- `setDown` is the one way to put somebody down somewhere (`goDept`, `goStore` and this). It sorts what is still to be made by
+  where you now are, so on a first visit the building you went to stands in about half a second. The sort as you walk, every
+  thirty frames, had never run (`!n % 30`), and does now.
+- **It is a list, not the map** (built and taken out on 2026-12-27, below).
+
 ## Coins (2027-01-01)
 
 Zoe: "we need a point or coin system built into mini city to earn kin and mini extras, outfits, etc and especially
@@ -37,6 +118,7 @@ to encourage users. this is a priority." This replaces "no prices, no coins" eve
 - **The bridge**: Tria sends `{tria: 'coins'}` (balance, what you own, where you've been, `news`) and `{tria: 'bought'}`; the city asks with
   `{cd: 'coins'}` (open the sheet), `buy`, `earn` and `keep`. `COIN_SVG` in app.js and `COIN_I` in the city are equal by hand.
 - **Invites are how a friend counts** ([social-links.md](social-links.md), Stage 3): your link is `/i/<code>`, and the same code can be typed at sign up.
+
 
 ## The balcony, and things for it (2027-01-01)
 
@@ -204,7 +286,7 @@ beautiful!!!". What holds now:
 
 **Use**
 - **A name stands over what it names** (`target.lab`, `paintPrompt`), never over your head: a thing in the store, a door,
-  a person, a sign. At a door it keeps clear of the building's lettering (`LAB_OVER`, `doorLab`); a rug's lies in front of it.
+  a person, a sign. At a door it keeps clear of the building's lettering (`doorLab`); a rug's lies in front of it.
 - **A card never covers what it is about** (`liftForCard`, `cardLift`): the street slides up by as much as it would hide,
   you or the thing in the store, and back as it shuts (a cut under Reduce Motion). On its side a phone puts the card
   between the pad and the button; on an iPad it is 520 wide at most.
@@ -230,7 +312,7 @@ beautiful!!!". What holds now:
   Record Store, Thrift Store and Newsstand keep their windows lit.
 - **Windows come on all at once** (`smooth(0.1, 0.24, night)`), never half way: half a warm light over teal glass is green.
 - **Snow** leaves the paths trodden (`TRODDEN`), the pond ice, and drifts with a shape. The night's wash has more blue in it.
-- **The Red Rocks have an arch** and spires behind the Base (`ROCKS`, in the far country's nearest layer).
+- **The Red Rocks have a butte and spires** behind them (`ROCKS`, in the far country's nearest layer); their arch is at the street.
 - **The store** has a planted ledge over its walls (`LEDGE`) and its Lights are on. Terrazzo is round chips, at home too.
 - The Farms' fields keep back from the track, so no scrap of a crop shows along it.
 
@@ -245,8 +327,8 @@ graphics mechanics and poproptica and other games as needed", and "reseaching ni
 the isometric town, THE GRID and the walks below**; the buildings, the trees, the animals and the people are the same
 models, seen straight on.
 
-**The street.** The city is one long street, seen from the front, in ten sections (`SECTIONS`), west to east: the Shore,
-the Airfield, Gallery Row, the Square, Main Street, the Market, the Commons, the Farms, the Red Rocks, the Wilds. You
+**The street.** The city is one long street, seen from the front, in eleven sections (`SECTIONS`), west to east: the Shore,
+the Airfield, Gallery Row, the Square, Main Street, the Market, the Commons, the Farms, the Red Rocks, the Void, the Wilds. You
 walk left and right along it and a little up and down (`WALK0` to `WALK1`, the doors to the kerb). Walk off a side of the
 screen and the camera slides over to the next one (`CROSS`, 0.55s, a cut under Reduce Motion) while your Mini walks on
 in. Nothing loads in between. A signpost at each end names what is next (`SIGNS`); tapping it walks you there. The bar
@@ -257,7 +339,7 @@ says where you are.
 - **What goes where** is `at: [section, x]` on a place. A new section is a row in `SECTIONS`, with what stands in it.
 - **Places are where their names say**: the Gallery, the Cinema and the Record Store on Gallery Row; the Café, Mini
   Heights, the sundial, the suggestion box and the Newsstand on the Square; the Town Hall and the Library on Main Street;
-  the Thrift Store and the Furniture Store in the Market; the Base out in the Red Rocks.
+  the Thrift Store and the Furniture Store in the Market; the Base out in the Void.
 - **The coordinates did not change.** Everything still carries (u, v). `onSt(x, d)` makes one from a place along the street
   and how far down it (d: 0 at the buildings' feet, more toward you, less behind), `xOf` and `dOf` read it back, `scrS` puts
   it on the screen. Walking, Kin, taps and the animals never knew.
@@ -742,7 +824,7 @@ A on its `pointerdown`, and in Tria what they open (a place's feed, the daily, a
 the PAGE over the frame, up before iOS sends the touch's own click; that click hit-tests the point fresh and landed on
 the sheet's dim (closing it) or a card in it (opening a post). The board, the pad and A now cancel `touchend`, so no
 click follows; nothing in the city listens for one. (2) A tree or decor in front of a place stopped the tap and walked
-you to it; they are see-through now (`hitAt`). (3) A tap a few pixels off a place, a home, a Mini or a badge walked
+you to it; they are see-through now (`hitAt`). (3) A tap a few pixels off a place, a home or a Mini walked
 you; a miss is tried again at eight points 9 CSS px round (`slopHit`, places and Minis only, never a critter or you).
 Also a primary `pointerdown` clears `pts`, so a lift the frame never heard can't make the next tap a pinch. Headless
 WebKit at iPhone size: a tap, a tap through a tree and a near miss each open the Cinema. Desktop WebKit sends no click
@@ -1083,7 +1165,7 @@ foot tap, bottoms a step in place, a top or layer a twirl, a fit (and Shuffle) a
 stretch, else a grin; then a smile. A colour (`sw`) is the sparkles alone unless nothing is playing. Undo pops.
 Done is a twirl and the city's wave and saves when it ends (`seqLen`). A tap on you is the city's wave (`waveOf`
 on `mkAct`), as is My Space's Mini's (`roomMini.act`). Under Reduce Motion nothing fidgets, chats or spins; a pick up still lifts and drops, without the kick or the dust.
-**THE BASE, CyberDefense's, in the south east (2026-12-03)** (Zoe: "add the base from cyberdefense to the tria map,
+**THE BASE, CyberDefense's, in the south east (2026-12-03, history: it is the game's own look, in the Void, since 2027-01-01, above)** (Zoe: "add the base from cyberdefense to the tria map,
 bottom right, replace some of the fields. this will be where users can play the game", "redesign the base as needed
 to fit the mini city vibe", "put the walkway all the way around and make the building on it 1 story"). A place
 (`PLACE.base`, `baseModel`) where the south east farm's east half was (the farm keeps u 640 to `BASEW.u0 - 14`): the
@@ -1353,8 +1435,8 @@ terminal** carry their facades round; the terminal's doors were drawn behind its
 **The Gallery's rotunda was cut at −D** (the wing's depth, 72, while the rotunda reaches 107 back): its
 model now runs to the rotunda's back. Each band has a ribbon of glass set into its face (lit after dark),
 the rim is a slim parapet with a teal line and a ring of planting, and a ribbed glass dome stands on a
-little drum with an oculus lantern (it was a squashed lens); the green strands are gone. Its sign floats
-at 144. **THE LAYER AUDIT (2026-12-03)** (Zoe: "lights that are on are on top of minis ... same for
+little drum with an oculus lantern (it was a squashed lens); the green strands are gone. (All redrawn 2027-01-01, above.)
+**THE LAYER AUDIT (2026-12-03)** (Zoe: "lights that are on are on top of minis ... same for
 some buildings"): things are drawn ONCE each in `depthOrder`, a topological sort over every pair whose pictures
 meet (one footprint wholly past the other along u or v is in front, else u + v through their middles; a Mini on
 the sundial or fountain is over it; a jet in the air over all). The old sort plus "draw it again over the
@@ -1379,7 +1461,7 @@ sides", then "no cars only futuristic public transit"; that morning, uncommitted
 portal between the wings, garden sky bridges across the gap every third storey, and a white
 arch from turret to turret lit teal underneath with Tria's triad at its crown; the slabs wave
 (`slabY`), vines hang at the piers, clear of the panes (`bayAt`, `bayX0`, `paneAt`). No
-turbines on it. **Every shop is one hand, the pod** (`podModel`, `LOOKS`): a soft shell, glass
+turbines on it. (History since 2027-01-01, the buildings were redrawn, top of this file:) **Every shop is one hand, the pod** (`podModel`, `LOOKS`): a soft shell, glass
 ground floor and teal framed doors, a planted canopy trailing strands (`strand`), a ribbon
 window and a living wall (`livingAt`), the name raised, a green, solar or deck roof, and its
 landmark (`own`: the cinema's screen playing a film, `paintFilm`, and CINEMA blade; the
@@ -1400,7 +1482,7 @@ Wind Meadow across the south (`WIND`, `turbineO`, blades by `rotorSpr`). **No ca
 roads, and no tram since 2026-12-03** (Zoe: "remove the tram from mini city"; it ran on rails down Main Street
 with glass shelters, `shuttleO`, `SHUTTLE`, in git before this date). **The farmbots** (`BOTS`, `stepBots`) are friendly machines with an eye and no
 face: rovers watering and picking, drones misting from above, harvesters in the wheat, half as many as were laid out (every other of each kind, Zoe, 2026-12-03: "halve the
-amount of farm robots"). **The
+amount of farm robots"). (Gone 2027-01-01, top of this file:) **The
 signs** (`badgesNow`, `badgeArt`, `BADGE_ICONS`, `drawBadges`) float over every place, the
 tower's in the gap over its portal: a disc in the place's `ink` ringed white with a white
 pixel icon and a point, bobbing, drawn after the wash so they read by night; the one A
