@@ -22,6 +22,7 @@ where the other animals older than the dinosaurs are. 73 species.
 - Its patterns are its own (`pats`): Bands, Border, Spots, Solid. Stripes broke up between the bands and Belly never showed.
 - **`room` on a form** is how much further off it settles than its size asks. `kinCover` lets up to a third of a Kin stand
   behind its Mini, and on a long one looking at its Mini that third was its face.
+- In coins (`KIN_PRICE`) the first two are 80, as the Octopus is; the Trilobite is the Marine's. **A new species wants a price there**, or it is free.
 
 Checked headless in WebKit: 12,825 drawings of the six breeds (every pattern, wear, eye and stroke), none threw, none cut off,
 and 5,192 of every other Kin the same pixel for pixel. In the city and the maker too. About 2 ms a drawing on a Mac, a
