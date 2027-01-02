@@ -95,7 +95,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/profiles.md](docs/profiles.md) — profiles, charms, colour, first run, tips
 
-- **Your home can be a pin** (2027-01-01, `{k:'home'}`, `wireHomePin`): live, from Pin at your door in Mini Heights; no SQL.
+- **Your home can be a pin** (2027-01-01, `{k:'home'}`, `wireHomePin`): live, from Pin in the Home maker; no SQL.
 - **Edit profile and Share profile are two pills** (2026-12-31), a gear and a QR mark before their words; the ••• is top right. A friend's has Message and Share profile.
 - **Fonts** (2026-12-24): a pill under Theme (`openFontSheet`, `paintFonts`), per device.
   Font rules name `--font-title` or `--font-body`, never a family; native is `TriaFace`,
@@ -257,7 +257,9 @@ The bullets below are what to know before you open it.
   with a tab in the Home maker and 72 things of its own. Which side of the door a thing is on is only its `x`. Never paint anything in behind the railing: it is the real sky.
 - **Mini Heights opens at your own door, and a quick swipe on the lift is home (up) or outside (down)** (2027-01-01, `goInside`, `liftLands`), by its way,
   never how far it got; a slow drag is any floor.
-- **The way out is the lobby**, or Go outside at your own door (2027-01-01, `takeOutside`). Citizens over the city (everyone), residents inside (the homes lived in).
+- **The pad and the button work in Mini Heights** (2027-01-02, THE PAD, INSIDE, `steer`, `stepLift`, `inTarget`): left and right walk you, up and down are the lift,
+  the button uses what you are by, in a friend's home too. A new thing in `USES` wants its word (`VERB_HOW`, `VERB_OF`), or it says Look. Pin is in the Home maker's foot.
+- **The way out is the lobby** (2027-01-01, `takeOutside`), Go out on the button there. Citizens over the city (everyone), residents inside (the homes lived in).
 - **The name plates** (2027-01-01) (`drawInside`, `paintPlates`) are the tower's only. A profile's pinned home (`?home`, `ONEHOME`) is just the apartment, no plate.
 - **What moves in a home** (2027-01-01) is a row in `LIVES`, painted over the kept picture (`liveLayer`), never baked in; the makers' moves are `HM_FX` and `.pop`. None under Reduce Motion.
 - **Everything in a home is used** (2027-01-01): a seat is a row in `SITS`, what a Mini does `USES` and `HOW`, a Kin `KIN_USES` and `KIN_HOW`; **a new thing wants its row**. Before you move a Mini yourself, `A.using = null` (they hop down).

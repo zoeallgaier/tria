@@ -4,6 +4,31 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The pad and the button, inside Mini Heights (2027-01-02)
+
+Zoe: "lets replace pin and go outside with the d pad and action button so people can interact with the invironment. the
+function should still exist maybe in place of the apt or the editor or something so I cna still pin but I want controls".
+The city's own pad and button, in the same places (THE PAD, INSIDE in the code).
+
+- **Left and right walk you** (`steer`), a run at the pad's rim: round your home, through the lift's doors, into a friend's
+  home from their landing (`walkIn`), and about the lobby (`stepLobby`). A slant is a walk, so only straight up or down leaves a room.
+- **Up and down are the lift** (`stepLift`): a tap is the next floor, held it runs, and let go it stops at the next landing
+  its way. From across a room you hurry back to it first and it waits. Under Reduce Motion it is a floor at a time, there.
+- **The button says what it does** (`inTarget`): what you are beside, a Kin to Pet, Say hi, Go in at a landing, Go out in the
+  lobby, Get up or Stop once you are at something, and with nothing near it is Wave. The name of what it means stands over it.
+- **Everything in `USES` is usable** (`thingBy`), by you at home and by you in a friend's home while their lights are on. A seat
+  with a place free is shared with whoever is on it (`goTo`'s `near`). Its word is by how it is used (`VERB_HOW`), else by what it
+  is (`VERB_OF`), else Look, which gives way to anything you can do. **A new thing wants its word.**
+- **Your Mini lives its own life at home until you take hold** (`takeHold`, `A.held`), and then does only what you say till
+  you leave. A big Kin goes round to whichever side of you has the room.
+- **In a friend's home you are `IN.call` with `why: 'walk'`** (`yours`): they go on with their day till you say hi, and after a
+  hello or a treat you are not sent back to the lift, it is the pad's again. Lights off, you tiptoe, and only the Kin is up.
+- **Pin is in the Home maker's foot**, beside Done, its pin alone where there is a price or no room. **Go outside** is Go out,
+  the button's word in the lobby; the swipe down the lift, a tap on the lobby and the back disc are as they were.
+
+Checked headless in WebKit, at 390 and 320 wide: every thing in `USES` used from the button, on foot and in a wheelchair (who is
+offered all but the seven in `NO_CHAIR`), a real finger on the pad, and Reduce Motion.
+
 ## The order, and no italics (2027-01-02)
 
 Zoe's order, west to east: the Shore, Town Square, Gallery Row, Main Street, the Market, the Commons, the Airfield, the Void. The Square is **Town Square** on screen since (`square` in code).
@@ -27,6 +52,18 @@ Zoe's order, west to east: the Shore, Town Square, Gallery Row, Main Street, the
 
 Zoe: "no jelly animations on the mini city switcher". The icon you land on in Mini | Kin | Home no longer hops and squashes
 (`tap-hop` is the tabs' only). The thumb still slides over, straight, no spring.
+
+## Nobody crowds you when you stand still (2027-01-02)
+
+Zoe: "fix the bug where everyone crowds you if you go idle in mini city". A walker whose next step came within 20 of you,
+and nearer, waited 0.6s and asked again, so with you standing still they never went, and everybody whose way ran past you
+joined them (up to twelve in five minutes).
+
+- **Nobody waits for you to move.** They step aside and go by (`stepAside`, `ASIDE`): up or down the pavement going along the
+  street, to one side on the way to a door, inside `WALK0` and `WALK1`.
+- **Nobody picks beside you to stop or to chat** (`byYou`, in `roomy` and `stepChats`).
+- **Stood still three seconds, they wave as they pass and keep walking.** Walk up to someone and they still stop and turn to
+  you, two at a time.
 
 ## No Farms, no Red Rocks (2027-01-02)
 
@@ -474,8 +511,7 @@ in the middle of it: "remove the share card and make tapping the apt go to the e
   after you save a Mini ("New look", Share) is another card and stays: it is the one way to share a Mini.
 - **Tapping someone's home brings the lift to it** and scrolls only as far as keeps the home clear of the card (`visit`,
   `CARD_H`). It used to cover the home you had asked about. Inside, the card says just the room, not the building too.
-- **The pills come and go** (`setDock`, `.mid.off`, `.mid.rise`), up into place and away where they stood, never a blink.
-  Two at your own door, Pin and Go outside, the same width. **No Decorate pill** (Zoe, the same day: "remove decorate
+- **No pills at the foot** since 2027-01-02, it is the pad and the button (at the top). **No Decorate pill** (Zoe, the same day: "remove decorate
   button"): a tap on your home, or the house in the bar, is the Home maker.
 - **The square and the tower give way to each other** (`giveWay`, `.was`): the last picture of the one you left fades over
   the next. None under Reduce Motion.
@@ -511,7 +547,7 @@ enough").
 Zoe: "allow people to pin their apartments on their profiles from mini heights. make sure its a beautiful animated card
 like the mini city one on circle".
 
-- **Pin** is a pill at your own door, beside Go outside (`pinHtml`, `homePin`), Pinned when it is on. The
+- **Pin** is a pill in the Home maker's foot (at your own door until 2027-01-02; `pinHtml`, `homePin`), Pinned when it is on. The
   city only asks (`{cd: pinhome, on}`); Tria writes it (`pinHomeFromCity`) and answers `{tria: pinned, can, on}` at once
   and again once it has saved or hasn't, so the pill never says what isn't so.
 - **The card** is the city's `?home` (`ONEHOME`, `storeyStart`, `stepStorey`): one storey of Mini Heights, drawn by
@@ -612,8 +648,8 @@ the same day ("no balcony"). Later that day she asked for one as an option, whic
 - **The house in the bar** (`goMine`) goes home from anywhere, and once you are there
   opens the Home maker, as a tap on your own home does.
 - **The lobby is the way out** (Zoe, 2027-01-01: "lobby should take you back outside";
-  `takeOutside`): a tap on it or its landing, the lift let go there, or **Go outside**,
-  in the pad beside Pin at your own door and alone at the lobby. The lift goes down if it has to, your Mini
+  `takeOutside`): a tap on it or its landing, the lift let go there, or **Go out**,
+  the button's word once you are in it. The lift goes down if it has to, your Mini
   runs to the portal, its doors open (`stepOutside`, `drawLeaving`), and you are at the
   tower's door in the square. Only scrolled down to, it waits to be asked. **Asking again on
   the way** (a tap, another swipe down) is straight out; any other drag calls it off. Reduce

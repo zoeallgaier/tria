@@ -7,7 +7,7 @@ and Zoe's words; within a section, later notes override earlier ones, and
 ## A home from Mini Heights, as a pin (2027-01-01)
 
 `{k:'home'}` in `users.pinned`: a window on `city_homes`, never a copy, and no SQL. It spends one of the four pins. Made
-at your own door in Mini Heights ([mini-city.md](mini-city.md)), moved and taken off as any pin is. With four up, the
+in the Home maker ([mini-city.md](mini-city.md)), moved and taken off as any pin is. With four up, the
 same "Swap one out?" sheet (`pinEntry`).
 
 - `homePinEl` and `wireHomePin`: always the whole row, one row tall, the live view edge to edge through `liveFrame`, as

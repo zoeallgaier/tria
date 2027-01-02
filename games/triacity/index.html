@@ -249,17 +249,6 @@ html.live body > :not(#live){display:none!important}
 .pad.one{grid-template-columns:1fr;grid-template-areas:"mid"}
 .pad:not(.one) .mid{display:none}
 .pad.one .dpad,.pad.one .act{display:none}
-.pad.in .mid{min-height:50px;justify-content:center}
-.pad.in .mid .pill{flex:0 1 220px}
-.pad.in .mid .pill + .pill,.pad.in .mid .pill:has(+ .pill){flex-basis:168px}
-.pad.in .mid .pill{white-space:nowrap}
-/* they come and go as the lift does, they never blink in and out: up into place, and away where they stood */
-.pad.in .mid{transition:opacity var(--dur-quick) var(--ease),transform var(--dur-quick) var(--ease)}
-.pad.in .mid.off{opacity:0;transform:translateY(8px);pointer-events:none}
-.pad.in .mid.rise .pill{animation:rise .26s var(--ease) both}
-.pad.in .mid.rise .pill + .pill{animation-delay:.04s}
-.mid .pin-b svg{flex:none;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mid .pin-b.on svg path:first-child{fill:currentColor}
 .dpad{grid-area:dpad;position:relative;width:128px;height:128px;border-radius:50%;touch-action:none;cursor:pointer;
   background:var(--glass-bg);border:var(--glass-edge);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur))}
 .dpad svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:color-mix(in srgb,var(--text) 72%,transparent);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke var(--dur-quick) var(--ease)}
@@ -274,6 +263,8 @@ html.live body > :not(#live){display:none!important}
 .act.down{transform:scale(.96)}
 .act.ready{color:var(--text)}
 .act.ready::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
+/* (inside Mini Heights there is type under it, the name plates, so it is the thicker glass) */
+.pad.in .dpad,.pad.in .act{background:var(--glass-bg-panel);backdrop-filter:var(--glass-filter-panel);-webkit-backdrop-filter:var(--glass-filter-panel)}
 .mid{grid-area:mid;min-width:0;display:flex;gap:8px}
 .mid .pill{flex:1 1 0;min-height:44px;padding:0 10px;font-size:.92rem}
 @media (min-width:600px){.pad.one .mid{justify-self:center;width:340px}}
@@ -539,6 +530,12 @@ html.live body > :not(#live){display:none!important}
 .mk-cs .ask-title{padding-bottom:2px}
 .mk-cs-k{margin:10px 0 6px;padding:0 20px;font-size:.8rem;font-weight:700;color:var(--muted)}
 /* the foot's icon pills: the hanger (Outfits) and the paw (Your Kin) */
+/* Pin, in the Home maker's foot: its word goes where there isn't the room, its name stays */
+.mk-foot .pin-b{padding:0 18px}
+.mk-foot .pin-b svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mk-foot .pin-b.on svg path:first-child{fill:currentColor}
+.mk-foot .pin-b:has(~ .pill .cost) span{display:none}
+@media (max-width:360px){.mk-foot .pin-b span{display:none}#homeMaker .mk-foot .pill{padding:0 13px}#homeMaker .mk-foot .pill.ic{min-width:50px}}
 .mk-foot .pill.ic{flex:0 0 auto;min-width:64px;padding:0 18px}
 .mk-foot .pill.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mk-cs-list{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 6px 10px}
@@ -7207,7 +7204,7 @@ function stepChats(dt) {
     c.wa.wait = c.wb.wait = Math.max(c.wa.wait, c.t + 0.2);
   }
   if (reduce || live >= 4) return;
-  const free = (w) => !w.act.chat && !w.intro && !w.hiHold && w.act.chatCd <= 0 && w.act.wave <= 0 && !w.act.waveQ && !w.act.fid;
+  const free = (w) => !w.act.chat && !w.intro && !w.hiHold && w.act.chatCd <= 0 && w.act.wave <= 0 && !w.act.waveQ && !w.act.fid && !byYou(w);
   for (let i = 0; i < walkers.length; i++) {
     const a = walkers[i]; if (!free(a)) continue;
     for (let j = i + 1; j < walkers.length; j++) {
@@ -7226,9 +7223,31 @@ function stepChats(dt) {
 }
 // somewhere to stop: never on a door's mat, nor where somebody already stands (in a street seen from the front two people in
 // one place are one heap, the 2027-01-01 audit)
+// (nor beside you: a stop or a chat is always somewhere else, or a Mini left standing gathers a crowd)
+const byYou = (w) => !!player && Math.abs(xOf(w) - xOf(player)) < 64;
+/* ROUND YOU (2027-01-02, Zoe: "fix the bug where everyone crowds you if you go idle"). A walker whose next step came too
+   near you used to wait for you to move, so stood still long enough you had everybody whose way ran past you. Now nobody
+   waits: they step aside and go by. `w.aside` is how far off its path each is, across the way it is going (up or down the
+   pavement along the street, to a side on the way to a door), eased both ways, its side kept till it is past */
+const ASIDE = [26, 18], ASIDE_V = 34;
+function stepAside(w, x, d, along, dt) {
+  const o = w.aside || (w.aside = { x: 0, d: 0, s: 0 }); let gx = 0, gd = 0;
+  if (player && scene === 'city') {
+    const px = xOf(player), pd = dOf(player), ex = x - px, ed = d - pd, [cx, cd] = ASIDE;
+    if (along && Math.abs(ex) < cx + 22 && Math.abs(ed) < cd) {
+      if (!o.s) o.s = ed + o.d < 0 ? -1 : 1;
+      if (pd + o.s * cd < WALK0 + 2 || pd + o.s * cd > WALK1 - 2) o.s = -o.s;
+      gd = o.s * cd - ed;
+    } else if (!along && Math.abs(ed) < cd + 20 && Math.abs(ex) < cx) { if (!o.s) o.s = ex + o.x < 0 ? -1 : 1; gx = o.s * cx - ex; }
+    else o.s = 0;
+  }
+  const to = (a, b) => a + Math.max(-ASIDE_V * dt, Math.min(ASIDE_V * dt, b - a));
+  o.x = to(o.x, gx); o.d = to(o.d, gd);
+  Object.assign(w, onSt(x + o.x, d + o.d));
+}
 const onMat = (x, d) => d < 22 && DOORS.some(D => Math.abs(D.x - x) < 26);
 function roomy(w) {
-  const x = xOf(w), d = dOf(w); if (onMat(x, d)) return false;
+  const x = xOf(w), d = dOf(w); if (onMat(x, d) || byYou(w)) return false;
   for (const o of walkers) if (o !== w && o.wait > 0 && Math.abs(xOf(o) - x) < 24 && Math.abs(dOf(o) - d) < 20) return false;
   return true;
 }
@@ -7257,7 +7276,14 @@ function stepWalkers(dt) {
     // you came by: they stop and turn to you at once, then wave, glad, each in its own time (a crowd never
     // waves in step); and your Mini waves back, walking or not, one wave in six seconds at most
     const near = player && hyp(player.u - w.u, player.v - w.v) < 44;
-    if (near && !w.act.greeted && scene === 'city' && greeting < 2) {
+    // (stood a while yourself, it is they who come by: a wave as they pass, and they keep walking)
+    const passing = near && player.act.still > 3;
+    if (passing && !w.act.greeted && scene === 'city') {
+      if (!w.act.chat) {
+        w.act.greeted = true; waveOf(w.act, 1.1, true);
+        if (player.act.backCd <= 0 && player.act.wave <= 0 && !player.act.waveQ) { waveOf(player.act, 1, true, 0.4); player.act.backCd = 6; }
+      }
+    } else if (near && !w.act.greeted && scene === 'city' && greeting < 2) {
       greeting++;
       if (w.act.chat) endChat(w.act.chat, true);
       const after = 0.12 + hash(w.act.k, 17) * 0.4;
@@ -7275,13 +7301,12 @@ function stepWalkers(dt) {
       w.len = Math.max(1, hyp(du, dv));
       w.face = faceFor(du, dv);
     }
-    { const a = NODES[w.from], b = NODES[w.to], q = Math.min(1, w.f + dt * 30 / w.len), nu = a.u + (b.u - a.u) * q, nv = a.v + (b.v - a.v) * q;
-      if (player && scene === 'city' && hyp(nu - player.u, (nv - player.v) * 1.6) < 20 && hyp(nu - player.u, nv - player.v) < hyp(w.u - player.u, w.v - player.v)) { w.wait = 0.6; continue; } }
     w.f = Math.min(1, w.f + dt * 30 / w.len);
     const a = NODES[w.from], b = NODES[w.to];
     // facing its way while it walks (it walked off still facing you, or its friend, after a wave)
     if (w.from !== w.to) w.face = faceFor(b.u - a.u, b.v - a.v);
-    w.u = a.u + (b.u - a.u) * w.f; w.v = a.v + (b.v - a.v) * w.f;
+    const px = xOf(a) + (xOf(b) - xOf(a)) * w.f, pd = dOf(a) + (dOf(b) - dOf(a)) * w.f;
+    stepAside(w, px, pd, Math.abs(xOf(b) - xOf(a)) > Math.abs(dOf(b) - dOf(a)), dt);
   }
 }
 
@@ -9370,9 +9395,9 @@ function sayHi(w) {
 const CARD_DOOR = '[data-card^="go:"]:not([data-card^="go:wx"]),[data-kin]';
 function pressA() {
   buzz('pick');
-  if (scene === 'inside') return;
   if (scene === 'room') { waveOf(roomMini.act, 1.1, true); roomMini.tu = roomMini.u; roomMini.tv = roomMini.v; return; }
   if (cardOpen) { const b = stage.querySelector(CARD_DOOR); if (b) return b.click(); closeCard(); }
+  if (scene === 'inside') return inAct();
   if (target) { target.go(); return; }
   // nothing there: you wave, a heart over your head
   if (player) { waveOf(player.act, 1.1, true); emote(player.act, 'heart', 2.2); }
@@ -9388,12 +9413,20 @@ function paintPrompt() {
     prompt.hidden = !target;
     if (target) prompt.textContent = target.name;
   }
-  const opens = cardOpen && stage.querySelector(CARD_DOOR);
-  setAct(target ? target.verb : opens ? (opens.dataset.kin ? 'Treat' : { 'go:take': 'Take', 'go:place': 'Decorate', 'go:coins': 'Earn' }[opens.dataset.card] || 'Open') : 'Wave', !!(target || opens));
+  sayAct(target);
   if (!target) return;
   // over what it names, not over you (2027-01-01): a thing in the store, a door, whoever you would say hi to; and never off the side
-  const A = target.lab, c = A ? scrS(A[0], A[1], A[2]) : scr(player.u, player.v, 60), half = prompt.offsetWidth / 2 + 8, x = Math.max(half, Math.min(innerWidth - half, c.x * PX));
-  prompt.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(barArt + 16, c.y) * PX)}px) translate(-50%, -100%)`;
+  const A = target.lab, c = A ? scrS(A[0], A[1], A[2]) : scr(player.u, player.v, 60);
+  promptAt(c.x, c.y);
+}
+function sayAct(target) {
+  const opens = cardOpen && stage.querySelector(CARD_DOOR);
+  setAct(target ? target.verb : opens ? (opens.dataset.kin ? 'Treat' : { 'go:take': 'Take', 'go:place': 'Decorate', 'go:coins': 'Earn' }[opens.dataset.card] || 'Open') : 'Wave', !!(target || opens));
+}
+// its foot at an art pixel, kept under the bar and inside the sides
+function promptAt(cx, cy) {
+  const half = prompt.offsetWidth / 2 + 8, x = Math.max(half, Math.min(innerWidth - half, cx * PX));
+  prompt.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(barArt + 16, cy) * PX)}px) translate(-50%, -100%)`;
 }
 
 /* —— TOUCH ON THE CITY: a tap on something asks it (its card), a tap on the ground walks you there; a drag
@@ -9800,17 +9833,18 @@ function spendCityTip(k) {
   box.firstElementChild?.classList.add('is-leaving');
   setTimeout(() => { paintCityTip(k); if (k === 'coins') paintCityTip('kin'); }, reduce ? 0 : 220);
 }
-/* PIN (2027-01-01): your home on your profile, at your own door beside Go outside. Only in Tria, signed in
-   (`homePin.can`); what it says is always what Tria last said, so one that didn't save never looks as if it had */
-const homePin = { can: false, on: false };
+/* PIN (2027-01-01): your home on your profile. In the Home maker's foot since 2027-01-02 (Zoe: "lets replace pin and go
+   outside with the d pad and action button"), it was at your own door. Only in Tria, signed in (`homePin.can`); what it
+   says is always what Tria last said, so one that didn't save never looks as if it had */
+const homePin = { can: false, on: false, asked: false };
 const ICON_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.8h6l-.7 5.9 3.2 3v2H6.5v-2l3.2-3z"/><path d="M12 14.7v5.6"/></svg>';
-const pinHtml = () => homePin.can ? `<button class="pill pin-b${homePin.on ? ' on' : ''}" type="button" data-do="pin" aria-pressed="${homePin.on}" aria-label="Pin your home to your profile">${ICON_PIN}${homePin.on ? 'Pinned' : 'Pin'}</button>` : '';
+const pinHtml = () => homePin.can ? `<button class="pill tight pin-b${homePin.on ? ' on' : ''}" type="button" data-foot="pin" aria-pressed="${homePin.on}" aria-label="Pin your home to your profile">${ICON_PIN}<span>${homePin.on ? 'Pinned' : 'Pin'}</span></button>` : '';
 function setPin(p) {
   if (!p || typeof p !== 'object') return;
   const was = homePin.on; homePin.can = p.can === true; homePin.on = p.on === true;
   if (!started) return;
-  setDock();
-  if (homePin.on && !was && scene === 'inside') { IN.cheer = 0; frame.dirty = true; }   // sparkles across it
+  if (!$('#homeMaker').hidden && HX.R) hmFoot();
+  if (homePin.asked && homePin.on !== was) { homePin.asked = false; toast(homePin.on ? 'Pinned. Your home is on your profile.' : 'Your home is off your profile.'); }
 }
 // a box's buttons, written only when they change, and whichever had focus has it still
 function lay(box, html) {
@@ -9825,19 +9859,13 @@ function setDock() {
   // (2026-12-20) with a home, My Mini, My Kin and (2027-01-01) My home sit up in the bar's right, and the
   // pad is the action button and the d-pad alone, side by side; before a home, the pad is Make your Mini
   const tops = $('#tops');
-  const inside = scene === 'inside';
-  const offer = home ? (atHome() ? `${pinHtml()}<button class="pill" type="button" data-do="outside">Go outside</button>` : atLobby() ? `<button class="pill go" type="button" data-do="outside">Go outside</button>` : '') : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`;
-  // (gone, its buttons stay where they were while they fade; nothing that says the same is written again, so what you had
-  // focus on keeps it)
-  const up = !mid.classList.contains('off') && mid.innerHTML !== '';
-  if (!offer) mid.classList.remove('rise'); else if (!up) mid.classList.add('rise'); else if (mid.laid !== offer) mid.classList.remove('rise');
-  if (offer || !inside) lay(mid, offer);
-  mid.classList.toggle('off', !offer); mid.inert = !offer;
+  // (the same pad inside Mini Heights since 2027-01-02: THE PAD, INSIDE)
+  lay(mid, home ? '' : `<button class="pill go" type="button" data-do="make">Make your Mini</button>`);
   tops.hidden = !home; tops.parentNode.classList.toggle('full', !!home);
   lay(tops, home ? `<button class="top-b" type="button" data-do="mini" aria-label="My Mini">${ICON_PERSON}</button><button class="top-b" type="button" data-do="kin" aria-label="${home.kin && home.kin.list && home.kin.list.length ? 'My Kin' : 'Meet a Kin'}">${ICON_DOG}</button><button class="top-b" type="button" data-do="home" aria-label="My home">${ICON_HOUSE}</button>` : '');
   // (the house takes you home, and once you are there it does it up)
   const hb = tops.querySelector('[data-do="home"]'); if (hb) hb.setAttribute('aria-label', atHome() ? 'Decorate my home' : 'My home');
-  $('#pad').classList.toggle('one', !home || inside); $('#pad').classList.toggle('in', !!home && inside);
+  $('#pad').classList.toggle('one', !home); $('#pad').classList.toggle('in', scene === 'inside');
 }
 const dockClick = (e) => {
   const b = e.target.closest('[data-do]'); if (!b) return;
@@ -9846,8 +9874,6 @@ const dockClick = (e) => {
   if (k === 'mini' || k === 'make') openMaker(!home);
   else if (k === 'kin') openKinMaker();
   else if (k === 'home') goMine();
-  else if (k === 'outside') takeOutside();
-  else if (k === 'pin') say({ cd: 'pinhome', on: !homePin.on });   // (Tria answers {tria: pinned}, whichever way it went)
 };
 $('#mid').addEventListener('click', dockClick);
 $('#tops').addEventListener('click', dockClick);
@@ -12600,12 +12626,16 @@ const usesIt = (i) => { if (!Object.hasOwn(USES, i.k)) return false; const at = 
 // how long they stay with it
 const stayFor = (how) => how === 'sit' || how === 'rock' || how === 'sway' || how === 'soak' || how === 'game' ? 9 + Math.random() * 9 : how ? 7 + Math.random() * 6 : 5 + Math.random() * 5;
 // over to a thing: where they will stand, or which place on it is theirs. Somebody in a wheelchair pulls up beside a seat
-function goTo(A, i, iw) {
+// (`near`, you have the controls: the place on it nearest you, and not one in `near.taken`)
+function goTo(A, i, iw, near) {
   const U = USES[i.k], how = U[3], S = SITS[i.k], f = i.f ? -1 : 1, mid = midOf(A, i), half = GOODS[i.k].w / 2 ; let dx = U[1], side = U[0], z = 0;
   const wheels = A.act.chair;
   if (wheels && NO_CHAIR.has(how)) return false;
   if (S && wheels) { dx = (half + 10) * (mid > iw / 2 ? -f : f); side = 'down'; }
-  else if (S) { const q = S[1 + Math.floor(Math.random() * (S.length - 1))]; z = S[0]; [dx, side] = Array.isArray(q) ? q : [q, 'down']; }
+  else if (S) {
+    let all = S.slice(1).map(q => Array.isArray(q) ? q : [q, 'down']); if (near) all = all.filter(q => !near.taken.some(x => Math.abs(mid + q[0] * f - x) < 11)).sort((a, b) => Math.abs(mid + a[0] * f - A.x) - Math.abs(mid + b[0] * f - A.x));
+    if (!all.length) return false; z = S[0]; [dx, side] = all[near ? 0 : Math.floor(Math.random() * all.length)];
+  }
   else if (how === 'water') dx = -Math.min(17, half + 3);
   let x = mid + dx * f; const lo = A.lo || 13, hi = A.hi || iw - 13;
   // (no room that side of a plant or a picture: the other)
@@ -12680,8 +12710,8 @@ function layBefore(H, p, x0, y, al, lit) { for (const q of H.put) if (q.at === '
 const hopOn = (q) => 1 - (1 - q) ** 2;
 function stepUse(A, dt) {
   const at = A.using && A.seat;
-  if (A.using) A.useT = (A.useT || 0) + dt;
-  A.on = Math.max(0, Math.min(1, (A.on || 0) + (at ? dt : -dt) * 3.6));
+  if (A.using) A.useT = (A.useT || 0) + (reduce ? 0 : dt);      // (asked to sit under Reduce Motion, you are sat there, still)
+  A.on = reduce ? (at ? 1 : 0) : Math.max(0, Math.min(1, (A.on || 0) + (at ? dt : -dt) * 3.6));
   if (!A.using && A.on <= 0) A.seat = null;
 }
 function beginUse(A) { const U = USES[A.using.k]; A.useT = 0; A.seat = { i: A.using, ...(A.plan || { how: U[3], side: U[0], z: 0 }) }; A.plan = null; A.face = A.seat.side; A.wait = stayFor(A.seat.how); }
@@ -12976,7 +13006,7 @@ function drawDust(g, x, y, half, age, dur = 0.34) {
    IT OPENS AT YOUR OWN DOOR (`goInside`) */
 const ROOF_H = 92, LOB_H = 96, SHAFT_W = 30, WALL_L = 4, WALL_M = 3, WALL_R = 4, FOOT = LINE + LANE, EYE = FOOT - (IH >> 1);
 const INSIDE_KEY = 'triacity.inside';
-const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, drag: null, rest: 0, met: -1, tick: 0, moving: false, open: 0, door: 1, land: 9, cheer: -1, leave: false, walk: null, call: null, over: null, later: null, rooms: new Map(), labels: [], spr: new Map() };
+const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, lift: null, aboard: false, drag: null, rest: 0, met: -1, tick: 0, moving: false, open: 0, door: 1, land: 9, cheer: -1, leave: false, walk: null, call: null, over: null, later: null, rooms: new Map(), labels: [], spr: new Map() };
 // the tower's width on a screen this wide, and a home's in it: where the room begins, and the room
 // (a pinned home is the whole card across, its lift and walls past the edge)
 // FULL WIDTH (2027-01-01): on anything held upright the tower is the whole screen, its outer walls past the edges and every
@@ -13037,8 +13067,10 @@ const floorRow = (G, i) => (i >= G.n ? G.ground - FLOOR + LANE : ROOF_H + i * RH
 const yFor = (G, i) => Math.max(G.min, Math.min(G.max, floorRow(G, i) - EYE - (G.top + G.bot) / 2));
 const nearHome = (G, row) => Math.max(0, Math.min(G.n, Math.round((row - ROOF_H - FOOT) / RH)));
 const myFloor = () => homesIn().findIndex(r => r.id === me.id);
+// (sent for, the lift is not waiting at your own door with you in it, nor are you still about the lobby)
+function sent() { IN.aboard = false; IN.lift = null; if (IN.walk && IN.walk.free) IN.walk = null; }
 function rideTo(i, d) {
-  const G = inGeo(), to = yFor(G, i);
+  sent(); const G = inGeo(), to = yFor(G, i);
   IN.vy = 0; IN.stop = i;
   if (reduce) { IN.y = to; IN.ride = null; IN.carSet = false; frame.dirty = true; return; }
   IN.ride = { from: IN.y, to, t: 0, d: d || Math.min(1.7, 0.45 + Math.abs(to - IN.y) / 900) };
@@ -13051,7 +13083,7 @@ const CARD_H = 158;                        // a card and the space it keeps, in 
 // while you read and write, and the lowest homes may leave the ground behind for it, `IN.over`)
 const sheetTop = () => innerHeight - 6 - Math.min(innerHeight * 0.74, 680);
 function visit(i, sheet) {
-  IN.over = null; let G = inGeo(); if (i < 0 || i >= G.n) return;
+  sent(); IN.over = null; let G = inGeo(); if (i < 0 || i >= G.n) return;
   const y = ROOF_H + i * RH, top = IN.y + G.top + 5, bot = IN.y + G.bot - CARD_H / PX; let to = IN.y;
   if (sheet) { to = Math.max(Math.min(IN.y, y - G.top - 5), Math.round(y + IH + 3 - sheetTop() / PX)); IN.over = to; G = inGeo(); }
   else if (y < top) to += y - top; else if (y + RH > bot) to = Math.min(y - G.top - 5, to + y + RH - bot);
@@ -13087,14 +13119,20 @@ function homeShot(A, G, until) {
   if (!A.R || A.raw !== raw || A.withKin !== !!kin) Object.assign(A, { raw, withKin: !!kin, R: roomFor(A.r, !!kin), sig: '' });
   const sig = [hue, G.iw, A.F ? A.F.key : '', live].join('|');
   if (A.sig !== sig || A.of !== A.mini) Object.assign(A, { sig, of: A.mini, todo: A.R.items.filter(i => GOODS[i.k].at !== 'win'), stale: true }), leaveUse(A), A.past = [], A.F && (A.F.use = A.F.did = null);
+  if (A.todo && A.stale && callAt(A) && IN.call.seat) leaveUse(IN.call);      // (and you, if you were sat on something of theirs)
   while (A.stale && performance.now() < until) { const i = A.todo.pop(); if (i) { const L = live && lifeOf(i.k); pieceSpr(i, hue, L && L.less); } else { if (!A.H && !reduce) A.fade = 0; A.H = drawHome(A.R, hue, G, { mini: A.mini, kin, live }); A.stale = false; } }
   return A.H;
 }
+function busyHands(A) { const a = A.act; if (!A.using) return; a.still = 0; const busy = ACTIVE.has(A.using.k) && a.wave <= 0; a.talking = busy; if (busy && a.gest <= 0 && Math.floor(t * 2.6 + a.k) % 2) a.gest = 0.24; }
 function stepHome(A, G, dt, away) {
   const a = A.act, iw = G.iw, big = A.F && A.wide > KIN_WIDE, C = callAt(A);
   A.moving = false;
   if (A.up && !away) {
-    if (C) {
+    if (A.held) {
+      // you have the controls (THE PAD, INSIDE). A big Kin keeps to whichever side of you has the room
+      if (big) { const s = A.x < A.wide + 12 ? 1 : A.x > iw - A.wide - 12 ? -1 : A.side; if (s !== A.side) { A.side = A.F.side = s; A.F.settled = false; } }
+      A.wait = 0; steer(A, G, dt);
+    } else if (C && C.why !== 'walk') {
       // (somebody has come in: down from whatever they were on, then over to meet them)
       const dx = A.tx - A.x, s = Math.min(Math.abs(dx), 34 * dt);
       if (A.on > 0) { /* down from it first */ } else if (Math.abs(dx) > 0.5) { A.x += Math.sign(dx) * s; A.step += s * 1.5; A.moving = IN.moving = true; A.face = dx > 0 ? 'right' : 'left'; } else A.face = C.x > A.x ? 'right' : 'left';
@@ -13110,10 +13148,10 @@ function stepHome(A, G, dt, away) {
     }
     // inside the walls, and with a big Kin, never where it has to stand
     const room = big ? Math.max(26, iw - A.wide - 12) : iw - 13, lo = !big || A.side > 0 ? 13 : iw - room, hi = A.side > 0 ? room : iw - 13;
-    if (A.x < lo || A.x > hi) { const to = Math.max(lo, Math.min(hi, A.x)); A.x += Math.sign(to - A.x) * Math.min(Math.abs(to - A.x), 40 * dt); }
-    A.tx = Math.max(lo, Math.min(hi, A.tx)); A.lo = lo; A.hi = hi;
+    if (!A.held && (A.x < lo || A.x > hi)) { const to = Math.max(lo, Math.min(hi, A.x)); A.x += Math.sign(to - A.x) * Math.min(Math.abs(to - A.x), 40 * dt); }
+    if (!A.held) { A.tx = Math.max(lo, Math.min(hi, A.tx)); A.lo = lo; A.hi = hi; }
     // at it: their hands are busy, and nobody yawns at a piano
-    if (A.using) { a.still = 0; const busy = ACTIVE.has(A.using.k) && a.wave <= 0; a.talking = busy; if (busy && a.gest <= 0 && Math.floor(t * 2.6 + a.k) % 2) a.gest = 0.24; }
+    busyHands(A);
     stepUse(A, dt); const fid = stepAct(a, dt, A.moving); if (A.using && a.fid) a.fid = null; else if (fid) A.wait = Math.max(A.wait, fid + 0.4);
   } else if (A.mini && !away) {
     // asleep: a z now and then
@@ -13156,14 +13194,15 @@ function atRest(A, iw) {
   A.face = 'down'; A.wait = 1.5 + Math.random() * 3.5; A.tx = 15 + Math.random() * (iw - 30);
   // most often it is something to do: not one of the last few things they did, nor where their Kin is
   A.past ||= [];
-  if (A.H && A.H.live && Math.random() < 0.84) { const on = A.R.items.filter(i => usesIt(i) && !(A.F && A.F.use && A.F.use.i === i)), fresh = on.filter(i => !A.past.includes(i)), from = fresh.length ? fresh : on; while (from.length) { const [i] = from.splice(Math.floor(Math.random() * from.length), 1); if (goTo(A, i, iw)) { A.past.push(i); if (A.past.length > Math.min(5, on.length - 1)) A.past.shift(); return; } } }
+  if (A.H && A.H.live && Math.random() < 0.84) { const C = callAt(A), on = A.R.items.filter(i => usesIt(i) && !(A.F && A.F.use && A.F.use.i === i) && !(C && ((C.seat && C.seat.i === i) || C.go === i))), fresh = on.filter(i => !A.past.includes(i)), from = fresh.length ? fresh : on; while (from.length) { const [i] = from.splice(Math.floor(Math.random() * from.length), 1); if (goTo(A, i, iw)) { A.past.push(i); if (A.past.length > Math.min(5, on.length - 1)) A.past.shift(); return; } } }
   if (A.F && !A.F.use && !A.F.seq && !A.F.treat && !A.F.zoom && Math.random() < 0.6) { A.face = A.F.u - A.F.v > A.x ? 'right' : 'left'; A.wait = Math.max(A.wait, 2.6); emote(a, 'heart', 2, 0.3); kinPlay(A.F, KIN_REACT[A.F.plan].pet, 'heart'); }
 }
 let inMe = null;                           // you, in the lift
 function stepInside(dt) {
   const G = inGeo(), mid = (G.top + G.bot) / 2, D = IN.drag, was = IN.y;
   inMe ||= newAct(99);
-  if (D && D.lift) { IN.y += (Math.max(G.min, Math.min(G.max, D.y0 + (D.at - D.from) * D.gain)) - IN.y) * (1 - Math.exp(-dt * 16)); }
+  if (stepLift(G, dt)) { /* the pad has it */ }
+  else if (D && D.lift) { IN.y += (Math.max(G.min, Math.min(G.max, D.y0 + (D.at - D.from) * D.gain)) - IN.y) * (1 - Math.exp(-dt * 16)); }
   else if (!D && IN.ride) {
     const R = IN.ride; R.t += dt; const q = Math.min(1, R.t / R.d), e = q < 0.5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2;
     IN.y = R.from + (Math.max(G.min, Math.min(G.max, R.to)) - R.from) * e; if (q >= 1) IN.ride = null;
@@ -13172,13 +13211,12 @@ function stepInside(dt) {
     // past an end it comes back
     const edge = Math.max(G.min, Math.min(G.max, IN.y)); if (edge !== IN.y) { IN.vy *= Math.exp(-dt * 14); IN.y = reduce ? edge : edge + (IN.y - edge) * Math.exp(-dt * 11); if (Math.abs(IN.y - edge) < 0.4) IN.y = edge; }
   }
-  // keys walk the view up and down
-  const ky = input.dir().y; if (ky) { IN.ride = null; IN.stop = null; IN.vy = ky * (input.run() ? 900 : 340); }
-  IN.moving = !!D || !!IN.ride || Math.abs(IN.vy) > 0 || Math.abs(IN.y - was) > 0.05; IN.way = Math.sign(IN.y - was) || IN.way || 1;
+  const pad = IN.lift && !IN.lift.wait ? IN.lift : null;
+  IN.moving = !!D || !!IN.ride || !!pad || Math.abs(IN.vy) > 0 || Math.abs(IN.y - was) > 0.05; IN.way = Math.sign(IN.y - was) || IN.way || 1;
   // THE LIFT: at the middle of the view (under your finger while you run it), then at the landing nearest
-  const near = !!(IN.ride && IN.ride.near), going = !near && !!(D || IN.ride || Math.abs(IN.vy) > 60), here = IN.y + mid + EYE, lo = floorRow(G, 0), hi = floorRow(G, G.n);
+  const near = !!(IN.ride && IN.ride.near), going = pad ? pad.f !== pad.to : !near && !!(D || IN.ride || Math.abs(IN.vy) > 60), here = IN.y + mid + EYE, lo = floorRow(G, 0), hi = floorRow(G, G.n);
   const nearest = IN.stop != null ? IN.stop : nearHome(G, here);
-  const goal = IN.call && IN.call.x != null ? floorRow(G, Math.max(0, homesIn().indexOf(IN.call.A.r))) : going ? Math.max(lo, Math.min(hi, D && D.lift ? IN.y + D.at + EYE : here)) : floorRow(G, nearest);
+  const goal = IN.call && IN.call.x != null ? floorRow(G, Math.max(0, homesIn().indexOf(IN.call.A.r))) : pad ? rowAt(G, pad.f) : going ? Math.max(lo, Math.min(hi, D && D.lift ? IN.y + D.at + EYE : here)) : floorRow(G, nearest);
   if (!IN.carSet) { IN.car = goal; IN.carSet = true; }
   const c0 = IN.car; IN.car += (goal - IN.car) * (reduce ? 1 : 1 - Math.exp(-dt * (going ? 18 : 9))); if (Math.abs(goal - IN.car) < 0.4) IN.car = goal;
   if (Math.abs(IN.car - c0) > 0.05) IN.moving = true;
@@ -13186,13 +13224,21 @@ function stepInside(dt) {
   if (D && D.lift && at !== D.was) { D.was = at; if (performance.now() - IN.tick > 70) { IN.tick = performance.now(); buzz('select'); } }
   IN.at = at; IN.rest = (IN.call ? IN.call.x == null && going : going || near) || Math.abs(IN.car - floorRow(G, at)) > 1 ? 0 : IN.rest + dt;
   const mine = myFloor(), ppl = homesIn();
-  const inCar = IN.out; IN.out = !!home && home.mini && !(at === mine && IN.rest > 0.15) && !IN.walk;
+  if (at !== mine) IN.aboard = false;
+  // (stood in it at your own door, and you walk out to the left: no greeting, you only popped back)
+  else if (IN.aboard && IN.rest > 0.05 && inPush() < 0 && ppl[mine]) { const A = roomOf(ppl[mine], G); if (A.up) { IN.aboard = IN.out = false; leaveUse(A); A.x = A.tx = liftX(G); takeHold(A); } }
+  const inCar = IN.out; IN.out = !!home && home.mini && !(at === mine && IN.rest > 0.15 && !IN.aboard) && !IN.walk;
+  if (IN.out) { const A = IN.rooms.get(me.id); if (A && A.held) { A.held = false; leaveUse(A); A.x = A.tx = G.iw - 13; } }
+  else if (at === mine && inPush() && ppl[mine]) { const A = roomOf(ppl[mine], G); if (A.up) takeHold(A); }
   // it lands with a dip and a light, its doors open, and at your own floor you walk in from it
   const open = IN.rest > 0.05 ? 1 : 0; if (open && !IN.open) { IN.land = 0; if (!reduce) inMe.squash = 0.12; } else if (!open && IN.open && !reduce) inMe.squash = 0.09;
   IN.open = open; IN.land += dt; IN.door = reduce ? open : Math.max(0, Math.min(1, IN.door + (open ? dt : -dt) * 4.5));
   if (inCar && !IN.out && at === mine && !reduce) stepOut(G, ppl[mine]);
   if (IN.leave && !IN.walk && at === G.n && IN.rest > 0.14) { if (reduce || !home || !home.mini) return goOutside(); IN.walk = { x: G.W - 8, y: 0, age: 0, step: 0 }; buzz('select'); }
-  if (IN.walk && stepOutside(G, dt)) return;
+  if (inPush() < 0 && !IN.walk && !IN.leave && IN.out && at === G.n && IN.rest > 0.14) { closeCard(); IN.walk = { x: G.W - 8, y: 0, age: 0, step: 0, free: true, face: 'left' }; }
+  if (IN.walk && (IN.walk.free ? stepLobby(G, dt) : stepOutside(G, dt))) return;
+  // and out of it at a friend's landing, into their home
+  if (inPush() < 0 && !IN.call && !IN.walk && IN.out && at < G.n && at !== mine && IN.rest > 0.14 && ppl[at]) walkIn(ppl[at]);
   if (IN.cheer >= 0 && (IN.cheer += dt) > 1.6) IN.cheer = -1;
   stepAct(inMe, dt, !!IN.call && IN.call.moving); inMe.chair = !!home && optName('mobility', home.mini.mobility) === 'Wheelchair';
   stepCall(G, dt);
@@ -13205,12 +13251,12 @@ function stepInside(dt) {
   }
 }
 /* THE LOBBY IS THE WAY OUT (Zoe, 2027-01-01: "lobby should take you back outside"): a tap on it, or on its landing, the lift
-   let go there, or Go outside, in the pad at your own door and in the lobby. The lift goes down if it has to, your Mini runs across to the
+   let go there, or Go out, the button's word in the lobby. The lift goes down if it has to, your Mini runs across to the
    portal, its doors open, and you are in the square at the tower's door. Only scrolled down to, it waits to be asked. On
    the way, asking again (a tap, a swipe down) is straight out, and any other drag calls it off */
 function takeOutside() {
   if (IN.leave) return goOutside();
-  const G = inGeo(); closeCard(); IN.leave = true; IN.walk = null;
+  const G = inGeo(); closeCard(); IN.leave = true; IN.lift = null; if (IN.walk) IN.walk.free = false;      // (from wherever you are in the lobby)
   if (IN.at !== G.n || IN.rest <= 0) rideTo(G.n, reduce ? 0 : Math.min(0.9, 0.35 + Math.abs(yFor(G, G.n) - IN.y) / 1800));
 }
 const LOBBY_DOOR = 30;                     // the portal's middle, across from the tower's left wall
@@ -13240,6 +13286,149 @@ function stepOut(G, r) {
 const inView = (G) => [Math.max(0, Math.floor((IN.y - ROOF_H) / RH)), Math.min(G.n - 1, Math.floor((IN.y + BH - ROOF_H) / RH))];
 function hiFrom(A, after) { A.act.fid = null; A.go = null; if (!(A.using && A.seat && A.seat.how)) { A.using = null; A.face = 'down'; } A.act.talking = false; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; waveOf(A.act, 1.3, true, after); emote(A.act, 'hi', 2.2, after); }
 
+/* ════ THE PAD, INSIDE (2027-01-02, Zoe: "lets replace pin and go outside with the d pad and action button so people can
+   interact with the invironment") ═══════════════════════════════════════════════════════════════════════════════════════
+   The city's own pad and button, in Mini Heights. LEFT AND RIGHT WALK YOU, in your home, in a friend's, in the lobby, and
+   through the lift's doors between them. UP AND DOWN ARE THE LIFT: a tap is the next floor, held it runs, and let go it stops
+   at the next landing its way; from across a room you hurry back to it first, and it waits (`L.wait`). THE BUTTON does what is
+   written on it: what you stand by (`verbOf`: Sit, Play, Cook, Water), a Kin to pet, someone to say hi to, Go in at a landing,
+   Go out in the lobby; with nothing near you wave. Anything in `USES` is usable, in a friend's home too while their lights are
+   on, and a seat with room is shared.
+   Until you take hold your Mini lives its own life at home, as it always did; from your first push it does only what you say
+   (`A.held`), till you leave. In a friend's home you are `IN.call` with `why: 'walk'` (`yours`): they go on with their day
+   till you say hi, and when a hello or a treat is done you are not sent back to the lift. `steer` moves either of you —— */
+const liftX = (G) => G.sx + SHAFT_W / 2 - G.x0 - G.ox;      // the lift's middle, across from a home's left wall
+const inPush = () => { const d = input.dir(); return Math.abs(d.x) > 0.3 ? Math.sign(d.x) : 0; };
+const inLift = () => { const d = input.dir(); return Math.abs(d.x) > 0.3 ? 0 : Math.sign(d.y); };      // (a slant is a walk: only straight up or down leaves the room)
+const getUp = (P) => { if (P.using) { P.using = null; P.act.talking = false; P.act.gest = 0; } P.go = P.plan = null; };
+function takeHold(A) {
+  if (A.held) return;
+  Object.assign(A, { held: true, hail: false, ask: false, brisk: 0, wait: 0, go: null, plan: null, to: null, tx: A.x }); IN.later = null;
+  if (A.F && A.F.greet) { Object.assign(A.F, { greet: null, settled: false, spot: -1, at: null }); A.F.crumbs.length = 0; }
+}
+function steer(P, G, dt, quiet) {
+  const door = liftX(G), rush = !!IN.lift, way = rush ? 1 : inPush();
+  P.moving = false; P.lo = 13; P.hi = G.iw - 13;
+  if (way) { getUp(P); P.to = null; }
+  if (P.on > 0 && !P.using) { IN.moving = true; return; }      // down from it first
+  const to = way ? P.x + way * 99 : P.go ? P.tx : P.to ?? P.x, far = Math.abs(to - P.x);
+  if (far > 0.5) {
+    const sp = rush ? 340 : quiet ? 46 : way && input.run() ? 112 : 64, was = P.x, dir = Math.sign(to - P.x);
+    P.x = within(P.x + dir * Math.min(far, sp * dt), 13, door); P.face = dir > 0 ? 'right' : 'left';
+    const s = Math.abs(P.x - was); if (s > 0.01) { P.step += s * (sp > 100 ? 0.55 : 0.8); P.moving = IN.moving = true; }
+  } else if (P.go) { P.x = P.tx; P.using = P.go; P.go = null; beginUse(P); emote(P.act, USES[P.using.k][2], 2.2, 0.7); }
+  else P.to = null;
+  if (!P.go) P.tx = P.x;
+  // back in the lift
+  if (P.held && P.x >= door - 0.5 && way > 0) { IN.aboard = true; buzz('select'); }
+}
+// into a friend's home from their landing, `to` across it if the button sent you
+function walkIn(r, to) {
+  const G = inGeo(), C = newCall(roomOf(r, G), 'walk'); closeCard(); IN.later = null; IN.leave = false; IN.ride = null; IN.vy = 0; IN.stop = IN.met = homesIn().indexOf(r);
+  C.x = liftX(G); yours(C); C.to = to ?? null; IN.call = C; buzz('select');
+}
+// the row you stand on part of the way between two landings
+const rowAt = (G, f) => { const a = Math.floor(f), b = Math.ceil(f); return floorRow(G, a) + (floorRow(G, b) - floorRow(G, a)) * (f - a); };
+function stepLift(G, dt) {
+  const push = IN.drag ? 0 : inLift(), from = () => within(IN.ride && IN.stop != null ? IN.stop : IN.at, 0, G.n); let L = IN.lift;
+  if (reduce) {      // a floor at a time, there
+    IN.again = push ? (IN.again || 0) - dt : 0;
+    if (push && IN.again <= 0) { const i = within(from() + push, 0, G.n); IN.again = 0.4; if (i !== from()) { closeCard(); buzz('select'); IN.leave = false; rideTo(i); } }
+    return false;
+  }
+  if (push && (!L || L.to != null || L.way !== push)) {
+    const f = L ? L.f : from();
+    if (f + push * 0.01 >= 0 && f + push * 0.01 <= G.n) {
+      closeCard(); buzz('pick'); IN.leave = false; if (IN.walk) IN.walk.free = true;
+      Object.assign(IN, { ride: null, vy: 0, later: null }); L = IN.lift = { f, way: push, to: null, tick: Math.round(f), wait: false };
+    }
+  } else if (!push && L && L.to == null) L.to = within(L.way > 0 ? Math.floor(L.f) + 1 : Math.ceil(L.f) - 1, 0, G.n);
+  if (!L) return false;
+  // you are not in it yet: it waits while you run for it
+  const A = IN.rooms.get(me.id), home1 = !!home && home.mini && !IN.out && !IN.walk && IN.at === myFloor() && A && A.up;
+  L.wait = !!(IN.call && IN.call.x != null) || !!IN.walk || !!home1;
+  IN.stop = Math.round(L.f);
+  if (L.wait) { if (home1) takeHold(A); return true; }
+  if (L.to == null) L.f = within(L.f + L.way * (input.run() ? 8 : 3.4) * dt, 0, G.n);
+  else { const d = L.to - L.f, s = Math.max(0.6, Math.min(3.4, Math.abs(d) * 9)) * dt; L.f = Math.abs(d) <= s ? L.to : L.f + Math.sign(d) * s; }
+  const i = Math.round(L.f); if (i !== L.tick) { L.tick = i; buzz('select'); }
+  const to = Math.max(G.min, Math.min(G.max, rowAt(G, L.f) - EYE - (G.top + G.bot) / 2)); IN.y += (to - IN.y) * (1 - Math.exp(-dt * 13));
+  if (L.f === L.to && Math.abs(IN.y - to) < 0.5) { IN.y = to; IN.stop = L.to; IN.lift = null; }
+  return true;
+}
+// about the lobby: to the doors and out of them, or back into the lift
+const LOBBY_NEAR = 30;
+function stepLobby(G, dt) {
+  const W = IN.walk, rush = !!IN.lift, way = rush ? 1 : inPush(), end = G.W - 8, sp = rush ? 340 : input.run() ? 112 : 64, was = W.x; W.age += dt; W.in = 0;
+  W.x = within(W.x + way * sp * dt, LOBBY_DOOR, end); if (way) W.face = way > 0 ? 'right' : 'left';
+  const s = Math.abs(W.x - was); W.moving = s > 0.01; W.step += s * (sp > 100 ? 0.55 : 0.8); if (W.moving) IN.moving = true;
+  if (way < 0 && W.x <= LOBBY_DOOR) takeOutside(); else if (way > 0 && W.x >= end) IN.walk = null;
+  return false;
+}
+/* WHAT THE BUTTON SAYS. By how it is used, else by what it is; a picture, or anything with no word of its own, is looked at */
+const VERB_HOW = { sit: 'Sit', rock: 'Rock', sway: 'Swing', game: 'Play', soak: 'Soak', steep: 'Soak', dip: 'Soak', sauna: 'Warm up', booth: 'Pose', ride: 'Ride', moped: 'Ride', row: 'Row', pot: 'Make', lift: 'Lift', climb: 'Climb', punch: 'Punch', barre: 'Dance', yoga: 'Stretch', throw: 'Throw', putt: 'Putt', strike: 'Ring', dance: 'Dance', dj: 'Mix', sing: 'Sing', strum: 'Play', uke: 'Play', bat: 'Play', sip: 'Sip', read: 'Read', fetch: 'Open', knit: 'Knit', snap: 'Snap', water: 'Water' };
+const VERB_OF = Object.fromEntries(Object.entries({
+  Play: 'piano arcade pinball synth drums grand marimba foosball pool battle quest cards mahjong games', Watch: 'tv swivel cinema tank', Cook: 'stove counter longkit range pizza', Grill: 'kettlebbq gasgrill', Bake: 'baking', Paint: 'easel', Draw: 'studio',
+  Sew: 'sewing dress', Weave: 'loom', Write: 'desk writing stream', Print: 'printer', Build: 'bench2', Puzzle: 'jigsaw', Read: 'tarot', Plant: 'potting', Tend: 'glasshouse terra hive', Fix: 'bike', Spin: 'globe', 'Warm up': 'firebowl firetable chiminea',
+}).flatMap(([v, ks]) => ks.split(' ').map(k => [k, v])));
+const verbOf = (k, wheels) => wheels && Object.hasOwn(SITS, k) ? 'Rest' : VERB_HOW[USES[k][3]] || VERB_OF[k] || 'Look';
+// what you are beside: the nearest thing there is a place for you at. Doing beats looking
+function thingBy(P, A, G) {
+  const H = P.H, O = P === A ? null : A, kin = A.F && A.F.use && A.F.use.i; if (!H || !A.up) return null;
+  const theirs = O ? (O.seat && O.seat.i) || O.go : null; let best = null, score = 1e9;
+  for (const i of A.R.items) {
+    const p = usesIt(i) && i !== kin ? putOf(H, i) : null; if (!p || (i === theirs && !Object.hasOwn(SITS, i.k))) continue;
+    const mid = p.x + p.s.ax - H.Z.ox, d = Math.abs(P.x - mid), reach = GOODS[i.k].w / 2 + 9; if (d > reach) continue;
+    const verb = verbOf(i.k, P.act.chair), v = d / reach + (verb === 'Look' ? 0.6 : 0); if (v >= score) continue;
+    const q = { H, act: P.act, lo: 13, hi: G.iw - 13, x: P.x }, near = { taken: i === theirs ? [O.go === i ? O.tx : O.x] : [] }; if (!goTo(q, i, G.iw, near)) continue;
+    score = v; best = { verb, name: GOODS[i.k].n, score, at: [mid, p.y + (p.s.ink0 ||= inkBox(p.s)).y], go: () => { if (P === A) takeHold(A); getUp(P); P.to = null; goTo(P, i, G.iw, near); } };
+  }
+  return best;
+}
+// who you are, out of the lift: you at home, or you in a friend's
+function inBody(G) {
+  const C = IN.call; if (C && C.x != null) return C.stage === 'out' ? null : C;
+  const r = IN.out || IN.at !== myFloor() ? null : homesIn()[IN.at]; return r ? roomOf(r, G) : null;
+}
+function inTarget() {
+  if (!home || !home.mini || IN.leave || IN.lift || IN.drag || cardOpen || travelling) return null;
+  const G = inGeo(), W = IN.walk, C = IN.call;
+  if (W) return W.free && W.x < LOBBY_DOOR + LOBBY_NEAR ? { verb: 'Go out', go: takeOutside } : null;
+  const P = inBody(G);
+  if (!P) {
+    // in the lift, at a landing
+    if (C || IN.ride || IN.rest <= 0.15) return null;
+    if (IN.at === G.n) return { verb: 'Go out', go: takeOutside };
+    const r = homesIn()[IN.at]; if (!r) return null;
+    if (r.id !== me.id) return { verb: 'Go in', go: () => walkIn(r, G.iw - 34) };
+    return IN.aboard ? { verb: 'Go in', go: () => { const A = roomOf(r, G); if (!A.up) return; IN.aboard = IN.out = false; leaveUse(A); A.x = liftX(G); takeHold(A); A.to = G.iw - 34; } } : null;
+  }
+  if (P === C && C.why !== 'walk') return null;
+  const A = P === C ? C.A : P, F = A.F;
+  if (P.using) return { verb: P.seat && P.seat.z > 0 ? 'Get up' : 'Stop', go: () => { if (P === A) takeHold(A); getUp(P); P.tx = P.x; } };
+  if (P.moving && P === A && !A.held) return null;      // (off about its own business: the word would only flicker as it goes by things)
+  let best = P.go ? null : thingBy(P, A, G), score = best ? best.score : 1e9;
+  const ahead = P.face === 'right' ? 1 : P.face === 'left' ? -1 : 0, who = (x, v, T) => { const d = x - P.x, q = Math.abs(d) / 60 + (ahead && d * ahead < -4 ? 0.85 : 0) + v; if (q < score) { score = q; best = T; } };
+  if (F && !F.zoom && !F.treat && !F.greet) { const x = kinSeen(A); if (Math.abs(x - P.x) < Math.max(26, A.wide || 0)) who(x, 0, { verb: 'Pet', name: F.k.name || F.k.species, kin: true, go: () => { if (P === A) takeHold(A); P.face = x > P.x ? 'right' : 'left'; kinDo(F, 'pet'); } }); }
+  if (P === C && A.up && Math.abs(A.x - C.x) < 32) who(A.x, -0.1, { verb: 'Say hi', name: nameOf(A.r), mini: true, go: () => sayHiHome(A) });
+  return best;
+}
+function inAct() {
+  if (IN.leave) return goOutside();
+  const T = inTarget(); if (T) { T.go(); return; }
+  const P = inBody(inGeo()), a = P ? P.act : inMe; if (!a) return;
+  waveOf(a, 1.1, true); emote(a, 'heart', 2.2);
+}
+// the button's word, and once you have the controls the name of what it means, over it
+function paintInAct(y) {
+  const T = inTarget(), P = T && T.name ? inBody(IN.view.G) : null, on = !!P && (P.held || P.mine), G = IN.view.G, A = on && (P === IN.call ? P.A : P);
+  sayAct(T);
+  prompt.hidden = !on; if (!on) return;
+  if (prompt.laid !== T.name) { prompt.laid = T.name; prompt.textContent = T.name; }
+  const k = A.kIt, [cx, cy] = T.kin && k ? [k.x + k.s.ax, k.y + (k.s.ink0 ||= inkBox(k.s)).y] : T.mini ? [G.x0 + G.ox + A.x, y + FOOT - 54] : [G.x0 + G.ox + T.at[0], y + T.at[1]];
+  promptAt(cx, Math.max(y + 17, cy - 3));
+}
+
 /* —— GOING IN (2027-01-01, Zoe: "I want mini heights microanimations for going into others apt for giving treats and saying
    hi etc"). You waved from the lift and never left it, and their Kin's treat came out of its own person's hand. Now you go
    in (`IN.call`): the lift's doors part, you walk in, you do what you came for, and when you are done you wave and go back.
@@ -13258,15 +13447,18 @@ let lastHello = '';
 const callAt = (A) => { const C = IN.call; return C && C.A === A && C.x != null ? C : null; };
 const within = (x, a, b) => Math.max(a, Math.min(b, x));
 // who their Kin is minding: you, once you have come to see it (a big one stays by its person, there is no room to swap)
-function leadOf(A) { const C = callAt(A); return C && C.why !== 'hi' && (C.stage === 'in' || C.stage === 'at') && !(A.wide > KIN_WIDE) ? C.L : A.L; }
+function leadOf(A) { const C = callAt(A); return C && C.why !== 'hi' && C.why !== 'walk' && (C.stage === 'in' || C.stage === 'at') && !(A.wide > KIN_WIDE) ? C.L : A.L; }
 // where a Kin is seen to stand, across the room
 const kinSeen = (A) => { const k = A.kIt, F = A.F; return F.u - F.v + (k && k.F === F ? k.shift : 0); };
+// (it has what someone at home has, so you can use what is in there too)
+const newCall = (A, why) => ({ A, why, stage: 'lift', x: null, tx: 0, s: 1, step: 0, face: 'left', moving: false, t: 0, told: false, did: false, next: null, fast: false, front: false, talk: null, L: { u: 0, v: 0, moving: false, still: 2, act: null },
+  mine: false, to: null, on: 0, seat: null, using: null, go: null, plan: null, useT: 0, act: inMe, r: homesIn()[myFloor()] || me, get H() { return this.A.H; }, get mini() { return home && home.mini; } });
 function callOn(A, why) {
   const i = homesIn().indexOf(A.r), was = IN.call;
   if (reduce || ONEHOME || scene !== 'inside' || !home || !home.mini || i < 0 || A.r.id === me.id) return false;
   IN.leave = false; IN.later = null; visit(i, why === 'hi' && inTria && !!A.r.username); IN.met = i;
-  if (was && was.A === A) { Object.assign(was, { why, told: false, did: false, next: null, fast: false, t: 0 }); endTalk(was); if (was.x != null) { was.stage = 'in'; aimCall(was, inGeo()); } return true; }
-  const C = { A, why, stage: 'lift', x: null, tx: 0, s: 1, step: 0, face: 'left', moving: false, t: 0, told: false, did: false, next: null, fast: false, front: false, talk: null, L: { u: 0, v: 0, moving: false, still: 2, act: null } };
+  if (was && was.A === A) { getUp(was); Object.assign(was, { why, told: false, did: false, next: null, fast: false, t: 0 }); endTalk(was); if (was.x != null) { was.stage = 'in'; aimCall(was, inGeo()); } return true; }
+  const C = newCall(A, why);
   if (was && was.x != null) { endTalk(was); Object.assign(was, { next: C, stage: 'out', fast: true }); } else IN.call = C;
   return true;
 }
@@ -13313,6 +13505,8 @@ function endTalk(C) { if (!C.talk) return; C.talk = null; for (const a of [inMe,
 // done: you wave, they wave, and you go
 function partCall(C) {
   if (C.stage === 'bye' || C.stage === 'out') return;
+  // (walked in on the pad: you part, and it is yours again, where you stand)
+  if (C.mine) { endTalk(C); if (C.why === 'hi') { waveOf(inMe, 0.9, true); if (C.A.up) waveOf(C.A.act, 1.5, true, 0.15); } yours(C); if (IN.over != null) { IN.over = null; const G = inGeo(), to = yFor(G, homesIn().indexOf(C.A.r)); if (reduce) IN.y = to; else IN.ride = { from: IN.y, to, t: 0, d: 0.5, near: true }; } return; }
   endTalk(C); IN.over = null; C.stage = 'bye'; C.t = 0; inMe.hold = null;
   waveOf(inMe, 0.9, true); if (C.A.up) waveOf(C.A.act, 1.5, true, 0.15);
 }
@@ -13322,7 +13516,7 @@ function stepCall(G, dt) {
   const A = C.A = roomOf(C.A.r, G), a = inMe, door = G.sx + SHAFT_W / 2 - G.x0 - G.ox, quiet = !A.up;
   C.t += dt; C.moving = false; if (C.spark != null) C.spark += dt;
   // a finger on the tower, or the lift wanted somewhere else
-  const gone = IN.leave || !!IN.drag || Math.abs(IN.vy) > 40 || !!(IN.ride && !IN.ride.near) || (IN.stop != null && IN.stop !== i);
+  const gone = IN.leave || !!IN.drag || !!IN.lift || Math.abs(IN.vy) > 40 || !!(IN.ride && !IN.ride.near) || (IN.stop != null && IN.stop !== i);
   if (gone && IN.drag) C.next = null;
   if (C.stage === 'lift') {
     if (gone) { dropCall(); return; }
@@ -13331,6 +13525,12 @@ function stepCall(G, dt) {
     if (C.why === 'treat' && A.F) a.hold = treatOf(A.F.k); else if (C.why === 'play' && A.F) a.hold = 'ball'; else if (!quiet) waveOf(a, 0.8, true);
     if (C.why !== 'hi' && !quiet) hiFrom(A, 0.2), aimCall(C, G);
   } else if (gone && C.stage !== 'out') { endTalk(C); C.stage = 'out'; C.fast = true; a.hold = null; if (!quiet) waveOf(A.act, 1, true); }
+  const push = inPush();
+  if (!gone && C.stage !== 'lift' && (C.why === 'walk' ? C.stage === 'at' : push && (C.stage !== 'out' || push < 0))) {
+    if (C.why !== 'walk') { closeCard(); endTalk(C); if (!C.did) a.hold = null; IN.over = null; yours(C); }
+    steer(C, G, dt, quiet); busyHands(C); stepUse(C, dt); if (push > 0 && C.x >= door - 0.5) dropCall(); return;
+  }
+  if (C.stage === 'out' && C.seat) leaveUse(C);
   if (C.fast) IN.over = C.next ? IN.over : null;
   // the walk, there or back: quick, and easing in beside them; on tiptoe where someone is asleep
   const to = C.stage === 'out' ? door : C.tx, far = Math.abs(to - C.x);
@@ -13357,6 +13557,8 @@ function stepCall(G, dt) {
   if (!C.did && (C.why !== 'pet' || Math.abs(kinSeen(A) - C.x) < 14 * F.g + 3 || A.wide > KIN_WIDE || C.t > 1.8)) { C.did = true; C.t = 0; kinDo(F, C.why); }
   if (C.did && !cardOpen && !F.treat && !F.zoom && !A.ball && a.pat <= 0 && C.t > 0.9) partCall(C);
 }
+// it is the pad's: you stand where you are and go where you are sent
+function yours(C) { Object.assign(C, { mine: true, why: 'walk', stage: 'at', fast: false, next: null, rush: 0, told: true, did: true, front: false, tx: C.x, to: null, t: 0 }); }
 function dropCall() { const C = IN.call; if (!C) return; endTalk(C); IN.call = null; IN.over = null; if (inMe) inMe.hold = null; }
 // the hello you share: never the same one twice running
 function hello(C) {
@@ -13480,9 +13682,9 @@ const bubbleOf = (a, x, y) => { const b = a.bubble; if (b && !(b.in > 0)) drawBu
 function drawLeaving(G, lobY, L) {
   const W = IN.walk, line = lobY + LOB_H - FLOOR, cx = G.x0 + LOBBY_DOOR, open = Math.round(Math.max(0, Math.min(1, (70 - (W.x - LOBBY_DOOR)) / 50)) * 12);
   for (let d = -open; d < open; d++) { const top = Math.floor(26 + Math.sqrt(Math.max(0, 182 - (d + 0.5) ** 2))), x = cx + d; ctx.fillStyle = L.sky[4]; ctx.fillRect(x, line - top, 1, top - 11); ctx.fillStyle = GC.grass; ctx.fillRect(x, line - 11, 1, 5); ctx.fillStyle = GC.paveLit; ctx.fillRect(x, line - 6, 1, 6); if (d === -open || d === open - 1) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x, line - top, 1, top); } }
-  const run = W.in <= 0, { pose, flip } = poseOf(run ? 'left' : 'up', run || W.in < 0.3, W.step + W.in * 60, inMe, t), s = miniSpr(home.mini, pose, flip, false), x = Math.round(G.x0 + W.x), foot = line + LANE - Math.round(W.y);
-  drawMiniAt(s, x, foot, true); drawList.push({ kind: 'me', s, x: x - s.ax, y: foot - s.ay });
-  if (run) drawDust(ctx, x + 12, foot, 1, mod(W.age, 0.3), 0.3);
+  const run = W.in <= 0, { pose, flip } = poseOf(W.free ? W.face : run ? 'left' : 'up', W.free ? W.moving : run || W.in < 0.3, W.step + W.in * 60, inMe, t), s = miniSpr(home.mini, pose, flip, false), x = Math.round(G.x0 + W.x), foot = line + LANE - Math.round(W.y);
+  drawMiniAt(s, x, foot, true); drawList.push({ kind: 'me', s, x: x - s.ax, y: foot - s.ay }); bubbleOf(inMe, x, foot - s.ay - 1);
+  if (run && !W.free) drawDust(ctx, x + 12, foot, 1, mod(W.age, 0.3), 0.3);
 }
 
 /* —— THE DRAWING: the sky, the building washed by the hour, then every home with its lights on as it is by day —— */
@@ -13545,8 +13747,9 @@ function drawInside() {
     if (H && A.fade < 1) A.fade = Math.min(1, A.fade + Math.min(0.1, since) * 4.5);
     if (A.R.out === 'l' && G.ox) ctx.clearRect(G.x0 - 1, y + SOFFIT, G.ox + 1, LINE - SOFFIT);      // a balcony at this end: no wall, the open air
     if (!H || A.fade < 1) drawBlank(A, G, y);
-    if (H) { H.useT = A.using && (A.on > 0.6 || !A.seat) ? A.useT : 0; H.kinAt = A.F && A.F.use && A.F.use.stage === 'at' ? A.F.use : null; }
-    A.V = H && lit ? liveLayer(H, t, night, A.using, hold) : null;
+    const Cu = callAt(A), by = Cu && Cu.using ? Cu : A;      // (whose hands it is in)
+    if (H) { H.useT = by.using && (by.on > 0.6 || !by.seat) ? by.useT : 0; H.kinAt = A.F && A.F.use && A.F.use.stage === 'at' ? A.F.use : null; }
+    A.V = H && lit ? liveLayer(H, t, night, by.using, hold) : null;
     if (H) { ctx.globalAlpha = A.fade; ctx.drawImage(H.c, G.x0, y); if (A.V && A.V.b.day && night < 0.9) ctx.drawImage(A.V.b.day, G.x0, y); ctx.globalAlpha = 1; }
     if (!lit) {
       ctx.save(); ctx.beginPath(); ctx.rect(G.x0, y, G.W, IH); ctx.clip();
@@ -13585,16 +13788,20 @@ function drawInside() {
     // (a Kin in a thing behind them, then them, you if you have come in, a Kin on the floor; and over what stands before you,
     // whoever is on that)
     let it = null, k = null; const C = callAt(A), M = A.F && A.F.use, q = A.up && !away ? miniNow(A, t) : null, near = q && q.near && q.air, kinNear = M && M.near && M.in;
-    const me1 = () => { const s = miniSpr(A.mini, q.pose, q.flip, false), x = Math.round(G.x0 + G.ox + A.x + q.dx), hop = hopOf(A.act); it = { s, x: x - s.ax, y: foot - s.ay - hop - q.up, cx: x }; drawMiniNow(q, s, x, it.y + s.ay, i === mine, hop); drawHeld(A.act, x, it.y + s.ay, A.face, hueOf(A.r)); if (q.keep) layFront(H, q.p, q.keep, G.x0, y, fd, litA); if (near) layBefore(H, q.p, G.x0, y, fd, litA); };
+    const some = (P, q, own, near) => { const s = miniSpr(P.mini, q.pose, q.flip, false), x = Math.round(G.x0 + G.ox + P.x + q.dx), hop = hopOf(P.act), o = { s, x: x - s.ax, y: foot - s.ay - hop - q.up, cx: x }; drawMiniNow(q, s, x, o.y + s.ay, own, hop); drawHeld(P.act, x, o.y + s.ay, P.face, hueOf(P.r)); if (q.keep) layFront(H, q.p, q.keep, G.x0, y, fd, litA); if (near) layBefore(H, q.p, G.x0, y, fd, litA); return o; };
+    const me1 = () => { it = some(A, q, i === mine, near); };
+    // (you, if you have come in, on something of theirs or on your feet)
+    const cq = C && lit && C.seat ? miniNow(C, t) : null, cNear = !!cq && cq.near && cq.air, guest = () => { if (cq) C.it = { kind: 'me', ...some(C, cq, true, cNear) }; else drawCaller(C, G, foot); };
     const kin1 = () => { k = lit ? kinAtHome(A, G, y, 0, litA) : A.kIt; if (lit) drawBall(A, G, y, k); };
     if (M && M.in && !kinNear) kin1();
     if (q && !near) me1();
-    if (C && lit && !C.front) drawCaller(C, G, foot);
+    if (C && lit && !C.front && !cNear) guest();
     if (A.F && !k && !(kinNear && lit)) kin1();
-    if (C && lit && C.front) drawCaller(C, G, foot);
+    if (C && lit && C.front && !cNear) guest();
     if (C && C.spark >= 0 && C.spark < 0.4) drawSparkles(ctx, Math.round(G.x0 + G.ox + (C.x + A.x) / 2), foot - 42, C.spark, 0.4, hueOf(A.r));
     if (lit && H) { bright(H.f, y, fd); if (V && V.f.day && night < 0.9) bright(V.f.day, y, fd); bright(H.flit, y, litA * fd); if (V && V.f.lit) bright(V.f.lit, y, litA * fd); }
     if (near) me1();
+    if (cNear) guest();
     if (A.F && !k) kin1();
     if (it) { bubbleOf(A.act, it.cx, it.y - 1 + Math.max(0, 14 - (it.y - y))); drawList.push({ kind: 'mini', A, s: it.s, x: it.x, y: it.y }); }
     if (k) { onFloorOf(G.x0 + G.ox + k.shift, k.ground, () => drawKinOver(k, Math.max(k.y, y + 14))); drawList.push({ kind: 'kin', F: k.F, s: k.s, x: k.x, y: k.y }); }
@@ -13630,7 +13837,7 @@ function drawInside() {
   ctx.fillStyle = '#fbe9c4'; ctx.fillRect(cx + 1, ct + 2, cw - 2, ch - 2); ctx.fillStyle = '#f0d49a'; ctx.fillRect(cx + 1, cf - 18, cw - 2, 18); ctx.fillStyle = '#a37a4e'; ctx.fillRect(cx + 1, cf - 5, cw - 2, 5); ctx.fillStyle = '#00c9ce'; ctx.fillRect(cx + 1, ct + 1, cw - 2, 1);
   // (its light, on for a moment as it stops)
   if (IN.open && IN.land < 0.7 && !reduce) { ctx.fillStyle = '#ffe08a'; ctx.fillRect(cx + cw / 2 - 3, ct, 6, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(cx + cw / 2 - 1, ct, 2, 1); }
-  const inDoor = IN.call && IN.call.x != null ? IN.call : null;
+  const mineA = mine >= 0 && !IN.out && IN.rooms.get(me.id), inDoor = IN.call && IN.call.x != null ? IN.call : mineA && mineA.held && !IN.walk ? { x: mineA.x, face: mineA.face, moving: mineA.moving, step: mineA.step, A: mineA } : null;
   if (inDoor) { if (inDoor.x > G.iw - 10) drawCaller({ ...inDoor, front: false }, G, cf - 1); }
   else if (home && home.mini && IN.out) { const { pose, flip } = poseOf('down', false, 0, inMe, t), s = miniSpr(home.mini, pose, flip, false), x = cx + cw / 2; drawMiniAt(s, x, cf - 1, true); drawList.push({ kind: 'me', s, x: x - s.ax, y: cf - 1 - s.ay }); }
   // the doors, glass, shut while it runs: two halves that slide into its walls
@@ -13670,13 +13877,12 @@ function paintPlates(G, seen, dark) {
   // who you're passing, beside the lift while your finger runs it
   const D = IN.drag && IN.drag.lift, r = D ? homesIn()[IN.at] : null;
   paintLift(G);
-  prompt.hidden = !D; prompt.classList.toggle('ride', !!D);
-  if (D) { const say = r ? `${esc(nameOf(r))}<span>${esc(aptName(places.get(r.id)))}</span>` : liftOut(G) ? 'Outside' : 'Lobby'; if (prompt.laid !== say) { prompt.laid = say; prompt.innerHTML = say; } prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
-  // at your own door, the pad has Pin and the way out (no Decorate, Zoe, 2027-01-01: a tap on your home is that), and in the
-  // lobby, the way out alone
-  const spot = atHome() ? 'home' : atLobby() ? 'lobby' : ''; if (spot !== IN.decor) { IN.decor = spot; setDock(); }
+  prompt.classList.toggle('ride', !!D);
+  if (!D) paintInAct(ROOF_H + IN.at * RH - IN.view.top);
+  else { prompt.hidden = false; sayAct(null); const say = r ? `${esc(nameOf(r))}<span>${esc(aptName(places.get(r.id)))}</span>` : liftOut(G) ? 'Outside' : 'Lobby'; if (prompt.laid !== say) { prompt.laid = say; prompt.innerHTML = say; } prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
+  // (the house in the bar says what it does from here)
+  const spot = atHome() ? 'home' : ''; if (spot !== IN.decor) { IN.decor = spot; setDock(); }
 }
-const atLobby = () => scene === 'inside' && !!home && !IN.leave && IN.at === homesIn().length && IN.rest > 0.15;
 const atHome = () => scene === 'inside' && !!home && IN.at === myFloor() && IN.rest > 0.15;
 
 /* —— TOUCH: a drag is the tower under your finger and a flick lets it run; on the shaft it runs the lift, and a quick
@@ -13701,9 +13907,9 @@ function sayHiHome(A) {
 function inDown(e) {
   if (!e.isPrimary) return;
   feelWake(); const G = inGeo(), x = e.clientX / PX, y = e.clientY / PX, lift = x >= G.sx - 6 && x < G.sx + SHAFT_W + 16 && y + IN.y > ROOF_H;
-  const stopped = Math.abs(IN.vy) > 40 || !!IN.ride, leaving = IN.leave, now = performance.now();
+  const stopped = Math.abs(IN.vy) > 40 || !!IN.ride || !!IN.lift, leaving = IN.leave, now = performance.now();
   // (on your way out a finger down stops nothing: a tap is straight out, a drag says which, in inMove)
-  if (!leaving) { IN.vy = 0; IN.ride = null; }
+  if (!leaving) { IN.vy = 0; IN.ride = null; if (IN.lift) { IN.lift = null; IN.stop = null; } }
   IN.hold = { id: e.pointerId, x, y, y0: IN.y, lift, stopped, leaving, at: IN.at, t0: e.timeStamp, trail: [[now, y]] };
   cv.setPointerCapture?.(e.pointerId);
 }
@@ -13713,7 +13919,7 @@ function inMove(e) {
   if (!IN.drag) {
     if (hyp(e.clientX / PX - P.x, y - P.y) * PX < 7) return;
     if (P.leaving && P.lift && y > P.y) return goOutside();
-    closeCard(); IN.stop = null; IN.vy = 0; IN.ride = null; IN.leave = false; IN.walk = null;
+    closeCard(); IN.stop = null; IN.vy = 0; IN.ride = IN.lift = null; IN.leave = IN.aboard = false; IN.walk = null;
     IN.drag = P.lift ? { lift: true, from: y, at: y, y0: IN.y, was: IN.at, gain: Math.max(2, (G.max - G.min) / Math.max(60, (G.bot - G.top) * 0.5)) } : { y0: IN.y, from: y };
     if (P.lift) buzz('pick');
   }
@@ -13772,15 +13978,15 @@ function goInside(at) {
   if (scene === 'city') giveWay(true);
   closeCard(); keepPos(); scene = 'inside'; player.goal = null; input.pad.x = input.pad.y = 0;
   prompt.hidden = true; promptKey = ''; target = null;
-  Object.assign(IN, { vy: 0, ride: null, drag: null, hold: null, carSet: false, rest: 0, open: 0, door: 0, land: 9, cheer: -1, leave: false, walk: null, call: null, over: null, later: null, hi: null, met: -1, stop: null, at: -1, decor: '' }); inMe = null; plates.hidden = false;
+  Object.assign(IN, { vy: 0, ride: null, lift: null, aboard: false, out: false, drag: null, hold: null, carSet: false, rest: 0, open: 0, door: 0, land: 9, cheer: -1, leave: false, walk: null, call: null, over: null, later: null, hi: null, met: -1, stop: null, at: -1, decor: '' }); inMe = null; plates.hidden = false;
   setTitle(); setDock(); layout();
   const G = inGeo(), i = at ? homesIn().findIndex(r => r.id === at) : -1, mine = myFloor();
   IN.want = at && i < 0 ? at : '';   // (someone whose home the account hasn't said yet: resettle rides on to them)
   IN.at = i >= 0 ? i : mine >= 0 ? mine : G.n; IN.y = IN.at < G.n ? yFor(G, IN.at) : G.max; IN.stop = IN.at;
   draw();
   // told once: how it works, or while there is nobody else to ride to, who will be
-  const alone = homesIn().length < 2, hint = alone ? 'triacity.hint.alone' : 'triacity.hint.swipe';
-  try { if (!localStorage.getItem(hint)) { localStorage.setItem(hint, '1'); setTimeout(() => { if (scene === 'inside' && !cardOpen && MAKERS.every(m => $(m).hidden)) toast(alone ? 'Your friends move in here as they make a Mini.' : 'Swipe the lift up for home, down to go outside. Tap someone to say hi.'); }, 1800); } } catch { /* private */ }
+  const alone = homesIn().length < 2, hint = alone ? 'triacity.hint.alone' : 'triacity.hint.pad';
+  try { if (!localStorage.getItem(hint)) { localStorage.setItem(hint, '1'); setTimeout(() => { if (scene === 'inside' && !cardOpen && MAKERS.every(m => $(m).hidden)) toast(alone ? 'Your friends move in here as they make a Mini.' : 'The pad walks you, and up and down is the lift. The button uses whatever you’re by.'); }, 1800); } } catch { /* private */ }
 }
 // the place you leave, as it was, going as the next one is there behind it
 function giveWay(into) {
@@ -13790,7 +13996,7 @@ function giveWay(into) {
   c.style.width = cv.style.width; c.style.height = cv.style.height; c.getContext('2d').drawImage(cv, 0, 0); cv.after(c);
   setTimeout(() => c.remove(), 320);
 }
-function leaveInside() { plates.hidden = true; prompt.hidden = true; prompt.classList.remove('ride'); prompt.laid = ''; IN.leave = false; IN.walk = null; dropCall(); IN.later = null; IN.drag = IN.hold = IN.ride = null; IN.rooms.clear(); try { sessionStorage.removeItem(INSIDE_KEY); } catch { /* private */ } }
+function leaveInside() { plates.hidden = true; prompt.hidden = true; prompt.classList.remove('ride'); prompt.laid = ''; IN.leave = false; IN.walk = null; dropCall(); IN.later = null; IN.drag = IN.hold = IN.ride = IN.lift = null; IN.rooms.clear(); try { sessionStorage.removeItem(INSIDE_KEY); } catch { /* private */ } }
 // THE HOUSE in the bar (Zoe, 2027-01-01: "add home icon to the top bar instead of my home"): your own home from wherever
 // you are, and once you are in it, doing it up
 function goMine() {
@@ -21626,7 +21832,7 @@ function hmColsHtml(part) {
 const hmBill = () => billOf(homeKeys(HX.R), HX.had);
 function hmFoot() {
   const f = $('#hmFoot'), html = (HX.asking ? askMenu('Discard your changes?', 'discard', 'Discard changes') : '') +
-    `<button class="pill tight ic" type="button" data-foot="undo" aria-label="Undo"${HX.past.length ? '' : ' disabled'}>${hmIco('undo')}</button>` + doneHtml(hmBill(), 'Done');
+    `<button class="pill tight ic" type="button" data-foot="undo" aria-label="Undo"${HX.past.length ? '' : ' disabled'}>${hmIco('undo')}</button>` + pinHtml() + doneHtml(hmBill(), 'Done');
   if (f.laid === html && f.firstElementChild) return;
   const key = f.contains(document.activeElement) && document.activeElement.dataset.foot; f.laid = html; f.innerHTML = html;
   const to = HX.asking ? f.querySelector('.ask-sheet') : key && f.querySelector(`[data-foot="${key}"]:not(:disabled)`); if (to) { if (HX.asking) to.tabIndex = -1; to.focus({ preventScroll: true }); }
@@ -21879,6 +22085,7 @@ $('#hmFoot').addEventListener('click', (e) => {
   if (what === 'undo') { const was = HX.past.pop(), from = HX.shot; if (!was) return; buzz('select'); const at = HX.R.items.indexOf(HX.sel), n = HX.R.items.length; HX.R = cleanRoom(JSON.parse(was)); HX.added = false; $('#toast').classList.remove('show'); if (!HX.past.length) HX.yard = null;
     // what was picked stays picked, if it is still there and still of its kind
     const s = at >= 0 && HX.R.items.length === n ? HX.R.items[at] : null; HX.sel = s && GOODS[s.k].part === hmPartNow() ? s : null; hmRedraw(null, 'undo', from); hmPaint(false); hmFoot(); }
+  else if (what === 'pin') { buzz('select'); homePin.asked = true; say({ cd: 'pinhome', on: !homePin.on }); }   // (Tria answers {tria: pinned}, whichever way it went)
   else if (what === 'keep') { HX.asking = false; HX.then = null; buzz('select'); hmFoot(); }
   else if (what === 'discard') { const th = HX.then; HX.was = hmKey(HX.R); HX.asking = false; HX.then = null; if (th) th(); else closeHomeMaker(); }
   else if (what === 'done') pay(hmBill(), hmSave);
