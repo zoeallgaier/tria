@@ -320,8 +320,11 @@ should be accurate". Notes below that say everyone lives there, ten homes a stor
 least three storeys, or Room 1 is Tria's first account, are history.
 
 - **Who** (`livedIn`): you once you have a Mini, and your mutual friends who have one
-  (`friend` on each of `cityInit`'s residents, `Store.friends()`), in the order they joined
-  Tria. So everyone's tower is their own, and your room number is only yours to see.
+  (`friend` on each of `cityInit`'s residents, `Store.friends()`). **You are at the top**
+  (Zoe, the same day: "the mini heights should be the users at the top and their friends
+  below"), Room 1, and your friends are below you in the order they joined Tria. It was
+  everyone in that order, you among them. So everyone's tower is their own, and a room
+  number is only what you see in yours.
   Everyone else still walks the city, a citizen; their card says Lives in Mini City.
   Signed out there are no friends, so it is your own storey alone.
 - **How tall** (`settle`): a home is a storey, outside as inside, one for each person in
@@ -340,7 +343,7 @@ least three storeys, or Room 1 is Tria's first account, are history.
 Zoe: "deep research tiny tower mechanics and create a scrollable view of everyone's
 apartment in such a way similar but with mini city's existing look and feel". The
 tower cut open from the front (`scene === 'inside'`, `goInside`, `drawInside`): the
-roof garden, a home a storey from the first resident's down, the lobby. In by A at
+roof garden, a home a storey from your own down, the lobby. In by A at
 Mini Heights' door (**Go in**), a tap on the tower itself (Zoe, 2027-01-01: "just make
 tapping the tower go inside no card"; `tapTower`, its card is gone), or the house in the bar; the
 back disc, Escape and the lobby (below) are the city again.
@@ -360,9 +363,9 @@ instead of my home and remove find someone". A balcony on every home was built a
 the same day ("no balcony"). Later that day she asked for one as an option, which is the one there is
 (The balcony, at the top).
 
-- **Only homes that are lived in** (`livedIn`, `settle`): you and the friends who have
-  made a Mini, in the order they joined Tria, numbered from 1. Someone moving in only shifts the ones who
-  joined after. Kept on the phone (`triacity.homed`) so it is right before the account
+- **Only homes that are lived in** (`livedIn`, `settle`): you at the top, then the friends who have
+  made a Mini in the order they joined Tria, numbered from 1. Someone moving in only shifts the friends who
+  joined after, never you. Kept on the phone (`triacity.homed`) so it is right before the account
   answers. `resettle` keeps you beside
   who you were beside. **Two counts, two words** (Zoe, 2027-01-01: "say the full mini
   city resident count outside the building but 29 inside residents", "citizens/residents"):
@@ -380,8 +383,8 @@ the same day ("no balcony"). Later that day she asked for one as an option, whic
   once a stop. Ask for them or their Kin and you go in (Going in, at the top).
 - **A quick swipe on the lift is home or out** (Zoe, the same day: "make the swipe up on the
   elevator lead into the apartment and outside easier"; `liftLands`, `SWIPE`, `SWIPE_MS`), by
-  its way alone, never how far it got: **up is your own home**, or from there the next one
-  up; **down is outside**, or your own home from over it. It was whichever landing the car
+  its way alone, never how far it got: **up is your own home**, at the top; **down is
+  outside**. It was whichever landing the car
   had reached, and the car trails the finger, so a short swipe up from the lobby counted as
   the lobby and put you out in the square. Timed by the finger's own clock (`e.timeStamp`),
   so a frame busy drawing a home can't make a swipe a drag.
