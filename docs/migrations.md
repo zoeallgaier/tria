@@ -10,6 +10,7 @@ update this file (and the feature's doc) when you confirm one.
 
 | File | What waits on it | Fallback flag |
 | --- | --- | --- |
+| `supabase/here-now.sql` | Mini City live: friends on now out on the street, lights within the hour (`im_here`, `user_here`, written 2027-01-02, **not run**; to check, signed out `rpc/im_here` with `{"p_here":null}` answers 42501 once it is, PGRST202 until) | `Store.hereMissing` |
 | `supabase/comment-replies.sql` | reply chains in comments (and the push's "replied to you", which needs a redeploy) | `Store.commentRepliesReady` |
 | `supabase/post-mix.sql` | more than one thing in a post | `Store.postMixReady` |
 | `supabase/minigames.sql` | CyberDefense runs and the board (`game_runs`) | `Store.gamesReady` |

@@ -223,6 +223,8 @@ The bullets below are what to know before you open it.
 
 ### [docs/mini-city.md](docs/mini-city.md) — Mini City
 
+- **The city is live** (2027-01-02, `hereBeat`, `im_here`, `HERE`, `here-now.sql`, `Store.hereMissing`): out on the street is your mutual friends on Tria
+  this minute, lights on is within the hour. Only who, never when or what; never widen it past friends, never invent a crowd.
 - **The audit's rules** (2027-01-02): no answer is never "no home" or "no coins" (`due`, `coinsMissing`), nothing changes while a buy is on its way
   (`payHolds`), a new place wants a `lab` and a new animal its line in `ABOUT`. One sheet or tip at a time.
 - **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, eight sections (no Farms, no Red Rocks since 2027-01-02); walking off a
@@ -245,9 +247,9 @@ The bullets below are what to know before you open it.
   script: **a sprite is a pure function of the code, never bake the hour, the
   weather, a person or a colour into a model.** Seasons, weather (Open-Meteo for
   Salt Lake City) and the day lay over the art.
-- **Mini Heights is you and your mutual friends, a storey each** (2027-01-01, `livedIn`, `settle`, `friend` from `cityInit`): as tall outside as inside, any height (`towerSteps`); everyone else is a citizen out in the city.
+- **Mini Heights is you and your mutual friends, a storey each** (2027-01-01, `livedIn`, `settle`, `friend` from `cityInit`): as tall outside as inside, any height (`towerSteps`).
 - Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each end, `drawLifts`); you are at the top, Room 1, your friends with a Mini below in signup order (2027-01-01, `livedIn`, `settle`),
-  top down; a lit window means they opened Tria today or yesterday, in their colour.
+  top down; a lit window means they were on Tria within the hour, in their colour.
 - **Inside Mini Heights** (2026-12-31, `goInside`, `drawInside`): a tap on the tower (no card, 2027-01-01) or A at its door cuts it open, a home a storey, scrolled or
   run by its lift, after Tiny Tower with no timers or alerts. Straight on, only homes that are lived in. Furniture is a row in `GOODS`.
 - **A tap on your own home is the Home maker** (2027-01-01, `askHome`, no card, no Share there). Write the dock's buttons with `lay`, never `innerHTML`: it keeps focus.
@@ -261,7 +263,7 @@ The bullets below are what to know before you open it.
   never how far it got; a slow drag is any floor.
 - **The pad and the button work in Mini Heights** (2027-01-02, THE PAD, INSIDE, `steer`, `stepLift`, `inTarget`): left and right walk you, up and down are the lift,
   the button uses what you are by, in a friend's home too. A new thing in `USES` wants its word (`VERB_HOW`, `VERB_OF`), or it says Look. Pin is in the Home maker's foot.
-- **The way out is the lobby** (2027-01-01, `takeOutside`), Go out on the button there. Citizens over the city (everyone), residents inside (the homes lived in).
+- **The way out is the lobby** (2027-01-01, `takeOutside`), Go out on the button there. Friends out now over the city, residents inside (the homes lived in).
 - **The name plates** (2027-01-01) (`drawInside`, `paintPlates`) are the tower's only. A profile's pinned home (`?home`, `ONEHOME`) is just the apartment, no plate.
 - **What moves in a home** (2027-01-01) is a row in `LIVES`, painted over the kept picture (`liveLayer`), never baked in; the makers' moves are `HM_FX` and `.pop`. None under Reduce Motion.
 - **Everything in a home is used** (2027-01-01): a seat is a row in `SITS`, what a Mini does `USES` and `HOW`, a Kin `KIN_USES` and `KIN_HOW`; **a new thing wants its row**. Before you move a Mini yourself, `A.using = null` (they hop down).

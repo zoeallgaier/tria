@@ -142,6 +142,7 @@ The funnel is Install, Account, Profile complete (a photo or bio,
 `profile_done`), Connected (a friend row they made or a circle joined),
 First action, Returned (any of the 7 days after the account's day);
 **Activated** is connected and a first action, both within 7 days.
+(`user_here`, here-now.sql, is not tracking: the last minute only, written over, for your friends' Mini City. No admin number reads it.)
 **The open ping is Tria's only usage tracking** (Zoe agreed, first party, no
 SDK): `openPing` in app.js keeps a random `tria:device` id and calls
 `Store.noteOpen` once a day per person, signed in or out (route(), a
