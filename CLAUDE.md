@@ -227,6 +227,8 @@ The bullets below are what to know before you open it.
   side of the screen slides to the next, no load. A place is `at: [section, x]`. Replaces the isometric town and THE GRID.
 - **Audited, use and looks** (2027-01-01): a name stands over what it names, a card never covers it (`liftForCard`), VoiceOver has buttons (`#here`),
   a pale name board is lit from behind, **never light letters on a pale board**, and anything drawn on the sea asks `seaEnd`.
+- **For people 20 to 50** (2027-01-01, Zoe: "less kid options audience 20-50"): ask it of any new thing for a home; Kin things may be cute. Play, Music and Hobbies
+  are three parts since that day. One part of a thing is your colour, the rest the block's inks; nothing wider than half its `w` less one. Lamps add, never swap (`hmMany`).
 - **The design pieces** (2027-01-01): 140 more `GOODS`, after Eames, Wright and the rest, credited in `by` and **never named as they are sold**;
   an untouched home is only ever dealt from the first eleven looks (`DEALT`), so add looks on the end.
 - **The Furniture Store** (2027-01-01, `SHOP`, `STOCK`, `takeGood`): walked like the street, a department a section, everything in `GOODS`

@@ -4,6 +4,34 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Music, play and hobbies, for people 20 to 50 (2027-01-01)
+
+Zoe: "now add more for hobbies and play etc. polish existing things. lets make sure everything (though varied) is cohesive",
+"kin stuff too", "more than one lamp should be allowed. remove note chandelier", and **"less kid options audience 20-50"**.
+75 more things (328 in all) and four more looks. What to know:
+
+- **WHO IT IS FOR: people 20 to 50 with a place of their own.** Ask it of anything new. A card table, a hot tub, a sauna, a
+  tarot table, an exercise bike, a scooter, fermenting jars, a pour-over stand, a record wall: yes. Drawn that day and taken
+  out again: a dollhouse, a rocking horse, a toy train, a brick castle, a puppet theater, a tin robot, slot cars, paper
+  planes, a kite, a trampoline, a claw machine, an ant farm, a chemistry set, hopscotch and toy road rugs, and the gumball
+  machine from the design pieces. An arcade cabinet or a photo booth is a grown-up's fun and stays. **For your Kin may be as
+  cute as it likes**: a Kin is not a grown-up.
+- **Three parts where Play was one**: Play (games), Music, Hobbies. The store has a department for each, thirteen in all.
+- **Four looks**, last in `LOOKS_IN`: Music room, Game night, Workshop, Slow Sunday. `lead: 1` is a look that puts two of what it
+  is about in before any shelves. Nobody's untouched home changed (compared again: 3,000).
+- **`keep: 1`** is a piece dealt in its own colours though it is after nobody (the Medallion and Lattice rugs).
+- **WHAT MAKES IT ONE SET**: one part of a thing in your colour and the rest in the block's own inks (BLACK, RED, YELLOW, BLUE and
+  so on at the top of THE DESIGN PIECES) or wood and metal; lit from the left, a light top edge, a dark one under; one dark
+  outline all round, which wants a pixel, so **nothing is drawn wider than half its `w` less one** or the line is cut. `solar`
+  is the solar panels' blue and never a sun: a sun or a flame is `gold`.
+- **Redrawn** to sit with the new ones: the arcade cabinet, the rocking chair (side on), the ivy, the fern, the palm (`fronds`),
+  the pampas, the canopy bed, the skis. Their widths are as they were, so homes they stand in did not move.
+- **As many lamps as you like.** Nothing ever stopped a second one, but with a lamp picked a tap on another took its place. A
+  light now joins the ones you have (`hmMany`), and every one throws its light (it was the first five). All else still swaps.
+- **`spots`** is where a person goes in a piece, as many as it has (`[[x, y, w, h]]` on its picture: Four of you, the Photo booth);
+  `dressed` is the piece with them in it, one picture, used by a home, the maker and the store alike.
+- **The note chandelier is gone.** A home that had one, or anything else taken out, simply has one thing less (`cleanRoom`).
+
 ## The design pieces (2027-01-01)
 
 Zoe: "add a bunch of sick designer furniture like eames and lloyd wright and stuff. we just need more modern or eccentric
@@ -22,7 +50,7 @@ curtains and seven whole looks. What to know:
   were dealt before and after and compared. Keep that when adding a look.
 - **A bed is built round `bedding`**, its covers never wider than 17.6 either side, or whoever sleeps in it pokes out.
 - **A window's `tint` may say null** for clear glass, so a pane can have colour in only some of it (Art glass, Confetti glass).
-- **Four of you** (`quad`) has your Mini in it four times, in the store too, as Your portrait now does.
+- **Four of you** (`spots`) has your Mini in it four times, in the store too, as Your portrait now does.
 - **What moves** is in `LIVES` as ever: `tvLife(x, z)` is any television, `handsAt(n)` any clock. `USES` has the new things
   to go and do (the drums, the grand piano, pinball, the pizza oven).
 - **In the store's Art department** a sculpture, a mobile or anything tall has a stretch of wall to itself (`alone`).
@@ -41,7 +69,7 @@ beautiful!!!". What holds now:
 - **A card never covers what it is about** (`liftForCard`, `cardLift`): the street slides up by as much as it would hide,
   you or the thing in the store, and back as it shuts (a cut under Reduce Motion). On its side a phone puts the card
   between the pad and the button; on an iPad it is 520 wide at most.
-- **The store's departments are chips under the bar** (`#depts`, `goDept`): eleven is too far to walk as the only way. Away
+- **The store's departments are chips under the bar** (`#depts`, `goDept`): thirteen are too far to walk as the only way. Away
   where the screen is under 480 high. The signs to the next department hang from the ceiling.
 - **Take it home can be undone** there and then (`putBack`, `tookFrom`): your home goes back exactly as it was.
 - **Taps**: a far one runs, a sign always runs, and one at the very side of the screen, at a section's end, walks on into
@@ -286,7 +314,7 @@ clean organization"), and these are the rules it came out with:
   one after another, with no ring on anything. A thing picked (by tapping it in the
   home): the dock is its own, name, turn, another, take out, colours, in place of the
   parts and tabs; the pane is its kind, it ringed, and a tap **swaps** it where it
-  stands, in its colour. The chevron, Escape, the wall or the floor goes back. Before, a
+  stands, in its colour (but a light, which adds: `hmMany`). The chevron, Escape, the wall or the floor goes back. Before, a
   ring meant both "in your home" and "picked".
 - **A drag only ever moves a thing**, and never changes the pane.
 - **The line under the stage says what a tap does now** (`hmHint`).
