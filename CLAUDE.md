@@ -239,18 +239,23 @@ The bullets below are what to know before you open it.
   weather, a person or a colour into a model.** Seasons, weather (Open-Meteo for
   Provo) and the day lay over the art.
 - **Mini Heights is you and your mutual friends, a storey each** (2027-01-01, `livedIn`, `settle`, `friend` from `cityInit`): as tall outside as inside, any height (`towerSteps`); everyone else is a citizen out in the city.
-- Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each end, `drawLifts`); a home's number is its resident's place among your friends with a Mini, in signup order (2027-01-01, `settle`),
+- Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each end, `drawLifts`); you are at the top, Room 1, your friends with a Mini below in signup order (2027-01-01, `livedIn`, `settle`),
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **Inside Mini Heights** (2026-12-31, `goInside`, `drawInside`): a tap on the tower (no card, 2027-01-01) or A at its door cuts it open, a home a storey, scrolled or
-  run by its lift, after Tiny Tower with no coins, timers or alerts. Straight on, only homes that are lived in, **no balcony**. Furniture is a row in `GOODS`.
+  run by its lift, after Tiny Tower with no coins, timers or alerts. Straight on, only homes that are lived in. Furniture is a row in `GOODS`.
 - **A tap on your own home is the Home maker** (2027-01-01, `askHome`, no card, no Share there). Write the dock's buttons with `lay`, never `innerHTML`: it keeps focus.
 - **The Home maker** (2027-01-01, `#homeMaker`, `hm*`): the third maker, from the house in the bar or a tap on your own home (no Decorate pill); walls, floor, windows, every thing and where it stands, kept in
   `home.room` (v2, no SQL). Untouched homes are dealt by id (`dealRoom`). **Nothing picked, a tap adds; a thing picked, the dock is its own and a tap swaps.** Keep those two states apart.
+- **The balcony** (2027-01-01, `R.out`, `RAILS`, `DECKS`, `OVERS`, `yard: 1`, `at: 'rail'`): a quarter of a home, either end, **only if its person asks**,
+  with a tab in the Home maker and 72 things of its own. Which side of the door a thing is on is only its `x`. Never paint anything in behind the railing: it is the real sky.
 - **Mini Heights opens at your own door, and a quick swipe on the lift is home (up) or outside (down)** (2027-01-01, `goInside`, `liftLands`), by its way,
   never how far it got; a slow drag is any floor.
 - **The way out is the lobby**, or Go outside at your own door (2027-01-01, `takeOutside`). Citizens over the city (everyone), residents inside (the homes lived in).
 - **The name plates** (2027-01-01) (`drawInside`, `paintPlates`) are the tower's only. A profile's pinned home (`?home`, `ONEHOME`) is just the apartment, no plate.
 - **What moves in a home** (2027-01-01) is a row in `LIVES`, painted over the kept picture (`liveLayer`), never baked in; the makers' moves are `HM_FX` and `.pop`. None under Reduce Motion.
+- **Everything in a home is used** (2027-01-01): a seat is a row in `SITS`, what a Mini does `USES` and `HOW`, a Kin `KIN_USES` and `KIN_HOW`; **a new thing wants its row**. Before you move a Mini yourself, `A.using = null` (they hop down).
+- **You go in** (2027-01-01, `callOn`, `IN.call`): a hi, a pet, a treat or Play in a friend's home and your Mini walks in from the lift and does it, then goes back. It never holds you up; none under
+  Reduce Motion. `sheetTop` and `.sheet-scrim--neighbour .sheet`'s height are kept equal by hand.
 - **Saying hi opens a sheet with two tabs** (2027-01-01, `openNeighbourSheet`): their posts and your messages, swiped or tapped, the message bar only on the second. A sheet that `holds` lets menus open over it.
 - **The suggestion box** (2026-12-31, `suggestO`) stands before the sundial and is the daily's face too: after changing it run `node gen-daily-box.js`.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).

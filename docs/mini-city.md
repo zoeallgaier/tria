@@ -4,11 +4,112 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The balcony, and things for it (2027-01-01)
+
+Zoe: "allow an option for a quarter of the mini heights apt to be a an outdoor balconcy type section. allow customization
+and add outdoor stuff". An option, so nobody has one until they ask: an untouched home is never dealt one (compared: 3,000
+homes, and the pixels of 40, the same before and after). What to know:
+
+- **A quarter of the home, at either end** (`BALC`, `balcW`, `R.out` `'l'` | `'r'` | `''`). The home is no wider: the room closes up
+  into the three quarters left, and opens out again when the balcony goes (`moveYard`, `spread`). Past the wall is the real
+  sky, its weather and its stars, so **nothing behind a railing is ever painted in**. A post and a glass door folded back
+  (`DOOR_W`) stand where it meets the room.
+- **Kept in the home's own record** as `out`, `rail`, `deck` and `shade` beside `wall` and `floor`, only when there is a
+  balcony. No SQL. An older Tria ignores them and shows the home without one, and drops them if that phone saves the home.
+- **Which side of the door a thing is on is only ever its `x`** (`isOut`, `sideSpan`): drag it through the door and it is out
+  there. What hangs on a wall stays in, and so does anything wider than the balcony (59). A bed fits, and may be slept in.
+- **Three finishes, each a rule as the walls are**: `RAILS` (18), `DECKS` (8 of their own and 13 of the floors), `OVERS` (12 and
+  none). `YARD_INK` is the colour each is first put in; a colour someone picked is kept through a change of style.
+- **`yard: 1`** is a thing made for out there (72 of them, 400 in all), in four parts and four departments: Patio, Garden, Fire and
+  water, Rail and lights. Adding one with no balcony opens one and says so (`hmOpens`), in the maker and in the store alike.
+  **`at: 'rail'`** hangs on the railing, its foot `drop` under the top of it, and is dropped with the balcony.
+- **Four looks** on the end of `LOOKS_IN`: Garden terrace, Sun deck, Cookout, Under the stars (`yard` in a look). `DEALT` is still 11.
+- **The maker's fifth tab** is Balcony. What was on a balcony you shut comes back with it until you leave or undo it all
+  (`HX.yard`), and a side picked and picked back is just as it was (`HX.memo`).
+- **After dark** the deck is darker than the room, lit from the door and by what shines out there. With the lights off it
+  is the things that dim and never the sky (`yardDim`). What shines on the railing is behind what stands before it.
+- **A pinned home is a little taller than a home**, and the top row of it goes on up to fill. Over a balcony that is the
+  slab (`H.cap`), never what hangs there.
+- In `LIVES`, `P(x, z, w, h)` hangs DOWN from `z`: an outline is one up and two longer, not one down.
+- **Used like everything else** (the next section's tables): a dozen seats in `SITS`, the cedar tub and the tank pool soaked in (`steep`,
+  `dip`, `HOW.soak` with their own rims), everything that grows out there watered, and a Kin at the fountain, the grasses and the stumps.
+
+## Everything in a home is used, and stirs (2027-01-01)
+
+Zoe: "add microanimations for everything, especially kin using kin stuff and minis using their stuff". Before this a Mini
+stood in front of a dozen things with a bubble over them. Now everything is used, or stirs, or both; only a window has
+nothing of its own, and the live sky goes by in it. What to know:
+
+- **Three tables, and a thing gets a row in one of them.** `SITS` is a seat: how high it is and where along it somebody fits
+  (a number faces you, `[x, 'right']` is side on). `USES` is what a Mini does with a thing, `[face, dx, bubble, how]`, its
+  `how` one of `HOW` (33 of them: sit, rock, sway, soak, row, ride, climb, lift, dance, sing, strum, throw, putt, pot, water,
+  sip, read, fetch, preen and so on). `KIN_USES` is where a Kin goes and what it does there, one of `KIN_HOW`. And a row in
+  `LIVES` for what the thing itself does. A seat with no row is never sat in, so **a new chair wants its line in `SITS`**.
+- **A `HOW` is a few lines**: given a moment, it says the pose, what is in their hands (`PROPS`), and how far up and across.
+  The new pose is `sit` (and `sit+out`, legs along it), in `miniPixels`.
+- **Who is ON a thing is lifted to it with a hop; who is IN a thing has its front laid over them again** (`frontOf`, cut from
+  the home's own picture by `keep`): the tub's side, a bed's bolster, a hut's wall, the tunnel's cloth. Nothing is drawn twice.
+- **A Mini tries everything**: the picker leaves out what they did lately (`A.past`), and only lights it up if it can be got to.
+  Only what stands behind the line they walk, and every seat. To move them yourself take them off it first: `A.go = A.using =
+  null` and they hop down by themselves (`A.on` runs to 0), `leaveUse(A)` and they are down at once.
+- **When you go in** (`aimCall`, below): they get down and come to meet you. For a hi their Kin stays at what it is doing; come to
+  see the Kin, and it hops down to you (`F.use.call`). Lights off, it is petted where it lies, and one woken for a treat or
+  Play takes itself back to bed (`A.slept`). Nobody starts on anything new while you are there.
+- **Fairness**: somebody in a wheelchair pulls up BESIDE a seat, gets in the tub, lifts, sings and plays everything; they are
+  not sent to climb, ride, row or into the booth (`NO_CHAIR`). The guess never decides it, their own Mini does.
+- **A Kin's things are all real places now**: asleep in any bed, up on the bunks, the tree and the shelves, peeking out of a
+  house, through the tunnel with the cloth rising over it, running in the wheel, splashing, scratching, at the bowls and the
+  fountain, batting yarn and balls, flat out on a rug, and **up on the sofa beside its Mini**. What doesn't fit is stood by
+  (`by`), a big Kin is not sent up a small perch, and the float ones come down (`F.sink`, with the floor rule below it).
+  **Still nothing to fill, count or keep up: a Kin needs nothing.** It is never told to; it just likes them.
+- **A mirror has you in it** (`P.glass`), the fridge and the wardrobe open when you go to them, a bookshelf gives up a book, the
+  jukebox lights, the gong shivers, the printer prints. In `LIVES`: `P.on` is the seconds since somebody began with it (0 for
+  nobody), `P.kin` the same for a Kin, `P.dark`, and `P.gleam(T, every)`, a light that crosses it once, for a thing with
+  nothing to move. `winks` places its eyes by the picture's own pixels: read them off it, never by eye.
+- **At the Furniture Store** (`liveGood`) what you are near stirs, and what you stop at does what it does.
+- **What it costs**: nobody is drawn twice and no home is made again for it. A frame with every home on screen repainting went
+  from 3.5 to 5.7 ms in WebKit. Under Reduce Motion nobody goes anywhere and nothing stirs; asleep in the dark, a Mini is in
+  bed and its Kin in its own.
+- The marimba's mallets and the printer's print are the moving part and not in the picture when it lives (`less: 1`, `LESS`).
+
+
+## Going in: a hi and a treat in someone else's home (2027-01-01)
+
+Zoe: "I want mini heights microanimations for going into others apt for giving treats and saying hi etc". Until then you
+never left the lift: a hi was a wave through its doors, and their Kin's treat came out of its own person's hand. Now your
+Mini goes in (`IN.call`, `callOn`, `stepCall`): the doors part, you walk in, you do what you came for, you wave and go back.
+
+- **Saying hi** (`sayHiHome`): they come a few steps to meet you (`aimCall`) and the two of you share a hello, one of
+  `HELLOS`, never the last one again: a high five, a laugh, a little dance, a heart. Then Tria's sheet rises under your
+  feet and you go on talking over it, in turns (`stepTalk`), until it closes (`{tria: bye}`), and you both wave.
+- **The two of you stay in sight over the sheet** (`visit`'s second argument, `sheetTop`, `IN.over`): their floor comes to
+  rest just above it, past the foot of the tower if it must for the lowest homes. **`sheetTop` knows the sheet's height,
+  74% or 680, kept equal by hand with `.sheet-scrim--neighbour .sheet` in app.css**, whose wash is a light 13% so they show.
+- **Their Kin** (`kinDo`): a tap and it runs to you and you pat it, once it is in reach (`+pat`); Treat, you carry its own treat in and
+  toss it; Play, you throw a ball (`throwBall`), it does its laps with it and gives it back. It minds you while you are
+  there (`leadOf`) and you stay while its card is up. A big Kin stays by its person, and you stand at its nose.
+- **Lights off, you tiptoe**: only the Kin wakes, and you and it are lifted a little over the dusk
+  (`overDusk`) so you can be seen.
+- **It never holds you up.** A second tap on the way in is the sheet at once. A drag on the tower, or the lift sent for
+  from another floor, calls it off: you hurry back and the lift waits about a third of a second. Your own Kin, asked for
+  from someone else's floor, takes you home first (`goDo`, `IN.later`). Another home goes straight on to it (`next`).
+- **Reduce Motion, or no Mini of your own: as it was**, the sheet or the card at once and nobody goes in.
+- Nothing is sent but the hi that always was. They don't see that you came by.
+
+**A treat is their own** (`TREAT_ART`, thirteen, `treatOf`, `TREAT_OF` for the dinosaurs by breed), held up in your hand,
+caught at the mouth (`kinMouth`, and off the snout for a dinosaur, `noseOf`), its crumbs its colour. The street's treat is
+the same one. **A Mini's new moves** are fields of its `act`: `hold`, `five`, `bop`, `pat`, and `hopOf` is how high it is
+off the ground, its shadow left on the floor (`drawMiniAt`'s `up`).
+
+Checked headless in WebKit on a phone, a small phone and an iPad, every way in and out above driven, with Kin from a
+Hamster to a Sauropod, and the hi and the street's treat in Chromium too. How it feels under a thumb, with the real sheet over it, only a phone can say.
+
+
 ## Music, play and hobbies, for people 20 to 50 (2027-01-01)
 
 Zoe: "now add more for hobbies and play etc. polish existing things. lets make sure everything (though varied) is cohesive",
 "kin stuff too", "more than one lamp should be allowed. remove note chandelier", and **"less kid options audience 20-50"**.
-75 more things (328 in all) and four more looks. What to know:
+75 more things and four more looks. What to know:
 
 - **WHO IT IS FOR: people 20 to 50 with a place of their own.** Ask it of anything new. A card table, a hot tub, a sauna, a
   tarot table, an exercise bike, a scooter, fermenting jars, a pour-over stand, a record wall: yes. Drawn that day and taken
@@ -16,7 +117,7 @@ Zoe: "now add more for hobbies and play etc. polish existing things. lets make s
   planes, a kite, a trampoline, a claw machine, an ant farm, a chemistry set, hopscotch and toy road rugs, and the gumball
   machine from the design pieces. An arcade cabinet or a photo booth is a grown-up's fun and stays. **For your Kin may be as
   cute as it likes**: a Kin is not a grown-up.
-- **Three parts where Play was one**: Play (games), Music, Hobbies. The store has a department for each, thirteen in all.
+- **Three parts where Play was one**: Play (games), Music, Hobbies. The store has a department for each.
 - **Four looks**, last in `LOOKS_IN`: Music room, Game night, Workshop, Slow Sunday. `lead: 1` is a look that puts two of what it
   is about in before any shelves. Nobody's untouched home changed (compared again: 3,000).
 - **`keep: 1`** is a piece dealt in its own colours though it is after nobody (the Medallion and Lattice rugs).
@@ -73,7 +174,7 @@ beautiful!!!". What holds now:
 - **A card never covers what it is about** (`liftForCard`, `cardLift`): the street slides up by as much as it would hide,
   you or the thing in the store, and back as it shuts (a cut under Reduce Motion). On its side a phone puts the card
   between the pad and the button; on an iPad it is 520 wide at most.
-- **The store's departments are chips under the bar** (`#depts`, `goDept`): thirteen are too far to walk as the only way. Away
+- **The store's departments are chips under the bar** (`#depts`, `goDept`): seventeen are too far to walk as the only way. Away
   where the screen is under 480 high. The signs to the next department hang from the ceiling.
 - **Take it home can be undone** there and then (`putBack`, `tookFrom`): your home goes back exactly as it was.
 - **Taps**: a far one runs, a sign always runs, and one at the very side of the screen, at a section's end, walks on into
@@ -219,8 +320,11 @@ should be accurate". Notes below that say everyone lives there, ten homes a stor
 least three storeys, or Room 1 is Tria's first account, are history.
 
 - **Who** (`livedIn`): you once you have a Mini, and your mutual friends who have one
-  (`friend` on each of `cityInit`'s residents, `Store.friends()`), in the order they joined
-  Tria. So everyone's tower is their own, and your room number is only yours to see.
+  (`friend` on each of `cityInit`'s residents, `Store.friends()`). **You are at the top**
+  (Zoe, the same day: "the mini heights should be the users at the top and their friends
+  below"), Room 1, and your friends are below you in the order they joined Tria. It was
+  everyone in that order, you among them. So everyone's tower is their own, and a room
+  number is only what you see in yours.
   Everyone else still walks the city, a citizen; their card says Lives in Mini City.
   Signed out there are no friends, so it is your own storey alone.
 - **How tall** (`settle`): a home is a storey, outside as inside, one for each person in
@@ -239,7 +343,7 @@ least three storeys, or Room 1 is Tria's first account, are history.
 Zoe: "deep research tiny tower mechanics and create a scrollable view of everyone's
 apartment in such a way similar but with mini city's existing look and feel". The
 tower cut open from the front (`scene === 'inside'`, `goInside`, `drawInside`): the
-roof garden, a home a storey from the first resident's down, the lobby. In by A at
+roof garden, a home a storey from your own down, the lobby. In by A at
 Mini Heights' door (**Go in**), a tap on the tower itself (Zoe, 2027-01-01: "just make
 tapping the tower go inside no card"; `tapTower`, its card is gone), or the house in the bar; the
 back disc, Escape and the lobby (below) are the city again.
@@ -255,12 +359,13 @@ but people keep apts", "larger apts, smallerish minis, can be wider", "make all 
 customizable using the existing UI for customixing kin and minis", "add full
 customization for everything, wall, floor, decor, windows, placement etc", "it should
 just be straight on 2d to avoid awkward stretching", "add home icon to the top bar
-instead of my home and remove find someone". A balcony was asked for with three question
-marks, built, and taken out the same day ("no balcony"): don't bring it back.
+instead of my home and remove find someone". A balcony on every home was built and taken out
+the same day ("no balcony"). Later that day she asked for one as an option, which is the one there is
+(The balcony, at the top).
 
-- **Only homes that are lived in** (`livedIn`, `settle`): you and the friends who have
-  made a Mini, in the order they joined Tria, numbered from 1. Someone moving in only shifts the ones who
-  joined after. Kept on the phone (`triacity.homed`) so it is right before the account
+- **Only homes that are lived in** (`livedIn`, `settle`): you at the top, then the friends who have
+  made a Mini in the order they joined Tria, numbered from 1. Someone moving in only shifts the friends who
+  joined after, never you. Kept on the phone (`triacity.homed`) so it is right before the account
   answers. `resettle` keeps you beside
   who you were beside. **Two counts, two words** (Zoe, 2027-01-01: "say the full mini
   city resident count outside the building but 29 inside residents", "citizens/residents"):
@@ -275,18 +380,18 @@ marks, built, and taken out the same day ("no balcony"): don't bring it back.
   lobby still, and after a profile or a chat it is where you were (below).
 - **The lift** (`IN.car`) follows the view and stops at the nearest landing. You ride in it
   and step out at your own home. Stop where someone is up and you wave, and they wave back,
-  once a stop.
+  once a stop. Ask for them or their Kin and you go in (Going in, at the top).
 - **A quick swipe on the lift is home or out** (Zoe, the same day: "make the swipe up on the
   elevator lead into the apartment and outside easier"; `liftLands`, `SWIPE`, `SWIPE_MS`), by
-  its way alone, never how far it got: **up is your own home**, or from there the next one
-  up; **down is outside**, or your own home from over it. It was whichever landing the car
+  its way alone, never how far it got: **up is your own home**, at the top; **down is
+  outside**. It was whichever landing the car
   had reached, and the car trails the finger, so a short swipe up from the lobby counted as
   the lobby and put you out in the square. Timed by the finger's own clock (`e.timeStamp`),
   so a frame busy drawing a home can't make a swipe a drag.
 - **A slow drag is any floor you like**: half a screen is the whole tower, the name you are
   passing beside it, a tick a landing, and always at least the next floor the way you went.
   Over the lobby the chip says Outside when letting go there leads out; only a drag down does.
-- **Taps**: a Mini says hi (the city's sheet, `{cd: person, act: hi}`), a Kin is petted,
+- **Taps**: a Mini and you go in and say hi (then the city's sheet, `{cd: person, act: hi}`), a Kin and you go in and pet it,
   elsewhere in a home is who lives there and your own is the Home maker, a landing calls the lift. The names on the
   slabs are real buttons for VoiceOver (`#plates`).
 - **The house in the bar** (`goMine`) goes home from anywhere, and once you are there
