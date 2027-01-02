@@ -7541,7 +7541,7 @@ function drawItem(it, L, beat, glows, glowing) {
   }
   // the Lights department has its lights on, a halo round each
   if (it.kind === 'good' && it.q.S.part === 'lights') {
-    const g = it.q.g, cy = y + (g.at === 'floor' ? Math.min(s.height - 6, Math.max(6, s.height - (g.lamp || s.height * 0.8))) : s.height / 2), h = poolSpr(15, '#ffcf7a');
+    const g = it.q.g, tall = it.q.s.height, cy = y + (s === it.q.s ? 0 : it.q.live.p.y) + (g.at === 'floor' ? Math.min(tall - 6, Math.max(6, tall - (g.lamp || tall * 0.8))) : tall / 2), h = poolSpr(15, '#ffcf7a');
     if (s.glow) ctx.drawImage(s.glow, x, y);
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(h, 0, 0, h.width, h.height, c.x + (g.dx || 0) - 22, Math.round(cy) - 22, 44, 44); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
@@ -10414,7 +10414,7 @@ good('ukes', 'Wall of strings', 'music', 'wall', [60, 4, 42], ['First', 'fab', '
 }, 3), { up: 44 });
 good('marimba', 'Marimba', 'music', 'floor', [54, 12, 38], ['Pipes', 'fab', ''], ['Bars', 'wood', '#a8643c'], (A, B) => E((x, z) => {
   const ax = Math.abs(x), i = Math.floor((x + 24) / 4), X = mod(x + 24, 4); if (ax > 24 && ax < 26 && z > 2 && z < 30) return 'timber@' + (x < 0 ? 3 : 2); if (hyp(ax - 25, z - 1.8) < 1.9) return BLACK + '@' + (z > 2 ? 2 : 1);
-  if (line(x, z, [[-15, 36.6], [-4, 34.8]]) < 0.7 || line(x, z, [[-12, 34.6], [-2, 36.8]]) < 0.7) return 'cream@4'; if (hyp(x + 3.4, z - 34.9) < 1.8 || hyp(x + 1.4, z - 36.4) < 1.6) return RED + '@3';
+  if (!LESS && (line(x, z, [[-15, 36.6], [-4, 34.8]]) < 0.7 || line(x, z, [[-12, 34.6], [-2, 36.8]]) < 0.7)) return 'cream@4'; if (!LESS && (hyp(x + 3.4, z - 34.9) < 1.8 || hyp(x + 1.4, z - 36.4) < 1.6)) return RED + '@3';
   if (ax < 24) { if (z > 29 && z < 32.6 && ![2, 6].includes(mod(i, 7)) && mod(x + 22, 4) < 3) return B + (z > 31.4 ? '@4' : '@2'); if (z > 24 && z < 29) return X < 3 ? B + (z > 27.6 ? '@4' : X > 2 ? '@2' : '@3') : B + '@0'; const len = 24 - 19 + i * 1.15; if (z > len && z < 24 && X < 3) return A + (z < len + 1.2 ? '@1' : X < 1 ? '@4' : X < 2 ? '@3' : '@2'); if (z > 7 && z < 9) return 'timber@2'; } return null;
 }), { low: 1 });
 good('gong', 'Gong', 'music', 'floor', [42, 8, 50], ['Frame', 'fab', '#d8343c'], ['Gong', 'metal', '#d8ac48'], (A, B) => E((x, z) => {
@@ -10995,7 +10995,7 @@ function shopItems(add, vis) {
     const of = q.g.who && home && (q.g.who === 'mini' ? home.mini : home.kin), who = of && q.of !== of && (q.g.who === 'mini' ? of : outKin(of));
     if (who) { q.s = dressed(pieceSpr(newItem(q.k, q.c), SHOP_HUE), q.k, { [q.g.who]: who }); q.of = of; }      // whoever is looking is who is in the picture
     const p = onSt(q.x, q.d), z = q.g.at === 'rug' ? -(q.s.height >> 1) : q.z;
-    if (vis(p.u, p.v, q.s, z)) { add({ kind: 'good', q, s: q.s, u: p.u, v: p.v, z, big: true, lay: q.g.at === 'rug' }); }
+    if (vis(p.u, p.v, q.s, z)) { const s = liveGood(q); add({ kind: 'good', q, s, u: p.u, v: p.v, z, big: true, lay: q.g.at === 'rug' }); }
   }
 }
 const mineHas = (k) => { const R = home && cleanRoom(home.room); return R ? R.items.filter(i => i.k === k).length : 0; };
@@ -11493,6 +11493,20 @@ const dimOf = (s) => { if (s.dim) return s.dim; const c = s.dim = canvasOf(s.wid
 // one layer of what moves, by day or `dark`: in the order things stand, each cut out of what is behind it. After dark what
 // does not shine is under the same dusk and the same lamps as the picture it lies on
 const liveTop = document.createElement('canvas');
+// a gleam that crosses a thing once, on the thing and never its edge
+function gleamOn(g, p, s, q) {
+  if (q >= 1 || !s.alpha) return; const W = s.width, h = s.height, a = s.alpha; g.fillStyle = 'rgba(255,255,255,0.5)';
+  for (let y = 2; y < h - 2; y++) { const x0 = Math.round(q * (W + h * 0.5) - (h - y) * 0.5); for (let x = Math.max(2, x0); x < Math.min(W - 2, x0 + 3); x++) { const n = y * W + x; if (a[n] && a[n - 2] && a[n + 2] && a[n - 2 * W] && a[n + 2 * W]) g.fillRect(p.x + x, p.y + y, 1, 1); } }
+}
+// whoever stands before a mirror, in it: on the glass alone, found once by its colour
+function inMirror(g, p, s, m) {
+  if (!s.pane) {
+    const c = s.pane = canvasOf(s.width, s.height), k = c.getContext('2d'), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data; k.fillStyle = '#fff';
+    for (let y = 0; y < s.height; y++) { let a = -1, b = -1; for (let x = 0; x < s.width; x++) { const n = (y * s.width + x) * 4; if (d[n + 3] && d[n + 2] - d[n] > 24 && d[n + 1] > 150) { if (a < 0) a = x; b = x; } } if (a >= 0) k.fillRect(a, y, b - a + 1, 1); }
+  }
+  const c = canvasOf(s.width, s.height), k = c.getContext('2d'); k.drawImage(m, (s.width >> 1) - m.ax, FOOT - 5 - p.y - m.ay); k.globalCompositeOperation = 'source-atop'; k.fillStyle = 'rgba(190,232,240,0.28)'; k.fillRect(0, 0, c.width, c.height);
+  k.globalCompositeOperation = 'destination-in'; k.drawImage(s.pane, 0, 0); g.drawImage(c, p.x, p.y);
+}
 function livePaint(H, V, list, T, dark, using) {
   const all = V.getContext('2d'); all.clearRect(0, 0, V.width, V.height);
   for (const pass of dark ? [0, 1] : [2]) {
@@ -11504,15 +11518,17 @@ function livePaint(H, V, list, T, dark, using) {
       const TT = T + p.at0, cx = p.x + s.ax, foot = p.y + s.ay, f = p.i.f && !GOODS[p.i.k].flat;
       if (L.sway) {
         const src = pass === 1 ? s.glow : s; if (!src) continue;
-        const n = L.hang ? 4 : 5, h = Math.ceil(s.height / n); for (let b = 0; b < n; b++) { const far = L.hang ? b / (n - 1) : Math.max(0, 1 - b / (n - 2)), dx = Math.round(Math.sin(TT * 0.9 - far * 0.8) * L.sway * far), hh = Math.min(h, s.height - b * h); if (hh > 0) g.drawImage(src, 0, b * h, s.width, hh, p.x + dx, p.y + b * h, s.width, hh); }
+        const n = L.hang ? 4 : 5, h = Math.ceil(s.height / n); for (let b = 0; b < n; b++) { const far = L.hang ? b / (n - 1) : Math.max(0, 1 - b / (n - 2)), dx = Math.round(swayAt(L, TT, far, using === p.i)), hh = Math.min(h, s.height - b * h); if (hh > 0) g.drawImage(src, 0, b * h, s.width, hh, p.x + dx, p.y + b * h, s.width, hh); }
         continue;
       }
       const ink = (hex, shine) => pass === 2 || (shine ? 1 : 0) === pass ? (g.fillStyle = hex, true) : false;
       const P = (x, z, w, h, hex, shine) => { if (ink(hex, shine)) g.fillRect(f ? cx - x - w : cx + x, foot - z, w, h); };
       P.at = (x, y, w, h, hex, shine) => { if (ink(hex, shine)) g.fillRect(p.x + 1 + x, p.y + 1 + y, w, h); };
       P.art = (x, z, rows, inks, shine) => rows.forEach((row, r) => { for (let k = 0; k < row.length; k++) if (row[k] !== '.' && ink(inks[row[k]], shine)) g.fillRect(cx + (f ? -x - rows[0].length : x) + k, foot - z + r, 1, 1); });
-      P.face = (m) => { if (pass !== 1) framed(g, m, p, s); }; P.dim = () => { if (pass !== 1) g.drawImage(dimOf(s), p.x, p.y); };
-      P.who = H.who; P.mist = H.mist; P.on = using === p.i; L.draw(P, TT, p.i, p.c, p.d);
+      P.face = (m) => { if (pass !== 1) framed(g, m, p, s, GOODS[p.i.k].spots); }; P.dim = () => { if (pass !== 1) g.drawImage(dimOf(s), p.x, p.y); };
+      P.who = H.who; P.mist = H.mist; P.dark = dark; P.on = using === p.i ? H.useT || 0.01 : 0; P.kin = H.kinAt && H.kinAt.i === p.i ? H.kinAt.t || 0.01 : 0; P.bump = P.kin ? H.kinAt.bump : null;
+      P.gleam = (TT, every) => { if (pass !== 1) gleamOn(g, p, s, mod(TT, every) / 0.9); }; P.glass = (m) => { if (pass !== 1) inMirror(g, p, s, m); };
+      L.draw(P, TT, p.i, p.c, p.d);
     }
     if (pass === 0) duskOver(g, H); if (top) all.drawImage(top, 0, 0);
   }
@@ -11553,6 +11569,392 @@ const USES = {
   bonsai: ['up', 9, 'sun'], lemon: ['up', 9, 'sun'], paradise: ['up', 10, 'sun'], bust: ['up', 10, 'dots'], leopard: ['up', 11, 'heart'], flamingo: ['up', 10, 'heart'],
 };
 const ACTIVE = new Set(['piano', 'guitar', 'arcade', 'stove', 'counter', 'desk', 'studio', 'sewing', 'loom', 'easel', 'grand', 'synth', 'drums', 'pinball', 'stream', 'longkit', 'pizza', 'espresso']);   // hands at it
+/* ════ EVERYTHING IN A HOME IS USED, AND STIRS (2027-01-01, Zoe: "add microanimations for everything, especially kin using kin
+   stuff and minis using their stuff") ═════════════════════════════════════════════════════════════════════════════════════
+   Three tables and what reads them. `SITS` is how high each seat is and where along it somebody fits; `USES` what a Mini
+   does with a thing, its fourth word one of `HOW`, a few lines that give a pose, a place and what is in their hands for a
+   moment of it; `KIN_USES` where a Kin goes and what it does there, one of `KIN_HOW`. And a row in `LIVES` for the rest.
+   Who is ON something is lifted to it with a hop (`A.on`, `F.use`); who is IN something has its front laid over them
+   again (`frontOf`), cut from the home's own picture. Nobody needs any of it: there is nothing to fill, nothing to keep
+   up. Under Reduce Motion nobody goes anywhere, as before. To add a thing: give it a row in one of the three —— */
+
+// HOW HIGH A SEAT IS, and where along it: a number faces you, [x, 'right'] is side on
+const SITS = {
+  bed: [15, 0], iron: [15, 0], tuft: [15, 0], canopy: [15, 0], cane: [15, 0], shelfbed: [15, 0], futon: [11, -9, 9], shellbed: [15, 0], cloudbed: [15, 0], moonbed: [15, 0], prairiebed: [15, 0], ringbed: [15, 0], podbed: [15, 0],
+  sofa: [12, -11, 11], channel: [11, -12, 12], chair: [11, 0], wing: [15, 0], bean: [12, 0], egg: [18, 0], bench: [15, -11, 11], pouf: [12, 0], cushions: [12, -8], hammock: [12, 0], lounger: [12, [-3, 'left']],
+  plychair: [15, 0], tube: [13, 0], canti: [16, 0], cube: [12, 0], heart: [20, 0], bubble: [14, 0], butterfly: [15, 0], sling: [15, 0], wishbone: [15, 0], dots: [14, -15, 1, 16], pillows: [12, -19, 0, 19], lips: [13, -13, 13],
+  redblue: [14, 0], hillhouse: [17, 0], barrel: [14, 0], origami: [15, 0], proust: [16, 0], hand: [18, 0], bigrass: [12, -8, 8], peacock: [19, 0], swing: [8, 0], daybed: [15, -12, 8],
+  rocker: [15, [1, 'right']], eames: [17, [-9, 'right']], shellrock: [15, [0, 'right']], pavilion: [15, [0, 'right']], chaise: [12, [-5, 'right']], ess: [18, [2, 'right']], zigzag: [18, [1, 'right']], card: [17, [0, 'right']],
+  bistro: [13, [-15, 'right'], [15, 'left']], tulip: [15, [-22, 'right'], [22, 'left']], chess: [16, [-19, 'right'], [19, 'left']],
+};
+for (const k of Object.keys(SITS)) USES[k] = ['down', 0, 'heart', 'sit'];
+// WHAT ELSE THERE IS TO DO
+Object.assign(USES, {
+  rocker: ['down', 0, 'heart', 'rock'], shellrock: ['down', 0, 'heart', 'rock'], swing: ['down', 0, 'heart', 'sway'], bubble: ['down', 0, 'heart', 'sway'], chess: ['down', 0, 'dots', 'game'],
+  tub: ['down', 0, 'heart', 'soak'], sauna: ['down', 10, 'sun', 'sauna'], booth: ['down', -10, 'sparkle', 'booth'], spin: ['right', -3, 'sparkle', 'ride'], rower: ['right', -10, 'sparkle', 'row'], moped: ['right', -14, 'note', 'moped'], wheel: ['right', -15, 'sparkle', 'pot'],
+  weights: ['down', 0, 'sparkle', 'lift'], climb: ['up', 0, 'sparkle', 'climb'], bag: ['right', -17, 'sparkle', 'punch'], barre: ['up', -12, 'sparkle', 'barre'], 'r.mat': ['down', 0, 'sun', 'yoga'],
+  darts: ['up', -25, 'sparkle', 'throw'], hoop: ['up', -27, 'sparkle', 'throw'], putt: ['right', -21, 'sparkle', 'putt'], gong: ['right', -23, 'note', 'strike'],
+  jukebox: ['down', 0, 'note', 'dance'], decks: ['up', 0, 'note', 'dj'], boombox: ['down', -2, 'note', 'dance'], records: ['down', 12, 'note', 'dance'], disco: ['down', 0, 'note', 'dance'], hifi: ['down', 0, 'note', 'dance'],
+  mic: ['down', 9, 'note', 'sing'], karaoke: ['down', 22, 'note', 'sing'], cello: ['down', 14, 'note', 'strum'], harp: ['left', 17, 'note', 'strum'], ukes: ['down', 10, 'note', 'uke'], amp: ['down', 12, 'note', 'strum'], guitar: ['down', 13, 'note', 'strum'], marimba: ['up', 0, 'note'],
+  foosball: ['up', -8, 'sparkle'], pingpong: ['up', -20, 'sparkle', 'bat'], pool: ['up', -12, 'dots'], battle: ['up', -6, 'sparkle'], quest: ['up', -4, 'sparkle'], cards: ['up', 0, 'dots'], mahjong: ['up', 0, 'dots'], jigsaw: ['up', 8, 'sun'], tarot: ['up', 0, 'sparkle'], cinema: ['up', 0, 'heart'], games: ['up', 0, 'dots'],
+  coffee: ['down', 0, 'sun', 'sip'], espresso: ['down', -6, 'sun', 'sip'], pour: ['down', 4, 'sun', 'sip'], cart: ['down', 8, 'sun', 'sip'], bar: ['down', -1, 'sun', 'sip'], round: ['down', 14, 'sun', 'sip'], glass: ['down', 10, 'sun', 'sip'],
+  baking: ['up', -15, 'heart'], jars: ['up', 0, 'sun'], potting: ['up', 0, 'sun'], bench2: ['up', 0, 'sparkle'], writing: ['up', -3, 'dots'], printer: ['up', 10, 'sparkle'], crystals: ['up', 9, 'sparkle'], ship: ['up', 6, 'sparkle'], camera: ['right', -15, 'sparkle', 'snap'], starmap: ['up', 0, 'sparkle'], darkline: ['up', 0, 'sparkle'], potshelf: ['up', 0, 'heart'], dress: ['up', 12, 'sparkle'], knit: ['down', 0, 'heart', 'knit'], bike: ['up', -15, 'sun'], kayak: ['up', 0, 'sun'],
+  fridge: ['up', 15, 'heart', 'fetch'], wardrobe: ['up', -9, 'sparkle', 'fetch'], dresser: ['up', 0, 'dots'], terra: ['up', 11, 'sun'], credenza: ['up', -8, 'dots'], coil: ['up', 0, 'dots', 'read'], shelf: ['up', 0, 'dots', 'read'], ladder: ['up', 0, 'dots', 'read'], cubes: ['up', 0, 'dots', 'read'], totem: ['up', 0, 'dots', 'read'], strapped: ['up', 0, 'dots', 'read'], panels: ['up', 0, 'dots', 'read'], strings: ['up', 0, 'dots', 'read'], bookpile: ['down', 15, 'dots', 'read'], wavy: ['up', 0, 'dots', 'read'],
+  mirror: ['up', -12, 'sparkle', 'preen'], wavymirror: ['up', -14, 'sparkle', 'preen'], puddle: ['up', -15, 'sparkle', 'preen'], 'a.eye': ['up', 0, 'dots'], 'a.swirl': ['up', 0, 'heart'], 'a.wave': ['up', 0, 'heart'], 'a.moon': ['up', 0, 'heart'], 'a.boat': ['up', 0, 'heart'], popart: ['up', 0, 'sparkle'], portrait: ['up', 0, 'heart'], kinpic: ['up', 0, 'heart'],
+  ...Object.fromEntries(['monstera', 'palm', 'tree', 'herbs', 'planter', 'bonsai', 'lemon', 'paradise', 'snake', 'cactus', 'stand', 'cloudtree', 'headpot', 'bullet', 'column'].map(k => [k, ['right', 0, 'sun', 'water']])),
+});
+['marimba', 'foosball', 'battle', 'writing', 'baking', 'potting', 'bench2', 'cards', 'mahjong', 'jigsaw', 'printer', 'bike', 'dress'].forEach(k => ACTIVE.add(k));
+const SITTING = new Set(['sit', 'rock', 'sway', 'game', 'moped', 'pot', 'row']), NO_CHAIR = new Set(['ride', 'row', 'moped', 'climb', 'booth', 'sauna', 'pot']);
+// the middle of a thing, across from the left wall, as it was drawn
+const midOf = (A, i) => { const p = putOf(A.H, i); return p ? p.x + p.s.ax - A.H.Z.ox : -99; };
+const usesIt = (i) => { if (!Object.hasOwn(USES, i.k)) return false; const at = GOODS[i.k].at; return at !== 'floor' || i.y <= LANE || Object.hasOwn(SITS, i.k); };
+// how long they stay with it
+const stayFor = (how) => how === 'sit' || how === 'rock' || how === 'sway' || how === 'soak' || how === 'game' ? 9 + Math.random() * 9 : how ? 7 + Math.random() * 6 : 5 + Math.random() * 5;
+// over to a thing: where they will stand, or which place on it is theirs. Somebody in a wheelchair pulls up beside a seat
+function goTo(A, i, iw) {
+  const U = USES[i.k], how = U[3], S = SITS[i.k], f = i.f ? -1 : 1, mid = midOf(A, i), half = GOODS[i.k].w / 2 ; let dx = U[1], side = U[0], z = 0;
+  const wheels = A.act.chair;
+  if (wheels && NO_CHAIR.has(how)) return false;
+  if (S && wheels) { dx = (half + 10) * (mid > iw / 2 ? -f : f); side = 'down'; }
+  else if (S) { const q = S[1 + Math.floor(Math.random() * (S.length - 1))]; z = S[0]; [dx, side] = Array.isArray(q) ? q : [q, 'down']; }
+  else if (how === 'water') dx = -Math.min(17, half + 3);
+  let x = mid + dx * f; const lo = A.lo || 13, hi = A.hi || iw - 13;
+  // (no room that side of a plant or a picture: the other)
+  if ((x < lo || x > hi) && !S && dx && how !== 'booth' && how !== 'sauna') { x = mid - dx * f; side = side === 'right' ? 'left' : side === 'left' ? 'right' : side; }
+  if (x < lo || x > hi) return false;
+  if (f < 0 && side !== 'up' && side !== 'down' && x === mid + dx * f) side = side === 'right' ? 'left' : 'right';
+  A.go = i; A.tx = x; A.plan = { how: S && wheels ? 'beside' : how, side, z, bit: ['read', 'sip', 'hum', '', ''][Math.floor(Math.random() * 5)] };
+  return true;
+}
+/* WHAT A MOMENT OF IT LOOKS LIKE. `T` is seconds since they began, `n` a clock to step by. What comes back: the pose's base
+   and what is added to it, the way they face, `up` and `dx` in pixels, `prop` what they hold, `z` where the thing holds
+   them, and `keep` the part of it that is before them */
+const beatOf = (T, n) => Math.floor(T * n);
+const HOW = {
+  sit: (q) => q.bit === 'read' ? { base: 'sit', mods: ['down'], prop: 'book' } : q.bit === 'sip' ? HOW.sip(q, 'sit') : q.bit === 'hum' ? { base: 'sit', mods: mod(q.T, 5) < 2.6 ? ['happy'] : [], dx: 0, prop: 'hum' } : { base: 'sit' },
+  beside: (q) => q.bit === 'read' ? { base: 'stand', mods: ['down'], prop: 'book' } : { base: 'stand' },
+  rock: (q) => ({ base: 'sit', mods: mod(q.T, 6) < 2 ? ['happy'] : [], dx: Math.round(Math.sin(q.T * 2.2) * 1.2), up: Math.sin(q.T * 2.2) > 0.5 ? 1 : 0 }),
+  sway: (q) => ({ base: 'sit', mods: mod(q.T, 5) < 3 ? ['happy'] : [], with: true }),
+  game: (q) => ({ base: 'sit', mods: mod(q.T, 3.4) < 0.5 ? ['hi'] : mod(q.T, 3.4) < 1 ? ['lift'] : ['down'] }),
+  soak: (q) => ({ base: 'sit', mods: ['out', mod(q.T, 7) < 3.4 ? 'blink' : mod(q.T, 7) < 5 ? 'happy' : ''], up: Math.round(Math.sin(q.T * 1.4) * 0.8), z: 17, keep: TUB_RIM }),
+  sauna: (q) => ({ base: 'sit', mods: [mod(q.T, 5) < 3 ? 'blink' : ''], z: 22, keep: SAUNA_GLASS }),
+  booth: (q) => ({ base: beatOf(q.T, 0.9) % 2 ? 'sit' : 'sit', mods: ['happy'], z: 15, keep: BOOTH_GAP, hide: true }),
+  ride: (q) => ({ base: 'walk' + beatOf(q.T, 5.5) % 2, mods: ['lift'], z: 15 + (beatOf(q.T, 5.5) % 2) }),
+  row: (q) => { const s = Math.sin(q.T * 2.4); return { base: 'sit', mods: s > 0.1 ? ['lift'] : [], dx: Math.round(s * -6), z: 12 }; },
+  moped: (q) => ({ base: 'sit', mods: ['lift', 'happy'], z: 27 + (beatOf(q.T, 9) % 3 ? 0 : 1) }),
+  pot: (q) => ({ base: 'sit', mods: beatOf(q.T, 2.2) % 2 ? ['lift', 'down'] : ['down'], z: 18 }),
+  lift: (q) => { const s = mod(q.T, 2.2); return s > 0.9 && s < 1.75 ? { base: 'stretch', mods: ['happy'], prop: 'bar', at: 46 } : { base: 'stand', mods: s < 0.9 && s > 0.6 ? ['squash'] : [], prop: 'bar', at: s > 0.75 && s < 0.9 ? 31 : 25 }; },
+  climb: (q) => { const c = mod(q.T, 11), up = c < 5 ? c / 5 : c < 7 ? 1 : c < 9 ? 1 - (c - 7) / 2 : 0, n = Math.floor(up * 8), s = c >= 5 && c < 7; return { base: 'walk' + n % 2, mods: s ? ['hi'] : [n % 2 ? 'hi' : 'lift'], flip: n % 2 > 0 && !s, up: n * 3 + 2 * Math.min(1, up * 8), high: true }; },
+  punch: (q) => { const n = beatOf(q.T, 4.5) % 9, hit = n === 1 || n === 3 || n === 4 || n === 6; return { base: n % 2 ? 'walk0' : 'stand', mods: hit ? ['lift'] : [], dx: hit ? 3 : 0, up: !hit && n % 3 === 2 ? 1 : 0 }; },
+  barre: (q) => { const n = mod(q.T, 5); return n < 1.6 ? { base: 'walk0', mods: ['hi'] } : n < 2.1 ? { base: 'stand', mods: ['squash'] } : n < 3.7 ? { base: 'walk1', mods: ['hi'], up: 1 } : { base: 'stretch', mods: [] }; },
+  yoga: (q) => { const n = mod(q.T, 12); return n < 2.6 ? { base: 'stretch', mods: ['up'] } : n < 5.2 ? { base: 'walk1', mods: ['hi', 'blink'] } : n < 6 ? { base: 'stand', mods: ['squash'] } : { base: 'sit', mods: n < 11 ? ['blink'] : ['happy'] }; },
+  throw: (q) => { const n = mod(q.T, 2.2); return { base: 'stand', mods: n < 0.5 ? ['lift'] : n < 1 ? ['hi'] : [], up: n > 0.46 && n < 0.66 ? 1 : 0, face: n > 1.5 && beatOf(q.T, 1 / 2.2) % 3 === 2 ? 'down' : 'up', glad: 1 }; },
+  putt: (q) => { const n = mod(q.T, 3.4); return { base: n < 0.5 ? 'walk0' : 'stand', mods: n < 0.5 ? ['lift'] : n > 2.2 ? ['hi', 'happy'] : ['down'], up: n > 2.2 && beatOf(q.T, 6) % 2 ? 1 : 0 }; },
+  strike: (q) => { const n = mod(q.T, 3); return { base: 'stand', mods: n < 0.35 ? ['hi'] : n < 0.7 ? ['lift'] : ['blink'], dx: n > 0.3 && n < 0.6 ? 2 : 0 }; },
+  dance: (q) => { const n = beatOf(q.T, 3.8) % 16, s = n % 4; return { base: s % 2 ? 'walk' + (n >> 1) % 2 : 'stand', mods: ['happy', n < 8 ? (s < 2 ? 'hi' : 'lift') : s % 2 ? 'hi' : ''], face: n < 8 ? 'down' : n < 12 ? 'right' : 'left', dx: [0, 1, 0, -1][s] * 2, up: s % 2 }; },
+  dj: (q) => { const n = beatOf(q.T, 3.8) % 16; return n < 10 ? { base: 'stand', mods: [n % 2 ? 'lift' : 'squash'] } : { base: 'stand', face: 'down', mods: ['happy', n % 2 ? 'hi' : 'hi', n % 2 ? 'sway' : ''], up: n % 2 }; },
+  sing: (q) => { const n = beatOf(q.T, 5); return { base: 'stand', mods: ['lift', n % 3 ? 'talk' : '', mod(q.T, 4) > 2.6 ? 'happy' : ''], dx: Math.round(Math.sin(q.T * 2.4)), prop: 'mic' }; },
+  strum: (q) => ({ base: 'stand', mods: [beatOf(q.T, 3) % 2 ? 'lift' : '', mod(q.T, 5) < 3 ? 'blink' : 'happy'], up: beatOf(q.T, 1.5) % 2 }),
+  uke: (q) => ({ base: 'stand', mods: [mod(q.T, 5) < 2.4 ? 'happy' : ''], up: beatOf(q.T, 2) % 2, prop: 'uke' }),
+  bat: (q) => { const n = mod(q.T, 1.2); return { base: 'stand', mods: n < 0.25 ? ['hi'] : ['lift'], dx: Math.round(Math.sin(q.T * 2.1) * 2) }; },
+  sip: (q, base = 'stand') => { const n = mod(q.T, 4); return { base, mods: n > 1 && n < 2.2 ? ['lift', 'blink'] : n >= 2.2 && n < 2.9 ? ['happy'] : [], prop: n > 0.9 && n < 2.3 ? 'mugup' : 'mug' }; },
+  read: (q) => q.T < 1.3 && q.i.k !== 'bookpile' ? { base: 'stand', mods: ['lift'] } : { base: 'stand', face: 'down', mods: ['down'], prop: 'book' },
+  fetch: (q) => ({ base: 'stand', mods: beatOf(q.T, 1.6) % 2 ? ['lift'] : [] }),
+  knit: (q) => ({ base: 'stand', mods: ['down'], prop: 'knit' }),
+  snap: (q) => ({ base: 'stand', mods: mod(q.T, 2.8) < 1 ? ['lift', 'blink'] : mod(q.T, 2.8) > 2 ? ['happy'] : ['lift'] }),
+  water: (q) => ({ base: 'stand', mods: [mod(q.T, 4) < 2.8 ? 'down' : 'happy'], prop: 'can' }),
+  preen: (q) => ({ base: 'stand', mods: mod(q.T, 2.4) < 1.2 ? ['lift'] : mod(q.T, 2.4) < 1.5 ? ['hi'] : [] }),
+};
+// what is before somebody who is in a thing: across from its middle, up from its foot
+const TUB_RIM = (x, z) => z < 22.6 - Math.sqrt(Math.max(0, 1 - (x / 24.6) ** 2)) * 1.6, SAUNA_GLASS = (x, z) => !(x > -2 && x < 24 && z > 6 && z < 53), BOOTH_GAP = (x, z) => !(x > -18 && x < -2.4 && z < 17 && z > 2);
+
+/* THE FRONT OF A THING, to lay over whoever is in it: the home's own picture of it, by day and after dark, where `keep`
+   says and the thing itself is. Made once and kept with where it stands */
+function frontOf(H, p, keep) {
+  p.front ||= new Map(); let q = p.front.get(keep); if (q) return q;
+  const s = p.s, W = s.width, h = s.height, f = p.i.f ? -1 : 1, m = canvasOf(W, h), g = m.getContext('2d'); g.drawImage(s, 0, 0);
+  for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) if (!keep((x + 0.5 - s.ax) * f, s.ay - y - 0.5)) g.clearRect(x, y, 1, 1);
+  const near = p.at === 'floor' && p.i.y > LANE, cut = (from) => { const c = canvasOf(W, h), k = c.getContext('2d'); k.drawImage(from, -p.x, -p.y); k.globalCompositeOperation = 'destination-in'; k.drawImage(m, 0, 0); return c; };
+  p.front.set(keep, q = { c: cut(near ? H.f : H.c), lit: cut(near ? H.flit : H.lit) }); return q;
+}
+const putOf = (H, i) => H && i ? H.put.find(p => p.i === i) : null;
+function layFront(H, p, keep, x0, y, al, lit) {
+  if (!keep || !p) return; const q = frontOf(H, p, keep), a = ctx.globalAlpha;
+  ctx.globalAlpha = al; ctx.drawImage(q.c, x0 + p.x, y + p.y); if (lit > 0.02) { ctx.globalAlpha = lit * al; ctx.drawImage(q.lit, x0 + p.x, y + p.y); } ctx.globalAlpha = a;
+}
+// what stands nearer still than a thing somebody is on, over them
+const ALL_OF = () => true;
+function layBefore(H, p, x0, y, al, lit) { for (const q of H.put) if (q.at === 'floor' && q.i.y > p.i.y && q.x < p.x + p.w && q.x + q.w > p.x) layFront(H, q, ALL_OF, x0, y, al, lit); }
+// up onto it with a hop and down again the same way, before they go anywhere
+const hopOn = (q) => 1 - (1 - q) ** 2;
+function stepUse(A, dt) {
+  const at = A.using && A.seat;
+  if (A.using) A.useT = (A.useT || 0) + dt;
+  A.on = Math.max(0, Math.min(1, (A.on || 0) + (at ? dt : -dt) * 3.6));
+  if (!A.using && A.on <= 0) A.seat = null;
+}
+function beginUse(A) { const U = USES[A.using.k]; A.useT = 0; A.seat = { i: A.using, ...(A.plan || { how: U[3], side: U[0], z: 0 }) }; A.plan = null; A.face = A.seat.side; A.wait = stayFor(A.seat.how); }
+const leaveUse = (A) => { A.go = A.using = A.seat = A.plan = null; A.on = 0; };
+// how somebody stands just now: their pose, where, and what they hold
+function miniNow(A, T) {
+  const S = A.seat, H = A.H, p = S && putOf(H, S.i), a = A.act; A.look = null;
+  if (!S || !p || !S.how || !HOW[S.how]) return { ...poseOf(A.face, A.moving, A.step, a, T), up: 0, dx: 0 };
+  const q = HOW[S.how]({ T: A.useT || 0, i: S.i, bit: S.bit }), busy = a.wave > 0, want = q.face || S.side, face = busy && want === 'up' ? 'down' : want, e = hopOn(A.on);
+  const z = q.z || S.z, onIt = z > 0 || q.high, sat = onIt ? e > 0.55 : A.using, P = poseOf(face, false, 0, a, T);
+  let pose = P.pose; if (sat) { const extra = (q.mods || []).filter(m => m && !(busy && (m === 'hi' || m === 'lift' || m === 'sway' || m === 'blink'))); pose = [q.base, ...P.pose.split('+').slice(1).filter(m => m !== 'breathe' || !extra.includes('squash')), ...extra.filter(m => !P.pose.includes(m))].join('+'); if (extra.includes('happy') || extra.includes('blink')) pose = pose.replace(/\+(look|lookL|down|up)(?=\+|$)/g, ''); }
+  // where the thing holds them: its foot, its height, and a hop on the way
+  const lift = onIt && z > 0 ? FOOT - (p.y + p.s.ay) + Math.max(0, z - 9) : p.at === 'rug' ? -Math.max(0, Math.min(6, LINE + p.i.y + 2 - FOOT)) : 0;
+  let dx = sat ? (q.dx || 0) * (face === 'left' ? -1 : 1) : 0;
+  if (q.with && sat) { const L = lifeOf(S.i.k); if (L && L.sway) dx += Math.round(swayAt(L, T + hash(S.i.x, S.i.y, 998) * 60, 1, true)); }
+  const arc = onIt && A.on < 1 && A.on > 0 ? Math.round(Math.sin(A.on * Math.PI) * 6) : 0;
+  return A.look = { pose, flip: q.flip !== undefined ? q.flip : P.flip, up: Math.round(lift * e) + arc + (sat ? q.up || 0 : 0), dx, prop: sat && !busy ? q.prop : null, at: q.at, keep: sat || q.hide ? q.keep : null, p, near: p.at === 'floor' && p.i.y > LANE, air: onIt && A.on > 0.1, sit: pose.startsWith('sit') || a.chair, T: A.useT || 0, hue: hueOf(A.r), skin: look(A.mini).skin };
+}
+// how far a hanging or potted thing leans, `far` from where it is held; somebody at it, it goes further
+const swayAt = (L, T, far, on) => Math.sin(T * (on && L.more ? 2.1 : 0.9) - far * 0.8) * L.sway * (on && L.more || 1) * far;
+/* IN THEIR HANDS: a few pixels over them, across from their middle and up from their feet, over the hand that holds it */
+const PROPS = {
+  book(R, q) { const z = q.sit ? 18 : 24, n = mod(q.T, 2.7); R(-7, z + 1, 14, 9, KIN_EDGE); R(-6, z, 12, 7, ramp(q.hue, 2)); R(-5, z + 1, 5, 7, '#fbf7ec'); R(0, z + 1, 5, 7, '#f1e9d6'); for (let k = 0; k < 3; k++) { R(-4, z - 1 - k * 2, 3, 1, '#b9ae98'); R(1, z - 1 - k * 2, 3, 1, '#b9ae98'); } if (n < 0.34) { const w = Math.round(4 - n * 22); w >= 0 ? R(0, z + 2, w + 1, 7, '#ffffff') : R(w, z + 2, -w, 7, '#ffffff'); } R(-8, z - 4, 2, 3, q.skin); R(6, z - 4, 2, 3, q.skin); },
+  mug(R, q) { const z = q.sit ? 15 : 22; R(3, z + 1, 7, 7, KIN_EDGE); R(4, z, 4, 5, '#fbfbf8'); R(4, z, 4, 1, '#7a4a2a'); R(8, z - 1, 1, 3, '#fbfbf8'); R(4, z - 3, 4, 1, ramp(q.hue, 3)); R(3, z - 3, 2, 2, q.skin); for (let k = 0; k < 2; k++) { const s = mod(q.T * 0.6 + k / 2, 1); R(5 + k + Math.round(Math.sin(s * 6 + k)), z + 2 + Math.round(s * 7), 1, 1, `rgba(255,255,255,${(0.8 * (1 - s)).toFixed(2)})`); } },
+  mugup(R, q) { const z = q.sit ? 23 : 31; R(0, z + 1, 7, 6, KIN_EDGE); R(1, z, 4, 4, '#fbfbf8'); R(5, z - 1, 1, 2, '#fbfbf8'); R(1, z - 2, 4, 1, ramp(q.hue, 3)); R(5, z - 3, 2, 2, q.skin); },
+  bar(R, q) { const z = q.at; R(-15, z, 30, 1, '#c9d2d6'); R(-15, z - 1, 30, 1, '#6d777d'); for (const s of [-1, 1]) { const x = s < 0 ? -18 : 14; R(x - 1, z + 5, 6, 12, KIN_EDGE); R(x, z + 4, 2, 10, ramp(q.hue, 3)); R(x + 2, z + 4, 2, 10, ramp(q.hue, 1)); } for (const x of [-9, 7]) R(x, z + 1, 2, 3, q.skin); },
+  mic(R) { R(5, 32, 4, 4, KIN_EDGE); R(6, 31, 2, 2, '#c9d2d6'); R(6, 29, 2, 4, '#33383d'); },
+  uke(R, q) { const s = beatOf(q.T, 4) % 2; R(-9, 25, 11, 10, KIN_EDGE); R(-8, 24, 9, 8, ramp(q.hue, 2)); R(-7, 24, 6, 1, ramp(q.hue, 4)); R(-5, 21, 3, 3, KIN_EDGE); R(1, 25, 9, 4, KIN_EDGE); R(1, 24, 8, 2, '#a37a4e'); R(9, 26, 3, 5, KIN_EDGE); R(9, 25, 2, 3, '#7d5233'); R(-6, 22 - s * 2, 2, 2, q.skin); R(7, 23, 2, 2, q.skin); },
+  knit(R, q) { const s = beatOf(q.T, 3.4) % 2, w = 5 + Math.min(5, Math.floor(q.T / 2)); R(-6, 20, 12, w + 2, KIN_EDGE); for (let k = 0; k < w; k++) R(-5, 19 - k, 10, 1, ramp(q.hue, k % 4 < 2 ? 4 : 2)); R(-9 + s, 24 - s, 1, 2, '#d8ac48'); R(-8 + s, 22 - s, 4, 1, '#d8ac48'); R(8 - s, 23 + s, 1, 2, '#d8ac48'); R(4 - s, 21 + s, 4, 1, '#d8ac48'); R(-8, 19, 2, 2, q.skin); R(6, 19, 2, 2, q.skin); },
+  can(R, q) { const s = mod(q.T, 4) < 2.8 ? 1 : 0, B = '#c9d2d6'; R(6, 25, 9, 9, KIN_EDGE); R(7, 24, 7, 7, B); R(7, 24, 2, 7, '#f1f5f6'); R(7, 21, 7, 2, ramp(q.hue, 2)); R(7, 29, 7, 2, KIN_EDGE); R(8, 30, 5, 1, KIN_EDGE); R(8, 29, 5, 1, B); R(14, 24 - s * 2, 4, 4, KIN_EDGE); R(17, 25 - s * 3, 4, 5, KIN_EDGE); R(14, 23 - s * 2, 3, 2, B); R(17, 24 - s * 3, 3, 3, '#f1f5f6'); R(5, 24, 2, 3, q.skin); if (s) for (let k = 0; k < 5; k++) { const e = mod(q.T * 1.7 + k / 5, 1); R(18 + k % 3 + Math.round(e * 2), Math.round(17 - e * 14), 1, 2, k % 2 ? '#5fb8dc' : '#d6f3fb'); } },
+  hum() {},
+};
+// somebody, wherever they are: on the floor with a shadow, or up on a thing with none, its front laid over them again
+function drawMiniNow(q, s, x, foot, mine) {
+  if (q.air) ctx.drawImage(s, x - s.ax, foot - s.ay); else drawMiniAt(s, x, foot, mine);
+  const fn = q.prop && PROPS[q.prop]; if (!fn) return;
+  const R = (u, z, w, h, hex) => { ctx.fillStyle = hex; ctx.fillRect(q.flip ? x - u - w : x + u, foot - z, w, h); };
+  fn(R, q);
+}
+
+/* —— A KIN AND ITS THINGS. `at` is where it goes, in order, across from the middle of the thing and up from its foot, each a
+   hop from the last; `w` and `h` the biggest Kin that fits; `keep` what is before it; `how` what it does there. A thing
+   with `by` is done from beside it, on the floor, and is for any Kin there is room for. —— */
+const inHole = (cx, cz, rx, rz) => (x, z) => hyp((x - cx) / rx, (z - cz) / rz) > 1, inDoor = (cx, hw, top, arch = hw) => (x, z) => !(Math.abs(x - cx) < hw && z > 0 && z < top - arch + Math.sqrt(Math.max(0, arch * arch - (x - cx) ** 2)));
+const KIN_USES = {
+  kinbed: { how: 'nap', at: [[0, 3]], w: 30, h: 26, keep: (x, z) => z < 5.6 }, kinlounge: { how: 'nap', at: [[3, 9]], w: 30, h: 26 }, kinsofa: { how: 'lounge', at: [[0, 9]], w: 30, h: 26 }, kinhamm: { how: 'hang', at: [[0, 8]], w: 26, h: 24, keep: (x, z) => z < 7.4 + Math.abs(x) * 0.1 && Math.abs(x) < 15 && z > 4.6 },
+  kinbunk: { how: 'nap', pick: [[[-3, 11]], [[-3, 11], [-3, 27]], [[-3, 11], [-3, 27], [-3, 43]]], w: 28, h: 30, lie: 16 },
+  kinhut: { how: 'peek', at: [[0, -3]], w: 24, h: 24, keep: inDoor(0, 6.4, 16), box: [-7, 7, 0, 17] }, kintent: { how: 'peek', at: [[0, 1]], w: 24, h: 26, keep: (x, z) => !(z > 3 && Math.abs(x) < (26 - z) * 0.34), box: [-9, 9, 2, 27] }, kinpod: { how: 'peek', at: [[0, 11]], w: 24, h: 24, keep: inHole(0, 20, 10.6, 10.6), box: [-11, 11, 9, 31] }, kincastle: { how: 'peek', at: [[0, -3]], w: 24, h: 24, keep: inDoor(0, 5.2, 15), box: [-6, 6, 0, 16] }, kinmush: { how: 'peek', at: [[-1, -4]], w: 24, h: 24, keep: inDoor(-1, 4.4, 13), box: [-6, 4, 0, 14] },
+  kinwheel: { how: 'run', at: [[0, 8]], w: 26, h: 26 }, kinpool: { how: 'splash', at: [[-4, 5]], w: 28, h: 26, keep: (x, z) => z < 10.6 }, kintunnel: { how: 'tunnel', room: [-22, 40], at: [[-22, 0]], w: 26, h: 22, keep: (x, z) => hyp((x + 15) / 8.4, (z - 10) / 9.6) > 1 },
+  kintree: { how: 'perch', pick: [[[6, 22]], [[6, 22], [-6, 38]], [[6, 22], [-6, 38], [4, 54]]], w: 24, h: 26 }, kinperch: { how: 'perch', pick: [[[-17, 29]], [[17, 42]], [[-17, 29], [17, 42]]], w: 24, h: 26, wing: true }, kinsteps: { how: 'den', at: [[-20, 9], [1, 19], [21, 27], [15, 37]], w: 22, h: 22, keep: inHole(15, 44, 6.4, 6.4), box: [8, 22, 37, 51] },
+  kinbowls: { how: 'eat', by: 23 }, kinfount: { how: 'drink', by: 21 }, kincactus: { how: 'scratch', by: 20 }, kinrocket: { how: 'scratch', by: 20 }, kinyarn: { how: 'bat', by: 24 }, toys: { how: 'bat', by: 20 },
+};
+// (up on a seat beside its Mini, and flat out on a rug: a Kin has the run of the place)
+const KIN_RUG = { how: 'flop', at: [[0, 0]], w: 60, h: 60, flat: true };
+const kinWingPose = (F) => kinEight(F.k) ? 's-beat' + Math.floor(F.swimT * kinWingRate(F.k)) % KIN_BEATS : 's-fly' + (kinSculpted(F.k) ? Math.floor(F.swimT * 11) % DINO_FLY : Math.floor(F.swimT * 9) % 2);
+const KIN_HOW = {
+  nap: (F, M, T) => F.plan === 'float' ? { pose: T < 1.2 ? 's-swim0+blink' : 's-sleep', say: 'z' } : T < 0.9 ? { pose: 's-stand+blink' } : T < 2.6 ? { pose: 's-lie' + (mod(T, 1) < 0.2 ? '+blink' : '') } : { pose: 's-sleep+sleep', say: 'z' },
+  hang: (F, M, T) => ({ ...KIN_HOW.nap(F, M, T), dx: Math.round(Math.sin(T * 1.5) * 1.4) }),
+  lounge: (F, M, T) => T < 4 ? { pose: fsit(F, T, mod(T, 2.4) < 1) } : KIN_HOW.nap(F, M, T - 4),
+  peek: (F, M, T) => { const n = mod(T, 4.6), away = n > 3.5 && n < 4.2; return { pose: fsit(F, T, n > 4.2 || n < 1), up: away ? -Math.round(Math.sin((n - 3.5) / 0.7 * Math.PI) * 9) : 0 }; },
+  den: (F, M, T) => KIN_HOW.peek(F, M, T),
+  perch: (F, M, T) => T < 1 ? { pose: fsit(F, T, true) } : mod(T, 7) < 4.6 ? { pose: fsit(F, T, mod(T, 7) < 1.4) } : { pose: F.plan === 'float' ? 's-swim0+blink' : 's-lie' },
+  run: (F, M, T, dt) => { const go = mod(T, 7) < 5.4; if (!go) return { pose: F.plan === 'float' ? 's-swim0+happy' : 's-stand+happy' + (Math.floor(T * 6) % 2 ? '+wag' : ''), dx: Math.round(Math.sin(T * 5) * 1.4) }; F.step += 58 * dt; F.moving = true; F.run = true; return { pose: null, up: kinHop(F.k) ? Math.min(4, kinHopUp(F.k, F.step)) : beatOf(T, 9) % 2 }; },
+  splash: (F, M, T) => F.plan === 'float' ? { pose: null, go: true, dx: Math.round(Math.sin(T * 1.1) * 11), face: Math.cos(T * 1.1) > 0 ? 'right' : 'left' } : mod(T, 3) < 1.5 ? { pose: 'f-sit+happy' + (beatOf(T, 7) % 2 ? '+wag' : ''), up: beatOf(T, 7) % 2 } : { pose: fsit(F, T, false) },
+  eat: (F, M, T) => F.plan === 'float' ? { pose: mod(T, 1.2) < 0.6 ? 's-swim0+chomp' : 's-swim1' } : mod(T, 3.6) < 2.5 ? { pose: 's-sniff' + (beatOf(T, 4) % 2 ? '+blink' : ''), up: 0, dx: beatOf(T, 4) % 2 } : { pose: beatOf(T, 7) % 2 ? 's-stand+chomp' : 's-stand+happy' },
+  drink: (F, M, T) => F.plan === 'float' ? KIN_HOW.eat(F, M, T) : mod(T, 4) < 3 ? { pose: 's-sniff' + (beatOf(T, 5) % 2 ? '+blink' : '') } : { pose: 's-stand+happy+tongue' },
+  scratch: (F, M, T) => mod(T, 3) < 2.1 ? { pose: F.plan === 'float' ? 's-swim' + beatOf(T, 7) % 2 : beatOf(T, 7) % 2 ? 's-bow+wag' : 's-bow', up: F.plan === 'float' ? beatOf(T, 7) % 2 : 0, dx: beatOf(T, 7) % 2 } : { pose: (F.plan === 'float' ? 's-swim0' : 's-stand') + '+happy' },
+  bat: (F, M, T) => { const n = mod(T, 3.2), fl = F.plan === 'float'; return n < 1.1 ? { pose: fl ? 's-swim0' : beatOf(T, 8) % 2 ? 's-bow+wag' : 's-bow' } : n < 1.5 ? { pose: fl ? 's-swim1+happy' : kinHop(F.k) ? 's-hop' : 's-walk1+happy', dx: Math.round(Math.sin((n - 1.1) / 0.4 * Math.PI) * 7), up: Math.round(Math.sin((n - 1.1) / 0.4 * Math.PI) * 6) } : { pose: (fl ? 's-swim0' : 's-stand') + '+happy' + (beatOf(T, 6) % 2 ? '+wag' : '') }; },
+  flop: (F, M, T) => F.plan === 'float' || kinSculpted(F.k) || F.rig === 'bird' ? KIN_HOW.nap(F, M, T) : T < 1.6 ? { pose: 's-lie' } : mod(T, 9) < 4 ? { pose: 'f-belly+happy' + (beatOf(T, 5) % 2 ? '+wag' : '') } : { pose: 's-lie' + (mod(T, 9) > 7 ? '+blink' : '') },
+  // in at one end and out of the other, a bump going along it, then round to do it again
+  tunnel: (F, M, T, dt) => { const n = mod(T, 5.2), fl = F.plan === 'float'; F.step += 60 * dt; F.moving = true; if (n < 2.2) { const x = -22 + n / 2.2 * 62; return { pose: null, x, face: 'right', go: true, hide: x > -4 && x < 17, up: Math.round(M.base * Math.min(1, n * 5, (2.2 - n) * 5)) }; } if (n < 2.9) return { pose: (fl ? 's-swim0' : 's-stand') + '+happy' + (beatOf(T, 7) % 2 ? '+wag' : ''), x: 40, up: beatOf(T, 7) % 2 ? 2 : 0, face: 'left' }; return { pose: null, x: 40 - (n - 2.9) / 2.3 * 62, face: 'left', out: true }; },
+};
+const fsit = (F, T, glad) => F.plan === 'float' ? 's-swim' + beatOf(T, 2) % 2 + (glad ? '+happy' : '') : 'f-sit' + (glad ? '+happy' + (beatOf(T, 6) % 2 ? '+wag' : '') : mod(T, 2.9) < 0.13 ? '+blink' : '');
+const kinBox = (F) => { const q = kinSpr(F.k, F.plan === 'float' ? 's-swim0' : 'f-sit', false), r = kinSpr(F.k, F.plan === 'float' ? 's-sleep' : 's-stand', false), B = q.ink0 ||= inkBox(q), C = r.ink0 ||= inkBox(r); const s = kinSpr(F.k, F.plan === 'float' ? 's-sleep' : 's-lie', false); return { w: Math.max(B.w, C.w), h: Math.max(B.h, C.h), lie: (s.ink0 ||= inkBox(s)).h }; };
+// what there is for this Kin to do in this home, of what fits it and has room
+function kinWants(A, iw) {
+  const F = A.F, B = F.box ||= kinBox(F), out = [], big = A.wide > KIN_WIDE, H = A.H;
+  for (const i of A.R.items) {
+    const g = GOODS[i.k], U = Object.hasOwn(KIN_USES, i.k) ? KIN_USES[i.k] : g.at === 'rug' && i.k !== 'r.mat' ? KIN_RUG : null, mid = U ? midOf(A, i) : 0; if (!U || i === F.did) continue;
+    if (F.k.species === 'Bat' && (U.how === 'nap' || U.how === 'hang' || U.how === 'lounge')) continue;   // (it hangs from its own perch)
+    if (U.by) { const s = F.u - F.v > mid ? 1 : -1; for (const d of [s, -s]) { const x = mid + d * (g.w / 2 + B.w / 2 - 4); if (x - B.w / 2 < 2 || x + B.w / 2 > iw - 2) continue; if (big && A.up && (A.side > 0 ? x - B.w / 2 < A.x + 9 : x + B.w / 2 > A.x - 9)) continue; out.push({ i, U, x, s: d, n: 2 }); break; } continue; }
+    if (U.room && (mid + U.room[i.f ? 1 : 0] * (i.f ? -1 : 1) < 8 || mid + U.room[i.f ? 0 : 1] * (i.f ? -1 : 1) > iw - 8)) continue;
+    if (big || B.w > U.w || B.h > U.h || (U.wing && F.rig !== 'bird' && F.rig !== 'flutter' && F.plan !== 'float' && B.w > 23) || (U.lie && B.lie > U.lie)) continue;
+    out.push({ i, U, n: U.flat ? 0.5 : 2 });
+  }
+  // beside its Mini, where there is a place on the seat
+  const S = A.seat && A.using && SITS[A.seat.i.k]; if (S && A.on >= 1 && !big && B.w < 26 && B.h < 30) { const f = A.seat.i.f ? -1 : 1, mid = midOf(A, A.seat.i), free = S.slice(1).map(q => Array.isArray(q) ? q[0] : q).filter(q => Math.abs(mid + q * f - A.x) > 14); if (free.length) out.push({ i: A.seat.i, U: { how: 'lounge', at: [[free[0], S[0]]] }, n: 5 }); }
+  return out.filter(q => putOf(H, q.i));
+}
+function startKin(A, iw, q, now) {
+  const F = A.F, U = q.U, f = q.i.f ? -1 : 1, p = putOf(A.H, q.i), tall = U.lie ? F.box.lie : F.box.h, picks = (U.pick || [U.at || []]).filter((w, n) => !n || w.every(([, z]) => p.y + p.s.ay - z - tall >= 1)), at = picks[Math.floor(Math.random() * picks.length)];
+  const mid = midOf(A, q.i);
+  F.did = q.i; F.greet = F.pend = null; F.crumbs.length = 0;
+  F.use = { i: q.i, U, p, f, mid, pts: at.map(([x, z]) => [mid + x * f, z]), x: q.x, s: q.s, base: FOOT + 2 - (p.y + p.s.ay), near: p.at === 'floor' && p.i.y > LANE, stage: now ? 'at' : 'go', t: now ? 60 : 0, n: now ? at.length - 1 : -1, dur: now ? Infinity : U.how === 'nap' || U.how === 'lounge' || U.how === 'hang' ? 11 + Math.random() * 9 : 7 + Math.random() * 6, h: null, sayCd: 1.2 };
+  if (now) { const [x] = F.use.pts[F.use.n]; F.u = x / 2; F.v = -x / 2; }
+}
+const putKin = (F, x) => { const by = x - (F.u - F.v); F.u += by / 2; F.v -= by / 2; F.step += Math.abs(by) / Math.SQRT2; return by; };
+/* a Kin about its own business: over to the thing, up onto it a hop at a time, at it for a while, down again, and back to
+   its Mini. A pat or a wave is answered from where it is; a treat or the zoomies bring it down first */
+function kinUse(F, L, dt) {
+  const M = F.use, U = M.U, fl = F.plan === 'float', x = F.u - F.v, lx = L.u - L.v; M.t += dt; { const d = (F.u + F.v) * Math.min(1, dt * 6) / 2; F.u -= d; F.v -= d; } F.crumbs.length = 0; F.still = 0; F.settled = false; F.hid = 0; M.in = M.hide = false;
+  const end = () => { F.use = null; F.up = 0; F.settled = false; F.spot = -1; return kinPoseF(F); };
+  const walk = (to, sp) => { const d = to - x, s = Math.min(Math.abs(d), sp * dt); if (Math.abs(d) < 0.6) return true; putKin(F, x + Math.sign(d) * s); F.moving = true; F.face = d > 0 ? 'right' : 'left'; if (kinHop(F.k)) F.up = kinHopUp(F.k, F.step); return false; };
+  const wanted = F.treat || F.zoom || F.greet;
+  if (M.stage === 'go') {
+    if (wanted || M.t > 9) return end();
+    if (F.seq) { playOn(F, dt); return F.pose; }
+    const to = U.by ? M.x : U.how === 'tunnel' ? M.pts[0][0] : M.pts[0][0] + (x < M.pts[0][0] ? -5 : 5) * (U.flat ? 0 : 1);
+    if (!walk(to, Math.abs(to - x) > 50 ? 62 : 40)) return kinPoseF(F);
+    M.t = 0; if (U.by || U.flat || U.how === 'tunnel') { M.stage = 'at'; M.n = 0; } else { M.stage = 'hop'; M.n = -1; M.back = false; }
+  }
+  const zOf = (n) => n < 0 ? 0 : M.base + M.pts[n][1];
+  if (M.stage === 'hop') {
+    // from one place to the next, in an arc; a bird flies it
+    M.h ||= (() => { const n = M.n + (M.back ? -1 : 1), to = n < 0 ? [M.pts[0][0] + (lx < M.pts[0][0] ? -6 : 6), 0] : [M.pts[n][0], zOf(n)]; return { n, x0: x, z0: zOf(M.n), x1: to[0], z1: to[1], t: 0, d: 0.26 + hyp(to[0] - x, to[1] - zOf(M.n)) * 0.007 }; })();
+    const h = M.h; h.t += dt; const q = Math.min(1, h.t / h.d); putKin(F, h.x0 + (h.x1 - h.x0) * q); F.up = Math.round(h.z0 + (h.z1 - h.z0) * q + Math.sin(q * Math.PI) * 7); F.face = h.x1 > h.x0 + 1 ? 'right' : h.x1 < h.x0 - 1 ? 'left' : F.face; M.in = h.n < 0 ? q < 0.5 : M.n >= 0 ? true : q > 0.55; F.sink = fl ? (h.n < 0 ? 1 - q : M.n < 0 ? q : 1) : 0;
+    if (q >= 1) { M.h = null; M.n = h.n; if (M.n < 0) { M.stage = 'home'; M.t = 0; F.up = 0; } else if (!M.back && M.n >= M.pts.length - 1) { M.stage = 'at'; M.t = 0; } }
+    return kinPoseF(F, F.rig === 'bird' ? kinWingPose(F) : fl ? 's-swim' + beatOf(F.swimT, 9) % 2 : kinHop(F.k) ? 's-hop' : 's-walk1');
+  }
+  if (M.stage === 'at') {
+    const lift = U.by || U.flat || U.how === 'tunnel' ? 0 : zOf(M.n), home0 = U.by ? M.x : M.pts[M.n][0]; M.in = !U.by && !U.flat; F.sink = fl && !U.by && !U.flat ? 1 : 0;
+    if ((M.t > M.dur || wanted) && !(U.how === 'tunnel' && mod(M.t, 5.2) < 4.9)) { M.in = false; if (lift > 2 || (M.pts.length && !U.flat && U.how !== 'tunnel')) { M.stage = 'hop'; M.back = true; M.h = null; M.in = true; } else { M.stage = 'home'; M.t = 0; } F.up = lift; return kinPoseF(F, F.pose); }
+    if (F.seq && U.how !== 'tunnel' && playOn(F, dt)) { F.up += lift; return F.pose; }
+    const q = KIN_HOW[U.how](F, M, M.t, dt), tx = q.x !== undefined ? M.mid + q.x * M.f : home0 + (q.dx || 0) * (U.by ? -M.s : 1);
+    F.u = tx / 2; F.v = -tx / 2; F.up = lift + (q.up || 0); if (q.go) F.moving = true; if (q.out) M.in = false; M.hide = q.hide; M.bump = U.how === 'tunnel' && q.go ? q.x : null;
+    F.face = U.by ? (M.s > 0 ? 'left' : 'right') : q.face ? (M.f < 0 ? (q.face === 'left' ? 'right' : 'left') : q.face) : U.how === 'run' ? (M.f < 0 ? 'left' : 'right') : F.face;
+    if (q.say && (M.sayCd -= dt) < 0) { M.sayCd = 3.4; emoteK(F, q.say, 2.2); }
+    return kinPoseF(F, q.pose);
+  }
+  // and back to whoever it belongs to
+  F.sink = 0; if (wanted || F.seq || M.t > 6 || Math.abs(lx - x) < 20 || U.by) return end();
+  walk(lx + (x > lx ? 18 : -18), 46); return kinPoseF(F);
+}
+// a reaction, played where it is
+function playOn(F, dt) { const Q = F.seq; Q.left -= dt; while (F.seq && Q.left <= 0) { if (++Q.i >= Q.seq.length) F.seq = null; else Q.left += Q.seq[Q.i][1]; } if (!F.seq) return false; const b = Q.seq[Q.i]; F.up = b[2] || 0; kinPoseF(F, b[0]); return true; }
+// when a Kin next goes off on its own, and, with the lights off, where it is asleep
+function stepKinWant(A, iw, dt) {
+  const F = A.F; if (reduce || !A.H || A.stale) return;
+  if (A.r.on === false) { if (!F.use && !A.slept) { A.slept = true; const q = kinWants(A, iw).filter(q => ['nap', 'hang', 'lounge', 'peek'].includes(q.U.how)).sort((a, b) => (b.U.how === 'nap') - (a.U.how === 'nap'))[0]; if (q) startKin(A, iw, { ...q, U: { ...q.U, how: 'nap' } }, true); } return; }
+  A.slept = false; if (F.use || F.greet || F.seq || F.zoom || F.treat || A.hail) return;
+  A.kinIn = (A.kinIn ?? 1.5 + Math.random() * 4) - dt; if (A.kinIn > 0) return;
+  A.kinIn = 4 + Math.random() * 8; const all = kinWants(A, iw); if (!all.length) return;
+  let n = Math.random() * all.reduce((a, q) => a + q.n, 0); startKin(A, iw, all.find(q => (n -= q.n) <= 0) || all[0]);
+}
+
+/* THE SHOP FLOOR, ALIVE ROUND YOU: in the Furniture Store what you are near stirs as it would at home, and what you stop at
+   does what it does (the fridge opens, the printer prints, the jukebox plays), so you see it before you take it. The same
+   rows in `LIVES`, on a picture of its own with a margin for what flies off it */
+const SHOW_BY = 58, SHOW_PAD = 26;
+function liveGood(q) {
+  const L = lifeOf(q.k), off = Math.abs(q.x - xOf(player)); if (!L || reduce || q.g.at === 'rug' || off > q.g.w / 2 + SHOW_BY) { q.on = 0; return q.s; }
+  const since = Math.min(0.1, t - (q.was || t)), s = q.s; q.was = t; q.on = off < Math.max(12, q.g.w * 0.4) && !player.moving ? (q.on || 0) + since : 0;
+  if (!q.live || q.live.of !== s) {
+    const i = newItem(q.k, q.c), base = L.less ? pieceSpr(i, SHOP_HUE, true) : s, p = { ...spotOf(i, s, { ox: SHOW_PAD, iw: q.g.w }), i, s: base, w: s.width, h: s.height, at: q.g.at, life: L, at0: hash(q.x, 3, 998) * 60, c: q.g.c ? inkOf(i.c, q.g.c[1], SHOP_HUE) : '', d: q.g.c2 ? inkOf(i.d, q.g.c2[1], SHOP_HUE) : '' };
+    p.x = SHOW_PAD; const W = s.width + 2 * SHOW_PAD, c = canvasOf(W, IH), alpha = new Uint8Array(W * IH), pad = (from) => { const k = canvasOf(W, IH); k.getContext('2d').drawImage(from, p.x, p.y); return k; };
+    for (let y = 0; y < s.height; y++) for (let x = 0; x < s.width; x++) if (s.alpha[y * s.width + x] && y + p.y >= 0 && y + p.y < IH) alpha[(y + p.y) * W + x + p.x] = 1;
+    q.live = { of: s, p, V: canvasOf(W, IH), n: -1, c: Object.assign(c, { ax: p.x + s.ax, ay: p.y + s.ay, alpha, glow: s.glow ? pad(s.glow) : null }) };
+  }
+  const V = q.live, n = Math.floor(t * LIVE_FPS + V.p.at0); if (V.n === n) return V.c; V.n = n;
+  livePaint({ who: { mini: home && home.mini, kin: home && outKin(home.kin) }, mist: '132,148,160', useT: q.on }, V.V, [V.p], t, false, q.on ? V.p.i : null);
+  const g = V.c.getContext('2d'); g.clearRect(0, 0, V.c.width, IH); if (!L.sway) g.drawImage(V.p.s, V.p.x, V.p.y); g.drawImage(V.V, 0, 0); return V.c;
+}
+/* —— AND THE REST OF IT STIRS: a row each, as above. What is done at a thing shows on it (`P.on`, seconds since they began;
+   `P.kin` the same for a Kin), and what is only looked at has something small now and then: a gleam, a moth at a lamp after
+   dark (`P.dark`), a butterfly by day —— */
+const gleams = (every = 9) => ({ draw(P, T) { P.gleam(T, every); } });
+// small lights that come and go at the places given
+function glitter(P, T, at, hex = '#ffffff', rate = 1.1) { const q = mod(T * rate, at.length), [x, z] = at[Math.floor(q)], b = q % 1; if (b > 0.7) return; P(x, z, 1, 1, hex, 1); if (b > 0.2 && b < 0.5) { P(x - 1, z, 3, 1, hex, 1); P(x, z + 1, 1, 3, hex, 1); } }
+function flame(P, T, x, z, k = 0) { const f = hash(Math.floor(T * 7), k, 994), up = f > 0.72 ? 3 : f < 0.16 ? 1 : 2; P(x, z + up - 1, 2, up, RAMP.gold[4], 1); P(x + (f * 10 % 1 > 0.5 ? 1 : 0), z + up, 1, 1, '#fff2b8', 1); P(x, z, 1, 1, '#ffb02e', 1); }
+function moth(P, T, x, z, r = 9) { if (!P.dark) return; const q = mod(T, 17); if (q > 9) return; const far = q < 1 ? (1 - q) * 26 : q > 8 ? (q - 8) * 26 : 0, X = Math.round(x + Math.sin(T * 2.3) * r + far), Z = Math.round(z + Math.cos(T * 3.4) * r * 0.55 + far * 0.6), f = Math.floor(T * 9) % 2; P(X, Z, 1, 1, '#8a7a5c', 1); P(X - 1, Z + f, 1, 1, '#f3e9cf', 1); P(X + 1, Z + f, 1, 1, '#f3e9cf', 1); }
+function flutterby(P, T, x, z, hex = '#ffb347') { if (P.dark) return; const q = mod(T, 19); if (q > 10) return; const far = q < 2 ? 2 - q : q > 8 ? q - 8 : 0, still = far === 0 && mod(q, 3) < 1.8, X = Math.round(x + far * 15 + Math.sin(q * 3) * (far ? 4 : 0)), Z = Math.round(z + far * 9 + Math.sin(q * 5) * (far ? 3 : 0)), f = still ? Math.floor(T * 1.6) % 2 : Math.floor(T * 9) % 2; P(X, Z, 1, 3, '#33383d'); if (f) { P(X - 1, Z + 1, 1, 3, hex); P(X + 1, Z + 1, 1, 3, hex); } else { P(X - 2, Z + 1, 2, 2, hex); P(X + 1, Z + 1, 2, 2, hex); P(X - 2, Z - 1, 1, 1, hex); P(X + 2, Z - 1, 1, 1, hex); } }
+function petal(P, T, x, z, hex, every = 7) { const q = mod(T, every) / 2.4; if (q > 1) return; P(Math.round(x + Math.sin(q * 8) * 3), Math.round(z * (1 - q)), 2, 1, hex); }
+const lampLife = (x, z, r) => ({ draw(P, T) { moth(P, T, x, z, r); P.gleam(T, 13); } }), leafLife = (x, z, hex, amp) => ({ draw(P, T) { flutterby(P, T, x, z, hex); } });
+// a book eased out of its row and put back, where somebody is choosing
+const bookLife = (spots) => ({ draw(P, T, i, c) { if (!P.on || P.on > 1.6) { P.gleam(T, 15); return; } const [x, z, h] = spots[Math.floor(hash(i.x, Math.floor(T / 30), 940) * spots.length)], o = Math.round(Math.min(1, P.on / 0.7) * 2); P(x, z, 2, h, '#241a14'); if (P.on < 1.2) P(x, z - o, 2, h, ramp(c, 3)); } });
+// drawers and doors that open for whoever is there
+const openAt = (x, z, w, h, inside, edge) => (P) => { if (!P.on) return; const q = mod(P.on, 4.4), o = q < 0.5 ? q * 2 : q > 3.9 ? (4.4 - q) * 2 : 1, n = Math.max(1, Math.round(w * o)); P(x + w - n, z, n, h, KIN_EDGE); if (n > 2) inside(P, x + w - n + 1, z - 1, n - 2, h - 2, q); P(x + w - n - 1, z + 1, 2, h + 1, edge); };
+const spokes = (P, cx, cz, r0, r, n, a, hex) => { for (let k = 0; k < n; k++) { const s = a + k * 6.2832 / n; for (let q = r0; q < r; q++) P(Math.floor(cx + Math.cos(s) * q), Math.ceil(cz + Math.sin(s) * q), 1, 1, hex); } };
+const mallet = (P, x, z) => { const d = x < 0 ? 1 : -1; for (let n = 1; n < 6; n++) P(x + 1 + d * n, z - 1 - n, 1, 1, '#8a6238'); P(x, z, 3, 3, '#ff6f8f'); P(x, z, 1, 1, '#ffc3d0'); };
+const winks = (at, hex, w = 2, h = 2) => ({ draw(P, T) { if (mod(T, 6.3) < 0.18 || P.on && mod(T, 3.1) < 0.3) for (const [x, z] of at) P(x, z, w, h, hex); } });
+const inGlass = (P) => P.on && P.who.mini ? charmSpr(P.who.mini, mod(P.on, 2.4) < 1.5 && mod(P.on, 2.4) >= 1.2 ? 'stand+happy' : 'stand') : null;
+const glassLife = { draw(P, T) { const s = inGlass(P); if (s) P.glass(s); P.gleam(T, s ? 5 : 8); } };
+Object.assign(LIVES, {
+  mirror: glassLife, wavymirror: glassLife, puddle: glassLife, sun: gleams(10), plates: gleams(11), ledge: gleams(14),
+  // pictures: still, till somebody stands and looks
+  'a.wave': { draw(P, T) { if (!P.on) return; for (let k = 0; k < 6; k++) { const q = mod(T * 0.5 + k / 6, 1); P.at(Math.round(18 + k * 3 + q * 4), Math.round(9 + Math.sin(k * 1.7 + T * 2) * 2), 2, 1, '#ffffff'); } const n = Math.floor(T * 3) % 4; for (let x = 3; x < 38; x += 5) P.at(x + n, 24 + (x >> 2) % 3, 3, 1, RAMP.aero[4]); } },
+  'a.moon': { draw(P, T) { if (P.on || mod(T, 9) < 3) for (let k = 0; k < 7; k++) if (Math.sin(T * 2 + k * 2.1) > 0.5) P.at(4 + Math.floor(hash(k, 1, 941) * 17), 4 + Math.floor(hash(k, 2, 941) * 14), 1, 1, '#ffffff', 1); } },
+  'a.swirl': { draw(P, T) { if (!P.on && mod(T, 11) > 4) return; for (let k = 0; k < 9; k++) { const a = T * 0.9 + k * 0.7, r = 3 + k % 3 * 3; P.at(Math.round(21 + Math.cos(a) * r * 1.3), Math.round(13 + Math.sin(a) * r * 0.8), 2, 1, k % 2 ? '#ffffff' : '#ffe08a'); } } },
+  'a.eye': { draw(P, T) { const q = mod(T, 7); if (q < 0.24) { for (let y = 7; y < 19; y++) { const h = Math.sqrt(Math.max(0, 1 - ((y - 13) / 6.5) ** 2)) * 14; P.at(Math.round(19 - h), y, Math.round(h * 2), 1, '#f5b08a'); } P.at(6, 13, 26, 1, '#222328'); } } },
+  popart: { draw(P, T) { if (P.who.mini && mod(T, 5.3) < 0.24) P.face(charmSpr(P.who.mini, 'stand+happy')); } }, kinpic: { draw(P, T) { if (P.who.kin && mod(T, 6.7) < 0.22) P.face(kinSpr(P.who.kin, 'f-sit+happy', false)); } },
+  elephant: winks([[10, 21]], '#b97f48', 1), bust: winks([[-3, 48], [1, 48]], '#cfccc5', 2, 1), leopard: winks([[0, 36], [6, 36]], '#d5a953', 2), flamingo: winks([[7, 41]], '#f282b4', 1, 1), blackbird: winks([[7, 20]], '#4a4c52', 2), headpot: winks([[-5, 17], [2, 17]], '#e4e2dd', 3, 1),
+  pockets: leafLife(2, 30, '#ffb347'), planter: leafLife(-6, 23, '#ff9ac0'), herbs: leafLife(4, 40, '#ffb347'), stand: leafLife(-5, 43, '#b48ae0'), bonsai: { draw(P, T) { petal(P, T, 6, 26, RAMP.sprout[3]); } }, cloudtree: { draw(P, T) { petal(P, T, 12, 40, RAMP.sprout[2], 9); } }, cactus: leafLife(8, 36, '#ff9ac0'), snake: sways(0.7), coats: sways(0.5), dress: sways(0.5),
+  // lamps
+  lamp: lampLife(0, 46, 11), arc: lampLife(15, 42, 11), tripod: lampLife(0, 42, 12), leaded: lampLife(0, 38, 17), mushroom: lampLife(0, 20, 14), domelamp: lampLife(0, 24, 14), hopper: lampLife(6, 38, 10), threearm: lampLife(18, 48, 12), globelamp: lampLife(0, 16, 15), papercol: lampLife(0, 34, 13), blocks: lampLife(0, 40, 14), birdlamp: lampLife(0, 30, 13), sconce: lampLife(0, 12, 10), side: lampLife(0, 32, 11), studio: lampLife(6, 36, 9),
+  pendant: sways(0.8, 1), sputnik: sways(0.5, 1), artichoke: sways(0.6, 1), bublamp: sways(0.7, 1), halo: sways(0.4, 1), bulbs: sways(0.8, 1),
+  // sitting, sleeping, keeping things
+  ...Object.fromEntries(['sofa', 'channel', 'lips', 'egg', 'heart', 'eames', 'moonbed', 'podbed', 'ringbed', 'iron', 'steel', 'stacker', 'trunk', 'trolley', 'surfbd', 'skis', 'snowb', 'kayak', 'boards', 'golf', 'sleeves', 'sculptor', 'surf', 'nest', 'panels', 'pool', 'games', 'rskates', 'weights', 'potshelf', 'kinrocket', 'kinlounge'].map((k, n) => [k, gleams(8 + n % 5 * 1.7)])),
+  bistro: { draw(P, T) { liveSteam(P, 4, 26, T); } }, round: { draw(P, T) { liveSteam(P, 9, 26, T); petal(P, T, -4, 30, '#ff9ac0', 11); } }, wheels: { draw(P, T) { petal(P, T, 9, 20, '#ffd34d', 9); } }, tulip: gleams(10), bar: { draw(P, T) { liveSteam(P, 15, 30, T); } },
+  shelf: bookLife([[-9, 54, 8], [3, 30, 8], [6, 42, 7]]), ladder: bookLife([[-6, 41, 6], [3, 54, 5]]), cubes: bookLife([[-14, 30, 7], [6, 15, 7]]), strings: bookLife([[6, 27, 7], [-15, 13, 6]]), totem: bookLife([[-10, 40, 7], [8, 24, 7]]), strapped: bookLife([[-8, 36, 7]]), wavy: bookLife([[-4, 40, 6]]), coil: bookLife([[-10, 24, 7], [8, 22, 7]]), bookpile: gleams(12),
+  wardrobe: { draw: openAt(0, 54, 14, 47, (P, x, z, w, h) => { P(x, z, w, h, '#2b2018'); P(x, z - 3, w, 1, '#c9d2d6'); ['#ff9ac0', '#8fd6ee', '#ffe08a', '#b48ae0'].forEach((hex, k) => { if (k * 3 + 2 < w) P(x + k * 3, z - 5, 2, 20 + k % 2 * 6, hex); }); }, '#e8e2d6') },
+  fridge: { draw: openAt(-12, 31, 24, 28, (P, x, z, w, h) => { P(x, z, w, h, '#eafcff', 1); for (const r of [8, 17]) P(x, z - r, w, 1, '#b8d6dc', 1); [['#d8343c', 2, 3], ['#ffb347', 7, 3], ['#6fc04a', 13, 4], ['#f1efe9', 3, 12], ['#b48ae0', 10, 13], ['#ffe08a', 4, 21], ['#6fc04a', 12, 21]].forEach(([hex, a, b]) => { if (a + 3 < w) P(x + a, z - b, 3, 4, hex, 1); }); }, '#ffffff') },
+  dresser: { draw(P, T, i, c) { if (P.on && mod(P.on, 4) < 2.4) { P(-17, 22, 16, 7, KIN_EDGE); P(-16, 23, 14, 6, ramp(c, 3)); P(-15, 25, 5, 2, '#ff9ac0'); P(-9, 25, 6, 2, '#8fd6ee'); P(-10, 20, 2, 1, '#ffe08a'); } } }, credenza: gleams(10), pantry: gleams(13), counter: gleams(12),
+  baking: { draw(P, T) { const s = P.on ? 9 : 0, n = Math.floor(T * s) % 3; if (s) { P(-18 + n, 33, 1, 4, '#c9d2d6'); P(-16 - n, 33, 1, 4, '#8a969c'); if (n === 1) P(-20 + Math.floor(T * 3) % 9, 37 + n, 1, 1, '#ffffff'); } else P.gleam(T, 10); } },
+  jars: { draw(P, T) { for (const [x, k] of [[-12, 0], [1, 1], [13, 2]]) { const q = mod(T * 0.4 + k * 0.37, 1); P(x + Math.round(Math.sin(q * 9 + k)), Math.round(29 + q * 9), 1, 1, '#ffffff', 1); } } },
+  pour: { less: 1, draw(P, T) { for (const [x, k] of [[-14, 0], [-4, 0.5]]) { const q = mod(T * 0.8 + k, 1); P(x, Math.round(42 - q * 7), 1, 2, '#7a4a2a'); P(x - 2, 32, 4, 1, q > 0.9 ? '#a06a42' : '#5c3820'); } liveSteam(P, -9, 48, T); } },
+  // at the work table
+  sewing: { draw(P, T) { const n = P.on ? Math.floor(T * 9) % 2 : 0; P(-7, 23 - n * 2, 1, 3, '#c9d2d6'); if (P.on) { P(-12 - Math.floor(T * 4) % 3, 21, 4, 1, '#ffffff'); P(8, 30 + n, 2, 2, '#ffe08a'); } } },
+  bike: { draw(P, T) { for (const x of [-15, 15]) spokes(P, x, 11, 2, 7, 3, T * (P.on ? 7 : 0.5), '#ffffff'); } }, moped: { draw(P, T) { if (P.on) { P(21, 35, 3, 3, '#fff6c8', 1); P(25, 36, 5, 1, 'rgba(255,246,200,0.7)', 1); P(25, 33, 6, 1, 'rgba(255,246,200,0.5)', 1); for (let k = 0; k < 3; k++) { const q = mod(T * 1.2 + k / 3, 1); P(Math.round(-27 - q * 9), Math.round(5 + q * 5), q < 0.5 ? 3 : 2, 2, `rgba(255,255,255,${(0.8 * (1 - q)).toFixed(2)})`); } } else P.gleam(T, 9); } },
+  loom: { draw(P, T, i, c, d) { const q = P.on ? Math.abs(mod(T * 1.5, 2) - 1) : Math.abs(mod(T * 0.12, 2) - 1); P(Math.round(-13 + q * 22), 33, 4, 2, '#e8c48a'); P(Math.round(-12 + q * 22), 33, 2, 1, '#ff9ac0'); } },
+  wheel: { draw(P, T) { const a = T * (P.on ? 9 : 1.4); for (const [z, r] of [[29, 5], [33, 6], [25, 5]]) { const x = Math.cos(a + z) * r; if (Math.sin(a + z) > -0.2) P(Math.round(7 + x), z, 2, 1, '#f0b48e'); } if (P.on) P(Math.floor(T * 8) % 2 ? 0 : 1, 30, 2, 3, '#a8643c'); } },
+  potting: leafLife(0, 48, '#ffb347'), knit: gleams(12), rods: gleams(10), barre: gleams(8), rackets: gleams(9),
+  camera: { draw(P, T) { if (Math.floor(T * 1.2) % 2) P(9, 43, 1, 1, '#ff4d5e', 1); if (P.on && mod(P.on, 2.8) > 1 && mod(P.on, 2.8) < 1.14) { P(-6, 54, 12, 6, '#ffffff', 1); P(-10, 51, 20, 1, '#ffffff', 1); P(-1, 60, 2, 18, '#ffffff', 1); } } },
+  writing: { draw(P, T) { const n = Math.floor(T * (P.on ? 7 : 0.5)), k = n % 9; P(-7, 45, 9, 5, '#ffffff'); for (let r = 0; r < 2; r++) P(-6, 44 - r * 2, 7, 1, '#9aa0a8'); P(-6, 40, Math.min(7, k), 1, '#33383d'); if (P.on) P(-10 + n % 5 * 3, 32, 2, 1, '#ffffff'); if (P.on && k === 8) P(4, 38, 2, 2, '#ffe08a'); } },
+  crystals: { draw(P, T) { glitter(P, T, [[-9, 46], [2, 48], [10, 47], [-7, 32], [4, 33], [11, 31], [-10, 18], [1, 19], [8, 18]]); } }, ship: { draw(P, T, i, c) { const n = Math.floor(T * 3); for (const [x, z, k] of [[2, 51, 0], [-15, 42, 1], [13, 42, 2]]) { const f = (n + k) % 3; P(x, z - (f === 1 ? 1 : 0), 2, 2, ramp(c, 4)); P(x + 2, z - (f === 2 ? 1 : 0), 2, 1, ramp(c, 2)); } glitter(P, T, [[-20, 12], [9, 12], [20, 13]], '#d6f3fb', 0.5); } },
+  printer: { less: 1, draw(P, T, i, c, d) { const q = P.on ? mod(T * 0.14, 1) : mod(T * 0.05, 1), h = Math.max(1, Math.round(q * 10)), x = Math.round(Math.sin(T * (P.on ? 5 : 2.4)) * 6); for (let z = 20; z > 10 + h; z--) P(-7, z, 14, 1, '#3b4046'); P(-12, 27, 24, 2, '#a8b2b8'); P(x - 2, 30, 5, 4, ramp(d, 3)); P(x, 26, 1, 2, '#ffe08a'); P(x, 11 + h, 1, 1, '#fff6c8', 1); } },
+  camp: { draw(P, T) { const f = hash(Math.floor(T * 6), 2, 994); P(13, 8, 3, 4, f > 0.3 ? '#ffe08a' : '#ffc65a', 1); P(14, 7, 1, 2, '#fff6dc', 1); moth(P, T, 14, 14, 7); } }, scope: LIVES.scope,
+  darkline: { draw(P, T) { const n = mod(T, 8); for (const [x, k] of [[12, 0], [31, 1], [50, 2]]) { const q = mod(n + k * 2.7, 8); if (q < 1) P.at(x, Math.round(22 + q * 12), 1, 2, '#8fd6ee'); } } }, starmap: { draw(P, T) { for (let k = 0; k < 8; k++) if (Math.sin(T * 1.6 + k * 2.3) > 0.55) P.at(4 + Math.floor(hash(k, 3, 941) * 39), 4 + Math.floor(hash(k, 4, 941) * 25), 1, 1, '#ffffff', 1); const q = mod(T, P.on ? 4 : 12) / 0.7; if (q < 1) for (let k = 0; k < 5; k++) P.at(Math.round(36 - q * 24 + k), Math.round(5 + q * 14 - k * 0.6), 1, 1, k ? 'rgba(255,255,255,0.6)' : '#ffffff', 1); } },
+  tub: { draw(P, T) { for (let k = 0; k < 9; k++) { const q = mod(T * 1.1 + hash(k, 1, 942), 1), a = hash(k, Math.floor(T * 1.1 + hash(k, 1, 942)), 943) * 6.28; P(Math.round(Math.cos(a) * 20), Math.round(22.6 + Math.sin(a) * 2), q < 0.6 ? 1 : 2, 1, '#ffffff'); } for (const x of [-15, 1, 14]) liveSteam(P, x, 27, T + x); } },
+  sauna: { draw(P, T) { const f = hash(Math.floor(T * 6), 4, 994); P(0, 12, 5, 4, f > 0.5 ? '#ffb02e' : '#ff8a3a', 1); P(1, 11, 2, 2, '#ffe08a', 1); for (const x of [2, 10, 18]) liveSteam(P, x, P.on ? 30 : 20, T * 1.2 + x); } },
+  spin: { less: 1, draw(P, T) { const a = P.on ? -T * 8.6 : 0.6, x = Math.round(-4 + Math.cos(a) * 6), z = Math.round(11 + Math.sin(a) * 6); for (let q = 1; q < 6; q++) P(Math.round(-4 + Math.cos(a) * q), Math.round(11 + Math.sin(a) * q), 1, 1, '#c9d2d6'); P(x - 2, z, 5, 2, KIN_EDGE); P(x - 1, z, 3, 1, '#c9d2d6'); spokes(P, 9, 12, 2, 7, 3, P.on ? -T * 11 : 0.3, '#8a969c'); const n = Math.floor(T * (P.on ? 8 : 0)); for (let k = 0; k < 9; k++) P(11 + k, 39 + Math.round(Math.sin((k + n) * 0.7) * 1.4), 1, 2, RAMP.sprout[3], 1); P(15, 42, 2, 2, '#ffe08a', 1); } },
+  rower: { draw(P, T) { spokes(P, 21, 12, 2, 7, 4, P.on ? -T * 8 + Math.sin(T * 2.4) * 2 : 0.4, '#a8b2b8'); if (P.on) { const s = Math.round(Math.sin(P.on * 2.4) * -6); P(-10 + s, 17, 16 - s, 1, '#33383d'); } } },
+  climb: gleams(14), bag: { sway: 0.5, hang: 1, more: 5 }, swing: { sway: 1.5, hang: 1, more: 2.2 }, bubble: { sway: 0.9, hang: 1, more: 1.6 },
+  // music
+  cello: { draw(P, T, i, c) { if (!P.on) return P.gleam(T, 11); const s = Math.round(Math.sin(P.on * 4.4) * 5); P(-12 + s, 22, 22, 1, '#f1efe9'); P(-12 + s, 23, 22, 1, '#7d5233'); if (Math.floor(T * 10) % 2) P(-2, 36, 1, 10, '#ffffff'); liveNote(P, 6, 50, T, ramp(c, 2), 1.6); } },
+  harp: { draw(P, T, i, c) { const n = Math.floor(T * (P.on ? 5 : 0.7)) % 6; if (P.on || mod(T, 1.4) < 0.3) P(-6 + n * 3, 42 - n, 1, 22 - n * 3, '#ffffff'); if (P.on) { liveNote(P, 2, 52, T, ramp(c, 2), 1.4); liveNote(P, -6, 56, T + 0.7, '#33383d', 1.8); } } },
+  decks: { draw(P, T, i, c) { const s = P.on ? 6 : 2.4; for (const x of [-13.6, 13.6]) { const a = T * s * (x < 0 ? 1 : -1); P(Math.round(x + Math.cos(a) * 4) - 1, Math.round(29.6 + Math.sin(a) * 4), 2, 2, '#ffffff'); P(Math.round(x - Math.cos(a) * 4) - 1, Math.round(29.6 - Math.sin(a) * 4), 2, 1, '#6d777d'); } const v = 1 + Math.floor(hash(Math.floor(T * 8), 1, 944) * (P.on ? 7 : 4)); for (let k = 0; k < v; k++) P(-1, 24 + k, 2, 1, k > 4 ? '#ff4d5e' : k > 2 ? '#ffe08a' : '#7be08a', 1); if (P.on) { liveNote(P, -12, 42, T, ramp(c, 2), 1.3); liveNote(P, 12, 42, T + 0.6, '#33383d', 1.5); } } },
+  amp: { draw(P, T, i, c) { P(0, 24, 2, 1, Math.floor(T * 2) % 2 || P.on ? '#ff4d5e' : '#8a2a32', 1); if (P.on) { liveNote(P, -8, 30, T, ramp(c, 2), 1.3); } } }, ukes: gleams(8),
+  marimba: { less: 1, draw(P, T, i, c) { if (!P.on) { P.art(-16, 37, ['............kkk.', 'kkkkkkkkkkkkrprk', 'kssssssssssssrrk', 'kkkkkkkkkkkkrrrk', '............kkk.'], { s: '#f5ecd8', r: '#ff6f8f', p: '#ffc3d0', k: '#050c0d' }); return P.gleam(T, 10); } const n = Math.floor(T * 5), x = -22 + Math.floor(hash(n, 1, 945) * 40), h = mod(T * 5, 1) < 0.5 ? 1 : 0; P(x, 33, 4, 2, '#ffffff'); mallet(P, x, h ? 36 : 40); mallet(P, x < -8 ? x + 13 : x - 13, h ? 40 : 37); liveNote(P, x / 2, 42, T, ramp(c, 2), 1.3); } },
+  gong: { draw(P, T, i, c) { if (!P.on) return P.gleam(T, 9); const n = mod(P.on, 3) - 0.4; if (n < 0) return; if (n < 1.6) { const r = 13 + n * 14; for (let k = 0; k < 26; k++) { const a = k * 0.2417; P(Math.round(Math.cos(a) * r), Math.round(22 + Math.sin(a) * r), 1, 1, `rgba(255,224,138,${(0.9 * (1 - n / 1.6)).toFixed(2)})`, 1); } } if (n < 0.9 && Math.floor(T * 10) % 2) { P(-9, 25, 2, 6, '#fff6c8'); P(7, 25, 2, 6, '#fff6c8'); } } },
+  mic: { draw(P, T, i, c) { if (P.on) { liveNote(P, 2, 50, T, ramp(c, 2), 1.3); liveNote(P, 14, 46, T + 0.7, '#33383d', 1.7); } else P.gleam(T, 9); } },
+  boombox: { draw(P, T, i, c) { const b = Math.floor(T * (P.on ? 7.6 : 2)) % 2; for (const x of [-10.6, 10.6]) { const r = b ? 4 : 3; P(Math.round(x - r), Math.ceil(8.6 + 1), r * 2, 2, b ? '#ffffff' : '#c9d2d6'); P(Math.round(x - 1), Math.ceil(8.6 + r), 2, r * 2, b ? '#ffffff' : '#c9d2d6'); P(Math.round(x - 1), 10, 2, 2, '#33383d'); } for (let k = 0; k < 4; k++) P(-3 + k * 2, 8 + Math.floor(hash(Math.floor(T * 7), k, 946) * 5), 1, 3, '#ffe08a', 1); liveNote(P, -12, 26, T, ramp(c, 2), P.on ? 1.3 : 3.4); if (P.on) liveNote(P, 12, 28, T + 0.6, '#33383d', 1.6); } },
+  karaoke: { less: 1, draw(P, T, i, c, d) { const s = P.on ? 1 : 0.4, q = mod(T * s, 3) / 3, n = Math.floor(T * s / 3); for (let r = 0; r < 2; r++) { const w = 8 + Math.floor(hash(n + r, 1, 947) * 7), z = 37 - r * 5, done = Math.round(w * Math.min(1, Math.max(0, q * 2 - r))); P(-Math.ceil(w / 2), z, w, 2, '#ffffff', 1); P(-Math.ceil(w / 2), z, done, 2, ramp(d, 4), 1); } const k = Math.floor(T * (P.on ? 8 : 3)) % 7; P(-14 + k * 4, 50, 2, 2, '#ffffff', 1); const b = Math.floor(T * 6) % 2; P(-2 - b, 13 + b, 4 + b * 2, 1, '#ffffff'); if (P.on) liveNote(P, 8, 56, T, ramp(c, 2), 1.2); } },
+  // play
+  chess: { draw(P, T) { const q = P.on ? mod(P.on, 3.4) : 9; if (q < 1) { const e = Math.sin(q * Math.PI) * 4; P(Math.round(-5 + q * 7), Math.round(31 + e), 2, 5, '#ffffff'); P(Math.round(-5 + q * 7), Math.round(32 + e), 2, 1, '#33383d'); } else if (!P.on) P.gleam(T, 12); } },
+  foosball: { draw(P, T) { const s = P.on ? 1 : 0.16, x = Math.sin(T * 1.9 * s) * 20 + Math.sin(T * 5.3 * s) * 3, z = 29.5 + Math.sin(T * 3.1 * s) * 3; P(Math.round(x), Math.round(z), 2, 2, '#ffffff'); if (P.on) for (let k = 0; k < 6; k++) if (Math.abs(-20 + k * 8 - x) < 4) P(-21 + k * 8, 26, 3, 2, '#ffe08a'); } },
+  pingpong: { draw(P, T) { const q = P.on ? mod(P.on / 1.2, 1) : mod(T * 0.16, 1), u = q < 0.5 ? q * 2 : 2 - q * 2, x = -28 + u * 54, b = Math.abs(Math.sin(u * Math.PI * 1.5 + 0.4)) * 9; if (!P.on && mod(T, 12) > 6) return; P(Math.round(x), Math.round(25 + b), 2, 2, '#ffffff'); P(Math.round(x), 24, 2, 1, 'rgba(20,40,60,0.4)'); } },
+  darts: { draw(P, T, i, c) { if (!P.on) return P.gleam(T, 11); const n = Math.floor(P.on / 2.2), q = mod(P.on, 2.2), at = (k) => [Math.round(-7 + hash(k, 1, 948) * 14), Math.round(10 + hash(k, 2, 948) * 14)]; const dart = (x, z) => { P(x, z, 2, 1, '#c9d2d6'); P(x - 3, z - 1, 3, 1, '#33383d'); P(x - 5, z, 2, 3, ramp(c, 3)); }; for (let k = Math.max(0, n - n % 3); k < n; k++) dart(...at(k)); if (q > 0.5) { const e = Math.min(1, (q - 0.5) / 0.22), [x, z] = at(n); dart(Math.round(-22 + (x + 22) * e), Math.round(2 + (z - 2) * e + Math.sin(e * Math.PI) * 4)); } } },
+  hoop: { draw(P, T) { if (!P.on) return P.gleam(T, 10); const q = mod(P.on, 2.2) - 0.5, ball = (x, z) => { x = Math.round(x); z = Math.round(z); P(x - 3, z + 2, 7, 5, KIN_EDGE); P(x - 2, z + 3, 5, 7, KIN_EDGE); P(x - 2, z + 1, 5, 3, '#e8823a'); P(x - 1, z + 2, 3, 5, '#e8823a'); P(x, z + 2, 1, 5, '#a8541c'); P(x - 1, z + 1, 1, 1, '#ffc08a'); }; if (q < 0) return ball(-19, -1); if (q < 0.6) { const e = q / 0.6; ball(-19 + e * 19, -1 + e * 14 + Math.sin(e * Math.PI) * 18); } else if (q < 1.5) { const e = (q - 0.6) / 0.9, h = 13 - e * e * 60; if (q < 0.9) { P(-4, 9, 1, 8, '#ffffff'); P(3, 9, 1, 8, '#ffffff'); } ball(e * -5, Math.max(-46 + Math.abs(Math.sin(e * 9)) * 7, h)); } } },
+  battle: { less: 1, draw(P, T, i, c) { const s = P.on ? 1 : 0.35, X = (x) => x - 5.6, R = (x, z, w, h, hex) => { x = Math.round(x); const a = Math.max(-24, x), b = Math.min(12, x + w); if (b > a) P(a, z, b - a, h, hex, 1); }; for (let k = 0; k < 2; k++) { const x = 14 - mod(T * 11 * s + k * 20, 42), g = 31 + Math.floor(hash(Math.floor((T * 11 * s + k * 20) / 42), k, 949) * 5); R(x, 33 + (g - 31), 4, g - 29, RAMP.sprout[3]); R(x, 42, 4, Math.max(0, 42 - g - 6), RAMP.sprout[3]); } const y = 36 + Math.round(Math.sin(T * 2.6 * s) * 3); R(-16, y, 4, 3, '#ffe08a'); R(-12, y - 1, 2, 1, '#ff8a3a'); R(-14, y, 1, 1, '#33383d'); const h = Math.floor(T * 5) % 3; for (let k = 0; k < 3; k++) P(19, 20 - k * 6, 3, 2, k === h ? '#ffffff' : ramp(c, 3), 1); if (P.on) for (let k = 0; k < 2; k++) P(-14 + Math.floor(hash(Math.floor(T * 9), k, 950) * 17), 23, 2, 1, '#ffffff', 1); } },
+  booth: { draw(P, T) { const n = Math.floor(T * 3) % 8; P(-15 + n * 4, 56, 2, 2, '#ffffff', 1); if (P.on && mod(P.on, 2) > 1.3 && mod(P.on, 2) < 1.5) { P(-18, 52, 16, 35, '#ffffff', 1); P(1, 48, 19, 24, '#ffffff', 1); } else if (P.who.mini && P.on > 2) P(10, 17, 4, Math.min(8, Math.floor(P.on)), '#ffffff'); } },
+  quest: { less: 1, draw(P, T) { flame(P, T, -22, 30); const q = P.on ? mod(P.on, 2.6) : 9; if (q < 0.9) { const n = Math.floor(T * 12) % 2; P(Math.round(-3 + q * 9), Math.round(25 + Math.abs(Math.sin(q * 8)) * 5 * (1 - q)), 3, 3, n ? '#ff6f8f' : '#ffb3c2'); } else P(5, 25, 3, 3, '#ff6f8f'); glitter(P, T, [[-8, 31], [16, 33]], '#ffe08a', 0.5); } },
+  cards: { draw(P, T) { if (!P.on) return P.gleam(T, 12); const q = mod(P.on, 2), n = Math.floor(P.on / 2) % 3; if (q < 0.5) P(Math.round(12 - q * 2 * (10 - n * 4)), Math.round(24 + Math.sin(q * 6.28) * 3), 3, 4, '#ffffff'); else if (q < 0.8) P(2 + n * 4, 27, 3, 4, '#ff9ac0'); } }, mahjong: { draw(P, T) { if (!P.on) return P.gleam(T, 12); const q = mod(P.on, 1.8), x = -12 + Math.floor(hash(Math.floor(P.on / 1.8), 1, 951) * 24); if (q < 0.7) P(x, Math.round(23 + Math.sin(q / 0.7 * Math.PI) * 5), 3, 4, '#fbfbf8'); } },
+  jigsaw: { draw(P, T) { if (!P.on) return P.gleam(T, 12); const q = Math.min(1, mod(P.on, 2.4) / 1.2); P(Math.round(19 - q * 8), Math.round(22 + Math.sin(q * Math.PI) * 7), 4, 3, '#8fd6ee'); P(Math.round(20 - q * 8), Math.round(23 + Math.sin(q * Math.PI) * 7), 2, 1, '#8fd6ee'); } },
+  cinema: { less: 1, draw(P, T) { const s = T * 10; for (let x = -28; x < 28; x += 8) P(Math.max(-29, Math.round(mod(x - s, 58) - 29)), 12, 4, 1, '#ffe08a', 1); const y = Math.floor(T * 6) % 2; P(-4, 18 + y, 12, 4, '#d8343c', 1); P(-2, 20 + y, 7, 3, '#ff8a8a', 1); P(-1, 19 + y, 2, 2, '#16303a', 1); P(2, 19 + y, 2, 2, '#16303a', 1); P(-3, 15, 3, 2, '#0a0c10', 1); P(4, 15, 3, 2, '#0a0c10', 1); P(8, 17 + y, 2, 1, '#fff6c8', 1); for (let k = 0; k < 2; k++) { const x = Math.round(29 - mod(T * 7 + k * 29, 62)); if (x > -28 && x < 27) { P(x, 24, 1, 8, '#1a1020', 1); P(x - 1, 25, 3, 1, '#1a1020', 1); } } } },
+  putt: { draw(P, T, i, c) { const f = Math.floor(T * 3) % 2; P(26, 22 - f, 3, 1, ramp(c, 4)); if (!P.on) return; const q = mod(P.on, 3.4) - 0.5; if (q < 0 || q > 2.9) return; const e = Math.min(1, q / 1.3), x = -9 + (1 - (1 - e) ** 2) * 31; P(-10, 7, 3, 2, RAMP.sprout[3]); if (e < 1) P(Math.round(x), 8, 2, 2, '#ffffff'); else glitter(P, P.on, [[22, 11], [19, 14], [26, 13]], '#ffe08a', 3); } },
+  tarot: { less: 1, draw(P, T) { for (const [x, z, k] of [[-19, 32, 0], [-15, 29, 1], [16, 31, 2]]) flame(P, T, x, z + 1, k); const a = T * (P.on ? 2 : 0.8); for (let k = 0; k < 3; k++) P(Math.round(Math.cos(a + k * 2.1) * 3) - 1, Math.round(35 + Math.sin(a + k * 2.1) * 3), 2, 2, ['#ff9ac0', '#b48ae0', '#8ff4ee'][k], 1); if (P.on) glitter(P, T, [[-8, 42], [7, 44], [0, 47]], '#ffe08a', 2); } }, games: gleams(13),
+  'r.pool': { draw(P, T) { for (let k = 0; k < 5; k++) { const q = mod(T * 0.3 + k / 5, 1), w = Math.round(3 + q * 9); P.at(Math.round(12 + hash(k, 5, 941) * 52 - w / 2), 9 + k * 5, w, 1, `rgba(255,255,255,${(0.7 * (1 - q)).toFixed(2)})`); } } },
+  // A KIN'S OWN
+  kinwheel: { less: 1, draw(P, T, i, c, d) { const r = P.kin && mod(P.kin, 7) < 5.4, a = r ? -P.kin * 8 : 0.5 + Math.sin(T * 0.7) * 0.12; spokes(P, 0, 23.4, 2, 15, 3, a, '#a8b2b8'); if (r) { for (let k = 0; k < 5; k++) { const s = a * 1.2 + k * 1.257; P(Math.round(Math.cos(s) * 16.4) - 1, Math.round(24 + Math.sin(s) * 16.4), 2, 2, '#ffffff'); } } } },
+  kinfount: { less: 1, draw(P, T) { for (const s of [-1, 1]) { for (let z = 18; z < 24; z++) P(Math.round(s * (2.6 + (23 - z) * 0.2)) - (s < 0 ? 1 : 0), z + 1, 1, 1, mod(z + T * 11, 3) < 1.2 ? '#ffffff' : '#a8e4f4'); for (let z = 9; z < 18; z++) P(s < 0 ? -9 : 8, z + 1, 1, 1, mod(z + T * 12, 4) < 1.5 ? '#ffffff' : '#a8e4f4'); const n = Math.floor(T * 7) % 3; P(s * (8 + n) - (s < 0 ? 1 : 0), 10 + (n === 1 ? 1 : 0), 1, 1, '#ffffff'); } } },
+  kinpool: { draw(P, T) { for (let k = 0; k < 6; k++) { const q = mod(T * 0.7 + k / 6, 1); P(Math.round(-20 + hash(k, 6, 941) * 36), Math.round(12 + hash(k, 7, 941) * 2), 1 + Math.round(q * 4), 1, `rgba(255,255,255,${(0.9 * (1 - q)).toFixed(2)})`); } if (P.kin) for (let k = 0; k < 8; k++) { const q = mod(T * 1.5 + k / 8, 1), s = k % 2 ? 1 : -1; P(Math.round(-4 + s * (7 + q * 12)), Math.round(14 + Math.sin(q * Math.PI) * (8 + k % 3 * 3)), q < 0.7 ? 2 : 1, 2, k % 3 ? '#d6f3fb' : '#8fd6ee'); } } },
+  kinyarn: { draw(P, T, i, c) { const r = P.kin && mod(P.kin, 3.2) > 1.3 && mod(P.kin, 3.2) < 2.4, a = r ? P.kin * 7 : 0.4; for (let k = 0; k < 4; k++) { const s = a + k * 1.571; for (let q = 3; q < 9; q++) P(Math.round(-3 + Math.cos(s + q * 0.13) * q), Math.round(12 + Math.sin(s + q * 0.13) * q), 1, 1, ramp(c, k % 2 ? 4 : 1)); } if (P.kin) { const n = Math.floor(T * 6) % 3; P(16 + n, 3, 3, 1, ramp(c, 4)); } } },
+  toys: { draw(P, T, i, c) { if (!P.kin) return P.gleam(T, 12); const q = mod(P.kin, 3.2); if (q > 1.2 && q < 2.6) { const e = (q - 1.2) / 1.4; const x = Math.round(-5 + e * 3), z = Math.round(21 + Math.abs(Math.sin(e * 9)) * 14 * (1 - e)); P(x, z - 1, 7, 5, KIN_EDGE); P(x + 1, z, 5, 7, KIN_EDGE); P(x + 1, z - 1, 5, 5, ramp(c, 2)); P(x + 2, z - 1, 2, 2, ramp(c, 4)); } } },
+  kinbowls: { draw(P, T) { if (P.kin) for (let k = 0; k < 3; k++) { const q = mod(T * 1.6 + k / 3, 1); P(Math.round(-9 + (k - 1) * (3 + q * 3)), Math.round(13 + Math.sin(q * Math.PI) * 4), 1, 1, '#b07a42'); } const q = mod(T, 2.4) / 2.4; P(Math.round(8 - q * 4), 13, Math.round(1 + q * 8), 1, `rgba(255,255,255,${(0.9 * (1 - q)).toFixed(2)})`); } },
+  kinperch: { draw(P, T) { const s = P.kin ? Math.round(Math.sin(P.kin * 6) * 1.6) : Math.round(Math.sin(T * 0.8) * 0.8); P(-15 + s, 15, 4, 1, '#fff2b8'); P(-14 + s, 13, 2, 2, '#a8802a'); if (P.kin && mod(P.kin, 3) < 1) liveNote(P, -14, 22, P.kin, '#d8ac48', 1); } },
+  kintree: { draw(P, T) { const s = Math.round(Math.sin(T * (P.kin ? 5 : 0.9)) * (P.kin ? 1.5 : 0.7)); P(12 + s, 12, 3, 1, '#fff2b8'); } },
+  kintunnel: { draw(P, T, i, c) { if (P.bump == null || P.bump < -10 || P.bump > 26) return; const x = Math.round(P.bump); for (let k = -6; k < 7; k++) { const h = Math.round(Math.sqrt(1 - (k / 7) ** 2) * 4); if (x + k > -7 && x + k < 24) { P(x + k, 19 + h, 1, h + 1, mod(x + k + 40, 10) < 5 ? ramp(c, 3) : '#ffe08a'); P(x + k, 20 + h, 1, 1, KIN_EDGE); } } } },
+  kinhamm: gleams(16), kinhut: gleams(15), kincastle: { draw(P, T, i, c) { const f = Math.floor(T * 3) % 3; P(8, 52 - (f === 1 ? 1 : 0), 3, 2, ramp(c, 4)); P(10, 51 - (f === 2 ? 1 : 0), 2, 1, ramp(c, 2)); } },
+  kinmush: { draw(P, T) { if (P.kin) { for (let z = 1; z < 14; z++) { const w = z < 9 ? 4 : Math.round(Math.sqrt(Math.max(0, 20 - (z - 9) ** 2))); P(-1 - w, z, w * 2, 1, '#1c1210'); } P(7, 15, 3, 3, '#fff2b8', 1); } else if (Math.sin(T * 0.7) > 0.2) P(7, 15, 3, 3, '#ffe9a0', 1); } },
+  kinpod: { draw(P, T) { glitter(P, T, [[-4, 27], [5, 25], [1, 22]], '#8fd6ee', 0.8); } }, kincactus: leafLife(-9, 33, '#ff9ac0'), kinsteps: { draw(P, T) { P.gleam(T, 14); } }, kintent: { draw(P, T) { const f = mod(T, 3); if (P.dark) P(-1, 22, 2, 2, f < 0.3 ? '#ffc65a' : '#ffe08a', 1); } },
+});
+// a picture is looked at, and a light goes over its glass; so for whatever else had nothing of its own
+for (const k of Object.keys(GOODS)) { const g = GOODS[k]; if (k.startsWith('a.') && !USES[k]) USES[k] = ['up', 0, 'heart']; if (!lifeOf(k) && g.at !== 'win' && g.at !== 'rug' && !Object.hasOwn(SITS, k)) LIVES[k] = gleams(9 + strHash(k) % 7); }
+/* —— the end of EVERYTHING MOVES —— */
 // a line of light across a pane, now and then: `inside(x, y)` is the glass
 function glint(g, x0, y0, w, h, T, every, inside) {
   const q = mod(T, every) / 1.2; if (q >= 1) return;
@@ -11680,7 +12082,7 @@ function homeShot(A, G, until) {
   const raw = rawRoom(A.r), kin = A.F && A.F.k, hue = hueOf(A.r), live = !reduce && A.r.on !== false;
   if (!A.R || A.raw !== raw || A.withKin !== !!kin) Object.assign(A, { raw, withKin: !!kin, R: roomFor(A.r, !!kin), sig: '' });
   const sig = [hue, G.iw, A.F ? A.F.key : '', live].join('|');
-  if (A.sig !== sig || A.of !== A.mini) Object.assign(A, { sig, of: A.mini, todo: A.R.items.filter(i => GOODS[i.k].at !== 'win'), stale: true, go: null, using: null });
+  if (A.sig !== sig || A.of !== A.mini) Object.assign(A, { sig, of: A.mini, todo: A.R.items.filter(i => GOODS[i.k].at !== 'win'), stale: true }), leaveUse(A), A.past = [], A.F && (A.F.use = A.F.did = null);
   while (A.stale && performance.now() < until) { const i = A.todo.pop(); if (i) { const L = live && lifeOf(i.k); pieceSpr(i, hue, L && L.less); } else { if (!A.H && !reduce) A.fade = 0; A.H = drawHome(A.R, hue, G, { mini: A.mini, kin, live }); A.stale = false; } }
   return A.H;
 }
@@ -11689,6 +12091,7 @@ function stepHome(A, G, dt, away) {
   A.moving = false;
   if (A.up && !away) {
     if (A.wait > 0) A.wait -= dt;
+    else if (A.on > 0 && !A.using) { /* down from it first */ }
     else if (!reduce) {
       const dx = A.tx - A.x, s = Math.min(Math.abs(dx), (A.brisk || 17) * dt);
       if (Math.abs(dx) < 0.5) { atRest(A, iw); if (Math.abs(A.tx - A.x) > 1 && !big) A.ask = true; }
@@ -11700,19 +12103,19 @@ function stepHome(A, G, dt, away) {
     A.tx = Math.max(lo, Math.min(hi, A.tx)); A.lo = lo; A.hi = hi;
     // at it: their hands are busy, and nobody yawns at a piano
     if (A.using) { a.still = 0; const busy = ACTIVE.has(A.using.k) && a.wave <= 0; a.talking = busy; if (busy && a.gest <= 0 && Math.floor(t * 2.6 + a.k) % 2) a.gest = 0.24; }
-    const fid = stepAct(a, dt, A.moving); if (fid) A.wait = Math.max(A.wait, fid + 0.4);
+    stepUse(A, dt); const fid = stepAct(a, dt, A.moving); if (A.using && a.fid) a.fid = null; else if (fid) A.wait = Math.max(A.wait, fid + 0.4);
   } else if (A.mini && !away) {
     // asleep: a z now and then
     if (a.bubble) { if ((a.bubble.t -= dt) < 0) a.bubble = null; } else if (!reduce && !A.F && (a.bubbleT -= dt) < 0) { a.bubbleT = 5 + Math.random() * 6; emote(a, 'z', 2.2); }
   }
-  if (A.F) { const L = A.L; L.u = A.x / 2; L.v = -A.x / 2; L.moving = A.moving; L.still = A.moving ? 0 : L.still + dt; L.act = A.up && !away ? a : null; stepKinF(A.F, L, dt); if (!A.up && A.mini && !A.F.seq && !A.F.treat && !A.F.zoom) A.F.still = Math.max(A.F.still, 61); }
+  if (A.F) { const L = A.L; L.u = A.x / 2; L.v = -A.x / 2; L.moving = A.moving; L.still = A.moving ? 0 : L.still + dt; L.act = A.up && !away ? a : null; stepKinF(A.F, L, dt); if (!A.up && A.mini && !A.F.use && !A.F.seq && !A.F.treat && !A.F.zoom) A.F.still = Math.max(A.F.still, 61); stepKinWant(A, iw, dt); }
   // asleep, one that floats comes down to just off the floor, not across the armchair (a bat hangs from its own perch)
-  if (A.F) { const F = A.F, low = F.plan === 'float' && F.k.species !== 'Bat' && F.pose.startsWith('s-sleep') ? 1 : 0; F.low = F.low === undefined || reduce ? low : F.low + (low - F.low) * Math.min(1, dt * 2.5); }
+  if (A.F) { const F = A.F, low = F.plan === 'float' && F.k.species !== 'Bat' && (F.pose.startsWith('s-sleep') || F.use && F.sink) ? 1 : 0; F.low = F.low === undefined || reduce ? low : F.low + (low - F.low) * Math.min(1, dt * 2.5); }
 }
 // their Kin before them on the way to `A.tx`: it backs up as they come (`kinGreet`), if there is room for it past where they
 // stop. `come`, it runs up first, as it does when you get home
 function greetKin(A, iw, come) {
-  const F = A.F; if (!F || reduce || F.zoom || F.treat || (!come && F.seq)) return false;
+  const F = A.F; if (!F || reduce || F.zoom || F.treat || (!come && (F.seq || F.use))) return false; F.use = null; F.sink = 0;
   const x = F.u - F.v, s = come ? -1 : Math.sign(A.tx - A.x), q = kinSpr(F.k, F.plan === 'float' ? 's-swim0' : 's-stand', false), B = q.ink0 ||= inkBox(q), front = B.x + B.w - q.ax, back = q.ax - B.x, gap = 9 + front;
   if (!come && ((x - A.x) * s < 2 || (A.tx - x) * s < -gap)) return false;     // it is behind them, or well past where they are going
   const lo = back + 2, hi = iw - back - 2, end = A.tx + s * gap;
@@ -11726,11 +12129,12 @@ function atRest(A, iw) {
   // home, with your Kin at your feet: you turn to it first
   if (A.hail) { A.hail = false; A.brisk = 0; if (A.F) { A.face = A.F.u - A.F.v > A.x ? 'right' : 'left'; A.wait = 2.8; A.tx = A.x; emote(a, 'heart', 2, 0.2); if (!A.F.seq) kinPlay(A.F, KIN_REACT[A.F.plan].pet, 'heart'); return; } }
   if (A.using) { A.using = null; a.talking = false; a.gest = 0; }
-  if (U) { A.using = A.go; A.go = null; A.face = U[0]; A.wait = 5 + Math.random() * 5; emote(a, U[2], 2.2, 0.7); return; }
-  A.face = 'down'; A.wait = 2 + Math.random() * 5; A.tx = 15 + Math.random() * (iw - 30);
-  const on = A.H && A.H.live && Math.random() < 0.62 ? A.R.items.filter(i => Object.hasOwn(USES, i.k) && GOODS[i.k].at === 'floor' && i.y <= LANE && i !== A.did) : [], i = on[Math.floor(Math.random() * on.length)];
-  if (i) { const x = iw * i.x / 1000 + USES[i.k][1] * (i.f ? -1 : 1); if (x >= (A.lo || 13) && x <= (A.hi || iw - 13)) { A.go = A.did = i; A.tx = x; } }
-  else if (A.F && !A.F.seq && !A.F.treat && !A.F.zoom && Math.random() < 0.34) { A.face = A.F.u - A.F.v > A.x ? 'right' : 'left'; A.wait = Math.max(A.wait, 2.6); emote(a, 'heart', 2, 0.3); kinPlay(A.F, KIN_REACT[A.F.plan].pet, 'heart'); }
+  if (U) { A.using = A.go; A.go = null; beginUse(A); emote(a, U[2], 2.2, 0.7); return; }
+  A.face = 'down'; A.wait = 1.5 + Math.random() * 3.5; A.tx = 15 + Math.random() * (iw - 30);
+  // most often it is something to do: not one of the last few things they did, nor where their Kin is
+  A.past ||= [];
+  if (A.H && A.H.live && Math.random() < 0.84) { const on = A.R.items.filter(i => usesIt(i) && !(A.F && A.F.use && A.F.use.i === i)), fresh = on.filter(i => !A.past.includes(i)), from = fresh.length ? fresh : on; while (from.length) { const [i] = from.splice(Math.floor(Math.random() * from.length), 1); if (goTo(A, i, iw)) { A.past.push(i); if (A.past.length > Math.min(5, on.length - 1)) A.past.shift(); return; } } }
+  if (A.F && !A.F.use && !A.F.seq && !A.F.treat && !A.F.zoom && Math.random() < 0.6) { A.face = A.F.u - A.F.v > A.x ? 'right' : 'left'; A.wait = Math.max(A.wait, 2.6); emote(a, 'heart', 2, 0.3); kinPlay(A.F, KIN_REACT[A.F.plan].pet, 'heart'); }
 }
 let inMe = null;                           // you, in the lift
 function stepInside(dt) {
@@ -11800,12 +12204,12 @@ function stepOut(G, r) {
   const A = r && roomOf(r, G); if (!A || !A.up) return;
   // (a big Kin has the room on your left, so that is its side from here)
   if (A.F && A.wide > KIN_WIDE) { A.side = A.F.side = -1; A.lo = Math.min(G.iw - 13, A.wide + 12); A.hi = G.iw - 13; }
-  const hi = Math.min(G.iw - 13, A.hi || G.iw); A.tx = Math.min(hi, Math.max(A.lo || 13, hi - 74, Math.min(A.x, G.iw * 0.62))); A.x = hi; A.wait = 0; A.go = A.using = null; A.ask = false; A.brisk = 24; A.hail = true; A.act.talking = false; A.act.squash = 0;
+  const hi = Math.min(G.iw - 13, A.hi || G.iw); A.tx = Math.min(hi, Math.max(A.lo || 13, hi - 74, Math.min(A.x, G.iw * 0.62))); A.x = hi; A.wait = 0; leaveUse(A); A.ask = false; A.brisk = 24; A.hail = true; A.act.talking = false; A.act.squash = 0;
   greetKin(A, G.iw, true);
 }
 // the first and last storey on the screen
 const inView = (G) => [Math.max(0, Math.floor((IN.y - ROOF_H) / RH)), Math.min(G.n - 1, Math.floor((IN.y + BH - ROOF_H) / RH))];
-function hiFrom(A, after) { A.act.fid = null; A.go = A.using = null; A.act.talking = false; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; A.face = 'down'; waveOf(A.act, 1.3, true, after); emote(A.act, 'hi', 2.2, after); }
+function hiFrom(A, after) { A.act.fid = null; A.go = null; if (!(A.using && A.seat && A.seat.how)) { A.using = null; A.face = 'down'; } A.act.talking = false; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; waveOf(A.act, 1.3, true, after); emote(A.act, 'hi', 2.2, after); }
 
 // what the city draws of a Kin (its shadow, bubble, treat, sparkles) asks `scr` where the ground is: lent a home's floor
 function onFloorOf(x, y, fn) { const was = [cam.x, cam.y]; cam.x = -x; cam.y = -y; try { fn(); } finally { [cam.x, cam.y] = was; } }
@@ -11818,16 +12222,18 @@ function drawMiniAt(s, x, foot, mine) {
 // a Kin on its home's floor, kept inside its walls. A big one (a Theropod, a whale) stands beside its person and never
 // over them (but for the zoomies, which run past), or beside the bed they are asleep in: `stepHome` leaves it the room
 const KIN_NAP = 3;                         // how far off the floor one that floats sleeps
-function kinAtHome(A, G, y, bed) {
-  const F = A.F, s = kinSpr(F.k, F.pose, F.flip), fz = F.plan === 'float' ? kinFloatZ(F) : 0, z = (fz ? Math.round(fz + (KIN_NAP - (s.ay - soleRow(s)) - fz) * (F.low || 0)) + (reduce ? 0 : Math.round(Math.sin(t * 2.2 + F.seed) * 1.5)) : 0) + (F.up || 0), B = s.ink0 ||= inkBox(s);
+function kinAtHome(A, G, y, bed, lit) {
+  const F = A.F, s = kinSpr(F.k, F.pose, F.flip), fz = F.plan === 'float' ? kinFloatZ(F) : 0, z = (fz ? Math.round(fz + (KIN_NAP - (s.ay - soleRow(s)) - fz) * (F.low || 0)) + (reduce ? 0 : Math.round(Math.sin(t * 2.2 + F.seed) * 1.5)) : 0) + (F.up || 0), B = s.ink0 ||= inkBox(s), M = F.use;
   A.wide = Math.max(A.wide || 0, B.w);
   const big = A.wide > KIN_WIDE, was = F.u - F.v, lo = s.ax - B.x + 1, hi = G.iw - (B.x + B.w - s.ax) - 1; let at = was;
-  if (big && !F.zoom && (A.up || bed)) {
+  if (big && !F.zoom && !M && (A.up || bed)) {
     const sd = A.up ? A.side : bed < G.iw / 2 ? 1 : -1, x = A.up ? A.x : bed, off = A.up ? 9 : 17;
     at = sd > 0 ? Math.max(at, x + off + s.ax - B.x) : Math.min(at, x - off - (B.x + B.w - s.ax));
   }
   const k = { F, s, z, u: F.u, v: F.v, shift: Math.round((lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, at))) - was), ground: y + FOOT + 2 };
-  onFloorOf(G.x0 + G.ox + k.shift, k.ground, () => { k.c = scr(k.u, k.v, k.z); k.x = k.c.x - s.ax; k.y = k.c.y - s.ay; drawKinShadow(k); ctx.drawImage(s, k.x, k.y); });
+  onFloorOf(G.x0 + G.ox + k.shift, k.ground, () => { k.c = scr(k.u, k.v, k.z); k.x = k.c.x - s.ax; k.y = k.c.y - s.ay; if (!M || (!M.in && M.stage !== 'hop')) drawKinShadow(k); if (M && M.hide) return; const b = M && M.stage === 'at' && M.U.box; if (!b) return ctx.drawImage(s, k.x, k.y); const px = G.x0 + M.p.x + M.p.s.ax, pz = y + M.p.y + M.p.s.ay; ctx.save(); ctx.beginPath(); ctx.rect(M.f < 0 ? px - b[1] : px + b[0], pz - b[3], b[1] - b[0], b[3] - b[2]); ctx.clip(); ctx.drawImage(s, k.x, k.y); ctx.restore(); });
+  if (M && M.in && M.U.keep) layFront(A.H, M.p, M.U.keep, G.x0, y, A.fade, lit);
+  if (M && M.in && M.near) layBefore(A.H, M.p, G.x0, y, A.fade, lit);
   return (A.kIt = k);
 }
 const bubbleOf = (a, x, y) => { const b = a.bubble; if (b && !(b.in > 0)) drawBubble(x, y, b.kind, (b.d || 2.4) - b.t, b.t); };
@@ -11899,13 +12305,14 @@ function drawInside() {
     const r = ppl[i], A = roomOf(r, G), y = rowY(ROOF_H + i * RH), H = homeShot(A, G, until), lit = r.on !== false; seen.push([i, A, y, H]);
     if (H && A.fade < 1) A.fade = Math.min(1, A.fade + Math.min(0.1, since) * 4.5);
     if (!H || A.fade < 1) drawBlank(A, G, y);
+    if (H) { H.useT = A.using && (A.on > 0.6 || !A.seat) ? A.useT : 0; H.kinAt = A.F && A.F.use && A.F.use.stage === 'at' ? A.F.use : null; }
     A.V = H && lit ? liveLayer(H, t, night, A.using, hold) : null;
     if (H) { ctx.globalAlpha = A.fade; ctx.drawImage(H.c, G.x0, y); if (A.V && A.V.b.day && night < 0.9) ctx.drawImage(A.V.b.day, G.x0, y); ctx.globalAlpha = 1; }
     if (!lit) {
       ctx.save(); ctx.beginPath(); ctx.rect(G.x0, y, G.W, IH); ctx.clip();
       if (A.mini) drawAsleep(A, G, y, H);
-      if (A.F) kinAtHome(A, G, y, A.mini && H && H.bed ? H.bed.x + H.bed.s.ax - G.ox : 0);
-      if (H) ctx.drawImage(H.f, G.x0, y);
+      const near = A.F && A.F.use && A.F.use.near, kin = () => A.F && kinAtHome(A, G, y, A.mini && H && H.bed ? H.bed.x + H.bed.s.ax - G.ox : 0, 0);
+      if (!near) kin(); if (H) ctx.drawImage(H.f, G.x0, y); if (near) kin();
       ctx.restore();
     }
     // the landing
@@ -11933,10 +12340,16 @@ function drawInside() {
       if (A.mini && A.face0) { const q = A.face0; ctx.save(); ctx.beginPath(); ctx.rect(G.x0, y, G.W, q.to - y); ctx.clip(); ctx.globalAlpha = 0.34 + night * 0.12; ctx.drawImage(q.m, q.x, q.y); ctx.restore(); }
       if (A.mini && A.headAt) bubbleOf(A.act, A.headAt[0], Math.max(y + 14, A.headAt[1]));
     }
-    let it = null;
-    if (A.up && !away) { const { pose, flip } = poseOf(A.face, A.moving, A.step, A.act, t), s = miniSpr(A.mini, pose, flip, false), x = Math.round(G.x0 + G.ox + A.x); it = { s, x: x - s.ax, y: foot - s.ay - hopOf(A.act), cx: x }; drawMiniAt(s, x, it.y + s.ay, i === mine); }
-    const k = A.F ? (lit ? kinAtHome(A, G, y) : A.kIt) : null;
+    // (a Kin in a thing behind them, then them, then a Kin on the floor; and over what stands before you, whoever is on that)
+    let it = null, k = null; const M = A.F && A.F.use, q = A.up && !away ? miniNow(A, t) : null, near = q && q.near && q.air, kinNear = M && M.near && M.in;
+    const me1 = () => { const s = miniSpr(A.mini, q.pose, q.flip, false), x = Math.round(G.x0 + G.ox + A.x + q.dx); it = { s, x: x - s.ax, y: foot - s.ay - hopOf(A.act) - q.up, cx: x }; drawMiniNow(q, s, x, it.y + s.ay, i === mine); if (q.keep) layFront(H, q.p, q.keep, G.x0, y, fd, litA); if (near) layBefore(H, q.p, G.x0, y, fd, litA); };
+    const kin1 = () => { k = lit ? kinAtHome(A, G, y, 0, litA) : A.kIt; };
+    if (M && M.in && !kinNear) kin1();
+    if (q && !near) me1();
+    if (A.F && !k && !(kinNear && lit)) kin1();
     if (lit && H) { bright(H.f, y, fd); if (V && V.f.day && night < 0.9) bright(V.f.day, y, fd); bright(H.flit, y, litA * fd); if (V && V.f.lit) bright(V.f.lit, y, litA * fd); }
+    if (near) me1();
+    if (A.F && !k) kin1();
     if (it) { bubbleOf(A.act, it.cx, it.y - 1 + Math.max(0, 14 - (it.y - y))); drawList.push({ kind: 'mini', A, s: it.s, x: it.x, y: it.y }); }
     if (k) { onFloorOf(G.x0 + G.ox + k.shift, k.ground, () => drawKinOver(k, Math.max(k.y, y + 14))); drawList.push({ kind: 'kin', F: k.F, s: k.s, x: k.x, y: k.y }); }
     // a home just done up, or just come back to: sparkles across it
@@ -18437,6 +18850,7 @@ function stepKinF(F, L, dt) {
   const far = hyp(L.u - F.u, L.v - F.v);
   // how fast its Mini is going, eased: a slow walk is followed at a slow walk
   if (dt > 0) { const was = F.at || [L.u, L.v], sp = Math.min(RUN, hyp(L.u - was[0], L.v - was[1]) / dt); F.lsp = (F.lsp || 0) + (sp - (F.lsp || 0)) * Math.min(1, dt * 8); F.at = [L.u, L.v]; }
+  if (F.use) return kinUse(F, L, dt);
   if (F.greet) return kinGreet(F, L, dt);
   // too far, or lost: it catches up in a burst of sparkles
   if (far > KIN_FAR || F.crumbs.length >= 90) {
@@ -19791,7 +20205,7 @@ function hmSave() {
   if (scene === 'inside') { const G = inGeo(), i = myFloor(); IN.y = yFor(G, i); IN.stop = i; IN.ride = null; IN.vy = 0; draw(); } else goInside(me.id);
   if (reduce) return;
   // and it is glad: sparkles across it, and the two of you pleased with it
-  const r = homesIn()[myFloor()]; IN.cheer = 0; if (!r) return; const A = roomOf(r, inGeo()); A.go = A.using = null; A.act.talking = false; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; A.face = 'down'; waveOf(A.act, 1.3, true, 0.25); emote(A.act, 'heart', 2.4, 0.4);
+  const r = homesIn()[myFloor()]; IN.cheer = 0; if (!r) return; const A = roomOf(r, inGeo()); leaveUse(A); A.act.talking = false; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; A.face = 'down'; waveOf(A.act, 1.3, true, 0.25); emote(A.act, 'heart', 2.4, 0.4);
   if (A.F && !A.F.seq) kinPlay(A.F, KIN_REACT[A.F.plan].hello || KIN_REACT[A.F.plan].pet, 'heart');
 }
 addEventListener('resize', () => { if (!$('#homeMaker').hidden) { HX.Z = hmSize(); HX.shot = null; HX.looks.clear(); hmPaint(false); hmStage(); } });
