@@ -124,6 +124,7 @@ html.live body > :not(#live){display:none!important}
   transform:translateY(-10px) scale(.985);transform-origin:30% 0;transition:transform var(--dur-quick) var(--ease)}
 .travel.open .travel-in{transform:none}
 .travel-in::-webkit-scrollbar{display:none}
+.travel-in:focus{outline:none}
 .travel ul{list-style:none;margin:0;padding:0}
 .travel-in > ul > li{position:relative;padding:5px 0}
 .travel-in > ul > li + li::before{content:"";position:absolute;top:0;left:20px;right:20px;border-top:.5px solid color-mix(in srgb,var(--text) 12%,transparent)}
@@ -756,7 +757,7 @@ html.live body > :not(#live){display:none!important}
     <button class="act" id="act" type="button">Wave</button>
     <div class="mid" id="mid"></div>
   </div>
-  <div class="travel" id="travel" hidden><nav class="travel-in" id="travelIn" aria-label="Places in Mini City"></nav></div>
+  <div class="travel" id="travel" hidden><nav class="travel-in" id="travelIn" tabindex="-1" aria-label="Places in Mini City"></nav></div>
 </div>
 <p class="prompt" id="prompt" hidden aria-live="polite"></p>
 <p class="sr-only" id="whereSay" aria-live="polite"></p>
@@ -9253,7 +9254,7 @@ function paintHere() {
    Commons) is that section's row. It is a list, never a map: that was built and taken out */
 const travelBox = $('#travel'), whereBtn = $('#where');
 const travelWaits = ['#back', '#tops', '#depts', '#kinTip', '#here', '#stage', '#pad', '#plates'].map($);
-let travelling = false, travelOff = 0;
+let travelling = false, travelOff = 0, travelKeyed = false;
 const spotsIn = (S) => [...LOTS, ...PLACES, SUNDIAL, SUGGEST_AT, COMMONS_AT].filter(P => P.x >= S.x0 && P.x < S.x1).sort((a, b) => a.x - b.x);
 function travelRow(o, small, here, go, sect) {
   const li = document.createElement('li'), b = document.createElement('button');
@@ -9274,20 +9275,22 @@ function openTravel() {
     if (rest.length) { const ul = document.createElement('ul'); for (const P of rest) ul.append(travelRow(P, P.small, P === at, () => { if (P !== indoors) travelTo(P.x + (P.door || 0), 20); })); li.append(ul); }
     all.append(li);
   }
-  clearTimeout(travelOff); travelling = true;
+  clearTimeout(travelOff); travelling = true; travelKeyed = document.activeElement === whereBtn;
   const box = $('#travelIn'); box.replaceChildren(all); travelBox.hidden = false; whereBtn.setAttribute('aria-expanded', 'true');
   $('.app').classList.add('travels'); for (const el of travelWaits) el.inert = true;
   // it opens on where you are, in the middle of the panel where the list is the longer
   const on = box.querySelector('[aria-current]');
   box.scrollTop = on ? on.getBoundingClientRect().top - box.getBoundingClientRect().top - (box.clientHeight - on.offsetHeight) / 2 : 0;
   void travelBox.offsetWidth; travelBox.classList.add('open'); paintPrompt();
-  (on || box.querySelector('button')).focus({ preventScroll: true });
+  // from a keyboard, on to your row; from a finger VoiceOver is taken to the list, and no row wears a ring (as a card does)
+  (travelKeyed && on ? on : box).focus({ preventScroll: true });
 }
 function closeTravel() {
   if (!travelling) return;
   travelling = false; travelBox.classList.remove('open'); whereBtn.setAttribute('aria-expanded', 'false');
   $('.app').classList.remove('travels'); for (const el of travelWaits) el.inert = false;
-  if (travelBox.contains(document.activeElement)) whereBtn.focus({ preventScroll: true });
+  const had = travelBox.contains(document.activeElement) && document.activeElement;
+  if (had && travelKeyed) whereBtn.focus({ preventScroll: true }); else if (had) had.blur();
   clearTimeout(travelOff); travelOff = setTimeout(() => { travelBox.hidden = true; }, reduce ? 0 : 260);
 }
 whereBtn.addEventListener('click', () => { if (travelling) { buzz('select'); closeTravel(); } else openTravel(); });
@@ -9295,8 +9298,8 @@ travelBox.addEventListener('click', (e) => { if (e.target === travelBox) closeTr
 // up and down the list from a keyboard
 function travelKey(e) {
   if (e.key === 'Escape') { e.preventDefault(); return closeTravel(); }
-  const all = [...travelBox.querySelectorAll('button')], i = all.indexOf(document.activeElement);
-  const to = { ArrowDown: i + 1, ArrowUp: i < 0 ? all.length - 1 : i - 1, Home: 0, End: all.length - 1 }[e.key];
+  const all = [...travelBox.querySelectorAll('button')], i = all.includes(document.activeElement) ? all.indexOf(document.activeElement) : all.findIndex(b => b.hasAttribute('aria-current')) - (e.key === 'ArrowDown');
+  const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key];
   if (to == null) return;
   e.preventDefault(); if (all[to]) all[to].focus();
 }

@@ -20,7 +20,8 @@ of all the locations all clean", a clean hierarchy.
   section, your Kin beside you, one place fading into the next. It works from inside Mini Heights and the store too, where
   your own row only puts the list away. It never opens a place for you: you land outside.
 - **A tap anywhere else puts it away**, the bar's icons and the back included (they do nothing while it is down), and Escape.
-  The arrows, Home and End move in it from a keyboard, and the city behind is `inert`. Nobody walks while it is down.
+  The arrows, Home and End move in it from a keyboard, and the city behind is `inert`. Only a keyboard puts focus on a row
+  (`travelKeyed`); from a finger it goes to the list itself, so no row wears a ring. Nobody walks while it is down.
 - `setDown` is the one way to put somebody down somewhere (`goDept`, `goStore` and this). It sorts what is still to be made by
   where you now are, so on a first visit the building you went to stands in about half a second. The sort as you walk, every
   thirty frames, had never run (`!n % 30`), and does now.
