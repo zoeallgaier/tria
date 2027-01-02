@@ -4,6 +4,11 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## No jelly on the makers' switch (2027-01-02)
+
+Zoe: "no jelly animations on the mini city switcher". The icon you land on in Mini | Kin | Home no longer hops and squashes
+(`tap-hop` is the tabs' only). The thumb still slides over, straight, no spring.
+
 ## No Farms, no Red Rocks (2027-01-02)
 
 Zoe: "remove the farms and redrocks from mini city". The street is nine sections: the Shore, the Airfield, Gallery Row, the

@@ -548,7 +548,8 @@ html.live body > :not(#live){display:none!important}
 .mk-cs-list .mk-sws{padding:2px 4px}
 .ask-sheet.still{animation:none}
 /* THE SWITCH: Mini | Kin | Home, the three icons in the bar's corner, a glass pill (52 tall, 44px
-   round buttons). The thumb is one ::before that slides only on a switch (.maker.instant), from the side you left. */
+   round buttons). The thumb is one ::before that slides only on a switch (.maker.instant), from the side you left.
+   Its icons never hop or squash (2027-01-02, Zoe: "no jelly animations on the mini city switcher"). */
 .mk-seg{grid-column:3;justify-self:end;position:relative;display:flex;align-items:center;gap:2px;height:52px;padding:0 4px;border-radius:999px}
 .mk-seg::before{content:"";position:absolute;left:4px;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--text) 9%,transparent)}
 /* the thumb stands at its maker's own place in the row (--at) and slides there from the one you left (--from, riseMaker) */
@@ -714,7 +715,6 @@ html.live body > :not(#live){display:none!important}
   #homeMaker .tab.pop[data-tab="room"] svg{animation-name:tap-roll;transform-origin:50% 50%}
   #homeMaker .tab.pop[data-tab="decor"] svg{animation-name:tap-swing;transform-origin:50% 92%}
   #homeMaker .tab.pop[data-tab="looks"] svg{animation-name:tap-pop}
-  .maker.instant .mk-seg [aria-selected="true"] svg{animation:tap-hop .42s .08s var(--ease) backwards;transform-origin:50% 95%}
 }
 @keyframes tap-pop{30%{transform:scale(.86)}62%{transform:scale(1.1)}82%{transform:scale(.98)}}
 @keyframes tap-blip{30%{transform:scale(.8)}65%{transform:scale(1.14)}}
