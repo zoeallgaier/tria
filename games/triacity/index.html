@@ -616,12 +616,33 @@ html.live body > :not(#live){display:none!important}
 /* a step with nothing in it for this animal (Breed, for one that comes in one kind) is there but dimmed */
 #kinMaker .tab[aria-disabled="true"]{color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:default}
 
-/* ════ THE HOME MAKER (2027-01-01): the third, in the other two's grammar. Its stage is the home itself, as wide as the
-   screen takes, whole device pixels; everything under it is the Kin maker's grid (four across, 14px gutter) */
-#homeMaker .mk-show{padding:6px 14px 8px;gap:6px}
-#homeMaker .mk-body{flex-direction:column;max-width:760px}
-#homeMaker .mk-ctl{border-left:0}
-.hm-stage{position:relative;width:100%;display:grid;place-items:center}
+/* ════ THE HOME MAKER (2027-01-01): the third, in the other two's grammar. Its stage is the home itself, the whole screen
+   across (hmSize), whole device pixels; everything under it is the Kin maker's grid on its 14px gutter, but three across,
+   for pictures of furniture want the room */
+#homeMaker .mk-show{flex:none;padding:0 0 6px;gap:8px}
+#homeMaker .mk-hint{padding:0 14px}
+#homeMaker .mk-body{flex-direction:column;max-width:none}
+#homeMaker .mk-ctl{border-left:0;width:100%;max-width:760px;margin-inline:auto}
+.hm-stage{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;overflow:hidden}
+.hm-stage.full canvas{border-radius:0}
+/* IN YOUR HAND (hmTake): the thing itself, over everything, under your finger; and a word on the stage for what letting go
+   does, where your finger isn't */
+.hm-hand{position:fixed;left:0;top:0;z-index:36;pointer-events:none;will-change:transform}
+.hm-hand canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;transform-origin:50% 80%;filter:drop-shadow(0 6px 5px rgba(0,0,0,.28))}
+.hm-say{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:5px 14px;border-radius:999px;font-size:.88rem;font-weight:700;line-height:1.3;white-space:nowrap;color:var(--bg);background:var(--text);pointer-events:none}
+.hm-say.out{color:#fff;background:var(--danger)}
+.hm-hand.away canvas{opacity:.7}
+#homeMaker .opt{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#homeMaker .opt.held .opt-pic{opacity:.3}
+@media (prefers-reduced-motion: no-preference){
+  .hm-hand canvas{transition:transform .16s var(--ease),opacity .16s var(--ease)}
+  .hm-hand.up canvas{animation:hand-up .16s var(--ease)}
+  .hm-hand.away canvas{transform:scale(.8)}
+  .hm-hand.gone canvas{transform:scale(.12);opacity:0}
+  .hm-hand.back{transition:transform .22s var(--ease)}.hm-hand.back canvas{transform:scale(.6);opacity:0;transition-duration:.22s}
+  .hm-say{animation:fade var(--dur-quick) var(--ease) both}
+}
+@keyframes hand-up{from{transform:translateY(10px) scale(.86)}60%{transform:translateY(-2px) scale(1.05)}}
 /* what is in the home, a button a thing where it stands, for VoiceOver and a keyboard (hmThings): a finger goes through to
    the canvas, and nothing is drawn but the focus ring */
 .hm-things{position:absolute;pointer-events:none}
@@ -631,11 +652,10 @@ html.live body > :not(#live){display:none!important}
 .hm-stage canvas:focus{outline:none}
 /* the line under the home is how you know what a tap does, so here it stays on a short phone too, a size down; on the
    shortest it is only said */
-@media (max-height:760px){#homeMaker .mk-hint{display:block;font-size:.82rem;line-height:1.35}#homeMaker .mk-show{gap:4px;padding-bottom:4px}}
+@media (max-height:760px){#homeMaker .mk-hint{display:block;font-size:.82rem;line-height:1.35}#homeMaker .mk-show{gap:5px;padding-bottom:3px}#homeMaker .opt-pic{height:80px}}
 @media (max-height:620px){
   #homeMaker .mk-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  #homeMaker .mk-show{padding-top:4px}
-  #homeMaker .opt-pic{height:56px}#homeMaker .mk-pane{padding-top:4px}#homeMaker .mk-grid > .opt{padding-top:2px;gap:3px}
+  #homeMaker .opt-pic{height:64px}#homeMaker .mk-pane{padding-top:4px}#homeMaker .mk-grid > .opt{padding-top:2px;gap:3px}
   #homeMaker .cr-sw{height:40px}#homeMaker .mk-dock{padding-top:4px}#homeMaker .mk-cr{padding-bottom:2px}#homeMaker .mk-parts{padding-bottom:4px}
   #homeMaker .mk-foot{padding-top:6px}#homeMaker .mk-foot .pill{min-height:46px}
 }
@@ -645,17 +665,17 @@ html.live body > :not(#live){display:none!important}
   #homeMaker > .bar{grid-column:1/-1}
   #homeMaker .mk-body{display:contents}
   #homeMaker .mk-show{grid-column:1;grid-row:2/-1;justify-content:center;min-width:0}
-  #homeMaker .mk-ctl{grid-column:2;grid-row:2;display:flex;min-height:0}
+  #homeMaker .mk-ctl{grid-column:2;grid-row:2;display:flex;min-height:0;max-width:none}
   #homeMaker .mk-dock,#homeMaker .mk-foot{grid-column:2;max-width:none}
   #homeMaker .mk-dock::before{--w:100%}
   #homeMaker .mk-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.hm-looks{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-#homeMaker .mk-pane{gap:24px;padding:10px 0 24px}
-#homeMaker .mk-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 14px}
-#homeMaker .mk-grid > .opt{width:auto;margin:0;gap:6px;padding:6px 0 8px;border-radius:16px}
-#homeMaker .opt-pic{width:100%;height:74px;place-items:center}
+#homeMaker .mk-pane{gap:24px;padding:4px 0 24px}
+#homeMaker .mk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px;padding:0 14px}
+#homeMaker .mk-grid > .opt{width:auto;margin:0;gap:4px;padding:4px 0 8px;border-radius:16px}
+#homeMaker .opt-pic{width:100%;height:94px;place-items:center}
 #homeMaker .opt-pic canvas{border-radius:4px}
-#homeMaker .opt-nm{font-size:.76rem;padding:0 2px}
+#homeMaker .opt-nm{font-size:.82rem;padding:0 2px}
 .hm-looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 14px}
 .hm-looks .fit{padding:6px 6px 8px;gap:6px;border-radius:14px}
 .hm-look{width:100%;min-height:62px;display:grid;place-items:center}
@@ -842,7 +862,7 @@ html.live body > :not(#live){display:none!important}
   </header>
   <div class="mk-body">
     <div class="mk-show">
-      <div class="hm-stage" id="hmStage"><canvas id="hmCv" tabindex="-1" role="img" aria-label="Your home"></canvas><div class="hm-things" id="hmThings" role="group" aria-label="In your home"></div></div>
+      <div class="hm-stage" id="hmStage"><canvas id="hmCv" tabindex="-1" role="img" aria-label="Your home"></canvas><div class="hm-things" id="hmThings" role="group" aria-label="In your home"></div><div class="hm-say" id="hmSay" aria-hidden="true" hidden></div></div>
       <p class="mk-hint" id="hmHint" role="status"></p>
     </div>
     <div class="mk-ctl">
@@ -853,6 +873,7 @@ html.live body > :not(#live){display:none!important}
   <div class="mk-tabs" id="hmTabs" role="tablist" aria-label="Make your home"></div></div>
   <div class="mk-foot" id="hmFoot"></div>
 </section>
+<div class="hm-hand" id="hmHand" aria-hidden="true" hidden><canvas></canvas></div>
 <div class="loading" id="loading" role="status" aria-label="Loading Mini City"><div class="ld-word" aria-hidden="true"></div></div>
 <script>
 'use strict';
@@ -7078,9 +7099,12 @@ const cam = { x: 0, y: 0, free: false, set: false };
 const ZOOM_KEY = 'triacity.zoom';
 try { zoomN = +sessionStorage.getItem(ZOOM_KEY) || 0; } catch { /* private */ }
 // inside the tower: the city's own scale, or the next one out that fits a whole home and the lift across the screen
+// (2027-01-01, Zoe: "lets go full width on the mini heights view itself too", "things are sooo small"): as big as leaves a home
+// and its lift about 250 art pixels across the whole screen, never under 222, and never so big that fewer than two homes and
+// a bit are in view. It was a third smaller, with sky down both sides
 function insidePX() {
-  const dpr = devicePixelRatio || 1, base = Math.max(2, Math.min(4, Math.floor(Math.min(innerWidth / 190, innerHeight / 330))));
-  return Math.max(1, Math.min(Math.max(Math.ceil(dpr * 1.2), Math.round(base * dpr * 0.67)), Math.floor(innerWidth * dpr / 278))) / dpr;
+  const dpr = devicePixelRatio || 1, w = innerWidth * dpr;
+  return Math.max(1, Math.min(Math.round(w / 250), Math.floor(w / 222), Math.floor(innerHeight * dpr / (RH * 2.7)))) / dpr;
 }
 function layout() {
   const W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
@@ -8967,7 +8991,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   // the home's: the question, then what is picked, then the X
-  if (!$('#homeMaker').hidden) { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && HX.past.length && !HX.asking) { e.preventDefault(); $('#hmFoot [data-foot="undo"]').click(); } if (e.key === 'Escape') { if (HX.asking) { HX.asking = false; HX.then = null; hmFoot(); } else if (HX.sel) hmAct('back'); else hmLeave(null); } return; }
+  if (!$('#homeMaker').hidden) { if (HX.drag && HX.drag.moved) { if (e.key === 'Escape') hmDrop({ type: 'pointercancel' }); return; } if ((e.metaKey || e.ctrlKey) && e.key === 'z' && HX.past.length && !HX.asking) { e.preventDefault(); $('#hmFoot [data-foot="undo"]').click(); } if (e.key === 'Escape') { if (HX.asking) { HX.asking = false; HX.then = null; hmFoot(); } else if (HX.sel) hmAct('back'); else hmLeave(null); } return; }
   if (travelling) return travelKey(e);
   const on = e.target && e.target.closest ? e.target : document.body;
   if (on.closest('input')) { if (e.key === 'Escape') { if (!cardOpen && scene === 'inside') goCity(); closeCard(); } return; }   // typing a town, or at the lift
@@ -11605,7 +11629,11 @@ const YARD0 = { rail: ['glass', '#c9d2d6', ''], deck: ['planks', '#b98a5a', ''],
 const mayOut = (g) => g.at === 'rail' || (g.at !== 'wall' && g.at !== 'win' && g.w <= ROOM_W * BALC);
 const isOut = (i, out) => !!out && mayOut(GOODS[i.k]) && (out === 'l' ? i.x < 1000 * BALC : i.x > 1000 * (1 - BALC));
 // from where to where across a home `Z.iw` wide: the balcony, or the room without it (the whole of it, with no balcony)
-const balcW = (iw) => Math.round(iw * BALC);
+// (never under the 59 its widest things were made to, or a narrow home's would hang out over the door; so a place across a home
+// is worked out a side of the door at a time: `acrossOf` a kept place to pixels, `alongOf` back again)
+const balcW = (iw) => Math.max(Math.round(iw * BALC), Math.min(Math.round(ROOM_W * BALC), Math.round(iw * 0.34)));
+const acrossOf = (x, out, iw) => { if (!out) return iw * x / 1000; if (out === 'r') return iw - acrossOf(1000 - x, 'l', iw); const n = balcW(iw), q = 1000 * BALC; return x < q ? n * x / q : n + (iw - n) * (x - q) / (1000 - q); };
+const alongOf = (px, out, iw) => { if (!out) return px / iw * 1000; if (out === 'r') return 1000 - alongOf(iw - px, 'l', iw); const n = balcW(iw), q = 1000 * BALC; return px < n ? q * px / n : q + (1000 - q) * (px - n) / (iw - n); };
 const sideSpan = (yes, out, iw) => { const n = balcW(iw); return !out ? [0, iw] : yes ? (out === 'l' ? [0, n] : [iw - n, iw]) : out === 'l' ? [n + DOOR_W, iw] : [0, iw - n - DOOR_W]; };
 // where it is in a home's picture: its columns from `a` to `b`, and `d` where the post by the door begins. `Z.all` is nothing
 // but balcony, for the maker's pictures. At the tower's left end it runs on over the wall, to the open air
@@ -11646,7 +11674,7 @@ function newItem(k, more) {
 
 // somewhere with room for a piece: the freest spot across its own row of things, in a room `iw` wide
 function freeSpot(items, g, iw, out) {
-  const like = items.filter(q => GOODS[q.k].at === g.at || (g.at === 'wall' && GOODS[q.k].at === 'win') || (g.at === 'win' && GOODS[q.k].at === 'wall')), [a, b] = sideSpan(!!g.yard, out, iw).map(v => v / iw * 1000), w = Math.min(g.w, iw) / iw * 1000, mid = (a + b) / 2; let best = null;
+  const like = items.filter(q => GOODS[q.k].at === g.at || (g.at === 'wall' && GOODS[q.k].at === 'win') || (g.at === 'win' && GOODS[q.k].at === 'wall')), [a, b] = sideSpan(!!g.yard, out, iw).map(v => alongOf(v, out, iw)), w = Math.min(g.w, iw) / iw * 1000, mid = (a + b) / 2; let best = null;
   for (let x = a + w / 2; x <= b - w / 2; x += out && g.yard ? 8 : 25) { const gap = Math.min(200, ...like.map(q => Math.abs(q.x - x) - (GOODS[q.k].w / iw * 1000 + w) / 2)) - Math.abs(x - mid) * 0.02; if (!best || gap > best.gap) best = { gap, x }; }
   return Math.round(best ? best.x : mid);
 }
@@ -11833,7 +11861,7 @@ const pieceSpr = (i, hue, less) => { const g = GOODS[i.k]; return furn(i.k, inkO
 const LAID = { duvet: { w: 38, d: 24, z: 18, m: (A) => (x, y, z) => duvetAt(A, x, y, z) }, duvet5: { w: 38, d: 24, z: 13, m: (A) => (x, y, z) => duvetAt(A, x, y, z + 5, 9) } };
 // where a piece goes in a home this size: its middle across, and its picture's top left corner
 function spotOf(i, s, Z) {
-  const g = GOODS[i.k], [a, b] = sideSpan(isOut(i, Z.out), Z.out, Z.iw), half = Math.min(g.w, b - a) / 2, cx = Math.round(Z.ox + Math.max(a + half, Math.min(b - half, Z.iw * i.x / 1000)));
+  const g = GOODS[i.k], [a, b] = sideSpan(isOut(i, Z.out), Z.out, Z.iw), half = Math.min(g.w, b - a) / 2, cx = Math.round(Z.ox + Math.max(a + half, Math.min(b - half, acrossOf(i.x, Z.out, Z.iw))));
   return { cx, x: cx - s.ax, y: g.at === 'rail' ? LINE - RAIL_H + (g.drop || 0) - s.ay : g.at === 'floor' ? LINE + i.y - s.ay : g.at === 'rug' ? LINE + i.y - (s.height >> 1) : g.at === 'ceil' ? i.y - 1 : LINE - i.y - (s.height >> 1) };
 }
 // the walls and the floors, and the windows cut through: one buffer of pixels, and where the windows are
@@ -11851,7 +11879,7 @@ function shellPx(R, hue, Z, px, W) {
   const curtain = CURTAINS[R.cur[0]][1], wins = [];
   for (const i of R.items) {
     const w = GOODS[i.k]; if (w.at !== 'win') continue;
-    const fr = stepsOf(inkOf(i.c, 'wood', hue), '#ffffff'), half = w.w / 2, tall = w.z / 2, cy = LINE - i.y, cx = Math.round(Math.max(Z.ox + r0 + half + 3, Math.min(Z.ox + r1 - half - 3, Z.ox + Z.iw * i.x / 1000)));
+    const fr = stepsOf(inkOf(i.c, 'wood', hue), '#ffffff'), half = w.w / 2, tall = w.z / 2, cy = LINE - i.y, cx = Math.round(Math.max(Z.ox + r0 + half + 3, Math.min(Z.ox + r1 - half - 3, Z.ox + acrossOf(i.x, R.out, Z.iw))));
     for (let y = Math.max(0, Math.floor(cy - tall - 6)); y < Math.min(LINE, cy + tall + 7); y++) for (let x = Math.max(Z.ox + r0, Math.floor(cx - half - 9)); x < Math.min(W, Z.ox + r1, cx + half + 9); x++) {
       const dx = x + 0.5 - cx, dz = cy - y - 0.5, q = w.inside(dx, dz); let h = null, pane;   // null the wall as it is, 0 the sky
       if (q > 0) h = w.bar(dx, dz) ? fr.a : q < 1 ? fr.a3 : w.tint && (pane = w.tint(dx, dz, hue)) ? [pane, 190] : 0;
@@ -12642,7 +12670,14 @@ const INSIDE_KEY = 'triacity.inside';
 const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, drag: null, rest: 0, met: -1, tick: 0, moving: false, open: 0, door: 1, land: 9, cheer: -1, leave: false, walk: null, call: null, over: null, later: null, rooms: new Map(), labels: [], spr: new Map() };
 // the tower's width on a screen this wide, and a home's in it: where the room begins, and the room
 // (a pinned home is the whole card across, its lift and walls past the edge)
-function homeSize(bw) { if (ONEHOME) return { tw: bw + WALL_M + SHAFT_W + WALL_R, ox: 0, iw: bw, W: bw }; const tw = Math.min(bw - 6, 300), ox = WALL_L, iw = tw - ox - WALL_M - SHAFT_W - WALL_R; return { tw, ox, iw, W: ox + iw }; }
+// FULL WIDTH (2027-01-01): on anything held upright the tower is the whole screen, its outer walls past the edges and every
+// home from the left one to the lift; only on a wide screen does it stand in the open, walls, sky and trees either side
+const FULL_BW = 330;
+function homeSize(bw) {
+  if (ONEHOME) return { tw: bw + WALL_M + SHAFT_W + WALL_R, ox: 0, iw: bw, W: bw, wr: WALL_R };
+  const full = bw <= FULL_BW, tw = full ? bw : 300, ox = full ? 0 : WALL_L, wr = full ? 0 : WALL_R, iw = tw - ox - WALL_M - SHAFT_W - wr;
+  return { tw, ox, iw, W: ox + iw, wr };
+}
 
 /* —— THE ROOF AND THE LOBBY: the tower's own crown and podium, seen from the front: the white arch lit teal along its
    underside with the triad at its crown, trees and solar glass; the portal, the name, a desk —— */
@@ -13174,17 +13209,17 @@ function drawInside() {
   // THE BUILDING, washed by the hour: its walls, the lift's shaft, every home as it is by day, and all
   // of a home with its lights off
   ctx = octx; octx.clearRect(0, 0, BW, BH);
-  const roofY = rowY(ROOF_H), lobY = rowY(G.lob), bodyTop = Math.max(0, roofY), bodyH = Math.min(BH, gy) - bodyTop, rx = G.x0 + G.tw - WALL_R, [a, b] = inView(G), seen = [];
+  const roofY = rowY(ROOF_H), lobY = rowY(G.lob), bodyTop = Math.max(0, roofY), bodyH = Math.min(BH, gy) - bodyTop, rx = G.x0 + G.tw - G.wr, [a, b] = inView(G), seen = [];
   if (bodyH > 0) {
-    for (const [x, w] of [[G.x0, WALL_L], [G.sx - WALL_M, WALL_M], [rx, WALL_R]]) { ctx.fillStyle = '#c0d0d4'; ctx.fillRect(x, bodyTop, w, bodyH); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, bodyTop, 1, bodyH); }
+    for (const [x, w] of [[G.x0, G.ox], [G.sx - WALL_M, WALL_M], [rx, G.wr]]) if (w) { ctx.fillStyle = '#c0d0d4'; ctx.fillRect(x, bodyTop, w, bodyH); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, bodyTop, 1, bodyH); }
     ctx.fillStyle = K; ctx.fillRect(G.x0 - 1, bodyTop, 1, bodyH); ctx.fillRect(G.x0 + G.tw, bodyTop, 1, bodyH); ctx.fillRect(rx, bodyTop, 1, bodyH);
     // the shaft: dark glass, its mullions, two rails
     ctx.fillStyle = '#0f4354'; ctx.fillRect(G.sx, bodyTop, SHAFT_W, bodyH); ctx.fillStyle = '#15627a'; ctx.fillRect(G.sx + 2, bodyTop, SHAFT_W - 4, bodyH); ctx.fillStyle = '#1b7088'; ctx.fillRect(G.sx + 6, bodyTop, 5, bodyH);
     ctx.fillStyle = '#86949a'; ctx.fillRect(G.sx + 3, bodyTop, 1, bodyH); ctx.fillRect(G.sx + SHAFT_W - 4, bodyTop, 1, bodyH);
   }
-  const roof = roofY > 0 ? inRoof(G.tw) : null, lob = lobY < BH ? inLobby(G.W) : null;
+  const roofW = G.tw + (G.wr ? 0 : 8), roofX = G.x0 - (roofW - G.tw) / 2, roof = roofY > 0 ? inRoof(roofW) : null, lob = lobY < BH ? inLobby(G.W) : null;
   const sun = !reduce && night < 0.5;
-  if (roof) { ctx.drawImage(roof, G.x0 - 1, roofY - roof.ay); if (sun) [0.62, 0.4, 0.18].forEach((k, n) => { const w = Math.floor(G.tw * 0.1) - 2; glint(ctx, Math.round(G.x0 + G.tw / 2 - G.tw / 2 * k - w / 2), roofY - 25, w, 9, t - n * 0.35, 6.4); }); }
+  if (roof) { ctx.drawImage(roof, roofX - 1, roofY - roof.ay); if (sun) [0.62, 0.4, 0.18].forEach((k, n) => { const w = Math.floor(roofW * 0.1) - 2; glint(ctx, Math.round(G.x0 + G.tw / 2 - roofW / 2 * k - w / 2), roofY - 25, w, 9, t - n * 0.35, 6.4); }); }
   if (lob) { ctx.drawImage(lob.c, G.x0, lobY); if (sun) glint(ctx, G.x0 + 17, lobY + LOB_H - FLOOR - 39, 26, 37, t, 5.2, (x, y) => y >= 12 || hyp(x - 12.5, y - 13) < 12); }
   const until = performance.now() + (IN.moving ? 5 : 12), hold = Math.abs(IN.vy) > 260 || !!(IN.drag && IN.drag.lift) || !!IN.ride, since = t - (IN.drawn || t); IN.drawn = t;
   if (mine >= a && mine <= b) homeShot(roomOf(ppl[mine], G), G, until);   // (yours first: it is what you opened the door to)
@@ -13213,7 +13248,7 @@ function drawInside() {
   washLayer(L);
   ctx = main; ctx.drawImage(off, 0, 0);
   const glowA = Math.min(1, night * 1.1), litA = Math.min(1, night * 1.15);
-  if (roof && roof.glow && night > 0.04) { ctx.globalAlpha = glowA; ctx.drawImage(roof.glow, G.x0 - 1, roofY - roof.ay); ctx.globalAlpha = 1; }
+  if (roof && roof.glow && night > 0.04) { ctx.globalAlpha = glowA; ctx.drawImage(roof.glow, roofX - 1, roofY - roof.ay); ctx.globalAlpha = 1; }
   if (lob) { ctx.globalAlpha = Math.min(1, night); ctx.drawImage(lob.c, G.x0, lobY); ctx.drawImage(lob.gl, G.x0, lobY); ctx.globalAlpha = 1; }
   drawList = [];
   if (IN.walk && lob) drawLeaving(G, lobY, L);
@@ -20830,7 +20865,7 @@ function openHomeMaker() {
   HX.had = tagHad = new Set(homeKeys(HX.R));
   riseMaker(2); coinPaint(); hmPaint(); hmFoot(); hmStage();
 }
-const closeHomeMaker = (quiet) => { sinkMaker(2); cancelAnimationFrame(HX.raf); Object.assign(HX, { raf: 0, todo: [], shot: null, asking: false, drag: null, fx: null, wipe: null, held: null }); HX.looks.clear(); if (!quiet) buzz('select'); };
+const closeHomeMaker = (quiet) => { hmUnhand(); sinkMaker(2); cancelAnimationFrame(HX.raf); Object.assign(HX, { raf: 0, todo: [], shot: null, asking: false, drag: null, fx: null, wipe: null, held: null }); HX.looks.clear(); if (!quiet) buzz('select'); };
 function hmLeave(then) {
   if (hmDirty()) { HX.asking = true; HX.then = then || null; buzz('pick'); hmFoot(); return; }
   if (then) then(); else closeHomeMaker();
@@ -20838,8 +20873,15 @@ function hmLeave(then) {
 
 /* —— THE STAGE —— */
 const hmCv = $('#hmCv');
-// the room as it is in the tower, without the tower's own wall
-const hmSize = () => { const Z = homeSize(Math.ceil(innerWidth / insidePX())); return { ...Z, ox: 0, W: Z.iw }; };
+/* FULL WIDTH (2027-01-01, Zoe: "make the editor vew of apt full width", "things are sooo small"): the home is the whole screen
+   across, edge to edge, in whole device pixels, and never wider inside than it is in the tower, so each thing is half as big
+   again as it was. Only a short screen has it smaller, to leave the pane its room. `k` is points an art pixel, `b` the line
+   down its sides, where a very wide screen has room round it —— */
+const hmSize = () => {
+  const dpr = devicePixelRatio || 1, room = (innerWidth >= 760 && innerHeight <= 620 ? innerWidth / 2 : innerWidth) * dpr, tall = Math.max(130, innerHeight * (innerWidth > innerHeight ? 0.42 : 0.27)) * dpr;
+  const N = Math.max(1, Math.min(Math.ceil(room / homeSize(Math.ceil(innerWidth / insidePX())).iw), Math.floor(tall / (IH + 2)))), iw = Math.min(Math.ceil(room / N), FULL_BW);
+  return { ox: 0, iw, W: iw, k: N / dpr, b: iw * N >= room ? 0 : 1 };
+};
 const hmNight = () => hmPartNow() === 'lights' || lightNow().night > 0.5;
 // the ring round what is picked: a white line two pixels wide hugging its own outline, or its frame if it is a window (one
 // pixel was lost against a pale wall)
@@ -20863,25 +20905,28 @@ const easeIO = (q) => q < 0.5 ? 2 * q * q : 1 - (2 - 2 * q) ** 2 / 2;
 // a thing by itself as it looks in the home `H`, by day or under its lamps, and (`hmHold`) the home without it
 function hmHold(i) {
   const R = HX.R; if (HX.held && HX.held.i === i && HX.held.R === R) return HX.held;
-  const B = hmDraw({ ...R, items: R.items.filter(q => q !== i) }); return (HX.held = { ...hmPic(i, B), R, B });
+  const B = R.items.includes(i) ? hmDraw({ ...R, items: R.items.filter(q => q !== i) }) : (HX.shot ||= hmDraw(R)); return (HX.held = { ...hmPic(i, B), R, B });
 }
 function hmPic(i, H) {
   const s = dressed(pieceSpr(i, hmHue()), i.k, hmWho()), g = GOODS[i.k];
   return { i, s, g, pic: [false, true].map(dark => { const c = canvasOf(s.width, s.height), x = c.getContext('2d'), p = hmSpot(i, s); x.drawImage(s, 0, 0); if (dark) { duskOver(x, H, p.x, p.y); if (s.glow) x.drawImage(s.glow, 0, 0); } return c; }) };
 }
 // a thing held up `up` pixels and squashed by (kx, ky) about where it stands, hangs or is pinned
-function hmFloat(g, H, dark, up, kx, ky, pic = H.pic[dark ? 1 : 0], s = H.s, i = H.i) {
+// (`aside` is how far it still has to come across)
+function hmFloat(g, H, dark, up, kx, ky, pic = H.pic[dark ? 1 : 0], s = H.s, i = H.i, aside = 0) {
   const at = GOODS[i.k].at, p = hmSpot(i, s), cx = p.cx, fy = at === 'floor' ? p.y + s.ay + 1 : at === 'ceil' ? p.y : p.y + (s.height >> 1), dx = cx - p.x, dy = fy - p.y;
   if (at === 'floor') { const half = (GOODS[i.k].w >> 1) - 1 - Math.min(5, Math.max(0, up >> 1)); g.fillStyle = `rgba(20,12,20,${up > 0 ? 0.2 : 0.26})`; g.fillRect(cx - half, LINE + i.y - 1, half * 2, 2); g.fillRect(cx - half + 2, LINE + i.y + 1, half * 2 - 4, 1); }
   if (kx <= 0.02 || ky <= 0.02) return;
-  if (kx === 1 && ky === 1) { g.drawImage(pic, p.x, Math.round(p.y - up)); return; }
+  if (kx === 1 && ky === 1) { g.drawImage(pic, Math.round(p.x + aside), Math.round(p.y - up)); return; }
   const w = Math.max(1, Math.round(s.width * kx)), h = Math.max(1, Math.round(s.height * ky)); g.drawImage(pic, Math.round(cx - dx * kx), Math.round(fy - dy * ky - up), w, h);
 }
 function hmPlayFx(g, F, H, dark) {
   const a = F.age, at = H.g.at, b = (q) => Math.sin(Math.min(1, q) * Math.PI), floor = at === 'floor';
   const dust = (from) => { if (floor) { const p = hmSpot(H.i, H.s); drawDust(g, p.cx, LINE + H.i.y, H.g.w / 2, a - from); } };
   if (F.kind === 'drop' || F.kind === 'set') {
-    const fall = F.kind === 'set' ? 0.07 : 0.15, from = F.kind === 'set' ? 4 : 18;
+    // let go of: across to where it goes, and down to it
+    if (F.from && a < F.fall) { const q = a / F.fall, left = 1 - easeIO(q), [dx, dy] = F.from; return hmFloat(g, H, dark, -dy * (floor && dy < 0 ? 1 - q * q : left), 1, 1, undefined, undefined, undefined, dx * left); }
+    const fall = F.from ? F.fall : F.kind === 'set' ? 0.07 : 0.15, from = F.kind === 'set' ? 4 : 18;
     if (at === 'rug') return hmFloat(g, H, dark, 0, F.kind === 'set' ? 1 : Math.min(1, 0.12 + 0.88 * easeIO(a / 0.3)), 1);
     if (at === 'wall' || (at === 'rail' && F.kind === 'set')) { const q = a / 0.3; return hmFloat(g, H, dark, F.kind === 'set' ? 0 : 0, ...(F.kind === 'set' ? [1, 1] : Array(2).fill(q < 1 ? 0.5 + 0.5 * q + 0.14 * b(q) : 1))); }
     if (at === 'ceil') return hmFloat(g, H, dark, F.kind === 'set' ? 0 : Math.round(a < 0.2 ? 24 * (1 - easeIO(a / 0.2)) : -3 * b((a - 0.2) / 0.16)), 1, 1);
@@ -20906,31 +20951,29 @@ function drawRoller(g, x, y, hex) {
 }
 function hmStage() {
   if (!HX.R || $('#homeMaker').hidden) return;
-  const Z = HX.Z, dpr = devicePixelRatio || 1, room = hmCv.parentNode.clientWidth, W = Z.W + 2, H = IH + 2, tall = Math.max(innerHeight * 0.42, 150), k = Math.max(1, Math.floor(Math.min(room * dpr / W, tall * dpr / H))) / dpr, L = lightNow(), dark = hmNight();
-  if (hmCv.width !== W) { hmCv.width = W; hmCv.height = H; }
-  HX.k = k; hmCv.style.width = W * k + 'px'; hmCv.style.height = H * k + 'px';
-  const S = HX.shot ||= hmDraw(HX.R), g = hmCv.getContext('2d'), sky = dark && L.night <= 0.5 ? ['#0b1836', '#102044', '#1c2c5c'] : [0, 2, 4].map(i => L.sky[i]), wipe = HX.wipe, fx = HX.fx, D = HX.drag, hand = D && D.moved && D.i && HX.held && HX.held.i === D.i ? HX.held : null;
+  const Z = HX.Z, { k, b } = Z, W = Z.W + 2 * b, H = IH + 2, L = lightNow(), dark = hmNight();
+  if (hmCv.width !== W || hmCv.height !== H) { hmCv.width = W; hmCv.height = H; }
+  HX.k = k; hmCv.parentNode.classList.toggle('full', !b); hmCv.style.width = W * k + 'px'; hmCv.style.height = H * k + 'px';
+  const D = HX.drag && HX.drag.moved ? HX.drag : null, S = D ? hmUnder(D) : (HX.shot ||= hmDraw(HX.R)), g = hmCv.getContext('2d'), sky = dark && L.night <= 0.5 ? ['#0b1836', '#102044', '#1c2c5c'] : [0, 2, 4].map(i => L.sky[i]), wipe = HX.wipe, fx = HX.fx;
   g.imageSmoothingEnabled = false;
   const air = () => { sky.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, Math.round(i * H / 3), W, Math.ceil(H / 3) + 1); }); if (dark) for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${0.3 + hash(i, 3, 980) * 0.6})`; g.fillRect(Math.floor(hash(i, 1, 980) * W), Math.floor(hash(i, 2, 980) * H * 0.7), 1, 1); } };
-  air(); g.save(); g.translate(1, 1);
-  if (wipe) {
+  air(); g.save(); g.translate(b, 1);
+  if (D) { hmLay(g, S, dark); hmMark(g, D, dark); }
+  else if (wipe) {
     const q = easeIO(Math.min(1, wipe.age / wipe.d)), down = wipe.kind === 'cur' || wipe.kind === 'shade', back = wipe.kind === 'undo', at = Math.round((Z.W + 12) * (back ? 1 - q : q)) - (back ? 12 : 0);
     hmLay(g, wipe.from, dark);
-    g.save(); g.beginPath(); if (down) g.rect(0, 0, Z.W, IH * q); else if (back) g.rect(at, 0, Z.W, IH); else g.rect(0, 0, at, IH); g.clip(); g.translate(-1, -1); air(); g.translate(1, 1); hmLay(g, S, dark); g.restore();
+    g.save(); g.beginPath(); if (down) g.rect(0, 0, Z.W, IH * q); else if (back) g.rect(at, 0, Z.W, IH); else g.rect(0, 0, at, IH); g.clip(); g.translate(-b, -1); air(); g.translate(b, 1); hmLay(g, S, dark); g.restore();
     if (wipe.kind === 'wall') drawRoller(g, at, LINE / 2 - 2 + Math.sin(wipe.age * 15) * (LINE / 2 - 14), inkOf(HX.R.wall[1], 'wall', hmHue()));
     else if (wipe.kind === 'floor') drawRoller(g, at, LINE + 2, inkOf(HX.R.floor[1], 'floor', hmHue()));
     else if (wipe.kind === 'look') for (let n = 0; n < 7; n++) { const y = 6 + n * 13, b = (n + Math.floor(wipe.age * 14)) % 3, x = at - 2 - (n * 7 % 5); g.fillStyle = n % 2 ? '#ffffff' : hmHue(); g.fillRect(x, y, 1, 1); if (b) { g.fillRect(x - b, y, 2 * b + 1, 1); g.fillRect(x, y - b, 1, 2 * b + 1); } }
-  } else if (hand) { hmLay(g, hand.B, dark); hmFloat(g, hand, dark, hand.g.at === 'floor' ? 4 : 0, 1, 1); }
-  else if (fx) { const h = fx.kind === 'out' ? null : hmHold(fx.i); hmLay(g, h ? h.B : S, dark); hmPlayFx(g, fx, h || fx.old, dark); }
+  } else if (fx) { const h = fx.kind === 'out' ? null : hmHold(fx.i); hmLay(g, h ? h.B : S, dark); hmPlayFx(g, fx, h || fx.old, dark); }
   else hmLay(g, S, dark);
-  // the ring is on what is in your hand, what is picked, or for a moment what has just come in
-  const B = HX.burst, on = (i) => i && S.put.find(p => p.i === i);
-  let q = on((D && D.moved && D.i) || HX.sel || (B && B.i));
-  if (hand) { const p = hmSpot(hand.i, hand.s); q = { s: hand.s, x: p.x, y: p.y - (hand.g.at === 'floor' ? 4 : 0), w: hand.s.width, h: hand.s.height }; }
+  // the ring is on what is picked, or for a moment on what has just come in (what is in your hand has its own, `hmGrip`)
+  const B = HX.burst, q = D ? null : S.put.find(p => p.i === (HX.sel || (B && B.i)));
   if (!fx && !wipe) hmRing(g, q);
   if (B && B.age > 0 && B.age < 0.5 && q) drawSparkles(g, q.x + q.w / 2, q.y + q.h / 2, B.age, 0.5, hmHue());
   g.restore();
-  g.strokeStyle = K; g.strokeRect(0.5, 0.5, W - 1, H - 1);
+  g.fillStyle = K; g.fillRect(0, 0, W, 1); g.fillRect(0, H - 1, W, 1); if (b) { g.fillRect(0, 0, 1, H); g.fillRect(W - 1, 0, 1, H); }
   if (!D && !wipe) hmThings(S, k);
 }
 // WHAT IS IN IT, as buttons over the picture, left to right. Tab comes to them once, the arrows go along them, and with one
@@ -20941,7 +20984,7 @@ function hmThings(S, k) {
   HX.thingsOf = S; thingsBox.key = key;
   const was = thingsBox.contains(document.activeElement), put = [...S.put].sort((a, b) => a.x + a.w / 2 - b.x - b.w / 2), on = HX.sel ? put.findIndex(q => q.i === HX.sel) : -1;
   thingsBox.style.cssText = `left:${hmCv.offsetLeft}px;top:${hmCv.offsetTop}px;width:${hmCv.offsetWidth}px;height:${hmCv.offsetHeight}px`;
-  thingsBox.innerHTML = put.map((q, n) => `<button type="button" data-thing="${HX.R.items.indexOf(q.i)}" tabindex="${n === Math.max(0, on) ? 0 : -1}" aria-pressed="${n === on}" aria-label="${esc(hmNameOf(q.i))}" style="left:${(q.x + 1) * k}px;top:${(q.y + 1) * k}px;width:${q.w * k}px;height:${q.h * k}px"></button>`).join('');
+  thingsBox.innerHTML = put.map((q, n) => `<button type="button" data-thing="${HX.R.items.indexOf(q.i)}" tabindex="${n === Math.max(0, on) ? 0 : -1}" aria-pressed="${n === on}" aria-label="${esc(hmNameOf(q.i))}" style="left:${(q.x + HX.Z.b) * k}px;top:${(q.y + 1) * k}px;width:${q.w * k}px;height:${q.h * k}px"></button>`).join('');
   if (was) { const el = thingsBox.children[Math.max(0, on)]; if (el) el.focus({ preventScroll: true }); }
 }
 thingsBox.addEventListener('click', (e) => { const b = e.target.closest('[data-thing]'), i = b && HX.R.items[+b.dataset.thing]; if (!i) return; e.stopPropagation(); buzz('select'); if (HX.sel === i) hmAct('back'); else hmPick(i); });
@@ -20954,7 +20997,7 @@ function hmWake() {
     HX.raf = 0; if ($('#homeMaker').hidden) return;
     const dt = Math.min(0.1, (now - last) / 1000); last = now; HX.T += dt;
     if (HX.burst && (HX.burst.age += dt) > (HX.sel ? 0.5 : 1.2)) HX.burst = null;
-    if (HX.fx && (HX.fx.age += dt) > HM_FX[HX.fx.kind]) { HX.fx = null; HX.stir = true; if (!HX.drag) HX.held = null; }
+    if (HX.fx && (HX.fx.age += dt) > (HX.fx.d || HM_FX[HX.fx.kind])) { HX.fx = null; HX.stir = true; if (!HX.drag) HX.held = null; }
     if (HX.wipe && (HX.wipe.age += dt) > HX.wipe.d) { HX.wipe = null; HX.stir = true; }
     const busy = !!(HX.burst || HX.fx || HX.wipe), alive = !reduce && !!HX.shot && !!HX.shot.live, beat = Math.floor(HX.T * LIVE_FPS);
     if (HX.stir || busy || HX.still || (alive && beat !== HX.beat)) { HX.still = busy; HX.stir = false; HX.beat = beat; hmStage(); }
@@ -20997,10 +21040,10 @@ function hmFinishOf(kind, id) {
   return [id, now[1], b];
 }
 // a corner of a home with one thing changed, `w` wide, from `y0` down
-function hmCorner(c, R, w, y0, h, all) {
+function hmCorner(c, R, w, y0, h, all, sky = '#9bd5f2') {
   const t = canvasOf(w, IH), g = t.getContext('2d'), im = g.createImageData(w, IH);
   shellPx(all ? R : { ...R, out: '' }, hmHue(), { ox: 0, iw: w, all }, new Uint32Array(im.data.buffer), w); g.putImageData(im, 0, 0);
-  c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = '#9bd5f2'; x.fillRect(0, 0, w, h); x.drawImage(t, 0, -y0);
+  c.width = w; c.height = h; const x = c.getContext('2d'); x.fillStyle = sky; x.fillRect(0, 0, w, h); x.drawImage(t, 0, -y0);
 }
 function hmPicture(c, part, id) {
   const R = HX.R, hue = hmHue(), dpr = devicePixelRatio || 1, W = 62, H = 54, shell = (more, items = []) => ({ ...R, ...more, items });
@@ -21013,13 +21056,14 @@ function hmPicture(c, part, id) {
     const i = hmIn(id)[0] || newItem(id), s = dressed(pieceSpr({ ...i, f: 0 }, hue), id, hmWho()), B = s.ink0 ||= inkBox(s);
     c.width = B.w; c.height = B.h; c.getContext('2d').drawImage(s, -B.x, -B.y);
   }
-  const room = (c.parentNode.clientWidth || 80) - 2, k = Math.max(1, Math.min(4 * dpr / 3, Math.floor(Math.min(room / c.width, 72 / c.height) * dpr + 0.01))) / dpr;
+  const room = (c.parentNode.clientWidth || 112) - 2, k = Math.max(1, Math.min(2 * dpr, Math.floor(Math.min(room / c.width, ((c.parentNode.clientHeight || 98) - 2) / c.height) * dpr + 0.01))) / dpr;
   const fit = Math.min(k, room / c.width); c.style.width = c.width * fit + 'px'; c.style.height = c.height * fit + 'px';
 }
 function hmLook(c, key) {
   const put = (s) => { const dpr = devicePixelRatio || 1, k = Math.max(1, Math.floor((c.parentNode.clientWidth || 170) * dpr / s.width)) / dpr; c.width = s.width; c.height = s.height; c.style.width = s.width * k + 'px'; c.style.height = s.height * k + 'px'; c.getContext('2d').drawImage(s, 0, 0); };
   const yard = key.startsWith('bal:'), had = !yard && HX.looks.get(key); if (had) return put(had);      // (your own home with a balcony is never the same picture twice)
-  const Z = { ...HX.Z }, S = drawHome(hmLookOf(key), hmHue(), Z, hmWho()), s = canvasOf(Z.W, IH), g = s.getContext('2d');
+  // (as wide as fills its tile in whole device pixels)
+  const room = (c.parentNode.clientWidth || 170) * (devicePixelRatio || 1), iw = Math.min(FULL_BW, Math.floor(room / Math.max(1, Math.floor(room / 200)))), Z = { ox: 0, iw, W: iw }, S = drawHome(hmLookOf(key), hmHue(), Z, hmWho()), s = canvasOf(Z.W, IH), g = s.getContext('2d');
   g.fillStyle = '#9bd5f2'; g.fillRect(0, 0, Z.W, IH); g.drawImage(S.c, 0, 0); g.drawImage(S.f, 0, 0); if (!yard) HX.looks.set(key, s); put(s);
 }
 const hmLookOf = (key) => key.startsWith('bal:') ? hmYard(key.slice(4)) : key === 'mine' ? cleanRoom(JSON.parse(HX.was)) : key === 'bare' ? bareRoom() : dealRoom(me.id, !!outKin(home.kin), key);
@@ -21101,8 +21145,8 @@ function hmHint() {
   const part = hmPartNow(), h = $('#hmHint'), s = shortLine(hmBill()) || (HX.sel ? hmMany(part) ? 'Drag it to move it. Tap another to add it.' : 'Drag it to move it. Tap another to swap it.'
     : HX.added ? 'Drag it into place. Tap it to change it.'
     : part === 'looks' ? 'Start from a look, then make it yours.' : part === 'bal' ? 'A quarter of your home, open to the sky.'
-    : hmTabOf(part) === 'out' && !HX.R.out ? 'Tap one and your home opens a balcony for it.' : hmTabOf(part) === 'out' && !hmFinish(part) ? 'Tap one to put it on your balcony.'
-    : hmFinish(part) ? 'Tap anything in your home to change it.' : 'Tap one to add it to your home.');
+    : hmTabOf(part) === 'out' && !HX.R.out ? 'Tap one and your home opens a balcony for it.' : hmTabOf(part) === 'out' && !hmFinish(part) ? 'Tap one to add it, or hold it and drag it out there.'
+    : hmFinish(part) ? 'Tap anything in your home to change it.' : 'Tap one to add it, or hold it and drag it in.');
   if (h.textContent !== s) h.textContent = s;
 }
 
@@ -21139,14 +21183,14 @@ function hmAct(what) {
 // a piece moved by art pixels, or put with its middle at `cx`
 function hmMove(i, dx, dy) {
   const g = GOODS[i.k], Z = HX.Z;
-  hmPlace(i, Z.ox + Z.iw * i.x / 1000 + dx, i.y + (g.at === 'wall' || g.at === 'win' ? -dy : dy));
+  hmPlace(i, Z.ox + acrossOf(i.x, HX.R.out, Z.iw) + dx, i.y + (g.at === 'wall' || g.at === 'win' ? -dy : dy));
 }
 function hmPlace(i, cx, y) {
   // (which side of the door its middle is over is the side it is on)
   const Z = HX.Z, out = HX.R.out, g = GOODS[i.k], c = cx - Z.ox, n = balcW(Z.iw), yes = !!out && mayOut(g) && (g.at === 'rail' || (out === 'l' ? c < n : c > Z.iw - n)), [a, b] = sideSpan(yes, out, Z.iw), half = Math.min(g.w, b - a) / 2;
-  i.x = Math.max(a + half, Math.min(b - half, c)) / Z.iw * 1000; i.y = y; settleItem(i, out);
+  i.x = alongOf(Math.max(a + half, Math.min(b - half, c)), out, Z.iw); i.y = y; settleItem(i, out);
 }
-const hmAt = (e) => { const r = hmCv.getBoundingClientRect(); return [(e.clientX - r.left) / HX.k - 1, (e.clientY - r.top) / HX.k - 1]; };
+const hmAt = (e) => { const r = hmCv.getBoundingClientRect(); return [(e.clientX - r.left) / HX.k - HX.Z.b, (e.clientY - r.top) / HX.k - 1]; };
 // what is under a finger, front first, a few pixels of slop round a miss; what is already picked wins where it is
 function hmHit(x, y) {
   const on = (q, x, y) => q.s ? inkAt(q.s, x - q.x, y - q.y) : x >= q.x && y >= q.y && x < q.x + q.w && y < q.y + q.h, put = HX.shot ? HX.shot.put : [];
@@ -21154,31 +21198,165 @@ function hmHit(x, y) {
   for (const r of [0, 3, 6]) for (let n = put.length - 1; n >= 0; n--) if ((r ? [[0, -r], [0, r], [-r, 0], [r, 0]] : [[0, 0]]).some(([a, b]) => on(put[n], x + a, y + b))) return put[n];
   return null;
 }
+/* ════ DRAG AND DROP (2027-01-01, Zoe: "improve the drag and drop") ══════════════════════════════════════════════════
+   A THING IN YOUR HAND IS IN YOUR HAND: it comes up off the page and goes wherever your finger does (`#hmHand`), where a
+   chair used to stop dead at the wall and a picture at the floor. WHERE IT WILL LAND shows under it in the home, its shadow
+   and, the further off you hold it, a fainter one of it; let go and it drops there, a chair to the floor, a picture back up
+   the wall, a flower box onto the railing. LINED UP as it goes (`hmSnap`): to the middle of the wall, over or under the
+   middle of something, side by side, level with a picture, each with a tick and a fine line; two pixels and no more, so
+   nothing is ever pulled off where you want it.
+   FROM THE PANE: hold a picture a moment (a mouse just drags) and it is in your hand, over your finger so you can see it;
+   anywhere but your home it goes back. HAND_OFF THE BOTTOM of your home, letting go takes a thing out, and the stage says so
+   before you do. Undo is a step for each, and a drag the phone calls off (`pointercancel`) never happened */
+const handEl = $('#hmHand'), handCv = handEl.firstElementChild, sayEl = $('#hmSay');
+const HAND_UP = 5, HAND_SNAP = 2, HAND_OFF = 28, HOLD_MS = 220;      // up off the floor, lined up within (art pixels); clear of the stage (points); a hold
+const onWall = (at) => at === 'wall' || at === 'win';
+let press = null, handT = 0;
+// where a thing's picture is in the home, its top left corner (a window has no picture of its own, only a frame)
+function hmWhere(i, s) {
+  const g = GOODS[i.k]; if (g.at !== 'win') { const p = hmSpot(i, s); return [p.x, p.y]; }
+  const [a, b] = sideSpan(false, HX.R.out, HX.Z.iw), h = g.w / 2; return [Math.round(Math.max(a + h + 3, Math.min(b - h - 3, acrossOf(i.x, HX.R.out, HX.Z.iw)))) - h - 3, LINE - i.y - g.z / 2 - 3];
+}
+// the picture your hand has: as it is in the home at this hour, ringed
+function hmGrip(i) {
+  const g = GOODS[i.k], dark = hmNight(), M = 4; let s = null, pic;
+  if (g.at !== 'win') { const H = hmHold(i); s = H.s; pic = H.pic[dark ? 1 : 0]; }
+  else {
+    const [lo, hi] = yRange(g), y = Math.round((lo + hi) / 2), W = g.w + 14, t = canvasOf(W, IH); hmCorner(t, { ...HX.R, cur: ['none', '', ''], items: [{ ...i, x: 500, y }] }, W, 0, IH, false, dark ? '#16244c' : undefined);
+    pic = canvasOf(g.w + 6, g.z + 6); const x = pic.getContext('2d'), ty = LINE - y - g.z / 2 - 3; x.drawImage(t, -4, -ty);
+    for (let b = 0; b < pic.height; b++) for (let a = 0; a < pic.width; a++) if (g.inside(a + 0.5 - g.w / 2 - 3, g.z / 2 + 3 - b - 0.5) <= -3) x.clearRect(a, b, 1, 1);
+  }
+  const w = pic.width, h = pic.height; handCv.width = w + 2 * M; handCv.height = h + 2 * M; handCv.style.width = handCv.width * HX.k + 'px'; handCv.style.height = handCv.height * HX.k + 'px';
+  const c = handCv.getContext('2d'); c.imageSmoothingEnabled = false; if (s) hmRing(c, { s, x: M, y: M, w, h }); c.drawImage(pic, M, M); if (!s) hmRing(c, { x: M, y: M, w, h });
+  return { w, h, M };
+}
+function hmUnhand(how) {
+  clearTimeout(handT); if (press) { clearTimeout(press.t); press = null; } sayEl.hidden = true; for (const b of document.querySelectorAll('#hmOpts .held')) b.classList.remove('held');
+  if (how && !reduce && !handEl.hidden) { handEl.classList.remove('up', 'away'); handEl.classList.add(how); handT = setTimeout(() => hmUnhand(), 230); } else { handEl.hidden = true; handEl.className = 'hm-hand'; }
+}
+// up it comes: `tile` is the button it came from, or null for something already in the home
+function hmTake(i, e, tile) {
+  hmUnhand(); HX.fx = HX.wipe = HX.burst = null; HX.held = null;
+  const [x, y] = hmAt(e), D = HX.drag = { ...HX.drag, id: e.pointerId, i, tile, moved: true, x0: i.x, y0: i.y, needs: !!tile && hmNeeds(GOODS[i.k].part), over: null, key: '', snap: '', at: 0 };
+  const P = hmGrip(i); D.w = P.w; D.h = P.h; D.M = P.M;
+  if (tile) { D.gx = P.w / 2; D.gy = e.pointerType === 'mouse' ? P.h / 2 : P.h + 8; tile.classList.add('held'); }
+  else { const [a, b] = hmWhere(i, HX.held && HX.held.s); D.gx = D.x - a; D.gy = D.y - b; HX.past.push(hmKey(HX.R)); }
+  handEl.hidden = false; handEl.classList.add('up'); buzz('pick'); hmCarry(e); hmWake();
+}
+function hmCarry(e) {
+  const D = HX.drag, r = hmCv.getBoundingClientRect(), [x, y] = hmAt(e), dpr = devicePixelRatio || 1, px = (v) => Math.round(v * dpr) / dpr;
+  D.hx = x - D.gx; D.hy = y - D.gy;
+  const over = e.clientY < r.bottom + HAND_OFF && e.clientX > r.left - HAND_OFF && e.clientX < r.right + HAND_OFF;
+  handEl.style.transform = `translate3d(${px(r.left + (D.hx + HX.Z.b - D.M) * HX.k)}px,${px(r.top + (D.hy + 1 - D.M - (GOODS[D.i.k].at === 'floor' ? HAND_UP : 0)) * HX.k)}px,0)`;
+  if (over !== D.over) {
+    if (D.over !== null) buzz('select'); D.over = over; D.key = ''; HX.stir = true; handEl.classList.toggle('away', !over && !D.tile);
+    const say = over ? D.needs ? 'Let go to open a balcony for it' : '' : D.tile ? 'Drop it in your home' : 'Let go to take it out'; sayEl.hidden = !say; sayEl.textContent = say; sayEl.classList.toggle('out', !over && !D.tile);
+  }
+  if (!over || D.needs) return;
+  const i = D.i, g = GOODS[i.k], s = HX.held && HX.held.s, mid = D.h >> 1;
+  hmPlace(i, D.hx + (s ? s.ax : D.w / 2), g.at === 'floor' ? D.hy + s.ay - LINE : g.at === 'rug' ? D.hy + mid - LINE : g.at === 'ceil' ? D.hy + 1 : LINE - D.hy - mid);
+  D.lines = hmSnap(i);
+  const snap = D.lines.map(l => l.say).join(), key = i.x + ',' + i.y + snap; if (key === D.key) return;
+  // (a tick for each line it finds, and never a rattle)
+  const now = performance.now(); if (snap && snap !== D.snap && now - D.at > 90) { buzz('select'); D.at = now; } D.snap = snap; D.key = key; HX.stir = true; hmWake();
+}
+// LINED UP: the nearest thing worth being in line with, across and up, if it is within `HAND_SNAP`
+function hmSnap(i) {
+  const out = HX.R.out, iw = HX.Z.iw, g = GOODS[i.k], up = onWall(g.at), side = isOut(i, out), [a, b] = sideSpan(side, out, iw);
+  const midOfIt = (q) => { const h = Math.min(GOODS[q.k].w, b - a) / 2; return Math.max(a + h, Math.min(b - h, acrossOf(q.x, out, iw))); }, me = midOfIt(i);
+  let x = null, y = null; const near = (was, d, more) => d <= HAND_SNAP && (!was || d < was.d) ? { d, ...more } : was;
+  x = near(x, Math.abs((a + b) / 2 - me), { to: (a + b) / 2, line: true });
+  for (const q of HX.R.items) {
+    if (q === i || isOut(q, out) !== side) continue;
+    const o = GOODS[q.k], c = midOfIt(q), low = g.at === 'floor' && o.at === 'floor';
+    // over it, under it, or on it: a picture and a sofa, a lamp and a table, a chair and a rug
+    if (o.at !== 'rail' && o.w >= 20 && (up !== onWall(o.at) || (g.at !== o.at && !up))) x = near(x, Math.abs(c - me), { to: c, line: true });
+    // and shoulder to shoulder with what stands in the same row
+    if (low && Math.abs(q.y - i.y) <= 4) for (const s of [-1, 1]) { const to = c + s * (o.w + g.w) / 2; x = near(x, Math.abs(to - me), { to }); }
+    if (low) y = near(y, Math.abs(q.y - i.y) * 2, { to: q.y });
+    if (up && onWall(o.at)) { y = near(y, Math.abs(q.y - i.y), { to: q.y, from: c, line: true, h: q.y }); const to = q.y + (o.z - g.z) / 2; y = near(y, Math.abs(to - i.y) + 0.5, { to, from: c, line: true, h: q.y + o.z / 2 }); }
+  }
+  const lines = []; if (x) i.x = alongOf(x.to, out, iw); if (y) i.y = y.to; settleItem(i, out);
+  if (x && x.line) lines.push({ x: Math.round(x.to), say: 'x' + Math.round(x.to) }); else if (x) lines.push({ say: 's' + Math.round(x.to) });
+  if (y && y.line) lines.push({ y: Math.round(LINE - y.h), a: Math.min(y.from, me), b: Math.max(y.from, me), say: 'y' + Math.round(y.h) });
+  return lines;
+}
+// the home under your hand: without the thing, or, for a window, which is a hole in the wall, with it where it would go
+function hmUnder(D) {
+  if (HX.held) return HX.held.B;
+  const key = D.over && !D.needs ? D.i.x + ',' + D.i.y : 'off'; if (D.was !== key) { D.was = key; D.shot = hmDraw({ ...HX.R, items: [...HX.R.items.filter(q => q !== D.i), ...(key === 'off' ? [] : [D.i])] }); } return D.shot;
+}
+// where it would land, and what it is in line with
+function hmMark(g, D, dark) {
+  if (!D.over || D.needs) return;
+  const H = HX.held; if (H) {
+    const [x, y] = hmWhere(D.i, H.s), far = Math.min(1, hyp(D.hx - x, D.hy - y) / 14); hmFloat(g, H, dark, 0, 0, 0);
+    g.globalAlpha = 0.12 + 0.43 * far; g.drawImage(H.pic[dark ? 1 : 0], x, y); g.globalAlpha = 1;
+  }
+  for (const l of D.lines || []) {
+    const dot = (x, y, w, h) => { g.fillStyle = 'rgba(20,12,20,0.45)'; g.fillRect(x - (w < h ? 1 : 0), y - (w < h ? 0 : 1), w + (w < h ? 2 : 0), h + (w < h ? 0 : 2)); g.fillStyle = '#ffffff'; g.fillRect(x, y, w, h); };
+    if (l.x !== undefined) for (let y = 2; y < IH - 2; y += 5) dot(l.x, y, 1, 3); else if (l.y !== undefined) for (let x = Math.round(l.a); x < l.b; x += 5) dot(x, l.y, 3, 1);
+  }
+}
+function hmDrop(e) {
+  const D = HX.drag; if (!D) return; HX.drag = null; HX.stir = true; HX.mute = true; const i = D.i, off = e.type !== 'pointerup';
+  const [lx, ly] = hmWhere(i, HX.held && HX.held.s), floor = GOODS[i.k].at === 'floor', from = [D.hx - lx, D.hy - ly - (floor ? HAND_UP : 0)];
+  // (the last stretch is the home's own, `hmPlayFx`: from your hand to where it goes)
+  const fall = () => { if (HX.fx) { HX.fx.from = from; HX.fx.fall = floor ? 0.06 + Math.sqrt(Math.abs(from[1])) * 0.016 : 0.13; HX.fx.d = HX.fx.fall + 0.24; } };
+  if (D.tile) {
+    if (off || !D.over) { HX.held = null; const r = D.tile.getBoundingClientRect(); if (D.tile.isConnected) handEl.style.transform = `translate3d(${r.left + r.width / 2 - handCv.offsetWidth / 2}px,${r.top + 50 - handCv.offsetHeight / 2}px,0)`; hmUnhand('back'); return hmWake(); }
+    hmUnhand(); if (D.needs) { HX.held = null; return hmAdd(i.k); }
+    buzz('place'); hmChange(() => { HX.R.items.push(i); if (HX.sel) HX.sel = i; else HX.added = true; }, () => i, 'set'); return fall();
+  }
+  if (off) { i.x = D.x0; i.y = D.y0; HX.past.pop(); HX.shot = HX.held = null; hmUnhand(); return hmWake(); }
+  HX.asking = false;
+  if (!D.over) {
+    i.x = D.x0; i.y = D.y0; HX.R.items = HX.R.items.filter(q => q !== i); HX.shot = HX.held = null; HX.added = false; hmUnhand('gone'); buzz('place');
+    if (HX.sel === i) hmGo(hmPartNow()); else hmPaint(false); hmFoot(); toast(`${hmNameOf(i)} is out. Undo puts it back.`); return hmWake();
+  }
+  // a move leaves the pane as it was; with something picked, what you moved is what is picked. Put back where it was, it is no step
+  hmUnhand(); buzz('place'); if (HX.past[HX.past.length - 1] === hmKey(HX.R)) HX.past.pop(); hmFoot(); HX.shot = null;
+  if (HX.held && !reduce) { HX.fx = { kind: 'set', age: 0, i }; fall(); } else HX.held = null;
+  if (HX.sel && HX.sel !== i) hmPick(i); hmWake();
+}
 hmCv.addEventListener('pointerdown', (e) => {
-  if (!e.isPrimary || HX.asking) return;
-  const [x, y] = hmAt(e), q = hmHit(x, y), i = q && q.i;
-  HX.drag = { id: e.pointerId, x, y, i, moved: false, ox: i ? HX.Z.ox + HX.Z.iw * i.x / 1000 - x : 0, oy: i ? i.y : 0 };
-  hmCv.setPointerCapture?.(e.pointerId);
+  if (!e.isPrimary || e.button || HX.asking || HX.drag) return;
+  const [x, y] = hmAt(e), q = hmHit(x, y);
+  HX.drag = { id: e.pointerId, x, y, i: q && q.i, moved: false }; hmCv.setPointerCapture?.(e.pointerId);
 });
-hmCv.addEventListener('pointermove', (e) => {
+// a picture in the pane, held: a finger that moves first is scrolling, and a mouse needs no hold
+$('#hmOpts').addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('[data-put]'); if (!b || !e.isPrimary || e.button || HX.asking || HX.drag || hmFinish(hmPartNow())) return;
+  clearTimeout(press && press.t); const P = press = { id: e.pointerId, b, x: e.clientX, y: e.clientY, e, mouse: e.pointerType === 'mouse', t: 0 };
+  if (!P.mouse) P.t = setTimeout(() => { if (press === P) hmLiftTile(); }, HOLD_MS);
+});
+function hmLiftTile() {
+  const P = press; press = null; if (!P || !P.b.isConnected || $('#homeMaker').hidden) return;
+  if (HX.R.items.length >= HOME_MAX) { toast('That is as full as a home gets. Take something out first.'); return; }
+  try { P.b.setPointerCapture(P.id); } catch { /* it has just gone */ } HX.drag = null; hmTake(newItem(P.b.dataset.put), P.e, P.b);
+}
+addEventListener('pointermove', (e) => {
+  if (press && press.id === e.pointerId) { press.e = e; if (hyp(e.clientX - press.x, e.clientY - press.y) > (press.mouse ? 5 : 9)) { if (press.mouse) hmLiftTile(); else { clearTimeout(press.t); press = null; } } }
   const D = HX.drag; if (!D || D.id !== e.pointerId || !D.i) return;
-  const [x, y] = hmAt(e);
-  if (!D.moved) { if (hyp(x - D.x, y - D.y) * HX.k < 5) return; D.moved = true; HX.past.push(hmKey(HX.R)); buzz('pick'); HX.fx = HX.wipe = null; HX.held = null; if (GOODS[D.i.k].at !== 'win') hmHold(D.i); }
-  const g = GOODS[D.i.k], up = g.at === 'wall' || g.at === 'win';
-  hmPlace(D.i, x + D.ox, D.oy + (up ? D.y - y : y - D.y));
-  if (!HX.held) HX.shot = null; HX.stir = true; hmWake();
+  if (D.moved) return hmCarry(e);
+  const [x, y] = hmAt(e); if (hyp(x - D.x, y - D.y) * HX.k >= 6) hmTake(D.i, e, null);
 });
 const hmLift = (e) => {
-  const D = HX.drag; if (!D || D.id !== e.pointerId) return; HX.drag = null;
-  // a move leaves the pane as it was; with something picked, what you moved is what is picked
-  if (D.moved) { buzz('place'); HX.asking = false; hmFoot(); HX.shot = null; if (HX.held && !reduce) HX.fx = { kind: 'set', age: 0, i: D.i }; else HX.held = null; if (HX.sel && HX.sel !== D.i) hmPick(D.i); else { HX.stir = true; hmWake(); } return; }
-  if (e.type !== 'pointerup') return;
+  if (press && press.id === e.pointerId) { clearTimeout(press.t); press = null; }
+  const D = HX.drag; if (!D || D.id !== e.pointerId) return;
+  if (D.moved) return hmDrop(e);
+  HX.drag = null; if (e.type !== 'pointerup') return;
   buzz('select');
   if (D.i) return hmPick(D.i);
   const n = balcW(HX.Z.iw); if (HX.R.out && (HX.R.out === 'l' ? D.x < n : D.x > HX.Z.iw - n)) return hmGo(D.y >= LINE ? 'deck' : D.y > LINE - RAIL_H - 2 ? 'rail' : D.y < 18 ? 'shade' : 'bal');
   hmGo(D.y < LINE ? 'wall' : 'floor');
 };
-hmCv.addEventListener('pointerup', hmLift); hmCv.addEventListener('pointercancel', hmLift);
+addEventListener('pointerup', hmLift); addEventListener('pointercancel', hmLift);
+// while it is in your hand the pane under it doesn't scroll, no menu comes up, and the tap a drag ends in is not a tap
+$('#hmOpts').addEventListener('touchmove', (e) => { if (HX.drag && HX.drag.tile) e.preventDefault(); }, { passive: false });
+$('#homeMaker').addEventListener('contextmenu', (e) => { if (press || HX.drag) e.preventDefault(); });
+$('#homeMaker').addEventListener('pointerdown', () => { HX.mute = false; }, true);
+$('#homeMaker').addEventListener('click', (e) => { if ((HX.mute && e.detail) || (HX.drag && HX.drag.moved)) { e.stopPropagation(); e.preventDefault(); } HX.mute = false; }, true);
 $('#hmStage').addEventListener('keydown', (e) => {
   const d = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d && HX.sel) { e.preventDefault(); hmChange(() => hmMove(HX.sel, d[0], d[1])); }
@@ -21225,7 +21403,7 @@ function hmSave() {
   const r = homesIn()[myFloor()]; IN.cheer = 0; if (!r) return; const A = roomOf(r, inGeo()); leaveUse(A); A.act.talking = false; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; A.face = 'down'; waveOf(A.act, 1.3, true, 0.25); emote(A.act, 'heart', 2.4, 0.4);
   if (A.F && !A.F.seq) kinPlay(A.F, KIN_REACT[A.F.plan].hello || KIN_REACT[A.F.plan].pet, 'heart');
 }
-addEventListener('resize', () => { if (!$('#homeMaker').hidden) { HX.Z = hmSize(); HX.shot = null; HX.looks.clear(); hmPaint(false); hmStage(); } });
+addEventListener('resize', () => { if (!$('#homeMaker').hidden) { if (HX.drag) hmDrop({ type: 'pointercancel' }); HX.Z = hmSize(); HX.shot = null; HX.looks.clear(); hmPaint(false); hmStage(); } });
 $('#hmSeg').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) hmLeave(() => { closeHomeMaker(true); goMaker(b.dataset.go); }); });
 
 /* ════ COINS (2027-01-01) ═════════════════════════════════════════════════════════════════════════════════════════
