@@ -1675,6 +1675,7 @@ const Store = (() => {
   // local "push is on" marker both stay — whoever signs in next inherits a
   // device that is willing, and pushResume claims it for them.
   async function logout() {
+    imHere(false).catch(() => {});   // out of the city too, while there is still a session to say it with
     await releaseEndpoint();
     await sb.auth.signOut();
     recovering = false;
@@ -4940,8 +4941,8 @@ const Store = (() => {
     if (error) return null;
     return new Set((data || []).map(r => String(typeof r === 'object' && r ? r.city_lights ?? Object.values(r)[0] : r)));
   }
-  function cityLightsSeen() {
-    const since = new Date(Date.now() - LIGHTS_MS).toISOString(), seen = new Set();
+  function cityLightsSeen(ms = LIGHTS_MS) {
+    const since = new Date(Date.now() - ms).toISOString(), seen = new Set();
     const byName = new Map(state.users.map(u => [u.username, u.id]));
     const note = (name, ts) => { if (name && ts && ts >= since) { const id = byName.get(name); if (id) seen.add(String(id)); } };
     for (const p of state.posts) note(p.author, p._ts);
@@ -4949,6 +4950,28 @@ const Store = (() => {
     for (const l of state.likes) note(l.user, l._ts);
     return seen;
   }
+  /* WHO IS HERE (here-now.sql, 2027-01-02, Zoe: "make it live so its always
+     everyone actually on the app"). One call says you are (`true`), says you've
+     put Tria away (`false`) or only asks (`null`), and answers with your MUTUAL
+     FRIENDS who are on: `now`, and `hour`, on within the hour. The database
+     holds that rule and never hands out a time. When to call is app.js's
+     (hereBeat). null is no answer; `hereMissing` is the database without the
+     file, and then the city is as it was before. */
+  let hereLive = null, hereLast = null;   // { who, at, now: Set, hour: Set }
+  async function imHere(on) {
+    const who = state.session;
+    if (!who || hereLive === false) return null;
+    const { data, error } = await sb.rpc('im_here', { p_here: on });
+    if (error) { if (noFunction(error)) hereLive = false; return null; }   // anything else is a blip
+    hereLive = true;
+    if (!data || typeof data !== 'object' || state.session !== who) return null;
+    const ids = (a) => new Set((Array.isArray(a) ? a : []).map(String));
+    hereLast = { who, at: Date.now(), now: ids(data.now), hour: ids(data.hour) };
+    return hereLast;
+  }
+  const hereMissing = () => hereLive === false;
+  // the last answer, if it is yours and no older than `ms`
+  const here = (ms) => hereLast && hereLast.who === state.session && Date.now() - hereLast.at < ms ? hereLast : null;
   // `kin` and `outfits` go only once their SQL has run (probeKin, probeOutfits), and only when handed in
   async function saveHome({ mini, room, kin, outfits }) {
     const me = currentUser();
@@ -5060,7 +5083,7 @@ const Store = (() => {
     coins, coinsReady, coinsMissing, buyWithCoins, cityCoins, keepWithCoins,
     inviteCodeOf, holdInvite, heldInvite, dropInvite, myInvite, resolveInvite, redeemInvite,
     // Minigames
-    probeGames, gamesReady, saveRun, bestRun, probeCity, cityReady, cityMissing, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeOutfits, outfitsReady,
+    probeGames, gamesReady, saveRun, bestRun, probeCity, cityReady, cityMissing, cityHomes, cityLights, cityLightsSeen, imHere, here, hereMissing, saveHome, probeKin, kinReady, probeOutfits, outfitsReady,
     init, refresh, keepNow, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth

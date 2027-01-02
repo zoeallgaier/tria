@@ -18959,7 +18959,7 @@
           return;
         }
         // Whether their lights are on is for their friends to know. To anyone else they are in.
-        const on = !homeIsNear(u) || u.username === Store.session() || (lights || Store.cityLightsSeen()).has(String(u.id));
+        const on = !homeIsNear(u) || u.username === Store.session() || (lights || Store.cityLightsSeen(Store.hereMissing() ? undefined : HOUR_MS)).has(String(u.id));
         const ink = cityInk(u) || await photoTone(u).then(rgb => rgb && cityHex(heartsFrom(rgb).dk), () => null);
         post({ tria: 'home', still, who: { id: u.id, name: displayNameOf(u.username), mini: h.mini, room: h.room || null, kin: h.kin || null, on, ink: ink || null } });
       },
@@ -34752,21 +34752,77 @@
     }
   }
 
-  // `card`: for the card over My Circle's feed, drawn afresh on every visit to the tab, so it reuses the homes and
-  // the lights it asked for in the last ten minutes. A visit to the city always asks again.
-  let cardCity = null;   // { who, at, homes, lights }
+  /* WHO IS HERE (2027-01-02, Zoe: "make it live so its always everyone actually on the app", "minis are tracked
+     live based on actual user activity on app", "the lights on and off should be within the hour too"). While Tria
+     is on screen and in use it says so about once a minute, and each answer is which of your mutual friends are on
+     too (Store.imHere, here-now.sql, where that rule is kept). Mini City hears every answer, a visit and My
+     Circle's card alike: a friend on now is out on the street, one on within the hour has their lights on.
+     IN USE is a touch, a key or a wheel in the last five minutes, in a game's frame too. Left open and untouched
+     it goes on asking and stops saying (`null`), so a desktop tab nobody is at isn't somebody in the city. Put away,
+     it says that at once, and if that never gets out the database lets go by itself in two and a half minutes.
+     One timer, one call at a time. A poll and not a socket: it is one small request, it is the same one that says
+     you are here, and only the city open full screen asks faster. Never off screen, so Background App Refresh
+     never puts anybody in the city. */
+  const HERE_EVERY = 60e3, HERE_CITY = 20e3, HERE_IDLE = 5 * 60e3, HERE_RETRY = 10e3, HOUR_MS = 3600e3;
+  let hereTimer = 0, hereAsk = null, hereTouched = Date.now();
+  const hereSaid = (h) => ({ now: [...h.now], hour: [...h.hour] });
+  function hereBeat() {
+    clearTimeout(hereTimer);
+    hereTimer = 0;
+    if (document.hidden || !Store.isAuthed() || Store.hereMissing()) return Promise.resolve(null);
+    if (hereAsk) return hereAsk;
+    hereAsk = Store.imHere(Date.now() - hereTouched < HERE_IDLE ? true : null).catch(() => null).then((h) => {
+      hereAsk = null;
+      // put away while it was on its way: it may have landed after the goodbye, so say that again
+      if (document.hidden) { hereLeave(); return h; }
+      if (h) {
+        for (const f of document.querySelectorAll('iframe[src^="games/triacity/index.html"]')) {
+          if (/\?(face|live|home)\b/.test(f.getAttribute('src'))) continue;   // one charm or one home, not the city
+          try { f.contentWindow.postMessage({ tria: 'here', ...hereSaid(h) }, location.origin); } catch { /* going */ }
+        }
+      }
+      if (!Store.hereMissing()) {
+        hereTimer = setTimeout(hereBeat, !h ? HERE_RETRY : view.querySelector('.gm iframe[src^="games/triacity/"]') ? HERE_CITY : HERE_EVERY);
+      }
+      return h;
+    });
+    return hereAsk;
+  }
+  function hereLeave() {
+    clearTimeout(hereTimer);
+    hereTimer = 0;
+    if (Store.isAuthed()) Store.imHere(false).catch(() => {});
+  }
+  function hereTouch() {
+    const idle = Date.now() - hereTouched >= HERE_IDLE;
+    hereTouched = Date.now();
+    if (idle) hereBeat();
+  }
+  const hereWatch = (w) => { for (const ev of ['pointerdown', 'keydown', 'wheel']) w.addEventListener(ev, hereTouch, { passive: true, capture: true }); };
+  hereWatch(window);
+  /* WHOSE LIGHTS ARE ON, a Set of ids or null for no answer: on within the hour. A database without here-now.sql
+     says who opened Tria today or yesterday (city-lights.sql), as it was. `ask`: a visit to the city asks there and
+     then, which is also what turns the beat to the city's own pace. */
+  function litNow(ask = false) {
+    const h = !ask && Store.here(HERE_CITY);
+    return (h ? Promise.resolve(h) : hereBeat()).then((a) => (a ? new Set(a.hour) : Store.hereMissing() ? Store.cityLights() : null));
+  }
+
+  // `card`: for the card over My Circle's feed, drawn afresh on every visit to the tab, so it reuses the homes
+  // it asked for in the last ten minutes (the lights are litNow's own). A visit to the city always asks again.
+  let cardCity = null;   // { who, at, homes }
   function cardCityAsk() {
     const who = Store.session();
     if (!cardCity || cardCity.who !== who || Date.now() - cardCity.at > 10 * 60e3) {
-      const ask = { who, at: Date.now(), homes: Store.cityHomes(), lights: Store.cityLights() };
+      const ask = { who, at: Date.now(), homes: Store.cityHomes() };
       cardCity = ask;
       // one that failed isn't kept
       ask.homes.then((h) => { if (!h && cardCity === ask) cardCity = null; }, () => { if (cardCity === ask) cardCity = null; });
     }
-    return cardCity;
+    return { homes: cardCity.homes, lights: litNow() };
   }
   function cityInit(post, card = false) {
-    const asked = card ? cardCityAsk() : { homes: Store.cityHomes(), lights: Store.cityLights() };
+    const asked = card ? cardCityAsk() : { homes: Store.cityHomes(), lights: litNow(true) };
     const meU = Store.currentUser();
     // oldest account first, the order homes are numbered in. Everyone is a citizen, and `friend`, your mutual
     // friends, are who lives in your Mini Heights (Zoe, 2027-01-01: "mini heights should only include your mutual friends")
@@ -34785,14 +34841,19 @@
         if (sent && Object.keys(inks).length) post({ tria: 'inks', inks });
       });
     const city = { me: meU ? { id: meU.id, name: displayNameOf(meU.username), username: meU.username } : { id: 'local', name: '' }, residents, tips: TIPS_V, pin: homePinState() };
-    // whose lights are on (city-lights.sql: opened Tria today or yesterday; until it runs, a sign of
+    // THE CITY IS LIVE (WHO IS HERE, below): who is out on the street is your friends on Tria now, told to it
+    // again with every beat (`{tria: here}`). Not signed out, nor with here-now.sql not run: everyone walks then
+    city.live = !!meU && !Store.hereMissing();
+    const known = city.live && Store.here(HERE_EVERY * 1.5);
+    if (known) city.here = hereSaid(known);
+    // whose lights are on (litNow: on within the hour, since 2027-01-02; till it answers, a sign of
     // life this reader can see), handed over with the homes, or behind them if it comes later
-    const lightsOn = (set) => { for (const r of residents) r.on = set.has(String(r.id)); };
-    lightsOn(Store.cityLightsSeen());
+    const lightsOn = (set) => { for (const r of residents) r.on = (!!meU && r.id === meU.id) || set.has(String(r.id)); };
+    lightsOn(known ? known.hour : Store.cityLightsSeen(city.live ? HOUR_MS : undefined));
     let sent = false;
     asked.lights.then((set) => {
+      if (city.live && Store.hereMissing()) { city.live = false; if (sent) post({ tria: 'here', off: true }); }
       if (!set) return;
-      if (meU) set.add(String(meU.id));
       lightsOn(set);
       if (sent) post({ tria: 'lights', on: residents.filter(r => r.on).map(r => r.id) });
     }, () => {});
@@ -35369,6 +35430,8 @@
       f.addEventListener('load', () => {
         clearTimeout(late);
         if (g.park) dressPark(f, leaveTo);
+        // playing is being here (a touch in the frame never reaches this page)
+        try { hereWatch(f.contentWindow); } catch { /* the frame is going */ }
         shown();
       }, { once: true });
       frame.src = `games/${g.slug}/index.html${qs ? '?' + qs : ''}`;
@@ -35524,6 +35587,7 @@
     fileTrail((location.hash || '#/').split('?')[0]);
     stampSelfPush((location.hash || '#/').split('?')[0]);
     openPing.note();   // once a day per person; see THE OPEN PING
+    if (!hereTimer) hereBeat();   // from the first page on, and after a sign-in; see WHO IS HERE
 
     // A composer left keeps what it holds as a draft, read off its fields
     // while they are still on the page (see THE AUTOSAVE in renderPublish).
@@ -36626,9 +36690,11 @@
   // call.
   document.addEventListener('visibilitychange', () => {
     // Backgrounded is when an app is killed: an open composer saves now.
-    if (document.visibilityState === 'hidden') { liveDraft?.flush(false); return; }
+    if (document.visibilityState === 'hidden') { liveDraft?.flush(false); hereLeave(); return; }
     if (document.visibilityState === 'visible' && booted) openPing.note();
     if (document.visibilityState !== 'visible' || !Store.isAuthed()) return;
+    hereTouched = Date.now();
+    hereBeat();
     refreshWorld(herePath());
     Store.syncDrafts().then(pruneDraftClips);   // what another device wrote meanwhile
   });

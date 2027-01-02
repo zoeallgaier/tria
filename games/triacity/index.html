@@ -7069,26 +7069,131 @@ const SEEN_KEY = 'triacity.seen', WALK_N = 24;
 // most of them are about town, a few out past it
 const homeNode = (k, id) => { const h = hash(k, strHash(id) % 997, 1), L = hash(k, 5, 842) < 0.78 ? TOWN_NODES : NODES; return L === NODES ? Math.floor(h * NODES.length) : L[Math.floor(h * L.length)]; };
 function newWalker(r, k) {
-  const at = homeNode(k, r.id), mini = cleanMini(r.mini, r.id);
+  const at = HERE.live ? nearYou(k, r.id) : homeNode(k, r.id), mini = cleanMini(r.mini, r.id);
   const w = { r, mini, from: at, to: at, f: 1, u: NODES[at].u, v: NODES[at].v, wait: hash(k, 3) * 3, face: 'down', act: newAct(k) };
   w.act.chair = optName('mobility', mini.mobility) === 'Wheelchair';
   return w;
 }
 const madeOne = (r) => !!r.mini || !!outKin(r.kin);
+/* THE CITY IS LIVE (2027-01-02, Zoe: "now that mini city is all friends only, make it live so its always everyone actually
+   on the app", "the lights on and off should be within the hour too"). Out on the street is who is on Tria THIS MINUTE, and
+   they are your mutual friends; a lit window is somebody on within the hour. Tria asks as it goes about (app.js's hereBeat) and
+   hands over every answer, `{tria: here, now, hour}`, ids only, so people come and go while you are out:
+     - ON ALREADY as you step out: about the street, within a screen or two of you (`nearYou`). A handful of friends along
+       the whole street was nobody, ever.
+     - COMING ON: out of Mini Heights' door if you can see it, else in from the side of the screen and over to you (`arrive`).
+     - GOING OFF: a wave, and away off the side of the screen (`leave`, `stepGoing`), nobody blinks out in front of you. One
+       you have the Say hi sheet open with stays till it closes.
+   Only ever who it is, never what they are doing on Tria. Nobody is invented: an empty street is an empty street.
+   Not live (`HERE.live` false): signed out, ?demo, or a database without here-now.sql (`{off}`), where everyone walks as they did */
+const HERE = { live: false, off: false, known: false, now: new Set(), hour: new Set(), walked: false };
+const outNow = (r) => !HERE.live || (r.friend && HERE.now.has(r.id));
+const pick1 = (L) => L[Math.floor(Math.random() * L.length)];
+// the corners of the street so far from you, either side
+const nodesBy = (x, near, far) => NODES.map((n, i) => i).filter(i => { const d = Math.abs(xOf(NODES[i]) - x); return d >= near && d <= far && dOf(NODES[i]) > 20; });
+function nearYou(k, id) {
+  const L = player ? nodesBy(xOf(player), 50, 460) : [];
+  return L.length ? L[Math.floor(hash(k, strHash(id) % 997, 1) * L.length)] : homeNode(k, id);
+}
+const offView = (w) => { if (scene !== 'city' || inShop()) return true; const x = scr(w.u, w.v).x; return x < -30 || x > BW + 30; };
+function hereIn(m) {
+  const ids = (a) => new Set((Array.isArray(a) ? a : []).map(String));
+  if (m.off) { HERE.off = true; if (!HERE.live) return; HERE.live = false; if (HERE.walked) seedWalkers(); }
+  else {
+    Object.assign(HERE, { live: true, off: false, known: true, now: ids(m.now), hour: ids(m.hour) });
+    lightsHere();
+    if (HERE.walked) walkHere();
+  }
+  if (HERE.walked) { setTitle(); draw(); }
+}
+// (never out from under you: the home you are in, or the friend you are talking to, keeps its lights till you go)
+function lightsHere() {
+  if (!HERE.live || !HERE.known) return;
+  for (const r of residents) {
+    const on = r.id === me.id || (r.friend && (HERE.hour.has(r.id) || HERE.now.has(r.id)));
+    if (on || !((IN.call && IN.call.A && IN.call.A.r.id === r.id) || (IN.hi && IN.hi.r.id === r.id))) r.on = on;
+  }
+}
+function walkHere() {
+  const out = new Map(walkers.map(w => [w.r.id, w]));
+  for (const r of residents) {
+    if (r.id === me.id) continue;
+    const w = out.get(r.id);
+    if (!outNow(r)) { if (w && !w.going) leave(w); }
+    else if (!w) arrive(r);
+    else if (w.going) { w.going = null; w.aim = 0; }
+  }
+}
+function arrive(r) {
+  const w = newWalker(r, walkers.length);
+  if (player && !offView(onSt(LOTS[0].x, 20)) && places.has(r.id) && !reduce) {
+    const L = LOTS[0], n = nearestNode(L.cu + 26, L.fv + 26);
+    Object.assign(w, { from: n, to: n, u: L.cu, v: L.fv + 2, wait: 0, intro: { delay: 0.4 + walkers.filter(o => o.intro).length * 2.2, age: -1 } });
+  } else comeIn(w, walkers.length);
+  walkers.push(w);
+}
+// in from just off the side of the screen and over to you (under Reduce Motion, or with you indoors, they are only about)
+function comeIn(w, k) {
+  if (player && scene === 'city' && !inShop() && !reduce) {
+    const by = (i) => Math.abs(xOf(NODES[i]) - xOf(player)), L = nodesBy(xOf(player), 60, BW + 260).filter(i => offView(NODES[i])), best = Math.min(...L.map(by));
+    if (L.length) { const n = pick1(L.filter(i => by(i) < best + 70)); Object.assign(w, { from: n, to: n, f: 1, u: NODES[n].u, v: NODES[n].v, wait: 0, aside: null, aim: 'you' }); return; }
+  }
+  const n = nearYou(k, w.r.id); Object.assign(w, { from: n, to: n, f: 1, u: NODES[n].u, v: NODES[n].v, aside: null });
+}
+/* THEY KEEP UP WITH YOU: where on the street somebody is was never Tria's to say, only that they are on, so walk off (or take
+   the places list) to another part of the city and whoever is out finds their way over, one every few seconds and never
+   more than NEAR_N round you. Only ever somebody you can't see */
+const NEAR_N = 4, NEAR_EVERY = 2.5;
+function stepNear(dt) {
+  if (!HERE.live || !player || scene !== 'city' || inShop() || (HERE.t = (HERE.t || 0) - dt) > 0) return;
+  HERE.t = NEAR_EVERY;
+  const off = (w) => Math.abs(xOf(w) - xOf(player));
+  if (walkers.filter(w => !w.going && off(w) < 460).length >= NEAR_N) return;
+  const far = walkers.filter(w => !w.going && !w.intro && !w.hiHold && !w.act.chat && off(w) > 620 && offView(w));
+  if (far.length) { const w = pick1(far); comeIn(w, Math.floor(Math.random() * 997)); w.kinF = null; }      // (its Kin with it, not trotting the length of the city)
+}
+function leave(w) {
+  if ((w.intro && w.intro.age < 0) || (!w.hiHold && (reduce || offView(w)))) { walkers = walkers.filter(o => o !== w); return; }      // not out of the door yet, or nobody to see them go
+  w.going = { t: 0, said: false };
+}
+// on their way off: true once they are gone
+function stepGoing(w, dt) {
+  const G = w.going;
+  if (w.hiHold) return false;
+  if (reduce || offView(w) || (G.t += dt) > 40) return true;
+  if (!G.said && !w.intro) {
+    G.said = true; if (w.act.chat) endChat(w.act.chat, true);
+    Object.assign(w.act, { fid: null, greeted: true }); waveOf(w.act, 1, true); w.wait = 1.1;
+    // away from you, and no turning back half way down a path
+    w.aim = player && xOf(w) < xOf(player) ? -1 : 1;
+    if (w.f < 1 && (xOf(NODES[w.to]) - xOf(NODES[w.from])) * w.aim < 0) { [w.from, w.to] = [w.to, w.from]; w.f = 1 - w.f; }
+  }
+  return false;
+}
+// the next corner for someone with somewhere to be: over to you, or off along the street
+function aimed(w) {
+  const all = EDGES[w.to], x = (i) => xOf(NODES[i]), best = (score) => all.reduce((a, b) => (score(b) > score(a) ? b : a));
+  if (w.aim === 'you') {
+    if (!player || Math.abs(x(w.to) - xOf(player)) < 90) { w.aim = 0; return null; }
+    return best(i => -Math.abs(x(i) - xOf(player)));
+  }
+  return best(i => x(i) * w.aim);
+}
 // the homes can come after the walks were seeded: anyone whose Mini or Kin is only now known comes out
 function walkLateHomes() {
-  if (!walkers.length) return;
+  if (HERE.live || !walkers.length) return;      // (live, whoever is on is out already, made a Mini or not)
   const out = new Set(walkers.map(w => w.r.id));
   for (const r of residents) if (r.id !== me.id && !out.has(r.id) && madeOne(r)) walkers.push(newWalker(r, walkers.length));
 }
 function seedWalkers() {
   let seen = null;
   try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null'); } catch { /* private */ }
-  const others = residents.filter(r => r.id !== me.id), had = Array.isArray(seen) ? new Set(seen) : null;
+  HERE.walked = true;
+  const others = residents.filter(r => r.id !== me.id && outNow(r)), had = Array.isArray(seen) ? new Set(seen) : null;
   // (only a friend with a home here comes out of Mini Heights' door)
   const ours = others.filter(r => places.has(r.id)), fresh = had ? ours.filter(r => !had.has(r.id)).slice(-3) : [];
   const rest = others.filter(r => !fresh.includes(r)), made = rest.filter(madeOne);
-  const list = [...fresh, ...made, ...rest.filter(r => !madeOne(r)).slice(0, Math.max(0, WALK_N - fresh.length - made.length))];
+  const list = [...fresh, ...made, ...rest.filter(r => !madeOne(r)).slice(0, HERE.live ? undefined : Math.max(0, WALK_N - fresh.length - made.length))];
   if (!WATCH) try { localStorage.setItem(SEEN_KEY, JSON.stringify([...new Set([...(seen || []), ...ours.map(r => r.id)])].slice(-600))); } catch { /* full */ }
   const portal = LOTS[0], out = nearestNode(portal.cu + 26, portal.fv + 26);
   const taken = new Set();
@@ -7212,7 +7317,7 @@ function stepChats(dt) {
     c.wa.wait = c.wb.wait = Math.max(c.wa.wait, c.t + 0.2);
   }
   if (reduce || live >= 4) return;
-  const free = (w) => !w.act.chat && !w.intro && !w.hiHold && w.act.chatCd <= 0 && w.act.wave <= 0 && !w.act.waveQ && !w.act.fid && !byYou(w);
+  const free = (w) => !w.act.chat && !w.intro && !w.going && !w.aim && !w.hiHold && w.act.chatCd <= 0 && w.act.wave <= 0 && !w.act.waveQ && !w.act.fid && !byYou(w);
   for (let i = 0; i < walkers.length; i++) {
     const a = walkers[i]; if (!free(a)) continue;
     for (let j = i + 1; j < walkers.length; j++) {
@@ -7262,7 +7367,8 @@ function roomy(w) {
 }
 function stepWalkers(dt) {
   for (const w of walkers) if (w.act.chatCd > 0) w.act.chatCd -= dt;
-  stepChats(dt);
+  if (walkers.some(w => w.going)) { const n = walkers.length; walkers = walkers.filter(w => !w.going || !stepGoing(w, dt)); if (walkers.length !== n) frame.dirty = true; }
+  stepNear(dt); stepChats(dt);
   // (two at a time stop for you, never the whole pavement)
   let greeting = 0; if (player) for (const w of walkers) if (w.act.greeted && w.wait > 0 && hyp(player.u - w.u, player.v - w.v) < 44) greeting++;
   for (const w of walkers) {
@@ -7284,7 +7390,7 @@ function stepWalkers(dt) {
     if (fid) w.wait = Math.max(w.wait, fid + 0.3);
     // you came by: they stop and turn to you at once, then wave, glad, each in its own time (a crowd never
     // waves in step); and your Mini waves back, walking or not, one wave in six seconds at most
-    const near = player && hyp(player.u - w.u, player.v - w.v) < 44;
+    const near = player && !w.going && hyp(player.u - w.u, player.v - w.v) < 44;
     // (stood a while yourself, it is they who come by: a wave as they pass, and they keep walking)
     const passing = near && player.act.still > 3;
     if (passing && !w.act.greeted && scene === 'city') {
@@ -7303,9 +7409,9 @@ function stepWalkers(dt) {
     if (!near && player && hyp(player.u - w.u, player.v - w.v) > 120) w.act.greeted = false;
     if (w.wait > 0) { w.wait -= dt; continue; }
     if (w.f >= 1) {
-      const next = EDGES[w.to].filter(n => n !== w.from);
-      w.from = w.to; w.to = next.length ? next[Math.floor(Math.random() * next.length)] : w.from; w.f = 0;
-      if (Math.random() < 0.2 && roomy(w)) w.wait = 1.5 + Math.random() * 4;
+      const next = EDGES[w.to].filter(n => n !== w.from), to = w.aim ? aimed(w) : null;
+      w.from = w.to; w.to = to != null ? to : next.length ? next[Math.floor(Math.random() * next.length)] : w.from; w.f = 0;
+      if (!w.aim && Math.random() < 0.2 && roomy(w)) w.wait = 1.5 + Math.random() * 4;
       const a = NODES[w.from], b = NODES[w.to], du = b.u - a.u, dv = b.v - a.v;
       w.len = Math.max(1, hyp(du, dv));
       w.face = faceFor(du, dv);
@@ -9752,7 +9858,9 @@ function setTitle() {
   $('#title').textContent = scene === 'inside' ? LOTS[0].name : scene === 'city' && S ? (shop ? PLACE.furniture.name : S.name) : 'Mini City';
   // outside, everyone in the city is a citizen; inside, who lives in the tower is a resident (Zoe, 2027-01-01)
   const inside = scene === 'inside', lived = inside && lotsNow[0] ? lotsNow[0].people.length : residents.length;
-  $('#reads').innerHTML = shop ? `<span>${esc(S.name)}</span>` : inside && lived === 1 && home ? '<span>Just you, so far</span>' : `<span><b>${lived}</b> ${(inside ? 'resident' : 'citizen') + (lived === 1 ? '' : 's')}</span>`;
+  // (live, the street counts who is on it: your friends on Tria now. Nothing at all till Tria has said)
+  const abroad = HERE.live && !inside ? residents.filter(r => r.id !== me.id && outNow(r)).length : -1;
+  $('#reads').innerHTML = shop ? `<span>${esc(S.name)}</span>` : abroad >= 0 ? (!HERE.known ? '<span>&nbsp;</span>' : abroad ? `<span><b>${abroad}</b> friend${abroad === 1 ? '' : 's'} out now</span>` : '<span>Just you, for now</span>') : inside && lived === 1 && home ? '<span>Just you, so far</span>' : `<span><b>${lived}</b> ${(inside ? 'resident' : 'citizen') + (lived === 1 ? '' : 's')}</span>`;
   cv.setAttribute('aria-label', inside ? 'Mini Heights, cut open from the front: a home a floor, a lift, and the lobby' : shop ? `The Furniture Store, ${S.name}` : S ? `Mini City, ${S.name}` : 'Mini City');
 }
 // the weather's card: what it is, whose sky, and the switch between yours and Salt Lake City's
@@ -22398,6 +22506,7 @@ async function start(city) {
   residents = Array.isArray(city && city.residents) ? city.residents.filter(r => r && r.id).map(r => ({ id: String(r.id), name: String(r.name || ''), username: String(r.username || ''), dm: r.dm === true, friend: r.friend === true, mini: r.mini || null, kin: r.kin && typeof r.kin === 'object' ? r.kin : null, room: r.room && typeof r.room === 'object' ? r.room : null, on: r.on !== false, ink: typeof r.ink === 'string' ? r.ink : null })) : [];
   if (!residents.find(r => r.id === me.id)) residents.push({ id: me.id, name: me.name, username: me.username, mini: null, on: true, ink: null });
   if (DEMO) for (let k = 0; k < 61; k++) residents.push({ id: 'demo' + k, name: 'Resident ' + (k + 1), username: '', friend: k % 2 === 0, mini: k % 3 ? seededMini('d' + k) : null, kin: k % 3 === 1 ? (() => { const sp = KIN_NAMES[k % KIN_NAMES.length], x = freshKin(sp); return { v: 1, out: x.id, list: [x] }; })() : null, on: hash(k, 5, 190) > 0.45, ink: DEMO_INKS[k % DEMO_INKS.length] });
+  if (city && city.live && !HERE.off) { HERE.live = true; if (city.here && !HERE.known) Object.assign(HERE, { known: true, now: new Set((city.here.now || []).map(String)), hour: new Set((city.here.hour || []).map(String)) }); lightsHere(); }
   if (city && typeof city.tips === 'string') tipsV = city.tips;
   if (city) setPin(city.pin);
   home = readHome();
@@ -22665,6 +22774,7 @@ window.addEventListener('message', (e) => {
     if (none && $('#loading').classList.contains('gone')) { if (home) { seedWalkers(); setTitle(); layout(); coinKeep(); } else if (!QUIET) openMaker(true); }
     draw();
   }
+  else if (m.tria === 'here') hereIn(m);
   else if (m.tria === 'inks' && m.inks && typeof m.inks === 'object') {
     // a photo's colour sampled after the city came: that resident's window takes it (laid over, nothing rebuilt)
     for (const r of residents) if (typeof m.inks[r.id] === 'string') r.ink = m.inks[r.id];
@@ -22706,7 +22816,7 @@ if (DEV) window.TC = {
   COIN, priceOf, billOf, homeKeys, miniKeys, kinKeys, coinSpots, coinsIn, KIN_PRICE, WEAR_PRICE, FREE_GOODS, optName, kmSet,
   IN, goInside, inGeo, rideTo, homesIn, yFor, scene: () => scene, GOODS, LOOKS_IN, dealRoom, cleanRoom, packRoom, HX, openHomeMaker, hmPick, hmAct, hmGo, resettle, drawFrame: () => draw(), LIVES, USES, GOODS, drawHome, liveLayer, newItem, hmStage, roomOf, canvasOf, moveYard, furnOf: (k, hue) => pieceSpr(newItem(k), hue), step: stepInside, sayHiHome, askHome, callOn, treatSpr, TREAT_ART, hello: (h) => { HELLOS.splice(0, HELLOS.length, h, h); lastHello = ''; }, inMe: () => inMe, kinMouth, noseOf,
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
-  residents: () => residents, me: () => me, showResident, closeCard,
+  residents: () => residents, me: () => me, showResident, closeCard, HERE, hereIn,
   seasonNow, seasonKeys, SEASON_NAMES, utahDoy, treeSpr,
   go: (x, d, face) => { Object.assign(player, onSt(x, d)); if (face) player.face = face; cam.free = false; Object.assign(secCam, { S: null, q: 1, dir: 0, ahead: 0 }); setTitle(); const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
