@@ -227,7 +227,7 @@ The bullets below are what to know before you open it.
   side of the screen slides to the next, no load. A place is `at: [section, x]`. Replaces the isometric town and THE GRID.
 - **The buildings, redrawn** (2027-01-01, `raise`, `FRONTS`): one big idea each and its name in `BOLD`, from one kit; **no sign floats over anything**. Keep a name's foot at 60 or higher.
 - **The Void** (2027-01-01, `voidness`, `VOID_KIT`, `VBOTS`): CyberDefense's own ground, always dark, between the Red Rocks and the Wilds, and the Base is in it
-  as it is in the game. Purple is the Base's, green Lithium, blue the servers', **red only ever a bot's**; the bots never come near a Mini.
+  as it is in the game. The bots are sculpted solids (`BOT_RIGS`), their walk goes by distance. Purple is the Base's, green Lithium, blue the servers', **red only ever a bot's**; the bots never come near a Mini.
 - **Audited, use and looks** (2027-01-01): a name stands over what it names, a card never covers it (`liftForCard`), VoiceOver has buttons (`#here`),
   a pale name board is lit from behind, **never light letters on a pale board**, and anything drawn on the sea asks `seaEnd`.
 - **For people 20 to 50** (2027-01-01, Zoe: "less kid options audience 20-50"): ask it of any new thing for a home; Kin things may be cute. Play, Music and Hobbies
