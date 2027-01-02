@@ -249,6 +249,8 @@ The bullets below are what to know before you open it.
 - **Inside Mini Heights** (2026-12-31, `goInside`, `drawInside`): a tap on the tower (no card, 2027-01-01) or A at its door cuts it open, a home a storey, scrolled or
   run by its lift, after Tiny Tower with no timers or alerts. Straight on, only homes that are lived in. Furniture is a row in `GOODS`.
 - **A tap on your own home is the Home maker** (2027-01-01, `askHome`, no card, no Share there). Write the dock's buttons with `lay`, never `innerHTML`: it keeps focus.
+- **Full width** (2027-01-01, `homeSize`, `insidePX`, `hmSize`): the tower and the maker's stage run edge to edge on a phone. Across a home is `acrossOf` and `alongOf`, never by hand.
+- **Drag and drop** (2027-01-01, `hmTake`, `hmCarry`, `hmDrop`, `hmSnap`): a thing follows your finger and only where it lands is clamped; hold a picture to drag it in, off the bottom takes it out.
 - **The Home maker** (2027-01-01, `#homeMaker`, `hm*`): the third maker, from the house in the bar or a tap on your own home (no Decorate pill); walls, floor, windows, every thing and where it stands, kept in
   `home.room` (v2, no SQL). Untouched homes are dealt by id (`dealRoom`). **Nothing picked, a tap adds; a thing picked, the dock is its own and a tap swaps.** Keep those two states apart.
 - **The balcony** (2027-01-01, `R.out`, `RAILS`, `DECKS`, `OVERS`, `yard: 1`, `at: 'rail'`): a quarter of a home, either end, **only if its person asks**,

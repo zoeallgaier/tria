@@ -4,6 +4,40 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Full width, and drag and drop (2027-01-01)
+
+Zoe: "make the editor vew of apt full width and imprve the drag and drop", "it looks and works great but things are sooo
+small", "lets go full width on the mini heights view itself too for better results and view and stuff".
+
+**Mini Heights is the whole screen across** on anything held upright (`homeSize`, `FULL_BW`): no wall, sky or trees down its
+sides, every home from the left edge to the lift, and the roof runs off both edges. Art pixels are bigger with it
+(`insidePX`): a home and its lift are about 250 of them across, never under 222. On a 393 point phone that is 1.67 points
+each, it was 1.33. A screen on its side still has the tower standing in the open.
+
+**The Home maker's stage is the whole screen across** (`hmSize`), 2 points an art pixel on a phone, so a thing is a bit over
+twice the area it was. The home is never wider inside than it is in the tower; only a short phone has it smaller, to leave the
+pane its room. The pane is **three across**, not four, its pictures up to 2 points a pixel too.
+
+**A balcony is never under 59 wide** (`balcW`), what its widest things were made to, whatever the home's width. So a place across
+a home goes through `acrossOf` (kept place to pixels) and `alongOf` (back), **never `iw * x / 1000` by hand**. At `ROOM_W` they
+are the same thing, so no kept home moved.
+
+**Drag and drop** (`hmTake`, `hmCarry`, `hmDrop`, `#hmHand`):
+
+- **What you pick up goes where your finger goes.** It was clamped as it moved, so a chair stopped dead at the wall and a picture
+  at the floor. Now only where it *lands* is (`hmPlace`), shown under it: its shadow, and a fainter one of it the further off you
+  hold it (`hmMark`). Let go and it drops there.
+- **Lined up** (`hmSnap`, `HAND_SNAP` two art pixels): the middle of the wall, over or under the middle of something, shoulder to
+  shoulder, level with a picture. A tick, and a fine dotted line.
+- **From the pane**: hold a picture (`HOLD_MS`, a mouse just drags) and drag it in; it rides over your finger. Let go anywhere but
+  the home and it goes back. A tap still adds. A balcony thing with no balcony says it opens one, and does.
+- **Off the bottom takes it out**, and the stage says so in red before you let go (`#hmSay`), then a toast says Undo puts it back.
+- A drag the phone calls off, or Escape, never happened. One put back where it was is not a step for Undo.
+
+The thing in your hand is its own element over the page, so a drag only moves it; the home is drawn again when where it would land
+changes. Driven headless in WebKit, touch and mouse, with and without Reduce Motion. **How a hold feels against the pane's own
+scrolling only a phone can say.**
+
 ## The buildings, redrawn, and no signs over them (2027-01-01)
 
 Zoe: "lets remove the floating icons above buildings. now that the 2d overhaul has been done, the building designs themselves
@@ -389,7 +423,7 @@ in the middle of it: "remove the share card and make tapping the apt go to the e
 - **VoiceOver and a keyboard**: the lift is a slider over its shaft (`#liftIn`, a floor a step, "Maya, Room 2"); a plate
   says whether the lights are on, which was colour only; each thing in your home is a button in the maker (`#hmThings`,
   arrows move it once picked); what is behind a maker is `inert`; a card takes focus and gives it back; Space and Enter
-  press the button that has focus, not the action button. **Still only a drag or the arrow keys move a thing.**
+  press the button that has focus, not the action button. **Only a drag or the arrow keys move a thing**, and only a tap (not a hold) is there to add one without a finger.
 
 **A maker only ever closes through `sinkMaker`.** Saving a Mini hid it by hand, so what was behind stayed `inert` and the
 city took no touch until it was opened again (found and fixed 2027-01-01).
@@ -555,7 +589,7 @@ clean organization"), and these are the rules it came out with:
   parts and tabs; the pane is its kind, it ringed, and a tap **swaps** it where it
   stands, in its colour (but a light, which adds: `hmMany`). The chevron, Escape, the wall or the floor goes back. Before, a
   ring meant both "in your home" and "picked".
-- **A drag only ever moves a thing**, and never changes the pane.
+- **A drag moves a thing, brings one in or takes one out** (Full width, and drag and drop, at the top), and never changes the pane.
 - **The line under the stage says what a tap does now** (`hmHint`).
 - Undo is a step a tap and keeps what was picked. Nothing is kept until Done, which sets
   you down at your own door. Lights is shown as evening.
