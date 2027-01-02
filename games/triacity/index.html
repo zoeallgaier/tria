@@ -20824,8 +20824,8 @@ const YARD_INK = {
 };
 function hmFinishOf(kind, id) {
   const now = hmNow(kind); if (now[0] === id) return now;
-  // (a railing of wood or of brick in the gray the glass one's metal was: till you have said what colour, it is its own)
-  if (YARD[kind]) { const own = (k) => YARD_INK[kind][k] ?? YARD0[kind][1]; if (now[1] === own(now[0])) return [id, own(id), hmSecond(kind, id)[2]]; }
+  // (a railing of wood or of brick in the gray the glass one's metal was: till you have said what colour, it is its own; and what a look painted it, you have not said either)
+  if (YARD[kind]) { const own = (k) => YARD_INK[kind][k] ?? YARD0[kind][1], looked = () => Object.values(LOOKS_IN).some(L => L.yard && L.yard[kind].some(a => a[0] === now[0] && (a[1] || '') === now[1])); if (now[1] === own(now[0]) || looked()) return [id, own(id), hmSecond(kind, id)[2]]; }
   const two = hmSecond(kind, id); let b = two ? two[2] : ''; if (two && two[1] && b && now[1] && palNear(b, now[1])) b = '';
   return [id, now[1], b];
 }
