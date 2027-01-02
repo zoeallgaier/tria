@@ -268,6 +268,7 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
+- **At home a Kin stays on the floor** (2027-01-01, `F.indoors`, `KIN_DEEP`): one line, never up the wall; Play is laps there (`kinLaps`), and what floats comes down to sleep (`F.low`).
 - **Meeting its Mini, a Kin walks backwards before it** (2027-01-01, `kinGreet`): the same walk with `F.step` counted down, so no rig draws one.
 - **What they wear, redrawn** (2026-12-31): one `kinWearAt` for every rig; round the neck is measured off the picture
   (`kinNeck`), the pictures are `KIN_PINS` in two sizes, a bow finds its spot clear of the eyes (`spot`).

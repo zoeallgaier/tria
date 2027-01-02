@@ -3609,7 +3609,9 @@ function miniPixels(m, pose = 'stand') {
   const box = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, typeof c === 'function' ? c(x, y) : c); };
   const mir = (x) => W - 1 - x;
   const { skin, hc, tc, B, Hp } = L, K2 = '#1a1216';
-  const chair = L.chair, SEAT = chair ? 8 : 0, UP = SEAT + (squash ? 2 : breathe && !reduce ? 1 : 0);
+  // 'sit' is anybody sitting down (2027-01-01): a wheelchair's own seated legs with no chair round them. '+out' is someone
+  // out of their wheelchair, in the hot tub
+  const chair = L.chair || base === 'sit', wheels = L.chair && !P.includes('out'), SEAT = chair ? 8 : 0, UP = SEAT + (squash ? 2 : breathe && !reduce ? 1 : 0);
   // 'stretch' is both arms up (a fidget); 'dangle0' and 'dangle1' are both arms up with the feet kicking in
   // turn (held up in My Space). A left arm that holds a cane, or a limb difference or prosthetic, stays down
   const reach = base === 'stretch' || base === 'dangle0' || base === 'dangle1';
@@ -3661,7 +3663,7 @@ function miniPixels(m, pose = 'stand') {
 
   /* 1, BEHIND: a wheelchair's push handles, the hair at the back, a backpack */
   dy = UP;
-  if (chair) { region('cloth'); for (const x of [6, 17]) { set(x, 21, '#3a3f46'); set(x, 22, '#3a3f46'); } }
+  if (wheels) { region('cloth'); for (const x of [6, 17]) { set(x, 21, '#3a3f46'); set(x, 22, '#3a3f46'); } }
   if (!L.hairHidden) { region('hairB'); for (let y = -3; y < 30; y++) for (let x = 0; x < W; x++) if (hairBack(L, x, y)) set(x, y, hcol(x, y)); }
   if (L.carry === 'Backpack') { region('cloth'); box(3 - B, 17, 20 + B, 27, (x, y) => (y === 17 && (x === 3 - B || x === 20 + B)) ? null : y === 22 ? '#3a3d44' : '#2b2d33'); }
 
@@ -3805,6 +3807,7 @@ function miniPixels(m, pose = 'stand') {
       region('cloth'); drawShoe(side, 42, 0);
     }
     // the footplate, the casters, and the big wheels edge on with their push rims in Tria teal
+    if (wheels) {
     region('metal');
     for (let x = 6; x <= 17; x++) set(x, 45, '#3a3f46');
     for (const x of [5, 18]) { set(x, 42, '#9aa4aa'); set(x, 43, '#26272c'); set(x, 44, '#26272c'); }
@@ -3815,6 +3818,7 @@ function miniPixels(m, pose = 'stand') {
       const glint = 32 + ((step < 0 ? 0 : step) * 5 + (side ? 3 : 0)) % 11;
       set(X(3), glint, '#8a959b');
       region('metal'); for (let y = 31; y <= 44; y++) set(X(1), y, y % 4 === 0 ? '#8ff4ee' : '#00a3a6');
+    }
     }
   }
 
@@ -11666,7 +11670,7 @@ function roomOf(r, G) {
   if (!kin) A.F = null;
   else if (!A.F || A.F.key !== kinKey(kin) || A.F.id !== kin.id || A.F.k.name !== kin.name) {
     const s = A.x > G.iw / 2 ? -1 : 1, x = A.x + 20 * s;
-    A.F = newKinF(kin, x / 2, -x / 2, r.id, r.id === me.id); A.F.settled = true; A.F.spot = 0; A.F.side = A.side = s; A.wide = inkBox(kinSpr(A.F.k, A.F.pose, A.F.flip)).w; if (A.wide > KIN_WIDE) A.tx = A.x = s > 0 ? Math.max(13, Math.min(A.x, G.iw - A.wide - 12)) : Math.min(G.iw - 13, Math.max(A.x, A.wide + 12)); A.F.still = A.up || !A.mini ? 2 : 100;
+    A.F = newKinF(kin, x / 2, -x / 2, r.id, r.id === me.id); A.F.indoors = A.F.settled = true; A.F.spot = 0; A.F.side = A.side = s; A.wide = inkBox(kinSpr(A.F.k, A.F.pose, A.F.flip)).w; if (A.wide > KIN_WIDE) A.tx = A.x = s > 0 ? Math.max(13, Math.min(A.x, G.iw - A.wide - 12)) : Math.min(G.iw - 13, Math.max(A.x, A.wide + 12)); A.F.still = A.up || !A.mini ? 2 : 100;
   }
   return A;
 }
@@ -11702,6 +11706,8 @@ function stepHome(A, G, dt, away) {
     if (a.bubble) { if ((a.bubble.t -= dt) < 0) a.bubble = null; } else if (!reduce && !A.F && (a.bubbleT -= dt) < 0) { a.bubbleT = 5 + Math.random() * 6; emote(a, 'z', 2.2); }
   }
   if (A.F) { const L = A.L; L.u = A.x / 2; L.v = -A.x / 2; L.moving = A.moving; L.still = A.moving ? 0 : L.still + dt; L.act = A.up && !away ? a : null; stepKinF(A.F, L, dt); if (!A.up && A.mini && !A.F.seq && !A.F.treat && !A.F.zoom) A.F.still = Math.max(A.F.still, 61); }
+  // asleep, one that floats comes down to just off the floor, not across the armchair (a bat hangs from its own perch)
+  if (A.F) { const F = A.F, low = F.plan === 'float' && F.k.species !== 'Bat' && F.pose.startsWith('s-sleep') ? 1 : 0; F.low = F.low === undefined || reduce ? low : F.low + (low - F.low) * Math.min(1, dt * 2.5); }
 }
 // their Kin before them on the way to `A.tx`: it backs up as they come (`kinGreet`), if there is room for it past where they
 // stop. `come`, it runs up first, as it does when you get home
@@ -11810,12 +11816,13 @@ function drawMiniAt(s, x, foot, mine) {
   ctx.drawImage(s, x - s.ax, foot - s.ay);
 }
 // a Kin on its home's floor, kept inside its walls. A big one (a Theropod, a whale) stands beside its person and never
-// over them, or beside the bed they are asleep in: `stepHome` leaves it the room
+// over them (but for the zoomies, which run past), or beside the bed they are asleep in: `stepHome` leaves it the room
+const KIN_NAP = 3;                         // how far off the floor one that floats sleeps
 function kinAtHome(A, G, y, bed) {
-  const F = A.F, s = kinSpr(F.k, F.pose, F.flip), z = (F.plan === 'float' ? kinFloatZ(F) + (reduce ? 0 : Math.round(Math.sin(t * 2.2 + F.seed) * 1.5)) : 0) + (F.up || 0), B = s.ink0 ||= inkBox(s);
+  const F = A.F, s = kinSpr(F.k, F.pose, F.flip), fz = F.plan === 'float' ? kinFloatZ(F) : 0, z = (fz ? Math.round(fz + (KIN_NAP - (s.ay - soleRow(s)) - fz) * (F.low || 0)) + (reduce ? 0 : Math.round(Math.sin(t * 2.2 + F.seed) * 1.5)) : 0) + (F.up || 0), B = s.ink0 ||= inkBox(s);
   A.wide = Math.max(A.wide || 0, B.w);
   const big = A.wide > KIN_WIDE, was = F.u - F.v, lo = s.ax - B.x + 1, hi = G.iw - (B.x + B.w - s.ax) - 1; let at = was;
-  if (big && (A.up || bed)) {
+  if (big && !F.zoom && (A.up || bed)) {
     const sd = A.up ? A.side : bed < G.iw / 2 ? 1 : -1, x = A.up ? A.x : bed, off = A.up ? 9 : 17;
     at = sd > 0 ? Math.max(at, x + off + s.ax - B.x) : Math.min(at, x - off - (B.x + B.w - s.ax));
   }
@@ -18343,8 +18350,14 @@ function kinPlay(F, seq, bubble) {
   if (bubble) emoteK(F, bubble, 1.5);
 }
 const kinNight = () => { try { return !LIVE && !!(light && light.dark > 0.5); } catch { return false; } };
+/* A HOME'S FLOOR IS ONE LINE (2027-01-01, Zoe: "kin can walk/sleep etc higher up in apartments than they should"). On the
+   street a Kin has ground all round its Mini; in Mini Heights what is further back is the wall. So indoors (`F.indoors`)
+   it is only ever on its Mini's line or up to KIN_DEEP rows before it, wherever it is sent (`kinMove`), and the zoomies
+   are laps along the floor (`kinLaps`), not a ring, which ran up the wall and left it to sleep wherever it stopped */
+const KIN_DEEP = 5;
 // the walk to a point: along the crumbs, or straight when it's near and clear
 function kinMove(F, gu, gv, sp, dt) {
+  if (F.indoors) ({ u: gu, v: gv } = onSt(gu - gv, Math.max(0, Math.min(KIN_DEEP, (gu + gv) / 2))));
   const du = gu - F.u, dv = gv - F.v, d = hyp(du, dv);
   if (d < 0.6) return true;
   const s = Math.min(d, sp * dt), nu = F.u + du / d * s, nv = F.v + dv / d * s;
@@ -18433,8 +18446,9 @@ function stepKinF(F, L, dt) {
   // THE ZOOMIES: round its Mini twice, quick, then a happy pant
   if (F.zoom) {
     const Z = F.zoom; Z.t += dt;
-    const a = Z.a + Z.t * 4.6 * Z.dir, rr = 17 * F.g, gu = Z.cu + Math.cos(a) * rr, gv = Z.cv + Math.sin(a) * rr;
-    if (Z.t > Z.d || blocked(gu, gv)) { F.zoom = null; kinPlay(F, R.pant, 'heart'); }
+    const a = Z.a + Z.t * 4.6 * Z.dir, rr = 17 * F.g, q = Z.lap && Z.lap.a + Z.dir * Z.t / Z.d * 4 * Math.PI;
+    const { u: gu, v: gv } = Z.lap ? onSt(Z.lap.mid + Z.lap.half * Math.cos(q), KIN_DEEP / 2 * (1 + Math.sin(q))) : { u: Z.cu + Math.cos(a) * rr, v: Z.cv + Math.sin(a) * rr };
+    if (Z.t > Z.d || blocked(gu, gv)) { F.zoom = null; kinPlay(F, R.pant, 'heart'); F.still = 0; return kinPoseF(F, R.pant[0][0]); }   // (straight to it: a frame of it standing between is a jump, on a long one)
     else { kinMove(F, gu, gv, RUN * 1.4, dt); F.run = true; if (F.plan === 'float') F.up = 3; else if (F.rig === 'bird') F.wantUp = 7; else if (kinHop(F.k)) F.up = kinHopUp(F.k, kinLeapsLow(F.k) ? F.step : Z.t * 40); }
     F.still = 0; return kinPoseF(F);
   }
@@ -18749,7 +18763,15 @@ function kinZoomies(F = myKinF) {
   F.seq = null; F.treat = null;
   if (reduce) { kinPlay(F, KIN_REACT[F.plan].hello, 'heart'); return; }
   F.zoom = { t: 0, d: 2.7, a: Math.atan2(F.v - by.v, F.u - by.u), dir: Math.random() < 0.5 ? 1 : -1, cu: by.u, cv: by.v };
+  if (F.indoors) F.zoom.lap = kinLaps(F, by);
   emoteK(F, KIN_SPECIES[F.k.species].sound, 1.2);
+}
+// at home: twice there and back past its Mini, as far each way as the walls leave it, and it ends where it began
+function kinLaps(F, by) {
+  const k = (IN.rooms.get(F.owner) || {}).kIt, q = kinSpr(F.k, F.plan === 'float' ? 's-swim0' : 's-stand', false), B = q.ink0 ||= inkBox(q), m = Math.max(q.ax - B.x, B.x + B.w - q.ax) + 2;
+  if (k && k.F === F) { F.u += k.shift / 2; F.v -= k.shift / 2; }   // (from where it is seen to stand: a big one is drawn clear of its Mini)
+  const at = by.u - by.v, x = F.u - F.v, far = Math.min(60, 24 * F.g + 16), x0 = Math.min(x, Math.max(m, at - far)), x1 = Math.max(x0 + 2, x, Math.min(inGeo().iw - m, at + far)), mid = (x0 + x1) / 2, half = (x1 - x0) / 2;
+  return { mid, half, a: Math.acos(Math.max(-1, Math.min(1, (x - mid) / half))) };
 }
 /* A KIN'S SHADOW (2026-12-30, Zoe: "audit and fix the shadows on all kin"): measured off its own picture, never a size
    written down, so a breed added later has the right one for free. `kinFoot` finds where it meets the ground: the

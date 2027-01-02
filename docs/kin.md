@@ -1,5 +1,22 @@
 # Kin, your Mini's companion
 
+## On the floor at home (2027-01-01)
+
+Zoe: "kin can walk/sleep etc higher up in apartments than they should, causes for weirdness visually when theyre playing
+or sleeping upo higher". A Kin in a home was still moving on the street's ground, which goes back as well as across; in a
+home, back is the wall. Measured over all 244 breeds, Play took one anywhere from 30 rows up the wall to 30 under the floor
+(a T. rex the furthest), and it then walked, sat and slept wherever it had stopped.
+
+- **Indoors there is one line of floor** (`F.indoors`, set in `roomOf`): a Kin is on its Mini's line or up to `KIN_DEEP` (5)
+  rows before it. `kinMove` holds it there, so anything new that sends a Kin somewhere is held too. Never move one in a home
+  by setting `F.u` and `F.v` to a spot off that line.
+- **Play is laps at home** (`kinLaps`): twice there and back past its Mini, as far each way as the walls leave, ending where
+  it began. On the street it is still a ring. A big one runs past its person then, and only then.
+- **What floats comes down to sleep** (`F.low`, `KIN_NAP`): just off the floor, where it slept 14 to 25 rows up, across the
+  armchair. Awake it floats where it did. A bat still hangs from its own perch.
+
+After: every breed 0 to 5 rows, playing, walking, fed, greeting and asleep, in the tower and on a pinned home.
+
 ## Face to face, and the walk backwards (2027-01-01)
 
 Zoe: "as the mini walks in and the kin greets them they kind of fight to walk toward each other. can we do a backwards
