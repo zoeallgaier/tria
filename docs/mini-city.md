@@ -406,6 +406,10 @@ says where you are.
   move slower the further off they are (`farTile`, 0.12, 0.3, 0.55), by whole pixels.
 - **Birds fly side on** (`BIRD_ART`, two beats each). The ones drawn from above are gone.
 - **On a door's mat, the button is the door's** (`mat`), whoever is passing. Before, a passer-by could take it.
+- **The street stands well clear of the buttons** (`camRest`, 2027-01-02, Zoe: "the view of mini city needs to be wholly
+  bumped up, my mini is practically touching the ui buttons all the time"): the buildings' feet are 62% of the way down
+  between the bar and the pad (was 74%), and the kerb, the lowest you can walk, keeps 36 points over the pad, at any zoom
+  that leaves room for it. The Furniture Store stands at the same height.
 - **The card on My Circle** is too shallow for the whole street, so its camera comes down it with your Mini (`camDown`).
 - Where you stood is kept under a new key (`triacity.pos2`), the card's with `flat: 1`, so an old spot is never read as a new one.
 
