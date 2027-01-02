@@ -129,7 +129,7 @@ to encourage users. this is a priority." This replaces "no prices, no coins" eve
 - **The account keeps them**, in a ledger (`supabase/coins.sql`, `coin_ledger`): every coin in or out is a row, a balance
   is their sum, and what you own is the same table. No client writes it. Posts, comments, friendships and the rest pay by
   triggers on rows Tria already writes, and **a trigger swallows its own errors**: a fault costs ten coins, never a post.
-  Until it is run `Store.coinsReady` is false, and the city is as it was: no purse, no prices, everything free.
+  Run since 2027-01-01. Without it `Store.coinsReady` is false and there is no purse, no prices, everything free.
 - **What pays is one function, `coin_pay()`**, and the app's list of ways to earn is read from it (`COIN_WAYS` is only the
   words). Bringing a friend is worth the most by a long way: 150 when they join, 100 more with their first post, and they get 100.
   Then a new friend 20 (each of you), a post 10 (three a day), the daily 10 on top, comments 3 (five a day), a vote or a plan

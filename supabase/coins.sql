@@ -466,5 +466,5 @@ end $$;
 -- file), and so does /rest/v1/rpc/give_coins with its three real arguments. In
 -- the editor:
 --   select u.username, sum(l.amount) from coin_ledger l join users u on u.id = l.user_id group by 1 order by 2 desc;
--- TAKE IT OUT AGAIN: drop the eight triggers named coins_on_*, and the app goes
+-- TAKE IT OUT AGAIN: drop the nine triggers named coins_on_*, and the app goes
 -- back to everything being free. The ledger can stay.

@@ -25,7 +25,6 @@ update this file (and the feature's doc) when you confirm one.
 | `supabase/animal-charms.sql` | Mini City's animal charms (checked false 2026-12-20: anon `rpc/charms_valid` with `["fox"]`) | `Store.animalCharmsReady` |
 | `supabase/cyber-charm.sql` | the CyberDefense charm (checked false 2026-12-30: anon `rpc/charms_valid` with `["cd:1"]`). **Holds every key `animal-charms.sql` does: run this one alone, never that one after it** | `Store.cyberCharmReady` |
 | `supabase/kin.sql` | Kin on the account and others' Kin seen in Mini City (`city_homes.kin`, written 2026-12-20, after `tria-city.sql`; **RUN, confirmed 2026-12-31**: anon `GET city_homes?select=kin&limit=1` answers `[]`) | `Store.kinReady` |
-| `supabase/coins.sql` | Mini City's coins, the ledger and every way to earn (written 2027-01-01, after `add-invites.sql`). To check: anon `POST rpc/my_coins` answers PGRST202 until it is run and 42501 after. It pays everyone already here a start of 200 to 500 | `Store.coinsReady` (until then no purse and no prices, everything in the city free) |
 | `supabase/drop-circle-chats.sql` | deleting circles' old chats (REST can't verify) | client hides them anyway |
 
 Also not done: the `nudge` Edge Function's REV 2026-11-12b (Send me a test) is
@@ -38,6 +37,15 @@ APNs `.p8` key. App Store Connect's privacy label needs "Product Interaction,
 linked to user" before a build with the open ping ships.
 
 ## The record of what was confirmed
+
+**`coins.sql` is confirmed run** (2027-01-01, by Claude through the Supabase
+connector at Zoe's ask). Every function's body matches the file, the nine
+`coins_on_*` triggers are on, and all 127 accounts have their start (200 to 500).
+Anon is answered 42501 by `my_coins`, `give_coins`, `city_coins`,
+`buy_with_coins`, `keep_with_coins` and the table. A dry run as a member, undone
+at its end: opening Tria and a new place paid, a thing was charged for once, and
+one they couldn't afford took nothing. `Store.coinsReady` is on, so Mini City
+shows the purse and its prices. What pays is changed in `coin_pay()`, no build needed.
 
 **`fast-reads.sql` is confirmed run** (2027-01-01, by Claude through the Supabase
 connector at Zoe's ask). Signed-out visitors had been getting an empty or partial
