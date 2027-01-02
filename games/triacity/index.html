@@ -95,6 +95,57 @@ html.live body > :not(#live){display:none!important}
 @media (max-width:340px){.app > .bar .bar-title{font-size:1rem}}
 .app > .bar .bar-stats{gap:0;max-width:100%;justify-content:flex-start;line-height:1.3;font-size:.76rem}
 .app > .bar .bar-stats:empty{display:none}
+/* THE NAME IS A BUTTON (2027-01-01): where you are, and with a tap, everywhere else (THE PLACES, below). All of the pill
+   between the back and the icons is its target */
+.app > .bar .bar-mid{position:relative}
+.app > .bar .bar-title{overflow:visible}
+.where{display:flex;align-items:center;gap:5px;max-width:100%;margin:0;padding:0;border:0;background:none;font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:pointer}
+.where::after{content:"";position:absolute;inset:-6px -4px}
+.where span{min-width:0;overflow:hidden;text-overflow:ellipsis;padding-right:2px}
+.where svg{flex:none;width:13px;height:13px;margin-top:3px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.62;transition:transform var(--dur-quick) var(--ease)}
+.where[aria-expanded="true"] svg{transform:rotate(180deg)}
+.where:active span{opacity:.6}
+/* (a narrow phone: the arrow gives the name its room, and on the narrowest it stands after the line under it) */
+@media (max-width:384px){.crumb{gap:7px}.where{gap:3px}.where svg{width:11px;height:11px}}
+@media (max-width:340px){.where svg{display:none}.where span{padding-right:0}.app > .bar .bar-stats::after{content:"";align-self:center;width:5px;height:5px;margin:-3px 0 0 7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}}
+.where:focus-visible{outline:none}
+.where:focus-visible::after{outline:2px solid var(--text);outline-offset:-2px;border-radius:999px}
+/* THE PLACES (2027-01-01, Zoe: "I need a way to fast travel mini city. If I tap the title of my location up top, it should
+   drop down and show a list of all the locations"): one panel under the pill, as wide as it, on Tria's menu surface. Two
+   levels and no more: the parts of the city in the title face, west to east, and under each what stands in it, in the
+   body's, set in, with what it holds let down at the end of the row */
+.travel{position:fixed;inset:0;z-index:5;display:flex;align-items:flex-start;
+  padding:calc(env(safe-area-inset-top,0px) + 66px) calc(env(safe-area-inset-right,0px) + 14px) calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 14px);
+  background:color-mix(in srgb,#000 30%,transparent);opacity:0;transition:opacity var(--dur-quick) var(--ease)}
+.travel.open{opacity:1}
+.travel:not(.open){pointer-events:none}
+.travel-in{width:100%;max-width:520px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding:6px 0;
+  border-radius:var(--radius-soft,24px);background:var(--surface);border:var(--glass-edge);box-shadow:0 10px 34px rgba(0,0,0,.18);
+  transform:translateY(-10px) scale(.985);transform-origin:30% 0;transition:transform var(--dur-quick) var(--ease)}
+.travel.open .travel-in{transform:none}
+.travel-in::-webkit-scrollbar{display:none}
+.travel-in:focus{outline:none}
+.travel ul{list-style:none;margin:0;padding:0}
+.travel-in > ul > li{position:relative;padding:5px 0}
+.travel-in > ul > li + li::before{content:"";position:absolute;top:0;left:20px;right:20px;border-top:.5px solid color-mix(in srgb,var(--text) 12%,transparent)}
+.tv{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:calc(100% - 12px);min-height:44px;margin:0 6px;padding:0 14px;border:0;border-radius:16px;background:none;text-align:left;cursor:pointer;
+  font-weight:400;font-size:1rem;line-height:1.2}
+.tv b{flex:none;font-weight:inherit}
+.tv small{flex:1 1 0;min-width:0;text-align:right;font-weight:300;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-sect{font:italic 400 1.36rem/1.1 var(--font-title);letter-spacing:.005em}
+.tv-sect small{font:300 .82rem/1.2 var(--font-body);letter-spacing:0}
+.travel ul ul .tv{padding-left:34px}
+@media (max-width:340px){.travel ul ul .tv{padding-left:24px;gap:8px}}
+.tv:active{background:color-mix(in srgb,var(--text) 8%,transparent)}
+/* where you are: the band washed under it, and said */
+.tv[aria-current]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
+.tv[aria-current] small{color:var(--text)}
+.tv:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+/* while it is down the pill stays lit over the dim, and everything in it but the name waits: a tap anywhere else puts the list away */
+.app.travels > .bar{z-index:6;pointer-events:none}
+.app.travels .where{pointer-events:auto}
+@media (prefers-color-scheme:dark){.travel{background:color-mix(in srgb,var(--bg) 44%,transparent)}}
+@media (prefers-reduced-motion:reduce){.travel-in{transform:none;transition:none}.where svg{transition:none}}
 .sky{grid-column:3;justify-self:end;display:flex;align-items:center;gap:5px;height:52px;min-width:52px;padding:0 13px 0 11px;border-radius:999px;cursor:pointer;color:var(--text);
   font-weight:700;font-size:.92rem;font-variant-numeric:tabular-nums;transition:transform var(--dur-quick) var(--ease)}
 .tops{flex:none;display:flex;align-items:center;gap:2px}
@@ -719,7 +770,7 @@ html.live body > :not(#live){display:none!important}
   <header class="bar">
     <div class="crumb">
       <button class="crumb-back" id="back" type="button" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-      <div class="bar-mid"><h1 class="bar-title" id="title">Mini City</h1><p class="bar-stats" id="reads"></p></div>
+      <div class="bar-mid"><h1 class="bar-title"><button class="where" id="where" type="button" aria-expanded="false" aria-controls="travel"><span id="title">Mini City</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button></h1><p class="bar-stats" id="reads"></p></div>
       <div class="tops" id="tops" hidden></div>
     </div>
   </header>
@@ -734,6 +785,7 @@ html.live body > :not(#live){display:none!important}
     <button class="act" id="act" type="button">Wave</button>
     <div class="mid" id="mid"></div>
   </div>
+  <div class="travel" id="travel" hidden><nav class="travel-in" id="travelIn" tabindex="-1" aria-label="Places in Mini City"></nav></div>
 </div>
 <p class="prompt" id="prompt" hidden aria-live="polite"></p>
 <p class="sr-only" id="whereSay" aria-live="polite"></p>
@@ -4871,7 +4923,7 @@ const SECT = Object.fromEntries(SECTIONS.map(S => [S.id, S])), WORLD_X = SECTION
 const inS = (id, x) => SECT[id].x0 + x;
 // the residence: Mini Heights, yours and your friends', a home a storey, as tall as the people in it (`settle`), with
 // no top (a list of one, so a home's place still names its tower). `cu`, `fv`: where its door is
-const LOTS = [{ id: 'tower', name: 'Mini Heights', sign: 'MINI HEIGHTS', x: inS('square', 478), D: 2 * HOME_D }];
+const LOTS = [{ id: 'tower', name: 'Mini Heights', sign: 'MINI HEIGHTS', small: 'You and your friends', x: inS('square', 478), D: 2 * HOME_D }];
 for (const L of LOTS) { const p = onSt(L.x, 0); L.cu = p.u; L.fv = p.v; }
 /* THE PLACES (Zoe, 2026-11-29: "lets make locations on Tria city for features of Tria ... a movie theater for
    movie takes, record store for music takes, a thrift store for editing my mini, a furniture store for
@@ -6902,7 +6954,7 @@ function stepPlayer(dt) {
     const gu = player.goal.u - player.u, gv = player.goal.v - player.v, d = hyp(gu, gv);
     if (d < 3) player.goal = null; else { dx = gu / d; dy = gv / d; }
   }
-  const moving = !!(dx || dy) && !cardOpen;
+  const moving = !!(dx || dy) && !cardOpen && !travelling;
   player.moving = moving;
   player.act.chair = !!home && optName('mobility', home.mini.mobility) === 'Wheelchair';
   stepAct(player.act, dt, moving);
@@ -7859,7 +7911,7 @@ function wxStart() {
     // (never in the middle of a walk, or over the store or another card: it waits until you are standing in the street)
     const ask = () => {
       if (document.hidden || !wxGoal.label) return;   // next open, then
-      if (cardOpen || scene !== 'city' || !player || player.moving || inShop() || !$('#kinTip').hidden || $('#toast').classList.contains('show') || !MAKERS.every(m => $(m).hidden)) return void setTimeout(ask, 2500);
+      if (cardOpen || travelling || scene !== 'city' || !player || player.moving || inShop() || !$('#kinTip').hidden || $('#toast').classList.contains('show') || !MAKERS.every(m => $(m).hidden)) return void setTimeout(ask, 2500);
       try { localStorage.setItem('triacity.wxAsked', '1'); } catch { /* private */ }
       wxCard();
     };
@@ -8832,7 +8884,7 @@ function frame(now) {
     if (scene === 'inside') { /* stepped */ } else if (scene === 'city') { stepPlayer(dt); stepKins(dt); followCam(dt); coinStep(); } else stepRoom(dt);
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
-      if (!(frame.n = (frame.n || 0) + 1) % 30) sortJobs();
+      if ((frame.n = (frame.n || 0) + 1) % 30 === 0) sortJobs();
       if (workJobs(WATCH ? 3 : 7) && DEV) console.log('Mini City all built at', Math.round(t * 1000), 'ms in');
       frame.dirty = true;
     }
@@ -8916,6 +8968,7 @@ addEventListener('keydown', (e) => {
   }
   // the home's: the question, then what is picked, then the X
   if (!$('#homeMaker').hidden) { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && HX.past.length && !HX.asking) { e.preventDefault(); $('#hmFoot [data-foot="undo"]').click(); } if (e.key === 'Escape') { if (HX.asking) { HX.asking = false; HX.then = null; hmFoot(); } else if (HX.sel) hmAct('back'); else hmLeave(null); } return; }
+  if (travelling) return travelKey(e);
   const on = e.target && e.target.closest ? e.target : document.body;
   if (on.closest('input')) { if (e.key === 'Escape') { if (!cardOpen && scene === 'inside') goCity(); closeCard(); } return; }   // typing a town, or at the lift
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -9010,7 +9063,7 @@ const prompt = $('#prompt');
 let promptKey = '';
 function paintPrompt() {
   if (scene === 'inside') return;
-  target = cardOpen ? null : findTarget();
+  target = cardOpen || travelling ? null : findTarget();
   const key = target ? target.name + target.verb : '';
   if (key !== promptKey) {
     promptKey = key;
@@ -9225,6 +9278,74 @@ function paintHere() {
   if (held && box.firstChild) box.firstChild.focus({ preventScroll: true });
   $('#whereSay').textContent = out ? (out.shop ? `Furniture Store, ${out.name}` : out.name) : '';
 }
+/* THE PLACES (2027-01-01, Zoe: "I need a way to fast travel mini city. If I tap the title of my location up top, it should
+   drop down and show a list of all the locations"). The name in the bar drops a list: every section, west to east, and under
+   each what stands in it, read off SECTIONS and PLACES as it opens, so a new one of either is in it by itself. A tap sets you
+   down there: at a place's door (the button goes in), or in the middle of a section. A place by its section's own name (the
+   Commons) is that section's row. It is a list, never a map: that was built and taken out */
+const travelBox = $('#travel'), whereBtn = $('#where');
+const travelWaits = ['#back', '#tops', '.purse-row', '#depts', '#kinTip', '#here', '#stage', '#pad', '#plates'].map($);
+let travelling = false, travelOff = 0, travelKeyed = false;
+const spotsIn = (S) => [...LOTS, ...PLACES, SUNDIAL, SUGGEST_AT, COMMONS_AT].filter(P => P.x >= S.x0 && P.x < S.x1).sort((a, b) => a.x - b.x);
+function travelRow(o, small, here, go, sect) {
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button'; b.className = sect ? 'tv tv-sect' : 'tv'; if (here) b.setAttribute('aria-current', 'location');
+  b.innerHTML = `<b>${esc(o.name)}</b><small>${here ? 'You’re here' : esc(small || '')}</small>`;
+  b.addEventListener('click', () => { buzz('select'); closeTravel(); go(); });
+  li.append(b); return li;
+}
+function openTravel() {
+  if (travelling || !player || QUIET) return;
+  closeCard(); buzz('pick'); $('#toast').classList.remove('show'); player.goal = null; input.keys.clear();
+  // (indoors, in Mini Heights or the store, you are there already: its row only puts the list away)
+  const indoors = scene === 'inside' ? LOTS[0] : scene === 'city' && inShop() ? PLACE.furniture : null, at = indoors || sectAt(xOf(player));
+  const all = document.createElement('ul');
+  for (const S of SECTIONS) {
+    const spots = spotsIn(S), own = spots.find(P => P.name === S.name), rest = spots.filter(P => P !== own);
+    const li = travelRow(S, own && own.small, S === at, () => own ? travelTo(own.x, 20) : travelTo((S.x0 + S.x1) / 2, 30), true);
+    if (rest.length) { const ul = document.createElement('ul'); for (const P of rest) ul.append(travelRow(P, P.small, P === at, () => { if (P !== indoors) travelTo(P.x + (P.door || 0), 20); })); li.append(ul); }
+    all.append(li);
+  }
+  clearTimeout(travelOff); travelling = true; travelKeyed = document.activeElement === whereBtn;
+  const box = $('#travelIn'); box.replaceChildren(all); travelBox.hidden = false; whereBtn.setAttribute('aria-expanded', 'true');
+  $('.app').classList.add('travels'); for (const el of travelWaits) el.inert = true;
+  // it opens on where you are, in the middle of the panel where the list is the longer
+  const on = box.querySelector('[aria-current]');
+  box.scrollTop = on ? on.getBoundingClientRect().top - box.getBoundingClientRect().top - (box.clientHeight - on.offsetHeight) / 2 : 0;
+  void travelBox.offsetWidth; travelBox.classList.add('open'); paintPrompt();
+  // from a keyboard, on to your row; from a finger VoiceOver is taken to the list, and no row wears a ring (as a card does)
+  (travelKeyed && on ? on : box).focus({ preventScroll: true });
+}
+function closeTravel() {
+  if (!travelling) return;
+  travelling = false; travelBox.classList.remove('open'); whereBtn.setAttribute('aria-expanded', 'false');
+  $('.app').classList.remove('travels'); for (const el of travelWaits) el.inert = false;
+  const had = travelBox.contains(document.activeElement) && document.activeElement;
+  if (had && travelKeyed) whereBtn.focus({ preventScroll: true }); else if (had) had.blur();
+  clearTimeout(travelOff); travelOff = setTimeout(() => { travelBox.hidden = true; }, reduce ? 0 : 260);
+}
+whereBtn.addEventListener('click', () => { if (travelling) { buzz('select'); closeTravel(); } else openTravel(); });
+travelBox.addEventListener('click', (e) => { if (e.target === travelBox) closeTravel(); });
+// up and down the list from a keyboard
+function travelKey(e) {
+  if (e.key === 'Escape') { e.preventDefault(); return closeTravel(); }
+  const all = [...travelBox.querySelectorAll('button')], i = all.includes(document.activeElement) ? all.indexOf(document.activeElement) : all.findIndex(b => b.hasAttribute('aria-current')) - (e.key === 'ArrowDown');
+  const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key];
+  if (to == null) return;
+  e.preventDefault(); if (all[to]) all[to].focus();
+}
+// there, out of wherever you are: the place you leave going as the next one is behind it
+function travelTo(x, d) {
+  if (scene !== 'city') goCity(); else giveWay(true);
+  setDown(x, d);
+}
+// set down somewhere, on the street or in the store: facing you, your Kin beside you, what there is still to make made nearest first
+function setDown(x, d) {
+  const at = onSt(x, d);
+  Object.assign(player, { ...at, face: 'down', moving: false, goal: null }); player.step = 0;
+  if (myKinF) { myKinF.u = at.u - 8; myKinF.v = at.v + 8; myKinF.at = null; }
+  Object.assign(secCam, { S: null, q: 1, dir: 0, ahead: 0 }); cam.set = false; cam.free = false; keepPos(); sortJobs(); setTitle(); layout();
+}
 function paintDepts() {
   const box = $('#depts'), on = scene === 'city' && !QUIET && inShop();
   if (box.hidden === on) box.hidden = !on;
@@ -9237,11 +9358,7 @@ function paintDepts() {
 // straight to a department, standing at the start of it with its first things in view
 function goDept(S) {
   closeCard(); buzz('select'); if (sectAt(xOf(player)) === S) return;
-  giveWay(true);
-  const at = onSt(S.x0 + Math.min(S.w, BW) / 2, 30);
-  Object.assign(player, { ...at, face: 'down', moving: false, goal: null }); player.step = 0;
-  if (myKinF) { myKinF.u = at.u - 8; myKinF.v = at.v + 8; myKinF.at = null; }
-  Object.assign(secCam, { S: null, q: 1, dir: 0, ahead: 0 }); cam.set = false; cam.free = false; keepPos(); setTitle(); layout();
+  giveWay(true); setDown(S.x0 + Math.min(S.w, BW) / 2, 30);
 }
 function setTitle() {
   paintHere(); paintDepts();
@@ -11346,11 +11463,7 @@ function putBack() {
 function goStore(out) {
   if (WATCH) return;
   giveWay(!out); closeCard();
-  const P = PLACE.furniture, at = out ? onSt(P.x + P.door, 20) : onSt(SHOP_DOOR, 20);
-  Object.assign(player, { ...at, face: 'down', moving: false, goal: null }); player.step = 0;
-  if (myKinF) { myKinF.u = at.u - 8; myKinF.v = at.v + 8; myKinF.at = null; }
-  Object.assign(secCam, { S: null, q: 1, dir: 0, ahead: 0 }); cam.set = false; cam.free = false; keepPos();
-  setTitle(); layout();
+  const P = PLACE.furniture; setDown(out ? P.x + P.door : SHOP_DOOR, 20);
 }
 makeSigns();
 

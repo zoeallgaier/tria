@@ -4,6 +4,29 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The places, from the name in the bar (2027-01-01)
+
+Zoe: "I need a way to fast travel mini city. If I tap the title of my location up top, it should drop down and show a list
+of all the locations all clean", a clean hierarchy.
+
+- **The name in the bar is a button** (`#where`, an arrow after it; at 340 wide and under the arrow stands after the line
+  below). Its target is all of the pill between the back and the icons.
+- **The list** (`#travel`, `openTravel`, `travelRow`) drops under the pill, as wide as it, on `--surface`. Two levels and no
+  more: each section in the title face, west to east, and under it what stands in it, set in, with what it holds small at the
+  end of the row. Where you are wears your band and says You're here, and the list opens scrolled to it.
+- **It is read off `SECTIONS`, `PLACES`, `LOTS` and the three spots as it opens** (`spotsIn`): a new section or place is in it
+  by itself, so never write one in by hand. A place by its section's own name (the Commons) is that section's row.
+- **A tap sets you down there** (`travelTo`, `setDown`): at a place's door, its button lit to go in, or in the middle of a
+  section, your Kin beside you, one place fading into the next. It works from inside Mini Heights and the store too, where
+  your own row only puts the list away. It never opens a place for you: you land outside.
+- **A tap anywhere else puts it away**, the bar's icons and the back included (they do nothing while it is down), and Escape.
+  The arrows, Home and End move in it from a keyboard, and the city behind is `inert`. Only a keyboard puts focus on a row
+  (`travelKeyed`); from a finger it goes to the list itself, so no row wears a ring. Nobody walks while it is down.
+- `setDown` is the one way to put somebody down somewhere (`goDept`, `goStore` and this). It sorts what is still to be made by
+  where you now are, so on a first visit the building you went to stands in about half a second. The sort as you walk, every
+  thirty frames, had never run (`!n % 30`), and does now.
+- **It is a list, not the map** (built and taken out on 2026-12-27, below).
+
 ## Coins (2027-01-01)
 
 Zoe: "we need a point or coin system built into mini city to earn kin and mini extras, outfits, etc and especially
@@ -37,6 +60,7 @@ to encourage users. this is a priority." This replaces "no prices, no coins" eve
 - **The bridge**: Tria sends `{tria: 'coins'}` (balance, what you own, where you've been, `news`) and `{tria: 'bought'}`; the city asks with
   `{cd: 'coins'}` (open the sheet), `buy`, `earn` and `keep`. `COIN_SVG` in app.js and `COIN_I` in the city are equal by hand.
 - **Invites are how a friend counts** ([social-links.md](social-links.md), Stage 3): your link is `/i/<code>`, and the same code can be typed at sign up.
+
 
 ## The balcony, and things for it (2027-01-01)
 
