@@ -4,6 +4,35 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The Void, and the Red Rocks without the Base (2027-01-01)
+
+Zoe: "make the red rocks look like the acctual cyberdefense biome, darker rock bots and stuff etc. make the base look as it
+is in the cuberdef game. do it good do it clean do it pretty!", then "put another area in the red rocks tho I still want
+those somewhere". So CyberDefense's ground is a section of its own, **the Void** (`void`, between the Red Rocks and the Wilds,
+952 wide), and the Base moved into it. The name is ours, easy to change: `name` and `sign` on its row in `SECTIONS`.
+
+- **It is always dark there**, whatever the hour. `voidness()` is how much of the screen is the Void, `inVoid` is that while
+  the city is being drawn and 0 otherwise, and `voidLight` eases the sky, the wash and the night to the Void's own by it. The
+  hour still shows a little (`VOID_SKY` has a day and a night). No sun, moon or clouds over it; rain and snow fall, none lies.
+- **The colours are the game's ramps**, copied under `cd` names (`cdConc`, `cdSlab`, `cdMoss` and on, equal by hand to
+  CyberDefense's `RAMP`), and they keep the game's meaning: **purple is the Base's light and power, green is Lithium, blue is a
+  server's LEDs, and red is only ever a bot.** Light lies on the slabs in steps (`VLIT`), never a gradient. Something that shines
+  and should keep its shading is `cdGlow(ramp, step)`; a plain `!` is one flat colour.
+- **The Base is the game's** (`baseModel`, `baseGeo`, `baseAnim`), seen from the front: the geodesic radome on its drum with
+  slots of light, the ops block under its set back top floor and the turning radar bar, the turfed bunker and its lit door, two
+  dishes, the lattice tower and its purple beacon, the hut, a fence gone to ivy. It was the town's pearl and teal from
+  2026-12-03. Still the city's own copy of a look, never shared code. It names its `boxes`: move a piece and move its box.
+- **What stands round it** is `VOID_KIT` ([what, along, how deep]): two servers, a turret, missiles, a Refinery on its pool,
+  Lithium, split rock, old trees. Each has a card (`KIT_AT`). Models are `VOID_MODELS`, the bots `BOT_MODELS`, two frames each.
+- **The bots** (`VBOTS`, `stepVoid`): the Megapanzer, a Drone, Runners, a Panzer, an Infiltrator and a Sniper, each on its own
+  beat out of the light. One that puts a foot in it is shot at, sparks and runs. **They never come near a Mini**, nobody wins,
+  nothing is counted, and under Reduce Motion they stand. Red eyes open and shut out on the crags (`FAR_EYES`).
+- **The edges**: the sections either side are dimmed as you see them from the Void (`dimBeside`, `dimOff`), and the crags in
+  `farTile` are drawn light enough to take `VOID_DIM`. Its ground inks are in `VOID_HARD`, so no season tints them.
+- **The Red Rocks keep everything else**, and the arch came up to the street where the Base stood (`archO`, after Delicate
+  Arch, with a card, `ARCH_AT`), with two hoodoos and a balanced rock (`pillarO`) in a `mesa` ramp. The far arch is a butte now
+  (`ROCKS`). The hawk still circles there.
+
 ## The places, from the name in the bar (2027-01-01)
 
 Zoe: "I need a way to fast travel mini city. If I tap the title of my location up top, it should drop down and show a list
@@ -254,7 +283,7 @@ beautiful!!!". What holds now:
   Record Store, Thrift Store and Newsstand keep their windows lit.
 - **Windows come on all at once** (`smooth(0.1, 0.24, night)`), never half way: half a warm light over teal glass is green.
 - **Snow** leaves the paths trodden (`TRODDEN`), the pond ice, and drifts with a shape. The night's wash has more blue in it.
-- **The Red Rocks have an arch** and spires behind the Base (`ROCKS`, in the far country's nearest layer).
+- **The Red Rocks have a butte and spires** behind them (`ROCKS`, in the far country's nearest layer); their arch is at the street.
 - **The store** has a planted ledge over its walls (`LEDGE`) and its Lights are on. Terrazzo is round chips, at home too.
 - The Farms' fields keep back from the track, so no scrap of a crop shows along it.
 
@@ -269,8 +298,8 @@ graphics mechanics and poproptica and other games as needed", and "reseaching ni
 the isometric town, THE GRID and the walks below**; the buildings, the trees, the animals and the people are the same
 models, seen straight on.
 
-**The street.** The city is one long street, seen from the front, in ten sections (`SECTIONS`), west to east: the Shore,
-the Airfield, Gallery Row, the Square, Main Street, the Market, the Commons, the Farms, the Red Rocks, the Wilds. You
+**The street.** The city is one long street, seen from the front, in eleven sections (`SECTIONS`), west to east: the Shore,
+the Airfield, Gallery Row, the Square, Main Street, the Market, the Commons, the Farms, the Red Rocks, the Void, the Wilds. You
 walk left and right along it and a little up and down (`WALK0` to `WALK1`, the doors to the kerb). Walk off a side of the
 screen and the camera slides over to the next one (`CROSS`, 0.55s, a cut under Reduce Motion) while your Mini walks on
 in. Nothing loads in between. A signpost at each end names what is next (`SIGNS`); tapping it walks you there. The bar
@@ -281,7 +310,7 @@ says where you are.
 - **What goes where** is `at: [section, x]` on a place. A new section is a row in `SECTIONS`, with what stands in it.
 - **Places are where their names say**: the Gallery, the Cinema and the Record Store on Gallery Row; the Café, Mini
   Heights, the sundial, the suggestion box and the Newsstand on the Square; the Town Hall and the Library on Main Street;
-  the Thrift Store and the Furniture Store in the Market; the Base out in the Red Rocks.
+  the Thrift Store and the Furniture Store in the Market; the Base out in the Void.
 - **The coordinates did not change.** Everything still carries (u, v). `onSt(x, d)` makes one from a place along the street
   and how far down it (d: 0 at the buildings' feet, more toward you, less behind), `xOf` and `dOf` read it back, `scrS` puts
   it on the screen. Walking, Kin, taps and the animals never knew.
@@ -1107,7 +1136,7 @@ foot tap, bottoms a step in place, a top or layer a twirl, a fit (and Shuffle) a
 stretch, else a grin; then a smile. A colour (`sw`) is the sparkles alone unless nothing is playing. Undo pops.
 Done is a twirl and the city's wave and saves when it ends (`seqLen`). A tap on you is the city's wave (`waveOf`
 on `mkAct`), as is My Space's Mini's (`roomMini.act`). Under Reduce Motion nothing fidgets, chats or spins; a pick up still lifts and drops, without the kick or the dust.
-**THE BASE, CyberDefense's, in the south east (2026-12-03)** (Zoe: "add the base from cyberdefense to the tria map,
+**THE BASE, CyberDefense's, in the south east (2026-12-03, history: it is the game's own look, in the Void, since 2027-01-01, above)** (Zoe: "add the base from cyberdefense to the tria map,
 bottom right, replace some of the fields. this will be where users can play the game", "redesign the base as needed
 to fit the mini city vibe", "put the walkway all the way around and make the building on it 1 story"). A place
 (`PLACE.base`, `baseModel`) where the south east farm's east half was (the farm keeps u 640 to `BASEW.u0 - 14`): the

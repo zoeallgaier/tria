@@ -948,6 +948,7 @@ const RAMP = {
   // the High Street's and the Library's: warm brick, sandstone
   brick: ['#3a1814', '#6e2a20', '#9e3e2c', '#c45a42', '#e88466'],
   stone: ['#4a3f34', '#7d6d5a', '#b3a184', '#dccbab', '#f6ecd6'],
+  mesa:  ['#5a2618', '#8a4028', '#b8643c', '#d6885a', '#f4bc90'],      // the red rocks', the far ones' own inks
 };
 const K = '#050c0d';
 // what each ramp shines as after dark: teal light, pink and gold bulbs, a warm window or lantern otherwise
@@ -2395,152 +2396,181 @@ const ctrlTowerModel = Object.assign((x, y, z) => {
   if (z < 191) return d < 1.6 ? 'blush@3!' : null;
   return null;
 }, { boxes: [[-15, 15, -33, -3, 0, 150], [-20, 20, -38, 2, 146, 175], [-2, 2, -20, -16, 174, 192]] });
-/* —— THE BASE (2026-12-03): CyberDefense's Base, where the game is played from the city. Zoe: "add the base from
-   cyberdefense to the tria map", then "redesign the base as needed to fit the mini city vibe". It is laid out as
-   the game lays its listening station (each piece where the game puts it, BASE_S of the city's units to one of
-   the game's: q, r below are the game's frame), and built again in the town's hand. Its HEIGHTS are the city's,
-   not the game's scaled up (Zoe: "make the building on it 1 story instead of two to compensate for the scale
-   change"): the ops block is one storey, a door is a door's 52, the gate an arch a Mini walks under. The radome
-   is a pearl geodesic ball with glass panels and an oculus, on a drum ringed in glass under a teal line. The ops
-   block is a soft pearl shell with a ribbon of glass, vines off its lip, a living roof with a strip of solar
-   glass, and the radar's white sail on it. Two white dishes tip at the sky, rimmed teal. Where the game's bunker
-   was stands a REFINERY (it was an earth bermed server garden with a purple door until Zoe swapped it the same
-   day): the game's rig, pearl posts and a teal lit ring round a mint Lithium tank on its pool. A slim mast at the back corner carries the purple beacon. The helipad is teal on pearl,
-   the court behind is pavers, the rest lawn, the fence a hedge between pearl posts, and the gate an arch saying
-   BASE. The game's gatehouse is left out (at this scale it was smaller than a Mini). Origin at the gate side's
-   middle, as every place's is —— */
-// where the base's parts stand, in the model's frame (u = P.cu + x, v = P.fv + y): shared by the model and by what
-// moves on it (drawAnim), since a kept sprite never runs the model
+/* ════ THE VOID'S INKS (2027-01-01) ═════════════════════════════════════════════════════════════════════
+   Zoe: "make the red rocks look like the actual cyberdefense biome, darker rock, bots and stuff. make the base look as
+   it is in the cyberdef game. do it good do it clean do it pretty", and then: "put another area in the red rocks tho I
+   still want those somewhere". So the Base has a section of its own, THE VOID, and everything in it wears CyberDefense's
+   own ramps, copied here under `cd` names (its RAMP, equal by hand): weathered concrete, warm graphite, moss and a dark
+   olive leaf, with colour kept for what it means there. Purple is the Base's light and power, green is Lithium, blue a
+   server's LEDs, and red is only ever the bots —— */
+Object.assign(RAMP, {
+  cdConc:  ['#221b1c', '#3b3231', '#5e524c', '#8b7c6c', '#bead92'],
+  cdSlab:  ['#1a1516', '#282121', '#3a312f', '#524641', '#73655b'],
+  cdPaint: ['#3a3231', '#665a54', '#9d9083', '#cfc1ad', '#f1e7d6'],
+  cdGlass: ['#0d0b0e', '#141217', '#1d1a20', '#2a262c', '#4a4349'],
+  cdMoss:  ['#16160e', '#222314', '#33341d', '#494827', '#646136'],
+  cdLeaf:  ['#111310', '#1a1e15', '#262c1d', '#373f28', '#4f5636'],
+  cdBark:  ['#1a1210', '#2a1d18', '#3d2b22', '#55402f', '#70573f'],
+  cdDish:  ['#3e3633', '#6c625b', '#a5998b', '#d6cbb9', '#f4ecdf'],
+  cdSteel: ['#151011', '#231b1a', '#362b27', '#53433b', '#85705f'],
+  cdWire:  ['#1a1414', '#2b2321', '#433632', '#604f47', '#8f7b6d'],
+  cdVolt:  ['#1c1033', '#45277a', '#9b6ef0', '#c4a6ff', '#ece2ff'],
+  cdLith:  ['#123020', '#2c6a3c', '#74cc80', '#b0eab4', '#ecfdec'],
+  cdLed:   ['#0a2236', '#155a8a', '#3cc2ee', '#9ee3fb', '#e6f8ff'],
+  cdHusk:  ['#101318', '#1b2027', '#2d343e', '#48525f', '#77828f'],
+  cdShade: ['#0b0d12', '#12151c', '#1c2029', '#2a303b', '#424a57'],
+  cdPlate: ['#1b0a0d', '#2e1116', '#4a1a20', '#6d2a2e', '#944341'],
+  cdTread: ['#0a0b0e', '#121419', '#1b1e25', '#272b33', '#3a3f49'],
+  cdEye:   ['#2e090d', '#6f141b', '#d8323a', '#ff5d57', '#ffb4ab'],
+  cdRock:  ['#120d10', '#1f171a', '#31262a', '#4b3a3d', '#6e5752'],      // (the city's own: the ground's dark slab, as stone)
+});
+// a light that keeps its shading after dark: a ramp to each of its steps, every one shining as itself (`cdGlow`)
+const cdGlow = (ramp, k) => { k = Math.max(0, Math.min(4, Math.round(k))); return `${ramp}${'ABCDE'[k]}@${k}!`; };
+for (const r of ['cdVolt', 'cdLith', 'cdEye']) for (let k = 0; k < 5; k++) { RAMP[r + 'ABCDE'[k]] = RAMP[r]; EMIT[r + 'ABCDE'[k]] = RAMP[r][k]; }
+// a game model at the city's size: `k` of the city's units to one of the game's
+const cdScaled = (m, k) => (x, y, z) => m(x / k, y / k, z / k);
+// a brutalist block, the game's `block` seen from the front: board marked concrete under a pale cap, ribbon windows sunk
+// between fins, a few of them lit, rain down from the sills, and the growth coming back over its edge and up from its foot
+function cdBlock(x, y, z, B) {
+  if (x < B.x0 || x >= B.x1 || y < B.y0 || y >= B.y1 || z < B.z0 || z >= B.z1) return null;
+  const f = B.y1 - y, down = B.z1 - z, hx = Math.floor(x), hz = Math.floor(z), s = B.seed, band = B.bands.findIndex(([a, b]) => z >= a && z < b);
+  if (band >= 0 && f < 5) {
+    const [a, b] = B.bands[band], q = mod(x - B.x0, B.fin), pane = B.fin - 3;
+    if (q >= 3 && B.x1 - x > 3) {
+      if (f < 3) return null;
+      if (Math.abs(q - 3 - pane / 2) < 0.6) return 'cdSteel-';
+      if (hash(Math.floor((x - B.x0) / B.fin), band, s) < B.lit) return cdGlow('cdVolt', z > b - 2 ? 1 : z < a + 3 ? 3 : 2);
+      return mod(x + z * 0.8, 31) < 3 ? 'cdGlass@4' : 'cdGlass@2';
+    }
+  }
+  if (f >= 3) return 'cdConc';
+  const hang = (vnoise(x / 9, 1, s + 2) - 0.6) * (B.z1 - B.z0) * 1.3;
+  if (down < hang) return down < hang * 0.5 ? 'cdMoss@4' : 'cdMoss@3';
+  if (down < 2 + vnoise(x / 6, 2, s + 2) * 3 && vnoise(x / 6, 2, s + 2) > 0.5) return 'cdMoss+';
+  if (z - B.z0 < (vnoise(x / 7, 4, s + 2) - 0.5) * 14) return hash(hx, hz, s + 4) > 0.7 ? 'cdLeaf+' : 'cdLeaf';
+  if (down < 3) return 'cdConc@4';
+  if (B.bands.some(([a]) => z < a - 1 && z > a - 7 * hash(hx, 5, s)) && hash(hx, 6, s) > 0.82) return 'cdConc';
+  if (B.bands.some(([a]) => z < a && z >= a - 1.2)) return 'cdConc@4';                         // the sill, catching light
+  return mod(z - B.z0, 9) < 1 || mod(x - B.x0, 29) < 1 || hash(hx, hz, s + 5) > 0.985 ? 'cdConc' : 'cdConc+';
+}
+// old growth, the game's `tree`: a round dark crown in little clumps on a short trunk
+function cdTree(x, y, z, cx, cy, r, h, s) {
+  const dx = x - cx, dy = y - cy; if (z >= h + 2 || Math.abs(dx) > r * 1.25 || Math.abs(dy) > r * 1.25) return null;
+  const cz = h - r * 0.85, rr = hyp(dx, dy, (z - cz) * 1.2) / r, n = vnoise(Math.floor(x / 3) + Math.floor(y / 3) * 7, Math.floor(z / 3), s);
+  if (rr < 0.8 + n * 0.28 && z > 0) return `cdLeaf@${Math.max(0, Math.min(4, Math.round(1.7 + facing(dx, dy, (z - cz) * 1.2) * 1.9 + (n > 0.74 ? 1 : n < 0.24 ? -1 : 0))))}`;
+  return hyp(dx, dy) < 2.6 && z < cz ? 'cdBark~' : null;
+}
+/* —— THE BASE: CyberDefense's own, a 1990s listening station gone to seed, where the game is played from the city (here
+   since 2026-12-03 in the town's pearl and teal; as it is in the game since 2027-01-01). Every piece stands where the
+   game's `baseModel` lays it, BASE_S of the city's units to one of the game's (q, r below are the game's own frame), at
+   the game's own heights: the radome on its drum with slots of purple light, the brutalist ops block under its set back
+   top floor and the radar bar turning on it, the turfed bunker with its lit door, two dishes, the lattice tower and its
+   purple beacon, the guard hut at the open gate, a fence gone to ivy, the woods coming back. Seen
+   from the front, so the dishes are turned to face you and the helipad is its edge and its lights. Its refinery stands
+   outside on a pool, as they do in the game (`VOID_KIT`). Origin at the gate side's middle, as every place's is —— */
+// where the parts that move stand, in the model's frame: shared by the model and by what moves on it (baseAnim), since a
+// kept sprite never runs the model
 function baseGeo(P) {
   const S = BASE_S, C = -P.D / 2, at = (q, r) => [q * S, r * S + C];
-  const [mx, my] = at(-20, -20), [hx, hy] = at(13, 13), [rx, ry] = at(11.5, -14);
-  const RF = (([x, y]) => ({ x, y, F: 19, H: 46 }))(at(-15.75, 16));
-  const DISHES = [[-19, 3.5, 0.55, -0.35], [17, 2, 0.15, 0.7]].map(([q, r, a, b]) => { const [x, y] = at(q, r), n = hyp(a, b, 0.75); return { x, y, z: 6 * S, N: [a / n, b / n, 0.75 / n] }; });
-  return { S, C, at, mx, my, hx, hy, rx, ry, RF, DISHES, OPS_H: LOBBY, MAST_Z: 22 * S + 3, HELI_R: 5.6 * S };
+  const [mx, my] = at(-20, -20), [hx] = at(13, 13), [rx] = at(11.5, -14);
+  const DISHES = [[-19.4, 6, 10.6, -0.5, 0.62], [19.4, 2, 9, 0.42, 0.7]].map(([q, r, h, a, b]) => { const [x, y] = at(q, r), n = hyp(a, b, 0.7); return { x, y, z: h * S, N: [a / n, b / n, 0.7 / n] }; });
+  return { S, C, at, mx, my, hx, rx, DISHES, BAR_Z: 21 * S, MAST_Z: 23 * S, HELI_R: 6.6 * S };
 }
 function baseModel(P) {
-  const S = BASE_S, D = P.D, hw = P.W / 2, C = -D / 2;
-  const at = (q, r) => [q * S, r * S + C], GEO = baseGeo(P);
-  const G0 = -4 * S, G1 = 3 * S, GX = (G0 + G1) / 2, GH = 66, word = lettering('BASE', GH - 3);
-  const [dcx, dcy] = at(-9, -9), DR = 10.5 * S, DRUM = 7 * S;
-  const { mx, my, hx, hy, rx, ry, RF, DISHES } = GEO;
-  const box = (q0, q1, r0, r1, H) => ({ x0: q0 * S, x1: q1 * S, y0: r0 * S + C, y1: r1 * S + C, H });
-  // one storey each, in the city's own units: a door 52 (STOREY, LOBBY are the city's 48 and 64)
-  const OPS = box(3, 20, -21, -7, LOBBY);
-  const pod = (B, x, y, rc) => rrIn(x, y, (B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2, (B.x1 - B.x0) / 2, (B.y1 - B.y0) / 2, rc);
-  const TREES = [[20.5, 20.5, 4, 14, 13], [-1, -21.5, 3.2, 12, 16], [21, -3.5, 3, 12, 14]]
-    .map(([q, r, rad, h, s]) => { const [x, y] = at(q, r); return [x, y, h * S, rad * S, s]; });
-  const pave = (x, y) => mod(x, 8) < 1 || mod(y, 8) < 1 ? 'pearl@2' : 'pearl@3';
+  const { S, C, at, mx, my, hx, rx, DISHES } = baseGeo(P), D = P.D, hw = P.W / 2;
+  const G0 = -4 * S, G1 = 3 * S, [dcx, dcy] = at(-9, -9), DR = 10.5 * S, DRUM = 7 * S;
+  const box = (q0, q1, r0, r1, h0, h1, more) => ({ x0: q0 * S, x1: q1 * S, y0: r0 * S + C, y1: r1 * S + C, z0: h0 * S, z1: h1 * S, ...more });
+  const OPS = box(3, 20, -21, -7, 0, 13, { bands: [[17, 30], [38, 50]], fin: 18, lit: 0.3, seed: 41 }), TOP = box(6, 17, -18, -10, 13, 18, { bands: [[60, 72]], fin: 12, lit: 0.42, seed: 42 });
+  const BUNK = box(-18, -7, 12, 20, 0, 6, { bands: [], fin: 9, lit: 0, seed: 59 }), HUT = box(4, 8, 18, 22, 0, 7.4, { bands: [[15, 26]], fin: 17, lit: 1, seed: 56 }), bx = -12.5 * S;
+  const TREES = [[-21.4, 19, 2.8, 6.6, 11], [1.4, -22, 3.4, 11, 16], [21.6, -16, 3.6, 15.5, 14], [22, 17, 2.3, 5.4, 13]].map(([q, r, rad, h, s]) => { const [x, y] = at(q, r); return [x, y, rad * S, h * S, s]; });
   const m = (x, y, z) => {
-    const q = x / S, r = (y - C) / S, aq = Math.abs(q), ar = Math.abs(r);
+    const q = x / S, r = (y - C) / S, aq = Math.abs(q), ar = Math.abs(r), hX = Math.floor(x), hZ = Math.floor(z);
     if (aq >= 24 || ar >= 24) return null;
-    const rim = aq > 23 || ar > 23, gate = r > 22.5 && x > G0 && x < G1;
-    // THE GROUND: the helipad, the road in from the gate, the court behind, lawn
-    if (z < 1) {
-      if (rim) return gate ? pave(x, y) : 'sprout@1';
-      const hu = x - hx, hv = y - hy, hr = hyp(hu, hv);
-      if (hr < 7.5 * S) {
-        if (hr > 7.5 * S - 2) return 'chrome@3';
-        if (Math.abs(hr - 5.6 * S) < 1.6) return 'tria@3';
-        if ((Math.abs(Math.abs(hu) - 1.8 * S) < 2 && Math.abs(hv) < 2.6 * S) || (Math.abs(hv) < 2 && Math.abs(hu) < 1.8 * S)) return 'tria@3';
-        return 'pearl@4';
-      }
-      if (x > G0 && x < G1 && r > -4) return Math.min(x - G0, G1 - x) < 2 ? 'chrome@3' : pave(x, y);
-      if (r < -2 && r > -22.5 && q > -22.5 && q < 21) return pave(x, y);
-      // the refinery's pool of Lithium, as the game sets every rig on one, rimmed in pearl
-      { const pr = hyp(x - RF.x, y - RF.y); if (pr < 24) return pr > 22 ? 'pearl@4' : hash(Math.floor(x / 3), Math.floor(y / 3), 712) > 0.9 ? 'mint@4' : 'mint@2'; }
-      return lawn(x / 2, y / 2, 21);
+    const gate = x > G0 && x < G1;
+    if (z < 2) return gate && r > 0 ? 'cdSlab-' : z < 1 ? 'cdSlab' : 'cdSlab+';
+    // THE FENCE along the front: posts and rails, chain link, ivy up it in clumps. Behind everything, the hedge it grew into
+    if (r > 23.3) {
+      if (gate) { const e = Math.min(x - G0, G1 - x); return e < 4 && z < 24 ? (z > 22 ? 'cdConc@4' : e < 1 ? 'cdConc' : 'cdConc+') : e < 3 && z < 28 ? cdGlow('cdVolt', z > 26 ? 4 : 3) : null; }
+      // (its height is the bunker's turf and the drum's light seen over it)
+      const w = mod(x - G0, 6 * S), up = 12 + (vnoise(x / 8, 2, 54) - 0.5) * 9, lump = vnoise(x / 3, z / 2.6, 55);
+      if (w < 3) return z > 20 ? null : z > 18.6 ? 'cdWire@4' : w < 1 ? 'cdWire@4' : 'cdWire+';
+      if (z > 18.4) return null;
+      if (z > 16.6) return 'cdWire+';
+      if (z < 2.4) return 'cdWire';
+      if (z < up) return `cdLeaf@${z > up - 2.4 ? (lump > 0.5 ? 4 : 3) : lump > 0.66 ? 3 : lump > 0.36 ? 2 : 1}`;
+      return mod(x + z, 5) < 1 || mod(x - z, 5) < 1 ? 'cdWire@2' : null;
     }
-    // THE FENCE, a hedge between pearl posts, and THE GATE, an arch saying BASE with a teal light under it
-    if (rim) {
-      if (gate) {
-        if (Math.min(x - G0, G1 - x) < 3 && z < GH) return z >= GH - 2 ? 'pearl@4' : 'pearl~';
-        if (z >= GH - 11 && z < GH) return r > 23.5 && word.on(x - GX, z) ? 'tria@1' : z < GH - 9.5 ? 'tria@3!' : 'pearl@4!';
-        return null;
-      }
-      const w = aq > 23 ? y : x;
-      if (mod(w, 6 * S) < 3 && z < 20) return z >= 18 ? 'pearl@4' : 'pearl~';
-      if (z < 13 + vnoise(w / 6, 3, 702) * 5) return hash(Math.floor(w / 2), Math.floor(z / 2), 704) > 0.95 ? 'blush@4' : vnoise(w / 3, z / 3, 703) > 0.55 ? 'leaf+' : 'leaf';
-      return null;
+    if (r < -23.2) return z < 17 + vnoise(x / 9, 3, 57) * 12 ? (vnoise(x / 3, z / 3, 58) > 0.6 ? 'cdLeaf@1' : 'cdLeaf@0') : null;
+    // THE GUARD HUT
+    { const k = cdBlock(x, y, z, HUT); if (k) return k; }
+    if (q > 3.2 && q < 8.8 && r > 17.2 && r < 22.8 && z >= HUT.z1 && z < HUT.z1 + 3.4) return z >= HUT.z1 + 2.2 ? 'cdSlab@4' : 'cdSlab@3';
+    // THE BUNKER under its turf, the blast door lit
+    if (Math.abs(x - bx) < 9.5 && y > BUNK.y1 - 4 && y < BUNK.y1 + 1.4 && z < 20) {
+      const ax = Math.abs(x - bx);
+      if (ax > 7.6 || z > 17.6) return y > BUNK.y1 ? (z > 18.6 ? 'cdConc@4' : 'cdConc') : 'cdConc-';
+      if (y > BUNK.y1 - 2.6) return null;
+      return cdGlow('cdVolt', ax < 0.6 ? 1 : z > 14 ? 3 : 2);
     }
-    // THE OPS BLOCK: one storey, a soft pearl shell, a ribbon of glass, vines off its lip, a living roof with a
-    // strip of solar glass down its middle
-    if (z < OPS.H + 2) { const s = pod(OPS, x, y, 10); if (s > 0) {
-      if (z >= OPS.H) return s < 2.5 ? (z >= OPS.H + 1 ? 'pearl@4' : 'pearl+') : Math.abs(y - (OPS.y0 + OPS.y1) / 2) < 9 && s > 8 ? (mod(x, 6) < 1 ? 'chrome@3' : 'solar@2') : lawn(x / 2, y / 2, 22);
-      if (s < 3.6) {
-        const a = x + y;
-        if (z < 2) return 'chrome';
-        if (z >= OPS.H - 4) return z < OPS.H - 2.5 ? 'tria@3!' : 'pearl@4';
-        if (z >= 10 && z < OPS.H - 10) {
-          if (mod(a, 9) < 1.4 || z < 11.5 || z >= OPS.H - 11.5) return 'chrome@3';
-          return s < 1.3 ? null : hash(Math.floor(a / 9), Math.floor(z / 20), 705) > 0.55 ? 'aero@2!' : 'aero@2';
-        }
-        if (strand(a, z, OPS.H - 4, 706)) return 'leaf';
-        return 'pearl+';
+    if (x > BUNK.x0 - 2 && x < BUNK.x1 + 2 && y > BUNK.y0 && y < BUNK.y1 + 1 && z >= BUNK.z1 - 5 + vnoise(x / 4, 6, 60) * 4 - 3 * (vnoise(x / 9, 7, 60) > 0.55 ? 1 : 0) && z < BUNK.z1 + 2 + vnoise(x / 7, 8, 60) * 5)
+      return vnoise(x / 3, z / 2, 61) > 0.6 ? 'cdMoss@4' : vnoise(x / 3, z / 2, 61) > 0.3 ? 'cdMoss@3' : 'cdMoss@2';
+    { const k = cdBlock(x, y, z, BUNK); if (k) return k; }
+    // THE HELIPAD's edge
+    if (hyp(x - hx, (r - 13) * S) < 7.2 * S && z < 5) return z >= 4 ? 'cdSlab@4' : mod(x - hx, 12) < 6 ? 'cdPaint@2' : 'cdSlab@3';
+    // THE DISHES on their posts, tipped at the sky
+    for (const Q of DISHES) {
+      const d0 = x - Q.x, d1 = y - Q.y, d2 = z - Q.z, N = Q.N, R = 4.3 * S;
+      const dn = d0 * N[0] + d1 * N[1] + d2 * N[2], pr = hyp(d0 - dn * N[0], d1 - dn * N[1], d2 - dn * N[2]);
+      if (pr < R && Math.abs(dn - pr * pr * 0.018) < 1.5) {
+        if (pr > R - 1.6) return 'cdDish@4';
+        if (mod(Math.atan2(d2, d0) * 8 / Math.PI + 0.5, 2) < 0.16 || Math.abs(pr - R * 0.55) < 0.6) return 'cdDish@1';
+        return `cdDish@${Math.max(1, Math.min(3, Math.round(1.9 + facing(-d0 * 0.7, 6, d2 * 0.9) * 1.1 - (d2 > 4 ? 0.5 : 0))))}`;
       }
-      return 'pearl';
-    } }
-    // the radar's white sail on the roof, on a chrome mast
-    if (z >= OPS.H + 2 && z < OPS.H + 14 && hyp(x - rx, y - ry) < 2.4) return 'chrome';
-    if (z >= OPS.H + 14 && z < OPS.H + 22 && Math.abs(x - rx) < 21 && Math.abs(y - ry) < 2) return Math.abs(x - rx) > 19 ? 'tria@3!' : mod(x, 7) < 1 ? 'chrome@3' : 'pearl@4';
-    // THE REFINERY (Zoe, 2026-12-03: "replace the purple green building thing with a cyberdefense refinery"):
-    // the game's own rig, its four posts and top ring round a Lithium tank with a bright level line, a mast up
-    // the middle and the gold tip, in the town's pearl and chrome, the Lithium the brand's mint
-    { const du = x - RF.x, dv = y - RF.y, au = Math.abs(du), av = Math.abs(dv), rr = hyp(du, dv), F = RF.F;
-      if (au < F && av < F) {
-        if (au > F - 4 && av > F - 4 && z < RF.H) return z >= RF.H - 2 ? 'pearl@4' : au > F - 1.2 || av > F - 1.2 ? 'pearl+' : 'pearl';
-        if (z >= RF.H - 4 && z < RF.H && (au > F - 3 || av > F - 3)) return z >= RF.H - 1 ? 'pearl@4' : 'tria@3!';
-        if (rr < 12.5 && z < 5) return z >= 4 ? 'pearl@4' : 'chrome';
-        if (rr < 11 && z >= 5 && z < 38) {
-          if (rr < 8.5) return 'mint';
-          if (z < 8 || z >= 35) return z >= 36.5 ? 'pearl@4' : 'chrome@3';
-          if (mod(Math.atan2(dv, du) * 11, 10) < 1.3) return 'chrome@3';
-          return `mint@${Math.max(2, Math.min(3, Math.round(2.2 + facing(du / rr, dv / rr, 0) * 1.4)))}`;
-        }
-        if (rr < 9 && z >= 38 && z < 39.5) return 'mint@4';
-        if (rr < 2.6 && z >= 38 && z < RF.H + 10) return mod(z, 8) < 1 ? 'chrome@3' : 'chrome+';
-        if (rr < 3.6 && z >= RF.H + 10 && z < RF.H + 15) return 'gold@4!';
-      }
+      if (pr < 1.3 && dn > 1 && dn < 12) return dn > 9.5 ? cdGlow('cdVolt', 3) : 'cdSteel@4';
+      if (dn > 1 && dn < 10.5 && Math.abs(pr - (10.5 - dn) * 1.15) < 0.7 && Math.abs(Math.sin(Math.atan2(d2, d0) * 1.5 + 0.4)) < 0.22) return 'cdSteel@3';
+      if (hyp(d0, d1 + 3) < 2.4 && z < Q.z) return 'cdSteel~+';
+      if (Math.abs(d0) < 8 && Math.abs(d1 + 3) < 8 && z < 7) return z >= 5.6 ? 'cdSlab@4' : 'cdSlab@3';
     }
-    // THE RADOME: a geodesic ball, pearl and glass, an oculus at its crown, on a drum ringed in glass
+    for (const [tx, ty, tr, th, ts] of TREES) { const k = cdTree(x, y, z, tx, ty, tr, th, ts); if (k) return k; }
+    // THE RADOME: a geodesic ball of weathered panels on a concrete drum, a slot of light between every other pier
     { const du = x - dcx, dv = y - dcy, rh = hyp(du, dv);
-      if (z < DRUM && rh < DR + 2) {
-        if (rh <= DR - 2.5) return 'pearl';
-        if (z < 2) return 'chrome';
-        if (z >= DRUM - 3) return z >= DRUM - 1.5 ? 'pearl@4' : 'tria@3!';
-        const a = Math.atan2(dv, du) * DR;
-        if (z > 8 && z < DRUM - 7) { if (mod(a, 11) < 1.6 || z < 9.5 || z >= DRUM - 8.5) return 'chrome@3'; return rh > DR + 0.6 ? null : hash(Math.floor(a / 11), 2, 709) > 0.5 ? 'aero@2!' : 'aero@2'; }
-        return 'pearl+';
+      if (z < DRUM && rh < DR + 2.4) {
+        const a = Math.atan2(du, dv) * 9 / Math.PI, pier = Math.abs(mod(a, 1) - 0.5) > 0.36;
+        if (z >= DRUM - 4) return z >= DRUM - 1.6 ? 'cdConc@4' : 'cdConc+';
+        if (pier) return 'cdConc+';
+        if (rh > DR - 1.4) return null;
+        if (z > 11 && z < DRUM - 6) return mod(Math.floor(a), 3) ? cdGlow('cdVolt', z > DRUM - 9 ? 1 : 2) : 'cdGlass@2';
+        return rh > DR - 3 ? 'cdConc-' : 'cdConc';
       }
       const dz = z - DRUM, R3 = hyp(du, dv, dz);
       if (dz >= 0 && R3 < DR) {
-        if (R3 < DR - 2) return 'pearl';
-        if (dz > DR * 0.94) return 'aero@4';
-        const fl = Math.atan2(dv, du) * 7 / Math.PI, fa = Math.asin(Math.min(1, dz / R3)) * 6 / Math.PI;
-        if (Math.abs(mod(fl, 1) - 0.5) > 0.44 || Math.abs(mod(fa, 1) - 0.5) > 0.42) return 'pearl@4';
-        return hash(Math.floor(fl), Math.floor(fa), 707) > 0.62 ? 'aero~' : 'pearl~';
+        const lat = Math.asin(Math.min(1, dz / R3)) * 10 / Math.PI, row = Math.floor(lat), lon = Math.atan2(du, dv) * 8 / Math.PI + (row % 2 ? 0.5 : 0), col = Math.floor(lon), fl = mod(lon, 1), fa = mod(lat, 1);
+        const wide = Math.max(0.035, 0.042 / Math.max(0.3, Math.cos(lat * Math.PI / 10))), tri = Math.abs(fl - 0.5) * 2, up = tri < 1 - fa;    // each panel split into triangles
+        if (row > 3) return R3 > DR - 1.5 ? 'cdPaint~' : 'cdPaint';
+        if (fa < 0.06 || Math.abs(tri - (1 - fa)) < wide * 1.5) return 'cdPaint~-';
+        const old = hash(col, row * 2 + (up ? 1 : 0), 707);
+        return old > 0.95 ? 'cdPaint~-' : old < 0.1 && z > DRUM + 8 ? 'cdPaint~+' : 'cdPaint~';
       }
     }
-    // THE DISHES, white, rimmed teal, tipped at the sky on pearl plinths
-    for (const Q of DISHES) {
-      const d0 = x - Q.x, d1 = y - Q.y, d2 = z - Q.z, N = Q.N;
-      if (hyp(d0, d1) < 2.4 && z < Q.z) return 'chrome';
-      if (Math.abs(d0) < 8.5 && Math.abs(d1) < 8.5 && z < 4) return z >= 3 ? 'pearl@4' : 'pearl+';
-      const dn = d0 * N[0] + d1 * N[1] + d2 * N[2], pr = hyp(d0 - dn * N[0], d1 - dn * N[1], d2 - dn * N[2]);
-      if (pr < 3.6 * S && Math.abs(dn - pr * pr * 0.09 / S) < 1.3) return pr > 3.6 * S - 1.8 ? 'tria@3' : `pearl@${Math.max(1, Math.min(4, Math.round(2.4 + facing(-N[0], -N[1], 0.6 - N[2]) * 2)))}`;
-      if (pr < 1.4 && dn > 2 && dn < 11) return dn > 9.5 ? 'tria@3!' : 'chrome+';
+    // THE OPS BLOCK, its top floor set back, the radar's post on it (the bar itself turns: baseAnim)
+    { const k = cdBlock(x, y, z, OPS) || cdBlock(x, y, z, TOP); if (k) return k; }
+    if (Math.abs(x - rx) < 2.6 && Math.abs(r + 14) < 0.7 && z >= TOP.z1 && z < 21 * S) return z > 21 * S - 3 ? 'cdSteel@4' : 'cdSteel+';
+    if (Math.abs(x - rx) < 7 && Math.abs(r + 14) < 1.6 && z >= TOP.z1 && z < TOP.z1 + 3) return 'cdSteel+';
+    // THE LATTICE TOWER: splayed legs, crossed braces, a solid spar, the beacon
+    { const tu = x - mx, tv = y - my, half = (2.5 - z / S * 0.075) * S, tall = 19 * S, au = Math.abs(tu), av = Math.abs(tv);
+      if (z < 22 * S && au < 1.5 && av < 1.5) return mod(z, 13) < 6.5 ? 'cdSteel@4' : 'cdSteel@3';
+      if (z < tall && Math.abs(av - half) < 1.2) {
+        if (Math.abs(au - half) < 1.3) return 'cdSteel@4';
+        if (au < half) { const c = mod(z, 4 * S) / (4 * S); if (c < 0.09) return 'cdSteel@3'; if (Math.abs(au - Math.abs(c * 2 - 1) * half) < 0.8) return tv > 0 ? 'cdSteel@3' : 'cdSteel@1'; }
+      }
+      if (z >= tall && z < tall + 2 && au < 7 && av < 7) return 'cdSteel@4';
+      if (z >= 22 * S && z < 24 * S) { const e = hyp(tu, tv, z - 23 * S); return e < 4.6 && (au < 1.8 || Math.abs(z - 23 * S) < 1.8 || e < 3.4) ? cdGlow('cdVolt', e < 2.2 || tu < -1 && z > 23 * S ? 4 : z < 23 * S - 1 ? 2 : 3) : null; }
     }
-    // THE MAST at the back corner: a pearl spine in a chrome lattice, the purple beacon on top
-    { const tu = x - mx, tv = y - my, half = (2.2 - z / S * 0.06) * S, ring = Math.max(Math.abs(tu), Math.abs(tv));
-      if (z < 22 * S && Math.abs(tu) < 1.6 && Math.abs(tv) < 1.6) return mod(z, 12) < 6 ? 'pearl@4' : 'pearl+';
-      if (z < 18 * S && Math.abs(Math.abs(tu) - half) < 1.3 && Math.abs(Math.abs(tv) - half) < 1.3) return 'chrome+';
-      if (z < 18 * S && mod(z, 6 * S) < 1.5 && Math.abs(ring - half) < 1.3) return 'chrome@3';
-      if (z >= 22 * S && hyp(tu, tv, z - 22 * S - 3) < 4) return 'lupin@4!';
-    }
-    for (const [tx, ty, th, tr, ts] of TREES) { const t = puffTree(x, y, z, tx, ty, th, tr, ts); if (t) return t; }
     return null;
   };
-  m.boxes = [[-hw - 1, hw + 1, -D - 1, 1, 0, 112]];
+  // (where each piece is, so nothing is asked of the air between them)
+  const round = (x, y, r, z) => [x - r, x + r, y - r, y + r, 0, z], of = (B, m, up) => [B.x0 - m, B.x1 + m, B.y0 - m, B.y1 + m, B.z0, B.z1 + up];
+  m.boxes = [[-hw - 1, hw + 1, -D - 1, 1, 0, 2], [-hw - 1, hw + 1, 23.2 * S + C, 1, 0, 30], [-hw - 1, hw + 1, -D - 1, -23 * S + C, 0, 30], of(HUT, 4, 4), of(BUNK, 3, 8), round(hx, 13 * S + C, 7.3 * S, 5), of(OPS, 1, 0), of(TOP, 1, 4), round(rx, -14 * S + C, 8, 21 * S),
+    round(dcx, dcy, DR + 3, DRUM + DR), round(mx, my, 2.5 * S + 2, 24 * S), ...DISHES.map(Q => round(Q.x, Q.y, 4.3 * S + 9, Q.z + 4.3 * S + 9)), ...TREES.map(([x, y, r, h]) => round(x, y, r * 1.25 + 1, h + 2))];
   return m;
 }
 /* —— THE SUNBIRD (Zoe, 2026-12-03: "redesign the airport planes to be more modern"): a solar electric jet in
@@ -2972,6 +3002,36 @@ const boulderO = ({ r = 12, seed }) => (x, y, z) => {
   if (hash(Math.floor(x / 2), Math.floor(y / 2) + Math.floor(z / 2) * 5, seed + 2) > 0.93) return 'gold@3';
   return 'chrome~';
 };
+/* THE RED ROCKS' OWN STONE (2027-01-01), up at the street where the Base stood until it went to the Void: an arch after
+   Delicate Arch (one leg thin at the waist, one stout, a heavy brow over the pair, on a shelf of slickrock), a hoodoo and
+   a balanced rock. Sandstone in its beds: a dark line where one meets the next, and the rain's dark varnish down the face */
+const beds = (x, y, z, seed, lit) => {
+  const b = z + vnoise(x / 15, y / 15, seed) * 5 + x * 0.06, n = Math.floor(b / 9), in_ = mod(b, 9);
+  const streak = vnoise(x / 2.6, n * 0.2 + 3, seed + 1) > 0.74 && vnoise(x / 9, z / 20, seed + 2) > 0.5;
+  return `mesa@${Math.max(0, Math.min(4, Math.round(lit + (hash(n, 4, seed) - 0.5) * 0.9) - (in_ < 1 ? 1 : 0) - (streak ? 1 : 0) + (in_ > 8 && lit > 2 ? 1 : 0)))}`;
+};
+const REDARCH_A = 37, REDARCH_B = 62;
+const archO = (x, y, z) => {
+  if (Math.abs(y) > 19) return null;
+  // the shelf it stands on
+  const sx = x / 66, sy = (y + 1) / 17, sh = 7.5 * (1 - sx * sx * sx * sx - sy * sy) + (vnoise(x / 8, y / 5, 871) - 0.5) * 2.4;
+  if (z < sh) return sh - z < 1.4 ? 'mesa@4' : beds(x, y, z, 872, 1.5 + facing(sx * 0.9, 0.8, 0.2));
+  // the ring: how far this is along it, how thick it is there, and how far in
+  const a = Math.atan2((z - 4) / REDARCH_B, x / REDARCH_A), t0 = a / Math.PI, cx = Math.cos(a) * REDARCH_A, cz = Math.sin(a) * REDARCH_B + 4;
+  if (t0 < -0.06 || t0 > 1.06) return null;
+  const waist = Math.exp(-(((t0 - 0.84) / 0.07) ** 2)) * 4.5, brow = Math.exp(-(((t0 - 0.47) / 0.2) ** 2)) * 3.5, foot = Math.max(0, 1 - z / 26) * 5;
+  const T = 11.5 + (0.5 - t0) * 5 - waist + brow + foot + (vnoise(x / 6, z / 6, 873) - 0.5) * 4, D = 9 + foot * 0.5 + (vnoise(x / 9, z / 9, 874) - 0.5) * 3;
+  const dx = x - cx, dz = z - cz, q = hyp(dx, dz) / T, r = hyp(q, y / D); if (r >= 1) return null;
+  return beds(x, y, z, 875, 1.9 + facing(dx / T, y / D + 0.25, dz / T) * 1.7);
+};
+// a column the rain left: how wide it is at each height, [height, half as wide], under a cap of harder stone
+const pillarO = (P, seed) => (x, y, z) => {
+  const H = P[P.length - 1][0]; if (z >= H) return null;
+  let k = 0; while (k < P.length - 2 && z >= P[k + 1][0]) k++;
+  const [z0, r0] = P[k], [z1, r1] = P[k + 1], f = (z - z0) / Math.max(0.01, z1 - z0), R = r0 + (r1 - r0) * f + (vnoise(x / 5 + 9, z / 4, seed) - 0.5) * 2.6, lean = (vnoise(z / 22, 1, seed + 1) - 0.5) * 5;
+  const dx = x - lean, r = hyp(dx, y); if (r >= R) return null;
+  return beds(x, y, z, seed + 2, 1.9 + facing(dx, y, (r0 - r1) * 1.2 + (H - z < 3 ? 6 : 0)) * 1.7);
+};
 const mound = (r, mat, top) => (x, y, z) => {
   const q = hyp(x, y, z * 1.3) + (vnoise(x / 2 + 4, y / 2 + z, 168) - 0.5) * 2.4;
   if (q >= r || z < 0) return null;
@@ -3153,6 +3213,10 @@ Object.assign(PLANTS_O, {
   boulder: { m: boulderO({ r: 8, seed: 558 }), r: 11, z: 10 },
   boulder_1: { m: boulderO({ r: 11, seed: 559 }), r: 14, z: 12 },
   lupine: { m: bloomO({ seed: 561, ink: 'lupin' }), r: 11, z: 17 },
+  arch: { m: archO, r: 72, z: 92 },
+  hoodoo: { m: pillarO([[0, 15], [7, 10], [20, 7], [30, 9], [38, 6.5], [50, 5], [53, 9], [60, 10], [66, 5]], 881), r: 19, z: 67 },
+  hoodoo2: { m: pillarO([[0, 11], [5, 8], [14, 5.5], [22, 7], [30, 4.5], [33, 7.5], [39, 7], [43, 3]], 891), r: 15, z: 44 },
+  balanced: { m: pillarO([[0, 17], [6, 12], [14, 8], [20, 5], [23, 13], [32, 16], [41, 13], [47, 6]], 901), r: 21, z: 48 },
   paint: { m: bloomO({ seed: 562, ink: 'ember', n: 6 }), r: 11, z: 17 },
   reeds: { m: reedsO, r: 10, z: 28 },
   rock: { m: rockO, r: 14, z: 12 },
@@ -4901,7 +4965,7 @@ function roomModel(u, v, z) {
    tap and every distance mean what they did.
    WHAT STANDS WHERE, west to east, each section its own ground (`kind`) and its own country behind it:
      the sea, then the airfield, the town (the Square in the middle of it, where you live), the park, the farms, the
-     red rocks the Base is in, and the wilds —— */
+     red rocks, the Void with the Base in it, and the wilds —— */
 const onSt = (x, d) => ({ u: d + x / 2, v: d - x / 2 });
 const xOf = (o) => o.u - o.v, dOf = (o) => (o.u + o.v) / 2;
 const WALK0 = 8, WALK1 = 84;                                       // the strip you walk, from the doors to the kerb
@@ -4916,6 +4980,7 @@ const SECTIONS = [
   { id: 'commons', name: 'The Commons', sign: 'COMMONS', kind: 'park', w: 780, back: 88 },
   { id: 'farms', name: 'The Farms', sign: 'FARMS', kind: 'farm', w: 760, back: 84 },
   { id: 'rocks', name: 'The Red Rocks', sign: 'RED ROCKS', kind: 'rock', w: 600, back: 44 },
+  { id: 'void', name: 'The Void', sign: 'VOID', kind: 'void', w: 952, back: 44 },
   { id: 'wilds', name: 'The Wilds', sign: 'WILDS', kind: 'wild', w: 1000, back: 90 },
 ];
 { let x = 0; SECTIONS.forEach((S, i) => { S.i = i; S.x0 = x; x += S.w; S.x1 = x; }); }
@@ -4956,13 +5021,13 @@ const PLACES = [
   { id: 'furniture', at: ['market', 430], make: 'shop', W: 204, D: 100, H: 124, sign: 'FURNITURE', name: 'Furniture Store', small: 'Your home', badge: [-66, 138],
     sub: 'Walk round and take home anything you like.', go: [['store', 'Go in']], ink: '#c8643c', icon: 'chair' },
   // CyberDefense's Base: its card raises the game's own sheet in Tria (`cyberdefense`)
-  { id: 'base', at: ['rocks', 300], make: 'base', W: 48 * BASE_S, D: 48 * BASE_S, H: 64, door: -2, name: 'The Base', small: 'CyberDefense',
-    badge: [-38, 108], sub: 'Defend against waves of bots.', go: [['cyberdefense', 'Play']], ink: '#6e4fd0', icon: 'shield' },
+  { id: 'base', at: ['void', 480], make: 'base', W: 48 * BASE_S, D: 48 * BASE_S, H: 64, door: -2, name: 'The Base', small: 'CyberDefense',
+    badge: [-38, 92], sub: 'Defend against waves of bots.', go: [['cyberdefense', 'Play']], ink: '#6e4fd0', icon: 'shield' },
 ];
 for (const P of PLACES) { P.door = P.door || 0; P.x = inS(...P.at); const p = onSt(P.x, 0); P.cu = p.u; P.fv = p.v; }
 const PLACE = Object.fromEntries(PLACES.map(P => [P.id, P]));
 // where A goes in: a mat on the ground before every door (THE DOORSTEPS in groundAt)
-const DOORS = [...LOTS.map(L => ({ x: L.x, w: 22 })), ...PLACES.map(P => ({ x: P.x + P.door, w: P.kiosk ? 12 : 15 }))];
+const DOORS = [...LOTS.map(L => ({ x: L.x, w: 22 })), ...PLACES.map(P => ({ x: P.x + P.door, w: P.kiosk ? 12 : 15, cd: P.id === 'base' }))];
 const spotted = (id, x, d, more) => ({ ...more, x: inS(id, x), d, ...onSt(inS(id, x), d) });
 const COMMONS_AT = spotted('commons', 600, 2, { name: 'The Commons', small: 'Activities', sub: 'The town park. See what people are planning and join in.',
   go: [['activities', 'See activities']], ink: '#3f8a2e', icon: 'tree', badge: [0, 70] });
@@ -4971,6 +5036,7 @@ const SUNDIAL = spotted('square', 790, 2, { name: 'The Sundial', small: 'Today�
 const SUGGEST_AT = spotted('square', 846, 2, { name: 'The Suggestion Box', small: 'Suggest a daily', sub: 'Ask something everyone could answer.',
   go: [['suggest', 'Suggest a daily']] });
 const FLIGHT_AT = { name: 'The Sunbird', small: 'A solar plane', sub: 'It flies in and out all day. Place takes are in the airport.', go: [['places', 'See places']] };
+const ARCH_AT = spotted('rocks', 300, -20, { name: 'The Arch', small: 'The Red Rocks', sub: 'Sandstone, and nobody built it.' });
 const MEADOW_AT = { name: 'The Wind Turbines', small: 'Out on the airfield', sub: 'They power Mini City, along with the sun.' };
 const BOT_AT = {
   rover: { name: 'Sprout', small: 'A farm rover', sub: 'Waters the crops and picks what’s ripe.' },
@@ -5051,6 +5117,7 @@ function groundAt(x, d) {
   // THE DOORSTEPS: a mat at every door, the town's teal round it, where A goes in
   if (d >= 0 && d < 9) for (const D of DOORS) if (Math.abs(x - D.x) < D.w) {
     const e = Math.min(D.w - Math.abs(x - D.x), 9 - d);
+    if (D.cd) return V_MAT[e < 1.2 ? 0 : e < 2.4 ? 1 : mod(x - D.x + 40, 4) < 1 ? 2 : 3];        // (the Base's is steel, lit purple)
     return e < 1.2 ? GC.teal : e < 2.4 ? '#e6f7f5' : mod(x - D.x + 40, 4) < 1 ? '#cfe8e6' : '#e6f4f2';
   }
   const k = kindAt(x, d);
@@ -5121,6 +5188,7 @@ function groundAt(x, d) {
     if (h > 0.992) return '#7c9a5c';
     return h > 0.975 ? '#8a4028' : n > 0.62 ? '#d08458' : n > 0.36 ? '#c47448' : '#b8643c';
   }
+  if (k === 'void') return voidAt(x, d, h);
   // the wilds: a trail, and the forest's floor either side
   const q = pathAt(x, d, 17, 436);
   if (q < 0) return trailInk(q, h);
@@ -5371,6 +5439,8 @@ function queueJobs() {
   one(GATE.x, 'gate', gateO, { u0: -28, u1: 28, v0: -6, v1: 6, z1: 52 }, (s) => { SPR.gate = s; });
   for (const [k, B] of [['rover0', roverO(0, false)], ['rover1', roverO(1, false)], ['roverB', roverO(0, true)], ['drone0', droneO(0)], ['drone1', droneO(1)], ['harvester0', harvesterO(0)], ['harvester1', harvesterO(1)]])
     one(SECT.farms.x0 + 300, 'bot:' + k, B, { u0: -17, u1: 17, v0: -9, v1: 13, z1: 34 }, (s) => { SPR.bots[k] = s; });
+  for (const [k, [m, w, d, h]] of Object.entries(VOID_MODELS)) one(SECT.void.x0 + VOID_X, 'void:' + k, m, { u0: -w, u1: w, v0: -d, v1: d, z1: h }, (s) => { VOIDSPR[k] = s; });
+  for (const [k, [m, S, r, h]] of Object.entries(BOT_MODELS)) for (const f of [0, 1]) one(SECT.void.x0 + VOID_X, 'void:' + k + f, cdScaled(m(f), S), { u0: -Math.ceil(r * S), u1: Math.ceil(r * S), v0: -Math.ceil(r * S), v1: Math.ceil(r * S), z1: Math.ceil(h * S) }, (s) => { VOIDSPR[k + f] = s; });
   for (let fr = 0; fr < 2; fr++) one(LAKE.x, 'boat' + fr, boatO(fr), { u0: -15, u1: 15, v0: -11, v1: 11, z1: 7 }, (s) => { SPR.boat[fr] = s; });
   for (const k of ['E', 'S', 'rot', 'up']) { const m = jetModel(JET_POSES[k]); one(STAND, 'jet:' + k, m, m.box, (s) => { SPR.planes[k] = s; }); }
   // the plants stand everywhere: each kind where its nearest stands
@@ -5536,6 +5606,378 @@ const hangarO = Object.assign((x, y, z) => {
   return 'pearl';
 }, { boxes: [[-HANGAR_W, HANGAR_W, -HANGAR_D, 0, 0, HANGAR_H]] });
 
+/* ════ THE VOID (2027-01-01) ═══════════════════════════════════════════════════════════════════════════
+   CyberDefense's ground, walked (THE VOID'S INKS has Zoe's words). It is always dark here, as it is in the game: the sky,
+   the wash and the far country ease to the Void's own as the camera comes in (`voidness`), whatever the hour, and the hour
+   still shows a little in them. What light there is comes off the Base, its servers and the Lithium, and lies on the
+   slabs in steps, never a gradient. Out past it the bots prowl. They never come near a Mini: one that puts a foot in the
+   light is seen off by a turret and runs. Nobody wins, nothing is counted, and under Reduce Motion they stand —— */
+const KIT_S = 3, VOT_S = 2.5, MEGA_S = 1.9;
+const cdIn = (u, v, z, u0, u1, v0, v1, z0, z1) => u >= u0 && u < u1 && v >= v0 && v < v1 && z >= z0 && z < z1;
+const cdShade = (ramp, nu, nv, nz, more = 0) => `${ramp}@${Math.max(0, Math.min(4, Math.round(1.7 + facing(nu, nv, nz) * 2.1 + more)))}`;
+// what the Base has out on the slabs, each the game's own model at KIT_S: [model, half its width, its depth, its height]
+const VOID_MODELS = {
+  // a low blade chassis on a plinth, its LEDs laid over it live (`kitAnim`)
+  server: [cdScaled((u, v, z) => {
+    const au = Math.abs(u), av = Math.abs(v);
+    if (au < 7 && av < 7 && z < 1.5) return au > 6 ? 'cdSteel-' : z > 1.1 ? 'cdSlab+' : 'cdSlab';
+    if (z >= 1.5 && z < 2.5) return au < 5.5 && av < 5.5 ? (au > 4.3 ? 'cdSteel' : 'cdSteel@0') : null;
+    if (!cdIn(u, v, z, -5.5, 5.5, -5.5, 5.5, 2.5, 9.6)) return z >= 9.6 && z < 10.2 && au < 2.6 && av < 2.6 ? 'cdSteel+' : null;
+    if (v < 5) return 'cdWire';
+    const row = z - 2.5;
+    if (row > 6) return au > 5 ? 'cdSteel@4' : u > 3.6 && u < 4.4 && row < 6.7 ? cdGlow('cdVolt', 3) : 'cdWire@3';
+    if (au > 4.5) return u < 0 ? 'cdWire@4' : 'cdWire@3';
+    if (row % 3 < 0.34) return 'cdWire@2';
+    return u < -3 ? (mod(u, 1) < 0.34 ? 'cdSteel@3' : 'cdSteel@1') : 'cdSteel@0';
+  }, KIT_S), 23, 23, 33],
+  // twin guns on a planter of moss, turned out to the dark (it faces along the street: `flip` is west)
+  turret: [cdScaled((u, v, z) => {
+    const au = Math.abs(u), av = Math.abs(v), r = hyp(u, v), c = au + av, port = Math.min(hyp(v - 1.75, z - 8.5), hyp(v + 1.75, z - 8.5));
+    if (z < 1) return au < 7 && av < 7 && c < 12.5 ? 'cdSlab' : null;
+    if (z < 3 && au < 6.5 && av < 6.5 && c < 11.5) {
+      if (z < 2 && z > 1.3 && au < 1 && v > 5.5) return cdGlow('cdVolt', 3);
+      return z >= 2.5 ? 'cdBark@4' : mod(u, 3) < 0.34 ? 'cdBark-' : 'cdBark+';
+    }
+    if (z < 4.4 && hyp(u + 4.6, v - 2, (z - 3) * 1.1) < 1.9) return vnoise(u * 2, z * 2, 63) > 0.5 ? 'cdLeaf@4' : 'cdLeaf@3';
+    if (z < 3.7 && hyp(u - 4.4, v - 1, (z - 3) * 1.3) < 1.3) return 'cdMoss@4';
+    if (z < 5 && r < 4.4) return z >= 4.3 ? 'cdSteel@4' : 'cdSteel~';
+    if (u >= 4.5 && u < 12) {
+      if (u < 7) { if (port < 1.25) return mod(u, 0.9) < 0.34 ? 'cdWire~-' : 'cdWire~'; }
+      else if (u >= 10.5) { if (port < 1.1) return u > 11.2 ? cdGlow('cdVolt', 3) : 'cdWire~+'; }
+      else if (port < 0.75) return 'cdWire~';
+    }
+    if (cdIn(u, v, z, 3, 4.5, -3, 3, 6, 10)) return z > 9.5 ? 'cdSteel@4' : 'cdSteel+';
+    if (cdIn(u, v, z, -2, 1, 1, 3, 11, 13)) return u >= 0.1 && z >= 11.5 && z < 12.5 ? cdGlow('cdVolt', 4) : 'cdSteel+';
+    if (cdIn(u, v, z, -5.5, -5, -2.5, -1.5, 10, 15.5)) return z >= 14.6 ? cdGlow('cdVolt', 3) : 'cdSteel@4';
+    if (cdIn(u, v, z, -4, 3, -4, 4, 6, 11)) return z >= 7 && z < 7.7 ? cdGlow('cdVolt', 2) : z > 10.5 ? 'cdWire@4' : u >= -1 && u < -0.6 ? 'cdWire-' : 'cdWire';
+    if (cdIn(u, v, z, -6, -4, -3, 3, 7, 10)) return mod(z, 1) < 0.34 ? 'cdSteel-' : 'cdSteel';
+    return z >= 5 && z < 6 && r < 3.5 ? 'cdSteel-' : null;
+  }, KIT_S), 38, 22, 48],
+  // two finned darts on an open rail, tipped up over a plank deck
+  missiles: [cdScaled((u, v, z) => {
+    const au = Math.abs(u), av = Math.abs(v), du = u + 1, dz = z - 10, a = du * 0.866 + dz * 0.5, b = -du * 0.5 + dz * 0.866;
+    if (z < 1) return au < 7.5 && av < 7.5 ? 'cdSlab' : null;
+    if (z < 3 && au < 7.5 && av < 7.5) return z >= 2.4 ? (mod(u, 4) < 2 ? cdGlow('cdVolt', 2) : 'cdBark@4') : mod(u + 7.5, 3) < 0.34 ? 'cdBark-' : 'cdBark+';
+    if (hyp(u, v) < 4.5 && z >= 3 && z < 5) return z >= 4.3 ? 'cdSteel@4' : 'cdSteel~';
+    const dv = av - 2.4, ad = Math.abs(dv), db = b - 3.4, tr = hyp(dv, db);
+    if (a >= 6 && a < 8.8 && tr < 1.4 * (1 - (a - 6) / 3)) return cdGlow('cdVolt', a > 7.6 || db > 0.5 ? 4 : db < -0.5 ? 2 : 3);
+    if (a >= -6.2 && a < 6 && tr < 1.4) return a >= 4.5 && a < 5.2 ? cdGlow('cdVolt', 2) : a < -5.4 ? 'cdSteel' : 'cdSteel~+';
+    if (a >= -6.4 && a < -3.4) { const span = Math.min(2.4, 1.4 + (-3.4 - a) * 0.4); if ((ad < 0.5 && Math.abs(db) < span) || (Math.abs(db) < 0.5 && ad < span)) return 'cdSteel@4'; }
+    if (a >= -4.5 && a < 4.5 && b >= 1 && b < 2 && ad < 0.6) return 'cdSteel-';
+    if (a >= -6.5 && a < 6.5 && av < 3.8 && b >= 0 && b < 1) return av > 3.2 && Math.abs(a + 0.5) < 1.2 ? cdGlow('cdVolt', 2) : 'cdSteel+';
+    if (hyp(du, dz) < 1.6 && av < 2.2) return 'cdSteel@4';
+    if (hyp(du, v) < 1.6 && z >= 5 && z < 10) return 'cdSteel~+';
+    return hyp(du, v) < 4 && z >= 5 && z < 7 ? (z >= 6.5 ? 'cdSteel@4' : 'cdSteel~') : null;
+  }, KIT_S), 28, 24, 54],
+  // the rig: four posts and a top ring round a glass of Lithium, a mast up the middle and the purple tip. Its level is live
+  refinery: [cdScaled((u, v, z) => {
+    const au = Math.abs(u), av = Math.abs(v), r = hyp(u, v);
+    if (au > 5 && av > 5 && au < 7 && av < 7 && z < 18) return z >= 17.3 ? 'cdSteel@4' : z < 1 ? 'cdSlab+' : au > 6.5 ? 'cdSteel' : 'cdSteel+';
+    if (au < 7 && av < 7 && z >= 16 && z < 18 && (au > 5.5 || av > 5.5)) return z >= 17.3 ? 'cdSteel@4' : z < 16.5 ? 'cdSteel' : 'cdSteel+';
+    if (r < 4.9 && z < 2.2) return z > 1.8 ? 'cdSteel@4' : 'cdSteel~+';
+    if (r < 4.2 && z >= 2 && z < 15) {
+      if (z < 3.6 || z >= 13.4) return z >= 14.5 ? 'cdSteel@4' : 'cdSteel~+';
+      if (mod(Math.atan2(u, v) * 3 / Math.PI + 0.5, 1) < 0.09) return 'cdSteel@3';
+      return cdGlow('cdLith', u > -2.9 && u < -2.2 && z > 5 ? 4 : u < -3.5 ? 2 : u < 0.6 ? 3 : u < 2.6 ? 2 : 1);
+    }
+    if (r < 1.2 && z >= 15 && z < 20) return 'cdSteel~+';
+    return r < 1.5 && z >= 20 && z < 21.4 ? cdGlow('cdVolt', u < 0 ? 4 : 3) : null;
+  }, KIT_S), 23, 23, 66],
+  // crystals, standing in a pool
+  shards: [cdScaled((u, v, z) => {
+    // (each a six sided blade cut to a point: a lit face, the edge, a dark face, and the next one seen against it)
+    for (const [su, sv, s, h, tilt] of [[-0.6, 2.6, 1.5, 4.6, -0.1], [4.4, 1.6, 1.3, 3.6, 0.3], [-5.8, 1.4, 1.2, 3.2, -0.34], [-2.6, -1, 1.9, 8.6, -0.08], [2.2, -2, 1.8, 6.6, 0.16]]) {
+      const du = u - su - z * tilt, dv = v - sv, tip = h * 0.62, k = z < tip ? 1 : 1 - (z - tip) / (h - tip);
+      if (z < h && Math.abs(du) < s * k && Math.abs(dv) < s) { const q = du / (s * Math.max(0.3, k)); return cdGlow('cdLith', z > h - 0.7 ? 4 : q < -0.62 ? 2 : q < 0.05 ? (z < 1 ? 2 : 3) : q < 0.3 ? 4 : z < 1.2 ? 0 : 1); }
+    }
+    return null;
+  }, KIT_S), 25, 18, 24],
+};
+// the dark rock: columns of it split from one block, each turned to show you a lit face and a dark one with the edge
+// between them catching light, cut off at a slant, the short ones in front (`h` well over `r` and it is a spire)
+const cdRockO = (r, h, seed, n = 5) => {
+  const top = Math.floor(hash(1, 9, seed) * (n - 2)) + 1;
+  const C = Array.from({ length: n }, (_, k) => {
+    const off = Math.abs(k - top), tall = k === top ? 1 : Math.max(0.24, (off === 1 ? 0.74 : 0.46) - hash(k, 2, seed) * 0.24), s = r * (1.5 / n) * (0.85 + hash(k, 3, seed) * 0.3) * (k === top ? 1.2 : 1);
+    return { x: (k - (n - 1) / 2) * r * (1.5 / n) * 1.14, y: -off * -r * 0.16 - r * 0.2, s, h: h * tall, a: 0.62 + hash(k, 4, seed) * 0.5, cut: (k < top ? -1 : 1) * hash(k, 5, seed) * 0.4, k };
+  }).sort((p, q) => p.h - q.h);
+  return (x, y, z) => {
+    for (const c of C) {
+      const dx = x - c.x, dy = y - c.y, H = c.h - dx * c.cut, s = c.s * (1 - 0.22 * z / c.h), ca = Math.cos(c.a), sa = Math.sin(c.a), p = dx * ca + dy * sa, q = dy * ca - dx * sa;
+      if (z >= H || Math.abs(p) >= s || Math.abs(q) >= s) continue;
+      if (H - z < 1.6) return vnoise(x / 4, c.k, seed + 5) > 0.55 ? 'cdMoss@4' : 'cdRock@4';
+      const face = s - p < s - q ? 1 : 3, edge = s - p < 1.3 && s - q < 1.3, moss = vnoise(x / 4, z / 4, seed + 6) + (z < h * 0.14 ? 0.2 : 0) - (H - z < h * 0.2 ? -0.12 : 0);
+      if (moss > 0.76) return face > 1 ? 'cdMoss@3' : 'cdMoss@1';
+      return `cdRock@${Math.max(0, Math.min(4, (edge ? 4 : face) - (mod(z + c.k * 5 + dx * 0.3, 13) < 1 ? 1 : 0)))}`;
+    }
+    return null;
+  };
+};
+for (const [k, r, h, s, n] of [['rock', 13, 15, 21, 4], ['rock2', 18, 24, 34, 5], ['spire', 17, 64, 47, 5], ['spire2', 13, 44, 58, 4]]) VOID_MODELS[k] = [cdRockO(r, h, s, n), r + 6, r + 6, h + 14];
+for (const [k, r, h, s] of [['scrub', 9, 14, 11], ['tree', 17, 42, 19]]) VOID_MODELS[k] = [(x, y, z) => cdTree(x, y, z, 0, 0, r, h, s), Math.ceil(r * 1.3), Math.ceil(r * 1.3), h + 4];
+/* THE BOTS, the game's five and its boss, the same shapes at the city's size, each in the two frames of its walk. They face
+   along the street. Cold slate and oxblood, told apart by their outline, and red only where they look out of */
+const BOT_MODELS = {
+  walker: [(f) => (u, v, z) => {
+    const st = f ? 1.5 : -1.5;
+    if (z < 8 && (hyp(u - st, v - 2.2) < 1.35 || hyp(u + st, v + 2.2) < 1.35)) return z < 1 ? 'cdHusk-' : z > 3.6 && z < 4.3 ? 'cdHusk-' : 'cdHusk';
+    if (Math.abs(u) < 2.7 && Math.abs(v) < 4 && z >= 7 && z < 12) return z >= 11.4 ? 'cdHusk@4' : z < 7.7 ? 'cdHusk-' : 'cdHusk+';
+    if (Math.abs(u - (f ? -0.5 : 0.5)) < 1.5 && Math.abs(Math.abs(v) - 5) < 1.1 && z >= 4.6 && z < 12) return z >= 11.2 ? 'cdHusk@4' : z < 6 ? 'cdHusk@1' : 'cdHusk';
+    if (u > -2.6 && u < 3.3 && Math.abs(v) < 2.7 && z >= 12.4 && z < 17) return z >= 14 && z < 15.6 && u >= 0 ? cdGlow('cdEye', 3) : z >= 16.4 ? 'cdHusk@4' : u < -1.8 ? 'cdHusk' : 'cdHusk+';
+    return Math.abs(u) < 1.6 && Math.abs(v) < 1.6 && z >= 12 && z < 12.4 ? 'cdHusk-' : null;
+  }, VOT_S, 9, 18],
+  runner: [(f) => (u, v, z) => {
+    if (hyp(u / 3.8, v / 3, (z - 4.3) / 2.1) < 1) return u > 2.1 && z > 3.9 && z < 5.2 ? cdGlow('cdEye', 3) : mod(u, 2) < 0.4 && z > 4 ? 'cdPlate~' : 'cdPlate~+';
+    for (let k = 0; k < 6; k++) {
+      const side = k < 3 ? 1 : -1, a = side * (Math.PI / 2 + (k % 3 - 1) * 0.85 + ((k + f) % 2 ? 0.24 : -0.24)), c = Math.cos(a), s = Math.sin(a), q = u * c + v * s, perp = Math.abs(-u * s + v * c);
+      if (q > 2.2 && q < 6.8 && perp < 0.75 && Math.abs(z - (4.9 - (q - 3.9) ** 2 * 0.55)) < 0.95) return q > 5.8 ? 'cdHusk-' : 'cdHusk+';
+    }
+    return null;
+  }, VOT_S, 8, 9],
+  panzer: [(f) => (u, v, z) => {
+    const tu = Math.max(-5, Math.min(5, u));
+    if (Math.abs(Math.abs(v) - 5) < 1.8 && hyp(u - tu, z - 2.3) < 2.3) { const w = hyp(mod(u + 1.7, 3.4) - 1.7, z - 2.3); return hyp(u - tu, z - 2.3) < 1.5 && Math.abs(u) < 6 ? (w < 1.25 ? (w < 0.5 ? 'cdTread@1' : 'cdHusk') : 'cdTread@1') : mod(Math.floor(u + f * 1.5), 3) ? 'cdTread+' : 'cdTread@4'; }
+    if (Math.abs(u) < 6.2 - Math.max(0, z - 7) * 0.7 && Math.abs(v) < 4.8 && z >= 3 && z < 9.2) return u >= 3.8 && z >= 5.6 && z < 7.2 ? cdGlow('cdEye', 3) : z >= 8.5 ? 'cdPlate@4' : Math.abs(u + 1) < 0.25 || z < 5 ? 'cdPlate' : 'cdPlate+';
+    const r = hyp(u + 0.5, v, (z - 9) * 1.2);
+    return r < 3.4 && z >= 9 ? (Math.abs(u + 0.5) < 1.9 && z < 11 && z > 9.5 ? (f ? cdGlow('cdEye', 3) : cdGlow('cdEye', 2)) : 'cdHusk~') : null;
+  }, VOT_S, 8, 13],
+  infiltrator: [(f) => (u, v, z) => {
+    if (u < -5.4 || u > 7.4) return null;
+    const half = (7.4 - u) * 0.55, top = 2 + (7.4 - u) * 0.17;
+    if (Math.abs(v) < half && z >= 2.2 - (u > 3 ? (u - 3) * -0.12 : 0) && z < top + 0.9) return u > 2.4 && u < 6 && z > top - 0.9 && z < top + 0.2 ? cdGlow('cdEye', 3) : z > top + 0.2 ? 'cdShade@4' : z < 2.9 ? 'cdShade' : 'cdShade+';
+    if (Math.abs(v) < 1.7 && u < 2.6 && u > -4 && z >= 4 && z < 5.6 - Math.max(0, u) * 0.4) return 'cdShade@4';
+    return f && Math.abs(u + 4) < 1 && Math.abs(v) < 1.7 && z >= 1.1 && z < 2.2 ? cdGlow('cdEye', 2) : null;
+  }, VOT_S, 8, 8],
+  sniper: [(f) => (u, v, z) => {
+    if (u < -5.4 || u >= 9.6) return null;
+    const av = Math.abs(v), st = f ? 1.1 : -1.1;
+    if (z < 5 && (hyp(u - st, v - 1.8) < 1.1 || hyp(u + st, v + 1.8) < 1.1)) return z < 1 ? 'cdShade-' : 'cdShade+';
+    if (u >= 2 && z >= 5.2 && z < 6.5 && av < 1) return u >= 8 ? 'cdHusk+' : 'cdHusk';
+    if (u >= 8 && u < 9.2 && z >= 4.7 && z < 7 && av < 1.4) return 'cdHusk';
+    if (Math.abs(u) < 2.1 && av < 2.4 && z >= 4 && z < 7) return 'cdShade';
+    if (u >= -5.2 && u < 3 && z >= 6.8 && z < 8 && av < (3 - u) * 0.7) return z > 7.4 ? 'cdShade@4' : 'cdShade+';
+    if (u >= -1.7 && u < 2.6 && av < 1.9 && z >= 8 && z < 11) return u >= 0.3 && z >= 9 && z < 10 ? cdGlow('cdEye', 3) : z >= 10.3 ? 'cdShade@4' : 'cdShade+';
+    return f && u >= -3.2 && u < -2 && av < 1.3 && z >= 5 && z < 6.4 ? cdGlow('cdEye', 2) : null;
+  }, VOT_S, 10, 12],
+  mega: [(f) => (u, v, z) => {
+    const av = Math.abs(v), dv = av - 8.5, rr = hyp(u - 18.5, z - 5.5);
+    if (av < 15 && rr < 6.2) { if (av > 13.5 && rr < 1.3) return 'cdHusk@4'; if (rr < 4.6) return 'cdHusk~'; if (mod(Math.floor((Math.atan2(z - 5.5, u - 18.5) + f * Math.PI / 8) / (Math.PI / 4)), 2) === 0) return 'cdTread~+'; }
+    if (Math.abs(av - 14.5) < 1 && u >= 9 && u < 19 && z >= 4 && z < 7.4) return z >= 6.6 ? 'cdPlate@4' : 'cdPlate+';
+    if (Math.abs(dv) < 5 && u >= -20 && u < 13) { const tu = Math.max(-16.5, Math.min(9.5, u)), q = hyp(u - tu, z - 3.5); if (q < 3.5) { const wu = Math.round((u + 1) / 6) * 6 - 1, w = hyp(u - wu, z - 3.5); return q < 2.5 && w < 2 && u > -19 && u < 12 ? (w < 0.8 ? 'cdTread' : 'cdHusk') : mod(Math.floor(u / 2 + f), 2) ? 'cdTread@4' : 'cdTread+'; } }
+    if (av < 14.5 && u >= -19 && z >= 6 && z < 12 && u < 14 - (z - 6) * 0.9) return z >= 8 && z < 10 && u >= 10.5 - (z - 6) * 0.9 ? cdGlow('cdEye', 3) : z >= 11.3 ? 'cdPlate@4' : mod(u + 19, 8) < 0.6 || z < 7 ? 'cdPlate' : 'cdPlate+';
+    if (Math.abs(av - 10.5) < 3 && u >= -13 && u < 7 - (z - 12) * 1.5 && z >= 12 && z < 14) return z >= 13.3 ? 'cdPlate@4' : 'cdPlate+';
+    if (av < 6 && u >= -8 && z >= 12 && z < 19 && u < 8 - (z - 12) * 0.8) return z >= 15 && z < 16.2 && u >= 1 ? 'cdTread' : z >= 18.3 ? 'cdHusk@4' : 'cdHusk+';
+    if (Math.abs(u - 1) < 0.7 && Math.abs(v + 3.5) < 0.8 && z >= 19 && z < 25) return 'cdHusk+';
+    if (Math.abs(u - 1) < 1.4 && Math.abs(v + 3.5) < 1.2 && z >= 25 && z < 27) return f ? cdGlow('cdEye', 3) : cdGlow('cdEye', 1);
+    const sr = hyp(u + 16.5, av - 9.5); if (sr < 1.8 && z >= 12 && z < 22) return z >= 21 ? 'cdTread@4' : 'cdTread~+';
+    const cu = u + 11.5, cz = z - 18, cr = hyp(cu, v, cz);
+    if (cr < 5.8 && cr > 4.6 && z >= 12 && (Math.abs(Math.sin(2 * Math.atan2(v, cu) + 0.5)) < 0.24 || Math.abs(cz) < 0.7 || z < 14.5)) return 'cdHusk~+';
+    return cr < 4.2 ? cdGlow('cdEye', (hyp(cu + 1.2, cz - 1.2) < 1.5 ? 4 : hyp(cu + 0.6, cz - 0.6) < 3 ? 3 : 2) - (f ? 0 : 1)) : null;
+  }, MEGA_S, 26, 28],
+};
+const KIT_AT = {
+  server: { name: 'Server', small: 'CyberDefense', sub: 'Carries the Base’s light out into the Void.' },
+  turret: { name: 'Turret', small: 'CyberDefense', sub: 'Keeps the bots out of the light.' },
+  missiles: { name: 'Missiles', small: 'CyberDefense', sub: 'Two darts at a time, and a longer reach than a Turret.' },
+  refinery: { name: 'Refinery', small: 'CyberDefense', sub: 'Pumps Lithium up from its pool.' },
+  shards: { name: 'Lithium', small: 'CyberDefense', sub: 'It glows by itself. In the game it pays for everything.' },
+};
+Object.assign(BOT_AT, {
+  walker: { name: 'Drone', small: 'A CyberDefense bot', sub: 'The bulk of every wave.' },
+  runner: { name: 'Runner', small: 'A CyberDefense bot', sub: 'Fast and fragile.' },
+  panzer: { name: 'Panzer', small: 'A CyberDefense bot', sub: 'Explodes if it gets close, so it never does.' },
+  infiltrator: { name: 'Infiltrator', small: 'A CyberDefense bot', sub: 'Hunts refineries.' },
+  sniper: { name: 'Sniper', small: 'A CyberDefense bot', sub: 'Sits in the dark, just out of the light.' },
+  mega: { name: 'Megapanzer', small: 'A CyberDefense boss', sub: 'Crushes whatever is in its lane.' },
+});
+// WHAT STANDS WHERE: [what, along the section, how deep, turned to the west]. The Base is in the middle
+const VOID_X = 480, VOID_KIT = [
+  ['spire', 12, -39], ['rock', 40, -36], ['scrub', 160, -40], ['rock2', 232, -42], ['turret', 196, -7, 1], ['shards', 262, -12], ['refinery', 294, -22], ['server', 344, -7],
+  ['tree', 366, -40], ['tree', 596, -39], ['server', 616, -7], ['shards', 690, -18], ['rock2', 730, -40], ['missiles', 764, -8], ['scrub', 812, -42], ['rock', 896, -40], ['spire2', 922, -39], ['spire', 940, -36],
+  ['rock', 24, 100], ['scrub', 170, 101], ['shards', 372, 109], ['rock2', 590, 104], ['scrub', 714, 100], ['rock', 912, 101],
+].map(([kind, x, d, flip], k) => ({ kind, flip: !!flip, k, P: KIT_AT[kind], ...spotted('void', x, d) }));
+const VOIDSPR = {};                           // their sprites, a bot's by its frame ('walker0')
+// the two that guard it, where a shot leaves them (x, z) and how far a bot dares come
+const GUARDS = [{ x: 196, m: -37, z: 25, kind: 'gun', cd: 2 }, { x: 764, m: 18, z: 46, kind: 'dart', cd: 4 }];
+// a bot's beat, `a` to `b` along the section, and the guard it has to get past: [kind, a, b, depth, how fast, guard]
+const VBOTS = [['mega', 96, 124, -39, 2.5, -1], ['walker', 84, 146, -18, 9, 0], ['runner', 88, 150, -7, 24, 0], ['panzer', 812, 862, -20, 6, 1], ['infiltrator', 800, 890, -38, 15, 1], ['sniper', 888, 888, -17, 0, -1], ['runner', 804, 872, -6, 22, 1]]
+  .map(([kind, a, b, d, sp, g], k) => ({ kind, a, b, d, sp, g, k, x: a + hash(k, 1, 264) * (b - a), dir: a > VOID_X ? -1 : 1, wait: hash(k, 3, 264) * 3, hit: 0, flee: false }));
+const voidX = (x) => SECT.void.x0 + x;
+// how much of what you see is the Void, 0 to 1: the rest of its dark goes by this
+function voidness() {
+  const V = SECT.void; if (scene !== 'city' || !player) return 0;
+  return smooth(0.12, 0.88, Math.max(0, Math.min(cam.x + BW, V.x1) - Math.max(cam.x, V.x0)) / Math.min(BW, V.w));
+}
+const SHOT_T = { gun: 0.2, dart: 0.75 };
+function stepVoid(dt) {
+  if (reduce || voidness() <= 0) return;
+  for (const G of GUARDS) {
+    G.cd -= dt;
+    if (!G.shot) continue;
+    G.shot.q += dt / SHOT_T[G.kind];
+    if (G.shot.q >= 1 && !G.shot.hit) { const b = G.shot.hit = G.shot.b; b.hit = 0.5; b.flee = true; b.wait = 0.16; b.dir = G.x < VOID_X ? -1 : 1; }
+    if (G.shot.q > 1.9) G.shot = null;
+  }
+  for (const b of VBOTS) {
+    if (b.hit > 0) b.hit -= dt;
+    if (b.wait > 0) { b.wait -= dt; continue; }
+    if (!b.sp) continue;
+    b.x += b.dir * b.sp * (b.flee ? 3.4 : 1) * dt;
+    const west = b.g === 0, G = GUARDS[b.g], in0 = G && (west ? b.x > b.b : b.x < b.a);
+    if (b.x <= b.b && b.x >= b.a) { if (!b.flee && Math.random() < dt / 9) b.wait = 0.6 + Math.random() * 1.4; continue; }
+    b.x = Math.max(b.a, Math.min(b.b, b.x)); b.flee = false;
+    // at the edge of the light: a shot if its guard has one ready, or it thinks better of it
+    if (in0 && G.cd <= 0 && !G.shot) { G.shot = { b, q: 0, seed: Math.random() }; G.cd = 3.5 + Math.random() * 5; b.wait = SHOT_T[G.kind] + 0.05; }
+    else { b.dir = -b.dir; b.wait = 0.8 + Math.random() * 2.4; }
+  }
+}
+/* THE GROUND: the game's cracked slabs, moss taking them back, an old road down the middle, and the light on them in steps
+   along quarter slabs. `VLIT` is what throws it ([along, deep, how far]), `VPOOLS` the Lithium ([along, deep, half as
+   wide, half as deep]), `VSCARS` where something burned. None of it is earth, so no snow lies on it: it runs warm */
+const V_STONE = ['#0e0b0d', '#151113', '#1d1719', '#272022', '#332a2c', '#413638', '#524645', '#6a5b56'];
+const V_MOSS = ['#0d0e09', '#14160d', '#1c1f11', '#272b17', '#343a1e', '#454b27', '#585f31', '#6f7640'];
+const V_TAR = ['#0b090b', '#110e10', '#181315', '#201a1c', '#2a2324', '#352c2d', '#433838', '#564a47'];
+const V_GREEN = ['#0c1611', '#122019', '#182d21', '#1f3b2a', '#284c35', '#346142', '#427a53', '#5a9a6c'];
+const V_LITH = ['#123020', '#2c6a3c', '#4b9a5c', '#74cc80', '#b0eab4'];
+const V_MAT = ['#9b6ef0', '#362b28', '#2b2322', '#433633'], V_WIRE = ['#45277b', '#7a55c8'], V_LINE = ['#4a403c', '#665a55', '#9d9084'];
+const VLIT = [[VOID_X, 2, 220], [344, -2, 96], [616, -2, 96], [196, 0, 70], [764, 0, 70]], VPOOLS = [[280, -16, 42, 10], [690, -17, 42, 11], [374, 112, 36, 9]], VSCARS = [[112, 74, 17], [806, 18, 15], [850, 86, 20], [64, 24, 13], [244, 92, 12]];
+const poolQ = (p, X, d) => { const du = (X - p[0]) / p[2], dv = (d - p[1]) / p[3], a = Math.atan2(dv, du); return hyp(du, dv) * (1 + Math.sin(a * 3 + 1 + p[0]) * 0.1 + Math.cos(a * 5) * 0.06); };
+function voidAt(x, d, h) {
+  const X = x - SECT.void.x0, cx = (Math.floor(X / 8) + 0.5) * 8, cd = (Math.floor(d / 4) + 0.5) * 4, hx = Math.floor(x), hd = Math.floor(d);
+  let lit = 0; for (const [lx, ld, r] of VLIT) { const q = hyp(cx - lx, (cd - ld) * 1.7) / r; lit = Math.max(lit, q < 0.5 ? 3 : q < 0.76 ? 2 : q < 1 ? 1 : 0); }
+  let green = 0;
+  for (const p of VPOOLS) {
+    const q = poolQ(p, X, d);
+    if (q < 1) { const r = Math.sin(X * 0.34 + d * 0.9 + vnoise(X / 9, d / 4, 274) * 5); return q > 0.86 ? V_LITH[0] : q > 0.62 ? (r > 0.8 ? V_LITH[2] : V_LITH[1]) : r > 0.86 ? V_LITH[4] : r > 0.35 ? V_LITH[3] : V_LITH[2]; }
+    if (q < 1.12) return h > 0.4 ? V_STONE[0] : V_GREEN[1];
+    const c = poolQ(p, cx, cd); green = Math.max(green, c < 1.55 ? 3 : c < 2.1 ? 2 : c < 2.8 ? 1 : 0);
+  }
+  let b = 2.3 + lit;
+  for (const [sx, sd, r] of VSCARS) { const q = hyp(X - sx, (d - sd) * 2) / r + (vnoise(X / 4, d / 2.5, 272) - 0.5) * 0.7; if (q < 1) { if (h > 0.93) return V_STONE[Math.min(7, 4 + lit)]; b -= q < 0.55 ? 1.6 : 0.9; } }
+  const at = (L, k) => L[Math.max(0, Math.min(7, Math.round(k)))];
+  // the road, its edges gone to bits, a worn line down it, and the drive up to the gate
+  const edge = (vnoise(x / 7, d > 45 ? 1 : 2, 270) - 0.4) * 7, drive = Math.abs(X - VOID_X + 2) < 15 && d < 32, road = d > 29 + edge && d < 64 - edge;
+  if (road || drive) {
+    if (drive && !road ? Math.abs(X - VOID_X + 2) < 1 && mod(d, 9) < 5 : Math.abs(d - 46.5) < 1.1 && mod(X, 30) < 15) if (hash(hx, hd, 271) > 0.3 - lit * 0.05) return V_LINE[Math.min(2, lit)];
+    const crack = Math.abs(mod(X + vnoise(d / 6, Math.floor(X / 90), 273) * 46, 90) - 30) < 0.8;
+    return green ? at(V_GREEN, b - 1.3 + green * 0.6) : at(V_TAR, b + (crack ? -1.3 : 0) + (h > 0.93 ? 1 : h < 0.07 ? -0.8 : 0) + (road && (d < 30.4 + edge || d > 62.6 - edge) ? 0.9 : 0));
+  }
+  // the cable from the Base out to what it powers, a dotted line in front of their feet
+  if (hd === 4 && ((X > 196 && X < VOID_X - 102) || (X > VOID_X + 102 && X < 764)) && mod(hx, 5) < 2) return V_WIRE[lit > 0 ? 1 : 0];
+  // the slabs, nearer the hills the shallower
+  const TD = d < 0 ? 11 : 17, i = Math.floor(X / 34), j = Math.floor(d / TD), fu = X - i * 34, fd = d - j * TD, s = hash(i, j, 265);
+  b += (s - 0.5) * 0.9 + (vnoise(i / 2.2, j / 2.2, 266) - 0.5) * 0.9;
+  const grow = vnoise(x / 24, d / 11, 267) * 0.72 + vnoise(x / 6, d / 3.5, 268) * 0.28;
+  if (grow > 0.67) return at(green > 1 ? V_GREEN : V_MOSS, b - 0.2 + (grow < 0.69 ? -0.8 : hash(hx, hd, 269) > 0.95 ? 1.2 : 0));
+  if (fd < 1) b += 1.1; else if (fd >= TD - 1) b -= 1.2; else if (fu < 1) b += 0.5; else if (fu >= 33) b -= 0.9;
+  if (s > 0.72 && Math.abs(fd - 2 - fu * (0.2 + (s - 0.72)) - (vnoise(fu / 4, j, 275) - 0.5) * 5) < 0.6 && fu > 4) b -= 1.5;
+  if (h > 0.994) b += 1.3; else if (h < 0.02) b -= 0.8;
+  return at(green ? V_GREEN : V_STONE, b + (green ? green * 0.55 - 0.5 : 0));
+}
+const VOID_HARD = new Set([V_STONE, V_MOSS, V_TAR, V_GREEN, V_LITH, V_MAT, V_WIRE, V_LINE].flat());
+// its far country: crags of split dark rock, flat on top, a rim of light along them, standing where the mesas would be
+const cragAt = (lx) => { const k = vnoise(lx / 27, 3.5, 281), j = vnoise(lx / 9, 4.5, 282); return Math.round(34 + Math.floor(k * 7) * 10 + Math.floor(j * 3) * 3); };
+const crag2 = (lx) => { const k = vnoise(lx / 15, 6.5, 284); return Math.round(8 + Math.max(0, Math.floor((k - 0.3) * 8)) * 6 + Math.floor(vnoise(lx / 5, 2.5, 285) * 3) * 2); };
+function cragInk(lx, z, h, near) {
+  const top = h - z, side = (near ? crag2 : cragAt)(lx - 1) < h - 2 ? 1 : (near ? crag2 : cragAt)(lx + 1) < h - 2 ? -1 : 0, q = vnoise(lx / 4, z / 15, 283), seam = Math.abs(mod(lx + vnoise(z / 9, lx / 40, 286) * 8, near ? 11 : 15) - 5) < 0.6;
+  const I = near ? ['#1a1418', '#251d21', '#33282d', '#4a3a40', '#6e585c'] : ['#3a2d36', '#4a3a46', '#5c4a56', '#866c78', '#c8acb4'];
+  return I[top < 1.5 ? 4 : side > 0 ? 3 : side < 0 || seam ? 0 : q > 0.62 ? 2 : q > 0.3 ? 1 : mod(z, 13) < 1 ? 0 : 1];
+}
+// the eyes out on them, two and two, opening and shutting in their own time: [along the crags, how far under the top]
+const FAR_EYES = [[18, 9], [57, 14], [93, 8], [131, 12], [172, 10], [214, 7], [246, 13]];
+function drawEyes(cx, cy) {
+  const V = SECT.void, l0 = Math.round((V.x0 + 60 - BW / 2) * FAR[2].p + BW / 2), ox = Math.round(cx * FAR[2].p);
+  FAR_EYES.forEach(([lx, dz], k) => {
+    const X = l0 + lx, x = X - ox, q = mod((reduce ? 0 : t) * 0.9 + k * 2.3, 9 + k), open = reduce ? k % 2 === 0 : q > 1.2 && q < 7 && !(q > 4 && q < 4.16); if (x < 2 || x > BW - 6 || !open) return;
+    const y = -cy - Math.min(cragAt(X), cragAt(X + 4)) + dz;
+    for (const g of [ctx, gctx]) { g.globalAlpha = g === gctx ? 0.9 : 1; g.fillStyle = q < 1.35 || q > 6.85 ? '#6f141b' : '#ff5d57'; g.fillRect(x, y, 2, 1); g.fillRect(x + 4, y, 2, 1); g.globalAlpha = 1; }
+  });
+}
+/* ITS LIGHT: what the hour gives the rest of the city, eased to this by how far in the camera is (`inVoid`, set only while
+   the city is drawn). Warm and dim, so the slabs are the game's own colour and never the night's blue; people keep their
+   own light as they do after dark (FIGURE_LIGHT) */
+const VOID_SKY = [['#0d0910', '#181119', '#271b26', '#3d2a35', '#5c414a'], ['#070509', '#0d0a10', '#171019', '#241922', '#382730']];
+const voidSky = (L) => VOID_SKY[0].map((h, i) => mix(h, VOID_SKY[1][i], L.dark));
+let inVoid = 0, voidL = null;
+function voidLight() {
+  const L = light, k = inVoid; if (voidL && voidL.of === L && voidL.k === k) return voidL;
+  const W = [52, 40, 56, 0.1 + 0.2 * L.dark], V = voidSky(L);
+  return (voidL = { ...L, of: L, k, sky: L.sky.map((h, i) => mix(h, V[i], k)), wash: L.wash.map((x, i) => x + (W[i] - x) * k), night: Math.max(L.night, k), dark: Math.max(L.dark, 0.62 * k), bodyA: L.bodyA * (1 - k) });
+}
+// the air over each far layer there (the mountains all but lost in it), and how dark it is out of the light: laid on the two
+// nearer ones, whose crags are drawn to take it, and on what you see of the sections either side
+const VOID_VEIL = [0, 0.86, 0.06, 0.02], VOID_DIM = '#6e5c68';
+// the layer being drawn (`off`), from x0 to x1 and down to y1, `k` of the way to being lit by `hex`
+function dimOff(hex, k, x0, x1, y1 = BH) {
+  x0 = Math.max(0, x0); x1 = Math.min(BW, x1); if (x1 <= x0 || y1 <= 0) return;
+  if (washCv.width !== BW || washCv.height !== BH) { washCv.width = BW; washCv.height = BH; }
+  wctx.globalCompositeOperation = 'copy'; wctx.drawImage(off, 0, 0);
+  wctx.globalCompositeOperation = 'source-in'; wctx.fillStyle = mix('#ffffff', hex, k); wctx.fillRect(0, 0, BW, BH); wctx.globalCompositeOperation = 'source-over';
+  octx.globalCompositeOperation = 'multiply'; octx.drawImage(washCv, x0, 0, x1 - x0, y1, x0, 0, x1 - x0, y1); octx.globalCompositeOperation = 'source-over';
+}
+// the sections either side are out in the dark as well, the first slab in one step and all past it in two
+function dimBeside() {
+  const a = SECT.void.x0 - Math.round(cam.x), b = SECT.void.x1 - Math.round(cam.x);
+  for (const q of [34, 0]) { dimOff('#b4a5b0', inVoid, 0, a + q); dimOff('#b4a5b0', inVoid, b - q, BW); }
+}
+// what the ground there shines with after the wash, and what stands on it
+function voidPools(P) {
+  const V = SECT.void.x0;
+  P.push([V + VOID_X - 2, 12, 84, '#4a3c64'], [V + VOID_X, 4, 150, '#2a2430']);
+  for (const x of [344, 616]) P.push([V + x, 6, 34, '#1c4256']);
+  for (const [x, d, w] of VPOOLS) P.push([V + x, d + 2, w * 1.5, '#1f5230']);
+}
+function voidItems(add, vis) {
+  for (const k of VOID_KIT) { const s = VOIDSPR[k.kind]; if (s && vis(k.u, k.v, s)) add({ kind: 'kit', q: k, P: k.P, s, u: k.u, v: k.v, flip: k.flip }); }
+  for (const b of VBOTS) {
+    const moving = b.wait <= 0 && b.sp && !reduce, fast = b.flee ? 2.4 : 1, rate = { runner: 9, infiltrator: 8, mega: 2.4, panzer: 5 }[b.kind] || 4, p = onSt(voidX(b.x), b.d);
+    const f = moving || b.kind === 'infiltrator' ? Math.floor((reduce ? 0 : t) * rate * fast + b.k) % 2 : b.kind === 'mega' || b.kind === 'panzer' ? (reduce ? 1 : Math.floor(t * 1.3) % 2) : 0;
+    const s = VOIDSPR[b.kind + f], z = b.kind === 'infiltrator' ? 9 + (reduce ? 0 : Math.round(Math.sin(t * 2.1 + b.k) * 1.6)) : 0;
+    if (s && vis(p.u, p.v, s, z)) add({ kind: 'vbot', b, P: BOT_AT[b.kind], s, u: p.u, v: p.v, z, flip: b.dir < 0, bob: moving && b.kind === 'walker' && f });
+  }
+}
+// laid over what stands there: a server's LEDs each to its own beat, the rig's level, a spark off a bot that was hit
+function kitAnim(it, glowing) {
+  const c = it.c, put = (x, y, hex, w = 1, h = 1) => { ctx.fillStyle = hex; ctx.fillRect(c.x + x, c.y + y, w, h); if (glowing) { gctx.fillStyle = hex; gctx.fillRect(c.x + x, c.y + y, w, h); } };
+  const T = reduce ? 0 : t, k = it.q.k;
+  if (it.q.kind === 'server') {
+    for (let r = 0; r < 4; r++) for (let x = 0; x < 11; x++) {
+      const q = hash(x + k * 17, r, 93), on = q > 0.42 || (q > 0.06 && hash(x + k * 17, r * 31 + Math.floor(T * 5 + q * 6) % 6, 94) > 0.45);
+      put(-8 + x * 2, -[11, 14, 20, 23][r], on ? (q > 0.82 ? '#e6f8ff' : q > 0.6 ? '#9ee3fb' : '#3cc2ee') : '#155a8a', 1, 2);
+    }
+  } else if (it.q.kind === 'refinery') {
+    const y = -Math.round(21 + (reduce ? 8 : (1 + Math.sin(T * 0.8)) * 7));
+    put(-11, y, '#ecfdec', 23, 1); put(-10, y + 1, '#b0eab4', 21, 1);
+    for (let i = 0; i < 3; i++) { const q = mod(T * 0.5 + i / 3, 1), by = Math.round(-12 + (y + 12) * q); if (!reduce) put(-5 + i * 5 + Math.round(Math.sin(q * 9 + i)), by, '#ecfdec'); }
+  }
+}
+function voidOver(it, glowing) {
+  const b = it.b, c = it.c; if (!(b.hit > 0)) return;
+  const q = 1 - b.hit / 0.5, n = 7;
+  for (let k = 0; k < n; k++) { const a = -Math.PI * (k + 0.5) / n, r = 4 + q * 15, x = Math.round(c.x + Math.cos(a) * r), y = Math.round(c.y - it.s.height * 0.5 + Math.sin(a) * r + q * q * 12); for (const g of glowing ? [ctx, gctx] : [ctx]) { g.globalAlpha = 1 - q; g.fillStyle = k % 2 ? '#ffb4ab' : '#c4a6ff'; g.fillRect(x, y, k % 3 ? 1 : 2, 1); g.globalAlpha = 1; } }
+}
+// the shots, the cable's pulse and the sparks that come up off the Lithium
+function drawVoid(glowing) {
+  const layers = glowing ? [ctx, gctx] : [ctx], put = (x, y, w, h, hex, a = 1) => { for (const g of layers) { g.globalAlpha = a; g.fillStyle = hex; g.fillRect(Math.round(x), Math.round(y), w, h); g.globalAlpha = 1; } };
+  if (reduce) return;
+  for (const [x0, x1] of [[VOID_X - 102, 196], [VOID_X + 102, 764]]) for (let k = 0; k < 2; k++) { const q = mod(t * 0.28 + k / 2, 1), c = scrS(voidX(x0 + (x1 - x0) * q), 4); put(c.x - 1, c.y, 3, 1, '#ece2ff', q < 0.05 || q > 0.95 ? 0.4 : 1); }
+  VPOOLS.forEach((p, i) => { for (let k = 0; k < 5; k++) { const T = t * 0.22 + k / 5 + i * 0.37, q = mod(T, 1), n = Math.floor(T), c = scrS(voidX(p[0] + (hash(k, n, 287 + i) - 0.5) * p[2] * 1.5 + Math.sin(q * 6 + k) * 2), p[1], q * 34); put(c.x, c.y, 1, 1, q < 0.3 ? '#ecfdec' : '#74cc80', 1 - q); }
+    for (let k = 0; k < 3; k++) { const n = Math.floor(t * 1.7 + k * 0.4), x = (hash(k, n, 288 + i) - 0.5) * 2, d = (hash(k, n, 291 + i) - 0.5) * 2; if (x * x + d * d < 0.6) { const c = scrS(voidX(p[0] + x * p[2]), p[1] + d * p[3]); put(c.x, c.y, 2, 1, '#ecfdec'); } } });
+  for (const G of GUARDS) {
+    const S = G.shot; if (!S) continue;
+    const a = scrS(voidX(G.x) + G.m, -7, G.z), b = S.b, e = scrS(voidX(b.x), b.d, b.kind === 'infiltrator' ? 18 : b.kind === 'walker' ? 26 : 12), q = Math.min(1, S.q);
+    if (G.kind === 'gun') {
+      if (S.q < 0.5) { put(a.x - 3, a.y - 1, 4, 3, '#c4a6ff'); put(a.x - 2, a.y, 3, 1, '#ffffff'); }
+      if (S.q < 1) for (let k = 0; k < 7; k++) { const u = q - k * 0.03; if (u > 0) put(a.x + (e.x - a.x) * u, a.y + (e.y - a.y) * u, 2, 1, k < 2 ? '#ffffff' : '#9b6ef0', 1 - k / 8); }
+    } else {
+      // a pair of darts, up and over
+      const path = (u, s) => ({ x: a.x + (e.x - a.x) * u, y: a.y + (e.y - a.y) * u - Math.sin(u * Math.PI) * (20 + s * 7) });
+      if (S.q < 1) for (const s of [0, 1]) for (let k = 0; k < 12; k++) { const u = q - s * 0.08 - k * 0.02; if (u <= 0) continue; const p = path(u, s); put(p.x, p.y, k ? 1 : 2, k ? 1 : 2, k < 2 ? '#ffffff' : k < 5 ? '#c4a6ff' : '#6a5c68', k < 5 ? 1 : 1 - k / 12); }
+      else { const r = 4 + (S.q - 1) * 20; for (let k = 0; k < 20; k++) { const an = k / 20 * Math.PI * 2; put(e.x + Math.cos(an) * r, e.y + 6 + Math.sin(an) * r * 0.45, 1, 1, '#c4a6ff', Math.max(0, 1.9 - S.q)); } }
+    }
+  }
+}
+
 /* ════ WHAT STANDS ABOUT: [u, v, kind], the town's and the country's ═════════════════════════════════════════
    Trees in the gaps between the buildings, never before one; the park's, the orchard and the solar glass; the wilds'
    woods, thick behind the trail, with the low things that grow under them. NO FLOURISH still (Zoe, 2026-12-03: "remove
@@ -5555,7 +5997,7 @@ const DECOR = [], WILD = [];
   town('farms', [[2 * FIELD_W + 64, -50, 'agri'], [2 * FIELD_W + 64, -18, 'agri'], [746, -40, 'spruce']]);
   const wild = (id, list) => { for (const [x, d, k] of list) put(WILD, id, x, d, k); };
   wild('shore', [[90, 8, 'boulder_1'], [112, 10, 'boulder'], [470, 4, 'log'], [330, 96, 'sage'], [60, 98, 'rabbit'], [520, 97, 'sage'], [200, 100, 'sage']]);
-  wild('rocks', [[50, -28, 'juniper'], [100, -8, 'boulder_1'], [122, -5, 'boulder'], [150, -30, 'sage'], [452, -8, 'boulder_1'], [478, -30, 'juniper'], [520, -6, 'sage'], [546, -24, 'juniper'], [30, 97, 'sage'], [210, 98, 'rabbit'], [400, 97, 'boulder'], [520, 98, 'sage']]);
+  wild('rocks', [[50, -28, 'juniper'], [100, -8, 'boulder_1'], [122, -5, 'boulder'], [158, -32, 'hoodoo'], [182, -24, 'hoodoo2'], [206, -8, 'sage'], [300, -20, 'arch'], [226, -30, 'sage'], [384, -6, 'rabbit'], [408, -26, 'balanced'], [452, -8, 'boulder_1'], [478, -30, 'juniper'], [520, -6, 'sage'], [546, -24, 'juniper'], [30, 97, 'sage'], [210, 98, 'rabbit'], [400, 97, 'boulder'], [520, 98, 'sage']]);
   // the wilds: a jittered row at each depth, denser further back, clear of the tarn
   const KINDS = ['spruce', 'aspen', 'fir', 'maple', 'pine', 'spruce', 'aspen', 'fir'], W = SECT.wilds;
   for (const [d, step] of [[-84, 34], [-66, 46], [-46, 62], [-26, 92]]) for (let x = 20; x < W.w - 12; x += step) {
@@ -6573,16 +7015,16 @@ function tilesSeen(more) {
 /* THE FAR COUNTRY, three layers each slower than the last as you walk (after the side scrollers we read about for this:
    a far layer moves less, by whole pixels): the mountains, the foothills, the trees at the edge of things. Each is one
    picture as long as the street, and a place in it is drawn for what is in front of it there (`farX`): the sea has
-   nothing behind it, the rocks have mesas, the wilds have firs to the sky —— */
+   nothing behind it, the rocks have mesas, the Void has crags (`cragAt`), the wilds have firs to the sky —— */
 const FAR = [null, { p: 0.12, h: 110 }, { p: 0.3, h: 92 }, { p: 0.55, h: 130 }];
-const ROCKS = [[486, 0, 30, 112], [392, 1, 6, 92], [150, 1, 7, 98], [174, 1, 5, 80]];      // [where along the section, a spire, half as wide, as high]
+const ROCKS = [[500, 24, 96], [470, 5, 74], [130, 6, 88], [152, 4, 72]];      // [where along the section, half as wide, as high]: a butte and the spires
 const farX = (l, lx) => (lx - BW / 2) / FAR[l].p + BW / 2;
 const hillAt = (lx) => 52 + (vnoise(lx / 64, 1.5, 821) * 0.7 + vnoise(lx / 21, 2.5, 822) * 0.3) * 38;
 function farTile(l, tx) {
   const c = document.createElement('canvas'), H = FAR[l].h, S = seasonNow(), day = (hex) => greenOf(hex, true); c.width = GT; c.height = H;
   const g = c.getContext('2d'), put = (x, y, hex, n = 1) => { g.fillStyle = hex; g.fillRect(x, y, 1, n); };
   for (let x = 0; x < GT; x++) {
-    const lx = tx * GT + x, X = farX(l, lx), rock = smooth(SECT.rocks.x0 - 200, SECT.rocks.x0 + 80, X) * (1 - smooth(SECT.rocks.x1 - 60, SECT.rocks.x1 + 220, X)), wild = smooth(SECT.wilds.x0 - 60, SECT.wilds.x0 + 240, X);
+    const lx = tx * GT + x, X = farX(l, lx), rock = smooth(SECT.rocks.x0 - 200, SECT.rocks.x0 + 80, X) * (1 - smooth(SECT.rocks.x1 - 60, SECT.rocks.x1 + 220, X)), dark = smooth(SECT.void.x0 - 110, SECT.void.x0 + 60, X) * (1 - smooth(SECT.void.x1 - 60, SECT.void.x1 + 110, X)) > 0.3 + hash(Math.floor(lx / 3), 7, 824) * 0.4, wild = smooth(SECT.wilds.x0 - 60, SECT.wilds.x0 + 240, X);
     if (l === 1) {
       // the Wasatch: long ridges, lit on one side, snow on top as the year has it
       const land = smooth(-500, 1500, X); if (land < 0.02) continue;
@@ -6594,6 +7036,7 @@ function farTile(l, tx) {
       }
     } else if (l === 2) {
       const land = smooth(520, 900, X); if (land < 0.02) continue;
+      if (dark) { const h = cragAt(lx); for (let z = 1; z <= h && z <= H; z++) put(x, H - z, cragInk(lx, z, h, false)); continue; }
       const green = hillAt(lx);
       // mesas: flat tops and steep sides, in bands
       const m = vnoise(lx / 46, 4.5, 823), mesa = m > 0.56 ? 91 : m > 0.5 ? 58 + (m - 0.5) * 540 : 52 + m * 12, red = rock > hash(Math.floor(lx / 3), 1, 824) * 0.6 + 0.2;
@@ -6606,21 +7049,21 @@ function farTile(l, tx) {
     } else {
       // the near trees: round crowns over the town and the park, firs in the wilds, low scrub by the rocks
       const land = smooth(600, 760, X); if (land < 0.02) continue;
+      if (dark) { const h = crag2(lx); for (let z = 1; z <= h && z <= H; z++) put(x, H - z, cragInk(lx, z, h, true)); continue; }
       const crown = (k, w, lo, hi, s) => { let b = 0; for (let j = -1; j <= 1; j++) { const i = Math.floor(k / w) + j, c0 = (i + 0.5 + (hash(i, 1, s) - 0.5) * 0.6) * w, r = w * (0.55 + hash(i, 2, s) * 0.3), q = 1 - ((k - c0) / r) ** 2; if (q > 0) b = Math.max(b, lo + hash(i, 3, s) * hi + Math.sqrt(q) * r * 0.9); } return b; };
       const fir = (k, w, s) => { let b = 0; for (let j = -1; j <= 1; j++) { const i = Math.floor(k / w) + j, c0 = (i + 0.5 + (hash(i, 1, s) - 0.5) * 0.5) * w, a = Math.abs(k - c0), h0 = 34 + hash(i, 2, s) * 36, z = h0 - a * 5.2; b = Math.max(b, z - (mod(z, 6) < 2 ? 2 : 0)); } return b; };
       const round = crown(lx, 17, 15, 12, 831), fa = wild > 0.02 ? Math.max(fir(lx, 13, 833), crown(lx, 15, 16, 8, 834)) : 0, scrub = crown(lx, 12, 4, 5, 835);
       let h = round + (fa - round) * smooth(0.2, 0.7, wild); h += (scrub - h) * smooth(0.15, 0.8, rock); h = Math.round(h * land);
       const inner = crown(lx + 7, 14, 4, 9, 832);
-      // (the arch and the spires: how high the stone stands in this column, and the hole under it)
-      let top = 0, hole = 0;
-      for (const [at, kind, hw, hh] of ROCKS) {
+      // (the butte and the spires: how high the stone stands in this column)
+      let top = 0;
+      for (const [at, hw, hh] of ROCKS) {
         const q = (X - SECT.rocks.x0 - at) * FAR[3].p + (vnoise(lx / 5, 3, 838) - 0.5) * 3; if (Math.abs(q) >= hw) continue;
-        if (kind) { top = Math.max(top, hh * (Math.abs(q) < hw * 0.55 ? 1 : 0.78) - Math.abs(q) * 0.6 + vnoise(lx / 2, 4, 838) * 3); continue; }
-        top = Math.max(top, 50 + (hh - 50) * Math.sqrt(1 - (q / hw) ** 2)); hole = Math.abs(q - 2) < hw * 0.55 ? 50 + (hh - 62) * Math.sqrt(1 - ((q - 2) / (hw * 0.55)) ** 2) : 0;
+        top = Math.max(top, hh * (Math.abs(q) < hw * 0.55 ? 1 : 0.78) - Math.abs(q) * 0.6 + vnoise(lx / 2, 4, 838) * 3);
       }
-      for (let z = Math.round(hole) + 1; z <= top && z < H; z++) {
+      for (let z = 1; z <= top && z < H; z++) {
         const band = mod(z + vnoise(lx / 14, 5, 838) * 5, 11), lit = vnoise(lx / 4, z / 9, 839);
-        put(x, H - z, top - z < 2 ? '#f0b488' : hole && z - hole < 2 ? '#8a4028' : band < 2 ? '#a8553a' : lit > 0.6 ? '#b8643c' : lit > 0.3 ? '#cc7a50' : '#dc8e60');
+        put(x, H - z, top - z < 2 ? '#f0b488' : band < 2 ? '#a8553a' : lit > 0.6 ? '#b8643c' : lit > 0.3 ? '#cc7a50' : '#dc8e60');
       }
       for (let y = Math.max(0, H - h); y < H; y++) {
         const z = H - y, top = h - z, q = hash(lx, y, 836), front = z < inner;
@@ -6647,11 +7090,12 @@ function drawGround(L, sea) {
     const ox = Math.round(cx * FAR[l].p), fy = -cy - (l === 1 ? SEA_Z : 0);
     for (const [q, tx] of seen) if (q === l) { const c = need(l, tx, 0); if (c) ctx.drawImage(c, tx * GT - ox, fy - FAR[l].h); }
     // the air between: each in the sky's own colour, the further the more
-    ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = veil[l]; ctx.fillStyle = L.sky[4]; ctx.fillRect(0, 0, BW, Math.max(0, -cy)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha = veil[l] + (VOID_VEIL[l] - veil[l]) * inVoid; ctx.fillStyle = L.sky[4]; ctx.fillRect(0, 0, BW, Math.max(0, -cy)); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     // (then the sea before the mountains, and the land that ends it before that)
-    if (l === 1) { if (sea) sea(); else { ctx.fillStyle = mix('#7f98a8', L.sky[4], 0.4); ctx.fillRect(0, -cy - SEA_Z, BW, SEA_Z); } }
+    if (l === 1) { if (sea) sea(); else { ctx.fillStyle = mix('#7f98a8', L.sky[4], 0.4 + 0.5 * inVoid); ctx.fillRect(0, -cy - SEA_Z, BW, SEA_Z); } }
   }
-  const BASE_INK = { street: GC.prom, plaza: GC.plaza, apron: GC.con, sand: GC.sand };
+  if (inVoid) dimOff(VOID_DIM, inVoid, 0, BW, -cy);
+  const BASE_INK = { street: GC.prom, plaza: GC.plaza, apron: GC.con, sand: GC.sand, rock: '#c47448', void: V_STONE[2] };
   for (const [l, tx, ty] of seen) if (!l) {
     const c = need(0, tx, ty), x = tx * GT - cx, y = GTOP + ty * GT - cy;
     if (c) ctx.drawImage(c, x, y); else if (GTOP + ty * GT >= 0) { ctx.fillStyle = BASE_INK[sectAt(tx * GT + GT / 2).kind] || GC.grass; ctx.fillRect(x, y, GT, GT); }
@@ -7308,39 +7752,32 @@ function drawAnim(it, L, beat, glowing) {
     for (let x = 1; x < 15; x++) { const o = reduce ? 0 : Math.round(Math.sin(x * 0.5 - t * 4) * 1.2); for (let y = 0; y < 8; y++) onFace(f, x, y + o, y < 4 ? '#00c9ce' : '#00a884'); }
   } else if (P.id === 'base') baseAnim(it, P, glowing);
 }
-/* —— WHAT MOVES ON THE BASE (Zoe, 2026-12-03: "add microanimations to the base as well"): the refinery's Lithium
-   line rising and settling as the game's rig fills, a glint off its gold tip, the mast's purple beacon breathing,
-   a light running along the radar's sail and back, the dishes' tips blinking in turn, and the helipad's ring of
-   lights chasing round. Under Reduce Motion each holds still where it rests —— */
+/* —— WHAT MOVES ON THE BASE: the radar bar turning on the ops block's roof, the tower's purple beacon beating as the game's
+   does, a light passing behind the drum's slots, the dishes' tips and the helipad's lights. Under Reduce Motion each holds
+   still where it rests —— */
 function baseAnim(it, P, glowing) {
   const B = baseGeo(P), T = reduce ? 0 : t, A = it.a ?? 1;
-  const dot = (x, y, z, hex, glow, w = 1) => {
+  const dot = (x, z, hex, glow, w = 1, h = 1) => {
     const c = scrS(P.x + x, 0, z);
-    ctx.fillStyle = hex; ctx.fillRect(c.x, c.y, w, 1);
-    if (glowing && glow) { gctx.globalAlpha = A * glow; gctx.fillStyle = hex; gctx.fillRect(c.x - 1, c.y - 1, w + 2, 3); gctx.globalAlpha = 1; }
+    ctx.fillStyle = hex; ctx.fillRect(c.x, c.y, w, h);
+    if (glowing && glow) { gctx.globalAlpha = A * glow; gctx.fillStyle = hex; gctx.fillRect(c.x, c.y, w, h); gctx.globalAlpha = 1; }
   };
   ctx.globalAlpha = A;
-  // the refinery's Lithium line round the tank's near side, between its bands (z 9 to 34), the front post's
-  // column left alone so the line passes behind it
-  const R = B.RF, lvl = reduce ? 25 : 21 + Math.sin(T * 0.9) * 9;
-  for (let a = -Math.PI / 4 - 1.4; a <= -Math.PI / 4 + 1.4 + Math.PI; a += 0.05) {
-    const du = Math.cos(a) * 11.2, dv = Math.sin(a) * 11.2;
-    if (dv < 1 || Math.abs(du) < 3) continue;
-    dot(R.x + du, R.y + dv, lvl, '#9af2d2', 0.7);
-  }
-  // a glint off the gold tip every few seconds
-  if (!reduce && mod(T, 4.2) < 0.5) { const q = mod(T, 4.2) / 0.5, z = R.H + 16 + q * 3; ctx.globalAlpha = A * (1 - q); dot(R.x, R.y, z, '#fff6d2', 0.8); dot(R.x - 2, R.y + 2, z - 1, '#fff6d2', 0); ctx.globalAlpha = A; }
-  // the mast's beacon breathing, brightest once in a slow beat
-  { const k = reduce ? 1 : 0.5 + 0.5 * Math.sin(T * 2.2); if (k > 0.35) { ctx.globalAlpha = A * k; dot(B.mx - 1, B.my, B.MAST_Z, '#ece6ff', k, 3); ctx.globalAlpha = A; } }
-  // a light running along the radar's sail and back
-  { const s = reduce ? 0 : Math.sin(T * 1.3) * 18; dot(B.rx + s, B.ry + 2, B.OPS_H + 21, '#a6fff6', 0.8, 2); }
-  // the dishes' tips, blinking in turn
-  B.DISHES.forEach((Q, i) => { if (reduce || mod(T + i * 0.8, 1.6) < 0.5) dot(Q.x + Q.N[0] * 10, Q.y + Q.N[1] * 10, Q.z + Q.N[2] * 10, '#a6fff6', 0.9, 2); });
-  // the helipad's ring: twelve lights, one chasing round
-  for (let k = 0; k < 12; k++) {
-    const an = k / 12 * Math.PI * 2, on = reduce ? false : mod(k - T * 6, 12) < 1.5;
-    dot(B.hx + Math.cos(an) * B.HELI_R, B.hy + Math.sin(an) * B.HELI_R, 0.5, on ? '#ffffff' : '#00c9ce', on ? 1 : 0.35, 2);
-  }
+  // the bar, end on to side on: its length is how much of it you see, and a face is lit as it comes round
+  { const a = reduce ? 0.5 : T * 0.9, half = Math.max(3, Math.round(Math.abs(Math.cos(a)) * 5.4 * B.S)), c = scrS(P.x + B.rx, 0, B.BAR_Z + 8), lit = Math.sin(a * 2) > 0;
+    ctx.fillStyle = K; ctx.fillRect(c.x - half - 1, c.y - 1, half * 2 + 2, 10);
+    ctx.fillStyle = '#85705f'; ctx.fillRect(c.x - half, c.y, half * 2, 2);
+    ctx.fillStyle = lit ? '#53433b' : '#433632'; ctx.fillRect(c.x - half, c.y + 2, half * 2, 5);
+    ctx.fillStyle = '#231b1a'; ctx.fillRect(c.x - half, c.y + 7, half * 2, 1);
+    ctx.fillStyle = lit ? '#362b27' : '#2b2321'; for (let x = 4; x < half; x += 6) { ctx.fillRect(c.x - x, c.y + 3, 1, 3); ctx.fillRect(c.x + x - 1, c.y + 3, 1, 3); }
+    for (const e of [-half, half - 1]) { ctx.fillStyle = '#c4a6ff'; ctx.fillRect(c.x + e, c.y + 3, 1, 2); if (glowing) { gctx.fillStyle = '#c4a6ff'; gctx.fillRect(c.x + e, c.y + 3, 1, 2); } } }
+  // the beacon, a beat in three, with the air round it catching it
+  { const k = reduce ? 0.8 : Math.max(0, 1 - mod(T, 1.5) / 0.7); if (k > 0.05) { ctx.globalAlpha = A * k; dot(B.mx - 2, B.MAST_Z + 2, '#ffffff', k, 4, 4); ctx.globalAlpha = A;
+    if (glowing) { const c = scrS(P.x + B.mx, 0, B.MAST_Z), s = poolSpr(9, '#9b6ef0'); gctx.globalAlpha = A * k * 0.8; gctx.drawImage(s, 0, 0, s.width, s.height, c.x - 13, c.y - 13, 26, 26); gctx.globalAlpha = 1; } } }
+  // the dishes' tips, in turn
+  B.DISHES.forEach((Q, i) => { if (reduce || mod(T + i * 0.9, 1.8) < 0.6) dot(Q.x + Q.N[0] * 11 - 1, Q.z + Q.N[2] * 11 + 1, '#ece2ff', 0.9, 2, 2); });
+  // the helipad's lights, one chasing along
+  for (let k = 0; k < 7; k++) { const on = !reduce && mod(k - T * 5, 7) < 1.2; dot(B.hx + (k / 3 - 1) * B.HELI_R, 6, on ? '#ece2ff' : '#9b6ef0', on ? 1 : 0.5, 2, 1); }
   ctx.globalAlpha = 1;
 }
 
@@ -7399,7 +7836,8 @@ function drawBubble(x, y, kind, age, left = 1) {
 // the light after dark: a pool under each lamp, a spill from each door and lobby, the plaza's and the fountain's
 function poolsNow() {
   const P = [];
-  for (const Q of PLACES) { P.push([Q.x + Q.door, 14, Q.kiosk ? 26 : 34, '#ffd98a']); if (!Q.kiosk && Q.id !== 'base') for (const e of [-0.3, 0.3]) P.push([Q.x + e * Q.W, 8, 30, '#7a5c34']); }
+  if (inVoid) voidPools(P);
+  for (const Q of PLACES) { if (Q.id === 'base') continue; P.push([Q.x + Q.door, 14, Q.kiosk ? 26 : 34, '#ffd98a']); if (!Q.kiosk) for (const e of [-0.3, 0.3]) P.push([Q.x + e * Q.W, 8, 30, '#7a5c34']); }
   lotsNow.forEach((lot, li) => { if (!SPR.towers[li]) return; P.push([lot.L.x, 16, 44, '#ffd98a']); for (const e of [-0.4, -0.25, 0.25, 0.4]) P.push([lot.L.x + e * towerW(lot.L), 8, 38, '#8a683a']); });
   return P;
 }
@@ -7433,7 +7871,8 @@ function signArt(G) {
 const walkTo = (G) => { closeCard(); buzz('select'); if (player) player.goal = { ...onSt(G.dir > 0 ? G.to.x0 + 24 : G.to.x1 - 24, Math.max(24, Math.min(60, dOf(player)))), run: true }; };
 // across the street and down it, straight to the screen
 const scrS = (x, d, z = 0) => ({ x: Math.round(x - cam.x), y: Math.round(d - z - cam.y) });
-function drawCity() {
+function drawCity() { inVoid = voidness(); try { drawTown(); } finally { inVoid = 0; } }   // (THE VOID's light is only ever the city's)
+function drawTown() {
   if (!player) return;
   const L = lightNow(), night = L.night, beat = reduce ? 0 : Math.floor(t * 3), ph = reduce ? 0 : Math.floor(t * 3) % PH_N;
   const FL = planeAt(t + PLANE_T0), cx = Math.round(cam.x), cy = Math.round(cam.y), shop = cx >= STORE_X - 300;
@@ -7460,9 +7899,12 @@ function drawCity() {
     lotsNow.forEach((l, li) => { if (SPR.towers[li]) shade(l.L.x, 2, towerW(l.L) / 2 + 2, 4); });
     shade(HANGAR.x, 1, HANGAR_W + 4, 3); shade(CTRL.x, 0, 24, 3); shade(SUNDIAL.x, 3, SUN_R, 4); shade(SUGGEST_AT.x, 5, 15, 2); shade(COMMONS_AT.x, 4, 42, 5);
     for (const M of [DECOR, WILD]) for (const [u, v, k] of M) { const P = PLANTS_O[k]; if (P && inX(u - v, P.r)) shade(u - v, (u + v) / 2, TREES.has(k) ? P.r * 0.62 : P.r * 0.7, TREES.has(k) ? 3 : 1); }
+    if (inVoid) { ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#050305'; for (const k of VOID_KIT) if (k.kind !== 'shards' && VOIDSPR[k.kind]) shade(k.x, k.d + 1, VOID_MODELS[k.kind][1] * 0.86, 2); ctx.restore(); }
     if (FL && FL.z < 60) { ctx.globalAlpha *= 1 - FL.z / 60; shade(FL.x, LANE_D + 2, 50, 2); }
   }
   ctx.globalAlpha = 1;
+  if (night > 0.04) gctx.clearRect(0, 0, BW, BH);
+  if (inVoid) drawEyes(cx, cy);
   if (!reduce && !shop) {
     // the water's sparkle, a few pixels at a time
     ctx.fillStyle = '#ffffff'; const step = Math.floor(t * 2), ice = seasonNow().ice > 0.15;
@@ -7479,7 +7921,6 @@ function drawCity() {
   // THE ITEMS LAYER: everything standing, back to front
   ctx = octx; octx.clearRect(0, 0, BW, BH);
   const glowing = night > 0.04;
-  if (glowing) gctx.clearRect(0, 0, BW, BH);
   const items = [], vis = (u, v, s, z = 0) => { if (!s) return false; const c = scr(u, v, z); return c.x - s.ax + s.width > 0 && c.x - s.ax < BW && c.y - s.ay + s.height > 0 && c.y - s.ay < BH; };
   const near = (u, v) => inX(u - v, 130);
   const add = (it) => { it.k = it.lay ? -1e6 : it.u + it.v; items.push(it); };   // (`lay`: on the floor, under everything)
@@ -7518,6 +7959,7 @@ function drawCity() {
       const s = SPR.bots[key]; if (!s || !vis(p.u, p.v, s, z)) continue;
       add({ kind: 'bot', b, P: BOT_AT[b.kind], s, u: p.u, v: p.v, z, flip: b.dir < 0 && b.kind === 'rover' });
     }
+    if (inVoid) voidItems(add, vis);
     { const a = reduce ? 0.6 : t * 0.045, p = onSt(LAKE.x - 20 + Math.cos(a) * 62, LAKE.d + 2 + Math.sin(a) * 9), s = SPR.boat[reduce ? 0 : Math.floor(t * 1.4) % 2];
       if (s && seasonNow().ice < 0.3 && vis(p.u, p.v, s)) add({ kind: 'boat', s, u: p.u, v: p.v, bob: !reduce && Math.floor(t * 1.1) % 2, P: COMMONS_AT }); }
     faunaItems(add, vis); coinItems(add, vis);
@@ -7555,6 +7997,7 @@ function drawCity() {
   items.sort((a, b) => a.k - b.k || (b.big ? 1 : 0) - (a.big ? 1 : 0));
   kinCover(items, meIt);
   for (const it of items) { drawItem(it, L, beat, null, glowing); if (glowing) markFigure(it); }
+  if (inVoid) drawVoid(glowing);
   if (!shop) drawSkyBirds(L);
   // the goal of a tap
   if (player.goal) { const c = scr(player.goal.u, player.goal.v), k = Math.floor(t * 6) % 2; ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 4 - 2 * k, c.y, 2, 1); ctx.fillRect(c.x + 3 + 2 * k, c.y, 2, 1); ctx.fillRect(c.x, c.y - 2 - k, 1, 1); ctx.fillRect(c.x, c.y + 2 + k, 1, 1); }
@@ -7628,6 +8071,7 @@ function drawItem(it, L, beat, glows, glowing) {
     if (it.kind === 'me') { ctx.fillStyle = 'rgba(0,201,206,0.6)'; ctx.fillRect(c.x - 12, fy - 1, 24, 1); ctx.fillRect(c.x - 9, fy, 18, 1); ctx.fillRect(c.x - 9, fy - 2, 18, 1); ctx.fillRect(c.x - 5, fy + 1, 10, 1); ctx.fillRect(c.x - 5, fy - 3, 10, 1); }
   }
   if (it.kind === 'kin') drawKinShadow(it);
+  if (it.kind === 'vbot') { const g = scr(it.u, it.v), w = Math.round(s.width * (it.z ? 0.3 : 0.4)); ctx.fillStyle = 'rgba(4,2,4,0.42)'; ctx.fillRect(g.x - w, g.y - 1, w * 2, 2); ctx.fillRect(g.x - w + 3, g.y - 2, w * 2 - 6, 4); }
   ctx.globalAlpha = a;
   if (it.flip) { ctx.save(); ctx.translate(c.x, 0); ctx.scale(-1, 1); ctx.drawImage(s, -s.ax, y); ctx.restore(); }
   else if (it.kind === 'tree' && !reduce) {
@@ -7669,6 +8113,7 @@ function drawItem(it, L, beat, glows, glowing) {
     ctx.globalAlpha = 1;
   }
   if (it.kind === 'place') drawAnim(it, L, beat, glowing);
+  if (it.kind === 'kit') kitAnim(it, glowing); else if (it.kind === 'vbot') voidOver(it, glowing);
   if (it.kind === 'turbine') {
     // the blades, each turbine at its own speed, facing south as the turbine does, and its red light after dark
     const T = it.T, hub = scr(T.u, T.v, WIND_H + 2.4), turn = (reduce ? 0 : windT * T.w) + T.ph;
@@ -7747,7 +8192,7 @@ const SKIES = [
 ];
 let light = null, lightAt = -1e9;
 function lightNow() {
-  if (light && performance.now() - lightAt < 20000) return light;
+  if (light && performance.now() - lightAt < 20000) return inVoid ? voidLight() : light;
   lightAt = performance.now();
   const now = utahNow(), sun = sunAt(now), moon = moonAt(now, sun);
   let i = 0; while (i < SKIES.length - 2 && sun.alt > SKIES[i + 1].alt) i++;
@@ -7776,7 +8221,7 @@ function lightNow() {
     if (a2 > 0.001) wash = [0, 1, 2].map(k => (wash[k] * a1 + st[k] * a2) / (a1 + a2)).concat(Math.min(0.8, a1 + a2)); }
   light = { sun, moon, clock, sky, wash, wx: W, night: Math.max(night0, g * 0.55), dark: night0,
     starsA: 1 - smooth(0.25, 0.85, W.cloud + W.fog), bodyA: 1 - smooth(0.55, 0.92, W.cloud + W.fog * 0.6) };
-  return light;
+  return inVoid ? voidLight() : light;
 }
 
 /* —— THE WEATHER, live over Salt Lake City (Zoe, 2026-12-03: "integrate live weather cycles (rain, overcast, storm,
@@ -8147,7 +8592,7 @@ const EARTHS = new Set([GC.soil, GC.soilL, GC.sand, GC.sandD, '#cbbb92', '#f6ecd
   '#7a6a3a', '#4e4a2c', '#5e5634', '#6b6240', '#6e6a32', '#80763a', '#8e8444', '#c9a24a', '#e6dcc2', '#6a4e38', '#8a7a5a', '#5a4a34', '#a89470', '#7a5534']);
 const groundCat = (hex) => {
   let c = groundCat.m.get(hex); if (c) return c;
-  if (WATERS.has(hex)) c = 'water';
+  if (WATERS.has(hex)) c = 'water'; else if (VOID_HARD.has(hex)) c = 'hard';
   else if (WILDFLOWERS.includes(hex)) c = 'flower';
   else if (EARTHS.has(hex)) c = 'earth';
   else {
@@ -8509,7 +8954,19 @@ function cloudSpr(n, top, body, foot) {
   }
   cloudArt.set(key, c); return c;
 }
-let skyImg = null, skyFor = '';
+// (two kept: the hour's, and THE VOID's laid over it by how far in you are, so coming in paints neither again)
+const skyImg = [null, null], skyFor = ['', ''];
+function skyPic(SK, h, n) {
+  const key = BW + 'x' + h + SK.join(''); if (skyFor[n] === key) return skyImg[n];
+  const c = document.createElement('canvas'); c.width = BW; c.height = Math.max(1, h);
+  const g = c.getContext('2d'), im = g.createImageData(BW, c.height), d = im.data, inks = SK.map(hexRgb);
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < BW; x++) {
+    const p = (y / Math.max(1, c.height)) * (SK.length - 1), b = Math.floor(p), f = p - b;
+    const q = inks[Math.min(SK.length - 1, f > bayer(x, y) ? b + 1 : b)], k = (y * BW + x) * 4;
+    d[k] = q[0]; d[k + 1] = q[1]; d[k + 2] = q[2]; d[k + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); skyImg[n] = c; skyFor[n] = key; return c;
+}
 function drawSky(at) {
   // the sky is always drawn at its resting height and only slides up whole as you pan to the island's front
   // (horizonNow), never squished
@@ -8518,18 +8975,9 @@ function drawSky(at) {
   try { paintSky(h); } finally { ctx.restore(); }
 }
 function paintSky(h) {
-  const L = lightNow(), key = BW + 'x' + h + L.sky.join('');
-  if (skyFor !== key) {
-    const c = document.createElement('canvas'); c.width = BW; c.height = Math.max(1, h);
-    const g = c.getContext('2d'), im = g.createImageData(BW, c.height), d = im.data, SK = L.sky;
-    for (let y = 0; y < c.height; y++) for (let x = 0; x < BW; x++) {
-      const p = (y / Math.max(1, c.height)) * (SK.length - 1), b = Math.floor(p), f = p - b;
-      const n = hexRgb(SK[Math.min(SK.length - 1, f > bayer(x, y) ? b + 1 : b)]), k = (y * BW + x) * 4;
-      d[k] = n[0]; d[k + 1] = n[1]; d[k + 2] = n[2]; d[k + 3] = 255;
-    }
-    g.putImageData(im, 0, 0); skyImg = c; skyFor = key;
-  }
-  ctx.drawImage(skyImg, 0, 0);
+  const L = lightNow();
+  if (inVoid < 1) ctx.drawImage(skyPic(light.sky, h, 0), 0, 0);
+  if (inVoid > 0) { ctx.globalAlpha = inVoid; ctx.drawImage(skyPic(voidSky(light), h, 1), 0, 0); ctx.globalAlpha = 1; }
   if (L.dark > 0.05 && L.starsA > 0.02) {
     for (let k = 0; k < 90; k++) {
       const x = Math.floor(hash(k, 1, 91) * BW), y = Math.floor(hash(k, 2, 91) * h * 0.92);
@@ -8560,19 +9008,22 @@ function paintSky(h) {
   drawBirds(h, L);
   // the clouds: a few on a fair day, the sky filling and greying as the cover grows, darker in a storm, and
   // drifting with the wind
+  // (none over the Void, and on the way in they only fade, in the inks the hour gave them)
+  if (inVoid >= 1) return;
   const W = L.wx, gloom = W.gloom;
   // (the low sun warms them, never the weather's own wash: a snow sky's went brown)
-  let cloud = L.dark > 0.5 ? mix('#ffffff', '#2e3a6c', L.dark) : mix('#ffffff', '#ffd2ae', 0.8 * (1 - smooth(1, 17, sun.alt)));
-  if (gloom > 0.02) cloud = mix(cloud, L.dark > 0.5 ? '#1c2236' : W.snow > 0.3 ? '#c2ccd8' : '#8d99a5', Math.min(0.85, gloom * 1.1));
+  let cloud = light.dark > 0.5 ? mix('#ffffff', '#2e3a6c', light.dark) : mix('#ffffff', '#ffd2ae', 0.8 * (1 - smooth(1, 17, sun.alt)));
+  if (gloom > 0.02) cloud = mix(cloud, light.dark > 0.5 ? '#1c2236' : W.snow > 0.3 ? '#c2ccd8' : '#8d99a5', Math.min(0.85, gloom * 1.1));
   // (when the sun is at the horizon its colour comes up under them)
   const under = smooth(-13, -4, sun.alt) * (1 - smooth(3, 11, sun.alt)) * (1 - gloom), small = h < 120;
-  const body = mix(mix(cloud, L.sky[2], 0.3), L.sky[3], 0.55 * under), foot = mix(mix(cloud, L.sky[1], 0.55), L.sky[4], 0.75 * under);
+  const body = mix(mix(cloud, light.sky[2], 0.3), light.sky[3], 0.55 * under), foot = mix(mix(cloud, light.sky[1], 0.55), light.sky[4], 0.75 * under);
   const many = Math.round(5 * Math.max(1, Math.min(2.6, BW / 240))) + Math.round(W.cloud * 14), drift = reduce ? 0 : windT, span = BW + 190;
   for (let q = many - 1; q >= 0; q--) {
     const big = q % 5 < 2, n = (big && !small ? [0, 1, 2][(q * 2 + (q > 4 ? 1 : 0)) % 3] : 3 + q % 3) + 6 * (q % 4), c = cloudSpr(n, cloud, body, foot);
     const x = Math.round(mod((q * 0.618 + 0.16) * span + drift * (big ? 1.3 : 0.6) * (wxSlant(true) < 0 ? -1 : 1), span) - 95), y = Math.round((big ? 0.12 + hash(q, 2, 95) * 0.22 : 0.36 + hash(q, 2, 95) * 0.22) * h);
-    ctx.drawImage(c, x, y);
+    ctx.globalAlpha = 1 - inVoid; ctx.drawImage(c, x, y);
   }
+  ctx.globalAlpha = 1;
 }
 
 function blit(s, x, y) { ctx.drawImage(s, Math.round(x - s.ax), Math.round(y - s.ay)); }
@@ -8624,6 +9075,7 @@ function washLayer(L) {
   octx.globalCompositeOperation = 'multiply'; octx.drawImage(washCv, 0, 0);
   octx.globalCompositeOperation = 'source-atop'; octx.fillStyle = `rgba(${wr | 0},${wg | 0},${wb | 0},${wa * WASH_VEIL})`; octx.fillRect(0, 0, BW, BH);
   octx.globalCompositeOperation = 'source-over';
+  if (inVoid) dimBeside();
 }
 // a body's light broken up on the far sea under it: dashes that widen toward the shore, never on land
 function glitter(x0, horizon, bottom, hex, a, beat, skip) {
@@ -8880,7 +9332,7 @@ function frame(now) {
   if (!document.hidden) {
     t += dt;
     wxStep(dt);
-    if (ONEHOME) stepStorey(dt); else if (scene === 'inside') stepInside(dt); else { stepWalkers(dt); stepBots(dt); stepFauna(dt); }
+    if (ONEHOME) stepStorey(dt); else if (scene === 'inside') stepInside(dt); else { stepWalkers(dt); stepBots(dt); stepVoid(dt); stepFauna(dt); }
     if (scene === 'inside') { /* stepped */ } else if (scene === 'city') { stepPlayer(dt); stepKins(dt); followCam(dt); coinStep(); } else stepRoom(dt);
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
@@ -8998,8 +9450,10 @@ function findTarget() {
   T.push({ key: 'commons', ...onSt(COMMONS_AT.x, 14), r: 52, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   T.push({ key: 'commons', ...onSt(GATE.x, 14), r: 30, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   for (const G of SIGNS) if (!!G.S.shop === inShop()) T.push({ key: 'sign', ...onSt(G.x, 14), r: 26, lab: [G.x, 0, G.S.shop ? SIGN_UP - 2 : 42], name: G.to.name, verb: 'Go', go: () => walkTo(G) });
+  T.push({ ...onSt(ARCH_AT.x, 14), r: 40, lab: [ARCH_AT.x, ARCH_AT.d, 84], name: ARCH_AT.name, verb: 'Look', go: () => showPlace(ARCH_AT) });
   for (const W of WIND) T.push({ ...onSt(W.x, 10), r: 24, name: MEADOW_AT.name, verb: 'Look', go: () => showPlace(MEADOW_AT) });
   if (inShop()) { for (const q of STOCK) T.push({ key: 'good:' + q.k, ...onSt(q.x, Math.max(14, q.d)), r: Math.max(30, q.g.w / 2), lab: q.g.at === 'rug' ? [q.x, Math.max(q.d + 12, dOf(player) + 4) + Math.round(prompt.offsetHeight / PX) + 2, 0] : [q.x, q.d, q.z + q.g.z + 3], name: q.g.n, verb: 'Look', go: () => showGood(q) }); T.push({ key: 'out', ...onSt(SHOP_DOOR, 12), r: 28, mat: 1, lab: [SHOP_DOOR, 0, 58], name: SECT.market.name, verb: 'Go out', go: () => { buzz('pick'); goStore(true); } }); }
+  for (const k of VOID_KIT) if (k.P && k.d > -30) T.push({ ...onSt(k.x, 12), r: 24, lab: [k.x, k.d, VOID_MODELS[k.kind][3] + 3], name: k.P.name, verb: 'Look', go: () => showPlace(k.P) });
   for (const b of BOTS) T.push({ ...onSt(b.x, b.d + 20), r: 30, name: BOT_AT[b.kind].name, verb: 'Look', go: () => showPlace(BOT_AT[b.kind]) });
   const F = planeAt(t + PLANE_T0);
   if (F && F.parked) T.push({ ...onSt(F.x, 16), r: 50, z: 44, name: FLIGHT_AT.name, verb: 'Look', go: () => showPlace(FLIGHT_AT) });
@@ -21935,7 +22389,7 @@ if (DEV) window.TC = {
   go: (x, d, face) => { Object.assign(player, onSt(x, d)); if (face) player.face = face; cam.free = false; Object.assign(secCam, { S: null, q: 1, dir: 0, ahead: 0 }); setTitle(); const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
-  jobsLeft: () => jobs.length, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, SECTIONS, SHOP, STOCK, goStore, showGood, takeGood, onSt, secCam, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, towerSteps, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, suggestO, GC, windowArt, paneAt, PANE_W, PANE_H,
+  jobsLeft: () => jobs.length, VOIDSPR, VBOTS, GUARDS, VOID_KIT, voidness, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, SECTIONS, SHOP, STOCK, goStore, showGood, takeGood, onSt, secCam, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, badgeArt, BADGE_ICONS, towerModel, towerSteps, MODELS, placeBox, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlTowerModel, hangarO, sundialO, suggestO, GC, windowArt, paneAt, PANE_W, PANE_H,
   roomMini, goHome: () => goHome(), goCity: () => goCity(), openMaker, tryOn, play, saveMaker, seedWalkers, NODES, home: () => home,
   kmTest: (sp, fm) => { kmSet('species', sp); kmSet('form', fm); },   // the maker's sweep: a species and form, as picked
   kinSpr, kinPixels, KIN_SPECIES, KIN_FAMILIES, kinRigOf, cleanKin, freshKin, kinsNow, openKinMaker, kinCharmShot, tapKin, kinTreat, kinZoomies, myKin: () => myKinF, setKin: (K) => { home.kin = cleanKinHome(K); keepHome(); setDock(); },
