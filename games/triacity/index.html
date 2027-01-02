@@ -131,6 +131,8 @@ html.live body > :not(#live){display:none!important}
 .tv{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:calc(100% - 12px);min-height:44px;margin:0 6px;padding:0 14px;border:0;border-radius:16px;background:none;text-align:left;cursor:pointer;
   font-weight:400;font-size:1rem;line-height:1.2}
 .tv b{flex:none;font-weight:inherit}
+/* its picture (`spotIcon`), two points to one of its pixels so each stays square */
+.tv img,.tv i{flex:none;width:32px;height:32px;image-rendering:pixelated;pointer-events:none}
 .tv small{flex:1 1 0;min-width:0;text-align:right;font-weight:300;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv-sect{font:italic 400 1.36rem/1.1 var(--font-title);letter-spacing:.005em}
 .tv-sect small{font:300 .82rem/1.2 var(--font-body);letter-spacing:0}
@@ -4916,9 +4918,9 @@ const DOORS = [...LOTS.map(L => ({ x: L.x, w: 22 })), ...PLACES.map(P => ({ x: P
 const spotted = (id, x, d, more) => ({ ...more, x: inS(id, x), d, ...onSt(inS(id, x), d) });
 const COMMONS_AT = spotted('commons', 600, 2, { name: 'The Commons', small: 'Activities', sub: 'The town park. See what people are planning and join in.',
   go: [['activities', 'See activities']], ink: '#3f8a2e' });
-const SUNDIAL = spotted('square', 790, 2, { name: 'The Sundial', small: 'Today’s daily', sub: 'Answer today’s question.',
+const SUNDIAL = spotted('square', 790, 2, { pic: 'sundial', name: 'The Sundial', small: 'Today’s daily', sub: 'Answer today’s question.',
   go: [['daily', 'Today’s daily']], ink: '#c99a2e' });
-const SUGGEST_AT = spotted('square', 846, 2, { name: 'The Suggestion Box', small: 'Suggest a daily', sub: 'Ask something everyone could answer.',
+const SUGGEST_AT = spotted('square', 846, 2, { pic: 'suggest', name: 'The Suggestion Box', small: 'Suggest a daily', sub: 'Ask something everyone could answer.',
   go: [['suggest', 'Suggest a daily']] });
 const FLIGHT_AT = { name: 'The Sunbird', small: 'A solar plane', sub: 'It flies in and out all day. Place takes are in the airport.', go: [['places', 'See places']] };
 const ARCH_AT = spotted('rocks', 300, -20, { name: 'The Arch', small: 'The Red Rocks', sub: 'Sandstone, and nobody built it.' });
@@ -7679,7 +7681,14 @@ function liftForCard() {
   cardLift = el ? Math.max(0, Math.min(150, Math.round(foot - camRest() - (el.getBoundingClientRect().top / PX - 5)))) : 0;
   if (cardLift !== was) { if (reduce) cam.y = camTarget().y; camEasing = true; frame.dirty = true; }
 }
-const camRest = () => WATCH ? WALK0 - Math.round(BH * 0.71) : -Math.round(barArt + (BH - barArt - padArt) * 0.74);
+// (higher since 2027-01-02, Zoe: "the view of mini city needs to be wholly bumped up, my mini is practically touching the ui
+// buttons all the time"; it was 0.74): and wherever that falls, zoomed in or on a short phone, the kerb, the lowest you can
+// walk, stays 36 points over the pad, so long as that leaves two fifths of the room above the buildings' feet
+const camRest = () => {
+  if (WATCH) return WALK0 - Math.round(BH * 0.71);
+  const room = BH - barArt - padArt;
+  return -Math.round(barArt + Math.max(room * 0.4, Math.min(room * 0.62, room - WALK1 - 36 / PX)));
+};
 function camTarget() {
   const x = xOf(player), S = secCam.S || (secCam.S = sectAt(x));
   return { x: camIn(S, x - BW / 2 + secCam.ahead), y: camRest() + camDown() };
@@ -9780,6 +9789,402 @@ function paintHere() {
    each what stands in it, read off SECTIONS and PLACES as it opens, so a new one of either is in it by itself. A tap sets you
    down there: at a place's door (the button goes in), or in the middle of a section. A place by its section's own name (the
    Commons) is that section's row. It is a list, never a map: that was built and taken out */
+/* THE PLACES' PICTURES (2027-01-02, Zoe: "add icons (pixel emojis in mini city style) on the dropdown quick travel"): one each,
+   by a section's or a place's id, fourteen pixels a side in the city's own colours, lit from the left. The dark line round it is
+   put on by `spotIcon`, never drawn here. Each is the one thing you would know the place by. A new place wants its picture: with
+   none its row only keeps the space */
+const SPOT_INK = { k: '#2a1710', w: '#fdf8ec', e: '#e3dccb', s: '#c9d0d6', g: '#8f99a3', G: '#565f6b', r: '#e2493f', R: '#a92d33', o: '#f0913f', O: '#c8643c',
+  y: '#f8d35a', Y: '#d99c2c', l: '#86cb62', L: '#55a045', d: '#2f7040', c: '#a4e3ef', b: '#4a97e0', B: '#2b5fa8', n: '#24305a',
+  p: '#b795f2', P: '#6e4fd0', V: '#43308c', t: '#ecca96', T: '#c08a56', u: '#87593a', U: '#5c3b26', q: '#1fcdb6', Q: '#00938c', m: '#f5b3a8' };
+const SPOT_ART = {
+  shore: `
+......r.......
+....rrwrR.....
+..rrrwwwrRR...
+.rrrwwwwwrRR..
+.rrrwwwwwrRRR.
+rrrrwwwwwrrRRR
+r..r..u..r..RR
+......u.......
+......u.......
+......u.......
+......u...yy..
+..yyyyuyyyyyy.
+yyyyyyuyyyyyYY
+bbwbbbwbbbwbbb`,
+  airfield: `
+......r.......
+......g.......
+...wwwwwwss...
+..wwwwwwwsss..
+..bcbbcbbbBB..
+..ccbccbbbBB..
+..cbbcbbbBBB..
+...bbbbbbBB...
+...wwwwwsss...
+.....wwss.....
+.....wrrs.....
+.....wwss.....
+.....wrrs.....
+.LlllwwssLLLL.`,
+  airport: `
+..........www.
+.........wwws.
+........wwws..
+.bb....wwws...
+.bbbbbwwws....
+..bbbbwwsb....
+....bwwwbb....
+....wwwbbb....
+.r.wwws.bbb...
+.rrwws..bbb...
+..rrs....bb...
+...rr....bB...
+....rr........
+..............`,
+  row: `
+....tttttt....
+..tttttttttt..
+.ttrrtttbbttt.
+.ttrrtttbbtttt
+ttttttttttttyy
+tttttttttttyyy
+tyytttttttttyt
+tyyttttt..tttt
+ttttttt...tttT
+.ttllttt..ttT.
+.tTlltttttTT..
+..TTttttTTT...
+....TTTTT.....
+..............`,
+  gallery: `
+YyyyyyyyyyyyyY
+yccccccccccccY
+ycccccccccyycY
+ycccccccccyycY
+yccccwcccccccY
+ycccwwwccccccY
+yccwwggcccLccY
+yccggGGccLLLcY
+ycggGGGGLLLLLY
+yLLLLLLLLLLLLY
+ylllllLLLLLLLY
+yllllllllLLLLY
+YYYYYYYYYYYYYY
+..............`,
+  cinema: `
+....ww..ww....
+..wwwywwwyww..
+.wwywwwwwwwyw.
+.wywwwywwywww.
+.wwwwwwwwwwyw.
+.rrwwrrrwwRR..
+.rrwwrrrwwRR..
+.rrwwrrrwwRR..
+..rwwrrrwwR...
+..rwwrrrwwR...
+..rwwrrrwwR...
+..rrwwrwwRR...
+..rrwwrwwRR...
+..............`,
+  records: `
+....GGGGGG....
+..GGnnnnnnGG..
+.GnnnnnnnngnG.
+.GnnGGGGnngnG.
+GnnGnnnnGnnnnG
+GnGnnppPnGnnnG
+GnGnppPPPnGnnG
+GnGnpPwPPnGnnG
+GnGnPPPPPnGnnG
+GnnGnPPPnGnnnG
+.GngnGGGGnnnG.
+.GngnnnnnnnnG.
+..GGnnnnnnGG..
+....GGGGGG....`,
+  square: `
+.....yyyy.....
+....ywwyyY....
+....ywyyyY....
+....yyyyYY....
+.....GGGG.....
+......gG......
+.gggggGGGGGGG.
+.g....gG....G.
+.rr...gG...rr.
+rmrr..gG..rmrr
+rrrR..gG..rrrR
+.lL...gG...lL.
+......gG......
+....ggGGGG....`,
+  tower: `
+...wwwwwwww...
+..wweeeeeeee..
+..wyyennnyye..
+..wyyennnyye..
+..weeeeeeeee..
+..wnnneyynne..
+..wnnneyynne..
+..weeeeeeeee..
+..wyyennnyye..
+..wyyennnyye..
+..weeeeeeeee..
+..weeeqqQeee..
+..weeeqqQeee..
+.LlLeeqqQeLLL.`,
+  cafe: `
+...s....s.....
+...s....s.....
+....s....s....
+....s....s....
+.uuuuuuuuu....
+wwwwwwwwwwwss.
+wwwwwwwwwws..s
+wqqqqqqqqqs..s
+wqqqqqqqqqs..s
+wwwwwwwwwwsss.
+.wwwwwwwwss...
+..wwwwwsss....
+eeeeeeeeeeee..
+..ssssssss....`,
+  news: `
+wwwwwwwwwww...
+wnnnnnnnnnws..
+wnnnnnnnnnws..
+wwwwwwwwwwwss.
+wbbbbwggggwss.
+wbybbwwwwwwss.
+wbbbbwggggwss.
+wlllbwwwwwwss.
+wwwwwwggggwss.
+wgggggggggwss.
+wwwwwwwwwwwss.
+wggggggwwwwss.
+wwwwwwwwwwwsG.
+.ssssssssssG..`,
+  sundial: `
+.....yyyy.....
+...yyyyyyyy...
+..yywwuuwwYY..
+.yywwwwwwwwYY.
+.yywwwwwoOwYY.
+yywwwwwooOwwYY
+yuwwwwoooOwwuY
+yuwwwooooOwwuY
+yywwooooOOwwYY
+.yywggggggwYY.
+.yywwwggggwYY.
+..YYwwuuwwYY..
+...YYYYYYYY...
+.....YYYY.....`,
+  suggest: `
+.....wwwww....
+.....wggwe....
+.....wwwwe....
+.....wggwe....
+.tttUwwwweUtt.
+ttttUUUUUUUttT
+TTTTTTTTTTTTTT
+qqqqqqqqqqqQQQ
+qqqqqwwwqqqQQQ
+qqqqwqqqwqqQQQ
+qqqqqqqwqqqQQQ
+qqqqqqwqqqqQQQ
+qqqqqqqqqqqQQQ
+qqqqqqwqqqqQQQ`,
+  main: `
+......gG......
+......gG......
+bbbbbbbbbbbb..
+bwwwwwwwbwwbb.
+bbbbbbbbbbbbBB
+BBBBBBBBBBBBB.
+......gG......
+..LLLLLLLLLLLL
+.LLwwLwwwwwwwL
+LLLLLLLLLLLLLL
+.ddddddddddddd
+......gG......
+......gG......
+....llllLL....`,
+  hall: `
+......r.......
+......rrr.....
+......rr......
+......g.......
+.....www......
+...wwwwwss....
+..wwwwyywsss..
+wwwwwwwwwwssss
+.wsnwsnwsnwsg.
+.wsnwsnwsnwsg.
+.wsnwsnwsnwsg.
+.wsnwsnwsnwsg.
+wwwwwwwwwwsssg
+eeeeeeeeeeeggg`,
+  library: `
+..rrrrrrrrrr..
+.rrrrrrrrrrrR.
+.rRwwwwwwwwwe.
+.rrrrrrrrrrrR.
+bbbbbbbbbbbb..
+bbbbyybbbbbbB.
+bBwwwwwwwwwwe.
+bbbbbbbbbbbbB.
+..LLLLLLLLLLL.
+.LLLLLLyyLLLLd
+.Ldwwwwwwwwwwe
+.LLLLLLLLLLLLd
+..............
+..............`,
+  market: `
+.rrrwwwrrrwww.
+.rrrwwwrrrwww.
+rrrwwwrrrwwwRR
+rrrwwwrrrwwwRR
+rrrwwwrrrwwwRR
+.r..w..r..w.R.
+.u..........U.
+.u..rr..oo..U.
+.u.rrRlooOl.U.
+uuuuuuuuuuuuUU
+tttttttttttTTT
+tTTTTTTTTTTTTT
+tttttttttttTTT
+.u..........U.`,
+  thrift: `
+.....gg.......
+.......g......
+......g.......
+..pppgggPPP...
+.pppPgwgPPPP..
+pppppPPPPPPPP.
+pppppppPPPPPV.
+pp.pppppPPP.V.
+...wwwwwwww...
+...pppppPPP...
+...wwwwwwww...
+...pppppPPP...
+...pppppPPV...
+..............`,
+  furniture: `
+...oooooooo...
+..ooooooooOO..
+..ooOooooOoO..
+..ooooooooOO..
+..ooOooooOoO..
+ooooooooooOOOO
+ooOoooooooOoOO
+ooOoooooooOoOO
+ooOwwwwwwwOoOO
+ooOOOOOOOOOoOO
+ooooooooooOOOO
+ooooooooooOOOO
+.uu........UU.
+.uu........UU.`,
+  commons: `
+......cc......
+....c.cc.c....
+...c.cccc.c...
+...c..cc..c...
+......cc......
+...wwwwwwss...
+....wsssss....
+......wg......
+.c....wg....c.
+.c....wg....c.
+wwwwwwwwwwwsss
+.wcbcbcbcbcbg.
+..wsssssssgg..
+...wssssggg...`,
+  farms: `
+.....rrrr.....
+...rrrrrrRR...
+..rrrrwwrrRR..
+.rrrrrwwrrrRR.
+rrrrrrrrrrrrRR
+wwwwwwwwwwwwww
+.rrrrrrrrrrRR.
+.rrwwwwwwwwRR.
+.rrwwrrrrwwRR.
+.rrwrwrrwrwRR.
+.rrwrrwwrrwRR.
+.rrwrwrrwrwRR.
+.rrwwrrrrwwRR.
+yyYyyyYyyYyyYY`,
+  rocks: `
+...oooooooo...
+..ooooooooooO.
+.oooooooooooO.
+.ooOOOOOOOooOO
+oooO......OoOO
+ooO........OOO
+ooO........OOO
+ooO........oOO
+OOO........OOR
+ooO........oOO
+ooOO......ooOO
+oooO......ooOR
+OOOOO....OOORR
+ttttttttttttTT`,
+  void: `
+......l.......
+.....wll......
+.....wlL......
+....wwlLL..l..
+....wllLL.wlL.
+.l..wllLL.wlL.
+wlL.wllLLwllLL
+wlL.wllLLwllLL
+wlLLwllLLwllLL
+wlLLwllLLwllLd
+wlLLwllLLwlLLd
+.LLLLllLLLLLd.
+PPPPPPPPPPPPPP
+.VVVVVVVVVVVV.`,
+  base: `
+......pp......
+....pppPPP....
+ppppppppPPPPPP
+pwwwwwwwPPPPPV
+pwpppppwPPPPPV
+pwppppwwwPPPPV
+pwppppwwwPPPPV
+pwpppwwwwwPPPV
+.pwpppwwwPPPV.
+.pwpppwPwPPPV.
+..ppppPPPPPV..
+...pppPPPPV...
+....ppPPPV....
+......PV......`,
+  wilds: `
+......l.......
+.....llL......
+.....llL......
+....lllLL.....
+...lllLLLd....
+.....lLL......
+....lllLL.....
+...lllLLLd....
+..llllLLLLd...
+....llLLd.....
+...lllLLLd....
+..llllLLLLd...
+.lllllLLLLLd..
+......uU......`,
+};
+const spotKept = {};
+function spotIcon(id) {
+  const A = SPOT_ART[id]; if (!A) return '<i></i>';
+  if (spotKept[id]) return spotKept[id];
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 16;
+  const rows = A.trim().split('\n'), ink = (i, j) => SPOT_INK[(rows[j] || '')[i]];
+  for (let j = -1; j < 15; j++) for (let i = -1; i < 15; i++) {
+    const on = ink(i, j) || ((ink(i - 1, j) || ink(i + 1, j) || ink(i, j - 1) || ink(i, j + 1)) && SPOT_INK.k);
+    if (on) { x.fillStyle = on; x.fillRect(i + 1, j + 1, 1, 1); }
+  }
+  return spotKept[id] = `<img src="${c.toDataURL('image/png')}" alt="" draggable="false">`;
+}
 const travelBox = $('#travel'), whereBtn = $('#where');
 const travelWaits = ['#back', '#tops', '.purse-row', '#depts', '#kinTip', '#here', '#stage', '#pad', '#plates'].map($);
 let travelling = false, travelOff = 0, travelKeyed = false;
@@ -9787,7 +10192,7 @@ const spotsIn = (S) => [...LOTS, ...PLACES, SUNDIAL, SUGGEST_AT, COMMONS_AT].fil
 function travelRow(o, small, here, go, sect) {
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.className = sect ? 'tv tv-sect' : 'tv'; if (here) b.setAttribute('aria-current', 'location');
-  b.innerHTML = `<b>${esc(o.name)}</b><small>${here ? 'You’re here' : esc(small || '')}</small>`;
+  b.innerHTML = `${spotIcon(o.pic || o.id)}<b>${esc(o.name)}</b><small>${here ? 'You’re here' : esc(small || '')}</small>`;
   b.addEventListener('click', () => { buzz('select'); closeTravel(); go(); });
   li.append(b); return li;
 }
