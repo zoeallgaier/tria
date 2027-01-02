@@ -7925,6 +7925,7 @@ function drawTown() {
     for (const P of PLACES) shade(P.x, 2, P.W / 2 + 4, 4);
     lotsNow.forEach((l, li) => { if (SPR.towers[li]) shade(l.L.x, 2, towerW(l.L) / 2 + 2, 4); });
     shade(HANGAR.x, 1, HANGAR_W + 4, 3); shade(CTRL.x, 0, 24, 3); shade(SUNDIAL.x, 3, SUN_R, 4); shade(SUGGEST_AT.x, 5, 15, 2); shade(COMMONS_AT.x, 4, 42, 5);
+    if (cachesOut()) for (const c of CACHES) if (!c.lay) shade(c.x, c.d + 1, c.art[0][0].length / 2 + 1, 1);
     for (const M of [DECOR, WILD]) for (const [u, v, k] of M) { const P = PLANTS_O[k]; if (P && inX(u - v, P.r)) shade(u - v, (u + v) / 2, TREES.has(k) ? P.r * 0.62 : P.r * 0.7, TREES.has(k) ? 3 : 1); }
     if (inVoid) { ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#050305'; for (const k of VOID_KIT) if (k.kind !== 'shards' && VOIDSPR[k.kind]) shade(k.x, k.d + 1, VOID_MODELS[k.kind][1] * 0.86, 2);
       for (const b of VBOTS) { const [m, w] = BOT_LOOK[b.kind].sh; shade(voidX(b.x) + (b.dir < 0 ? -m : m), b.d, w, b.kind === 'mega' ? 4 : 2); } ctx.restore(); }
@@ -7981,7 +7982,7 @@ function drawTown() {
     if (inVoid) voidItems(add, vis);
     { const a = reduce ? 0.6 : t * 0.045, p = onSt(LAKE.x - 20 + Math.cos(a) * 62, LAKE.d + 2 + Math.sin(a) * 9), s = SPR.boat[reduce ? 0 : Math.floor(t * 1.4) % 2];
       if (s && seasonNow().ice < 0.3 && vis(p.u, p.v, s)) add({ kind: 'boat', s, u: p.u, v: p.v, bob: !reduce && Math.floor(t * 1.1) % 2, P: COMMONS_AT }); }
-    faunaItems(add, vis); coinItems(add, vis);
+    faunaItems(add, vis); coinItems(add, vis); cacheItems(add, vis);
     for (const w of walkers) {
       if ((w.intro && w.intro.age < 0) || !near(w.u, w.v)) continue;   // a newcomer still inside the portal, or far off
       const moving = w.intro ? !reduce : w.wait <= 0 && w.f < 1 && !reduce, stepN = w.intro ? w.introStep || 0 : w.f * w.len;
@@ -8017,7 +8018,7 @@ function drawTown() {
   kinCover(items, meIt);
   for (const it of items) { drawItem(it, L, beat, null, glowing); if (glowing) markFigure(it); }
   if (inVoid) drawVoid(glowing);
-  if (!shop) drawSkyBirds(L);
+  if (!shop) { drawSkyBirds(L); drawCacheBurst(glowing); }
   // the goal of a tap
   if (player.goal) { const c = scr(player.goal.u, player.goal.v), k = Math.floor(t * 6) % 2; ctx.fillStyle = '#00c9ce'; ctx.fillRect(c.x - 4 - 2 * k, c.y, 2, 1); ctx.fillRect(c.x + 3 + 2 * k, c.y, 2, 1); ctx.fillRect(c.x, c.y - 2 - k, 1, 1); ctx.fillRect(c.x, c.y + 2 + k, 1, 1); }
   if (figs.length) { rctx.globalCompositeOperation = 'source-in'; rctx.drawImage(off, 0, 0); rctx.globalCompositeOperation = 'source-over'; }
@@ -8110,6 +8111,7 @@ function drawItem(it, L, beat, glows, glowing) {
     if (s.glow) ctx.drawImage(s.glow, x, y);
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(h, 0, 0, h.width, h.height, c.x + (g.dx || 0) - 22, Math.round(cy) - 22, 44, 44); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
+  if (it.kind === 'cache') cacheGlint(it, glowing);
   if (it.kind === 'plane') jetLights(it.F, glowing);
   if (it.kind === 'tower') {
     // a storey is one home, so all its windows are theirs: who lives there, and whether their lights are on
@@ -9468,13 +9470,14 @@ function findTarget() {
   for (const k of VOID_KIT) if (k.P && k.d > -30) T.push({ ...onSt(k.x, 12), r: 24, lab: [k.x, k.d, VOID_MODELS[k.kind][3] + 3], name: k.P.name, verb: 'Look', go: () => showPlace(k.P) });
   const F = planeAt(t + PLANE_T0);
   if (F && F.parked) T.push({ ...onSt(F.x, 16), r: 50, z: 44, lab: [F.x, 0, 56], name: FLIGHT_AT.name, verb: 'Look', go: () => showPlace(FLIGHT_AT) });
+  if (cachesOut()) for (const c of CACHES) if (!cacheOpen(c)) T.push({ key: 'cache', ...onSt(c.x, Math.max(14, Math.min(WALK1 - 4, c.d))), r: 24, hid: 1, lab: [c.x, dOf(player), 54], name: c.name, verb: c.verb, go: () => openCache(c) });
   for (const w of walkers) T.push({ u: w.u, v: w.v, r: 30, lab: [xOf(w), dOf(w), 52], name: nameOf(w.r), verb: 'Say hi', w, go: () => sayHi(w) });
   let best = null, score = 1e9;
   const [fx, fy] = FACE_DIR[player.face] || [0, 0];
   for (const g of T) {
     const du = g.u - player.u, dv = g.v - player.v, d = hyp(du, dv);
     if (d > g.r) continue;
-    const s = d / g.r - (d > 1 ? (du * fx + dv * fy) / d * 0.25 : 0) - (g.w ? 0.1 : 0) - (g.mat && Math.abs(du - dv) < 14 && dOf(player) < 30 ? 0.7 : 0);      // on a door's mat, the button is the door's, whoever is passing
+    const s = d / g.r - (d > 1 ? (du * fx + dv * fy) / d * 0.25 : 0) - (g.w ? 0.1 : 0) - (g.hid ? 0.3 : 0) - (g.mat && Math.abs(du - dv) < 14 && dOf(player) < 30 ? 0.7 : 0);      // on a door's mat, the button is the door's, whoever is passing
     if (s < score) { score = s; best = g; }
   }
   return best;
@@ -9673,7 +9676,8 @@ function hitAt(x, y, only) {
     if (it.kind === 'mini') return () => sayHi(it.w);
     if (it.kind === 'sign') return () => walkTo(it.G);
     if (it.kind === 'good') return () => showGood(it.q);
-    if (it.kind === 'coin') return () => { closeCard(); player.goal = { ...onSt(it.c.x, it.c.d), run: Math.abs(it.c.x - xOf(player)) > 55 }; buzz('select'); };
+    if (it.kind === 'coin') return () => { closeCard(); player.goal = { ...onSt(it.coin.x, it.coin.d), run: Math.abs(it.coin.x - xOf(player)) > 55 }; buzz('select'); };
+    if (it.kind === 'cache') { if (cacheOpen(it.cache)) continue; return () => goCache(it.cache); }
     if (it.kind === 'kin') return () => tapKin(it.F);
     if (it.kind === 'tower') { if (only) continue; return tapTower; }   // (only right on it: a near miss is the paving at its foot)
     if (it.P) return () => showPlace(it.P);
@@ -9752,6 +9756,7 @@ function paintHere() {
       for (const P of [...PLACES, SUNDIAL, SUGGEST_AT, COMMONS_AT]) if (inS(P.x)) L.push([`${P.name}, ${P.small}`, () => { stand(P.x + (P.door || 0)); enter(P)(); }]);
     }
     if (!out.shop && COIN.on) for (const c of coinSpots()) if (c.S === out) L.push(['A coin on the street, walk to it', () => { closeCard(); player.goal = { ...onSt(c.x, c.d), run: true }; }]);
+    if (cachesOut()) for (const c of CACHES) if (sectAt(c.x) === out && !cacheOpen(c)) L.push([`Something hidden, ${c.name.toLowerCase()}`, () => goCache(c)]);
     for (const [kind, n] of ABOUT[out.id] || []) L.push([`Spot ${n}`, () => { spot(kind); $('#whereSay').textContent = `You spotted ${n}.`; }]);
     for (const G of SIGNS) if (G.S === out) L.push([`Walk ${G.dir > 0 ? 'right' : 'left'} to ${G.to.name}`, () => out.shop ? goDept(G.to) : walkTo(G)]);
   }
@@ -22376,7 +22381,7 @@ function coinsIn(m) {
   const C = m.coins && typeof m.coins === 'object' ? m.coins : null, set = (l) => new Set(Array.isArray(l) ? l.map(String) : []), was = COIN.on;
   if (!C) { if (m.coins === null) COIN.on = false; coinPaint(); return; }
   Object.assign(COIN, { on: true, n: Math.max(0, Math.round(+C.balance) || 0), have: set(C.have), been: set(C.been), found: set(C.found), street: set(C.street), day: String(C.day || ''), kept: C.kept === true });
-  COIN.spots = null;
+  COIN.spots = null; cachesIn();
   coinKeep(); coinPaint();
   if (!was && started) { setDock(); layout(); }
   // `news`: a friend joined with your invite, which outranks a new part of the city said in the same breath
@@ -22384,6 +22389,7 @@ function coinsIn(m) {
   if (+m.got > 0) {
     purseGot(+m.got);
     if (m.kind === 'place' && SECT[m.ref] && !(performance.now() - COIN.told < 5000)) toast(`${SECT[m.ref].name}, for the first time. ${coinWord(+m.got)}.`);
+    if (m.kind === 'place' && CACHE[m.ref]) cacheSaid(CACHE[m.ref], +m.got);
   }
 }
 // everything you had before coins is yours, told to the account once
@@ -22437,16 +22443,319 @@ function coinSpr() {
 }
 function coinItems(add, vis) {
   if (!COIN.on || !home || QUIET) return;
-  for (const c of coinSpots()) { const p = onSt(c.x, c.d), s = coinSpr(), z = reduce ? 4 : 4 + Math.round(Math.sin(t * 3 + c.n) * 1.5); if (vis(p.u, p.v, s, z)) add({ kind: 'coin', c, s, u: p.u, v: p.v, z }); }
+  for (const c of coinSpots()) { const p = onSt(c.x, c.d), s = coinSpr(), z = reduce ? 4 : 4 + Math.round(Math.sin(t * 3 + c.n) * 1.5); if (vis(p.u, p.v, s, z)) add({ kind: 'coin', coin: c, s, u: p.u, v: p.v, z }); }
 }
 function coinStep() {
   if (!COIN.on || !home || QUIET || !player || cardOpen) return;
   const x = xOf(player), d = dOf(player), S = sectAt(x); if (S.shop) return;
   if (!COIN.been.has(S.id) && $('#loading').classList.contains('gone')) { COIN.been.add(S.id); earn('place', S.id); }
+  stepCacheTo();
   for (const c of coinSpots()) if (Math.abs(c.x - x) < 11 && Math.abs(c.d - d) < 11) {
     COIN.street.add(String(c.n)); COIN.spots = COIN.spots.filter(q => q !== c); hereWas = null; buzz('place'); emote(player.act, 'sparkle', 1.1); earn('street', c.n); break;
   }
 }
+
+/* ════ THE CACHES (2027-01-02) ════════════════════════════════════════════════════════════════════════════════════
+   Zoe: "put hidden coins or caches across mini city. keep it triastyle and beautiful". Nine, one in each part of the city and
+   one in the Wilds, each got up as a thing that belongs where it is. THE TELL is the same on all nine: Tria's three dots
+   on it somewhere, small, and a glint off it every few seconds. Walk by and the button opens it, or tap it and you go over.
+   - ONCE EACH, FOR GOOD, as a new part of the city is, and kept the same way: a `place` in the ledger by its `ref`, so
+     there was no SQL to run. coins.sql takes 24 places a person; the sections and these leave five, so COUNT before adding.
+   - OPEN IT STAYS OPEN, and empty, where you left it. Nothing fills up again and nothing says how many are left: the last
+     one says it is the last, and that is all.
+   - With no coins (`COIN.on` false), and in the pictures of the city elsewhere (QUIET), there are none.
+   `art` is [shut, open], a letter a pixel (CACHE_INK, then its own `ink`); G and y are the gold inside, dark once it is
+   taken, H and Y what is heaped over the rim, gone. `d` under WALK0 is against the buildings, over WALK1 on the near side. `lay`: flat in the ground, under everyone */
+const CACHE_INK = { G: '#f2c230', y: '#ffe58a', H: '#f2c230', Y: '#ffe58a', k: '#14282b', t: '#00c9ce', T: '#00979b', w: '#ffffff', W: '#d5e0e2', v: '#a9babd' };
+const CACHES = [
+  { ref: 'cacheshore', at: ['shore', 236, 20], name: 'A bottle in the sand', found: 'a bottle in the sand', verb: 'Open', ink: { g: '#4fb39a', l: '#a6e4d2', n: '#f6ecd2', c: '#b07a48', s: '#e6d5ae', S: '#cdb98c' }, art: [[
+    '..............cc.',
+    '............ggccc',
+    '....gggggggglggc.',
+    '..gglwwwllllgg...',
+    '.glwnnnnnnnlg....',
+    '.glnnntnnnnlg....',
+    '.glnntntnnllg....',
+    '.sgllnnnllggss...',
+    'sSssggggggssSsss.'], [
+    '.............gg..',
+    '............gkkg.',
+    '....gggggggglkg..',
+    '..gglwwwllllgg...',
+    '.glwkkkkkGklg....',
+    '.glkGGyGGGGlg....',
+    '.glGGGGyGGllg.cc.',
+    '.sgllGGGllggscccs',
+    'sSssggggggssSsss.']] },
+  { ref: 'cachesquare', at: ['square', 640, 66], name: 'A loose stone', found: 'what was under a loose stone', verb: 'Lift', lay: 1, ink: { p: '#e6eef0', P: '#f4f9fa', j: '#93a6ab', J: '#b7c6ca', m: '#6fae3c', M: '#4e8a2c', d: '#4a3826', D: '#2c2118' }, art: null },
+  { ref: 'cacherow', at: ['row', 541, 5], name: 'A pot of paint', found: 'a pot of paint', verb: 'Open', ink: { h: '#7d8c90', m: '#eef4f5', r: '#ff7f6a', R: '#d9533f' }, art: [[
+    '....hhhhh....',
+    '..hh.....hh..',
+    '.h.........h.',
+    '.h.........h.',
+    '.h.........h.',
+    '.mmmmmmmmmmm.',
+    'mWWWWWWWWWWWv',
+    '.rrrrwwwwwWv.',
+    '.rrrrwwtwwWv.',
+    '.rrRwwtwtwWv.',
+    '.wrwwwwwwwWv.',
+    '.wrwwwwwwwWv.',
+    '.wwwwwwwwwWv.',
+    '..WWWWWWWvv..'], [
+    '....YHHY.........',
+    '..HHHYHHHH.......',
+    '.mGyGGGGyGm......',
+    'mkkGGkGGkkkv.....',
+    '.rrrrwwwwwWv.....',
+    '.rrrrwwtwwWv.....',
+    '.rrRwwtwtwWv.....',
+    '.wrwwwwwwwWv.mm..',
+    '.wrwwwwwwwWvmWWm.',
+    '.wwwwwwwwwWvWrrWv',
+    '..WWWWWWWvv..vvv.']] },
+  { ref: 'cachemain', at: ['main', 590, 6], name: 'A hollow book', found: 'a hollow book', verb: 'Open', ink: { b: '#24305a', B: '#3a4b86', r: '#e0604c', R: '#b8402f', p: '#f6ecd2', P: '#d8c8a0', a: '#e0b040' }, art: [[
+    '..TTTTTTTTTTTT...',
+    '.TttwttttttttTT..',
+    '.TtwtwtttttttpP..',
+    '..TTTTTTTTTTTT...',
+    '.rrrrrrrrrrrrrr..',
+    'rrarrrrrrrrarpP..',
+    '.RRRRRRRRRRRRRR..',
+    '..bbbbbbbbbbbbbbb',
+    '.bBBaaaaaaaBBBpPP',
+    '.bBBBBBBBBBBBBpPP',
+    '..bbbbbbbbbbbbbbb'], [
+    '.TTT...HYH.......',
+    '.TwtT.HHYHH......',
+    '.twtwTppppppppp..',
+    '.TtttTpkGGyGGkp..',
+    '.TttttpkGyGGGkpT.',
+    '..TTTTPPPPPPPPPT.',
+    '.rrrrrrrrrrrrrr..',
+    'rrarrrrrrrrarpP..',
+    '.RRRRRRRRRRRRRR..',
+    '..bbbbbbbbbbbbbbb',
+    '.bBBaaaaaaaBBBpPP',
+    '.bBBBBBBBBBBBBpPP',
+    '..bbbbbbbbbbbbbbb']] },
+  { ref: 'cachemarket', at: ['market', 303, 6], name: 'A crate of oranges', found: 'a crate of oranges', verb: 'Open', ink: { o: '#ff9a3c', O: '#e0742a', l: '#ffc27a', e: '#4e9a3a', c: '#c89a62', C: '#9a6c3c', d: '#e0b880' }, art: [[
+    '.....ooe....oo.....',
+    '...eoloo.ooelooo...',
+    '..oooooOoloooooOo..',
+    '.olooOOooooOolooooO',
+    'dcccccccccccccccccC',
+    'cdddddddddddddddddC',
+    'CCCCCCCCCCCCCCCCCCC',
+    'dcccccccctccccccccC',
+    'cdddddddtdtdddddddC',
+    'CCCCCCCCCCCCCCCCCCC',
+    'dcccccccccccccccccC',
+    'cdddddddddddddddddC'], [
+    '.....YHH....HY.......',
+    '...HHHYHHHYHHHH......',
+    '..oHYHHHHHHHYHHoo....',
+    '.olokGGyGGGkkolooO...',
+    'dcccccccccccccccccC..',
+    'cdddddddddddddddddC..',
+    'CCCCCCCCCCCCCCCCCCC..',
+    'dcccccccctccccccccC..',
+    'cdddddddtdtdddddddC..',
+    'CCCCCCCCCCCCCCCCCCCoe',
+    'dccccccccccccccccColo',
+    'cddddddddddddddddCoOO']] },
+  { ref: 'cachecommons', at: ['commons', 352, 98], name: 'A picnic basket', found: 'a picnic basket', verb: 'Open', ink: { b: '#d09a58', B: '#a8713a', l: '#e8bf84', r: '#e8503f', R: '#ffffff', h: '#8a5a30' }, art: [[
+    '......hhhhhh......',
+    '....hh......hh....',
+    '...h..........h...',
+    '..h............h..',
+    '..h............h..',
+    '.llllllllllllllll.',
+    'lbbbbbbbbbbbbbbbbB',
+    '.RrRrRrRRRrRrRrRB.',
+    '.rRrRbbbbbbbrRrRB.',
+    '.bRrblbltlblbRrlB.',
+    '.lbBlbbtltblblBbB.',
+    '.bBlbBlbBlbBlbBlB.',
+    '.lblBblBblBblBblB.',
+    '..BBBBBBBBBBBBBB..'], [
+    '.llllllllllllllll.',
+    '.lbBlbBlbBlbBlbBB.',
+    '.lBlbBlbBlbBlbBlB.',
+    '.lllllllllllllllB.',
+    '.hkkGGyGGGGyGGkkh.',
+    '.hkGyGGGyGGGGyGkh.',
+    '.RrRrRGGGGGrRrRrB.',
+    '.rRrRbbbbbbbrRrRB.',
+    '.bRrblbltlblbRrlB.',
+    '.lbBlbbtltblblBbB.',
+    '.bBlbBlbBlbBlbBlB.',
+    '.lblBblBblBblBblB.',
+    '..BBBBBBBBBBBBBB..']] },
+  { ref: 'cacheairfield', at: ['airfield', 572, 5], name: 'A lost suitcase', found: 'a lost suitcase', verb: 'Open', ink: { s: '#3b6fd8', S: '#2a52a8', l: '#7ba2f0', b: '#8a5a34', B: '#b57c48', m: '#e8c060', o: '#ff7f6a', h: '#2b2f38' }, art: [[
+    '......hhhhhh......',
+    '......h....h......',
+    '.llbBlllllllllbBl.',
+    'lssbBsssssssssbBsS',
+    'lssbBssswwwsssbBsS',
+    'lssmmsswwtwwssmmsS',
+    'lssbBsswtwtwssbBsS',
+    'lssbBssswwwsssbBsS',
+    'loobBsssssssssbBsS',
+    'loobBsssssssssbBsS',
+    'lssbBsssssssssbBsS',
+    '.SSbBSSSSSSSSSbBS.'], [
+    '.llbBlllllllllbBl.',
+    'lSSbBSSSSSSSSSbBSS',
+    'lSSbBSSwwwSSSSbBSS',
+    'lSSbBSwwtwwSSSbBSS',
+    'lSSbBSwtwtwSSSbBSS',
+    'lSSbBSSwwwSSSSbBSS',
+    '.hhhhhhhhhhhhhhhh.',
+    'skkGGyGGGGGyGGGkkS',
+    'skGGGGGyGGGGGyGGkS',
+    'lssssssmmmmsssssSS',
+    'loobBsssssssssbBsS',
+    'loobBsssssssssbBsS',
+    '.SSbBSSSSSSSSSbBS.']] },
+  { ref: 'cachewilds', at: ['wilds', 262, 98], name: 'A stack of stones', found: 'what was under a stack of stones', verb: 'Look', ink: { a: '#b9b2a6', A: '#8d867c', b: '#d8d2c6', c: '#a06a50', C: '#7a4c3a', d: '#c48a6c', e: '#8a979c', E: '#66747a', f: '#b3c0c4', m: '#6fae3c' }, art: [[
+    '......bba.......',
+    '.....baaaA......',
+    '......AAA.......',
+    '....fffeee......',
+    '...feeeeeeE.....',
+    '....EEEEEE......',
+    '...ddddcccc.....',
+    '..dcccwcccccC...',
+    '..ccdwcwccccC...',
+    '...CCCCCCCCC....',
+    '.bbbbaaaaaaaaa..',
+    'bbaaaaaaaaaaaaA.',
+    'mAaaaaaaaaaaaAAm',
+    '.mmAAAAAAAAAAmm.'], [
+    '......YHY..............',
+    '....HHYHHYH............',
+    '...HHHHHHHHH...........',
+    '.bbkGGyGGyGkaa..fee.bb.',
+    'bbaakGGGGGkkaaA.eeEbaaA',
+    'mAaaakkkkkaaaAAmdccccAA',
+    '.maaaaaaaaaaaAm.dcwcccC',
+    '.mmAAAAAAAAAAmm.cwcwcC.']] },
+  { ref: 'cachevoid', at: ['void', 548, 98], name: 'A supply crate', found: 'a supply crate', verb: 'Open', ink: { s: '#6e6258', S: '#4a4039', l: '#8f8274', d: '#2e2723', p: '#9a6cff', P: '#cbb2ff' }, art: [[
+    '.llllllllllllllll.',
+    'lsssssssssssssssSS',
+    'lssssssssssssssSSS',
+    'SSSSSSSpPPpSSSSSSS',
+    'dddddddpPPpddddddd',
+    'lsssssssdddsssssSS',
+    'lSssssssdtdssssSsS',
+    'lSsssssdtdtdsssSsS',
+    'lSsssssdddddsssSsS',
+    'SSSSSSSSSSSSSSSSSS',
+    '.dd............dd.'], [
+    '.llllllllllllllll.',
+    'lSSSSSSSSSSSSSSSSS',
+    'lSddddddddddddddSS',
+    'lSddddddddddddddSS',
+    'SkkGGyGGGGGyGGGkkS',
+    'SkGGGGGyGGGGGyGGkS',
+    'dddddddpPPpddddddd',
+    'lsssssssdddsssssSS',
+    'lSssssssdtdssssSsS',
+    'lSsssssdtdtdsssSsS',
+    'lSsssssdddddsssSsS',
+    'SSSSSSSSSSSSSSSSSS',
+    '.dd............dd.']] },
+];
+CACHES.forEach((c, i) => Object.assign(c, { i, spr: [], t0: -99, mine: false, wait: 0 }, spotted(...c.at)));
+const CACHE = Object.fromEntries(CACHES.map(c => [c.ref, c]));
+const cachesOut = () => COIN.on && !!home && !QUIET && scene === 'city' && !inShop();
+const cacheOpen = (c) => c.mine || COIN.been.has(c.ref);
+const CACHE_FULL = 1.5;                                    // how long its gold is there to see, opened, in seconds
+// one of them as it is now: 0 shut, 1 open with the gold in it, 2 open and empty
+const cacheNow = (c) => !cacheOpen(c) ? 0 : t - c.t0 < CACHE_FULL ? 1 : 2;
+function cacheSpr(c, st) {
+  if (c.spr[st]) return c.spr[st];
+  if (c.lay) return (c.spr[st] = stoneSpr(c.ink, st));
+  const A = c.art[st ? 1 : 0], w = A[0].length;
+  const s = flatSpr(w, A.length, (x, y) => {
+    const ch = A[y][x]; if (ch === '.') return null;
+    const gold = 'GyHY'.includes(ch); if (gold && st === 2) return ch === 'H' || ch === 'Y' ? null : CACHE_INK.k;
+    const hex = c.ink[ch] || CACHE_INK[ch]; return gold || (ch === 't' && !st) ? [hex] : hex;      // (its dots and its gold shine after dark)
+  });
+  s.ax = (c.art[0][0].length + 2) >> 1;                     // (what is set down beside it is off to its right: it never shifts as it opens)
+  return (c.spr[st] = s);
+}
+// the square's: one of its own flags, its joints a little wide and mossy, and lifted, the flag slid off over the next one
+function stoneSpr(I, st) {
+  const face = (x, y) => x < 0 || y < 0 || x > 30 || y > 14 ? null : x === 0 || y === 0 || x === 30 || y === 14 ? (hash(x, y, 77) > 0.72 ? (x + y) % 3 ? I.m : I.M : I.j) : x === 1 || y === 1 ? I.P :
+    [[15, 5], [12, 9], [18, 9]].some(([a, b]) => x >= a && x < a + 2 && y >= b && y < b + 2) ? [CACHE_INK.t] : x === 29 || y === 13 ? I.J : I.p;
+  const W = 67, s = flatSpr(W, 15, (x, y) => {
+    if (!st) return face(x - 18, y);
+    const on = face(x - 36, y); if (on) return Array.isArray(on) ? on[0] : on;
+    const hx = x - 18; if (hx < 0 || hx > 17) return null;
+    if (hx === 0 || y === 0 || y === 14) return hash(hx, y, 77) > 0.72 ? I.m : I.j;
+    if (y < 4) return y < 3 ? I.d : I.D;
+    const heap = hyp((hx - 9) / 7.5, (y - 10) / 4.6) < 1;
+    return heap && st === 1 ? [hash(hx, y, 78) > 0.72 ? CACHE_INK.y : hash(hx, y, 79) > 0.86 ? GOLD[2] : CACHE_INK.G] : hx > 15 ? I.D : heap ? I.D : mix(I.D, I.d, 0.35);
+  }, null);
+  return s;
+}
+function cacheItems(add, vis) {
+  if (!cachesOut()) return;
+  for (const c of CACHES) { const s = cacheSpr(c, cacheNow(c)); if (vis(c.u, c.v, s)) add({ kind: 'cache', cache: c, s, u: c.u, v: c.v, lay: c.lay }); }
+}
+// (an item's own `c` is where it lands on the screen, so which cache it is goes by `cache`)
+// the glint: a four pointed star off its top corner, half a second in every five, each on its own beat
+function cacheGlint(it, glowing) {
+  const c = it.cache; if (cacheOpen(c)) return;
+  const q = reduce ? 0.25 : mod(t + c.i * 1.9, 5); if (q > 0.55) return;
+  const r = q < 0.12 || q > 0.43 ? 1 : 2, x = c.lay ? it.c.x + 9 : it.x + Math.round(it.s.width * 0.72), y = c.lay ? it.c.y - 11 : it.y + 4;
+  for (const g of glowing ? [ctx, gctx] : [ctx]) { g.fillStyle = CACHE_INK.y; g.fillRect(x - r, y, r * 2 + 1, 1); g.fillRect(x, y - r, 1, r * 2 + 1); g.fillStyle = '#ffffff'; g.fillRect(x, y, 1, 1); }
+}
+// just opened: six coins up out of it in a fan, over everything, and a ring of gold at the top of it
+function drawCacheBurst(glowing) {
+  for (const c of CACHES) {
+    const age = t - c.t0; if (age > 1.5 || !cacheOpen(c)) continue;
+    const at = scrS(c.x - (c.lay ? 9 : 0), c.d, 10);
+    if (!reduce) for (let k = 0; k < 6; k++) {
+      const q = (age - (Math.abs(k - 2.5) - 0.5) * 0.06) / 0.95; if (q <= 0 || q >= 1) continue;
+      // (a fan, the middle two highest: up, over and back down)
+      coinSpr(); const s = COIN_SPR[(Math.floor(age * 12) + k) % 6], off = k - 2.5, x = at.x + Math.round(off * 10 * q), y = at.y - Math.round((46 - Math.abs(off) * 8) * Math.sin(Math.PI * Math.min(1, q * 0.86)));
+      for (const [g, face] of glowing ? [[ctx, s], [gctx, s.glow]] : [[ctx, s]]) { g.globalAlpha = q > 0.75 ? (1 - q) * 4 : 1; g.drawImage(face, x - s.ax, y - s.ay); g.globalAlpha = 1; }
+    }
+    if (age > 0.35 || reduce) drawSparkles(ctx, at.x, at.y - 30, Math.max(0, age - 0.35), 1.15, GOLD[0]);
+  }
+}
+const cacheReach = (c) => player && Math.abs(c.x - xOf(player)) < 30 && Math.abs(c.d - dOf(player)) < 24;
+// tapped, or asked for by VoiceOver: over to one side of it, never in front of it, and open it
+let cacheTo = null;
+function goCache(c) {
+  closeCard(); if (cacheOpen(c)) return;
+  if (cacheReach(c)) return openCache(c);
+  buzz('select');
+  player.goal = { ...onSt(c.x + (xOf(player) < c.x ? -22 : 22), Math.max(WALK0 + 6, Math.min(WALK1 - 4, c.d))), run: Math.abs(c.x - xOf(player)) > 55 };
+  cacheTo = { c, goal: player.goal };
+}
+// there, or off somewhere else instead
+function stepCacheTo() {
+  if (!cacheTo || player.goal === cacheTo.goal) return;
+  const c = cacheTo.c, d = input.dir(); cacheTo = null;
+  if (!player.goal && !d.x && !d.y && cacheReach(c)) openCache(c);
+}
+function openCache(c) {
+  if (!cachesOut() || cacheOpen(c)) return;
+  c.mine = true; c.t0 = t; cacheTo = null; COIN.been.add(c.ref); hereWas = null; paintHere();
+  player.goal = null; player.face = c.d > dOf(player) + 6 ? 'down' : c.d < 10 ? 'up' : xOf(player) < c.x ? 'right' : 'left';
+  buzz('place'); waveOf(player.act, 1.1, true); emote(player.act, 'sparkle', 1.6, 1.1);      // (the bubble once the coins are down)
+  // not a word back: it shuts again and keeps, so nothing is ever opened for nothing
+  c.wait = setTimeout(() => { c.wait = 0; c.mine = false; c.t0 = -99; COIN.been.delete(c.ref); hereWas = null; paintHere(); frame.dirty = true; toast('Couldn’t reach Tria. It will keep till you try again.'); }, 12000);
+  earn('place', c.ref);
+}
+// Tria's answer: any of them it has down as found is settled
+function cachesIn() { for (const c of CACHES) if (c.wait && COIN.been.has(c.ref)) { clearTimeout(c.wait); c.wait = 0; } }
+// (said once its coins are down: on a phone the words stand where the near side's are)
+const cacheSaid = (c, got) => setTimeout(() => toast(`${CACHES.every(q => COIN.been.has(q.ref)) ? `You found ${c.found}, the last one in the city.` : `You found ${c.found}.`} ${coinWord(got)}.`), reduce ? 0 : 1100);
 
 /* —— A TAP ANSWERS: whatever was tapped in a maker, or up in the bar, springs (`.pop`, in the styles). A pick paints its
    pane again, so it is the picture that took its place that does it —— */
@@ -22819,7 +23128,7 @@ wxStart();
 requestAnimationFrame(frame);
 }
 if (DEV) window.TC = {
-  COIN, priceOf, billOf, homeKeys, miniKeys, kinKeys, coinSpots, coinsIn, KIN_PRICE, WEAR_PRICE, FREE_GOODS, optName, kmSet,
+  CACHES, openCache, goCache, findTarget, tap, scrS, PXnow: () => PX, COIN, priceOf, billOf, homeKeys, miniKeys, kinKeys, coinSpots, coinsIn, KIN_PRICE, WEAR_PRICE, FREE_GOODS, optName, kmSet,
   IN, goInside, inGeo, rideTo, homesIn, yFor, scene: () => scene, GOODS, LOOKS_IN, dealRoom, cleanRoom, packRoom, HX, openHomeMaker, hmPick, hmAct, hmGo, resettle, drawFrame: () => draw(), LIVES, USES, GOODS, drawHome, liveLayer, newItem, hmStage, roomOf, canvasOf, moveYard, furnOf: (k, hue) => pieceSpr(newItem(k), hue), step: stepInside, sayHiHome, askHome, callOn, treatSpr, TREAT_ART, hello: (h) => { HELLOS.splice(0, HELLOS.length, h, h); lastHello = ''; }, inMe: () => inMe, kinMouth, noseOf,
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
   residents: () => residents, me: () => me, showResident, closeCard, HERE, hereIn,

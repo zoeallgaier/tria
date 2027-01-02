@@ -225,6 +225,8 @@ The bullets below are what to know before you open it.
 
 - **The city is live** (2027-01-02, `hereBeat`, `im_here`, `HERE`, `here-now.sql`, `Store.hereMissing`): a mutual friend is out on the street while
   on Tria, lights on is within the hour. Strangers walk too, on or not, to be met; **never say a stranger is on**. Only who, never when or what.
+- **Nine hidden caches** (2027-01-02, `CACHES`, `openCache`): one in each part of the city and the Wilds, 10 coins, once, no SQL (each is a `place` in the ledger).
+  Tria's three dots and a glint are the only tell. Never say how many are left, never change a `ref`.
 - **The audit's rules** (2027-01-02): no answer is never "no home" or "no coins" (`due`, `coinsMissing`), nothing changes while a buy is on its way
   (`payHolds`), a new place wants a `lab` and a new animal its line in `ABOUT`. One sheet or tip at a time.
 - **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, eight sections (no Farms, no Red Rocks since 2027-01-02); walking off a

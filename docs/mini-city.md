@@ -42,6 +42,38 @@ Checked: the SQL in a real Postgres (a one way add, a stranger, a block, anon), 
 coming and going, Reduce Motion, and the whole app signed in against a pretend Supabase. **The SQL is run** (2027-01-02, on the live database). **Not tried: two real phones.**
 Not built: two people seeing each other where they really stand.
 
+## The caches: coins hidden about the city (2027-01-02)
+
+Zoe: "put hidden coins or caches across mini city. keep it triastyle and beautiful" (`CACHES`, `openCache`, THE CACHES in the code).
+Nine, one in each part of the city and one in the Wilds, 10 coins each, each got up as a thing that belongs where it is:
+
+| Where | What it is |
+| --- | --- |
+| The Shore | a bottle in the sand |
+| Town Square | a loose stone, one of the square's own flags, past Mini Heights |
+| Gallery Row | a pot of paint, between the Cinema and the Record Store |
+| Main Street | a hollow book, top of a stack by the Library |
+| The Market | a crate of oranges, between the two stores |
+| The Commons | a picnic basket, on the near lawn |
+| The Airfield | a lost suitcase, past the airport |
+| The Wilds | a stack of stones, on the near side |
+| The Void | a supply crate, on the near side |
+
+- **The tell is the same on all nine**: Tria's three dots somewhere on it, small (they shine after dark), and a glint every five
+  seconds. Nothing else gives one away: no tip, no list, no arrow, and not in the places list. **A new cache wears the dots.**
+- **The button opens it** (Open, Lift, Look), or a tap, and you walk over to one side of it and it opens (`goCache`). Six coins go up in a fan, its
+  gold shows a second and a half, and it stays open and empty there for good.
+- **Once each, never filled again, and nobody is told how many are left** (no COUNT). The last one says it is the last.
+- **No SQL**: each is a `place` in the ledger by its `ref` (`cacheshore` and so on), the kind a new part of the city is, so it pays what a
+  section pays. `coins.sql` takes 24 places a person. The eight sections, the two taken out and these nine leave five: **count before adding one**, and
+  never change a `ref`, or it pays again.
+- **No answer from Tria in twelve seconds and it shuts again** and says so, so nothing is opened for nothing.
+- Art is letters in `art`, [shut, open]: G and y are gold inside (dark once taken), H and Y gold over the rim (gone).
+- **A tap on a street coin walks you to it again**: the coin's own place was written over by where it is on the screen.
+
+Checked headless in WebKit at 390 wide: a real finger on all nine from either side, the button, day and night, Reduce Motion,
+VoiceOver's buttons, and a stand-in Tria that answers and one that doesn't. **Not checked**: the real account end to end.
+
 ## The audit, 2027-01-02: looks, coins, play, and how it sits in Tria
 
 Zoe: "do a full design and uxui audit followed by a coin audit and game mechanic audit followed by an integration audit ...
@@ -296,7 +328,7 @@ to encourage users. this is a priority." This replaces "no prices, no coins" eve
   words). Bringing a friend is worth the most by a long way: 150 when they join, 100 more with their first post, and they get 100.
   Then a new friend 20 (each of you), a post 10 (three a day), the daily 10 on top, comments 3 (five a day), a vote or a plan
   answered 2, a chat 2 (three people a day), opening Tria 5, a CyberDefense run 5. In the city: a section walked to for the first time 10,
-  an animal found 15, and six coins on the street a day at 2 (`coinSpots`, `street`).
+  an animal found 15, nine hidden caches 10 each, once (The caches, above), and six coins on the street a day at 2 (`coinSpots`, `street`).
 - **What pays nothing, on purpose**: likes, being liked or commented on (a popularity score), a bare repost, coming back days in a
   row. No streaks, nothing runs out, a day off costs nothing, and **coins are never sold for money**.
 - **Try everything, pay at Done** (`billOf`, `pay`). Nothing is locked or grey. A tile wears its price until it is yours, and Done says what

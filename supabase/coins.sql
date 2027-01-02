@@ -332,7 +332,7 @@ $$;
 -- The three only the game can see. A part of the city and an animal pay once
 -- each, by name, up to 24 and 40 in a lifetime. Not off a list of their names:
 -- the city grows a section or an animal without this file knowing (The Void did,
--- the day this was written), and the cap is what a made up name is worth. The
+-- the day this was written, and its nine hidden caches are places too), and the cap is what a made up name is worth. The
 -- street's are numbered by the day.
 create or replace function public.city_coins(p_kind text, p_ref text)
 returns jsonb
