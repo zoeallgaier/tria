@@ -253,6 +253,7 @@ The bullets below are what to know before you open it.
 - **The way out is the lobby**, or Go outside at your own door (2027-01-01, `takeOutside`). Citizens over the city (everyone), residents inside (the homes lived in).
 - **The name plates** (2027-01-01) (`drawInside`, `paintPlates`) are the tower's only. A profile's pinned home (`?home`, `ONEHOME`) is just the apartment, no plate.
 - **What moves in a home** (2027-01-01) is a row in `LIVES`, painted over the kept picture (`liveLayer`), never baked in; the makers' moves are `HM_FX` and `.pop`. None under Reduce Motion.
+- **Everything in a home is used** (2027-01-01): a seat is a row in `SITS`, what a Mini does `USES` and `HOW`, a Kin `KIN_USES` and `KIN_HOW`; **a new thing wants its row**. Before you move a Mini yourself, `A.using = null` (they hop down).
 - **You go in** (2027-01-01, `callOn`, `IN.call`): a hi, a pet, a treat or Play in a friend's home and your Mini walks in from the lift and does it, then goes back. It never holds you up; none under
   Reduce Motion. `sheetTop` and `.sheet-scrim--neighbour .sheet`'s height are kept equal by hand.
 - **Saying hi opens a sheet with two tabs** (2027-01-01, `openNeighbourSheet`): their posts and your messages, swiped or tapped, the message bar only on the second. A sheet that `holds` lets menus open over it.

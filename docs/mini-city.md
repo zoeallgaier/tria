@@ -31,6 +31,47 @@ homes, and the pixels of 40, the same before and after). What to know:
 - **A pinned home is a little taller than a home**, and the top row of it goes on up to fill. Over a balcony that is the
   slab (`H.cap`), never what hangs there.
 - In `LIVES`, `P(x, z, w, h)` hangs DOWN from `z`: an outline is one up and two longer, not one down.
+- **Used like everything else** (the next section's tables): a dozen seats in `SITS`, the cedar tub and the tank pool soaked in (`steep`,
+  `dip`, `HOW.soak` with their own rims), everything that grows out there watered, and a Kin at the fountain, the grasses and the stumps.
+
+## Everything in a home is used, and stirs (2027-01-01)
+
+Zoe: "add microanimations for everything, especially kin using kin stuff and minis using their stuff". Before this a Mini
+stood in front of a dozen things with a bubble over them. Now everything is used, or stirs, or both; only a window has
+nothing of its own, and the live sky goes by in it. What to know:
+
+- **Three tables, and a thing gets a row in one of them.** `SITS` is a seat: how high it is and where along it somebody fits
+  (a number faces you, `[x, 'right']` is side on). `USES` is what a Mini does with a thing, `[face, dx, bubble, how]`, its
+  `how` one of `HOW` (33 of them: sit, rock, sway, soak, row, ride, climb, lift, dance, sing, strum, throw, putt, pot, water,
+  sip, read, fetch, preen and so on). `KIN_USES` is where a Kin goes and what it does there, one of `KIN_HOW`. And a row in
+  `LIVES` for what the thing itself does. A seat with no row is never sat in, so **a new chair wants its line in `SITS`**.
+- **A `HOW` is a few lines**: given a moment, it says the pose, what is in their hands (`PROPS`), and how far up and across.
+  The new pose is `sit` (and `sit+out`, legs along it), in `miniPixels`.
+- **Who is ON a thing is lifted to it with a hop; who is IN a thing has its front laid over them again** (`frontOf`, cut from
+  the home's own picture by `keep`): the tub's side, a bed's bolster, a hut's wall, the tunnel's cloth. Nothing is drawn twice.
+- **A Mini tries everything**: the picker leaves out what they did lately (`A.past`), and only lights it up if it can be got to.
+  Only what stands behind the line they walk, and every seat. To move them yourself take them off it first: `A.go = A.using =
+  null` and they hop down by themselves (`A.on` runs to 0), `leaveUse(A)` and they are down at once.
+- **When you go in** (`aimCall`, below): they get down and come to meet you. For a hi their Kin stays at what it is doing; come to
+  see the Kin, and it hops down to you (`F.use.call`). Lights off, it is petted where it lies, and one woken for a treat or
+  Play takes itself back to bed (`A.slept`). Nobody starts on anything new while you are there.
+- **Fairness**: somebody in a wheelchair pulls up BESIDE a seat, gets in the tub, lifts, sings and plays everything; they are
+  not sent to climb, ride, row or into the booth (`NO_CHAIR`). The guess never decides it, their own Mini does.
+- **A Kin's things are all real places now**: asleep in any bed, up on the bunks, the tree and the shelves, peeking out of a
+  house, through the tunnel with the cloth rising over it, running in the wheel, splashing, scratching, at the bowls and the
+  fountain, batting yarn and balls, flat out on a rug, and **up on the sofa beside its Mini**. What doesn't fit is stood by
+  (`by`), a big Kin is not sent up a small perch, and the float ones come down (`F.sink`, with the floor rule below it).
+  **Still nothing to fill, count or keep up: a Kin needs nothing.** It is never told to; it just likes them.
+- **A mirror has you in it** (`P.glass`), the fridge and the wardrobe open when you go to them, a bookshelf gives up a book, the
+  jukebox lights, the gong shivers, the printer prints. In `LIVES`: `P.on` is the seconds since somebody began with it (0 for
+  nobody), `P.kin` the same for a Kin, `P.dark`, and `P.gleam(T, every)`, a light that crosses it once, for a thing with
+  nothing to move. `winks` places its eyes by the picture's own pixels: read them off it, never by eye.
+- **At the Furniture Store** (`liveGood`) what you are near stirs, and what you stop at does what it does.
+- **What it costs**: nobody is drawn twice and no home is made again for it. A frame with every home on screen repainting went
+  from 3.5 to 5.7 ms in WebKit. Under Reduce Motion nobody goes anywhere and nothing stirs; asleep in the dark, a Mini is in
+  bed and its Kin in its own.
+- The marimba's mallets and the printer's print are the moving part and not in the picture when it lives (`less: 1`, `LESS`).
+
 
 ## Going in: a hi and a treat in someone else's home (2027-01-01)
 
