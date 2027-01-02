@@ -4,6 +4,20 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The order, and no italics (2027-01-02)
+
+Zoe's order, west to east: the Shore, Town Square, Gallery Row, Main Street, the Market, the Commons, the Void, the Wilds, then
+the Airfield, which she chose to keep at the end. The Square is **Town Square** on screen since (`square` in code).
+
+- **The list is the street**: its order is `SECTIONS`, so one never changes without the other.
+- **The sea shows behind the first two sections** (`SECTIONS[1].x1`), till the hills close it off, so Town Square's west end
+  looks out on it. The firs behind the Wilds stop where the Airfield starts, and what the seasons call wild goes by a section's
+  `kind`, never its place in the row. The birds' ways over the country end at the Wilds, as before.
+- Kept spots have a new number again (`triacity.pos4`, the card's `flat: 3`).
+- **Nothing in Mini City is italic** (Zoe: "non italics for menu and minis and eveerything"): names, cards, the list, the
+  plates, the makers and tips are the same serif upright. So are Tria's sheet titles (`.sheet-title`) everywhere and the name
+  on a neighbour's sheet (`.nb-name`). Her pick: the rest of Tria keeps its italics.
+
 ## No jelly on the makers' switch (2027-01-02)
 
 Zoe: "no jelly animations on the mini city switcher". The icon you land on in Mini | Kin | Home no longer hops and squashes
@@ -11,8 +25,7 @@ Zoe: "no jelly animations on the mini city switcher". The icon you land on in Mi
 
 ## No Farms, no Red Rocks (2027-01-02)
 
-Zoe: "remove the farms and redrocks from mini city". The street is nine sections: the Shore, the Airfield, Gallery Row, the
-Square, Main Street, the Market, the Commons, the Void, the Wilds. The park walks straight into the Void.
+Zoe: "remove the farms and redrocks from mini city". The street is nine sections (their order is above). The park walks straight into the Void.
 
 - **Gone with them**: the farmbots, the fields, the orchard and solar glass, the arch and its hoodoos, the `mesa` ramp, the
   mesas and the butte far behind. All in git before this date. A tree kind nobody plants (`fruit`, `juniper`) is kept in
@@ -20,7 +33,7 @@ Square, Main Street, the Market, the Commons, the Void, the Wilds. The park walk
 - **The hawk circles over the Wilds now.** It lived only over the Red Rocks, and it is a charm and coins, so **an animal always
   needs somewhere to be found.** The starlings' and geese's ways are shorter, at the speed they flew before.
 - **Coins**: what someone was paid for walking into the two is still theirs. Nothing in `coins.sql` names a section.
-- **Everything past the Commons moved west**, so a kept spot has a new number (`triacity.pos3`, the card's `flat: 2`): change
+- **Everything past the Commons moved west**, so a kept spot has a new number (`triacity.pos`, the card's `flat`): change
   them whenever a section comes, goes or changes width.
 
 ## Full width, and drag and drop (2027-01-01)
@@ -149,11 +162,10 @@ of all the locations all clean", a clean hierarchy.
   end of the row. Where you are wears your band and says You're here, and the list opens scrolled to it.
 - **It is read off `SECTIONS`, `PLACES`, `LOTS` and the three spots as it opens** (`spotsIn`): a new section or place is in it
   by itself, so never write one in by hand. A place by its section's own name (the Commons) is that section's row.
-- **Every row has a glyph** (2027-01-02, `SPOT_ICO`, `spotIcon`, Zoe: "use tria branded icons", "with proper design and
-  heiratchy"): Tria's line glyphs on the 24 grid, as the makers' tabs are, by a section's or place's id (`pic` on the sundial
-  and the suggestion box, which have none). Two weights: a section's is 24 in the row's ink, a place's 20 in `--muted`, standing
-  under the first letter of its section's name (set in less on the narrowest phones). A new section or place wants its line in
-  `SPOT_ICO`; without one its row only keeps the space. Pixel pictures were drawn first and taken back the same day.
+- **A section has a glyph, a place has none** (2027-01-02, `SPOT_ICO`, `spotIcon`, Zoe: "use tria branded icons", then "No
+  emojies for recondary places"): Tria's line glyphs on the 24 grid, as the makers' tabs are, by a section's id. The Shore is a
+  beach umbrella, Town Square is Mini Heights, the Void is a bot. A place's name stands under the first letter of its
+  section's. A new section wants its line in `SPOT_ICO`; without one its row only keeps the space.
 - **A tap sets you down there** (`travelTo`, `setDown`): at a place's door, its button lit to go in, or in the middle of a
   section, your Kin beside you, one place fading into the next. It works from inside Mini Heights and the store too, where
   your own row only puts the list away. It never opens a place for you: you land outside.
@@ -406,7 +418,7 @@ the isometric town, THE GRID and the walks below**; the buildings, the trees, th
 models, seen straight on.
 
 **The street.** The city is one long street, seen from the front, in nine sections (`SECTIONS`), west to east: the Shore,
-the Airfield, Gallery Row, the Square, Main Street, the Market, the Commons, the Void, the Wilds. You
+Town Square, Gallery Row, Main Street, the Market, the Commons, the Void, the Wilds, the Airfield. You
 walk left and right along it and a little up and down (`WALK0` to `WALK1`, the doors to the kerb). Walk off a side of the
 screen and the camera slides over to the next one (`CROSS`, 0.55s, a cut under Reduce Motion) while your Mini walks on
 in. Nothing loads in between. A signpost at each end names what is next (`SIGNS`); tapping it walks you there. The bar
@@ -484,7 +496,7 @@ dock or a maker's foot drops VoiceOver to the top of the page.
 Zoe: "I want a much prettier design for the name and apt labels below on both the card and the actual mini city". The
 slab under each home (`SLAB`, 18 art pixels, was 15) is a beam in a breath of its person's colour, a lit top edge and a
 shaded foot, slate after dark. At its end a round porch lamp, lit and haloed while they are in, grey when they aren't.
-The name is Tria's serif italic (`--font-title`), the room a small enamel plaque in their colour. `drawInside` paints
+The name is Tria's serif (`--font-title`, upright since 2027-01-02), the room a small enamel plaque in their colour. `drawInside` paints
 the beam and the lamp; `paintPlates` sets the type, sized by the art (`--u`, one art pixel; `--c`, their colour). A
 pinned home on a profile had one too, until Zoe took it off the same day ("remove this on profiles, just the apt is
 enough").

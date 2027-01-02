@@ -4264,9 +4264,9 @@ img[src*="/avatar-"][src$=".png"],
   margin: 0;
   padding: 0 1.5rem 8px;
   text-align: center;
-  /* A sheet's name is a title, so it takes the serif (Zoe, 2026-10-23). */
+  /* A sheet's name is a title, so it takes the serif (Zoe, 2026-10-23),
+     upright since 2027-01-02 (Zoe: "non italics for menu and minis"). */
   font-family: var(--font-title);
-  font-style: italic;
   font-size: 1.4rem;
   font-weight: 400;
   line-height: 1.15;
@@ -10811,7 +10811,7 @@ html[data-chrome="native"] .nb-head { --nb-up: max(0px, var(--native-postbar-lif
 .nb-mini-px.is-waving { animation: nb-wave 1.9s 0.4s step-end; }
 .nb-name {
   display: flex; align-items: center;
-  font-family: var(--font-title); font-style: italic; font-size: 1.5rem; line-height: 1.15;
+  font-family: var(--font-title); font-size: 1.5rem; line-height: 1.15;
   color: var(--text);
 }
 .nb-name > span, .nb-handle, .nb-bio { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

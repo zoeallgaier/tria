@@ -26,7 +26,7 @@ try {
    function and placement". The city itself is pixel art, as the Mini Games are; everything laid over it
    is Tria's: the bar's blur and hairline with a glass back disc and a centred title, THE BUTTON at its
    two weights (a commit wears the band, every other button is quiet glass), a glass card with the
-   serif's italic title, Tria's ink toast, and the maker set out as Edit profile is. Tria teal (#00c9ce
+   serif's title (upright, nothing in the city is italic since 2027-01-02), Tria's ink toast, and the maker set out as Edit profile is. Tria teal (#00c9ce
    to #00cc9e) is still the city's livery in the art; the chrome wears YOUR band, as Tria does. */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -90,7 +90,7 @@ html.live body > :not(#live){display:none!important}
 .crumb-back:active{transform:scale(.9);background:color-mix(in srgb,var(--text) 13%,transparent)}
 .crumb-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .app > .bar .bar-mid{min-width:0;align-items:flex-start;text-align:left;gap:0}
-.app > .bar .bar-title{font:italic 400 1.42rem/1.05 var(--font-title,'Instrument Serif',Georgia,serif);letter-spacing:.005em}
+.app > .bar .bar-title{font:400 1.42rem/1.05 var(--font-title,'Instrument Serif',Georgia,serif);letter-spacing:.005em}
 @media (max-width:360px){.crumb{gap:7px}.app > .bar .bar-title{font-size:1.16rem}}
 @media (max-width:340px){.app > .bar .bar-title{font-size:1rem}}
 .app > .bar .bar-stats{gap:0;max-width:100%;justify-content:flex-start;line-height:1.3;font-size:.76rem}
@@ -131,17 +131,14 @@ html.live body > :not(#live){display:none!important}
 .tv{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;width:calc(100% - 12px);min-height:44px;margin:0 6px;padding:0 14px;border:0;border-radius:16px;background:none;text-align:left;cursor:pointer;
   font-weight:400;font-size:1rem;line-height:1.2}
 .tv b{flex:none;font-weight:inherit}
-/* its glyph (`spotIcon`), in two weights as the names are: a section's at full size in the row's ink, a place's smaller and let
-   down to the muted ink, standing under the first letter of its section's name, so the eye runs down the sections first */
+/* a section's glyph (`spotIcon`). A place under it has none, its name standing under the first letter of its section's */
 .tv svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.travel ul ul .tv svg{width:20px;height:20px;stroke-width:1.9;color:var(--muted)}
-.travel ul ul .tv[aria-current] svg{color:var(--text)}
 .tv small{flex:1 1 0;min-width:0;text-align:right;font-weight:300;font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tv-sect{font:italic 400 1.36rem/1.1 var(--font-title);letter-spacing:.005em}
+.tv-sect{font:400 1.36rem/1.1 var(--font-title);letter-spacing:.005em}
 .tv-sect small{font:300 .82rem/1.2 var(--font-body);letter-spacing:0}
 .travel ul ul .tv{padding-left:50px;gap:11px}
 @media (max-width:384px){.tv{gap:10px;padding:0 12px}.travel ul ul .tv{padding-left:46px;gap:8px}}
-@media (max-width:340px){.tv{gap:8px;padding:0 8px}.travel ul ul .tv{padding-left:24px;gap:7px}.tv small{font-size:.76rem}}
+@media (max-width:340px){.tv{gap:8px;padding:0 8px}.travel ul ul .tv{padding-left:40px;gap:7px}.tv small{font-size:.76rem}}
 .tv:active{background:color-mix(in srgb,var(--text) 8%,transparent)}
 /* where you are: the band washed under it, and said */
 .tv[aria-current]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--pill-band);opacity:var(--pill-wash)}
@@ -164,7 +161,7 @@ html.live body > :not(#live){display:none!important}
 
 .stage{flex:1 1 auto;min-height:0;position:relative}
 
-/* A CARD: what you tapped, floating over the city, the serif's italic name, a line, its door */
+/* A CARD: what you tapped, floating over the city, its name in the serif, a line, its door */
 /* it sits over the pad, never on it (Zoe, 2026-12-03: "all info above buttons") */
 .card{position:absolute;left:14px;right:14px;bottom:10px;max-width:520px;margin-inline:auto;z-index:2;pointer-events:auto;display:flex;align-items:center;gap:12px;
   padding:14px 10px 14px 18px;border-radius:var(--radius-soft);
@@ -173,7 +170,7 @@ html.live body > :not(#live){display:none!important}
   background:var(--surface);border:var(--glass-edge);box-shadow:0 10px 34px rgba(0,0,0,.18);
   animation:rise var(--dur-quick) var(--ease) both}
 .card-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-.card-nm{margin:0;font:italic 400 1.45rem/1.15 var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-nm{margin:0;font:400 1.45rem/1.15 var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card-nm small{font:300 .8rem/1 var(--font-body);font-style:normal;color:var(--muted);margin-left:8px}
 /* a long name gives way, never the small line after it (it was cut to "..") */
 .card-nm:has(> span){display:flex;align-items:baseline}
@@ -308,7 +305,7 @@ html.live body > :not(#live){display:none!important}
 /* focus you can see over the city, from a keyboard (a finger never draws it) */
 .app :is(.crumb-back,.top-b,.pill,.act,.disc,.kc-pic,.tip-x):focus-visible{outline:2px solid var(--text);outline-offset:2px}
 .plate[hidden]{display:none}
-.plate b{min-width:0;padding-right:.12em;font:italic 400 clamp(1rem,calc(var(--u,1.3px)*13),1.5rem)/1.25 var(--font-title);letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate b{min-width:0;font:400 clamp(1rem,calc(var(--u,1.3px)*13),1.5rem)/1.25 var(--font-title);letter-spacing:.005em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plate span{flex:none;display:grid;place-items:center;height:calc(var(--u,1.3px)*11.5);padding:0 .6em;border-radius:99px;font-size:clamp(.66rem,calc(var(--u,1.3px)*8),.84rem);font-weight:700;letter-spacing:.015em;
   background:color-mix(in srgb,var(--c,#86949a) 16%,#fff);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#86949a) 55%,transparent)}
 .plates.dark .plate span{background:color-mix(in srgb,var(--c,#86949a) 26%,#14212a)}
@@ -380,7 +377,7 @@ html.live body > :not(#live){display:none!important}
 .tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tab[aria-selected="true"]{color:var(--text)}
 .tab[aria-selected="true"]::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:min(100%,56px);transform:translateX(-50%);z-index:-1;border-radius:999px;background:var(--pill-band);opacity:var(--pill-wash)}
-.mk-name{margin:0;font:italic 400 1.4rem/1.1 var(--font-title)}
+.mk-name{margin:0;font:400 1.4rem/1.1 var(--font-title)}
 .mk-hint{margin:0;font-size:.9rem;color:var(--muted);text-align:center}
 /* THE PARTS: one quiet chip a part, the one you're on washed in your band. A sideways strip (the options under it
    are too, since 2026-12-20), and it sits on no scroll, so a vertical swipe on it has nothing to lose; its far
@@ -450,7 +447,7 @@ html.live body > :not(#live){display:none!important}
   animation:ask-up .34s cubic-bezier(0.2,0.9,0.25,1) both}
 @keyframes ask-up{from{transform:translateY(calc(100% + 24px))}}
 .ask-grab{display:block;width:36px;height:5px;margin:0 auto 10px;border-radius:3px;background:color-mix(in srgb,var(--text) 20%,transparent)}
-.ask-title{margin:0;padding:0 1.5rem 8px;text-align:center;font:italic 400 1.4rem/1.15 var(--font-title);color:var(--text)}
+.ask-title{margin:0;padding:0 1.5rem 8px;text-align:center;font:400 1.4rem/1.15 var(--font-title);color:var(--text)}
 .ask-row{display:flex;align-items:center;gap:.95rem;width:100%;min-height:52px;padding:.8rem 1.4rem;border:0;background:none;color:var(--text);font:400 1.02rem/1.2 var(--font-body);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ask-row:active{background:color-mix(in srgb,var(--text) 8%,transparent)}
 .ask-ico{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -510,7 +507,7 @@ html.live body > :not(#live){display:none!important}
 .km-nm{border:0;background:transparent;color:inherit;padding:2px 10px;border-radius:10px;cursor:text}
 .km-nm:active{background:color-mix(in srgb,var(--text) 6%,transparent)}
 .km-nm-in{width:min(16ch,80vw);margin:0;padding:2px 10px;border:0;border-radius:10px;text-align:center;color:var(--text);
-  background:color-mix(in srgb,var(--text) 6%,transparent);font:italic 400 max(16px,1.4rem)/1.1 var(--font-title)}
+  background:color-mix(in srgb,var(--text) 6%,transparent);font:400 max(16px,1.4rem)/1.1 var(--font-title)}
 .km-nm-in:focus{outline:2px solid color-mix(in srgb,var(--heart) 60%,transparent);outline-offset:1px}
 .km-ideas.on-stage{flex-wrap:wrap;justify-content:center;overflow:visible;-webkit-mask:none;mask:none;padding:6px 14px 0}
 .km-ideas.on-stage > *:last-child{margin-right:0}
@@ -782,7 +779,7 @@ html.live body > :not(#live){display:none!important}
   content:"";position:absolute;inset:-2px;pointer-events:none;background:color-mix(in srgb,var(--heart) 85%,transparent);
   -webkit-mask:var(--tip-dots) 0 0/100% 100% no-repeat;mask:var(--tip-dots) 0 0/100% 100% no-repeat}
 .tip.is-leaving{opacity:0}
-.tip-kicker{display:flex;align-items:center;gap:.45rem;margin:0 2rem 0 0;font:italic 400 1.22rem/1.15 var(--font-title);color:var(--mention-ink,var(--heart))}
+.tip-kicker{display:flex;align-items:center;gap:.45rem;margin:0 2rem 0 0;font:400 1.22rem/1.15 var(--font-title);color:var(--mention-ink,var(--heart))}
 .tip svg{width:17px;height:17px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tip-kicker svg{color:var(--heart)}
 .tip-text{margin:0 .5rem 0 0;text-wrap:pretty;font-size:.92rem;line-height:1.42;color:var(--text)}
@@ -4799,8 +4796,8 @@ function roomModel(u, v, z) {
    one to the other: u = d + x/2, v = d − x/2, so `scr` is a flat picture with no change, and a step, a Kin's trail, a
    tap and every distance mean what they did.
    WHAT STANDS WHERE, west to east, each section its own ground (`kind`) and its own country behind it:
-     the sea, then the airfield, the town (the Square in the middle of it, where you live), the park, the Void
-     with the Base in it, and the wilds. (The Farms and the Red Rocks were between the park and the Void until 2027-01-02,
+     the sea, then the town (Town Square first, where you live), the park, the Void with the Base in it, the wilds,
+     and the airfield at the end (Zoe's order, 2027-01-02). (The Farms and the Red Rocks were between the park and the Void until 2027-01-02,
      Zoe: "remove the farms and redrocks from mini city") —— */
 const onSt = (x, d) => ({ u: d + x / 2, v: d - x / 2 });
 const xOf = (o) => o.u - o.v, dOf = (o) => (o.u + o.v) / 2;
@@ -4808,14 +4805,14 @@ const WALK0 = 8, WALK1 = 84;                                       // the strip 
 // `back`: how far up the screen its ground runs behind the street, before the trees and the hills
 const SECTIONS = [
   { id: 'shore', name: 'The Shore', sign: 'SHORE', kind: 'sand', w: 640, back: 16 },
-  { id: 'airfield', name: 'The Airfield', sign: 'AIRFIELD', kind: 'apron', w: 1080, back: 40 },
+  { id: 'square', name: 'Town Square', sign: 'TOWN SQUARE', kind: 'plaza', w: 1070, back: 16 },
   { id: 'row', name: 'Gallery Row', sign: 'GALLERY ROW', kind: 'street', w: 840, back: 16 },
-  { id: 'square', name: 'The Square', sign: 'SQUARE', kind: 'plaza', w: 1070, back: 16 },
   { id: 'main', name: 'Main Street', sign: 'MAIN STREET', kind: 'street', w: 670, back: 16 },
   { id: 'market', name: 'The Market', sign: 'MARKET', kind: 'street', w: 640, back: 16 },
   { id: 'commons', name: 'The Commons', sign: 'COMMONS', kind: 'park', w: 780, back: 88 },
   { id: 'void', name: 'The Void', sign: 'VOID', kind: 'void', w: 952, back: 44 },
   { id: 'wilds', name: 'The Wilds', sign: 'WILDS', kind: 'wild', w: 1000, back: 90 },
+  { id: 'airfield', name: 'The Airfield', sign: 'AIRFIELD', kind: 'apron', w: 1080, back: 40 },
 ];
 { let x = 0; SECTIONS.forEach((S, i) => { S.i = i; S.x0 = x; x += S.w; S.x1 = x; }); }
 const SECT = Object.fromEntries(SECTIONS.map(S => [S.id, S])), WORLD_X = SECTIONS[SECTIONS.length - 1].x1;
@@ -4866,9 +4863,9 @@ const DOORS = [...LOTS.map(L => ({ x: L.x, w: 22 })), ...PLACES.map(P => ({ x: P
 const spotted = (id, x, d, more) => ({ ...more, x: inS(id, x), d, ...onSt(inS(id, x), d) });
 const COMMONS_AT = spotted('commons', 600, 2, { name: 'The Commons', small: 'Activities', sub: 'The town park. See what people are planning and join in.',
   go: [['activities', 'See activities']], ink: '#3f8a2e' });
-const SUNDIAL = spotted('square', 790, 2, { pic: 'sundial', name: 'The Sundial', small: 'Today’s daily', sub: 'Answer today’s question.',
+const SUNDIAL = spotted('square', 790, 2, { name: 'The Sundial', small: 'Today’s daily', sub: 'Answer today’s question.',
   go: [['daily', 'Today’s daily']], ink: '#c99a2e' });
-const SUGGEST_AT = spotted('square', 846, 2, { pic: 'suggest', name: 'The Suggestion Box', small: 'Suggest a daily', sub: 'Ask something everyone could answer.',
+const SUGGEST_AT = spotted('square', 846, 2, { name: 'The Suggestion Box', small: 'Suggest a daily', sub: 'Ask something everyone could answer.',
   go: [['suggest', 'Suggest a daily']] });
 const FLIGHT_AT = { name: 'The Sunbird', small: 'A solar plane', sub: 'It flies in and out all day. Place takes are in the airport.', go: [['places', 'See places']] };
 const MEADOW_AT = { name: 'The Wind Turbines', small: 'Out on the airfield', sub: 'They power Mini City, along with the sun.' };
@@ -4950,7 +4947,7 @@ function groundAt(x, d) {
     return e < 1.2 ? GC.teal : e < 2.4 ? '#e6f7f5' : mod(x - D.x + 40, 4) < 1 ? '#cfe8e6' : '#e6f4f2';
   }
   const k = kindAt(x, d);
-  // the town is one street from Gallery Row to the Market, its square paved across
+  // the town is one street from Town Square to the Market, the square paved across
   if (k === 'street' || k === 'plaza') {
     if (d < 0) return meadow(x, d, h, '#68ae38', GC.grass);
     if (d >= 92) return d < 94 ? GC.kerbLit : d < 95 ? GC.kerb : verge(x, d, 95);
@@ -6892,8 +6889,8 @@ function spot(kind) {
 // over everything, high up: A FLOCK of starlings crossing the woods now and then, A HAWK (a red-tail) soaring over
 // the wilds (over the Red Rocks until 2027-01-02), and a V of CANADA GEESE going over, high, every few minutes
 // (each across its own stretch of the street, `a` to `b`, `z` up)
-const FLOCKS = [{ a: SECT.commons.x0 - 60, b: SECT.commons.x1 + 60, z: 190, per: 70, go: 17, n: 7 }, { a: SECT.wilds.x1, b: SECT.wilds.x0 - 60, z: 210, per: 85, go: 15, n: 6 }, { a: SECT.market.x1, b: SECT.row.x0, z: 236, per: 110, go: 60, n: 6 }];
-const GEESE = [{ a: WORLD_X, b: SECT.main.x0, per: 170, go: 82, n: 9, z: 226, off: 0 }, { a: SECT.commons.x0, b: WORLD_X, per: 150, go: 54, n: 7, z: 240, off: 95 }];
+const FLOCKS = [{ a: SECT.commons.x0 - 60, b: SECT.commons.x1 + 60, z: 190, per: 70, go: 17, n: 7 }, { a: SECT.wilds.x1, b: SECT.wilds.x0 - 60, z: 210, per: 85, go: 15, n: 6 }, { a: SECT.market.x1, b: SECT.square.x0, z: 236, per: 110, go: 60, n: 6 }];
+const GEESE = [{ a: SECT.wilds.x1, b: SECT.main.x0, per: 170, go: 82, n: 9, z: 226, off: 0 }, { a: SECT.commons.x0, b: SECT.wilds.x1, per: 150, go: 54, n: 7, z: 240, off: 95 }];
 function drawSkyBirds(L) {
   if (!flying(L)) return;
   const on = (c, m) => c.x > -m && c.x < BW + m && c.y > -m && c.y < BH + m;
@@ -6938,7 +6935,7 @@ function groundTile(l, tx, ty) {
     const g = c.getContext('2d'), im = g.createImageData(GT, GT), D = im.data, X0 = tx * GT, Y0 = GTOP + ty * GT;
     for (let x = 0; x < GT; x++) {
       const X = X0 + x + 0.5; if (X < 0 || X >= WORLD_X) continue;
-      const back = Y0 < 0 ? -backAt(X) : 0, wild = sectAt(X).i > SECT.commons.i || X < SECT.shore.x1;
+      const back = Y0 < 0 ? -backAt(X) : 0, wild = ['sand', 'void', 'wild'].includes(sectAt(X).kind);
       for (let y = 0; y < GT; y++) {
         const d = Y0 + y + 0.5; if (d < back) continue;
         const hex = seasonGround(groundAt(X, d), X, d, wild), rgb = tileCol[hex] || (tileCol[hex] = hexRgb(hex)), k = (y * GT + x) * 4, e = d - back < 1 && Y0 < 0 ? 1.1 : 1;
@@ -6969,7 +6966,7 @@ function farTile(l, tx) {
   const c = document.createElement('canvas'), H = FAR[l].h, S = seasonNow(), day = (hex) => greenOf(hex, true); c.width = GT; c.height = H;
   const g = c.getContext('2d'), put = (x, y, hex, n = 1) => { g.fillStyle = hex; g.fillRect(x, y, 1, n); };
   for (let x = 0; x < GT; x++) {
-    const lx = tx * GT + x, X = farX(l, lx), dark = smooth(SECT.void.x0 - 110, SECT.void.x0 + 60, X) * (1 - smooth(SECT.void.x1 - 60, SECT.void.x1 + 110, X)) > 0.3 + hash(Math.floor(lx / 3), 7, 824) * 0.4, wild = smooth(SECT.wilds.x0 - 60, SECT.wilds.x0 + 240, X);
+    const lx = tx * GT + x, X = farX(l, lx), dark = smooth(SECT.void.x0 - 110, SECT.void.x0 + 60, X) * (1 - smooth(SECT.void.x1 - 60, SECT.void.x1 + 110, X)) > 0.3 + hash(Math.floor(lx / 3), 7, 824) * 0.4, wild = smooth(SECT.wilds.x0 - 60, SECT.wilds.x0 + 240, X) * (1 - smooth(SECT.wilds.x1 - 60, SECT.wilds.x1 + 160, X));
     if (l === 1) {
       // the Wasatch: long ridges, lit on one side, snow on top as the year has it
       const land = smooth(-500, 1500, X); if (land < 0.02) continue;
@@ -7044,14 +7041,14 @@ function drawGround(L, sea) {
 // where there is a door and every so often between; closer together in town, where more people are
 const NODES = [], EDGES = [];
 {
-  const xs = [], inTown = (x) => x > SECT.row.x0 && x < SECT.market.x1;
+  const xs = [], inTown = (x) => x > SECT.square.x0 && x < SECT.market.x1;
   for (let x = 40; x < WORLD_X - 30; x += inTown(x) ? 74 : 118) xs.push(x);
   const lane = (d) => xs.map((x, k) => { NODES.push(onSt(x, d + (hash(k, d, 841) - 0.5) * 10)); EDGES.push([]); return NODES.length - 1; });
   const join = (a, b) => { EDGES[a].push(b); EDGES[b].push(a); }, A = lane(26), B = lane(62);
   for (let k = 0; k < xs.length; k++) { if (k) { join(A[k - 1], A[k]); join(B[k - 1], B[k]); } if (k % 2 === 0) join(A[k], B[k]); }
   for (const D of DOORS) { NODES.push(onSt(D.x, 13)); EDGES.push([]); let b = A[0]; for (const n of A) if (Math.abs(xOf(NODES[n]) - D.x) < Math.abs(xOf(NODES[b]) - D.x)) b = n; join(NODES.length - 1, b); }
 }
-const TOWN_NODES = NODES.map((n, i) => i).filter(i => { const s = sectAt(xOf(NODES[i])); return s.i >= SECT.row.i && s.i <= SECT.commons.i; });
+const TOWN_NODES = NODES.map((n, i) => i).filter(i => { const s = sectAt(xOf(NODES[i])); return s.i >= SECT.square.i && s.i <= SECT.commons.i; });
 let walkers = [];
 /* MOVING IN (2026-12-03, Zoe's pick off the Mii Channel's list): someone this phone hasn't seen in the city
    before walks out of Mini Heights' portal the first time it does, a sparkle at the door, a wave and a little
@@ -7285,10 +7282,10 @@ function stepWalkers(dt) {
 /* ════ YOU, OUT IN THE CITY: your Mini, walked with the pad (or the arrow keys, or a tap on the ground), running
    while B is held. It stands where you left it when you come back from a place in Tria —— */
 let player = null;
-const POS_KEY = 'triacity.pos3';           // (a place on the street; a new number whenever its sections move)
+const POS_KEY = 'triacity.pos4';           // (a place on the street; a new number whenever its sections move)
 function placePlayer() {
   let at = null;
-  try { const p = JSON.parse((WATCH ? localStorage.getItem(watchKey()) : sessionStorage.getItem(POS_KEY)) || 'null'); if (p && isFinite(p.u) && isFinite(p.v) && (!WATCH || p.flat === 2) && !blocked(p.u, p.v)) at = p; } catch { /* fresh */ }
+  try { const p = JSON.parse((WATCH ? localStorage.getItem(watchKey()) : sessionStorage.getItem(POS_KEY)) || 'null'); if (p && isFinite(p.u) && isFinite(p.v) && (!WATCH || p.flat === 3) && !blocked(p.u, p.v)) at = p; } catch { /* fresh */ }
   if (!at) {
     const L = lotsNow[0] && residents.some(r => r.id === me.id) ? lotsNow[0].L : null;   // the tower's door, before you have moved in too
     at = { ...onSt((L || LOTS[0]).x, 26), face: 'down' };
@@ -7309,7 +7306,7 @@ const watchKey = () => 'triacity.watch.' + me.id;   // (Tria reads its `still`, 
 function keepWatch() {
   if (!WATCH || !player || !BW || !$('#loading').classList.contains('gone')) return;
   const A = player.auto || {};
-  try { localStorage.setItem(watchKey(), JSON.stringify({ flat: 2, u: Math.round(player.u), v: Math.round(player.v), face: player.face, to: A.to, from: A.from, kin: myKinF ? { id: myKinF.id, u: Math.round(myKinF.u), v: Math.round(myKinF.v), face: myKinF.face } : undefined, w: BW * PX, h: BH * PX, at: Date.now(), still: cv.toDataURL() })); } catch { /* full */ }
+  try { localStorage.setItem(watchKey(), JSON.stringify({ flat: 3, u: Math.round(player.u), v: Math.round(player.v), face: player.face, to: A.to, from: A.from, kin: myKinF ? { id: myKinF.id, u: Math.round(myKinF.u), v: Math.round(myKinF.v), face: myKinF.face } : undefined, w: BW * PX, h: BH * PX, at: Date.now(), still: cv.toDataURL() })); } catch { /* full */ }
 }
 const keepPos = () => { if (player && !WATCH) try { sessionStorage.setItem(POS_KEY, JSON.stringify({ u: Math.round(player.u), v: Math.round(player.v), face: player.face })); } catch { /* private */ } };
 const WALK = 66, RUN = 150;
@@ -7534,7 +7531,7 @@ const scr = (u, v, z = 0) => ({ x: Math.round(u - v - cam.x), y: Math.round((u +
 const unscr = (x, y) => { const X = x + cam.x, Y = y + cam.y; return { u: Y + X / 2, v: Y - X / 2 }; };
 
 /* THE FLIGHTS: in and out on the wall clock, a two and a half minute round. Parked on the runway past the terminal, the
-   Sunbird rolls east, lifts its nose, leaves the ground, folds its gear and climbs away behind the town; then the next
+   Sunbird rolls east, lifts its nose, leaves the ground, folds its gear and climbs away out past the end of the street; then the next
    comes back out of the east, nose up and gear down, settles onto the runway, rolls up to the stand and turns round. Each
    step names its pose (JET_POSES). `?dev&plane=<second>` holds the round at that second, for a look */
 const PLANE_T0 = (Date.now() / 1000) % 1e5;
@@ -7763,7 +7760,7 @@ function drawTown() {
   // THE GROUND LAYER, washed by the hour: the far country, the sea where there is one, then the street
   SPOTS.length = 0;
   ctx = octx; octx.clearRect(0, 0, BW, BH);
-  if (shop) drawShop(L); else drawGround(L, cx < SECT.airfield.x1 ? () => {
+  if (shop) drawShop(L); else drawGround(L, cx < SECTIONS[1].x1 ? () => {
     drawSea(hz, L); drawHaze(hz, L);
     drawPodsGulls(L);
   } : null);
@@ -9598,34 +9595,20 @@ function paintHere() {
    each what stands in it, read off SECTIONS and PLACES as it opens, so a new one of either is in it by itself. A tap sets you
    down there: at a place's door (the button goes in), or in the middle of a section. A place by its section's own name (the
    Commons) is that section's row. It is a list, never a map: that was built and taken out */
-/* THE PLACES' GLYPHS (2027-01-02, Zoe: "use tria branded icons"): one each, by a section's or a place's id, Tria's line glyphs as
-   the makers' tabs are (TAB_ICO): a 24 grid, one line, round ends, in the row's own ink, nothing filled. Each is the one thing
-   you would know the place by. Pixel pictures were drawn first and taken back the same day. A new place wants its line here:
-   with none its row only keeps the space */
+/* THE SECTIONS' GLYPHS (2027-01-02, Zoe: "use tria branded icons"): one each, by a section's id, Tria's line glyphs as the
+   makers' tabs are (TAB_ICO): a 24 grid, one line, round ends, in the row's own ink, nothing filled. The Shore is a beach
+   umbrella, Town Square is Mini Heights, the Void is a bot. The places under them have none (Zoe, the same day). A new
+   section wants its line here: with none its row only keeps the space */
 const SPOT_ICO = {
-  shore: '<path d="M3.5 12a8.5 8.5 0 0 1 17 0ZM12 3.500V2.500M12 12v8M8.500 12c0-4 1.300-7 3.500-8.500 2.200 1.500 3.500 4.500 3.500 8.500M5 20.500h14"/>',
-  airfield: '<path d="M6 5.500h12l-1.800 6H7.800ZM12 5.500v-3M9.500 11.500v9M14.500 11.500v9M6 20.500h12M9.500 16h5"/>',
-  airport: '<path d="M12 2.800c-1 0-1.700 1-1.700 2.400v4L3.200 13.600v2l7.100-2v4.200L8 19.600v1.600l4-1.100 4 1.100v-1.600l-2.300-1.800v-4.200l7.100 2v-2l-7.100-4.400v-4c0-1.400-.7-2.400-1.700-2.400Z"/>',
+  shore: '<path d="M4.200 12.800A8.300 8.300 0 0 1 19 6.200ZM11.600 9.500l4.600 11M9.200 10.600c-1-3.400-.6-6 1.200-7.400 2.500.1 4.400 1.900 5.200 4.500M10.400 3.200l-.5-1.100M3.500 20.500h17"/>',
+  square: '<rect x="6" y="3" width="12" height="17.500" rx="1.800"/><path d="M10 7v.01M14 7v.01M10 10.500v.01M14 10.500v.01M10 14v.01M14 14v.01M10.300 20.500V17.500h3.400v3M3.500 20.500h17"/>',
   row: '<path d="M12 3.500a8.500 8.500 0 1 0 0 17c1.500 0 2.100-1 1.800-2.200-.4-1.700.5-2.900 2.200-2.900h1.700c1.700 0 2.800-1.300 2.800-3.400 0-4.700-3.800-8.500-8.500-8.500Z"/><path d="M7.600 12.500v.01M9.300 8.300v.01M13.700 7.300v.01M17 10.300v.01"/>',
-  gallery: '<rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="8.500" cy="9.300" r="1.500"/><path d="m4 17 4.600-4 3 2.600 4-4.100 4.700 4.500"/>',
-  cinema: '<path d="M4 10.500h16v7.500a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4 10.500l-.6-3.200 15.700-3.300.6 3.200ZM8.300 6.300l2.200 2.800M13.300 5.200l2.200 2.800"/>',
-  records: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="2.800"/><path d="M12 12v.01M6.500 12A5.500 5.500 0 0 1 12 6.500M17.500 12a5.500 5.500 0 0 1-5.500 5.500"/>',
-  square: '<path d="M9 3.500h6l1.200 6H7.800ZM12 9.500v11M8.500 20.500h7M9.500 13h5"/>',
-  cafe: '<path d="M4.500 9.500h12v5.500a4.500 4.500 0 0 1-4.500 4.500H9A4.500 4.500 0 0 1 4.500 15ZM16.500 11h1.200a2.500 2.500 0 0 1 0 5h-1.300M8.500 3.500v2.500M12.500 3.500v2.500"/>',
-  tower: '<rect x="6" y="3" width="12" height="17.500" rx="1.800"/><path d="M10 7v.01M14 7v.01M10 10.500v.01M14 10.500v.01M10 14v.01M14 14v.01M10.300 20.500V17.500h3.400v3M3.500 20.500h17"/>',
-  sundial: '<circle cx="12" cy="12" r="8.500"/><path d="M8.500 15.500 14.500 7v8.500ZM12 3.500v1.500M20.500 12H19M5 12H3.500M12 20.500V19"/>',
-  suggest: '<path d="M4 11.500h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM8 11.500V5A1.500 1.500 0 0 1 9.500 3.500h5A1.500 1.500 0 0 1 16 5v6.500M10.700 7.300h2.600M9.500 15.500h5"/>',
-  news: '<path d="M4 4.500h12.500V18a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2ZM16.500 9h4v9a2 2 0 0 1-4 0M7.200 8.200h6M7.200 12h6M7.200 15.500h3.500"/>',
   main: '<path d="M12 2.800v1.700M12 9.500v2M12 16.500v4M5 4.500h11.500L19.500 7l-3 2.500H5ZM19 11.500H7.500L4.500 14l3 2.500H19ZM9 20.500h6"/>',
-  hall: '<path d="M3.800 9.500 12 4l8.200 5.500ZM6 9.500v8M10 9.500v8M14 9.500v8M18 9.500v8M3.500 20.500h17M4.800 17.500h14.400"/>',
-  library: '<path d="M12 6.500C10 5 7.300 4.500 3.500 4.700v13.600c3.800-.2 6.500.3 8.500 1.800 2-1.500 4.700-2 8.500-1.800V4.700C16.700 4.500 14 5 12 6.500ZM12 6.500v13.600"/>',
   market: '<path d="M5.200 4h13.600l1.700 5a2.830 2.830 0 0 1-5.670 0 2.830 2.830 0 0 1-5.660 0A2.830 2.830 0 0 1 3.500 9ZM5 12v8.500h14V12M9.500 20.500V16h5v4.500"/>',
-  thrift: '<path d="M10 6.300a2 2 0 1 1 2.900 1.800c-.6.300-.9.700-.9 1.400v.8l8 5.400c1.400 1 .8 2.800-.8 2.800H4.800c-1.600 0-2.200-1.800-.8-2.800l8-5.400"/>',
-  furniture: '<path d="M6 10.500V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3.500M8 14.500v-2a2.200 2.200 0 1 0-3.500 1.800V18h15v-3.700a2.200 2.200 0 1 0-3.500-1.800v2ZM6.500 18v2.500M17.500 18v2.500"/>',
   commons: '<path d="M12 15.500c-4.200 0-7-2-7-5 0-2 1.200-3.400 2.800-3.900C8.300 4.600 9.900 3.300 12 3.300s3.700 1.300 4.200 3.300c1.600.5 2.800 1.900 2.800 3.900 0 3-2.800 5-7 5ZM12 10.500v10M12 13.300l2.500-2.300M7.500 20.500h9"/>',
-  void: '<path d="M12 3 7.500 8.500 9 20.500h6l1.500-12ZM7.500 8.500 12 10.500l4.500-2M12 10.500v10M6.800 13 3.500 15.500l1.200 5H9M17.200 13l3.300 2.500-1.200 5H15"/>',
-  base: '<path d="M12 3.200 19 5.800v5.400c0 4.500-2.800 7.700-7 9.600-4.200-1.900-7-5.100-7-9.600V5.800ZM12.800 8l-3 4.300h4.400l-3 4.200"/>',
+  void: '<rect x="4.500" y="8" width="15" height="11.500" rx="3"/><path d="M12 8V4.800M12 3.300v.01M9 12.500v.01M15 12.500v.01M9.500 16h5M2.500 12.500v3M21.500 12.500v3"/>',
   wilds: '<path d="M12 3 7.500 9h2L5.800 13.500h2.400L4.500 18h15l-3.700-4.500h2.400L14.500 9h2ZM12 18v3"/>',
+  airfield: '<path d="M6 5.500h12l-1.800 6H7.800ZM12 5.500v-3M9.500 11.500v9M14.500 11.500v9M6 20.500h12M9.500 16h5"/>',
 };
 const spotIcon = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true">${SPOT_ICO[id] || ''}</svg>`;
 const travelBox = $('#travel'), whereBtn = $('#where');
@@ -9635,7 +9618,7 @@ const spotsIn = (S) => [...LOTS, ...PLACES, SUNDIAL, SUGGEST_AT, COMMONS_AT].fil
 function travelRow(o, small, here, go, sect) {
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.className = sect ? 'tv tv-sect' : 'tv'; if (here) b.setAttribute('aria-current', 'location');
-  b.innerHTML = `${spotIcon(o.pic || o.id)}<b>${esc(o.name)}</b><small>${here ? 'You’re here' : esc(small || '')}</small>`;
+  b.innerHTML = `${sect ? spotIcon(o.id) : ''}<b>${esc(o.name)}</b><small>${here ? 'You’re here' : esc(small || '')}</small>`;
   b.addEventListener('click', () => { buzz('select'); closeTravel(); go(); });
   li.append(b); return li;
 }
