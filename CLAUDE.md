@@ -285,7 +285,6 @@ The bullets below are what to know before you open it.
 
 ### [docs/kin.md](docs/kin.md) — Kin, your Mini's companion
 
-- **The Yutyrannus** (2027-01-02): a Theropod breed, the T. rex's build at a Velociraptor's size, shaggy (`dinoFluff`). No crest or tuft on its head.
 - **The Cuttlefish, the Squid and the Trilobite** (2027-01-01): `kinCuttle`, `kinSquid` (Aquatic, at their own `rad`), `dinoTrilo` (a Marine breed, asleep in a ball). A form's `room` is how much
   further off it settles. 73 species.
 - **At home a Kin stays on the floor** (2027-01-01, `F.indoors`, `KIN_DEEP`): one line, never up the wall; Play is laps there (`kinLaps`), and what floats comes down to sleep (`F.low`).

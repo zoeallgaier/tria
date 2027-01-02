@@ -15082,9 +15082,6 @@ const KIN_SPECIES = {
     ['Spinosaurus', KB({ fx: 'thero' }), ['Forest', 'Orange', 'solid'], 'Spinosaurus', 'Its sail was taller than a person.'],
     // (2026-12-28, Zoe: "add therizinosaurus kin") tall, pot-bellied and feathered, a small beaked head, scythes for claws
     ['Therizinosaurus', KB({ fx: 'thero' }), ['Red', 'Cream', 'belly'], 'Therizinosaurus', 'Its claws were the longest of any animal we know of.'],
-    // (2027-01-02, Zoe: "add a yutyrannus kin but about the size of velociraptor. furry lil trex!! make her cute!") a T. rex's
-    // build, rounder and big headed, shaggy all over (dinoFluff)
-    ['Yutyrannus', KB({ fx: 'thero' }), ['Cream', 'Sand', 'belly'], 'Yutyrannus', 'Its name means beautiful feathered tyrant.'],
     // on the theropods' model with wings of its own (dinoWing), and it flies to catch up as a bird does
     ['Archaeopteryx', KA({ fx: 'archaeo', flav: ['groom', 'sniff', 'wag'] }), ['Night', 'Blue', 'solid'], 'Archaeopteryx'],
   ]),
@@ -15319,7 +15316,7 @@ const KIN_EYE_OF = {
   Gecko: ['slit', '#e8923a', { Crested: ['slit', '#c8b89a'] }], 'Bearded dragon': ['button'], Chameleon: ['turret'], Newt: ['button'],
   Whale: ['button', null, { Sperm: ['small'] }],
   Crab: ['fish'], Goldfish: ['fish'], Pufferfish: ['fish'], Seahorse: ['fish'],
-  Theropod: ['round', '#e0a030', { Therizinosaurus: ['doe', '#8a4e22'], Yutyrannus: ['doe', '#8a4e22'] }], Sauropod: ['doe', '#8a4e22'], Ornithischian: ['doe', '#8a4e22'], Pterosaur: ['round', '#d9601e'], Marine: ['bar', '#f0c23a', { Mosasaurus: ['round', '#e0a030'], Plesiosaurus: ['doe', '#8a4e22'] }],
+  Theropod: ['round', '#e0a030', { Therizinosaurus: ['doe', '#8a4e22'] }], Sauropod: ['doe', '#8a4e22'], Ornithischian: ['doe', '#8a4e22'], Pterosaur: ['round', '#d9601e'], Marine: ['bar', '#f0c23a', { Mosasaurus: ['round', '#e0a030'], Plesiosaurus: ['doe', '#8a4e22'] }],
   Butterfly: ['small'], Moth: ['small'], Bee: ['bug'], Dragonfly: ['bug', '#3aa89a'], Firefly: ['bug'], Spider: ['bug'],
   Dragon: ['slit', '#f0c23a'], Umbra: ['lamp', '#fff2b8'], Goblin: ['goggle', '#ffe066'],
 };
@@ -18744,9 +18741,6 @@ const DINO_SHAPE = {
   Spinosaurus: { u: 2.3, hip: 11.4, rump: [-0.4, 0, 3.9, 3.3, 2.6], rib: [5.2, 0.4, 5.6, 3.9, 2.9], leg: [4.8, 5, 4], th: 2.5, sh: 1.15, neck: [5, 4.4], nr: [2.8, 2.1, 1.9], skull: 'spino', sk: 12.6, skh: 6.6, skw: 2.2, tail: 19, tr: 2.6, arm: 'claws', mast: 8.4, toe: 2.4, stride: 3.4, turn: 0.92, look: -0.3, hat: [3.8, 8] },
   Utahraptor: { u: 2.2, hip: 11, rump: [-0.4, 0, 3.4, 2.9, 2.2], rib: [4.2, 0.4, 4.2, 3.3, 2.5], leg: [4.6, 5.3, 4], th: 2.1, sh: 0.95, neck: [4.2, 5.2], nr: [2.4, 1.9, 1.8], skull: 'raptor', sk: 8.2, skh: 5.6, skw: 2, tail: 15.4, tr: 2, arm: 'wing', plume: 1, claw: 'sickle', toe: 2.1, stride: 3.6, turn: 0.92, look: -0.3, hat: [3.6, 8] },
   Velociraptor: { u: 1.8, hip: 10.2, rump: [-0.4, 0, 3.2, 2.7, 2.1], rib: [4, 0.4, 4, 3, 2.3], leg: [4.2, 5, 3.8], th: 2, sh: 0.95, neck: [3.8, 5], nr: [2.3, 1.9, 1.8], skull: 'raptor', sk: 8.8, skh: 6.2, skw: 2.3, tail: 15, tr: 1.8, arm: 'wing', plume: 1, claw: 'sickle', toe: 2, stride: 3.4, turn: 0.92, look: -0.3, hat: [3.4, 7] },
-  // the T. rex's own build in a winter coat, no bigger than a Velociraptor, its head bigger for its size, `fluff` all over
-  // (Zoe: "still needs to look like a trex tho": a crest, mittens for hands and a brush of a tail made her a raptor)
-  Yutyrannus: { u: 1.8, hip: 10.4, tilt: -0.1, rump: [-0.4, 0, 3.4, 3.3, 2.6], rib: [4, 0.4, 4, 3.7, 2.9], leg: [4.4, 4.5, 3.4], th: 2.6, sh: 1.1, neck: [3.3, 4.4], nr: [3.1, 2.7, 2.5], skull: 'yuty', sk: 9.4, skh: 8, skw: 3.1, tail: 13.6, tr: 2.7, arm: 'tiny', fluff: true, toe: 2.2, stride: 3, room: 22, turn: 0.92, look: -0.3, hat: [4.4, 8.6] },
   // a plant eater, held upright: a great round belly on wide hips, a long neck (`swan`, bent as one curve), a short fanned
   // tail, `down` its shaggy feathers, and an arm of three scythes
   Therizinosaurus: { u: 2.1, hip: 13, tilt: -0.5, rump: [-0.4, 0.2, 4.2, 4.2, 3.6], rib: [4, 1.3, 5.2, 5.4, 4.3], leg: [5.4, 5.6, 4], th: 3, sh: 1.35, neck: [4.4, 11], swan: true, down: true, nr: [2.9, 1.4, 1.25], skull: 'theri', sk: 6.8, skh: 5.2, skw: 1.8, tail: 10.5, tr: 2.5, arm: 'scythe', plume: 1, toe: 2.4, stride: 3, turn: 0.92, look: -0.3, hat: [3, 6.4] },
@@ -18816,11 +18810,6 @@ const DINO_SKULL = {
     top: [[-0.13, -0.2], [-0.05, -0.42], [0.09, -0.53], [0.29, -0.54], [0.37, -0.47], [0.47, -0.36], [0.7, -0.38], [0.87, -0.31], [0.97, -0.17], [1, 0]],
     lip: [[0.04, 0.07], [0.2, 0.17], [0.42, 0.13], [0.7, 0.18], [0.97, 0.12]],
     jaw: [[0.93, 0.28], [0.78, 0.38], [0.5, 0.4], [0.2, 0.48], [0, 0.44], [-0.12, 0.28]] },
-  // a Yutyrannus's: a T. rex's, its brow a little rounder and its eye a little lower, which is what makes it young
-  yuty: { narrow: 0.3, eye: [0.3, -0.16],
-    top: [[-0.13, -0.2], [-0.05, -0.44], [0.09, -0.56], [0.29, -0.57], [0.38, -0.49], [0.48, -0.39], [0.7, -0.4], [0.87, -0.34], [0.97, -0.2], [1, 0]],
-    lip: [[0.08, 0.05], [0.2, 0.18], [0.42, 0.14], [0.7, 0.19], [0.97, 0.12]],
-    jaw: [[0.93, 0.3], [0.78, 0.4], [0.5, 0.42], [0.2, 0.49], [0, 0.45], [-0.12, 0.28]] },
   // longer and lower, a straight run down to the snout, a horn before each eye
   allo: { narrow: 0.42, eye: [0.21, -0.17], horn: true,
     top: [[-0.13, -0.16], [-0.06, -0.38], [0.06, -0.5], [0.24, -0.52], [0.4, -0.46], [0.56, -0.4], [0.74, -0.33], [0.88, -0.23], [0.97, -0.09], [1, 0.04]],
@@ -19129,7 +19118,6 @@ function dinoThero(S, g, P, C, C2) {
   // it throws its head back a little as its jaw drops
   if (gape) ha -= gape * 0.35;
   const H = dinoFrame(N, ha, P.look), face = dinoHead(S, H, g, P, C, C2);
-  if (g.fluff) dinoFluff(S, B, H, g, [SH, NM, N], tail, tr, C, C2, P);
   // legs
   // facing you they stand apart as the camera sees it, daylight between them from the ankles up (2026-12-28, Zoe: "they
   // all need a thigh gap essentially"): `hipD` and `footD` how far each is to its side on screen, out along z and the
@@ -19157,11 +19145,6 @@ function dinoThero(S, g, P, C, C2) {
     S.tube(o, [J, lerp3(J, K, 0.5), K], [g.th * tk, g.th * 0.94 * tk, g.th * 0.52 * tk]);
     if (!P.belly) S.egg({ ...o, k: 1.2 }, dinoFrame(J, Math.atan2(K[1] - J[1], K[0] - J[0]) - Math.PI / 2 + Math.PI / 2), [l1 * 0.36, 0, 0], l1 * 0.62, g.th * 1.04 * tk, g.th * 0.84 * tk);
     S.tube(o, [K, lerp3(K, A, 0.35), A], [g.sh * 1.3, g.sh * 1.24, g.sh * 0.72]);
-    // shaggy trousers, down the back of the thigh to the shin
-    if (g.fluff && !P.belly) for (const [t, w, l, r] of [[0.35, 0.3, 1.7, 1.2], [0.7, -0.3, 1.7, 1.1], [1, 0.2, 1.5, 1], [1.35, 0, 1.2, 0.8]]) {
-      const q = t <= 1 ? lerp3(J, K, t) : lerp3(K, A, t - 1), b = t <= 1 ? g.th * (1 - t * 0.5) * tk * 0.6 : g.sh * 0.6, a = [q[0] - b, q[1], q[2] + w * s];
-      S.tube({ ...o, k: 0.6 }, [a, [a[0] - l * 0.7, Math.min(a[1] + l, -0.4), a[2] + s * 0.5]], [r, 0.25]);
-    }
     S.tube({ ...o, k: 0.5 }, [A, F], [g.sh * 0.76, g.sh * 0.66]);
     const tl = g.toe, droop = lift ? 0.5 : 0;
     for (const w of [-1, 0, 1]) {
@@ -19203,40 +19186,6 @@ function dinoDown(S, B, g, nk, nr, C, P) {
   const tuft = (a, d, r) => S.tube({ g: DG.body, m: tone(C, -0.12), reg: KR.body, k: 0.5, smooth: true }, [a, [a[0] + d[0], a[1] + d[1], a[2]]], [r, 0.22]);
   for (let i = 1; i < nk.length - 1; i++) { const [x, y] = nk[i], ux = nk[i + 1][0] - nk[i - 1][0], uy = nk[i + 1][1] - nk[i - 1][1], l = Math.hypot(ux, uy) || 1; tuft([x + uy / l * nr[i] * 0.7, y - ux / l * nr[i] * 0.7, 0], [uy / l * 1.1 - ux / l * 1.3, -ux / l * 1.1 - uy / l * 1.3], nr[i] * 0.5); }
   for (const [t, z] of [[0.95, 0], [0.62, 0], [0.3, 0], [0, 0]]) { const x = g.rump[0] - 2.6 + (g.rib[0] + 4.4 - g.rump[0]) * t, top = -g.rib[3] * (0.72 + 0.26 * Math.sin(Math.PI * (0.2 + t * 0.6))); tuft(B([x, top + 0.9, z]), [-2, 0.1], 1.1); }
-}
-/* A YUTYRANNUS'S FLUFF: locks of the coat lying back and down off every side of it, so its outline is shaggy whichever way
-   it faces and each one takes the light. In the second colour a ruff round its neck and the end of its tail. Every lock stops short of the ground */
-function dinoFluff(S, B, H, g, neck, tail, tr, C, C2, P) {
-  const c2 = dinoQuill(C, C2), deep = tone(c2, -0.14);
-  // a lock: full at the root, a point at the end, its last third a shade deeper so it shows against the next
-  const lock = (o, a, d, r) => {
-    if (a[1] > -0.5) return;
-    const at = (t) => [a[0] + d[0] * t, Math.min(a[1] + d[1] * t + t * t * 0.5, -0.3), a[2] + d[2] * t], q = { g: DG.body, m: 'coat', reg: KR.body, k: 0.35, bare: P.k.pattern !== 'stripes', ...o }, L = Math.hypot(...d), c = q.m === 'coat' ? C : q.m;
-    S.tube({ ...q, over: (x, y, z) => (Math.hypot(x - a[0], y - a[1], z - a[2]) > L * 0.72 ? mix(tone(c, -0.1), '#7a4a34', 0.08) : null) }, [a, at(0.5), at(1)], [r, r * 0.8, 0.2]);
-  };
-  // the barrel and the hips, in rings, each set between the last one's: `t` along, `i` round from the top
-  for (const [[x, y, l, h, w], ts] of [[g.rib, [0.5, -0.1]], [g.rump, [0.1, -0.65]]]) for (const [j, t] of ts.entries()) for (let i = 0; i < 7; i++) {
-    const a = (i + (j % 2) * 0.5) / 7 * Math.PI * 2, q = Math.sqrt(1 - t * t) * 0.8, ny = -Math.cos(a), nz = Math.sin(a), m = B([x + t * l, y + ny * h * q, nz * w * q]);
-    lock({}, m, [-2.1, ny * 1.9 + 0.9, nz * 1.9], 1.15);
-  }
-  // the tail, above, below and to the sides, shorter as it thins, so it tapers to a point as a T. rex's does
-  const n = tail.length - 1;
-  for (let i = 1; i < n; i++) {
-    const [x, y, z] = tail[i], r = tr[i], o = i > 5 ? { m: i % 2 ? c2 : deep, reg: KR.tail, smooth: true } : {}, l = 2 - i * 0.12;
-    for (const [dy, dz] of i % 2 ? [[-1, 0], [0.7, 0.7], [0.7, -0.7]] : [[1, 0], [-0.5, 0.85], [-0.5, -0.85]]) lock(o, [x, y + dy * r * 0.5, z + dz * r * 0.5], [-1.8, dy * l, dz * l], Math.max(0.8, r * 0.6));
-  }
-  lock({ m: c2, reg: KR.tail, smooth: true }, tail[n], [-2.4, -0.3, 0], 0.7);
-  // the ruff, two rings of it, fullest under the chin
-  for (const [t, m, r, l] of [[0.24, 9, 1.35, 2.6], [0.62, 8, 1.2, 2.5]]) {
-    const c = t < 0.5 ? lerp3(neck[0], neck[1], t * 2) : lerp3(neck[1], neck[2], t * 2 - 1), R = g.nr[1] * 0.86;
-    for (let i = 0; i < m; i++) { const a = (i + (t > 0.5 ? 0.5 : 0)) / m * Math.PI * 2, f = Math.cos(a), w = Math.sin(a); lock({ m: i % 2 ? c2 : deep, smooth: true }, [c[0] + f * R * 0.9, c[1] - f * R * 0.35, c[2] + w * R], [f * 1.3 - 0.7, l * (f > 0 ? 1 : 0.7), w * 1.5], r); }
-  }
-  // a mane from the back of its head down its nape, in the coat (in the second colour it was an ear), and a lock at each
-  // cheek. The head itself is a T. rex's, bare of any crest
-  const at = (f, d, w) => H([f * g.sk, d * g.skh, w * g.skw]), strand = (q, r) => S.tube({ g: DG.body, m: 'coat', bare: true, reg: KR.head, k: 0.35 }, q.map((v) => at(...v)), [r, r * 0.85, 0.2]);
-  for (const w of [-0.45, 0.45]) for (const [d, l] of [[-0.36, 0.3], [-0.12, 0.34]]) strand([[0, d, w], [-l * 0.55, d - 0.06, w * 1.3], [-l, d + 0.04, w * 1.7]], 1);
-  for (const [t, l] of [[0.95, 2.2], [0.68, 2.4], [0.4, 2.4], [0.12, 2.2]]) { const c = t < 0.5 ? lerp3(neck[0], neck[1], t * 2) : lerp3(neck[1], neck[2], t * 2 - 1); lock({}, [c[0] - g.nr[1] * 0.55, c[1] - g.nr[1] * 0.5, 0], [-l, -0.5, 0], 1.2); }
-  for (const s of [-1, 1]) for (const q of [[[0, 0.1, 0.8], [-0.14, 0.2, 1.05], [-0.3, 0.36, 1.25]], [[0.06, 0.3, 0.75], [-0.04, 0.44, 0.95], [-0.16, 0.62, 1.05]]]) strand(q.map(([f, d, w]) => [f, d, w * s]), 0.9);
 }
 // an arm off the chest: a T. rex's tiny two fingers, an Allosaurus's hooked three, a raptor's folded wing with a hand
 function dinoArm(S, B, g, s, up, sw, C, C2, P) {
@@ -20886,10 +20835,10 @@ const kmKey = (k) => kinKey(k) + '|' + k.name;
 const kmDirty = () => !!kmDraft && kmKey(kmDraft) !== kmSaved;
 const myKinHome = () => cleanKinHome(home && home.kin);
 // a breed's name on its tile: a word too long for one breaks at a soft hyphen (the kept name has none)
-const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph').replace('Archaeopteryx', 'Archaeo\u00adpteryx').replace('Brachiosaurus', 'Brachio\u00adsaurus').replace('Amargasaurus', 'Amarga\u00adsaurus').replace('Spinosaurus', 'Spino\u00adsaurus').replace('Therizinosaurus', 'Therizino\u00adsaurus').replace('Yutyrannus', 'Yuty\u00adrannus').replace('Parasaurolophus', 'Parasau\u00adrolophus').replace('Pachycephalosaurus', 'Pachy\u00adcephalo\u00adsaurus').replace('Tupandactylus', 'Tupan\u00addactylus').replace('Quetzalcoatlus', 'Quetzal\u00adcoatlus').replace('Tropeognathus', 'Tropeo\u00adgnathus');
+const kmFormName = (n) => n.replace('Gynandromorph', 'Gynandro\u00admorph').replace('Archaeopteryx', 'Archaeo\u00adpteryx').replace('Brachiosaurus', 'Brachio\u00adsaurus').replace('Amargasaurus', 'Amarga\u00adsaurus').replace('Spinosaurus', 'Spino\u00adsaurus').replace('Therizinosaurus', 'Therizino\u00adsaurus').replace('Parasaurolophus', 'Parasau\u00adrolophus').replace('Pachycephalosaurus', 'Pachy\u00adcephalo\u00adsaurus').replace('Tupandactylus', 'Tupan\u00addactylus').replace('Quetzalcoatlus', 'Quetzal\u00adcoatlus').replace('Tropeognathus', 'Tropeo\u00adgnathus');
 const kinDefault = (sp) => { const S = KIN_SPECIES[sp], f = S.forms[0]; return cleanKin({ species: sp, form: f[0], coat: f[2][0], coat2: f[2][1], pattern: f[2][2], name: S.names[0] }); };
 // a dinosaur's by its animal, its group holding several
-const KM_SECOND_OF = { Mosasaurus: 'Ridge and fin', Plesiosaurus: 'Markings', Anomalocaris: 'Flaps', Trilobite: 'Middle lobe', Pteranodon: 'Crest', Tupandactylus: 'Crest', Quetzalcoatlus: 'Crest', Tropeognathus: 'Crests', Spinosaurus: 'Sail', Therizinosaurus: 'Feathers', Yutyrannus: 'Ruff and tail', Triceratops: 'Frill', Stegosaurus: 'Plates', Parasaurolophus: 'Crest', Pachycephalosaurus: 'Dome', Diplodocus: 'Spines', Amargasaurus: 'Spines' };
+const KM_SECOND_OF = { Mosasaurus: 'Ridge and fin', Plesiosaurus: 'Markings', Anomalocaris: 'Flaps', Trilobite: 'Middle lobe', Pteranodon: 'Crest', Tupandactylus: 'Crest', Quetzalcoatlus: 'Crest', Tropeognathus: 'Crests', Spinosaurus: 'Sail', Therizinosaurus: 'Feathers', Triceratops: 'Frill', Stegosaurus: 'Plates', Parasaurolophus: 'Crest', Pachycephalosaurus: 'Dome', Diplodocus: 'Spines', Amargasaurus: 'Spines' };
 const KM_SECOND = { Axolotl: 'Gills', Goldfish: 'Fins', Jellyfish: 'Tentacles', Pufferfish: 'Spots', Lion: 'Mane', Tiger: 'Stripes', Hedgehog: 'Spines', Horse: 'Mane', Firefly: 'Glow', Tortoise: 'Shell', 'Sea turtle': 'Shell', Bat: 'Wings', Xeno: 'Ribs', Umbra: 'Glow', Goblin: 'Shorts', Dragon: 'Wings and crest', Seahorse: 'Fin', Octopus: 'Spots', Cuttlefish: 'Frill', Squid: 'Fins', Dolphin: 'Belly', Orca: 'Patches', Whale: 'Belly', Shark: 'Belly', Bee: 'Bands', Spider: 'Markings', Butterfly: 'Markings', Moth: 'Markings', Hummingbird: 'Throat', Crab: 'Spots' };
 function openKinMaker(id) {
   if (!home) { openMaker(true); return; }

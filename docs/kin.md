@@ -1,26 +1,5 @@
 # Kin, your Mini's companion
 
-## The Yutyrannus (2027-01-02)
-
-Zoe: "add a yutyrannus kin but about the size of velociraptor. furry lil trex!! make her cute!", then "still needs to look
-like a trex tho". A breed of the Theropod on the T. rex's rig (`dinoThero`, `fx` `thero`), a Velociraptor's size
-(50 by 39 pixels facing you; the Velociraptor is 51 by 42, the T. rex 73 by 57).
-
-- **The build is the T. rex's** (`DINO_SHAPE`), its head bigger for its size: heavy thighs, a tail that tapers, and its
-  `tiny` two-fingered arms (a real one had three fingers; two is what reads as a T. rex). The first go had a crest,
-  mittens and a brush of a tail, and was a raptor.
-- **The head** (`DINO_SKULL.yuty`) is the T. rex's with a rounder brow and a doe's eye. Bare on top: a tuft there in the
-  second colour was an ear.
-- **The fluff** (`dinoFluff`, `fluff` on a build): locks that melt into the body at the root and end in a point a shade
-  deeper, in rings round the barrel, hips and tail, a mane down the nape, a lock or two at each cheek, trousers on the thighs (in
-  `dinoThero`). They are solids, so they show whichever way it faces, and curl with it asleep.
-- On the fluff the theropods' back bars are left off (`bare`), since they broke up into grey noise; Stripes still draws them.
-- The second colour is the ruff and the end of the tail, called that in the maker (`KM_SECOND_OF`), so it can be picked
-  on a Solid coat. Cream and Sand to start.
-
-Checked headless in WebKit: 4,046 drawings (every pattern, wear, claw and most eyes in 17 stances), none threw, none cut off, and
-1,750 of every other Kin the same pixel for pixel. About 12 ms a drawing on a Mac, not timed on a phone.
-
 ## The Cuttlefish, the Squid and the Trilobite (2027-01-01)
 
 Zoe: "add trilobites and cuddlefish and squid kin". Two species in Aquatic beside the Octopus, and a breed of the Marine,
@@ -629,7 +608,7 @@ Zoe: "lets reorganize dinosaur kin. do therapods sauropods ornithcians, pterasau
 marine ... so then the subcats can go in the other fllter pill". The Dinosaurs family's
 eleven species are five now, each animal a breed of its group, as the big cats are:
 
-- **Theropod**: T. rex, Allosaurus, Spinosaurus, Therizinosaurus, Utahraptor, Velociraptor, Yutyrannus, Archaeopteryx
+- **Theropod**: T. rex, Allosaurus, Spinosaurus, Therizinosaurus, Utahraptor, Velociraptor, Archaeopteryx
 - **Sauropod**: Brachiosaurus, Diplodocus, Amargasaurus, Patagotitan
 - **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura, Parasaurolophus, Pachycephalosaurus
 - **Pterosaur**: Pteranodon, Tupandactylus, Quetzalcoatlus, Tropeognathus
