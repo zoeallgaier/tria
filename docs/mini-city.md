@@ -4,6 +4,20 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## No Farms, no Red Rocks (2027-01-02)
+
+Zoe: "remove the farms and redrocks from mini city". The street is nine sections: the Shore, the Airfield, Gallery Row, the
+Square, Main Street, the Market, the Commons, the Void, the Wilds. The park walks straight into the Void.
+
+- **Gone with them**: the farmbots, the fields, the orchard and solar glass, the arch and its hoodoos, the `mesa` ramp, the
+  mesas and the butte far behind. All in git before this date. A tree kind nobody plants (`fruit`, `juniper`) is kept in
+  `TREE_KINDS` and never traced.
+- **The hawk circles over the Wilds now.** It lived only over the Red Rocks, and it is a charm and coins, so **an animal always
+  needs somewhere to be found.** The starlings' and geese's ways are shorter, at the speed they flew before.
+- **Coins**: what someone was paid for walking into the two is still theirs. Nothing in `coins.sql` names a section.
+- **Everything past the Commons moved west**, so a kept spot has a new number (`triacity.pos3`, the card's `flat: 2`): change
+  them whenever a section comes, goes or changes width.
+
 ## Full width, and drag and drop (2027-01-01)
 
 Zoe: "make the editor vew of apt full width and imprve the drag and drop", "it looks and works great but things are sooo
@@ -67,11 +81,13 @@ remember to keep things modern contemporary but playful." What holds now:
   part is drawn on `gctx` too, or the glow covers it. All still under Reduce Motion.
 - **The Base is not one of these**: it is the game's, and the Void's (below).
 
-## The Void, and the Red Rocks without the Base (2027-01-01)
+## The Void (2027-01-01)
+
+(The Red Rocks went the next day, top of this file.)
 
 Zoe: "make the red rocks look like the acctual cyberdefense biome, darker rock bots and stuff etc. make the base look as it
 is in the cuberdef game. do it good do it clean do it pretty!", then "put another area in the red rocks tho I still want
-those somewhere". So CyberDefense's ground is a section of its own, **the Void** (`void`, between the Red Rocks and the Wilds,
+those somewhere". So CyberDefense's ground is a section of its own, **the Void** (`void`, between the Commons and the Wilds,
 952 wide), and the Base moved into it. The name is ours, easy to change: `name` and `sign` on its row in `SECTIONS`.
 
 - **It is always dark there**, whatever the hour. `voidness()` is how much of the screen is the Void, `inVoid` is that while
@@ -92,9 +108,6 @@ those somewhere". So CyberDefense's ground is a section of its own, **the Void**
   nothing is counted, and under Reduce Motion they stand. Red eyes open and shut out on the crags (`FAR_EYES`).
 - **The edges**: the sections either side are dimmed as you see them from the Void (`dimBeside`, `dimOff`), and the crags in
   `farTile` are drawn light enough to take `VOID_DIM`. Its ground inks are in `VOID_HARD`, so no season tints them.
-- **The Red Rocks keep everything else**, and the arch came up to the street where the Base stood (`archO`, after Delicate
-  Arch, with a card, `ARCH_AT`), with two hoodoos and a balanced rock (`pillarO`) in a `mesa` ramp. The far arch is a butte now
-  (`ROCKS`). The hawk still circles there.
 
 ### The bots, sculpted (2027-01-01)
 
@@ -374,9 +387,7 @@ beautiful!!!". What holds now:
   Record Store, Thrift Store and Newsstand keep their windows lit.
 - **Windows come on all at once** (`smooth(0.1, 0.24, night)`), never half way: half a warm light over teal glass is green.
 - **Snow** leaves the paths trodden (`TRODDEN`), the pond ice, and drifts with a shape. The night's wash has more blue in it.
-- **The Red Rocks have a butte and spires** behind them (`ROCKS`, in the far country's nearest layer); their arch is at the street.
 - **The store** has a planted ledge over its walls (`LEDGE`) and its Lights are on. Terrazzo is round chips, at home too.
-- The Farms' fields keep back from the track, so no scrap of a crop shows along it.
 
 Checked headless only (both engines, 375 to 820 wide, on its side, light, dark, Reduce Motion, every weather): no frame
 over 100ms at a 4x slowed CPU. VoiceOver itself, and the glass over the new art, need a phone.
@@ -389,8 +400,8 @@ graphics mechanics and poproptica and other games as needed", and "reseaching ni
 the isometric town, THE GRID and the walks below**; the buildings, the trees, the animals and the people are the same
 models, seen straight on.
 
-**The street.** The city is one long street, seen from the front, in eleven sections (`SECTIONS`), west to east: the Shore,
-the Airfield, Gallery Row, the Square, Main Street, the Market, the Commons, the Farms, the Red Rocks, the Void, the Wilds. You
+**The street.** The city is one long street, seen from the front, in nine sections (`SECTIONS`), west to east: the Shore,
+the Airfield, Gallery Row, the Square, Main Street, the Market, the Commons, the Void, the Wilds. You
 walk left and right along it and a little up and down (`WALK0` to `WALK1`, the doors to the kerb). Walk off a side of the
 screen and the camera slides over to the next one (`CROSS`, 0.55s, a cut under Reduce Motion) while your Mini walks on
 in. Nothing loads in between. A signpost at each end names what is next (`SIGNS`); tapping it walks you there. The bar
@@ -416,7 +427,7 @@ says where you are.
   between the bar and the pad (was 74%), and the kerb, the lowest you can walk, keeps 36 points over the pad, at any zoom
   that leaves room for it. The Furniture Store stands at the same height.
 - **The card on My Circle** is too shallow for the whole street, so its camera comes down it with your Mini (`camDown`).
-- Where you stood is kept under a new key (`triacity.pos2`), the card's with `flat: 1`, so an old spot is never read as a new one.
+- Where you stood is kept under its own key (`triacity.pos3`), the card's with `flat: 2`, so an old spot is never read as a new one.
 
 **The Furniture Store** is back (it was taken out on 2026-12-12, when it opened nothing). You go in, and it is walked as
 the street is, a department a section (`DEPTS`, `SHOP`): Seats, Tables, Beds, Storage, Kitchen, Play, Plants, Lights, Art,

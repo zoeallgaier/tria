@@ -186,7 +186,7 @@ Checked headless in WebKit: 924 drawings of the three, none threw, none cut off,
 
 Zoe: "remove microduck and farmbots kin". Both species are gone, and what only they drew (`kinFarmbot`, the `bot` plan,
 `kinBotSide`, `kinBotFront`, `kinDuck*`, `S.glow`). In git before this date. Mythical is the Dragon, the Xeno and the Umbra, 70
-species in all. The city's own farmbots (`BOTS`) are scenery, not Kin, and stay.
+species in all. The city's own farmbots were scenery, not Kin, and stayed until the Farms went (2027-01-02).
 
 **A kept one comes back as its nearest** (`KIN_RENAMED`), name kept, a coat and a wear kept where the new one has them:
 a Farmbot as a Firefly, which hovers and glows as it did; a Microduck (and the Sproutbot and Tidybot it was) as a Duck.

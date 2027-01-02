@@ -893,7 +893,7 @@ html.live body > :not(#live){display:none!important}
                 window that is theirs, its lights on while they are around on Tria, yours in Tria teal, rising
                 a storey for every ten), the Town Hall beside it on the square with its great sundial, Main
                 Street, the Commons as the town's Central Park with the shops framing it, the
-                airport, robot farms down the edges and the Wind Meadow across the south; each place's door
+                airport and its wind turbines; each place's door
                 (or a tap on it) opens a part of Tria. Residents' Minis walk the walks, glance
                 about, wave and say things in bubbles.
      YOUR MINI  a little you, the same size in the city as in your home (49 units tall), from the front,
@@ -975,7 +975,6 @@ const RAMP = {
   // the High Street's and the Library's: warm brick, sandstone
   brick: ['#3a1814', '#6e2a20', '#9e3e2c', '#c45a42', '#e88466'],
   stone: ['#4a3f34', '#7d6d5a', '#b3a184', '#dccbab', '#f6ecd6'],
-  mesa:  ['#5a2618', '#8a4028', '#b8643c', '#d6885a', '#f4bc90'],      // the red rocks', the far ones' own inks
 };
 const K = '#050c0d';
 // what each ramp shines as after dark: teal light, pink and gold bulbs, a warm window or lantern otherwise
@@ -2892,36 +2891,6 @@ const boulderO = ({ r = 12, seed }) => (x, y, z) => {
   if (hash(Math.floor(x / 2), Math.floor(y / 2) + Math.floor(z / 2) * 5, seed + 2) > 0.93) return 'gold@3';
   return 'chrome~';
 };
-/* THE RED ROCKS' OWN STONE (2027-01-01), up at the street where the Base stood until it went to the Void: an arch after
-   Delicate Arch (one leg thin at the waist, one stout, a heavy brow over the pair, on a shelf of slickrock), a hoodoo and
-   a balanced rock. Sandstone in its beds: a dark line where one meets the next, and the rain's dark varnish down the face */
-const beds = (x, y, z, seed, lit) => {
-  const b = z + vnoise(x / 15, y / 15, seed) * 5 + x * 0.06, n = Math.floor(b / 9), in_ = mod(b, 9);
-  const streak = vnoise(x / 2.6, n * 0.2 + 3, seed + 1) > 0.74 && vnoise(x / 9, z / 20, seed + 2) > 0.5;
-  return `mesa@${Math.max(0, Math.min(4, Math.round(lit + (hash(n, 4, seed) - 0.5) * 0.9) - (in_ < 1 ? 1 : 0) - (streak ? 1 : 0) + (in_ > 8 && lit > 2 ? 1 : 0)))}`;
-};
-const REDARCH_A = 37, REDARCH_B = 62;
-const archO = (x, y, z) => {
-  if (Math.abs(y) > 19) return null;
-  // the shelf it stands on
-  const sx = x / 66, sy = (y + 1) / 17, sh = 7.5 * (1 - sx * sx * sx * sx - sy * sy) + (vnoise(x / 8, y / 5, 871) - 0.5) * 2.4;
-  if (z < sh) return sh - z < 1.4 ? 'mesa@4' : beds(x, y, z, 872, 1.5 + facing(sx * 0.9, 0.8, 0.2));
-  // the ring: how far this is along it, how thick it is there, and how far in
-  const a = Math.atan2((z - 4) / REDARCH_B, x / REDARCH_A), t0 = a / Math.PI, cx = Math.cos(a) * REDARCH_A, cz = Math.sin(a) * REDARCH_B + 4;
-  if (t0 < -0.06 || t0 > 1.06) return null;
-  const waist = Math.exp(-(((t0 - 0.84) / 0.07) ** 2)) * 4.5, brow = Math.exp(-(((t0 - 0.47) / 0.2) ** 2)) * 3.5, foot = Math.max(0, 1 - z / 26) * 5;
-  const T = 11.5 + (0.5 - t0) * 5 - waist + brow + foot + (vnoise(x / 6, z / 6, 873) - 0.5) * 4, D = 9 + foot * 0.5 + (vnoise(x / 9, z / 9, 874) - 0.5) * 3;
-  const dx = x - cx, dz = z - cz, q = hyp(dx, dz) / T, r = hyp(q, y / D); if (r >= 1) return null;
-  return beds(x, y, z, 875, 1.9 + facing(dx / T, y / D + 0.25, dz / T) * 1.7);
-};
-// a column the rain left: how wide it is at each height, [height, half as wide], under a cap of harder stone
-const pillarO = (P, seed) => (x, y, z) => {
-  const H = P[P.length - 1][0]; if (z >= H) return null;
-  let k = 0; while (k < P.length - 2 && z >= P[k + 1][0]) k++;
-  const [z0, r0] = P[k], [z1, r1] = P[k + 1], f = (z - z0) / Math.max(0.01, z1 - z0), R = r0 + (r1 - r0) * f + (vnoise(x / 5 + 9, z / 4, seed) - 0.5) * 2.6, lean = (vnoise(z / 22, 1, seed + 1) - 0.5) * 5;
-  const dx = x - lean, r = hyp(dx, y); if (r >= R) return null;
-  return beds(x, y, z, seed + 2, 1.9 + facing(dx, y, (r0 - r1) * 1.2 + (H - z < 3 ? 6 : 0)) * 1.7);
-};
 const mound = (r, mat, top) => (x, y, z) => {
   const q = hyp(x, y, z * 1.3) + (vnoise(x / 2 + 4, y / 2 + z, 168) - 0.5) * 2.4;
   if (q >= r || z < 0) return null;
@@ -3048,24 +3017,6 @@ const pergolaO = (x, y, z) => {
   if (ax < 3 && ay < 3 && z > 42 && z < 54) return z > 50 ? 'chrome' : 'cream@4!';
   return benchO(x, y + 6, z);
 };
-// the farm: a row of solar glass on posts over the crops (agrivoltaics), and a glass greenhouse
-const agriO = (x, y, z) => {
-  const ax = Math.abs(x);
-  if (ax > 48 || Math.abs(y) > 12) return null;
-  const top = 27 + (-y) * 0.9;
-  if (z >= top && z < top + 1.6) return ax > 47 || Math.abs(y) > 11 ? 'chrome+' : mod(x, 12) < 1 ? 'chrome@3' : 'solar@2';
-  if (Math.abs(ax - 40) < 1.2 && Math.abs(y) < 1.2 && z < top) return 'chrome';
-  return null;
-};
-const greenhouseO = (x, y, z) => {
-  const ax = Math.abs(x), r = 24;
-  if (ax > 46 || y < -2 * r || y > 0) return null;
-  const yy = y + r, dd = hyp(yy, z);
-  if (dd < r && dd > r - 1.6) return mod(x, 12) < 1.4 || ax > 45 ? 'pearl@4' : 'aero@3';
-  if (ax > 45 && dd < r) return dd < r - 4 && Math.abs(yy) < 6 && z < 22 && y > -4 ? null : 'aero@3';
-  if (dd < r - 1.6 && z < 8 && vnoise(x / 3, yy / 3, 490) > 0.4) return hash(Math.floor(x), Math.floor(yy), 491) > 0.85 ? 'blush@4' : 'sprout~';
-  return null;
-};
 // THE PLANTING, by name: each kind, its model (still, `m`; swaying, `mk(sw)`) and its box (r across and back, z up).
 // A kind with seeds has VARIANTS, `kind_1` and on, the same tree grown from another seed. Each is grown twice: full
 // size, and THE PARK'S (Zoe, 2026-12-20: "make the parks trees smaller but not the xmas tree"), `kind_s` and
@@ -3103,10 +3054,6 @@ Object.assign(PLANTS_O, {
   boulder: { m: boulderO({ r: 8, seed: 558 }), r: 11, z: 10 },
   boulder_1: { m: boulderO({ r: 11, seed: 559 }), r: 14, z: 12 },
   lupine: { m: bloomO({ seed: 561, ink: 'lupin' }), r: 11, z: 17 },
-  arch: { m: archO, r: 72, z: 92 },
-  hoodoo: { m: pillarO([[0, 15], [7, 10], [20, 7], [30, 9], [38, 6.5], [50, 5], [53, 9], [60, 10], [66, 5]], 881), r: 19, z: 67 },
-  hoodoo2: { m: pillarO([[0, 11], [5, 8], [14, 5.5], [22, 7], [30, 4.5], [33, 7.5], [39, 7], [43, 3]], 891), r: 15, z: 44 },
-  balanced: { m: pillarO([[0, 17], [6, 12], [14, 8], [20, 5], [23, 13], [32, 16], [41, 13], [47, 6]], 901), r: 21, z: 48 },
   paint: { m: bloomO({ seed: 562, ink: 'ember', n: 6 }), r: 11, z: 17 },
   reeds: { m: reedsO, r: 10, z: 28 },
   rock: { m: rockO, r: 14, z: 12 },
@@ -3115,8 +3062,6 @@ Object.assign(PLANTS_O, {
   bed: { m: bedO(22, 9, 520), r: 23, z: 16 },
   parasol: { m: parasolO, r: 21, z: 43 },
   pergola: { m: pergolaO, r: 42, z: 63 },
-  agri: { m: agriO, r: 50, z: 62 },
-  greenhouse: { m: greenhouseO, r: 50, z: 26 },
 });
 const TREES = new Set(Object.keys(PLANTS_O).filter(k => PLANTS_O[k].tree));
 // a kind's own name, without its variant
@@ -4854,8 +4799,9 @@ function roomModel(u, v, z) {
    one to the other: u = d + x/2, v = d − x/2, so `scr` is a flat picture with no change, and a step, a Kin's trail, a
    tap and every distance mean what they did.
    WHAT STANDS WHERE, west to east, each section its own ground (`kind`) and its own country behind it:
-     the sea, then the airfield, the town (the Square in the middle of it, where you live), the park, the farms, the
-     red rocks, the Void with the Base in it, and the wilds —— */
+     the sea, then the airfield, the town (the Square in the middle of it, where you live), the park, the Void
+     with the Base in it, and the wilds. (The Farms and the Red Rocks were between the park and the Void until 2027-01-02,
+     Zoe: "remove the farms and redrocks from mini city") —— */
 const onSt = (x, d) => ({ u: d + x / 2, v: d - x / 2 });
 const xOf = (o) => o.u - o.v, dOf = (o) => (o.u + o.v) / 2;
 const WALK0 = 8, WALK1 = 84;                                       // the strip you walk, from the doors to the kerb
@@ -4868,8 +4814,6 @@ const SECTIONS = [
   { id: 'main', name: 'Main Street', sign: 'MAIN STREET', kind: 'street', w: 670, back: 16 },
   { id: 'market', name: 'The Market', sign: 'MARKET', kind: 'street', w: 640, back: 16 },
   { id: 'commons', name: 'The Commons', sign: 'COMMONS', kind: 'park', w: 780, back: 88 },
-  { id: 'farms', name: 'The Farms', sign: 'FARMS', kind: 'farm', w: 760, back: 84 },
-  { id: 'rocks', name: 'The Red Rocks', sign: 'RED ROCKS', kind: 'rock', w: 600, back: 44 },
   { id: 'void', name: 'The Void', sign: 'VOID', kind: 'void', w: 952, back: 44 },
   { id: 'wilds', name: 'The Wilds', sign: 'WILDS', kind: 'wild', w: 1000, back: 90 },
 ];
@@ -4927,13 +4871,7 @@ const SUNDIAL = spotted('square', 790, 2, { pic: 'sundial', name: 'The Sundial',
 const SUGGEST_AT = spotted('square', 846, 2, { pic: 'suggest', name: 'The Suggestion Box', small: 'Suggest a daily', sub: 'Ask something everyone could answer.',
   go: [['suggest', 'Suggest a daily']] });
 const FLIGHT_AT = { name: 'The Sunbird', small: 'A solar plane', sub: 'It flies in and out all day. Place takes are in the airport.', go: [['places', 'See places']] };
-const ARCH_AT = spotted('rocks', 300, -20, { name: 'The Arch', small: 'The Red Rocks', sub: 'Sandstone, and nobody built it.' });
 const MEADOW_AT = { name: 'The Wind Turbines', small: 'Out on the airfield', sub: 'They power Mini City, along with the sun.' };
-const BOT_AT = {
-  rover: { name: 'Sprout', small: 'A farm rover', sub: 'Waters the crops and picks what’s ripe.' },
-  drone: { name: 'Mist', small: 'A crop drone', sub: 'Waters the crops from above.' },
-  harvester: { name: 'Bale', small: 'A harvester', sub: 'Harvests the wheat.' },
-};
 const GATE = spotted('commons', 130, 0, {}), CTRL = spotted('airfield', 122, -2, {}), HANGAR = spotted('airfield', 228, -1, {});
 const STAND = inS('airfield', 690), LANE_D = -7;                   // where the Sunbird waits, and the runway's row
 
@@ -4970,7 +4908,7 @@ const waterAt = (x, d) => d > -6 ? -99 : Math.max(poolAt(LAKE, x, d), poolAt(TAR
 
 /* THE GROUND, baked in strips as it comes into view at a unit a pixel. What a section is underfoot (`kind`): the town's
    pearl pavements with warm setts down the middle, the square paved whole, concrete and a runway, a gravel path through
-   the park, a farm track between the fields, red sand, a forest trail, a boardwalk over the beach —— */
+   the park, the Void's cracked slabs, a forest trail, a boardwalk over the beach —— */
 const GC = {
   kerb: '#86949a', kerbLit: '#eef4f4', prom: '#d4e0e2', promJ: '#b4c4c8', pave: '#c0d0d4', paveLit: '#dde8ea', teal: '#00c9ce', mint: '#00cc9e',
   grass: '#5fa532', grassD: '#3a7522', grassL: '#a2d458', soil: '#6a583c', soilL: '#98825e', plaza: '#e6f0f0', crest: '#5ccad8', mid: '#1d7c94', near: '#2696ae', deep: '#15627a',
@@ -5068,17 +5006,6 @@ function groundAt(x, d) {
     // mown in stripes, as a park's is
     return h > 0.997 ? '#f5ecd8' : mod(x + d * 1.5, 52) < 26 ? '#78bc44' : '#6cb23c';
   }
-  if (k === 'farm') {
-    const q = pathAt(x, d, 22, 236);
-    if (q < 0) return h > 0.9 ? '#8a7a5a' : Math.abs(Math.abs(d - 44) - 10) < 3 ? '#9c865e' : '#b8a47c';
-    return d > 0 && (d < 44 || q < 9) ? meadow(x, d, h) : farmAt(x, d, h);
-  }
-  if (k === 'rock') {
-    const q = pathAt(x, d, 22, 336), n = vnoise(x / 26, d / 8, 337) + (h - 0.5) * 0.3;
-    if (q < 0) return h > 0.95 ? '#c07850' : '#e0a878';
-    if (h > 0.992) return '#7c9a5c';
-    return h > 0.975 ? '#8a4028' : n > 0.62 ? '#d08458' : n > 0.36 ? '#c47448' : '#b8643c';
-  }
   if (k === 'void') return voidAt(x, d, h);
   // the wilds: a trail, and the forest's floor either side
   const q = pathAt(x, d, 17, 436);
@@ -5086,21 +5013,6 @@ function groundAt(x, d) {
   const n = vnoise(x / 22, d / 9, 623) + (bayer(hx, hd) - 0.5) * 0.16;
   if (n > 0.66 && h > 0.95) return WILDFLOWERS[Math.floor(hash(hx, hd, 624) * WILDFLOWERS.length)];
   return h > 0.985 ? '#7a6a3a' : n > 0.6 ? '#5a9838' : n > 0.34 ? '#4c8a30' : '#3f7a28';
-}
-// the farms' fields, FIELD_W along the street, each a crop in rows away from you: greens, wheat, strawberries, lavender,
-// sunflowers, or an orchard's grass, the farm tracks between them
-const FIELD_W = 126, FIELDS = [1, 5, 0, 3, 4, 2, 1], cropAt = (x) => FIELDS[Math.max(0, Math.min(6, Math.floor((x - SECT.farms.x0) / FIELD_W)))];
-function farmAt(x, d, h) {
-  const fx = mod(x - SECT.farms.x0, FIELD_W);
-  if (fx < 5 || (d < 0 && d > -5) || (d > 0 && d < 21)) return meadow(x, d, h);
-  // rows nearer the hills are nearer each other
-  const kind = cropAt(x), r = d < 0 ? 4 + 4 * (d + 90) / 90 : 9, y = mod(d, r) / r;
-  if (kind === 0) return y < 0.3 ? GC.soil : h > 0.7 ? GC.grassL : GC.grass;                          // greens
-  if (kind === 1) return y < 0.22 ? '#b98a2c' : h > 0.6 ? '#f2c230' : '#e0b23a';                      // wheat
-  if (kind === 2) return y < 0.3 ? GC.soilL : h > 0.88 ? '#e46a7e' : '#3a7522';                       // strawberries
-  if (kind === 3) return y < 0.35 ? '#5c7450' : h > 0.5 ? '#9a86e0' : '#7b6fd6';                      // lavender
-  if (kind === 4) return y < 0.2 ? GC.soil : mod(Math.floor(x) + Math.floor(d / r) * 3, 6) < 3 && y > 0.5 ? (h > 0.25 ? '#f2c230' : '#6a4e38') : '#3a7522';   // sunflowers
-  return meadow(x, d, h, '#7cba3e', '#6db23a');                                                        // the orchard's grass
 }
 
 /* ════ THE STATE ═══════════════════════════════════════════════════════════════════════════════════════
@@ -5153,7 +5065,7 @@ const lightOf = (li, f) => { const p = homeAt(li, f); return !p ? 0 : p.id === m
 
 /* ════ THE SPRITES ═════════════════════════════════════════════════════════════════════════════════════
    Made once a city (a tower again when its storeys change), a few at a time behind the splash */
-const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, suggest: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, bots: {}, boat: [] };
+const SPR = { towers: [], places: {}, plants: {}, fountain: [], sundial: null, suggest: null, ctrl: null, planes: {}, room: null, turbine: null, gate: null, boat: [] };
 /* THE KEPT SPRITES (2026-12-03, Zoe: "audit mini city for load times ... uberquick"). Tracing the town was
    nearly all of a boot (1.45 of 1.7s behind the splash in desktop Chromium, more on a phone), and none of it
    changes between visits: a sprite is fixed art, and the lights, the hour and the weather are laid over it. So
@@ -5323,11 +5235,9 @@ function queueJobs() {
   one(SUGGEST_AT.x, 'suggest', suggestO, { u0: -16, u1: 16, v0: -16, v1: 16, z1: 40 }, (s) => { SPR.suggest = s; });
   for (let ph = 0; ph < PH_N; ph++) jobs.push({ at: COMMONS_AT.x, ck: 'fountain' + ph, make: () => frontSteps(fountainO(ph), { u0: -40, u1: 40, v0: -40, v1: 40, z1: 54 }), done: (s) => { SPR.fountain[ph] = s; } });
   front(CTRL.x, 'ctrl', ctrlO, (s) => { SPR.ctrl = s; });
-  // the smart city's: a turbine's mast, the park's gate, the farmbots in their frames, the rowboat
+  // the smart city's: a turbine's mast, the park's gate, the rowboat
   one(WIND[0].x, 'turbine', turbineO, { u0: -12, u1: 12, v0: -18, v1: 12, z1: WIND_H + 10 }, (s) => { SPR.turbine = s; });
   one(GATE.x, 'gate', gateO, { u0: -28, u1: 28, v0: -6, v1: 6, z1: 52 }, (s) => { SPR.gate = s; });
-  for (const [k, B] of [['rover0', roverO(0, false)], ['rover1', roverO(1, false)], ['roverB', roverO(0, true)], ['drone0', droneO(0)], ['drone1', droneO(1)], ['harvester0', harvesterO(0)], ['harvester1', harvesterO(1)]])
-    one(SECT.farms.x0 + 300, 'bot:' + k, B, { u0: -17, u1: 17, v0: -9, v1: 13, z1: 34 }, (s) => { SPR.bots[k] = s; });
   for (const [k, [m, w, d, h]] of Object.entries(VOID_MODELS)) one(SECT.void.x0 + VOID_X, 'void:' + k, m, { u0: -w, u1: w, v0: -d, v1: d, z1: h }, (s) => { VOIDSPR[k] = s; });
   for (const k of Object.keys(BOT_LOOK)) for (const q of botPoses(k)) jobs.push({ at: SECT.void.x0 + VBOTS.find(b => b.kind === k).a, ck: 'void:' + k + q, make: () => botSteps(k, q), done: (s) => { VOIDSPR[k + q] = s; } });
   for (let fr = 0; fr < 2; fr++) one(LAKE.x, 'boat' + fr, boatO(fr), { u0: -15, u1: 15, v0: -11, v1: 11, z1: 7 }, (s) => { SPR.boat[fr] = s; });
@@ -5358,10 +5268,8 @@ function workJobs(ms) {
 /* ════ THE SMART CITY (Zoe, 2026-12-03: "Mini City is a Smart city. Rather than empty space on the edges put the
    wind turbines in a field or meadow elsewhere not on tria tower; and have friendly nonhumanoid robots do the
    farming off to the sides"). What runs the town, at the Mini's scale: THE WIND MEADOW's turbines north west
-   behind the tower, their blades turned over their masts each beat (rotorSpr); THE FARMBOTS down the edges, round friendly
-   machines with no faces but an eye, each at its own work up and down its row (a rover watering and picking,
-   a drone misting from above, a harvester in the wheat); and on the lake a rowboat drifting. None of them is a person,
-   so none has a name card of anyone, only what it is —— */
+   behind the tower, their blades turned over their masts each beat (rotorSpr), and on the lake a rowboat drifting (the
+   farmbots went with the Farms, 2027-01-02). Neither is a person, so neither has a name card of anyone, only what it is —— */
 // THE TURBINES: where each stands, how fast it turns (each its own, so they never turn in step)
 const WIND_H = 150, WIND_R = 56, WIND_HUB = 8;
 // (at the airfield since 2026-12-20, four in a row behind the runway since 2027-01-01)
@@ -5379,73 +5287,6 @@ const gateO = (x, y, z) => {
   if (Math.abs(y) < 4 && Math.abs(ax - 20) < 4) { if (z < 30) return z > 28 ? 'pearl@4' : mod(z, 10) < 0.8 ? 'pearl@3' : 'pearl+'; if (z < 36) return Math.abs(ax - 20) < 2.4 ? (z > 34 ? 'tria@3' : 'cream@4!') : null; }
   const r = hyp(x, z - 26);
   if (Math.abs(y) < 3 && z > 26 && r > 18 && r < 25 && vnoise(x / 2.4, z / 2.4, 161) > 0.25) return leafAt(x, z, 162);
-  return null;
-};
-// THE FARMBOTS, each up and down its row: [kind, from x, to x, its row's depth]. Few (Zoe, 2026-12-03: "halve the amount
-// of farm robots"), one to a field but where a drone waters over a rover
-const BOT_ROWS = [['harvester', 22, 108, -34], ['rover', 140, 240, -42], ['drone', 270, 370, -20], ['drone', 388, 490, -48], ['rover', 388, 490, -14], ['rover', 516, 612, -26], ['harvester', 650, 730, -16]].map(([k, a, b, d]) => [k, inS('farms', a), inS('farms', b), d]);
-const BOTS = BOT_ROWS.map(([kind, a, b, d], k) => ({ kind, a, b, d, x: a + hash(k, 1, 164) * (b - a), dir: hash(k, 2, 164) > 0.5 ? 1 : -1, wait: hash(k, 3, 164) * 3, sp: kind === 'drone' ? 22 : kind === 'harvester' ? 9 : 14, k }));
-function stepBots(dt) {
-  if (reduce) return;
-  for (const b of BOTS) {
-    if (b.wait > 0) { b.wait -= dt; continue; }
-    b.x += b.dir * b.sp * dt;
-    if (b.x > b.b || b.x < b.a) { b.x = Math.max(b.a, Math.min(b.b, b.x)); b.dir = -b.dir; b.wait = 1 + Math.random() * 2.5; }
-    else if (b.kind === 'rover' && Math.random() < dt / 7) b.wait = 1.2 + Math.random() * 1.6;          // a stop to water, to pick
-  }
-}
-// a rover: treads, a round white body banded teal, a crate of what it picked on its back, a dome with a visor and
-// one round eye, a leaf on its antenna
-const roverO = (fr, blink) => (x, y, z) => {
-  const ax = Math.abs(x);
-  if (z < 6 && ax < 10 && Math.abs(y) < 5.5) { if (ax > 8.8 || z < 0.8 || z > 5.2) return 'chrome@1'; return mod(x + fr * 2, 4) < 1.4 ? 'chrome@3' : 'solar@1'; }
-  if (z >= 6 && z < 15 && rrIn(x, y, 0, 0, 9, 5, 3) > 0) return z > 9 && z < 11 ? 'tria~' : 'pearl~';
-  if (z >= 15 && z < 19 && x > -8 && x < 0 && y < -0.5 && y > -4.5) return z < 17.5 ? 'timber@3' : ['blush@4', 'gold@4', 'sprout@4', 'ember@4'][mod(Math.floor(x / 2) + Math.floor(y), 4)];
-  const hx = x - 3.5, hd = hyp(hx, y, (z - 19) * 1.05);
-  if (z >= 15 && hd < 6) {
-    if (y > 2.2 && z > 16.5 && z < 22.5 && Math.abs(hx) < 4.6) {
-      const on = blink ? Math.abs(z - 19.5) < 0.6 && Math.abs(hx) < 2 : hyp(hx, z - 19.5) < 1.9;
-      return on ? 'tria@4!' : 'solar@0';
-    }
-    return 'pearl~';
-  }
-  if (Math.abs(hx) < 0.6 && Math.abs(y) < 0.6 && z >= 24 && z < 29) return 'chrome+';
-  if (z >= 28 && z < 31 && hyp(x - 5.2, y) < 1.4 + (z - 28) * 0.25) return 'sprout~+';
-  return null;
-};
-// a drone: a white body banded teal, a little tank of water under it, four arms, four rotors (in two frames)
-const droneO = (fr) => (x, y, z) => {
-  const ax = Math.abs(x), ay = Math.abs(y);
-  if (hyp(x, y * 1.2, (z - 5) * 1.5) < 5.2) return z > 6 ? 'pearl~' : z > 4.6 ? 'tria~' : 'pearl~';
-  if (hyp(x, y, (z - 1.8) * 1.3) < 2.6) return 'aero~';
-  if (z > 5 && z < 6.4 && ax < 9 && Math.abs(ay - ax * 0.66) < 0.9) return 'chrome@3';
-  for (const [rx, ry] of [[-9, -6], [9, -6], [-9, 6], [9, 6]]) {
-    const d = hyp(x - rx, y - ry);
-    if (z >= 6.2 && z < 7.4 && d < 5.2) {
-      if (d < 1) return 'chrome@2';
-      const a = Math.atan2(y - ry, x - rx) + fr * Math.PI / 4;
-      return Math.abs(Math.sin(a)) < 0.22 ? 'pearl@4' : d > 4.4 ? 'chrome@3' : null;
-    }
-  }
-  return null;
-};
-// a harvester: low and wide, mint and white, solar glass on its back, two round eyes, a reel turning across its
-// front
-const harvesterO = (fr) => (x, y, z) => {
-  const ax = Math.abs(x);
-  const wd = hyp(ax - 11, z - 4.5);
-  if (wd < 4.6 && Math.abs(y) < 7 && Math.abs(y) > 2) return wd < 1.2 ? 'chrome@3' : wd > 3.6 ? 'chrome@1' : mod(Math.atan2(z - 4.5, ax - 11) * 3 + fr, 2) < 1 ? 'solar@1' : 'solar@0';
-  if (z >= 4 && z < 17 && rrIn(x, y + 1, 0, 0, 15, 6, 4) > 0) {
-    if (z >= 15.6) return rrIn(x, y + 1, 0, 0, 15, 6, 4) < 1.4 ? 'chrome@3' : 'solar@2';
-    if (y > 4.2 && z > 10 && z < 15) { const e = hyp(ax - 5, z - 12.5); if (e < 2) return e < 1 ? 'solar@0' : 'pearl@4'; }
-    return z < 7 ? 'pearl~' : 'mint~';
-  }
-  if (ax < 15 && y > 5 && y < 12) {
-    const d = hyp(y - 8.5, z - 6.5);
-    if (d < 0.9) return 'chrome@2';
-    if (d < 4.4 && d > 3.2 && mod(Math.atan2(z - 6.5, y - 8.5) * 4 / Math.PI + fr * 0.5, 1) < 0.34) return 'gold@3';
-    if (ax > 14 && d < 4.4) return 'chrome@3';
-  }
   return null;
 };
 // THE ROWBOAT on the lake, drifting a slow loop round its middle, its oars dipping
@@ -5888,14 +5729,14 @@ const KIT_AT = {
   refinery: { name: 'Refinery', small: 'CyberDefense', sub: 'Pumps Lithium up from its pool.' },
   shards: { name: 'Lithium', small: 'CyberDefense', sub: 'It glows by itself. In the game it pays for everything.' },
 };
-Object.assign(BOT_AT, {
+const BOT_AT = {
   walker: { name: 'Drone', small: 'A CyberDefense bot', sub: 'The bulk of every wave.' },
   runner: { name: 'Runner', small: 'A CyberDefense bot', sub: 'Fast and fragile.' },
   panzer: { name: 'Panzer', small: 'A CyberDefense bot', sub: 'Explodes if it gets close, so it never does.' },
   infiltrator: { name: 'Infiltrator', small: 'A CyberDefense bot', sub: 'Hunts refineries.' },
   sniper: { name: 'Sniper', small: 'A CyberDefense bot', sub: 'Sits in the dark, just out of the light.' },
   mega: { name: 'Megapanzer', small: 'A CyberDefense boss', sub: 'Crushes whatever is in its lane.' },
-});
+};
 // WHAT STANDS WHERE: [what, along the section, how deep, turned to the west]. The Base is in the middle
 const VOID_X = 480, VOID_KIT = [
   ['spire', 12, -39], ['rock', 40, -36], ['scrub', 160, -40], ['rock2', 232, -42], ['turret', 196, -7, 1], ['shards', 262, -12], ['refinery', 294, -22], ['server', 344, -7],
@@ -5981,7 +5822,7 @@ function voidAt(x, d, h) {
   return at(green ? V_GREEN : V_STONE, b + (green ? green * 0.55 - 0.5 : 0));
 }
 const VOID_HARD = new Set([V_STONE, V_MOSS, V_TAR, V_GREEN, V_LITH, V_MAT, V_WIRE, V_LINE].flat());
-// its far country: crags of split dark rock, flat on top, a rim of light along them, standing where the mesas would be
+// its far country: crags of split dark rock, flat on top, a rim of light along them
 const cragAt = (lx) => { const k = vnoise(lx / 27, 3.5, 281), j = vnoise(lx / 9, 4.5, 282); return Math.round(34 + Math.floor(k * 7) * 10 + Math.floor(j * 3) * 3); };
 const crag2 = (lx) => { const k = vnoise(lx / 15, 6.5, 284); return Math.round(8 + Math.max(0, Math.floor((k - 0.3) * 8)) * 6 + Math.floor(vnoise(lx / 5, 2.5, 285) * 3) * 2); };
 function cragInk(lx, z, h, near) {
@@ -6088,7 +5929,7 @@ function drawVoid(glowing) {
 }
 
 /* ════ WHAT STANDS ABOUT: [u, v, kind], the town's and the country's ═════════════════════════════════════════
-   Trees in the gaps between the buildings, never before one; the park's, the orchard and the solar glass; the wilds'
+   Trees in the gaps between the buildings, never before one; the park's; the wilds'
    woods, thick behind the trail, with the low things that grow under them. NO FLOURISH still (Zoe, 2026-12-03: "remove
    all benches and flowers and lights and other uneeded flourish"). Nothing tall ever stands nearer you than the walk */
 const DECOR = [], WILD = [];
@@ -6102,11 +5943,8 @@ const DECOR = [], WILD = [];
   town('airfield', [[40, -30, 'spruce'], [318, -34, 'aspen2'], [584, -33, 'aspen2']]);
   town('commons', [[36, -60, 'spruce'], [74, -24, 'oak_s'], [176, -72, 'cottonwood_s'], [200, -14, 'willow_s'], [262, -80, 'aspen_s'], [300, -84, 'spruce_s'], [410, -84, 'maple_s'], [452, -80, 'aspen_s'],
     [494, -16, 'willow_s'], [522, -66, 'maple'], [566, -76, 'aspen_s'], [640, -74, 'oak'], [680, -30, 'maple_s'], [716, -64, 'cottonwood_s'], [752, -26, 'aspen_s']]);
-  for (let x = FIELD_W + 24, i = 0; x < 2 * FIELD_W; x += 40, i++) for (const d of [-64, -24]) put(DECOR, 'farms', x + (d < -40 ? 14 : 0), d, 'fruit');
-  town('farms', [[2 * FIELD_W + 64, -50, 'agri'], [2 * FIELD_W + 64, -18, 'agri'], [746, -40, 'spruce']]);
   const wild = (id, list) => { for (const [x, d, k] of list) put(WILD, id, x, d, k); };
   wild('shore', [[90, 8, 'boulder_1'], [112, 10, 'boulder'], [470, 4, 'log'], [330, 96, 'sage'], [60, 98, 'rabbit'], [520, 97, 'sage'], [200, 100, 'sage']]);
-  wild('rocks', [[50, -28, 'juniper'], [100, -8, 'boulder_1'], [122, -5, 'boulder'], [158, -32, 'hoodoo'], [182, -24, 'hoodoo2'], [206, -8, 'sage'], [300, -20, 'arch'], [226, -30, 'sage'], [384, -6, 'rabbit'], [408, -26, 'balanced'], [452, -8, 'boulder_1'], [478, -30, 'juniper'], [520, -6, 'sage'], [546, -24, 'juniper'], [30, 97, 'sage'], [210, 98, 'rabbit'], [400, 97, 'boulder'], [520, 98, 'sage']]);
   // the wilds: a jittered row at each depth, denser further back, clear of the tarn
   const KINDS = ['spruce', 'aspen', 'fir', 'maple', 'pine', 'spruce', 'aspen', 'fir'], W = SECT.wilds;
   for (const [d, step] of [[-84, 34], [-66, 46], [-46, 62], [-26, 92]]) for (let x = 20; x < W.w - 12; x += step) {
@@ -6116,7 +5954,6 @@ const DECOR = [], WILD = [];
   }
   wild('wilds', [[446, -24, 'willow'], [742, -26, 'willow'], [470, -18, 'reeds'], [486, -20, 'reeds'], [706, -18, 'reeds'], [690, -22, 'reeds'], [70, -8, 'fern'], [150, -6, 'berry'], [226, -7, 'fern_1'], [410, -7, 'boulder_1'], [780, -6, 'log'], [850, -8, 'berry'], [930, -6, 'fern'],
     [300, -10, 'lupine'], [352, -14, 'paint'], [60, 96, 'fern'], [190, 97, 'berry_1'], [330, 96, 'lupine'], [520, 98, 'fern_1'], [660, 96, 'boulder'], [800, 97, 'fern'], [920, 97, 'paint']]);
-  wild('farms', [[30, -4, 'berry']]);
 }
 
 /* ════ THE WILDS' ANIMALS (Zoe, 2026-12-04: "add dolphins, deer, birds, etc to the wilderness around mini city.
@@ -6130,7 +5967,7 @@ const DECOR = [], WILD = [];
    fluttering off; mallards round the tarn, bottoms up now and then, and a great blue heron wading its edge,
    stalking and striking, flying off low over the water when you come; out at sea a pod of dolphins rolling and
    leaping, a family of orcas and a humpback (see THE POD); gulls wheeling over the shore; starlings crossing the
-   woods now and then, a red-tailed hawk soaring over the foothills and a V of Canada geese going over. A tap on
+   woods now and then, a red-tailed hawk soaring over the woods and a V of Canada geese going over. A tap on
    anything on the ground startles it off. Birds keep to their roosts after dark and in rain or a storm; the
    tarn's birds are away while it's frozen; under Reduce Motion everything on the ground stands still and nothing
    swims, flies or leaps. Never solids, never in WILD (so never in the shade mask or the kept sprites) */
@@ -7053,10 +6890,10 @@ function spot(kind) {
   if (COIN.on && !COIN.found.has(kind)) { COIN.found.add(kind); earn('animal', kind); }
 }
 // over everything, high up: A FLOCK of starlings crossing the woods now and then, A HAWK (a red-tail) soaring over
-// the foothills, and a V of CANADA GEESE going over, high, every few minutes
+// the wilds (over the Red Rocks until 2027-01-02), and a V of CANADA GEESE going over, high, every few minutes
 // (each across its own stretch of the street, `a` to `b`, `z` up)
-const FLOCKS = [{ a: SECT.commons.x0 - 60, b: SECT.farms.x1, z: 190, per: 70, go: 30, n: 7 }, { a: SECT.wilds.x1, b: SECT.rocks.x1 - 100, z: 210, per: 85, go: 28, n: 6 }, { a: SECT.market.x1, b: SECT.row.x0, z: 236, per: 110, go: 60, n: 6 }];
-const GEESE = [{ a: WORLD_X, b: SECT.main.x0, per: 170, go: 110, n: 9, z: 226, off: 0 }, { a: SECT.commons.x0, b: WORLD_X, per: 150, go: 80, n: 7, z: 240, off: 95 }];
+const FLOCKS = [{ a: SECT.commons.x0 - 60, b: SECT.commons.x1 + 60, z: 190, per: 70, go: 17, n: 7 }, { a: SECT.wilds.x1, b: SECT.wilds.x0 - 60, z: 210, per: 85, go: 15, n: 6 }, { a: SECT.market.x1, b: SECT.row.x0, z: 236, per: 110, go: 60, n: 6 }];
+const GEESE = [{ a: WORLD_X, b: SECT.main.x0, per: 170, go: 82, n: 9, z: 226, off: 0 }, { a: SECT.commons.x0, b: WORLD_X, per: 150, go: 54, n: 7, z: 240, off: 95 }];
 function drawSkyBirds(L) {
   if (!flying(L)) return;
   const on = (c, m) => c.x > -m && c.x < BW + m && c.y > -m && c.y < BH + m;
@@ -7079,7 +6916,7 @@ function drawSkyBirds(L) {
       const s = BIRDS().goose[Math.floor(t * 3.2 + k * 0.7) % 2], fl = dir < 0; drawFlip(s, c.x, c.y, fl); spotBox('goose', c.x - s.ax, c.y - s.ay, s.width, s.height, true);
     }
   });
-  const a = t * 0.12, c = scrS(inS('rocks', 330) + Math.cos(a) * 170, 0, 196 + Math.sin(a) * 22);
+  const a = t * 0.12, c = scrS(inS('wilds', 330) + Math.cos(a) * 170, 0, 196 + Math.sin(a) * 22);
   if (on(c, 14)) { const s = BIRDS().hawk[0], fl = -Math.sin(a) < 0; drawFlip(s, c.x, c.y, fl); spotBox('hawk', c.x - s.ax, c.y - s.ay, s.width, s.height, true); }
 }
 /* WHERE YOU CAN WALK: the strip before the buildings, from the doors to the kerb, and nothing stands in it */
@@ -7124,16 +6961,15 @@ function tilesSeen(more) {
 /* THE FAR COUNTRY, three layers each slower than the last as you walk (after the side scrollers we read about for this:
    a far layer moves less, by whole pixels): the mountains, the foothills, the trees at the edge of things. Each is one
    picture as long as the street, and a place in it is drawn for what is in front of it there (`farX`): the sea has
-   nothing behind it, the rocks have mesas, the Void has crags (`cragAt`), the wilds have firs to the sky —— */
+   nothing behind it, the Void has crags (`cragAt`), the wilds have firs to the sky —— */
 const FAR = [null, { p: 0.12, h: 110 }, { p: 0.3, h: 92 }, { p: 0.55, h: 130 }];
-const ROCKS = [[500, 24, 96], [470, 5, 74], [130, 6, 88], [152, 4, 72]];      // [where along the section, half as wide, as high]: a butte and the spires
 const farX = (l, lx) => (lx - BW / 2) / FAR[l].p + BW / 2;
 const hillAt = (lx) => 52 + (vnoise(lx / 64, 1.5, 821) * 0.7 + vnoise(lx / 21, 2.5, 822) * 0.3) * 38;
 function farTile(l, tx) {
   const c = document.createElement('canvas'), H = FAR[l].h, S = seasonNow(), day = (hex) => greenOf(hex, true); c.width = GT; c.height = H;
   const g = c.getContext('2d'), put = (x, y, hex, n = 1) => { g.fillStyle = hex; g.fillRect(x, y, 1, n); };
   for (let x = 0; x < GT; x++) {
-    const lx = tx * GT + x, X = farX(l, lx), rock = smooth(SECT.rocks.x0 - 200, SECT.rocks.x0 + 80, X) * (1 - smooth(SECT.rocks.x1 - 60, SECT.rocks.x1 + 220, X)), dark = smooth(SECT.void.x0 - 110, SECT.void.x0 + 60, X) * (1 - smooth(SECT.void.x1 - 60, SECT.void.x1 + 110, X)) > 0.3 + hash(Math.floor(lx / 3), 7, 824) * 0.4, wild = smooth(SECT.wilds.x0 - 60, SECT.wilds.x0 + 240, X);
+    const lx = tx * GT + x, X = farX(l, lx), dark = smooth(SECT.void.x0 - 110, SECT.void.x0 + 60, X) * (1 - smooth(SECT.void.x1 - 60, SECT.void.x1 + 110, X)) > 0.3 + hash(Math.floor(lx / 3), 7, 824) * 0.4, wild = smooth(SECT.wilds.x0 - 60, SECT.wilds.x0 + 240, X);
     if (l === 1) {
       // the Wasatch: long ridges, lit on one side, snow on top as the year has it
       const land = smooth(-500, 1500, X); if (land < 0.02) continue;
@@ -7146,38 +6982,24 @@ function farTile(l, tx) {
     } else if (l === 2) {
       const land = smooth(520, 900, X); if (land < 0.02) continue;
       if (dark) { const h = cragAt(lx); for (let z = 1; z <= h && z <= H; z++) put(x, H - z, cragInk(lx, z, h, false)); continue; }
-      const green = hillAt(lx);
-      // mesas: flat tops and steep sides, in bands
-      const m = vnoise(lx / 46, 4.5, 823), mesa = m > 0.56 ? 91 : m > 0.5 ? 58 + (m - 0.5) * 540 : 52 + m * 12, red = rock > hash(Math.floor(lx / 3), 1, 824) * 0.6 + 0.2;
-      const h = Math.round((green + (mesa - green) * smooth(0.1, 0.9, rock)) * land);
+      const h = Math.round(hillAt(lx) * land);
       for (let y = Math.max(0, H - h); y < H; y++) {
         const z = H - y, lip = z > h - 2, b = bayer(lx, y);
-        if (red) put(x, y, lip ? '#e0a878' : mod(z + vnoise(lx / 20, 1, 825) * 5, 13) < 3 ? '#a8553a' : vnoise(lx / 3, z / 14, 826) > 0.62 ? '#b0603e' : '#c4744c');
-        else { const q = vnoise(lx / 13, z / 7, 827) + (b - 0.5) * 0.3; put(x, y, S.cover > 0.3 && q > 1 - S.cover * 0.7 ? '#e2ebf2' : day(lip ? '#8cb878' : q > 0.58 ? '#5f9a5c' : q > 0.36 ? '#6aa566' : '#77b06e')); }
+        const q = vnoise(lx / 13, z / 7, 827) + (b - 0.5) * 0.3; put(x, y, S.cover > 0.3 && q > 1 - S.cover * 0.7 ? '#e2ebf2' : day(lip ? '#8cb878' : q > 0.58 ? '#5f9a5c' : q > 0.36 ? '#6aa566' : '#77b06e'));
       }
     } else {
-      // the near trees: round crowns over the town and the park, firs in the wilds, low scrub by the rocks
+      // the near trees: round crowns over the town and the park, firs in the wilds
       const land = smooth(600, 760, X); if (land < 0.02) continue;
       if (dark) { const h = crag2(lx); for (let z = 1; z <= h && z <= H; z++) put(x, H - z, cragInk(lx, z, h, true)); continue; }
       const crown = (k, w, lo, hi, s) => { let b = 0; for (let j = -1; j <= 1; j++) { const i = Math.floor(k / w) + j, c0 = (i + 0.5 + (hash(i, 1, s) - 0.5) * 0.6) * w, r = w * (0.55 + hash(i, 2, s) * 0.3), q = 1 - ((k - c0) / r) ** 2; if (q > 0) b = Math.max(b, lo + hash(i, 3, s) * hi + Math.sqrt(q) * r * 0.9); } return b; };
       const fir = (k, w, s) => { let b = 0; for (let j = -1; j <= 1; j++) { const i = Math.floor(k / w) + j, c0 = (i + 0.5 + (hash(i, 1, s) - 0.5) * 0.5) * w, a = Math.abs(k - c0), h0 = 34 + hash(i, 2, s) * 36, z = h0 - a * 5.2; b = Math.max(b, z - (mod(z, 6) < 2 ? 2 : 0)); } return b; };
-      const round = crown(lx, 17, 15, 12, 831), fa = wild > 0.02 ? Math.max(fir(lx, 13, 833), crown(lx, 15, 16, 8, 834)) : 0, scrub = crown(lx, 12, 4, 5, 835);
-      let h = round + (fa - round) * smooth(0.2, 0.7, wild); h += (scrub - h) * smooth(0.15, 0.8, rock); h = Math.round(h * land);
+      const round = crown(lx, 17, 15, 12, 831), fa = wild > 0.02 ? Math.max(fir(lx, 13, 833), crown(lx, 15, 16, 8, 834)) : 0;
+      const h = Math.round((round + (fa - round) * smooth(0.2, 0.7, wild)) * land);
       const inner = crown(lx + 7, 14, 4, 9, 832);
-      // (the butte and the spires: how high the stone stands in this column)
-      let top = 0;
-      for (const [at, hw, hh] of ROCKS) {
-        const q = (X - SECT.rocks.x0 - at) * FAR[3].p + (vnoise(lx / 5, 3, 838) - 0.5) * 3; if (Math.abs(q) >= hw) continue;
-        top = Math.max(top, hh * (Math.abs(q) < hw * 0.55 ? 1 : 0.78) - Math.abs(q) * 0.6 + vnoise(lx / 2, 4, 838) * 3);
-      }
-      for (let z = 1; z <= top && z < H; z++) {
-        const band = mod(z + vnoise(lx / 14, 5, 838) * 5, 11), lit = vnoise(lx / 4, z / 9, 839);
-        put(x, H - z, top - z < 2 ? '#f0b488' : band < 2 ? '#a8553a' : lit > 0.6 ? '#b8643c' : lit > 0.3 ? '#cc7a50' : '#dc8e60');
-      }
       for (let y = Math.max(0, H - h); y < H; y++) {
         const z = H - y, top = h - z, q = hash(lx, y, 836), front = z < inner;
-        const col = rock > 0.5 ? (top < 2 ? '#a8a870' : '#8a8a58') : front ? (inner - z < 2 ? '#5c9e48' : q > 0.9 ? '#4f8f42' : '#43803a') : top < 2 ? '#56964a' : top < 6 && q > 0.6 ? '#4a8a44' : q > 0.92 ? '#468442' : '#3a743a';
-        put(x, y, S.cover > 0.2 && top < 2 + S.cover * 4 && q < S.cover + 0.2 ? '#e8f0f5' : S.litter > 0.1 && rock < 0.5 && hash(Math.floor((lx + (front ? 7 : 0)) / 15), front ? 2 : 1, 837) < S.litter * 0.5 * (1 - wild * 0.7) ? (top < 2 ? '#e8b048' : q > 0.5 ? '#c8862c' : '#b8742a') : day(col));
+        const col = front ? (inner - z < 2 ? '#5c9e48' : q > 0.9 ? '#4f8f42' : '#43803a') : top < 2 ? '#56964a' : top < 6 && q > 0.6 ? '#4a8a44' : q > 0.92 ? '#468442' : '#3a743a';
+        put(x, y, S.cover > 0.2 && top < 2 + S.cover * 4 && q < S.cover + 0.2 ? '#e8f0f5' : S.litter > 0.1 && hash(Math.floor((lx + (front ? 7 : 0)) / 15), front ? 2 : 1, 837) < S.litter * 0.5 * (1 - wild * 0.7) ? (top < 2 ? '#e8b048' : q > 0.5 ? '#c8862c' : '#b8742a') : day(col));
       }
     }
   }
@@ -7204,7 +7026,7 @@ function drawGround(L, sea) {
     if (l === 1) { if (sea) sea(); else { ctx.fillStyle = mix('#7f98a8', L.sky[4], 0.4 + 0.5 * inVoid); ctx.fillRect(0, -cy - SEA_Z, BW, SEA_Z); } }
   }
   if (inVoid) dimOff(VOID_DIM, inVoid, 0, BW, -cy);
-  const BASE_INK = { street: GC.prom, plaza: GC.plaza, apron: GC.con, sand: GC.sand, rock: '#c47448', void: V_STONE[2] };
+  const BASE_INK = { street: GC.prom, plaza: GC.plaza, apron: GC.con, sand: GC.sand, void: V_STONE[2] };
   for (const [l, tx, ty] of seen) if (!l) {
     const c = need(0, tx, ty), x = tx * GT - cx, y = GTOP + ty * GT - cy;
     if (c) ctx.drawImage(c, x, y); else if (GTOP + ty * GT >= 0) { ctx.fillStyle = BASE_INK[sectAt(tx * GT + GT / 2).kind] || GC.grass; ctx.fillRect(x, y, GT, GT); }
@@ -7463,10 +7285,10 @@ function stepWalkers(dt) {
 /* ════ YOU, OUT IN THE CITY: your Mini, walked with the pad (or the arrow keys, or a tap on the ground), running
    while B is held. It stands where you left it when you come back from a place in Tria —— */
 let player = null;
-const POS_KEY = 'triacity.pos2';           // (a place on the street, since 2027-01-01)
+const POS_KEY = 'triacity.pos3';           // (a place on the street; a new number whenever its sections move)
 function placePlayer() {
   let at = null;
-  try { const p = JSON.parse((WATCH ? localStorage.getItem(watchKey()) : sessionStorage.getItem(POS_KEY)) || 'null'); if (p && isFinite(p.u) && isFinite(p.v) && (!WATCH || p.flat) && !blocked(p.u, p.v)) at = p; } catch { /* fresh */ }
+  try { const p = JSON.parse((WATCH ? localStorage.getItem(watchKey()) : sessionStorage.getItem(POS_KEY)) || 'null'); if (p && isFinite(p.u) && isFinite(p.v) && (!WATCH || p.flat === 2) && !blocked(p.u, p.v)) at = p; } catch { /* fresh */ }
   if (!at) {
     const L = lotsNow[0] && residents.some(r => r.id === me.id) ? lotsNow[0].L : null;   // the tower's door, before you have moved in too
     at = { ...onSt((L || LOTS[0]).x, 26), face: 'down' };
@@ -7487,7 +7309,7 @@ const watchKey = () => 'triacity.watch.' + me.id;   // (Tria reads its `still`, 
 function keepWatch() {
   if (!WATCH || !player || !BW || !$('#loading').classList.contains('gone')) return;
   const A = player.auto || {};
-  try { localStorage.setItem(watchKey(), JSON.stringify({ flat: 1, u: Math.round(player.u), v: Math.round(player.v), face: player.face, to: A.to, from: A.from, kin: myKinF ? { id: myKinF.id, u: Math.round(myKinF.u), v: Math.round(myKinF.v), face: myKinF.face } : undefined, w: BW * PX, h: BH * PX, at: Date.now(), still: cv.toDataURL() })); } catch { /* full */ }
+  try { localStorage.setItem(watchKey(), JSON.stringify({ flat: 2, u: Math.round(player.u), v: Math.round(player.v), face: player.face, to: A.to, from: A.from, kin: myKinF ? { id: myKinF.id, u: Math.round(myKinF.u), v: Math.round(myKinF.v), face: myKinF.face } : undefined, w: BW * PX, h: BH * PX, at: Date.now(), still: cv.toDataURL() })); } catch { /* full */ }
 }
 const keepPos = () => { if (player && !WATCH) try { sessionStorage.setItem(POS_KEY, JSON.stringify({ u: Math.round(player.u), v: Math.round(player.v), face: player.face })); } catch { /* private */ } };
 const WALK = 66, RUN = 150;
@@ -8003,19 +7825,10 @@ function drawTown() {
     }
     for (const [u, v, k] of DECOR) {
       if (!near(u, v)) continue;
-      const s = k === 'agri' ? SPR.plants[k] : treeSpr(k, false); if (!s || !vis(u, v, s)) continue;
+      const s = treeSpr(k, false); if (!s || !vis(u, v, s)) continue;
       add({ kind: TREES.has(k) ? 'tree' : 'decor', s, u, v, k, park: sectAt(u - v).id === 'commons' });
     }
     if (SPR.turbine) for (const T of WIND) if (inX(T.x, WIND_R + 4)) add({ kind: 'turbine', T, P: MEADOW_AT, s: SPR.turbine, u: T.u, v: T.v });
-    for (const b of BOTS) {
-      const moving = b.wait <= 0 && !reduce, p = onSt(b.x, b.d);
-      let key, z = 0;
-      if (b.kind === 'drone') { key = 'drone' + (reduce ? 0 : Math.floor(t * 14) % 2); z = 26 + (reduce ? 0 : Math.round(Math.sin(t * 2 + b.k) * 1.5)); }
-      else if (b.kind === 'rover') key = mod(t + b.k * 0.7, 4) < 0.16 ? 'roverB' : 'rover' + (moving ? Math.floor(t * 6) % 2 : 0);
-      else key = 'harvester' + (moving ? Math.floor(t * 5) % 2 : 0);
-      const s = SPR.bots[key]; if (!s || !vis(p.u, p.v, s, z)) continue;
-      add({ kind: 'bot', b, P: BOT_AT[b.kind], s, u: p.u, v: p.v, z, flip: b.dir < 0 && b.kind === 'rover' });
-    }
     if (inVoid) voidItems(add, vis);
     { const a = reduce ? 0.6 : t * 0.045, p = onSt(LAKE.x - 20 + Math.cos(a) * 62, LAKE.d + 2 + Math.sin(a) * 9), s = SPR.boat[reduce ? 0 : Math.floor(t * 1.4) % 2];
       if (s && seasonNow().ice < 0.3 && vis(p.u, p.v, s)) add({ kind: 'boat', s, u: p.u, v: p.v, bob: !reduce && Math.floor(t * 1.1) % 2, P: COMMONS_AT }); }
@@ -8103,12 +7916,6 @@ function markFigure(it) {
 // glow behind it after dark
 function drawItem(it, L, beat, glows, glowing) {
   const c = it.c, x = it.x, y = it.y, a = it.a, s = it.s;
-  if (it.kind === 'bot' && it.z) {
-    // a drone's shadow on the crop under it, and a fine mist falling while it works
-    const g = scr(it.u, it.v);
-    ctx.fillStyle = 'rgba(16,36,30,0.22)'; ctx.fillRect(g.x - 8, g.y - 2, 16, 3); ctx.fillRect(g.x - 5, g.y - 3, 10, 5);
-    if (!reduce && it.b.wait <= 0) { ctx.fillStyle = 'rgba(220,250,255,0.75)'; for (let k = 0; k < 5; k++) { const q = mod(t * 1.6 + k / 5, 1); ctx.fillRect(Math.round(c.x + (hash(k, Math.floor(t * 1.6 + k / 5), 7) - 0.5) * 10), Math.round(c.y + q * (it.z - 2)), 1, 1); } }
-  }
   if (it.kind === 'critter') {
     // an animal's shadow under it (on the ground under it when it's up), a swimmer's or a wader's ripple round it
     const g = it.z ? scr(it.u, it.v) : c;
@@ -9388,7 +9195,7 @@ function frame(now) {
   if (!document.hidden) {
     t += dt;
     wxStep(dt);
-    if (ONEHOME) stepStorey(dt); else if (scene === 'inside') stepInside(dt); else { stepWalkers(dt); stepBots(dt); stepVoid(dt); stepFauna(dt); }
+    if (ONEHOME) stepStorey(dt); else if (scene === 'inside') stepInside(dt); else { stepWalkers(dt); stepVoid(dt); stepFauna(dt); }
     if (scene === 'inside') { /* stepped */ } else if (scene === 'city') { stepPlayer(dt); stepKins(dt); followCam(dt); coinStep(); } else stepRoom(dt);
     // what's left to make, a slice a frame, nearest you first
     if (jobs.length && building && $('#loading').classList.contains('gone')) {
@@ -9506,11 +9313,9 @@ function findTarget() {
   T.push({ key: 'commons', ...onSt(COMMONS_AT.x, 14), r: 52, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   T.push({ key: 'commons', ...onSt(GATE.x, 14), r: 30, name: COMMONS_AT.name, verb: 'Go', go: enter(COMMONS_AT) });
   for (const G of SIGNS) if (!!G.S.shop === inShop()) T.push({ key: 'sign', ...onSt(G.x, 14), r: 26, lab: [G.x, 0, G.S.shop ? SIGN_UP - 2 : 42], name: G.to.name, verb: 'Go', go: () => walkTo(G) });
-  T.push({ ...onSt(ARCH_AT.x, 14), r: 40, lab: [ARCH_AT.x, ARCH_AT.d, 84], name: ARCH_AT.name, verb: 'Look', go: () => showPlace(ARCH_AT) });
   for (const W of WIND) T.push({ ...onSt(W.x, 10), r: 24, name: MEADOW_AT.name, verb: 'Look', go: () => showPlace(MEADOW_AT) });
   if (inShop()) { for (const q of STOCK) T.push({ key: 'good:' + q.k, ...onSt(q.x, Math.max(14, q.d)), r: Math.max(30, q.g.w / 2), lab: q.g.at === 'rug' ? [q.x, Math.max(q.d + 12, dOf(player) + 4) + Math.round(prompt.offsetHeight / PX) + 2, 0] : [q.x, q.d, q.z + q.g.z + 3], name: q.g.n, verb: 'Look', go: () => showGood(q) }); T.push({ key: 'out', ...onSt(SHOP_DOOR, 12), r: 28, mat: 1, lab: [SHOP_DOOR, 0, 58], name: SECT.market.name, verb: 'Go out', go: () => { buzz('pick'); goStore(true); } }); }
   for (const k of VOID_KIT) if (k.P && k.d > -30) T.push({ ...onSt(k.x, 12), r: 24, lab: [k.x, k.d, VOID_MODELS[k.kind][3] + 3], name: k.P.name, verb: 'Look', go: () => showPlace(k.P) });
-  for (const b of BOTS) T.push({ ...onSt(b.x, b.d + 20), r: 30, name: BOT_AT[b.kind].name, verb: 'Look', go: () => showPlace(BOT_AT[b.kind]) });
   const F = planeAt(t + PLANE_T0);
   if (F && F.parked) T.push({ ...onSt(F.x, 16), r: 50, z: 44, name: FLIGHT_AT.name, verb: 'Look', go: () => showPlace(FLIGHT_AT) });
   for (const w of walkers) T.push({ u: w.u, v: w.v, r: 30, lab: [xOf(w), dOf(w), 52], name: nameOf(w.r), verb: 'Say hi', w, go: () => sayHi(w) });
@@ -9818,8 +9623,6 @@ const SPOT_ICO = {
   thrift: '<path d="M10 6.300a2 2 0 1 1 2.900 1.800c-.6.300-.9.700-.9 1.400v.8l8 5.400c1.400 1 .8 2.800-.8 2.800H4.800c-1.600 0-2.200-1.800-.8-2.800l8-5.400"/>',
   furniture: '<path d="M6 10.500V7a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3.500M8 14.500v-2a2.200 2.200 0 1 0-3.500 1.800V18h15v-3.700a2.200 2.200 0 1 0-3.500-1.800v2ZM6.500 18v2.500M17.500 18v2.500"/>',
   commons: '<path d="M12 15.500c-4.200 0-7-2-7-5 0-2 1.200-3.400 2.800-3.900C8.300 4.600 9.900 3.300 12 3.300s3.700 1.300 4.200 3.300c1.600.5 2.800 1.900 2.800 3.900 0 3-2.800 5-7 5ZM12 10.500v10M12 13.300l2.500-2.300M7.500 20.500h9"/>',
-  farms: '<path d="M4 20.500V10l2.500-4.500L12 3l5.500 2.500L20 10v10.500ZM8 20.500v-7h8v7M8 13.500l8 7M16 13.500l-8 7M11 8.500h2"/>',
-  rocks: '<path d="M3.500 20.500V11c0-4 3-7 7-7h3c4 0 7 3 7 7v9.500h-5V13a3.500 3.500 0 0 0-7 0v7.500Z"/>',
   void: '<path d="M12 3 7.500 8.500 9 20.500h6l1.500-12ZM7.500 8.500 12 10.500l4.500-2M12 10.500v10M6.800 13 3.500 15.500l1.200 5H9M17.200 13l3.300 2.500-1.200 5H15"/>',
   base: '<path d="M12 3.200 19 5.800v5.400c0 4.500-2.800 7.700-7 9.600-4.200-1.900-7-5.100-7-9.600V5.800ZM12.800 8l-3 4.300h4.400l-3 4.200"/>',
   wilds: '<path d="M12 3 7.500 9h2L5.800 13.500h2.400L4.500 18h15l-3.700-4.500h2.400L14.500 9h2ZM12 18v3"/>',
@@ -22652,7 +22455,7 @@ if (DEV) window.TC = {
   go: (x, d, face) => { Object.assign(player, onSt(x, d)); if (face) player.face = face; cam.free = false; Object.assign(secCam, { S: null, q: 1, dir: 0, ahead: 0 }); setTitle(); const g = camTarget(); cam.x = g.x; cam.y = g.y; clampCam(); draw(); },
   look: (x, y) => { cam.free = true; cam.x = x; cam.y = y; clampCam(); draw(); },
   zoom: (n) => setZoom(n), get player() { return player; }, get cam() { return cam; }, walkers: () => walkers, SPR, LOTS, PLACES, lotsNow: () => lotsNow,
-  jobsLeft: () => jobs.length, VOIDSPR, botPoses, botSteps, VBOTS, GUARDS, VOID_KIT, voidness, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, SECTIONS, SHOP, STOCK, goStore, showGood, takeGood, onSt, secCam, TREE_KINDS, DECOR, turbineO, roverO, droneO, harvesterO, gateO, boatO, towerModel, towerSteps, FRONTS, MODELS, placeBox, frontSteps, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlO, hangarM, sundialO, suggestO, GC, windowArt, paneAt, PANE_W, PANE_H,
+  jobsLeft: () => jobs.length, VOIDSPR, botPoses, botSteps, VBOTS, GUARDS, VOID_KIT, voidness, PLANTS_O, WILD, FAUNA, FAUNA_SPR, PODS, GULLS, SECTIONS, SHOP, STOCK, goStore, showGood, takeGood, onSt, secCam, TREE_KINDS, DECOR, turbineO, gateO, boatO, towerModel, towerSteps, FRONTS, MODELS, placeBox, frontSteps, PLACE, LOBBY, STOREY, CROWN_Z, renderISteps, renderI, ctrlO, hangarM, sundialO, suggestO, GC, windowArt, paneAt, PANE_W, PANE_H,
   roomMini, goHome: () => goHome(), goCity: () => goCity(), openMaker, tryOn, play, saveMaker, seedWalkers, NODES, home: () => home,
   kmTest: (sp, fm) => { kmSet('species', sp); kmSet('form', fm); },   // the maker's sweep: a species and form, as picked
   kinSpr, kinPixels, KIN_SPECIES, KIN_FAMILIES, kinRigOf, cleanKin, freshKin, kinsNow, openKinMaker, kinCharmShot, tapKin, kinTreat, kinZoomies, myKin: () => myKinF, setKin: (K) => { home.kin = cleanKinHome(K); keepHome(); setDock(); },

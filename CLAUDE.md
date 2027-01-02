@@ -223,10 +223,10 @@ The bullets below are what to know before you open it.
 
 ### [docs/mini-city.md](docs/mini-city.md) — Mini City
 
-- **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, eleven sections; walking off a
+- **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, nine sections (no Farms, no Red Rocks since 2027-01-02); walking off a
   side of the screen slides to the next, no load. A place is `at: [section, x]`. Replaces the isometric town and THE GRID.
 - **The buildings, redrawn** (2027-01-01, `raise`, `FRONTS`): one big idea each and its name in `BOLD`, from one kit; **no sign floats over anything**. Keep a name's foot at 60 or higher.
-- **The Void** (2027-01-01, `voidness`, `VOID_KIT`, `VBOTS`): CyberDefense's own ground, always dark, between the Red Rocks and the Wilds, and the Base is in it
+- **The Void** (2027-01-01, `voidness`, `VOID_KIT`, `VBOTS`): CyberDefense's own ground, always dark, between the Commons and the Wilds, and the Base is in it
   as it is in the game. The bots are sculpted solids (`BOT_RIGS`), their walk goes by distance. Purple is the Base's, green Lithium, blue the servers', **red only ever a bot's**; the bots never come near a Mini.
 - **Audited, use and looks** (2027-01-01): a name stands over what it names, a card never covers it (`liftForCard`), VoiceOver has buttons (`#here`),
   a pale name board is lit from behind, **never light letters on a pale board**, and anything drawn on the sea asks `seaEnd`.
