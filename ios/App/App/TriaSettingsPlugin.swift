@@ -3,6 +3,7 @@ import UIKit
 import Capacitor
 import AVFoundation
 import CoreHaptics
+import StoreKit
 
 /// One method: open this app's own page in iOS Settings.
 ///
@@ -44,9 +45,28 @@ public class TriaSettingsPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "goTo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "feel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "navFeel", returnType: CAPPluginReturnNone),
+        CAPPluginMethod(name: "askReview", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "tap", returnType: CAPPluginReturnNone),
         CAPPluginMethod(name: "prime", returnType: CAPPluginReturnNone)
     ]
+
+    /// Apple's own rating pop up (2027-01-02), the only kind the App Store
+    /// allows (guideline 5.6.1). When to ask is app.js's call (`reviewSoon`);
+    /// whether it shows is iOS's: three times a year at most, never if the
+    /// person turned it off, never in TestFlight, always in an Xcode build.
+    /// iOS doesn't say which, so resolving means asked, not shown.
+    @objc func askReview(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let scene = self.bridge?.viewController?.view.window?.windowScene,
+                  scene.activationState == .foregroundActive else {
+                call.reject("Tria isn't in front.")
+                return
+            }
+            if #available(iOS 16.0, *) { AppStore.requestReview(in: scene) }
+            else { SKStoreReviewController.requestReview(in: scene) }
+            call.resolve()
+        }
+    }
 
     /// A plain tap, on KEPT generators (Zoe, 2026-11-17). Capacitor's
     /// Haptics makes a generator per call and fires it cold; Apple's advice

@@ -18913,8 +18913,8 @@
      their profiles from mini heights. make sure its a beautiful animated card
      like the mini city one on circle") ───────────────────────────────────────
      `{k:'home'}` in the pins, a WINDOW on their home in Mini Heights and never a
-     copy: done up again in the Home maker, it is done up here. Pin is at your
-     own door in Mini Heights (pinHomeFromCity below); it moves and comes off as
+     copy: done up again in the Home maker, it is done up here. Pin is in the
+     Home maker's foot (pinHomeFromCity below); it moves and comes off as
      any pin does, and it is one of the four.
      THE CARD IS ONLY THE VIEW, edge to edge, as My Circle's Mini City card is:
      the home itself, live (the city's `?home`, through liveFrame), their Mini
@@ -18975,14 +18975,14 @@
       win.querySelector('iframe')?.contentWindow?.postMessage({ tria: 'tap' }, location.origin);
     });
   }
-  // Pin, at your own door in Mini Heights. `post` tells the city how it stands,
+  // Pin, in the Home maker's foot. `post` tells the city how it stands,
   // at once and again when the write has answered.
   const homePinState = () => ({ can: Store.isAuthed(), on: myPins().some(e => e.k === 'home') });
   async function pinHomeFromCity(on, post) {
     const tell = () => post({ tria: 'pinned', ...homePinState() });
     if (!Store.isAuthed() || on === homePinState().on) { tell(); return; }
     if (!on) {
-      const p = commitPins(myPins().filter(e => e.k !== 'home'), { toastOk: 'Off your profile.' });
+      const p = commitPins(myPins().filter(e => e.k !== 'home'));   // (the city says it, from under the button)
       tell();
       p.then(tell);
       return;
@@ -18990,7 +18990,7 @@
     if (!(await Store.probeCity().catch(() => false))) { toast('Couldn’t reach your home just now, try again.'); tell(); return; }
     homeless.delete(Store.currentUser()?.id);
     if (homePinState().on) { tell(); return; }   // a second tap while that was asked
-    pinEntry({ k: 'home' }, 'Your home is on your profile.', tell);
+    pinEntry({ k: 'home' }, '', tell);   // (the city says it, from under the button)
   }
 
   // A move from the menu glides like a drop does.
@@ -24990,7 +24990,8 @@
       // Reached from the button on My Circle's or Discover's bar (2026-11-05,
       // a tab before that), so that is where back goes. The filter and New
       // chat share the right.
-      leading: toolbarBackEl(chatsFrom, CHATS_FROM[chatsFrom] || 'My Circle'),
+      // (or from Mini City, by the coins sheet's Message a friend)
+      leading: navTrail[1] === CITY_HOME ? toolbarBackEl(CITY_HOME, 'Mini City') : toolbarBackEl(chatsFrom, CHATS_FROM[chatsFrom] || 'My Circle'),
       title: 'Chats',
       actions: filterBtnEl('chats-filter-btn', chatFilter, 'Filter chats') +
         (Store.chatsReady()
@@ -34804,6 +34805,9 @@
         const mine = meU && by.get(meU.id);
         if (mine) city.home = { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, outfits: mine.outfits, at: mine.at };
       }
+      // `due`: this phone keeps no home of yours and the account hasn't answered, so the city waits before it asks you
+      // to make one (2027-01-02: on a slow line Move in wrote a new Mini over the home that was only late)
+      if (!homes && !kept && meU && !Store.cityMissing()) city.due = true;
       post({ tria: 'init', city });
     };
     // a phone that already keeps your home goes in at once (Zoe, 2026-12-03: "uberquick"), the account's
@@ -34813,14 +34817,19 @@
     try { kept = !!localStorage.getItem(`triacity.home.${meU ? meU.id : 'local'}`); } catch { /* private */ }
     const later = setTimeout(() => send(null), kept ? 0 : 1000);
     // (done when the account's home is in, which is when the coins may follow)
-    return asked.homes.then((homes) => {
+    const here = location.hash;
+    const landed = (homes) => {
       clearTimeout(later);
       if (!sent) send(homes);
       else if (homes) {
         const mine = meU && homes.find(h => h.id === meU.id);
         post({ tria: 'homes', homes: homes.map(h => ({ id: h.id, mini: h.mini, kin: h.kin || undefined, room: h.room || undefined })), home: mine ? { mini: mine.mini, room: mine.room, kin: mine.kin || undefined, outfits: mine.outfits, at: mine.at } : undefined });
       }
-    }, () => { clearTimeout(later); send(null); });
+      // no answer, and nothing on this phone to go on: asked again while you are here
+      if (!homes && city.due && !card) return new Promise((res) => setTimeout(res, 4000))
+        .then(() => location.hash === here ? Store.cityHomes().catch(() => null).then(landed) : undefined);
+    };
+    return asked.homes.then(landed, () => landed(null));
   }
   /* ── MINI CITY'S COINS, AND BRINGING SOMEBODY IN (Zoe, 2027-01-01) ──────────
      "we need a point or coin system built into mini city to earn kin and mini
@@ -34855,7 +34864,7 @@
     ['In Mini City', [
       ['animal', 'Spot an animal', 'Each one, the first time you tap it'],
       ['place', 'Walk somewhere new', 'Each part of the city, the first time'],
-      ['street', 'Pick coins up off the street', '% a day, new ones in the morning'],
+      ['street', 'Pick coins up off the street', '% a day, new ones every day'],
     ]],
   ];
   const COUNTED = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -35024,8 +35033,11 @@
     if (!who) return { ok: false, error: 'We don’t know that code. Ask them for a new one.' };
     const name = who.name || '@' + who.username;
     if (who.username === Store.session()) return { ok: false, error: 'That one’s yours. Send it to a friend.' };
-    if (Store.isFriend(who.username)) return { ok: true, who, said: `You and ${name} are friends already.` };
+    // (friends already, and the code still goes in: somebody new who found them by name first was brought here by them
+    // all the same, and it is the code that gives you both your coins)
+    const pals = Store.isFriend(who.username);
     const used = await Store.redeemInvite(code);
+    if (pals) return { ok: true, who, said: `You and ${name} are friends already.` };
     if (!used.ok) return used;
     if (Store.isFriend(who.username)) return { ok: true, who, said: `You and ${name} are friends.` };
     const asked = await Store.addFriend(who.username);
@@ -35090,6 +35102,8 @@
         return;
       }
       if (Store.isFriend(who.username)) {
+        // (new here, and their link opened after you found each other: it counts all the same, as a typed code does)
+        if (Date.now() - (Date.parse(Store.currentUser()?.joined) || 0) < 14 * DAY_MS) Store.redeemInvite(code, 'link').catch(() => {});
         show(face, `You and ${name} are friends`, 'Nothing left to do here.', one('See their profile', page));
         return;
       }
@@ -35156,10 +35170,11 @@
     if (!post || !Store.isAuthed()) return;
     setTimeout(async () => {
       const c = await Store.coins().catch(() => null);
-      const row = c && (c.lately || []).find(r => r.kind === 'post' && String(r.ref) === String(post.id));
-      if (!row) return;
-      const daily = (c.lately || []).find(r => r.kind === 'daily' && r.id > row.id && (post.tags || []).includes(r.ref));
-      toast(`${coinWord(row.amount + (daily ? daily.amount : 0))} for Mini City.`);
+      // (the daily's own are on top, and come even when the day's posts are done)
+      const since = Date.parse(post._ts) || Date.now() - 60e3;
+      const n = ((c && c.lately) || []).filter(r => (r.kind === 'post' && String(r.ref) === String(post.id))
+        || (r.kind === 'daily' && (post.tags || []).includes(r.ref) && Date.parse(r.at) >= since)).reduce((sum, r) => sum + r.amount, 0);
+      if (n) toast(`${coinWord(n)} for Mini City.`);
     }, 900);
   }
   /* SOMEBODY JOINED WITH YOUR INVITE, said once, the next time you're in the
@@ -35176,6 +35191,7 @@
     return news.length ? `${coinSaid(news[0])}. ${coinWord(news.reduce((n, r) => n + r.amount, 0))} for you.` : undefined;
   }
 
+  let purseKept = null;   // { who, c }: the city's purse as it was last read, for a visit whose own read doesn't come
   function renderGame(slug) {
     const g = gameOf(slug);
     if (!g || !g.live) { replaceHash('#/'); return; }
@@ -35191,12 +35207,18 @@
     };
     const post = (m) => { try { frame?.contentWindow?.postMessage(m, location.origin); } catch { /* the frame is going */ } };
     // the city's purse, my_coins()'s last answer. Without coins.sql there is none, and the city is told so: all of it free
-    let purse = null, pursed = 0;
+    let purse = null, pursed = 0, again = 0;
+    // (an answer that didn't come is not "no coins": the last one this session stands in and it is asked again. Before
+    // 2027-01-02 one dropped call took the purse and every price away for the whole visit)
     async function freshCoins() {
       pursed = Date.now();
+      clearTimeout(again);
       const c = await Store.coins().catch(() => null);
-      if (c) { purse = c; post({ tria: 'coins', coins: c, news: coinNews(c) }); }
-      else if (!Store.coinsReady()) post({ tria: 'coins', coins: null });
+      if (!frame) return;
+      if (c) { purse = c; purseKept = { who: Store.session(), c }; post({ tria: 'coins', coins: c, news: coinNews(c) }); return; }
+      if (!Store.isAuthed() || Store.coinsMissing()) { post({ tria: 'coins', coins: null }); return; }
+      if (!purse && purseKept && purseKept.who === Store.session()) { purse = purseKept.c; post({ tria: 'coins', coins: purse }); }
+      again = setTimeout(freshCoins, 4000);
     }
     // back from the share sheet, or from hours away: a friend may have joined, and it may be a new day
     const wokeUp = () => { if (!document.hidden && Date.now() - pursed > 60e3) freshCoins(); };
@@ -35225,7 +35247,8 @@
         if (!kept || typeof m.ref !== 'string') return;
         Store.cityCoins(m.kind, m.ref).catch(() => null).then((r) => {
           if (!r || !purse) return;
-          purse = { ...purse, balance: r.balance, [kept]: [...(purse[kept] || []), m.ref] };
+          purse = { ...purse, balance: r.balance, [kept]: [...(purse[kept] || []), m.ref],
+            done: r.got ? { ...purse.done, [m.kind]: ((purse.done || {})[m.kind] || 0) + 1 } : purse.done };
           post({ tria: 'coins', coins: purse, got: r.got, kind: m.kind, ref: m.ref });
         });
       } else if (m.cd === 'keep' && g.city) {
@@ -35241,11 +35264,15 @@
           const outfits = Array.isArray(m.home.outfits) && JSON.stringify(m.home.outfits).length <= 6000 ? m.home.outfits : undefined;
           Store.saveHome({ mini: m.home.mini, room: m.home.room, kin, outfits });
           refreshMiniCharm(m.home.mini);  // a charm that is your Mini follows it
-          earnMiniCharm(m.home.mini);     // and the first one saved earns it
+          // and the first one saved earns it, once the city's own welcome has been read (`welcomed`): the card, its
+          // tip and this sheet all came up at once (2027-01-02)
+          if (!m.first) earnMiniCharm(m.home.mini);
           refreshKinCharms(kin);          // a Kin that is a charm follows its Kin
         }
+      } else if (m.cd === 'welcomed' && g.city) {
+        myMini().then((mini) => { if (frame) earnMiniCharm(mini); });
       } else if (m.cd === 'pinhome' && g.city) {
-        // Pin at your own door in Mini Heights: your home on your profile, or off it
+        // Pin in the Home maker: your home on your profile, or off it
         pinHomeFromCity(!!m.on, post);
       } else if (m.cd === 'kincharm' && g.city) {
         // Make it a charm on a Kin's card or in the Kin maker: that Kin, drawn, uploaded and worn
@@ -35358,6 +35385,7 @@
     gameAt = location.hash;
     gamesOff = () => {
       gameAt = '';
+      clearTimeout(again);
       unmount();
       window.removeEventListener('message', onFrame);
       document.removeEventListener('visibilitychange', wokeUp);
@@ -35838,10 +35866,47 @@
       if (path.startsWith('#/p/')) seekNow();
     });
     nudgeNav();           // installed shells: re-composite the nav's frosted layer
+    reviewSoon();
     // Deliberately NO background re-pull here: a refresh landing on the heels of
     // a navigation rebuilds rows under a page the reader has only just been
     // handed, which is unexplained movement. Refresh is always an explicit
     // gesture now — re-tapping the tab you're on, or pulling the feed down.
+  }
+
+  /* THE RATING POP UP (2027-01-02, Zoe: "add a pop up asking people to review
+     on the app store"). Apple's own (TriaSettings.askReview), since the App
+     Store refuses home made ones. Asked once something good has just happened
+     and is over: you shared a post in the last few minutes and have landed on
+     a page again. Only of somebody who knows Tria (an account two weeks old,
+     five posts), and once in four months on a device; iOS has its own limit of
+     three a year on top. Never over a sheet, a Moment, a game or a field. The
+     date is kept only when native answers, so an older binary, which never
+     does, spends nothing. */
+  const REVIEW_KEY = 'tria:review-asked';
+  const REVIEW_DAY = 864e5;
+  let reviewTimer = 0;
+  function reviewDue() {
+    if (!nativeShell() || !Store.isAuthed()) return false;
+    try {
+      if (Date.now() - (+localStorage.getItem(REVIEW_KEY) || 0) < 120 * REVIEW_DAY) return false;
+    } catch { return false; }   // nowhere to remember asking: never ask
+    const me = Store.currentUser();
+    if (!me?.joined || Date.now() - Date.parse(me.joined) < 14 * REVIEW_DAY) return false;
+    const mine = Store.postsBy(me.username);
+    return mine.length >= 5 && mine.some(p => Date.now() - Date.parse(p._ts) < 3 * 60e3);
+  }
+  function reviewSoon() {
+    clearTimeout(reviewTimer);
+    if (!reviewDue()) return;
+    // A beat for the post to land and its twinkle to finish.
+    reviewTimer = setTimeout(() => {
+      if (document.visibilityState !== 'visible' || typing() || fillingIn()
+          || document.body.classList.contains('game-live')
+          || document.querySelector('.sheet-scrim, .mv, .face-view') || !reviewDue()) return;
+      window.Capacitor.nativePromise('TriaSettings', 'askReview', {}).then(() => {
+        try { localStorage.setItem(REVIEW_KEY, String(Date.now())); } catch { /* iOS still holds its own limit */ }
+      }).catch(() => {});
+    }, 2500);
   }
 
   // WebKit sometimes drops the fixed, backdrop-filtered nav's layer after a

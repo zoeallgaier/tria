@@ -473,3 +473,13 @@ optimistic-write layer that was built, measured, and **reverted** for being more
 machinery than the problem was worth. Don't rebuild it without a measurement from
 a real device.
 
+**The rating pop up is Apple's** (2027-01-02, Zoe: "add a pop up asking people
+to review on the app store"). `reviewSoon` in app.js, run as every page lands,
+calls `TriaSettings.askReview` (StoreKit's `requestReview`), because guideline
+5.6.1 refuses a home made one. It asks 2.5s after a page lands within three
+minutes of sharing a post, only of an account two weeks old with five posts,
+once in 120 days a device (`tria:review-asked`), and never over a sheet, a
+Moment, a game or a field. iOS decides whether it really shows: three times a
+year at most, **never in TestFlight, always in a build run from Xcode**, and it
+never says which, so there is nothing to thank anybody for. **Needs a new
+binary**; an older one never answers and nothing is kept.

@@ -4874,6 +4874,7 @@ const Store = (() => {
     return !!cityLive;
   }
   const cityReady = () => cityLive === true && !!state.session;
+  const cityMissing = () => cityLive === false;   // the table isn't there, which is not the same as no answer
   /* KIN (kin.sql): your Kin, the companions you've made and which one is out
      with you, `{ v, out, list }` in `city_homes.kin`. `kinReady` is false until
      the column answers; till then each phone keeps its own Kin and no one
@@ -4976,6 +4977,7 @@ const Store = (() => {
     return data && typeof data === 'object' ? data : null;
   }
   const coinsReady = () => coinsLive === true && !!state.session;
+  const coinsMissing = () => coinsLive === false;   // there are none, which is not the same as no answer
   // [{ k: a thing's key, c: its price }], all of them or none:
   // { ok: true, balance, have } or { ok: false, short, balance }, and { ok: false } when it couldn't be asked
   async function buyWithCoins(things) {
@@ -5055,10 +5057,10 @@ const Store = (() => {
   return {
     noteOpen,
     // Mini City's coins, and invites
-    coins, coinsReady, buyWithCoins, cityCoins, keepWithCoins,
+    coins, coinsReady, coinsMissing, buyWithCoins, cityCoins, keepWithCoins,
     inviteCodeOf, holdInvite, heldInvite, dropInvite, myInvite, resolveInvite, redeemInvite,
     // Minigames
-    probeGames, gamesReady, saveRun, bestRun, probeCity, cityReady, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeOutfits, outfitsReady,
+    probeGames, gamesReady, saveRun, bestRun, probeCity, cityReady, cityMissing, cityHomes, cityLights, cityLightsSeen, saveHome, probeKin, kinReady, probeOutfits, outfitsReady,
     init, refresh, keepNow, whenFresh, primePost, threadPrint, newerPosts, reloadChats,
     users, user, currentUser, isPrivate, friends, friendsOf, friendCount, feed, discover, square, canReact, posts, postsBy, audienceCount, audienceOf,
     // Auth

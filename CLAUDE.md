@@ -223,7 +223,9 @@ The bullets below are what to know before you open it.
 
 ### [docs/mini-city.md](docs/mini-city.md) — Mini City
 
-- **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, nine sections (no Farms, no Red Rocks since 2027-01-02); walking off a
+- **The audit's rules** (2027-01-02): no answer is never "no home" or "no coins" (`due`, `coinsMissing`), nothing changes while a buy is on its way
+  (`payHolds`), a new place wants a `lab` and a new animal its line in `ABOUT`. One sheet or tip at a time.
+- **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, eight sections (no Farms, no Red Rocks since 2027-01-02); walking off a
   side of the screen slides to the next, no load. A place is `at: [section, x]`. Replaces the isometric town and THE GRID.
 - **The buildings, redrawn** (2027-01-01, `raise`, `FRONTS`): one big idea each and its name in `BOLD`, from one kit; **no sign floats over anything**. Keep a name's foot at 60 or higher.
 - **The Void** (2027-01-01, `voidness`, `VOID_KIT`, `VBOTS`): CyberDefense's own ground, always dark, the last section, and the Base is in it
@@ -242,7 +244,7 @@ The bullets below are what to know before you open it.
   lazily (`frontSteps`), sprites kept in IndexedDB keyed by a hash of the
   script: **a sprite is a pure function of the code, never bake the hour, the
   weather, a person or a colour into a model.** Seasons, weather (Open-Meteo for
-  Provo) and the day lay over the art.
+  Salt Lake City) and the day lay over the art.
 - **Mini Heights is you and your mutual friends, a storey each** (2027-01-01, `livedIn`, `settle`, `friend` from `cityInit`): as tall outside as inside, any height (`towerSteps`); everyone else is a citizen out in the city.
 - Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each end, `drawLifts`); you are at the top, Room 1, your friends with a Mini below in signup order (2027-01-01, `livedIn`, `settle`),
   top down; a lit window means they opened Tria today or yesterday, in their colour.
@@ -388,7 +390,8 @@ The bullets below are what to know before you open it.
   the keyboard, the fields that hold a caret.
 - [docs/shipping.md](docs/shipping.md) — bump, sync, gates, git, what the web is.
 - [docs/ios-shell.md](docs/ios-shell.md) — Capacitor, the three shells, haptics,
-  outbound links, push and APNs, UIScene, plugins in the binary, the app icon.
+  outbound links, push and APNs, UIScene, plugins in the binary, the app icon,
+  the rating pop up (Apple's own, `reviewSoon`, never a home made one).
 - [docs/data.md](docs/data.md) — Supabase, the cache and its write journal,
   audiences and the two interaction gates, friends, reposts, the post page,
   dailies, Discover, activity reminders, the guest list.

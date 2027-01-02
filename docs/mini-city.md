@@ -4,6 +4,30 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The audit, 2027-01-02: looks, coins, play, and how it sits in Tria
+
+Zoe: "do a full design and uxui audit followed by a coin audit and game mechanic audit followed by an integration audit ...
+ensuring everything is cohesively cleanly simply built into the actual social app of tria". What changed, and what to keep.
+
+- **A home that is only late is never written over** (`city.due`, `homeDue`, `takeHome`): on a phone that keeps no home, with
+  the account not answered in a second, the Mini maker opened and Move in saved a new Mini over the one on the account. Now
+  the city waits, Tria asks again every 4s, and the maker opens only once the account says there is none.
+- **No answer is not "no coins"** (`Store.coinsMissing`, `Store.cityMissing`, `purseKept`): one dropped call hid the purse and
+  every price for the whole visit. The last balance this session stands in, and it is asked again.
+- **While a buy is on its way nothing can change** (`payHolds`): the makers and the bars are inert, Escape too. A slow one
+  says "Couldn’t reach Tria. Try again, you won’t pay twice." A thing in the store keeps its card till it is yours.
+- **Going to earn keeps what you were making** (`keepDraft`, `unmakeDraft`, `MAKING_KEY`), and it is there when you come back.
+- **One thing at a time at the start**: a tip waits while a card is up, and the first Mini's charm waits for the welcome card
+  and for any maker to close (`first`, `sayWelcomed`, `{cd: 'welcomed'}`).
+- **A price never covers the picture**: under the name for a Kin and a Look. **A name never covers a name board**: `lab` is
+  where a place's label stands (`LAB_OVER` for the two that sit high), so a new place wants one.
+- **Every animal can be spotted by everyone**: under Reduce Motion the sea and the birds hold still at a moment where they
+  show (`t` in `drawPodsGulls` and `drawSkyBirds`), before which seven of thirteen were never drawn. VoiceOver has a button for each
+  (`ABOUT`), and a small animal takes a tap 13 points off it (`slopHit`).
+- **A friend's code counts even if you found them by name first** (`takeInvite`, `renderInvite`, an account under two weeks old).
+- **Free is free everywhere**: the pride bunting (`rb.pride`) has no price, and a floor you own is a balcony's deck for nothing.
+- The pin is said once, by the city. Chats goes back to Mini City when the coins sheet sent you there.
+
 ## The pad and the button, inside Mini Heights (2027-01-02)
 
 Zoe: "lets replace pin and go outside with the d pad and action button so people can interact with the invironment. the
