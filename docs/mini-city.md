@@ -4,6 +4,32 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The design pieces (2027-01-01)
+
+Zoe: "add a bunch of sick designer furniture like eames and lloyd wright and stuff. we just need more modern or eccentric
+or interesting apartment options for everything". 140 more things in `GOODS` (255 in all), twelve walls, nine floors, six
+curtains and seven whole looks. What to know:
+
+- **They are one block**, THE DESIGN PIECES, after the goods there were. `goodsIn(part)` is the order of every pane and every
+  department: the credited, then the rest of the new, then what was there (`EARLIER`).
+- **`by` is whose it is and when** ("Charles and Ray Eames, 1956"). The store's card reads it out: "After Charles and Ray
+  Eames, 1956. Take it home, it's yours." **A name says what a thing is and is never the name it is sold under** (Lounge and
+  ottoman, Ball hooks, Wishbone chair). A date nobody agrees on is left off.
+- **A credited piece is dealt and shown in the colours it is known by**, never the store's `SHOW` or a look's `ink`. Its
+  colours are still yours to change.
+- **The seven looks** are on the end of `LOOKS_IN` and first in the pane: Midcentury, Prairie, Bauhaus, Memphis, Space age,
+  Gallery, Curious. **An untouched home is only ever dealt from the first eleven (`DEALT`)**, so nobody's home changed: 3,000
+  were dealt before and after and compared. Keep that when adding a look.
+- **A bed is built round `bedding`**, its covers never wider than 17.6 either side, or whoever sleeps in it pokes out.
+- **A window's `tint` may say null** for clear glass, so a pane can have colour in only some of it (Art glass, Confetti glass).
+- **Four of you** (`quad`) has your Mini in it four times, in the store too, as Your portrait now does.
+- **What moves** is in `LIVES` as ever: `tvLife(x, z)` is any television, `handsAt(n)` any clock. `USES` has the new things
+  to go and do (the drums, the grand piano, pinball, the pizza oven).
+- **In the store's Art department** a sculpture, a mobile or anything tall has a stretch of wall to itself (`alone`).
+
+Found on the way, and both older than this: after dark a moving thing beside another rubbed itself out (`livePaint` paints
+what shines apart now, `liveTop`), and tapping a look before every picture was painted left the rest blank for good (`made`).
+
 ## The flat city, audited for use and for looks (2027-01-01)
 
 Zoe: "do a full uxui audit of the new mini city", then "perform a full visual design audit and make sure eerything is
@@ -238,7 +264,7 @@ x is thousandths across, so it is the same home on any phone; a colour is a hex 
 for theirs. `cleanRoom` is the only way in and leaves out what it doesn't know. Up to
 `HOME_MAX` (40) things. A v1 room (My Space's) is not read. **Nobody has to make one**: a
 home nobody has touched is dealt from its resident's id (`dealRoom`), the same record,
-from eleven looks (`LOOKS_IN`), and says nothing about them.
+from the first eleven looks (`LOOKS_IN`, `DEALT`), and says nothing about them.
 
 - **The catalogue** is `GOODS`, a row a piece (`good(...)`): name, part, where it goes
   (floor, rug, wall, win, ceil), size, its two colours, its model. Walls, floors and

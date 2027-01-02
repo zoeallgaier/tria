@@ -9931,6 +9931,602 @@ WIN('stain', 'Stained glass', 32, 46, (x, z) => z > 7 ? 16 - hyp(x, z - 7) : Mat
 WIN('port', 'Porthole', 24, 24, (x, z) => 12 - hyp(x, z), () => false, { up: 46 });
 WIN('attic', 'Attic', 44, 32, (x, z) => Math.min((16 - z) * 0.66 - Math.abs(x) * 0.78 + 1, z + 16), (x, z) => Math.abs(x) < 0.6 || Math.abs(z + 5) < 0.6, { up: 44 });
 
+/* ════ THE DESIGN PIECES (2027-01-01, Zoe: "add a bunch of sick designer furniture like eames and lloyd wright and stuff. we
+   just need more modern or eccentric or interesting apartment options for everything") ═══════════════════════════════
+   More of THE GOODS, a row a piece as ever. One drawn after a real piece of design has `by`, whose it is and when: the
+   store's card says so ("After Eileen Gray, 1927."), these come before the plain ones in their part (`goodsIn`), and it is
+   dealt and shown in the colours it is known by (`own` in `dealRoom`, STOCK). Names say what a thing is and are never the
+   name it is sold under. Most are an elevation drawn as lines and panels (`line`, `seg`, `rr`), side on where that is
+   the view everyone knows —— */
+const EARLIER = new Set(Object.keys(GOODS)), goodsIn = (part) => { const l = Object.values(GOODS).filter(g => g.part === part), at = (g) => EARLIER.has(g.id) ? 2 : g.by ? 0 : 1; return [0, 1, 2].flatMap(n => l.filter(g => at(g) === n)); };
+{
+const line = (x, z, P) => { let q = 99; for (let i = 1; i < P.length; i++) q = Math.min(q, seg(x, z, P[i - 1][0], P[i - 1][1], P[i][0], P[i][1])); return q; };      // how far from a bent line
+const along = (P, x) => { for (let i = 1; i < P.length; i++) if (x >= P[i - 1][0] && x <= P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0]); return NaN; };      // its height at x
+const [BLACK, RED, YELLOW, BLUE, PINK, ORANGE, GREEN, VIOLET, NAVY, SKY, TAN] = ['#2c2c32', '#d8343c', '#f4c21e', '#2b58b8', '#f49ab8', '#f28a2e', '#3a9a4e', '#8a5ac2', '#24305a', '#9cc3ea', '#c98a4e'].map(inkRamp);
+const by = (who, more) => ({ by: who, ...more }), LEATHER = (n, d) => [n, 'fab', d];
+// laminate with a squiggle in it, and marble with its veins: (x, z) to dark or not
+const squig = (x, z) => { const i = Math.floor(x / 3), j = Math.floor(z / 3), h = hash(i, j, 870), X = mod(x, 3), Z = mod(z, 3); return h < 0.25 ? X < 2 && Z < 1 : h < 0.5 ? Z < 2 && X < 1 : h < 0.75 ? (X < 1 && Z < 2) || (X < 2 && Z >= 1 && Z < 2) : (X >= 1 && X < 2 && Z < 2) || (X < 2 && Z < 1); };
+const vein = (x, z, s = 0) => { const q = x + z * 0.7 + vnoise(x / 7, z / 7, 871 + s) * 16; return Math.abs(mod(q, 23) - 11) < 0.6 ? 2 : Math.abs(mod(q * 0.8 + 9, 31) - 15) < 0.5 ? 1 : 0; };
+
+// SEATS
+good('eames', 'Lounge and ottoman', 'seats', 'floor', [62, 16, 38], LEATHER('Leather', '#33302f'), WOOD('Shell', '#8a4f2a'), (A, B) => (x, y, z) => {
+  if (y > -4 && seg(x, z, -18, 20.4, -6, 19.6) < 1.7) return A + '~';
+  if (y > -2) return null;
+  for (const c of [-9, 19]) { if (z < 2 && Math.abs(x - c) < 8.4 - z) return y > -5 ? 'chrome+' : 'chrome@1'; if (Math.abs(x - c) < 1.2 && z < 9) return 'chrome@1'; }
+  for (const [a, b, c, d, r] of [[-17.6, 15.8, -1, 14, 3.3], [-20.4, 19.6, -24.4, 27, 3.2], [-25.6, 31, -27, 34, 2.6], [13, 13.4, 25, 13.4, 3]]) { const q = seg(x, z, a, b, c, d); if (q < r) return q < 0.5 && r > 3 ? A + '@0' : A + '~'; }
+  if (seg(x, z, -18, 11.2, 2, 9.4) < 1.3 || seg(x, z, -23.6, 16.4, -28, 26.6) < 1.3 || seg(x, z, -29, 30, -30, 35) < 1 || seg(x, z, 11.6, 9.4, 26.4, 9.4) < 1.3) return B + '+';
+  return y < -4 && seg(x, z, -14, 11, -13, 20) < 1 ? 'chrome@0' : seg(x, z, -24, 15, -19, 11) < 1 ? 'chrome@1' : null;
+}, by('Charles and Ray Eames, 1956', { low: 1 }));
+good('shellrock', 'Shell rocker', 'seats', 'floor', [32, 16, 34], ['Shell', 'fab', '#f4c21e'], WOOD('Rockers', '#c99c62'), (A, B) => (x, y, z) => {
+  const back = [[-13, 32], [-11.6, 23], [-8.4, 15.6], [-3, 13.4], [6, 14.4], [11.4, 17]], lo = along(back, x), hi = along([[-13, 32], [-10, 25.6], [-4, 22.6], [6.4, 21.4], [11.4, 17.4]], x);
+  if (z > 12 && (line(x, z, back) < 1.2 || (z > lo && z < hi))) return z > hi - 1.6 ? A + '@4' : z < lo + 2.4 ? A + '-' : A + '+';
+  if (Math.abs(z - 1.4 - (x / 15) ** 2 * 3.6) < 1.2 && Math.abs(x) < 15 && (y > -4 || y < -12)) return B + '+';
+  return y > -4 && z < 14 && [[-6, 13, 8, 3], [6, 14, -8, 3], [-6, 13, -9, 3], [6, 14, 9, 3]].some(l => seg(x, z, ...l) < 0.6) ? 'chrome@1' : null;
+}, by('Charles and Ray Eames, 1950', { low: 1 }));
+good('plychair', 'Plywood chair', 'seats', 'floor', [26, 16, 34], WOOD('Wood', '#a8643c'), null, (A) => (x, y, z) => {
+  const ax = Math.abs(x), grain = mod(z + Math.sin(x * 0.24) * 1.6, 3.4) < 0.8;
+  if (y > -12 && rr(x, z - (ax / 11) ** 2 * 1.6, 0, 13.4, 11.4, 1.7, 1.6)) return A + '@3';
+  if (y > -5 && z < 12.6) return Math.abs(ax - 8.6) < 1.6 ? A : z > 10 && ax < 9 ? A + '-' : null;
+  if (y < -12 && y > -14 && rr(x, z, 0, 27, 11.4, 5.6, 4.4)) return grain ? A : A + '+';
+  return y < -11 && (ax < 2.8 && z < 24 && z > 9 ? true : Math.abs(ax - 7) < 1.5 && z < 10) ? A + '-' : null;
+}, by('Charles and Ray Eames, 1946', { low: 1 }));
+good('pavilion', 'Pavilion chair', 'seats', 'floor', [34, 18, 34], LEATHER('Leather', '#b5713c'), null, (A) => (x, y, z) => {
+  const s = seg(x, z, -6, 16.4, 12.6, 19), b = seg(x, z, -7.4, 21.6, -12, 31);
+  if (y < -1.4 && y > -16.6) { if (s < 3.3) return mod(x + 30, 4.4) < 0.8 || Math.abs(s) < 0.45 ? A + '-' : A + '+'; if (b < 3) return mod(z, 4.4) < 0.8 || b < 0.45 ? A + '-' : A + '+'; }
+  return (y > -3 || y < -15) && (line(x, z, [[-15.4, 33], [-12.4, 24], [-6, 14], [3, 6.6], [12.4, 0.8]]) < 1.1 || line(x, z, [[14.6, 15.6], [6, 13.4], [-3, 8.6], [-9.6, 3.4], [-12.6, 0.8]]) < 1.1) ? 'chrome+' : null;
+}, by('Mies van der Rohe and Lilly Reich, 1929', { low: 1 }));
+good('tube', 'Tube chair', 'seats', 'floor', [34, 18, 35], LEATHER('Leather', '#4a3428'), STEEL('Tube'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (y > -15 && z > 20 && z < 22.4 && ax > 11.8 && ax < 16) return A + '+';
+  if (y > -3 && ((Math.abs(ax - 14) < 1 && z < 21) || (z < 2 && ax < 14) || (Math.abs(ax - 9.8) < 0.9 && z > 10 && z < 21))) return B + '+';
+  if (y > -13 && ax < 9.4 && z > 11 && z < 14.6) return A + (z > 13.4 ? '+' : '');
+  if (y < -12.6) { if (ax < 9 && ((z > 26.6 && z < 32) || (z > 18 && z < 22.6))) return A; if (Math.abs(ax - 9.8) < 0.9 && z > 12 && z < 34) return B + '+'; if (z > 32.6 && z < 34.4 && ax < 10) return B + '+'; }
+  return null;
+}, by('Marcel Breuer, 1925', { low: 1 }));
+good('canti', 'Cane chair', 'seats', 'floor', [26, 16, 36], WOOD('Frame', '#2b2523'), STEEL('Tube'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (y > -3 && ((Math.abs(ax - 9.4) < 1 && z < 16) || (z < 1.9 && ax < 10))) return B + '+';
+  if (y > -13 && z > 15.4 && z < 18.6 && ax < 11) return A + '+';
+  if (y > -12.6) return null;
+  if (rr(x, z, 0, 28.6, 11, 6.2, 3.6)) return rr(x, z, 0, 28.6, 8.8, 4, 2.2) ? (mod(Math.floor(x) + Math.floor(z), 2) ? 'cream@4' : 'cream@2') : A + '+';
+  return Math.abs(ax - 9.4) < 1 && z > 17 && z < 26 ? B : null;
+}, by('Marcel Breuer, 1928', { low: 1 }));
+good('cube', 'Cube armchair', 'seats', 'floor', [38, 18, 24], LEATHER('Leather', '#33302f'), STEEL('Frame'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (ax > 16.6) return ax < 18.4 && z < 18 && (y > -2.6 || y < -14) ? B + '+' : null;
+  if (y > -2) return z > 3.4 && z < 5.2 ? B + '+' : null;
+  if (ax > 9.8) return rr(ax, z, 13.2, 12.6, 3.4, 8.4, 2.2) ? A + '+' : null;
+  if (y < -11) return rr(x, z, 0, 15, 9.8, 8, 2) ? A + '+' : null;
+  return z > 5 && z < 14 ? (z > 9 && z < 9.9 ? A + '@0' : z > 12.6 ? A + '@3' : A) : null;
+}, by('Le Corbusier, Jeanneret and Perriand, 1928', { low: 1 }));
+good('chaise', 'Chaise', 'seats', 'floor', [58, 16, 32], ['Pad', 'fab', '#f1efe9'], LEATHER('Headrest', '#33302f'), (A, B) => (x, y, z) => {
+  const pad = [[-25, 27.6], [-18, 20], [-9, 11.6], [-1, 11], [8, 18.6], [14.6, 20], [26, 13.6]];
+  if (y < -2 && y > -14) { if (seg(x, z, -24, 28.6, -21, 25.6) < 2.7) return B + '~+'; const q = line(x, z, pad); if (q < 2) return mod(x, 6) < 0.9 ? A + '-' : A + '+'; }
+  if ((y > -3 || y < -13) && Math.abs(x) < 24) { const q = hyp(x, z - 41) - 33.6; if (Math.abs(q) < 0.9 && z < 24) return 'chrome+'; }
+  const ax = Math.abs(x); if (z > 4.6 && z < 6.8 && ax < 13) return BLACK + '+'; return (y > -4 || y < -12) && seg(ax, z, 11.6, 6, 14.4, 0.6) < 1.2 ? BLACK : null;
+}, by('Le Corbusier, Jeanneret and Perriand, 1928', { low: 1 }));
+good('ess', 'One-piece chair', 'seats', 'floor', [26, 16, 37], ['Color', 'fab', '#d8343c'], null, (A) => (x, y, z) => {
+  const q = line(x, z, [[-10, 34.4], [-8.8, 26], [-6.4, 19.6], [-2, 17.4], [7.4, 17.8], [10.2, 15.4], [8.4, 11], [2, 6.4], [-4, 3.4], [-10, 1.4]]);
+  return q < 1.9 || (z < 2.6 && x > -11 && x < 7) || (x < 1 && x > -7 && z < 4) ? A + '~' : null;
+}, by('Verner Panton, 1960', { low: 1 }));
+good('heart', 'Heart chair', 'seats', 'floor', [34, 18, 40], ['Color', 'fab', '#d8343c'], null, (A) => (x, y, z) => {
+  const ax = Math.abs(x), inH = (k) => hyp(ax - 7.4, z - 30) < 8.6 - k || (z <= 31 && ax < 2 - k + (z - 8) * 0.62 && z > 8);
+  if (z < 8.4) return z < 1.8 ? (ax < 9 && y > -11 && y < -7 ? 'chrome+' : null) : ax < 1.1 && y < -8 && y > -10 ? 'chrome' : null;
+  if (y > -14 && y < -2 && rr(x, z, 0, 19, 8.6, 2.6, 2.4)) return A + '@3';
+  if (!inH(0)) return null; if (z < 17 - ax * 0.1) return y < -4 ? A + '~-' : null;
+  if (!inH(1.7)) return A; return y < -12 ? A + '-' : null;
+}, by('Verner Panton, 1959', { low: 1 }));
+good('bubble', 'Bubble chair', 'seats', 'ceil', [40, 22, 58], ['Cushions', 'fab', '#f27a6a'], null, (A) => (x, y, z) => {
+  if (z > 38.6) return Math.abs(x) < 1.1 && y < -10 && y > -12 ? (mod(z, 3) < 1 ? 'chrome@1' : 'chrome@4') : null;
+  const q = hyp(x, z - 20.6); if (q > 18) return null; if (q > 16.2) return y > -6 ? 'chrome~+' : null;
+  if (y > -14 && y < -4 && q < 16 && (rr(x, z, -6.6, 11.4, 7.6, 5, 4) || rr(x, z, 7, 10.4, 7.4, 4.4, 4))) return A + '~';
+  return y < -16 ? (mod(x + z, 40) < 4 || mod(x + z, 40) === 6 ? 'pearl@4' : q > 13 ? 'aero@3' : 'aero@4') : null;
+}, by('Eero Aarnio, 1968'));
+good('butterfly', 'Butterfly stool', 'seats', 'floor', [28, 14, 21], WOOD('Wood', '#a8643c'), null, (A) => (x, y, z) => {
+  const ax = Math.abs(x), q = line(ax, z, [[12, 19.4], [8.4, 16.4], [3.6, 14.8], [1.5, 12], [1.7, 8.4], [4.6, 4.2], [9.6, 1]]); if (q < 1.4) return q < 0.5 ? A + '-' : A + '@3'; return Math.abs(z - 7.2) < 0.8 && ax < 3 && y < -5 && y > -8 ? 'gold@4' : null;
+}, by('Sori Yanagi, 1954', { low: 1 }));
+good('sling', 'Sling chair', 'seats', 'floor', [34, 18, 38], LEATHER('Sling', '#b5713c'), STEEL('Frame', '#33383d'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), w = z > 22 ? 8.6 + (z - 22) * 0.4 : 8.6 + (22 - z) * 0.44, top = 36.4 - (1 - Math.min(1, ax / 13) ** 2) * 6, bot = 10 + (1 - Math.min(1, ax / 13)) * -3.4 + Math.max(0, ax - 8) * 0.9;
+  if (y < -3 && ax < w && z < top && z > bot) return ax < 0.6 ? A + '-' : z < 15 ? A + '@3' : z < 21 ? A : ax > w - 2.4 && z > 30 ? A + '@1' : A + '+';
+  if (y > -3 && line(ax, z, [[12.8, 16], [8, 1], [-1, 1]]) < 0.9) return B; return y < -14 && line(ax, z, [[14, 36.6], [11, 20], [6, 1]]) < 0.9 ? B : null;
+}, by('Bonet, Kurchan and Ferrari Hardoy, 1938', { low: 1 }));
+good('wishbone', 'Wishbone chair', 'seats', 'floor', [30, 16, 31], WOOD('Wood', '#c99c62'), ['Seat', 'fab', '#efe2c4'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (Math.abs(z - 27 - (1 - (ax / 13) ** 2) * 1.6) < 1.5 && ax < 13.6) return A + '@3';
+  if (z > 14.2 && z < 17.2 && ax < 11.4) return ax > 9.4 ? A + '+' : mod(x, 2) < 1 ? B : B + '@4';
+  if (y > -4) return seg(ax, z, 11.4, 0.5, 10.6, 16) < 1.2 ? A : z > 7 && z < 8.6 && ax < 11 ? A + '-' : null;
+  return y < -11 && (line(ax, z, [[9, 0.5], [9.4, 17], [11, 27]]) < 1.1 || seg(ax, z, 0.6, 20, 4, 27) < 1 || (ax < 1.3 && z > 16 && z < 21)) ? A : null;
+}, by('Hans Wegner, 1949', { low: 1 }));
+good('dots', 'Button sofa', 'seats', 'floor', [56, 18, 36], ['First', 'fab', ''], ['Second', 'fab', '#f28a2e'], (A, B) => (x, y, z) => {
+  const C = [A, B, VIOLET, RED, YELLOW, PINK], ax = Math.abs(x);
+  if (y > -12 && z > 8.6) for (let k = 0; k < 5; k++) if (hyp((x + 21 - k * 10.5) / 5.1, (z - 12.4) / 2.9) < 1) return C[(k * 2 + 1) % 6] + '~';
+  if (y < -12 && y > -15) for (const [row, cz, n] of [[0, 30, 5], [1, 20.6, 5]]) for (let k = 0; k < n; k++) { const q = hyp(x + 21 - k * 10.5, z - cz); if (q < 4.9) return C[(k * 2 + row * 3) % 6] + (q < 0.8 ? '-' : '~'); }
+  if (z > 7.4 && z < 9.6 && ax < 25) return BLACK + '+'; if (Math.abs(ax - 19) < 1.2 && z < 8 && (y > -3 || y < -13)) return BLACK; return y < -15 && Math.abs(ax - 15.6) < 1 && z < 32 ? BLACK : null;
+}, by('Irving Harper for George Nelson, 1956', { low: 1 }));
+good('pillows', 'Pillow sofa', 'seats', 'floor', [58, 20, 27], ['Cover', 'fab', ''], null, (A) => (x, y, z) => {
+  if (Math.abs(x) > 28) return null; const m = mod(x + 28.2, 18.8) - 9.4, seat = y > -13;
+  if (seat ? !rr(m, z, 0, 6.8, 9.2, 6.6, 4.2) : !rr(m, z, 0, 18.4, 9.2, 7.6, 5)) return null;
+  const cz = seat ? 7 : 19.4, r = Math.abs(m) / 9.2; if (hyp(m, z - cz) < 1.1) return A + '@0'; return Math.abs(m) < 0.6 || Math.abs(z - cz + r * r * 0.8) < 0.55 ? A + '-' : A + '~';
+}, by('Mario Bellini, 1970', { low: 1 }));
+good('lips', 'Lips sofa', 'seats', 'floor', [60, 20, 27], ['Lips', 'fab', '#d8343c'], null, (A) => (x, y, z) => {
+  const ax = Math.abs(x); if (ax > 28.6) return null; const u = ax / 28.6, top = 25.4 - Math.max(0, (ax - 9) / 19.6) ** 2 * 13.4 - (1 - Math.min(1, ax / 8)) ** 2 * 4.4, mid = 12.6 - (1 - u) * 1.4, bot = 0.4 + u ** 3 * 10.6;
+  const roll = (a, b, d0, d1) => { const c = (a + b) / 2, h = (b - a) / 2; return h > 0.5 && z > a && z < b && y < d0 - (1 - Math.sqrt(Math.max(0, 1 - ((z - c) / h) ** 2))) * 6 && y > d1; };
+  if (roll(bot, mid, -0.5, -18)) return A + '~'; if (roll(mid - 0.5, top, -8, -19)) return z < mid + 1.4 ? A + '@1' : A + '~'; return null;
+}, by('Studio 65, 1970', { low: 1 }));
+good('redblue', 'Red and blue chair', 'seats', 'floor', [32, 18, 39], ['Back', 'fab', '#d8343c'], ['Seat', 'fab', '#2b58b8'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (z > 19.4 && z < 21.6 && ax > 7.6 && ax < 14) return y > -2 ? YELLOW + '@3' : BLACK + '+';
+  if (y > -3) { if (Math.abs(ax - 10.6) < 1.3 && z < 19.6) return z < 1.6 ? YELLOW + '@3' : BLACK + '+'; if (z > 7 && z < 9.4 && ax < 14.4) return ax > 12.8 ? YELLOW + '@3' : BLACK; }
+  if (y > -14 && ax < 7.4 && z > 10.4 && z < 14.4) return z > 12.8 ? B + '@3' : B; if (y < -13 && y > -15 && ax < 5.8 && z > 12 && z < 38) return ax > 4.6 ? A + '+' : A;
+  return y < -15 && ((Math.abs(ax - 10.6) < 1.3 && z < 23) || (z > 15 && z < 17.4 && ax < 14.4)) ? (ax > 12.8 ? YELLOW + '@2' : BLACK) : null;
+}, by('Gerrit Rietveld, 1918', { low: 1 }));
+good('zigzag', 'Zigzag chair', 'seats', 'floor', [24, 12, 36], WOOD('Wood', '#c99c62'), null, (A) => (x, y, z) => { const q = line(x, z, [[-10, 35], [-8.4, 17], [8.6, 17]]), p = seg(x, z, 8.2, 16.4, -8.2, 1.8), f = seg(x, z, -8.6, 1.4, 9.4, 1.4); return f < 1.5 ? A + '+' : q < 1.5 ? (x < -7 && z > 18 ? A : A + '@3') : p < 1.5 ? A + '-' : null; }, by('Gerrit Rietveld, 1934', { low: 1 }));
+good('hillhouse', 'Tall ladder chair', 'seats', 'floor', [20, 14, 62], ['Seat', 'fab', '#b7a4ea'], WOOD('Frame', '#2b2523'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (ax > 9) return null;
+  if (y > -12 && z > 15 && z < 18.4) return ax > 7.8 ? B : A + '+'; if (y > -3) return (Math.abs(ax - 7.8) < 1.2 && z < 16) || (z > 7 && z < 8.6) ? B : null; if (y > -11) return null;
+  if (Math.abs(ax - 7.4) < 1.2 && z < 61) return B + '+'; if (ax > 7) return null; if (z > 46 && z < 60) return mod(x + 30.9, 3.6) < 1.5 || mod(z - 46, 3.6) < 1.5 ? B + '+' : null; return z < 45 && mod(z, 5.4) < 1.7 ? B : null;
+}, by('Charles Rennie Mackintosh, 1902'));
+good('barrel', 'Barrel chair', 'seats', 'floor', [32, 22, 32], ['Seat', 'fab', '#b8503a'], WOOD('Wood', '#a8643c'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (ax > 14.8) return null; const c = Math.sqrt(1 - (ax / 14.8) ** 2), rail = 18 + 12 * c ** 0.8, slat = mod(x + 30.6, 3.1) < 1.6;
+  if (y > -3) { if (z < 3.4 - c * 1.2) return z > 2.2 - c ? B + '@4' : B + '+'; if (Math.abs(z - 11.6 + c * 2.2) < 1.3) return B + '@3'; if (z < 11) return slat ? B + '+' : null; return ax > 12.4 && z < rail ? B + '+' : null; }
+  if (y > -12) return z > 9 && z < 14.4 + c * 1.6 && ax < 12.6 ? (z > 12.6 + c * 1.4 ? A + '@3' : A) : z < 10 && ax < 13 ? B + '@0' : null;
+  if (y > -19) return z > rail - 2.6 && z < rail ? B + '@4' : z < rail && z > 10 ? (slat ? B + '+' : null) : null; return z > 10 && z < rail - 1 ? B + '@0' : null;
+}, by('Frank Lloyd Wright, 1937', { low: 1 }));
+good('origami', 'Folded chair', 'seats', 'floor', [40, 18, 31], ['Cushions', 'fab', '#e8a33a'], WOOD('Plywood', '#c98a4e'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (y > -12) { const l = z < 9 ? 8 + z / 9 * 1.4 : 9.4 + (z - 9) * 0.5, r = 12 + z * 0.27; if (ax > l && ax < r && z < 25) return ax > r - 1.3 || z > 23.4 ? B + '@4' : B + '+'; if (ax > 9 && ax < 19 && z > 22 - (19 - ax) * 0.75 && z < 25 - (19 - ax) * 0.5) return B + '@4'; if (ax < 10 && z > 11 && z < 16.4) return z > 15 ? A + '@4' : A; return ax < 9.6 && z > 9 && z <= 11 ? B + '-' : null; }
+  if (y > -14) return ax < 7.4 && z > 16 && z < 28 ? A + '+' : null; return ax < 9 + (z - 12) * 0.12 && z > 12 && z < 30.4 - ax * 0.26 ? B + '+' : null;
+}, by('Frank Lloyd Wright, 1949', { low: 1 }));
+good('card', 'Cardboard chair', 'seats', 'floor', [26, 14, 36], ['Cardboard', 'wood', '#c9a06a'], null, (A) => (x, y, z) => {
+  const q = line(x, z, [[-10, 34.6], [-8.6, 24], [-7, 18.6], [-3, 17.4], [7, 17.6], [9.4, 15.4], [7, 13.2], [-4, 11.6], [-6.4, 9.6], [-4, 7.6], [7, 6.2], [9.6, 4], [7.4, 1.6], [-10, 1.4]]);
+  return q < 1.7 ? (q < 0.6 ? A + '@1' : A + '@3') : null;
+}, by('Frank Gehry, 1972', { low: 1 }));
+good('proust', 'Dotty armchair', 'seats', 'floor', [36, 18, 46], ['First', 'fab', ''], ['Second', 'fab', '#f49ab8'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), i = Math.floor(x / 1.5), j = Math.floor(z / 1.5), h = hash(i, j, 872), body = [A + '@3', B + '@4', A + '@4', SKY + '@4', B + '@3', 'pearl@4', A + '@2'][Math.floor(h * 7)], wood = [YELLOW + '@3', ORANGE + '@3', RED + '@3', VIOLET + '@3', YELLOW + '@4'][Math.floor(h * 5)];
+  const top = 42 + Math.cos(x * 0.62) * 2 - (ax / 13) ** 4 * 6;
+  if (y > -3) { if (ax < 14.6 && z > 5 && z < 9 + Math.cos(x * 0.5)) return wood; if (hyp(ax - 14, z - 21) < 3.2) return hyp(ax - 14, z - 21) < 1 ? body : wood; return Math.abs(ax - 14 + (z < 5 ? (5 - z) * 0.3 : 0)) < 1.7 && z < 20 ? wood : null; }
+  if (ax > 11.6) { if (ax < 16.4 && y > -14 && z > 8 && z < 22.4) return body; if (y > -12 || z > top || ax > 13.4) return null; return wood; }
+  if (y > -12) return z > 8 && z < 17.4 ? (z > 16 ? B + '@4' : body) : null; return z < top && z > 8 ? (ax > 10.4 || z > top - 3.4 ? wood : body) : null;
+}, by('Alessandro Mendini, 1978'));
+good('hand', 'Hand chair', 'seats', 'floor', [34, 14, 46], ['Finish', 'wood', '#d8ac48'], null, (A) => (x, y, z) => {
+  if (z < 11) return z < 3 ? (hyp(x, (y + 7) * 1.3) < 9 ? A + '+' : null) : hyp(x, y + 7) < 4.4 + Math.max(0, z - 7) * 0.5 ? A + '~' : null;
+  const Y = Math.abs(y + 6); if (y > -9 && seg(x, z, 9, 16.4, 14.4, 27) < 2.7) return A + '~+';
+  if (y > -11 && y < -2 && rr(x, z, 0, 16, 11.4, 5.4, 4.6) && z < 19 - (1 - (x / 11) ** 2) * 1.6) return A + '~+';
+  if (y < -7) for (const [cx, tip, r, lean] of [[-8.6, 36, 2.5, -0.06], [-3, 42, 2.7, -0.02], [2.8, 43, 2.7, 0.02], [8.4, 39, 2.5, 0.07]]) { const X = x - cx - (z - 20) * lean; if (z > 15 && z < tip && Math.abs(X) < r) return Math.abs(z - tip + 3.4) < 1.5 && Math.abs(X) < 1.3 ? A + '@4' : Math.abs(z - tip + 10) < 0.6 ? A + '-' : A + '~+'; if (hyp(X, z - tip) < r) return A + '~+'; }
+  return y < -7 && y > -12 && rr(x, z, 0, 17, 11.2, 6, 4) ? A : null;
+}, by('Pedro Friedeberg'));
+good('bigrass', 'Big grass', 'seats', 'floor', [44, 20, 38], ['Grass', 'fab', '#5fa532'], null, (A) => (x, y, z) => {
+  for (const [cx, d, h, l] of [[-15, 3, 24, -0.16], [-7, 3, 20, -0.04], [2, 3, 22, 0.05], [11, 3, 21, 0.13], [-11, 9, 32, -0.1], [-2, 9, 30, 0], [7, 9, 33, 0.07], [16, 9, 27, 0.17], [-16, 15, 30, -0.16], [-6, 15, 37, -0.03], [3, 15, 36, 0.03], [12, 15, 34, 0.1]]) if (Math.abs(y + d) < 2.6) { const X = x - cx - (z - 5) * l, w = 3.3 * Math.min(1, Math.sqrt(Math.max(0, (h - z) / 14))); if (z > 3 && z < h && Math.abs(X) < w) return A + (d > 12 ? '~-' : d > 6 ? '~' : '~+'); }
+  return z < 5 && Math.abs(x) < 20 && y < -1 && y > -18 ? A + '-' : null;
+}, by('Gruppo Strum, 1971', { low: 1 }));
+good('peacock', 'Peacock chair', 'seats', 'floor', [44, 16, 60], ['Cushion', 'fab', ''], WOOD('Wicker', '#d9b27c'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (y > -12) { if (y < -2 && rr(x, z, 0, 18, 12, 2.6, 2.4)) return A + '~+'; if (y > -9 && line(ax, z, [[18, 33], [14, 24], [12.6, 15.4]]) < 1.6) return B + '@3'; const w = 8.4 + ((z - 7) / 8) ** 2 * 4.4; return z < 15.6 && ax < w && y > -11 ? (z < 1.6 || z > 14 ? B + '@3' : mod(x + z, 5) < 1.2 || mod(x - z, 5) < 1.2 ? B + '@1' : B + '+') : null; }
+  const e = hyp(x / 20.6, (z - 38) / 20.8); if (e > 1) return z < 24 && z > 15 && ax < 12 ? B + '-' : null; if (e > 0.91) return B + '@4';
+  const a = Math.atan2(x, z - 16); if (Math.abs(e - 0.66) < 0.05 || (e > 0.78 && mod(a * 14, 2) < 0.9)) return B + '@3'; return e > 0.66 ? B + '@1' : mod(a * 9 + 0.5, 1) < 0.5 ? B + '@3' : B + '@1';
+});
+good('swing', 'Swing', 'seats', 'ceil', [28, 12, 58], WOOD('Seat', '#c99c62'), ['Rope', 'fab', '#efe2c4'], (A, B) => (x, y, z) => { const ax = Math.abs(x); if (z > 6 && z < 9 && ax < 13) return A + '+'; if (Math.abs(ax - 10) < 1 && y < -5 && y > -8 && z > 2) return z < 6 && z > 3 ? B + '~' : mod(z + ax, 3) < 1 ? B + '-' : B + '+'; return null; });
+good('daybed', 'Daybed', 'seats', 'floor', [60, 18, 22], LEATHER('Leather', '#b5713c'), WOOD('Frame', '#7d5233'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (ax > 29) return null; if (hyp(x + 23, z - 17.6) < 3.5 && y > -16) return hyp(x + 23, z - 17.6) < 1 ? A + '@1' : A + '~+';
+  if (z < 6.6) return Math.abs(ax - 22) < 1 && (y > -4 || y < -14) ? 'chrome+' : null; if (z < 9.4) return B + '+'; return z < 15 ? (mod(x + 29, 6.4) < 0.9 || Math.abs(z - 12) < 0.5 ? A + '-' : A + '+') : null;
+}, by('Mies van der Rohe, 1930', { low: 1 }));
+
+// TABLES
+good('sculptor', 'Sculptor’s table', 'tables', 'floor', [42, 18, 19], WOOD('Base', '#7d5233'), ['Bowl', 'fab', '#e8a33a'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (z > 12.2 && z < 14.8) return ax < 20 - (z < 13 ? 1 : 0) ? (z < 13.4 ? 'aero@3' : mod(x + 40, 17) < 3 ? 'pearl@4' : 'aero@4') : null;
+  if (z < 12.2) return y < -3 && line(x, z, [[-13.6, 11.4], [-13, 7], [-9, 3.4], [-1, 2], [4, 1.8]]) < 1.9 ? A + '~' : y < -7 && line(x, z, [[13.6, 1.6], [12.4, 6], [7, 9.4], [-3, 10.6]]) < 1.9 ? A + '~-' : null;
+  if (inB(x, y, z, -13, -3, -12, -5, 14, 16.4)) return z > 15.6 ? RED + '@3' : 'pearl@4'; return hyp((x - 7) / 5, (z - 19) / 4.2) < 1 && z < 18.6 ? B + '~' : null;
+}, by('Isamu Noguchi, 1944', { low: 1 }));
+good('tulip', 'Pedestal table', 'tables', 'floor', [64, 18, 33], ['Cushions', 'fab', '#d8343c'], ['Top', 'floor', '#f1efe9'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), stem = (X, top) => Math.abs(X) < 1.3 + Math.max(0, (7 - z) / 7) ** 3 * 5.4 + Math.max(0, (z - top + 5) / 5) ** 2 * 4;
+  if (ax < 17) { if (z > 19.6 && z < 22.4) return ax < 15.6 ? (z > 21 ? B + '@4' : B + '+') : null; if (z < 19.7 && ax < 10 && stem(x * 0.86, 20)) return 'pearl~'; const q = hyp(x, (z - 25.4) * 1.2); if (z < 25.4) return z > 22 && q < 5 ? 'aero@3' : null; for (const [fx, fz, m] of [[-2.4, 26, 'ember~+'], [2, 26.2, 'gold~+'], [0, 28.4, 'sprout~+']]) if (hyp(x - fx, z - fz) < 2.3) return m; }
+  const X = ax - 23.4; if (Math.abs(X) > 7.4) return null;
+  if (y > -2) return null; if (y > -4 && seg(X, z, -4.6, 16.4, 1.4, 15.8) < 1.5) return A + '+'; if (z < 11.6) return stem(X, 12) ? 'pearl~' : null;
+  const sh = [[-6.4, 15.6], [-1, 12.6], [3.4, 14], [5.6, 20], [6.4, 31]]; if (line(X, z, sh) < 1.3) return 'pearl@4'; const lo = along(sh, X), hi = along([[-6.4, 16], [0, 18.6], [6.4, 31]], X); return z > lo && z < hi ? 'pearl@3' : null;
+}, by('Eero Saarinen, 1957', { low: 1 }));
+good('glass', 'Glass side table', 'tables', 'floor', [22, 14, 30], STEEL('Frame'), ['Cup', 'fab', ''], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x + 1); if (z > 20.4 && z < 23) return ax < 8.8 ? (ax > 7.6 || z < 21.4 ? A + '+' : 'aero@4') : null; if (z < 2) return ax < 7.6 ? A + '+' : null;
+  if ((Math.abs(x - 7.6) < 0.9 || Math.abs(x - 4.4) < 0.9) && z < 27.4) return A + (x > 6 ? '+' : ''); if (z >= 27 && z < 29 && x > 3.5 && x < 8.5) return A + '@4'; return hyp(x + 4, y + 7) < 2.3 && z > 22 && z < 26.4 ? B + '~' : z > 23.6 && z < 25.4 && x < -6 && x > -8.4 ? B : null;
+}, by('Eileen Gray, 1927', { low: 1 }));
+good('nest', 'Nesting tables', 'tables', 'floor', [40, 16, 27], WOOD('Wood', '#c99c62'), ['First', 'fab', '#2b58b8'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); for (const [w, h, c, d] of [[6.4, 11.4, GREEN, 0], [10.4, 16, YELLOW, 3], [14.4, 20.6, RED, 6], [18.4, 25.4, B, 9]]) { if (ax > w || z > h || y > -d) continue; if (z > h - 2) return c + '@3'; if (z > h - 4 || ax > w - 1.8) return A + (z > h - 4 ? '' : '+'); return null; } return null;
+}, by('Josef Albers, 1927', { low: 1 }));
+good('surf', 'Surfboard table', 'tables', 'floor', [62, 18, 19], ['Top', 'fab', '#2c2c32'], ['Bowl', 'fab', ''], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (z > 9 && z < 12) return ax < 30 - Math.abs(z - 10.6) * 2 ? (z < 10.2 ? 'timber@4' : A + '+') : null;
+  if (z < 9) { const X = Math.abs(ax - 16); return y > -4 && (z < 1.4 && X < 5.6 || seg(ax, z, 11, 9, 20.6, 1) < 0.7 || seg(ax, z, 21, 9, 11.4, 1) < 0.7) ? 'chrome@3' : y < -12 && X < 5.6 && z < 1.4 ? 'chrome@1' : null; }
+  if (hyp((x + 14) / 6.4, (z - 16.4) / 4.6) < 1 && z < 16) return B + '~'; if (inB(x, y, z, 4, 15, -12, -5, 12, 14)) return RED + '@2'; if (inB(x, y, z, 5, 14, -12, -5, 14, 15.6)) return 'pearl@4'; return hyp(x - 21, z - 14.4) < 2.4 && z > 12 ? 'sprout~+' : null;
+}, by('Charles and Ray Eames, 1951', { low: 1 }));
+good('wheels', 'Table on wheels', 'tables', 'floor', [44, 18, 24], ['Wheels', 'fab', '#d8343c'], ['Vase', 'fab', '#f1efe9'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), r = hyp(ax - 14, z - 3.8);
+  if (z > 8.6 && z < 11.4) return ax < 21 ? (z < 9.8 ? 'aero@3' : mod(x + 30, 19) < 3.4 ? 'pearl@4' : 'aero@4') : null;
+  if (z < 9) return (y > -4 || y < -14) && r < 3.9 ? (r < 2 ? A + '+' : BLACK) : y > -6 && Math.abs(ax - 14) < 1.8 && z > 5 ? 'chrome@1' : null;
+  const v = hyp(x - 9, y + 9); if (z < 18) { if (v < 3 - Math.abs(z - 14) * 0.24) return B + '~'; } else for (const [a, b, c] of [[-3, 21, YELLOW], [0.4, 22.4, PINK], [3.4, 20.4, YELLOW]]) if (hyp(x - 9 - a, z - b) < 1.9) return c + '@3';
+  if (z < 21 && z >= 17 && v < 2) return 'sprout@3'; return inB(x, y, z, -15, -3, -13, -5, 11, 13) ? 'pearl@4' : inB(x, y, z, -14, -4, -13, -5, 13, 15) ? BLUE + '@2' : null;
+}, by('Gae Aulenti, 1980', { low: 1 }));
+good('stream', 'Streamlined desk', 'tables', 'floor', [54, 16, 38], ['Steel', 'fab', '#a4402c'], WOOD('Wood', '#c98a4e'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (rr(x, z, 0, 20.6, 26, 1.7, 1.7)) return z > 20.4 ? B + '@4' : B + '+';
+  if (y < -8) { if (rr(x, z, -4, 30, 20, 1.5, 1.5)) return B + '@3'; if (z > 20 && z < 30 && (Math.abs(x + 21) < 1 || Math.abs(x - 12) < 1)) return A + '+'; }
+  if (z < 20) {
+    if (y > -3 && (Math.abs(ax - 23) < 1.2 || (z > 1 && z < 3.2 && ax < 23) || (z < 1.2 && Math.abs(ax - 18) < 2))) return A + '+';
+    for (const [b, w] of [[14.2, 6.6], [9.4, 6.6], [4.6, 6.6]]) if (y > -13 && y < -2 && rr(x, z, 12.4, b + 2, w, 2, 1.9)) return z > b + 2.6 ? A + '@3' : Math.abs(x - 12.4) < 2 && Math.abs(z - b - 1.6) < 0.7 ? 'gold@4' : B;
+    return Math.abs(x - 12.4) < 1 && z > 3 ? A + '-' : null;
+  }
+  if (inB(x, y, z, -12, -2, -8, -2, 22, 23.4)) return 'pearl@4'; if (inB(x, y, z, 2, 10, -7, -3, 22, 25)) return z > 24 ? 'pearl@3' : 'chrome@0';
+  if (y < -9) { if (x > -18 && x < -8 && z > 31) { const b = book(x + 40, 2, 873); if (b && z - 31.4 < b.h - 1) return b.m; } if (hyp(x - 6, z - 33.4) < 2.6 && z > 31) return GREEN + '~'; }
+  return null;
+}, by('Frank Lloyd Wright, 1936', { low: 1 }));
+good('prairie', 'Prairie table', 'tables', 'floor', [60, 18, 48], ['Seats', 'fab', '#8a9a4a'], WOOD('Wood', '#9a5a30'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x);
+  if (y > -12) {
+    if (z > 19.4 && z < 22.6) return ax < 28 ? (z > 21.4 ? B + '@4' : B + '+') : null; if (z < 19.5) return ax > 20 && ax < 25.6 ? (mod(ax - 20, 2.8) < 0.8 && z > 3 && z < 17 ? B + '-' : B + '+') : z > 3.4 && z < 5.4 && ax < 21 && y < -6 ? B : null;
+    if (Math.abs(ax - 22.8) < 3.2 && y < -3) return z < 24 ? B : z < 31 ? (mod(ax - 19.6, 2.2) < 0.7 || Math.abs(z - 27.6) < 0.5 ? B + '@1' : 'gold@4!') : z < 32.6 && Math.abs(ax - 22.8) < 3.8 ? B + '@3' : null;
+    return Math.abs(x) < 4.6 && z < 25 ? (hyp(x / 4.8, (z - 26) / 4) < 1 ? GREEN + '~' : null) : null;
+  }
+  const X = Math.abs(ax - 10.4); if (y > -14) return X < 7 && z > 12.4 && z < 15.6 ? A + '@3' : null; if (X > 7.4) return null;
+  if (X > 5.8) return z < 47 ? B + '+' : null; return z > 42 && z < 46 ? B + '@3' : z > 7 && z < 9 ? B : z > 9 && z < 42 ? (y > -16 && mod(ax - 4.6, 2.9) < 1.5 ? B + '+' : y < -16.4 ? B + '@0' : null) : null;
+}, by('Frank Lloyd Wright, 1909', { lamp: 27 }));
+good('totemtbl', 'Totem table', 'tables', 'floor', [26, 20, 30], ['Top', 'fab', '#f4e04a'], ['Ball', 'fab', '#ef6aa6'], (A, B) => (x, y, z) => {
+  const r = hyp(x, y + 10); if (z > 22.6 && z < 25.4) return r < 11.6 ? A + '+' : null; if (z > 25) return hyp(x + 4, y + 10) < 2 && z < 29 ? 'aero@3' : null;
+  if (hyp(x, y + 10, z - 18) < 5.2) return B + '~'; if (z < 13.4 && z > 5) return Math.abs(x) < 7.4 && Math.abs(y + 10) < 7.4 ? (z > 12 ? 'pearl@4' : squig(x + 40, z) ? BLACK + '@2' : 'pearl@4') : null;
+  return z <= 5 && hyp(Math.abs(x) - 5, z - 2.4) < 2.7 && y > -8 ? BLUE + '~' : null;
+}, by('the Memphis group, 1981', { low: 1 }));
+
+// BEDS: the same mattress, pillow and duvet, so anyone can sleep in one (`duvetAt`); `ring` and `pod` build round them
+const bedding = (A, x, y, z) => { const q = duvetAt(A, x, y, z); if (q) return q; const ax = Math.abs(x); return z >= 9 && z < 14 && ax < 17 && y > -21 ? 'pearl' : z < 24 && y < -13 && y > -20 && rr(x, z, 0, 18, 12, 4.6, 3) ? 'pearl@4' : null; };
+bedOf('shellbed', 'Shell bed', 46, (x, z, A, B) => { const Z = z - 8, a = Math.atan2(x, Z), n = a * 9, e = hyp(x / 18.9, Z / 37) + 0.04 - Math.abs(Math.cos(n)) * 0.04; if (e > 1 || z < 8) return null; const k = mod(n / Math.PI + 0.5, 1); return e > 0.94 ? B + '@4' : Math.abs(k - 0.5) * hyp(x, Z) * 0.35 > hyp(x, Z) * 0.175 - 0.75 ? B + '-' : k < 0.4 ? B + '+' : B; }, ['Shell', 'fab', '#f6b48e']);
+bedOf('cloudbed', 'Cloud bed', 42, (x, z, A, B) => { const ax = Math.abs(x); for (const [cx, cz, r] of [[0, 32, 9.4], [9.4, 29, 7.6], [13.4, 21, 5.6], [5, 24, 9], [13, 12, 5.4]]) if (hyp(ax - cx, z - cz) < r) { const s = ((x < 0 ? -(ax - cx) : ax - cx) - (z - cz)) / r; return s > 0.55 ? B + '@2' : s < -0.5 ? B + '@4' : B + '@3'; } return ax < 17 && z < 26 && z > 6 ? B : null; }, ['Cloud', 'fab', '#f1efe9']);
+bedOf('moonbed', 'Half moon bed', 46, (x, z, A, B) => { const r = hyp(x, z - 26); if (z > 26) return r > 18.6 ? null : r < 5.4 ? YELLOW + '@3' : r < 9.8 ? B : r < 14.2 ? RED + '@2' : BLUE + '@2'; return Math.abs(x) < 18.4 ? (z > 24 ? 'pearl@4' : x < 0 ? B + '-' : B) : null; }, ['Headboard', 'fab', '#f28a2e']);
+bedOf('prairiebed', 'Prairie bed', 48, (x, z, A, B) => {
+  const ax = Math.abs(x); if (ax > 18) return null; if (ax > 15.4) return z < 47 ? (mod(ax, 1.4) < 0.4 && z > 8 ? B : B + '+') : null; if ((z > 41.4 && z < 44.6) || (z > 29.6 && z < 31.8)) return B + '@3'; if (z > 44) return null;
+  if (z > 31) { const X = mod(x + 15.4, 7.7) - 3.85, Z = z - 36.6; return Math.abs(X) > 3.2 ? B : Math.abs(X) < 0.5 || Math.abs(Z) < 0.5 ? B + '@1' : X > 0 && Z > 0 ? 'gold@4' : X < 0 && Z < 0 ? 'sprout@3' : 'cream@4'; } return mod(x + 30, 3.3) < 1.7 ? B + '+' : B + '@0';
+}, WOOD('Frame', '#9a5a30'));
+for (const k of ['moonbed', 'prairiebed']) GOODS[k].by = k === 'moonbed' ? 'the Bauhaus' : 'Frank Lloyd Wright';
+good('ringbed', 'Boxing ring bed', 'beds', 'floor', [48, 24, 42], ['Bedding', 'fab', ''], ['Posts', 'fab', '#2c2c32'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), q = bedding(A, x, y, z); if (q) return q;
+  if (ax > 20 && (y > -3.4 || y < -20)) { const r = hyp(ax - 21.6, z - 39); if (r < 2.4) return RED + '~'; if (Math.abs(ax - 21.6) < 1.5 && z < 38) return mod(z, 8) < 4 ? B + '+' : 'pearl@4'; }
+  if (z < 9) return ax < 21 && y > -22 ? (z > 7.4 ? 'pearl@4' : mod(x + 40, 6) < 3 ? B + '+' : 'pearl@4') : null;
+  if (y < -21 && ax < 21) for (const [rz, c] of [[20, BLUE], [26.4, 'pearl'], [32.8, RED]]) if (Math.abs(z - rz) < 0.9) return c + '@3'; return null;
+}, by('Masanori Umeda, 1981', { bed: 1 }));
+good('podbed', 'Sleep pod', 'beds', 'floor', [48, 24, 52], ['Bedding', 'fab', ''], ['Pod', 'fab', '#f1efe9'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), r = z > 28 ? hyp(x, z - 28) : ax; if (r > 22.6 || z < 2) return z < 2 && ax < 15 && y > -20 ? 'chrome@1' : null;
+  if (r > 18.4) return r < 19.6 && z > 8 ? 'tria@4!' : z < 6 ? B + '@1' : B + '~'; const q = bedding(A, x, y, z); if (q) return q; if (z < 9) return y > -21 ? B + '+' : null;
+  return y < -22 ? (hash(Math.floor(x), Math.floor(z), 874) > 0.965 ? 'gold@4!' : z > 40 ? 'solar@1' : 'solar@2') : null;
+}, { bed: 1, lamp: 34 });
+
+// STORAGE
+const stood = (x, z, s, n = 99) => { const b = book(x + 40, s, 875); return b && z >= 0 && z < Math.min(n, b.h) ? b.m : null; };      // a row of books on a shelf at z 0
+good('totem', 'Totem bookcase', 'storage', 'floor', [52, 12, 62], ['Drawers', 'fab', '#d8343c'], ['Shelves', 'fab', '#f4c21e'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), sl = (a, b, c, d, r = 1.3) => seg(ax, z, a, b, c, d) < r;
+  if (z < 4.4) return ax < 17 ? (squig(x + 40, z) ? BLACK : 'pearl@4') : null; if (z < 12.4) return ax < 14 ? (ax < 0.6 || z > 11.6 ? A + '-' : hyp(ax - 7, z - 8.4) < 1.1 && y > -1.4 ? BLACK : A + '+') : null;
+  if (z < 15) return ax < 25 ? B + '+' : null; if (z > 29.4 && z < 32) return ax < 18 ? BLUE + '@3' : null; if (z > 45.4 && z < 48) return ax < 11 ? B + '+' : null;
+  if (sl(9, 15, 19, 28)) return GREEN + '@3'; if (sl(5, 32, 13, 44)) return ORANGE + '@3'; if (sl(0.6, 48, 7, 58, 1.5)) return A + '@3'; if (Math.abs(x) < 1.3 && z < 46 && z > 15) return z < 30 ? SKY + '@3' : PINK + '@3';
+  if (hyp(x, z - 58) < 2.6) return YELLOW + '~'; if (y > -2) return null;
+  return z < 29 && ax < 8 && x < 0 ? stood(x, z - 15, 1) : z < 29 && x > 2 && hyp(x - 5.6, z - 18.4) < 3.2 ? VIOLET + '~' : z > 32 && z < 45 && x > -5.6 && x < -1 ? stood(x, z - 32, 3, 7) : null;
+}, by('Ettore Sottsass, 1981'));
+good('coil', 'Squiggle shelf', 'storage', 'wall', [58, 8, 40], ['Shelf', 'fab', '#f2a03a'], null, (A) => (x, y, z) => {
+  const P = [[-27, 30], [-25, 22], [-18, 18], [-10, 21], [-5, 28], [3, 32], [11, 28], [12, 20], [6, 14], [-3, 11.4], [-10, 6], [-3, 2], [8, 2.6], [18, 7], [24, 15], [27, 25]]; if (line(x, z, P) < 1.3) return A + '@3'; if (y > -1.4) return null;
+  const on = (a, b, s, n) => { if (x < P[a][0] || x > P[b][0]) return null; const q = along(P.slice(a, b + 1), x); return z > q ? stood(x, z - q - 1, s, n) : null; };
+  return on(1, 3, 1, 8) || on(11, 13, 2, 7) || (x > -1 && x < 8 ? on(4, 6, 4, 6) : null);
+}, by('Ron Arad, 1993', { up: 42 }));
+good('stacker', 'Round stacker', 'storage', 'floor', [20, 16, 34], ['Color', 'fab', '#f1efe9'], ['Lamp', 'fab', '#f28a2e'], (A, B) => (x, y, z) => {
+  const r = hyp(x, y + 8); if (z < 23.4) { const k = mod(z - 0.4, 7.7); return r < 7.8 ? (k < 0.8 ? A + '-' : y > -2.4 && hyp(x - 2, k - 4.4) < 1.6 ? A + '@0' : A + '~') : null; }
+  return hyp(x + 1, y + 8, (z - 24) * 0.9) < 6 && z > 27 ? B + '@3!' : z < 28 && hyp(x + 1, y + 8) < 1.6 ? 'pearl@4' : null;
+}, by('Anna Castelli Ferrieri, 1967', { low: 1, lamp: 29 }));
+good('panels', 'Color panel shelf', 'storage', 'floor', [48, 12, 56], ['Panel', 'fab', ''], STEEL('Frame', '#33383d'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (ax > 22.6) return null; const X = mod(x + 22.5, 15), c = Math.min(2, Math.floor((x + 22.5) / 15)), Z = mod(z - 4, 14.4), r = Math.floor((z - 4) / 14.4);
+  if (z > 47.4) { if (z < 49) return B + '+'; return hyp(x + 15, z - 51.4) < 3 ? 'sprout~+' : x > 9 && x < 18 && z < 53 ? ['pearl@4', RED + '@3'][Math.floor((z - 49) / 2) % 2] : null; }
+  if (ax > 21.4 || X < 0.8 || X > 14.2) return y > -2 || y < -10 || z < 5 ? (z < 4 && ax < 21 ? null : B) : null; if (z < 4) return null; if (Z < 1.5) return B + '+';
+  const cell = [['ply', 'x', 'A'], [BLUE, 'books', YELLOW], ['vase', RED, 'dimple']][r]?.[c]; if (!cell) return null;
+  if (cell === 'x') return y > -2 ? (Math.abs(Math.abs(X - 7.5) - Math.abs(Z - 8) * 1.04) < 0.7 ? 'chrome@3' : null) : y < -9 ? 'timber@1' : stood(x, Z - 1.5, 5, 6);
+  if (cell === 'books') return y < -9 ? 'pearl@2' : y < -2 ? stood(x, Z - 1.5, 6) : null; if (cell === 'vase') return y < -9 ? 'timber@4' : hyp(X - 5, Z - 5) < 3.2 ? 'ember~' : X > 8 && X < 12 && Z < 9 ? 'gold@3' : null;
+  if (y < -3 && y > -5) return cell === 'ply' ? (Math.abs(Z - 8.4) < 0.5 ? 'timber@2' : hyp(X - 7.5, mod(Z - 1.5, 6.8) - 3.6) < 1 ? 'chrome@0' : 'timber@4') : cell === 'dimple' ? (hyp(mod(X, 6.4) - 3.6, mod(Z, 6.2) - 3.6) < 2 ? 'timber@3' : 'timber@4') : (cell === 'A' ? A : cell) + '+'; return null;
+}, by('Charles and Ray Eames, 1950'));
+good('steel', 'Steel sideboard', 'storage', 'floor', [50, 14, 38], ['Panels', 'fab', '#f2a03a'], null, (A) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 24) {
+    if (ax > 24) return null; const X = mod(x + 23.4, 15.6), Z = mod(z - 4, 9), c = Math.floor((x + 23.4) / 15.6), r = Math.floor((z - 4) / 9), ex = Math.min(X, 15.6 - X), ez = Math.min(Z, 9 - Z); if (z < 3.6) return ex < 1 && (y > -3 || y < -11) ? 'chrome' : null;
+    if (y > -1.4) return hyp(ex, ez) < 1.5 ? 'pearl@4' : null; if (ex < 0.9 || ez < 0.9) return 'chrome+'; if (r > 1) return null; if (c === 1 && r === 1) return y < -10 ? 'chrome@0' : y < -3 ? stood(x, Z - 1, 8, 6) : null;
+    return y > -3 ? (Math.abs(X - 7.8) < 0.9 && Math.abs(Z - 6.6) < 0.8 ? 'chrome@0' : Z > 7.6 ? A + '@3' : A + '+') : null; }
+  if (hyp(x + 15, z - 27.4) < 3.8) return RED + '~'; if (Math.abs(x + 15) < 1 && z < 35) return z > 31 ? 'sprout@3' : RED; if (x > 6 && x < 19 && z < 27.6) return ['pearl@4', BLUE + '@3'][Math.floor((z - 24) / 2) % 2]; return hyp(x - 12, z - 30.4) < 2.8 ? 'gold~' : null;
+}, by('Fritz Haller, 1963', { low: 1 }));
+good('credenza', 'Long credenza', 'storage', 'floor', [60, 14, 36], ['Vase', 'fab', ''], WOOD('Wood', '#8a4f2a'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 7) return (y > -4 || y < -10) && Math.abs(ax - 21 - (7 - z) * 0.3) < 1.2 ? B + '-' : null;
+  if (z < 21) { if (ax > 28.4) return null; if (ax > 27.2 || z < 8.4 || z > 19.4) return B + '+'; if (y > -1.4) return null; if (ax < 9.2) return mod(x + 30, 2.4) < 1 ? B + '-' : B + '@3'; if (ax < 10) return B + '@0'; return mod(z - 8.4, 3.7) < 0.7 ? B + '-' : Math.abs(ax - 18.6) < 1.8 && Math.abs(mod(z - 8.4, 3.7) - 2.2) < 0.6 && y > -2.4 ? 'gold@4' : B; }
+  const v = Math.abs(x + 20); if (z < 33 && v < 4.4 - Math.max(0, z - 27) * 0.56 + (z > 31 ? 1 : 0) - Math.max(0, 23 - z) * 0.5) return A + '~'; if (inB(x, y, z, -7, 6, -11, -4, 21, 22.6)) return RED + '@2'; if (inB(x, y, z, -6, 5, -11, -4, 22.6, 24.2)) return 'pearl@4'; if (hyp(x + 0.6, z - 26.4) < 2.3) return 'gold~';
+  return Math.abs(y + 7) < 2 && (hyp(x - 19, z - 28) < 2 ? true : [0, 0.79, 1.57, 2.36].some(a => { const c = Math.cos(a), s = Math.sin(a), u = (x - 19) * c + (z - 28) * s, w = -(x - 19) * s + (z - 28) * c; return Math.abs(w) < 0.6 && Math.abs(u) < 6 && z > 21; })) ? 'gold@4' : null;
+}, { low: 1 });
+good('strapped', 'Strapped drawers', 'storage', 'floor', [40, 16, 50], ['Strap', 'fab', '#2b58b8'], WOOD('Wood', '#c99c62'), (A, B) => (x, y, z) => {
+  if (y > -2) { const q = Math.abs(z - 23 - x * 0.16); return q < 1.5 && Math.abs(x) < 18 ? (Math.abs(x + 6) < 2 ? 'gold@4' : q < 0.5 ? A + '@4' : A + '+') : null; }
+  for (const [cx, b, w, h, c, d] of [[-9, 0, 9.4, 8, B, 0], [9.4, 0, 9, 10, RED, 1], [-7.6, 8, 10.4, 6.4, SKY, 2], [10.4, 10, 7.6, 6, 'cream', 0], [-10, 14.4, 8, 9, 'timber', 1], [6.4, 16, 9.4, 7, YELLOW, 0], [-4, 23.4, 12, 6.6, GREEN, 2], [13, 23, 5, 9, B, 1], [-8.4, 30, 7.6, 7, PINK, 0], [4, 30, 4.6, 9, 'pearl', 2], [-3, 37, 9, 6, B, 1], [10.4, 32, 5.4, 6.4, ORANGE, 0]]) {
+    const X = x - cx, Z = z - b; if (Math.abs(X) > w || Z < 0 || Z > h || y > -2 - d) continue; if (Math.abs(X) > w - 1 || Z < 1 || Z > h - 1) return 'timber@1'; return hyp(X, Z - h / 2) < 1.2 && y > -4 - d ? 'gold@4' : Math.abs(X) > w - 2.2 || Z > h - 2.2 ? c + '+' : c + '@' + (c === 'pearl' || c === 'cream' ? 4 : 3); } return null;
+}, by('Tejo Remy, 1991'));
+good('wavy', 'Wavy drawers', 'storage', 'floor', [30, 12, 64], ['Drawers', 'fab', '#f1efe9'], ['Sides', 'fab', '#2c2c32'], (A, B) => (x, y, z) => {
+  if (z > 62) return null; if (z < 2.4) return Math.abs(Math.abs(x) - 7) < 1.4 ? 'chrome@1' : null; const X = x - Math.sin(z / 62 * Math.PI * 2) * 4.2, ax = Math.abs(X); if (ax > 10) return null; if (ax > 8.2 || z > 60.4 || z < 3.8) return B + '+';
+  const k = mod(z - 3.8, 4.7); return k < 0.9 ? A + '-' : hyp(X, k - 2.9) < 1.1 && y > -1.4 ? B : y > -1.2 ? null : X < -6 ? A + '@4' : X > 6 ? A : A + '@3';
+}, by('Shiro Kuramata, 1970'));
+good('cactcoat', 'Cactus coat stand', 'storage', 'floor', [42, 14, 58], ['Cactus', 'fab', '#3a9a4e'], ['Hat', 'fab', '#f2d98a'], (A, B) => (x, y, z) => {
+  const Y = y + 7, skin = (X) => mod(X + 40, 2.7) < 0.9 ? A + '-' : hash(Math.floor(x), Math.floor(z), 876) > 0.93 ? 'pearl@4' : A + '~';
+  if (y > -5 && hyp(x + 11.4, (z - 43) * 1.1) < 4.6 && z > 42) return z < 44.4 ? RED + '@3' : B + '~'; if (y > -5 && Math.abs(z - 41.4) < 1.1 && Math.abs(x + 11.4) < 7.4) return B + '+';
+  if (hyp(x, Y, Math.max(0, z - 50)) < 5) return skin(x); if (z < 2.4 && hyp(x, Y * 1.2) < 8) return A + '-';
+  if (Math.abs(Y) < 3) { if (hyp(x + 11.4, Math.max(0, z - 38)) < 3 && z > 22) return skin(x + 11.4); if (x < 0 && x > -11.4 && hyp(0, z - 24.4) < 2.9) return A + '~'; if (hyp(x - 11, Math.max(0, z - 44)) < 3 && z > 29) return skin(x - 11); if (x > 0 && x < 11 && Math.abs(z - 31) < 2.9) return A + '~'; }
+  return null;
+}, by('Guido Drocco and Franco Mello, 1972'));
+good('hooks', 'Ball hooks', 'storage', 'wall', [42, 7, 30], ['Bag', 'fab', ''], null, (A) => (x, y, z) => {
+  const C = [RED, YELLOW, BLUE, GREEN, PINK, ORANGE, VIOLET];
+  if (y > -4) { for (let k = 0; k < 6; k++) if (hyp(x + 17.5 - k * 7, z - 26) < 2.4) return C[k] + '~'; for (let k = 0; k < 5; k++) if (hyp(x + 14 - k * 7, z - 17) < 2.4) return C[(k + 3) % 7] + '~'; }
+  if (y > -6 && y < -3) { const X = Math.abs(x - 7); if (X < 6.4 && z < 11) return z < 1 ? A + '-' : hyp(x - 7, z - 5.4) < 2.4 ? 'pearl@4' : A + '+'; if (z < 17 && z >= 11 && Math.abs(X - 3.4 * Math.sqrt(Math.max(0, (17 - z) / 6))) < 0.8) return A; }
+  return y < -5 && ((Math.abs(z - 22.6) < 0.7 && Math.abs(x) < 19) || (Math.abs(z - 13.6) < 0.7 && Math.abs(x) < 16) || (z > 13 && z < 26 && Math.abs(mod(x + 17.5, 7) - 3.5) > 2.9)) ? 'chrome@3' : null;
+}, by('Charles and Ray Eames, 1953', { up: 44 }));
+good('strings', 'Wire shelves', 'storage', 'wall', [50, 9, 42], ['Vase', 'fab', ''], WOOD('Shelves', '#c99c62'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), k = Math.floor((z - 2) / 13), zz = z - 2 - k * 13; if (ax > 22 && ax < 23.4) return y > -1.4 || y < -7.4 || mod(z, 4) < 1 ? 'chrome@3' : null; if (ax > 22 || z > 41) return null; if (k >= 0 && k < 3 && zz < 1.7) return B + '+'; if (y > -2) return null; const Z = zz - 1.7;
+  if (k === 0) return x < 2 ? stood(x, Z, 11) : hyp(x - 12, Z - 3.4) < 3.6 ? 'cream~+' : null; if (k === 1) return x > 4 ? stood(x, Z, 12) : hyp(x + 13, Z) < 3 && Z < 4 ? 'pearl@4' : hyp(x + 13, Z - 6.4) < 4 ? 'sprout~' : x > -7 && x < 0 && Z < 5 ? 'gold@3' : null;
+  if (k === 2) return hyp((x + 12) * (Z > 5 ? 1.8 : 1), Z - 3) < 3.8 ? A + '~' : x > -4 && x < 10 && Z < 3.4 ? [RED, 'pearl'][Math.floor(Z / 1.8)] + '@3' : hyp(x - 16, Z - 3) < 3 ? 'ember~' : null; return null;
+}, by('Nisse and Kajsa Strinning, 1949', { up: 42 }));
+good('trolley', 'Art trolley', 'storage', 'floor', [26, 14, 36], ['Color', 'fab', '#f1efe9'], ['Trays', 'fab', '#d8343c'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 3.4) return hyp(ax - 7.4, z - 1.8) < 1.8 && (y > -4 || y < -10) ? BLACK : null; if (z < 5.4) return ax < 10 ? A + '+' : null;
+  if (z < 27) { if (ax < 0.8 || x < -9 || z > 25.4) return ax < 10.4 ? A + '+' : null; if (x > 0) { const k = Math.floor((z - 5.4) / 5), zz = mod(z - 5.4, 5), off = k === 2 ? 2.6 : 0; return x < 10 + off && zz > 0.8 && y > -3 - (k === 2 ? 0 : 1) ? (zz > 3.8 ? B + '@4' : B + '+') : null; } return y < -11 ? A + '-' : z > 14 && z < 15.6 ? A + '+' : z < 14 ? (hyp(mod(x + 9, 3) - 1.5, 0) < 1 && z < 12.4 ? [GREEN, YELLOW, SKY][Math.floor((x + 9) / 3) % 3] + '@3' : null) : z < 21 && x < -3 ? 'pearl@4' : null; }
+  const c = x + 5; if (Math.abs(c) < 2.6 && z < 31) return 'aero@3'; if (z < 35 && Math.abs(c) < 3 && mod(x, 2) < 1) return [RED, YELLOW, BLUE, GREEN][mod(Math.floor(x / 2), 4)] + '@3'; return x > 1 && x < 8 && z < 29 ? BLUE + '@3' : null;
+}, by('Joe Colombo, 1970', { low: 1 }));
+
+// KITCHEN
+good('longkit', 'Modern kitchen', 'kitchen', 'floor', [60, 13, 66], ['Fronts', 'fab', ''], ['Stone', 'floor', '#f1efe9'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (ax > 29) return null;
+  if (z < 19) { if (z < 2) return ax < 27.6 && y < -2 ? BLACK : null; if (z > 17.4) return A + '@0'; const X = mod(x + 29, 14.5), c = Math.floor((x + 29) / 14.5); if (c === 1) return rr(X, z, 7.25, 9.6, 6, 6.4, 0.8) ? (z > 14 ? (Math.abs(X - 7.2) < 3 && z < 15.4 ? 'gold@4!' : 'chrome@0') : z > 12.6 ? 'chrome@4' : z < 11 && Math.abs(X - 7.2) < 4.4 && z > 5 ? 'ember@1' : 'chrome@0') : A; return X < 0.8 ? A + '-' : z > 16 ? A + '@3' : A; }
+  if (z < 21.8) return B + '@4'; const st = vein(x + 60, z);
+  if (y < -11) { if (z < 41) return st === 2 ? B + '-' : st ? B + '@2' : B + '+'; if (z > 43 || x < -3) return null; return 'gold@3'; }
+  const h = x + 14.5; if (y < -3 && z > 40 && Math.abs(h) < 11 - Math.sqrt(Math.max(0, Math.min(1, (z - 40) / 18))) * 6 && z < 65) return z < 42.4 ? 'gold@3' : 'pearl+';
+  if (z > 40.6 && z < 42.8 && x > 0) return 'gold@3'; if (z > 42 && x > 1 && y < -4) { if (x < 11) return z < 48 && mod(x - 1, 5) < 4 ? (z > 46.4 ? 'pearl@4' : 'pearl@3') : null; if (hyp(x - 15, (z - 46) * 0.9) < 3.4) return A + '~'; return hyp(x - 23, z - 46) < 2.8 ? 'cream~+' : hyp(x - 23.4, z - 50.4) < 3 ? 'sprout~' : null; }
+  if (y > -10 && y < -4) { if (hyp(x + 15, 0) < 4.6 && z < 27) return z > 25.8 ? 'chrome@4' : 'ember'; if (Math.abs(z - 25.6) < 0.7 && Math.abs(x + 15) < 6.6) return 'chrome@0'; if (hyp(x + 15, z - 28) < 1) return 'gold@4'; }
+  if (Math.abs(y + 8) < 1.4 && line(x, z, [[12, 22], [12, 31], [9.4, 33], [7, 31], [7, 29]]) < 0.9) return 'gold@4'; return x > 18 && x < 26 && y < -3 && z < 24.4 ? (z > 22.8 ? 'timber@4' : 'timber@3') : hyp(x - 21, z - 26) < 2 ? 'sprout~+' : hyp(x - 24, z - 25.6) < 1.8 ? 'ember~+' : null;
+});
+good('espresso', 'Coffee bar', 'kitchen', 'floor', [42, 14, 46], ['Front', 'fab', ''], WOOD('Top', '#7d5233'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 20) return ax > 19 || y > -1.6 ? null : z < 1.8 ? A + '@0' : [A + '-', A, A + '@3'][Math.floor(mod(x + 30, 3))]; if (z < 22.6) return ax < 20.4 ? B + '+' : null;
+  const X = x + 5; if (Math.abs(X) < 12 && z < 39) {
+    if (z > 37) return mod(X, 4) < 3 && y < -3 ? 'pearl@4' : null; if (z > 35.4) return 'chrome@4'; if (z > 29) return y > -4 ? (hyp(X, z - 32.4) < 1.8 ? 'pearl@4' : Math.abs(Math.abs(X) - 7) < 1.2 && z < 31.6 ? 'chrome@0' : null) : hyp(X + 9.4, z - 32.4) < 1 ? 'ember@3' : z > 33.6 ? 'chrome@4' : 'chrome@3';
+    if (y > -4) return Math.abs(Math.abs(X) - 7) < 2 && z > 27.4 ? 'chrome@1' : Math.abs(Math.abs(X) - 7) < 1.7 && z < 26.4 && z > 24 ? 'pearl@4' : z < 24 ? 'chrome' : null; return z < 24 ? 'chrome' : 'chrome@1'; }
+  const g = x - 13.4; if (Math.abs(g) < 3.6 && z < 31) return z < 24 ? 'chrome@0' : Math.abs(g) < 2.8 ? (z > 26.4 && z < 28 ? 'chrome@3' : BLACK) : null; if (z >= 31 && z < 37 && Math.abs(g) < 2 + (z - 31) * 0.4) return z > 35.6 ? 'chrome@1' : z < 34 ? 'bark@2' : 'aero@4'; return null;
+}, { low: 1 });
+good('pizza', 'Pizza oven', 'kitchen', 'floor', [38, 17, 58], ['Tiles', 'fab', '#f1efe9'], null, (A) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 17) { if (ax > 17) return null; const q = hyp(x, Math.max(0, z - 8)); if (q < 11.4) { if (y > -4) return null; const X = mod(x + (Math.floor(z / 4) & 1) * 2, 4) - 2, Z = mod(z, 4) - 2; return z < 12 && y > -10 ? (hyp(X, Z) < 1 ? 'timber@4' : hyp(X, Z) < 2 ? 'timber@2' : 'bark@0') : 'bark@0'; } return q < 13 ? 'brick@3' : mod(z, 4) < 0.8 || mod(x + (Math.floor(z / 4) & 1) * 4, 8) < 0.8 ? 'stone@2' : 'stone@3'; }
+  if (z < 20) return ax < 18.4 ? 'stone@4' : null; if (Math.abs(x - 4) < 2.6 && z > 33 && y < -6 && y > -12) return z > 55 && z < 57.6 ? 'chrome@1' : z < 55 ? 'chrome@0' : null;
+  const Y = y + 9, m = hyp(x, Math.max(0, z - 25)); if (y > -4 && m < 8.6 && m > 6.6) return 'brick@' + (mod(Math.atan2(x, Math.max(0.1, z - 24)) * 3.4, 1) < 0.2 ? 1 : 3); if (m < 6.7 && y > -13) { if (y > -6) return null; if (LESS) return 'bark@0'; const f = 24 + Math.sin(x * 1.3) * 2 + 2 - ax * 0.5; return z < 22 ? 'timber@1' : z < f - 1.6 ? 'gold@4!' : z < f + 1 ? 'ember@4!' : 'bark@0'; }
+  if (m < 6.7) return 'bark@0'; const r = hyp(x, Y * 1.1, (z - 20) * 0.9); return r < 17 ? (hash(Math.floor((x + 40) / 2), Math.floor(z / 2), 877) > 0.82 ? A + '@2' : A + '~') : null;
+}, { lamp: 26 });
+good('bar', 'Breakfast bar', 'kitchen', 'floor', [56, 17, 34], ['Stools', 'fab', '#d8343c'], ['Stone', 'floor', '#f1efe9'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), st = vein(x + 90, z, 3), mar = st === 2 ? B + '-' : st ? B + '@2' : B + '+'; if (z > 21 && z < 24.6) return ax < 26.4 && y < -3 ? (z > 23.6 ? B + '@4' : mar) : null;
+  if (z > 24) { if (y > -6) return null; if (hyp(x + 15, (z - 28) * 1.2) < 5 && z < 28) return 'aero@3'; for (const [fx, fz, m] of [[-17.4, 29, 'gold~+'], [-13.4, 29.2, 'gold~+'], [-15.4, 31.4, 'ember~+']]) if (hyp(x - fx, z - fz) < 2.2) return m; return hyp(x - 14, z - 26.6) < 2.6 && z < 27.6 ? 'pearl@4' : x > 1 && x < 9 && z < 26 ? 'timber@3' : null; }
+  if (y > -9) { const X = Math.abs(ax - 9.4); if (z > 13.6 && z < 17) return X < 6 - (z < 14.6 ? 1 : 0) ? A + (z > 15.8 ? '@3' : '') : null; if (z < 14) return Math.abs(X - 2.4 - (14 - z) * 0.16) < 0.9 || (z > 4 && z < 5.4 && X < 4) ? 'chrome@1' : null; }
+  if (ax > 23.4 && ax < 26.4 && y < -3) return mar; return y < -14 && ax < 23.4 ? 'chrome@3' : null;
+}, { low: 1 });
+good('range', 'Enamel range', 'kitchen', 'floor', [36, 15, 46], ['Enamel', 'fab', ''], ['Kettle', 'fab', '#d8343c'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (ax > 17) return null; if (z < 2) return ax < 15.4 && y < -2 ? BLACK : null;
+  if (z < 22) { if (y > -2) return z > 18 && z < 19.8 && ax < 16 ? 'chrome@4' : ax > 1 && hyp(ax - 2.6, mod(z - 2, 8) - 4) < 1 && z < 18 ? 'chrome@4' : null; if (ax > 16.4) return null; if (z > 17) return z > 20.6 ? 'chrome@3' : A + '+'; const X = ax - 8, Z = mod(z - 2, 7.6) - 3.8; return ax < 0.8 || Math.abs(Z) > 3.3 ? A + '@0' : rr(X, Z, 0, 0, 6.4, 2.7, 1) ? A + (Z > 1.8 || X < -5.4 ? '@4' : '+') : A; }
+  if (z < 24) return ax < 16.4 ? 'chrome@1' : null; if (y < -12) return z < 34 ? (z > 32.4 ? 'chrome@4' : mod(x + 40, 5) < 0.7 || mod(z, 5) < 0.7 ? A + '@3' : A + '@4') : Math.abs(x) < 3 && z < 45 ? 'chrome@1' : null;
+  if (hyp(x - 8, (z - 24) * 1.5) < 6.4) return 'chrome~'; if (Math.abs(x - 8) < 2.4 && z > 27 && z < 29.6) return 'chrome@0'; const k = x + 7.4; if (z > 24 && hyp(k, (z - 27) * 1.05) < 4.8) return B + '~'; if (seg(k, z, 3.6, 28, 7.2, 31) < 1) return B + '+'; return Math.abs(hyp(k, z - 31) - 3.6) < 0.7 && z > 31 ? BLACK : null;
+}, { low: 1 });
+
+// PLAY
+good('jukebox', 'Jukebox', 'play', 'floor', [34, 14, 58], ['Cabinet', 'fab', ''], ['Lights', 'fab', '#f4c21e'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), r = z > 40 ? hyp(x, z - 40) : ax; if (r > 15.6 || z < 1) return null; if (z < 4) return 'chrome@' + (z > 3 ? 4 : 1); if (y > -1.4) return r > 13.8 && mod(z, 9) < 1.4 ? 'chrome@4' : null;
+  if (r > 14.2) return A + '+'; if (r > 11.4) return z < 7 ? 'chrome@4' : mod(z + (z > 40 ? Math.atan2(ax, z - 40) * 8 : 0), 6) < 1 ? B + '@3!' : B + '@4!'; if (r > 10.4) return 'chrome@3'; if (r > 8.2 && z > 24) return PINK + '@4!'; if (r > 7.6 && z > 24) return 'chrome@1';
+  if (z > 31) { if (z < 32.4) return 'chrome@4'; const q = hyp(x, z - 41); return q < 6 ? (q < 1.8 ? RED + '@3' : mod(q, 2) < 1 ? 'chrome@0' : BLACK + '@0') : 'solar@2!'; }
+  if (z > 24) return z > 29.6 ? 'chrome@1' : mod(z, 2) < 1 && mod(x + 30, 5) > 1 ? RED + '@2' : 'pearl@4!'; if (z > 22.6) return 'chrome@4'; const a = mod(Math.atan2(x, z - 2) * 5.4 + 30.5, 1); return hyp(x, z - 6) < 3 ? 'gold@4' : a < 0.22 ? 'gold@4' : a < 0.6 ? 'gold@2' : A + '-';
+}, { own: 1, lamp: 36 });
+good('pinball', 'Pinball machine', 'play', 'floor', [30, 18, 60], ['Cabinet', 'fab', ''], ['Lights', 'fab', '#f4e04a'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), slope = 26 + Math.max(0, -y - 2) * 0.9;
+  if (z < 17) return (y > -4 || y < -14) && Math.abs(ax - 10.6) < 1.2 ? 'chrome@' + (z < 1.6 ? 1 : 3) : null;
+  if (y > -14) { if (ax > 12 || z > slope) return null; if (ax > 10.8) return A + '@4'; if (y > -2.4) return z > 25 ? 'chrome@4' : rr(x, z, 0, 20.4, 3.6, 2.8, 0.6) ? (hyp(ax - 1.6, z - 20.6) < 0.8 ? 'ember@3' : 'chrome@1') : Math.abs(x - 8.4) < 1 && Math.abs(z - 21) < 1 ? 'ember@3' : Math.abs(z - 24 + ax * 0.3) < 1 ? B + '@3' : A + '+';
+    if (z < slope - 1.4) return A; const h = z; return hyp(x + 4, h - 35) < 1.6 || hyp(x - 4, h - 35) < 1.6 || hyp(x, h - 32.4) < 1.6 ? 'ember@4!' : Math.abs(ax - 3 - (h - 28) * 0.7) < 0.8 && h < 30 ? 'pearl@4' : hash(Math.floor(x), Math.floor(h), 878) > 0.9 ? 'gold@4!' : 'aero@2!'; }
+  if (ax > 13.4 || z > 59) return null; if (ax > 12.2 || z > 57.6 || z < 38) return A + '+'; if (z > 52) return z < 53 ? 'chrome@0' : mod(x + 20, 4) < 3 && z < 56.4 && z > 54 ? 'pearl@4!' : B + '@3!';
+  const q = hyp(x + 3, z - 45.4); return q < 3.6 ? B + '@4!' : Math.abs(z - 41 - Math.max(0, 6 - Math.abs(x - 5)) * 1.1) < 1.4 && x > -2 ? 'blush@4!' : z < 41 ? 'lupin@2!' : hash(Math.floor(x), Math.floor(z), 879) > 0.93 ? 'pearl@4!' : 'solar@2!';
+}, { own: 1 });
+good('drums', 'Drum kit', 'play', 'floor', [58, 16, 44], ['Shells', 'fab', ''], null, (A) => (x, y, z) => {
+  const q = hyp(x, z - 11.6), drum = (cx, cz, w, h) => { const X = Math.abs(x - cx), Z = z - cz; return X < w && Math.abs(Z) < h ? (Z > h - 1.5 || Z < 1.4 - h ? 'chrome@4' : X > w - 1 || mod(x - cx + 30, 5) < 0.8 ? A + '-' : A + '@3') : null; };
+  if (y > -4) { if (q < 11.6) return q > 9.8 ? A + '+' : q > 9 ? 'chrome@3' : hyp(Math.abs(x) - 2.2, z - 12.4) < 2.4 || (z < 12.4 && z > 7.6 && Math.abs(x) < (z - 7.6) * 0.94) ? A : 'pearl@4'; }
+  if (y > -9) { const d = drum(-7.4, 28, 6.4, 4) || drum(7.4, 28, 6.4, 4) || drum(19.6, 11.4, 7, 7.4) || drum(-18.6, 19.4, 6.6, 2.6); if (d) return d; if (Math.abs(Math.abs(x - 19.6) - 6) < 0.8 && z < 5) return 'chrome@1'; if (Math.abs(x + 18.6) < 0.9 && z < 17 || (z < 5 && Math.abs(Math.abs(x + 18.6) - z * -0.9 - (4.6 - z * 0.1)) < 1)) return 'chrome@2'; return Math.abs(x) < 1 && z > 22 && z < 27 ? 'chrome@1' : null; }
+  for (const [cx, cz, w, t] of [[-20, 37, 8, 0.1], [19, 40, 8.6, -0.12]]) if (Math.abs(x - cx) < w && Math.abs(z - cz - (x - cx) * t) < 0.9) return Math.abs(x - cx) < 1.6 ? 'gold@3' : 'gold@4'; return (Math.abs(x + 20) < 0.8 && z < 37) || (Math.abs(x - 19) < 0.8 && z < 40) ? 'chrome@1' : null;
+}, { low: 1 });
+good('synth', 'Synthesizers', 'play', 'floor', [48, 13, 38], ['Synth', 'fab', ''], null, (A) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 17) return y > -4 && (seg(x, z, -14, 1, 13, 16.6) < 1.1 || seg(x, z, 14, 1, -13, 16.6) < 1.1 || (z < 1.8 && Math.abs(ax - 14) < 3)) ? BLACK + '+' : null;
+  if (z < 23 && y > -9) { if (ax > 22.4) return null; if (ax > 21) return 'timber@3'; return z < 17.8 || z > 21.8 ? BLACK + '+' : y > -2 ? (mod(x + 21, 2.8) < 0.7 ? 'pearl@2' : z > 19.6 && [1, 2, 4, 5, 6].includes(Math.floor(mod((x + 21) / 2.8 + 0.5, 7))) && mod((x + 21) / 2.8 + 0.5, 1) < 0.5 ? 'chrome@0' : 'pearl@4') : 'pearl@4'; }
+  if (y < -5 && z > 25.4 && z < 36 && ax < 19) { if (ax > 17.6) return 'timber@3'; if (z < 27 || z > 34.8) return A + '-'; if (x < -5) return z > 29 && z < 33.6 ? (x < -8 && x > -16 ? (Math.abs(z - 31.4 - Math.sin(x * 1.1) * 1.4) < 0.8 ? 'tria@4!' : 'solar@1') : A) : A; const X = mod(x + 5, 4.4) - 2.2; return hyp(X, z - 32.4) < 1.3 ? 'pearl@4' : Math.abs(X) < 0.6 && z > 27.6 && z < 30.6 ? (z > 29 - hash(Math.floor((x + 5) / 4.4), 0, 880) * 1.4 && z < 30.2 ? 'ember@4!' : 'chrome@0') : A + '+'; }
+  return y < -6 && Math.abs(ax - 15) < 1 && z < 27 && z > 22 ? BLACK : null;
+}, { low: 1, own: 1 });
+good('grand', 'Grand piano', 'play', 'floor', [66, 18, 50], ['Stool', 'fab', ''], WOOD('Wood', '#2b2523'), (A, B) => (x, y, z) => {
+  if (y > -8 && Math.abs(x + 26) < 5.4 && z < 14) return z > 11 ? A + '@3' : z > 9.6 ? B + '+' : Math.abs(Math.abs(x + 26) - 4) < 1 ? B : null;
+  const end = 27 - Math.max(0, 21 - z) * 0.8; if (z > 17 && z < 26 && x > -23 && x < end) { if (x < -14.6 && z > 19.4) return z < 21.4 && y > -6 ? (mod(z, 1) < 2 ? 'pearl@4' : B) : x < -20 ? null : B + '-'; return z > 24.6 ? B + '@4' : Math.abs(z - 18) < 0.6 ? 'gold@3' : B + '+'; }
+  if (z <= 17) return y > -5 || y < -12 ? [-17, 20].some(c => Math.abs(x - c) < 2.1 - (17 - z) * 0.05) && z > 1.4 ? B : [-17, 20].some(c => hyp(x - c, z - 1.2) < 1.3) ? 'gold@4' : null : Math.abs(x - 1) < 2.6 - (z < 5 ? 0 : 1.2) && z > 2 ? (z < 3.6 ? 'gold@4' : B + '-') : null;
+  if (y < -6) { const t = (x + 15) / 42; if (t > 0 && t < 1 && z > 26) { const hi = 27 + t * 21, lo = hi - 3.4 - t * 3; if (z < hi) return y > -9 ? null : y > -11 ? (z > hi - 1.6 ? B + '@4' : z > lo - 30 && z < hi ? (z < 27.6 ? 'gold@3' : mod(z - t * 21 + 60, 7) < 1 ? B + '+' : B + '@2') : null) : null; } }
+  return y > -9 && y < -6 && seg(x, z, 14, 26, 17, 41) < 0.8 ? 'gold@4' : y > -8 && x > -14 && x < -4 && z > 26 && z < 33.4 && z - 26 < 9 ? (rr(x, z, -9, 29.4, 4.4, 3.4, 0.5) && z > 27 ? 'pearl@4' : B + '+') : null;
+});
+good('swivel', 'Swivel TV', 'play', 'floor', [38, 12, 52], ['Show', 'fab', ''], WOOD('Cabinet', '#a8643c'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 6) return (y > -4 || y < -8) && Math.abs(ax - 11 - (6 - z) * 0.4) < 1.1 ? (z < 1.6 ? 'gold@4' : B + '-') : null;
+  if (z < 21) { if (!rr(x, z, 0, 13.4, 15, 7.6, 1)) return null; if (!rr(x, z, 0, 13.4, 13.6, 6.2, 0.6)) return B + '+'; return y > -1.4 ? null : x > 8 ? (hyp(x - 10.8, mod(z - 7, 6.4) - 3) < 1.6 ? 'gold@4' : B) : mod(x + 40, 2) < 1 ? 'cream@3' : 'cream@4'; }
+  if (y > -3 || y < -9) return null; if (ax < 3 && z < 26) return 'gold@3'; if (!rr(x, z, 0, 37.6, 18, 12.6, 6)) return null; if (!rr(x, z, 0, 37.6, 15.6, 10.4, 2)) return rr(x, z, 0, 37.6, 17, 11.6, 5) ? 'chrome@0' : 'gold@4';
+  const q = hyp(x - 6, z - 41); return q < 4 ? 'gold@4!' : z < 33 + vnoise((x + 40) / 5, 2, 931) * 7 ? A + '@1!' : z < 36 + vnoise((x + 40) / 7, 5, 930) * 7 ? A + '@3!' : 'blush@4!';
+}, { own: 1 });
+good('hifi', 'Wall hi-fi', 'play', 'wall', [62, 8, 24], ['Dial', 'fab', '#f28a2e'], WOOD('Shelf', '#c99c62'), (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 2) return ax < 30 ? B + '+' : null; if (ax > 29 || y > -2) return hyp(x - 24.4, z - 9) < 2.4 && y > -2 && y < -1 ? A + '~' : null; if (z < 3 || Math.abs(ax - 10.4) < 0.9) return null; if (z > 22.6) return null;
+  const X = x < -10 ? x + 20 : x > 10 ? x - 20 : x; if (Math.abs(X) > 9) return null; if (x < -10) return mod(z, 3) < 1 && Math.abs(X) < 7 && z > 5 && z < 21 ? 'chrome@1' : 'pearl@4';
+  if (x < 10) { const r = hyp(ax - 4.7, z - 15.4); return r < 4.3 ? (r < 1.1 ? 'pearl@4' : !LESS && [[0, 2.5], [2.2, -1.3], [-2.2, -1.3]].some(([a, b]) => hyp(ax - 4.7 - a, z - 15.4 - b) < 1.1) ? 'chrome@0' : r > 3.4 ? 'chrome@1' : 'chrome@3') : z > 5 && z < 7.4 && ax < 7 && mod(x + 30, 3.4) < 2.2 ? (x < -4 ? A + '@3' : 'chrome@2') : 'pearl@4'; }
+  return z > 14 && z < 20 && Math.abs(X) < 7 ? (Math.abs(X - 2) < 0.6 ? RED + '@3' : mod(x, 2) < 1 && z > 17 ? 'chrome@1' : 'pearl@3') : hyp(mod(X + 8, 4) - 2, z - 9) < 1.1 && X < 2 ? 'chrome@1' : 'pearl@4';
+}, by('Dieter Rams, 1965', { up: 44 }));
+good('elephant', 'Plywood elephant', 'play', 'floor', [34, 14, 27], WOOD('Wood', '#c98a4e'), null, (A) => (x, y, z) => {
+  if (y > -3) { const q = hyp((x - 5.6) * 1.1, (z - 17.4) * 0.84); return q < 5.6 ? (q > 4.6 ? A + '@4' : A + '@3') : null; }
+  if (hyp(x - 10.4, z - 20.6) < 1) return y > -5 ? BLACK : A; if (hyp(x - 8.6, z - 18.6) < 6.4) return A; if (line(x, z, [[13.4, 17], [15, 11], [14.4, 5], [12.4, 3]]) < 1.6) return A + '+';
+  if (rr(x, z, -3.6, 14, 11.4, 6.4, 5)) return A + (z > 18.6 ? '@3' : ''); return z < 10 && ((x > -14.6 && x < -9) || (x > 0.6 && x < 6)) ? (y > -5 || y < -9 ? A : A + '-') : z < 9 && x > -9 && x < 1 && hyp(x + 4, z - 4) > 5.4 && z > 5 ? A + '-' : null;
+}, by('Charles and Ray Eames, 1945', { low: 1 }));
+good('gumball', 'Gumball machine', 'play', 'floor', [20, 14, 46], ['Machine', 'fab', '#d8343c'], null, (A) => (x, y, z) => {
+  const r = hyp(x, y + 7); if (z < 2.4) return r < 7 ? A + '-' : null; if (z < 13) return r < 1.8 ? 'chrome' : null; if (z < 23) { if (r > 5.4 + Math.abs(z - 18) * 0.16) return null; return y > -2.6 && rr(x, z, 0, 18, 2.6, 2.4, 0.5) ? (hyp(x, z - 19) < 1.2 ? 'chrome@4' : 'chrome@2') : A + '~'; }
+  if (z > 40.4) return r < 5.4 - (z - 40.4) * 0.8 || hyp(x, z - 44.4) < 1.3 ? A + '~' : null; const q = hyp(x, z - 31.6); if (q > 8.8) return null; if (z > 37) return q > 7.6 ? 'aero@3' : 'aero@4'; if (hyp(x + 4.4, z - 35.4) < 1.3) return 'pearl@4';
+  const r0 = Math.floor(z / 2.4), X = x + 40 + (r0 & 1) * 1.2; return [RED, YELLOW, BLUE, GREEN, PINK, ORANGE, 'pearl', SKY][Math.floor(hash(Math.floor(X / 2.4), r0, 881) * 8)] + (mod(z, 2.4) < 1 || mod(X, 2.4) < 0.9 ? '@2' : '@3');
+});
+good('surfbd', 'Surfboard', 'play', 'floor', [20, 7, 64], ['Board', 'fab', ''], ['Stripe', 'fab', '#f4e04a'], (A, B) => (x, y, z) => { const e = hyp(x / 8.4, (z - 31) / (z > 31 ? 32 : 46)); if (y > -2 || y < -5) return y < -5 && Math.abs(x) < 2 && z < 7 && z > 1 ? BLACK : null; if (e > 1 || z < 1) return null; if (e > 0.86) return 'pearl@4'; return Math.abs(x) < 0.7 ? 'timber@3' : Math.abs(x) < 2.4 ? B + '@3' : z > 38 && z < 46 ? 'pearl@4' : z > 46 && z < 48.6 ? B + '@3' : A + (x < -3 ? '@4' : '@3'); });
+
+// PLANTS
+good('bullet', 'Bullet planter', 'plants', 'floor', [30, 16, 48], ['Planter', 'pot', '#f1efe9'], STEEL('Stand', '#33383d'), (A, B) => (x, y, z) => {
+  const Y = y + 8, r = hyp(x, Y); if (z < 9) { for (const a of [-1, 1]) if (Math.abs(x - a * (4.4 + (9 - z) * 0.44)) < 0.9 && Math.abs(Y - 2) < 1.2) return B; if (Math.abs(x) < 0.9 && Y < -3) return B; }
+  if (z > 5 && z < 23) { const w = 8.4 * Math.sqrt(Math.max(0, 1 - ((23 - z) / 18) ** 2.2)); if (r < w) return z > 21.6 ? A + '@4' : A + '~'; if (z > 8 && z < 9.6 && r < 8.6) return B; }
+  if (z < 22) return null; for (const [t, len, d] of [[-1.25, 15, 1], [-0.85, 19, 0], [-0.45, 22, 2], [-0.1, 24, 0], [0.3, 23, 1], [0.7, 20, 2], [1.1, 16, 0]]) { const X = x * Math.cos(t) - (z - 20) * Math.sin(t), L = x * Math.sin(t) + (z - 20) * Math.cos(t), w = 2.1 * Math.min(1, (len - L) / 9); if (L > 0 && L < len && Math.abs(X) < w && Math.abs(Y - d + 1) < 1.3) return Math.abs(X) > w - 0.8 ? 'mint@4' : Math.abs(X) < 0.4 ? 'sage@1' : d ? 'sage@2' : 'sage@3'; } return null;
+});
+good('bonsai', 'Bonsai', 'plants', 'floor', [36, 16, 36], ['Pot', 'pot', '#2b58b8'], WOOD('Table', '#7d5233'), (A, B) => (x, y, z) => {
+  const Y = y + 8, ax = Math.abs(x); if (z < 9) return z > 6.6 ? (ax < 14 ? B + '+' : null) : Math.abs(ax - 11.4) < 1.3 && (y > -4 || y < -12) ? B : null; if (z < 14) return Math.abs(Y) < 4.6 && ax < 9 - (z < 10 ? 1.4 : 0) ? (z > 12.8 ? A + '@4' : A) : null;
+  if (z < 15 && ax < 7.6 && Math.abs(Y) < 4) return 'sprout@2'; for (const [cx, cz, rx, rz, d] of [[-9.4, 24, 6.4, 3.6, 1], [8.6, 27, 7, 3.8, 0], [-1, 32.4, 6, 3.2, -1], [1, 21.6, 4, 2.4, 3]]) { const q = hyp((x - cx) / rx, (z - cz) / rz, (Y - d) / 5); if (q < 1 - hash(Math.floor(x), Math.floor(z), 882) * 0.16) return z > cz + rz * 0.3 ? 'fir@4' : 'fir~+'; }
+  return line(x, z, [[3, 14], [4, 18], [-1, 22], [1, 27], [-1, 31]]) < 1.6 && Math.abs(Y) < 1.6 || line(x, z, [[0, 22], [-7, 23.4]]) < 1 || line(x, z, [[0, 26], [7, 26.4]]) < 1 ? 'bark@' + (x < 2 ? 4 : 3) : null;
+}, { low: 1 });
+good('paradise', 'Bird of paradise', 'plants', 'floor', [52, 16, 62], POT('#ece6da'), ['Flowers', 'fab', '#f28a2e'], (A, B) => (x, y, z) => {
+  const Y = y + 8; if (z < 13) return hyp(x, Y) < 6 + z * 0.1 ? (z > 11 && hyp(x, Y) < 5.6 ? 'bark@1' : mod(x + 30, 2.4) < 0.9 ? A + '-' : A + '~') : null;
+  for (const [cx, cz, t, d, w, l] of [[-13, 45, -0.5, 2, 4.4, 11], [-3, 52, -0.1, 0, 4.6, 10], [9, 48, 0.34, 2, 4.6, 11], [16, 35, 0.9, 3, 3.8, 9.4], [-16, 31, -1, 3, 3.6, 9]]) { if (Math.abs(Y - d) > 0.9) continue; const X = (x - cx) * Math.cos(t) - (z - cz) * Math.sin(t), L = (x - cx) * Math.sin(t) + (z - cz) * Math.cos(t), q = hyp(X / w, L / l); if (q < 1 && !(Math.abs(X) > 1.6 && mod(L + 30 - Math.abs(X) * 0.5, 5.4) < 0.7)) return Math.abs(X) < 0.6 ? 'sprout@4' : X < 0 ? 'leaf@3' : 'leaf@2'; }
+  for (const [fx, fz] of [[2, 32], [-7, 24]]) if (Y > 3 && Y < 6) { if (seg(x, z, fx - 4, fz, fx + 4, fz + 1.4) < 1.1) return 'ember@2'; for (const a of [-0.3, 0.2, 0.7]) if (seg(x, z, fx, fz + 1, fx + a * 8, fz + 8) < 0.9) return B + '@3'; if (seg(x, z, fx, fz + 1, fx + 5.6, fz + 4.4) < 0.8) return BLUE + '@3'; if (seg(x, z, fx, fz, 0, 12) < 0.7) return 'sprout@2'; }
+  for (const [cx, cz] of [[-13, 38], [-3, 46], [9, 41], [14, 30], [-13, 27]]) if (Math.abs(Y) < 1 && seg(x, z, cx * 0.16, 12, cx, cz) < 0.9) return 'sprout@2'; return null;
+});
+good('lemon', 'Lemon tree', 'plants', 'floor', [34, 22, 60], POT('#c8714a'), ['Fruit', 'fab', '#f4e04a'], (A, B) => (x, y, z) => {
+  const Y = y + 11; if (z < 13) return hyp(x, Y) < 6 + z * 0.2 - (z > 11 ? -0.8 : 0) ? (z > 11.6 && hyp(x, Y) < 6.6 ? 'bark@1' : z > 10 ? A + '+' : A + '~') : null; if (z < 34 && hyp(x - Math.sin(z * 0.2), Y) < 1.5) return 'bark@4';
+  for (const [fx, fz] of [[-8, 37], [6, 34], [1, 43], [10, 44], [-5, 50], [-12, 45], [4, 53]]) if (Y > 5 && hyp(x - fx, (z - fz) * 0.86) < 2) return B + '~'; const r = hyp(x, Y * 1.3, (z - 44) * 1.02); return r < 15 - hash(Math.floor(x / 2), Math.floor(z / 2), 883) * 2.6 ? (hash(Math.floor(x / 2), Math.floor(z / 1.5), 884) > 0.72 ? 'leaf@4' : hash(Math.floor(x), Math.floor(z / 2), 885) > 0.7 ? 'leaf@1' : 'leaf~') : null;
+});
+good('cloudtree', 'Cloud tree', 'plants', 'floor', [44, 18, 62], ['Planter', 'pot', '#33383d'], null, (A) => (x, y, z) => {
+  const Y = y + 9, ax = Math.abs(x); if (z < 13) return ax < 10 && Math.abs(Y) < 7 && z > (ax < 8 ? 0 : 1) ? (z > 11.6 ? A + '@4' : A + (x < -8 ? '+' : '')) : null;
+  for (const [cx, cz, rx, rz, d] of [[-13, 29, 7.4, 4.6, 1], [12.4, 35, 7.6, 4.8, 1], [-10, 43, 7, 4.6, 0], [9, 50, 6.4, 4.2, 0], [-1, 57, 5.6, 4, -1], [3, 24, 5, 3.4, 3]]) { const q = hyp((x - cx) / rx, (z - cz) / rz, (Y - d) / 6); if (q < 1) return q > 0.7 && z < cz ? 'juni@2' : z > cz + rz * 0.4 ? 'juni@4' : 'juni@3'; }
+  return Math.abs(Y) < 1.8 && (line(x, z, [[0, 13], [4, 20], [-2, 30], [3, 40], [-1, 54]]) < 1.5 || seg(x, z, 0, 26, -11, 28) < 1 || seg(x, z, 1, 32, 10, 34) < 1 || seg(x, z, 1, 40, -8, 42) < 1 || seg(x, z, 1, 46, 7, 49) < 1) ? 'bark@' + (x < 1 ? 4 : 3) : null;
+});
+good('terra', 'Terrarium', 'plants', 'floor', [24, 16, 34], WOOD('Base', '#7d5233'), ['Mushroom', 'fab', '#d8343c'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 3.4) return ax < 10.6 ? A + '+' : null; const r = z > 20 ? hyp(x, (z - 20) * 0.94) : ax; if (z > 30.6 && hyp(x, z - 32) < 1.7) return A + '@4'; if (r > 9.8) return null; if (r > 8.8) return 'aero@4'; if (y > -3) return (x > -7 && x < -5 && z > 9 && z < 21) ? 'pearl@4' : null;
+  if (z < 7.4 + Math.sin(x * 0.7)) return z < 5.4 ? 'bark@2' : 'sprout@3'; if (hyp(x + 2.4, (z - 13) * 1.3) < 3.6 && z > 12.4) return hash(Math.floor(x), Math.floor(z), 886) > 0.7 ? 'pearl@4' : B + '@2'; if (Math.abs(x + 2.4) < 1 && z < 13) return 'cream@4'; if (Math.abs(x - 4 - (z - 8) * 0.06) < 0.7 && z < 22) return 'sprout@2';
+  if (hyp(x - 4.6, (z - 20) * 0.9) < 3.4 || (x > 2 && mod(z, 3) < 1.4 && z < 20 && ax < 7.6)) return 'leaf@4'; return y < -12 ? 'aero@3' : null;
+}, { low: 1 });
+good('column', 'Column fern', 'plants', 'floor', [38, 18, 62], ['Column', 'pot', '#f1efe9'], null, (A) => (x, y, z) => {
+  const Y = y + 9, r = hyp(x, Y); if (z < 4) return Math.abs(x) < 8.4 && Math.abs(Y) < 8 ? A + '+' : null; if (z < 6) return r < 7.4 ? A + '@4' : null; if (z < 30) return r < 5.8 ? (mod(x + 30, 2.4) < 0.9 ? A + '-' : A + '@' + (x < -2 ? 4 : 3)) : null; if (z < 34) { if (hyp(Math.abs(x) - 6.6, z - 32) < 2.2) return hyp(Math.abs(x) - 6.6, z - 32) < 0.8 ? A + '@1' : A + '+'; return r < 6 ? A : null; } if (z < 36.4) return Math.abs(x) < 9 && Math.abs(Y) < 8 ? A + '@4' : null;
+  if (z < 41) return r < 5 ? 'brick@3' : fern(x, Y, z); return fern(x, Y, z);
+});
+function fern(x, Y, z) { for (let k = 0; k < 11; k++) { const s = k % 2 ? 1 : -1, j = k >> 1, r = [5, 10, 14.6, 17.4, 16.4, 13][j], up = [19, 17, 13, 8, 3, -1][j], d = (k % 3) * 2 - 1, X = x * s; if (X < -0.6 || X > r || Math.abs(Y - d) > 1) continue; const q = X / r, cz = 41 + up * Math.sin(Math.min(1, q * 1.25) * 1.6) - q * q * q * (9 + j * 2.4); if (Math.abs(z - cz) < 0.7) return 'sprout@4'; if (Math.abs(z - cz) < 3 * Math.sin(q * 2.8 + 0.2) && mod(X + Math.abs(z - cz) * 0.4, 2) < 1.2) return j % 2 ? 'sprout@3' : 'sprout@2'; } return null; }
+good('moss', 'Moss ball', 'plants', 'ceil', [26, 14, 42], ['String', 'fab', '#efe2c4'], null, (A) => (x, y, z) => {
+  const Y = y + 7; if (hyp(x, Y, z - 9) < 7) return mod(x * 0.7 + z, 6) < 0.9 || mod(x * 0.7 - z + 60, 7) < 0.9 ? A : hash(Math.floor(x), Math.floor(z), 887) > 0.7 ? 'sprout@4' : 'sprout~'; if (Math.abs(Y) < 1 && z > 15) { if (Math.abs(x + 0.4) < 0.6 && z > 30) return A; if (seg(x, z, 0, 32, -6, 12) < 0.6 || seg(x, z, 0, 32, 6, 12) < 0.6) return A + '-'; }
+  return z > 5 ? fern(x * 1.5, Y, 41 + (z - 15) * 1.7) : null;
+});
+good('headpot', 'Head planter', 'plants', 'floor', [30, 16, 42], ['Head', 'pot', '#f1efe9'], ['Lips', 'fab', '#d8343c'], (A, B) => (x, y, z) => {
+  const Y = y + 8, ax = Math.abs(x); if (z < 2.4) return ax < 6.6 && Math.abs(Y) < 6 ? A : null; if (z < 7) return hyp(x, Y) < 4 ? A + '-' : null;
+  if (z < 25) { const w = z < 12 ? 5 + (z - 7) * 0.7 : 8.6; if (hyp(ax - 9, z - 15.6) < 1.9 && Math.abs(Y) < 2) return A + '-'; if (hyp(x, Y * 1.1) < w) { if (Y > 3) { if (ax < 2.2 && Math.abs(z - 10.8) < 1) return B; if (Math.abs(ax - 3.8) < 1.7 && Math.abs(z - 17) < 0.6) return BLACK; if (Math.abs(ax - 3.8) < 2 && Math.abs(z - 20 - (ax - 3.8) * -0.2) < 0.5) return A + '@1'; if (ax < 0.9 && z > 13 && z < 18) return A + '@2'; if (hyp(ax - 5.4, z - 13.4) < 1.5) return B + '@4'; } return A + '~'; } return null; }
+  for (const [cx, cz, r] of [[0, 31, 7], [-7, 29, 5.6], [7, 29, 5.6], [-4, 36, 4.6], [5, 35.4, 4.8], [-11, 25, 3], [11, 25, 3]]) if (hyp(x - cx, Y, z - cz) < r - hash(Math.floor(x / 1.5), Math.floor(z / 1.5), 888) * 1.6) return hash(Math.floor(x), Math.floor(z), 889) > 0.93 ? 'pearl@4' : 'sprout~'; return null;
+}, { low: 1 });
+
+// LIGHTS
+good('bublamp', 'Bubble lamp', 'lights', 'ceil', [38, 28, 32], ['Shade', 'fab', '#f1efe9'], null, (A) => (x, y, z) => { const r = hyp(x, y + 14), e = hyp(r / 17.6, (z - 11) / 10.6); if (e < 1) return mod(Math.abs(Math.asin(Math.max(-1, Math.min(1, x / (17.6 * Math.sqrt(Math.max(0.01, 1 - ((z - 11) / 10.6) ** 2)))))) * 4.4) + 0.5, 1) < 0.2 ? A + '@2!' : e > 0.93 ? A + '@3!' : A + '@4!'; return r < (z < 24 ? 2.6 : 0.8) && z > 20 ? 'chrome@3' : null; }, by('George Nelson, 1952', { lamp: 11 }));
+good('artichoke', 'Artichoke lamp', 'lights', 'ceil', [36, 26, 38], ['Leaves', 'metal', '#c47a50'], null, (A) => (x, y, z) => {
+  const r = hyp(x, y + 13); if (z > 28) return r < (z < 30.4 ? 3 : 0.8) ? 'chrome@3' : null; const k = Math.floor(z / 4.4), zz = mod(z, 4.4), w = [6.4, 11, 14.6, 16, 14.4, 10, 5.4][k]; if (!w) return null;
+  const a = mod(x + (k & 1) * 3 + 60, 6) - 3, tip = Math.abs(a) * 0.9; if (r < w + 0.6 - zz * 0.34 && zz > tip - 0.6) return zz > 3.5 ? A + '@4' : Math.abs(a) > 2.5 ? A + '-' : x < -w * 0.3 ? A + '@3' : A; return r < w - 2 ? 'gold@4!' : null;
+}, by('Poul Henningsen, 1958', { lamp: 14 }));
+good('threearm', 'Three-arm lamp', 'lights', 'floor', [54, 14, 64], ['Shades', 'fab', '#2c2c32'], STEEL('Arms', '#33383d'), (A, B) => (x, y, z) => {
+  const Y = y + 7; if (Math.abs(Y) < 1.3 && (seg(x, z, 0, 9, -8, 0.6) < 0.9 || seg(x, z, 0, 9, 8, 0.6) < 0.9 || seg(x, z, 0, 0.6, 0, 50) < 0.9 || line(x, z, [[0, 46], [-8, 55], [-18, 54]]) < 0.9 || line(x, z, [[0, 48], [6, 60], [15, 58]]) < 0.9 || line(x, z, [[0, 34], [9, 39], [17, 36]]) < 0.9)) return B + '+';
+  for (const [cx, cz, t] of [[-20, 50.4, 0.5], [18, 54, -0.5], [20, 32.4, -0.4]]) { const X = (x - cx) * Math.cos(t) - (z - cz) * Math.sin(t), Z = (x - cx) * Math.sin(t) + (z - cz) * Math.cos(t); if (Math.abs(Y) < 6 && Z > -3.4 && Z < 4.6 && Math.abs(X) < 6.4 - (Z + 3.4) * 0.62) return Z < -2 ? 'gold@4!' : A + '~+'; if (hyp(X, Z - 4.6) < 1.5) return 'gold@4'; } return null;
+}, by('Serge Mouille', { lamp: 50 }));
+good('papercol', 'Paper column', 'lights', 'floor', [20, 18, 56], ['Paper', 'fab', '#f1efe9'], null, (A) => (x, y, z) => { const r = hyp(x, y + 9), w = 6.6 + Math.sin(z * 0.23 + 0.8) * 1.8; if (z < 3) return Math.abs(Math.abs(x) - 5) < 0.9 ? 'chrome@0' : null; return r < w && z < 55 ? (mod(z + x * 0.12, 3.4) < 1 ? A + '@2!' : x > w * 0.56 ? A + '@3!' : A + '@4!') : null; }, by('Isamu Noguchi, 1951', { lamp: 30 }));
+good('blocks', 'Block lamp', 'lights', 'floor', [24, 14, 64], WOOD('Wood', '#a8643c'), null, (A) => (x, y, z) => {
+  const ax = Math.abs(x); if (z < 2.6) return ax < 7 ? A + '+' : null; if (z > 62) return null; if (ax < 1.3 && y < -5) return A + '-'; const k = Math.floor((z - 6) / 7.4), zz = mod(z - 6, 7.4); if (k < 0 || k > 6) return null; const s = k % 2 ? 1 : -1, X = x * s; if (k === 0) return null;
+  if (zz < 1.6) return X > -5.6 && X < 10.4 ? A + '@3' : null; return X > 1.6 && X < 8.6 && zz < 6.4 ? (y > -3 && (X < 2.6 || X > 7.6) ? A + '+' : zz < 5.6 ? 'gold@4!' : A) : X < -1.6 && X > -4.6 && zz < 4.4 ? A + '-' : null;
+}, by('Frank Lloyd Wright, 1933', { lamp: 36 }));
+good('leaded', 'Stained glass lamp', 'lights', 'floor', [32, 24, 50], ['Flowers', 'fab', '#ef6aa6'], STEEL('Base', '#7a5a30'), (A, B) => (x, y, z) => {
+  const r = hyp(x, y + 12), ax = Math.abs(x); if (z < 27) return r < (z < 3 ? 7.4 - z : 1.5 + Math.max(0, 8 - z) * 0.3 + (Math.abs(z - 16) < 1.4 ? 1 : 0)) ? B + '~' : null; if (z > 46) return r < 2 && z < 49 ? B + '@4' : null; const w = 15 * Math.sqrt(Math.max(0, 1 - ((z - 27) / 20.6) ** 2)); const drop = z < 28.6 ? mod(x + 30, 4) < 1 : false;
+  if (r > w || drop) return null; const X = mod(x + 30 + (Math.floor(z / 5) & 1) * 3, 6), Z = mod(z, 5), q = hyp(X - 3, Z - 2.5); if (X < 0.8 || Z < 0.8) return 'bark@1'; if (z > 41) return 'sprout@3!'; return q < 1.2 ? 'gold@4!' : q < 2.4 ? A + '@3!' : (Math.floor(x / 3) + Math.floor(z / 5)) % 3 === 0 ? SKY + '@3!' : 'sprout@4!';
+}, by('Clara Driscoll for Tiffany, 1900', { lamp: 34, own: 1 }));
+good('mushroom', 'Mushroom lamp', 'lights', 'floor', [26, 22, 27], ['Color', 'fab', '#f28a2e'], null, (A) => (x, y, z) => { const r = hyp(x, y + 11); if (z > 13) return hyp(r, (z - 13) * 0.96) < 11.6 ? (z < 14.4 ? A + '@4!' : A + '@' + (x < -3 && z > 17 ? 4 : 3) + '!') : null; return r < 2.4 + Math.max(0, (7 - z) / 7) ** 2 * 5 + (z > 10 ? (z - 10) * 0.6 : 0) ? A + '~' : null; }, by('Verner Panton, 1971', { lamp: 17, low: 1 }));
+good('domelamp', 'Dome lamp', 'lights', 'floor', [26, 22, 33], ['Color', 'fab', '#f1efe9'], null, (A) => (x, y, z) => { const r = hyp(x, y + 11); if (z > 20) return hyp(r, z - 20) < 11.4 ? (z < 21.4 ? 'gold@4!' : A + '~') : null; if (z > 16) return r < 1.2 ? 'gold@4!' : null; return z > 13 ? (r < (16.4 - z) * 1.5 ? A + '~' : null) : r < 4.6 ? A + '~' : null; }, by('Vico Magistretti, 1977', { lamp: 20, low: 1 }));
+good('birdlamp', 'Bird lamp', 'lights', 'floor', [34, 14, 40], ['Head', 'fab', '#d8343c'], ['Neck', 'fab', '#f4c21e'], (A, B) => (x, y, z) => { const Y = y + 7; if (z < 7) return Math.abs(x + 2) < 9 && Math.abs(Y) < 6 ? (squig(x + 40, z) ? BLACK : 'pearl@4') : null; if (z < 9) return Math.abs(x + 2) < 6 ? 'pearl@4' : null; if (Math.abs(x + 3) < 1.9 && Math.abs(Y) < 2 && z < 28) return B + '~'; if (hyp(x + 3, Y, z - 30) < 4.6) return PINK + '~'; if (Math.abs(Y) < 4.4 && x > -9 && x < 13) { const c = 34 - (x + 3) * 0.16; if (Math.abs(z - c) < 3.2) return x > 11.4 ? 'gold@4!' : x < -7 ? BLUE + '+' : A + (z > c + 1.6 ? '@3' : ''); } return null; }, by('Ettore Sottsass, 1981', { lamp: 32, dx: 12 }));
+good('hopper', 'Grasshopper lamp', 'lights', 'floor', [32, 16, 52], ['Color', 'fab', '#8fae99'], null, (A) => (x, y, z) => { const Y = y + 8; if (Math.abs(Y) < 1.4 && line(x, z, [[8, 0.6], [-4, 42]]) < 1) return A; if (Math.abs(Y) < 3 && z < 36 && (seg(x, z, 2, 22, -12, 0.6) < 0.9 || seg(x, z, 3, 20, -4, 0.6) < 0.9)) return A + '-'; if (hyp(x + 4, z - 42) < 1.9) return 'gold@4'; const t = -0.9, X = (x - 1) * Math.cos(t) - (z - 42) * Math.sin(t), Z = (x - 1) * Math.sin(t) + (z - 42) * Math.cos(t); return Math.abs(Y) < 6.4 && Z > -11 && Z < 6 && Math.abs(X) < 2.4 + (6 - Z) * 0.24 ? (Z < -9 ? 'gold@4!' : A + '~+') : null; }, by('Greta Grossman, 1947', { lamp: 34, dx: 8 }));
+good('sputnik', 'Starburst chandelier', 'lights', 'ceil', [46, 20, 46], STEEL('Arms', '#d8ac48'), ['Bulbs', 'fab', '#f2d98a'], (A, B) => (x, y, z) => { const Z = z - 20; if (z > 24 && Math.abs(x) < 0.8 && z < 46) return A; if (hyp(x, Z) < 4) return A + '~'; for (const [a, l] of [[0, 20], [0.52, 17], [1.05, 20], [1.57, 16], [2.09, 20], [2.62, 17], [3.14, 20], [3.67, 17], [4.19, 19], [4.71, 18], [5.24, 19], [5.76, 17]]) { const ex = Math.cos(a) * l, ez = Math.sin(a) * l; if (a === 1.57) continue; if (hyp(x - ex, Z - ez) < 2.2) return B + '@4!'; if (seg(x, Z, 0, 0, ex, ez) < 0.7) return A + '@3'; } return null; }, { lamp: 20 });
+good('notes', 'Note chandelier', 'lights', 'ceil', [48, 12, 44], ['Notes', 'fab', '#f1efe9'], ['A few', 'fab', ''], (A, B) => (x, y, z) => { if (z > 30 && Math.abs(x) < 0.8) return 'chrome@1'; if (hyp(x, (z - 20) * 0.9) < 5) return 'gold@4!'; for (const [cx, cz, w, h, k, d] of [[-17, 30, 4, 3, 0, 0], [-9, 35, 3.4, 3, 1, 1], [2, 37, 3.6, 2.8, 0, 2], [11, 33, 4, 3, 0, 0], [18, 27, 3.6, 3, 1, 1], [-20, 20, 3.4, 3.2, 1, 1], [-12, 24, 3.6, 2.8, 0, 2], [11, 23, 3.6, 3, 0, 1], [19, 16, 3.6, 3, 0, 0], [-16, 10, 4, 3, 0, 0], [-6, 8, 3.4, 3, 0, 1], [5, 6, 3.8, 3, 1, 0], [13, 9, 3.4, 2.8, 0, 2]]) if (Math.abs(x - cx) < w && Math.abs(z - cz) < h) return h - Math.abs(z - cz) > 1 && mod(z - cz + 9, 2) < 1 && Math.abs(x - cx) < w - 1.2 ? (k ? B : A) + '@2' : (k ? B : A) + '@4' + (hyp(cx, cz - 20) < 15 ? '!' : ''); for (const [cx, cz] of [[-17, 30], [-9, 35], [2, 37], [11, 33], [18, 27], [-20, 20], [-12, 24], [11, 23], [19, 16], [-16, 10], [-6, 8], [5, 6], [13, 9]]) if (y < -8 && seg(x, z, 0, 20, cx, cz) < 0.55) return 'chrome@3'; return null; }, by('Ingo Maurer, 1997', { lamp: 22 }));
+good('disco', 'Disco ball', 'lights', 'ceil', [26, 22, 38], ['Mirrors', 'fab', '#c8d4d6'], null, (A) => (x, y, z) => { const r = hyp(x, z - 12); if (z > 23) return Math.abs(x) < (z < 25.4 ? 2.4 : 0.7) ? 'chrome@1' : null; if (r > 11.6) return null; const j = Math.floor(z / 2.4), w = Math.sqrt(Math.max(1, 134.6 - (j * 2.4 + 1.2 - 12) ** 2)), i = Math.floor(Math.asin(Math.max(-1, Math.min(1, x / w))) * 4.6 + 20), h = hash(i, j, 890), lit = (-x + (z - 12)) / 23; return h > 0.9 ? 'pearl@4!' : h > 0.82 ? PINK + '@4' : h > 0.75 ? SKY + '@4' : A + '@' + Math.max(1, Math.min(4, Math.round(2.4 + lit * 2.6 + (h - 0.4)))); }, { lamp: 12 });
+good('halo', 'Halo light', 'lights', 'ceil', [56, 20, 42], STEEL('Rings', '#d8ac48'), null, (A) => (x, y, z) => { for (const [w, c, h] of [[26, 8, 7], [15, 23, 5]]) { const Z = z - c, e = hyp(x / w, Z / h), i = hyp(x / (w - 2.6), Z / (h - 2)); if (e < 1 && i > 1 && (Z < 0 || y < -8)) return Z < 0 ? (hyp(x / (w - 1), (Z + 0.6) / (h - 1)) < 1 ? 'gold@4!' : A + '@3') : Z > h - 2.6 ? A + '@1' : 'gold@4!'; } for (const [a, b] of [[24, 9], [-24, 9], [13.6, 24], [-13.6, 24]]) if (y < -4 && seg(x, z, a, b, a * 0.06, 42) < 0.5) return 'chrome@1'; return null; }, { lamp: 9 });
+good('globelamp', 'Moon lamp', 'lights', 'floor', [28, 24, 26], ['Glow', 'fab', '#f2d98a'], null, (A) => (x, y, z) => { const r = hyp(x, y + 12, z - 12.6); if (r > 12.6) return null; for (const [cx, cz, q] of [[-4, 16, 3], [5, 9, 2.4], [3, 18, 1.8], [-6, 7, 1.8], [8, 15, 1.4]]) if (hyp(x - cx, z - cz) < q) return hyp(x - cx - 0.7, z - cz + 0.7) < q - 0.8 ? A + '@3!' : A + '@2!'; return r > 11.4 && x + (12 - z) > 8 ? A + '@3!' : A + '@4!'; }, { lamp: 13, low: 1 });
+
+// ART: pictures in a frame are `pic`, [width, height, what's in it]
+const pic = (id, n, w, h, fn, who, c = ['Picture', 'fab', ''], f = '#f1efe9') => good('a.' + id, n, 'art', 'wall', [w + 4, 0, h + 4], c, ['Frame', 'wood', f], null, { by: who, flat: (A, B) => flatSpr(w + 4, h + 4, (x, y) => { const a = x - 2, b = y - 2; if (a >= 0 && b >= 0 && a < w && b < h) return fn(a, b, A); return x === 0 || y === 0 ? tone(B, 0.3) : x === w + 3 || y === h + 3 ? tone(B, -0.34) : B; }), up: 44 });
+pic('grid', 'Primary grid', 28, 30, (x, y, A) => x === 8 || x === 21 || y === 7 || y === 20 || (x > 21 && y === 25) || (x < 8 && y === 13) ? '#222328' : x > 8 && x < 21 && y > 7 && y < 20 ? '#f4f2ea' : x > 8 && y < 7 ? A : x < 8 && y > 20 ? '#2b58b8' : x > 21 && y > 25 ? '#f4c21e' : '#f4f2ea', 'Piet Mondrian', ['Block', 'fab', '#d8343c'], '#2c2c32');
+pic('wave', 'The big wave', 38, 26, (x, y, A) => {
+  const crest = y - (x < 20 ? 5 + ((x - 9) / 9) ** 2 * (x < 9 ? 3 : 7) : 99), claw = x > 13 && x < 24 && y > 5 && y < 15 && hyp((x - 14) * 0.9, y - 14) > 7.4 && hyp((x - 14) * 0.9, y - 14) < 10.4, low = 19 + Math.sin(x * 0.42 + 1) * 2, peak = 15 + Math.abs(x - 27) * 0.9;
+  if (claw) return mod(x * 2 + y * 3, 5) < 2 ? '#ffffff' : '#dfeef2'; if (crest > 0 && y < 23) return crest < 2 || mod(x + y * 2, 11) < 2 ? '#ffffff' : mod(x * 0.7 + y, 6) < 2 ? '#7fb3d8' : A; if (y > low) return y < low + 1.2 ? '#ffffff' : mod(x - y, 7) < 2 ? '#7fb3d8' : tone(A, -0.1); if (y > peak && y < 21) return y < peak + 2.4 ? '#ffffff' : '#4a6a9a'; return y < 8 ? '#e6d8b8' : '#f2e6cc';
+}, 'Hokusai, 1831', ['Water', 'fab', '#24508a'], '#c99c62');
+pic('field2', 'Color field', 26, 34, (x, y, A) => { const e = Math.min(x - 2, 23 - x, y - 2, 31 - y), n = hash(x, y, 891); if (e < 0 || (e < 1 && n > 0.5)) return mix(A, '#3a1420', 0.5); const a = y < 17 ? '#f28a2e' : y < 20 ? mix(A, '#3a1420', 0.4) : A; return n > 0.86 ? tone(a, 0.1) : n < 0.1 ? tone(a, -0.08) : a; }, 'Mark Rothko', ['Lower', 'fab', '#b8243a']);
+pic('squares', 'Nested squares', 28, 28, (x, y, A) => { const q = (m, d) => x >= m && x < 28 - m && y >= d && y < 28 - m * 0.5; return q(9, 14) ? tone(A, 0.5) : q(6, 9) ? tone(A, 0.24) : q(3, 4.4) ? A : tone(A, -0.3); }, 'Josef Albers', ['Color', 'fab', '#f28a2e']);
+pic('cutout', 'Cut paper', 26, 32, (x, y, A) => { const col = x < 13 ? (y < 16 ? '#f4c21e' : '#ef6aa6') : y < 16 ? '#3b6fd8' : '#3a9a4e', X = x - 12.5, c = Math.sin(y * 0.3) * 2; for (const [ly, s, l] of [[5, 1, 8], [9, -1, 9], [13.4, 1, 9.4], [18, -1, 9.4], [22, 1, 9], [26, -1, 7]]) { const u = (X - c) * s; if (u > -1 && u < l && Math.abs(y - ly + u * 0.34) < 1.9 - Math.abs(u - l * 0.55) * 0.18) return x < 13 === y < 16 ? '#ffffff' : A; } return Math.abs(X - c) < 1.3 && y > 2 && y < 29 ? (x < 13 === y < 16 ? '#ffffff' : A) : col; }, 'Henri Matisse', ['Leaves', 'fab', '#24305a']);
+pic('target', 'Target', 28, 28, (x, y, A) => { const r = hyp(x - 13.5, y - 13.5); return r > 13 ? '#efe2c4' : r < 2.6 ? '#f4c21e' : r < 5.2 ? '#24305a' : r < 7.8 ? '#ffffff' : r < 10.4 ? A : '#24305a'; }, 'Kenneth Noland', ['Ring', 'fab', '#d8343c']);
+pic('swirl', 'Swirling night', 38, 28, (x, y, A) => {
+  if (x < 8 && y > 6 + Math.abs(x - 3.5) * 2.4 - (x & 1)) return mod(x + y, 3) < 1 ? '#2f5a3a' : '#13290e'; if (y > 21 - Math.sin(x * 0.16) * 2) return hash(Math.floor(x / 2), Math.floor(y / 2), 892) > 0.88 ? '#ffe08a' : mod(x + y * 2, 5) < 2 ? '#1c3a6a' : '#24305a';
+  for (const [cx, cy, r] of [[33, 5, 4.4], [13, 5, 2.6], [22, 3.4, 2.2], [27, 14, 2.2], [11, 14, 2]]) { const q = hyp(x - cx, y - cy); if (q < r) return q < r * 0.5 ? '#ffffff' : '#ffe08a'; } const q = hyp(x - 20, (y - 10.5) * 1.3), a = Math.atan2(y - 10.5, x - 20); return mod(q - a * 1.3, 4) < 1.4 ? '#cfe4e6' : mod(q - a * 1.3, 4) < 2.4 ? '#7fb3d8' : A;
+}, 'Vincent van Gogh, 1889', ['Sky', 'fab', '#2b58b8'], '#d8ac48');
+pic('oneline', 'One line face', 24, 30, (x, y, A) => { const X = x - 12, L = [[[-2, 4], [-7, 8], [-7.6, 15], [-5, 22], [0, 26], [4, 23], [3, 20], [5.4, 18.4], [3.4, 16], [6.4, 14], [3, 9], [2, 5], [-2, 4]], [[-5, 11], [-2, 10], [0, 12], [-3, 12.6], [-5, 11]], [[-3.6, 20], [0, 19], [3, 20.4], [-1, 21.6], [-3.6, 20]]]; return hyp(X + 6, y - 9) < 6.6 && L.every(l => line(X, y, l) > 0.7) ? A : L.some(l => line(X, y, l) < 0.7) ? '#222328' : '#f5ecd8'; }, undefined, ['Shape', 'fab', '#f27a6a']);
+pic('eye', 'The eye', 34, 22, (x, y, A) => { const X = (x - 16.5) / 15, Y = y - 11, lid = 8 * (1 - X * X); if (Math.abs(Y) > lid) return Math.abs(Y) < lid + 1.4 ? '#222328' : y < 11 && mod(x - 16.5 + Y * X * 1.6 + 40, 5) < 1.2 && Math.abs(Y) < lid + 5 ? '#222328' : '#f6b48e'; const r = hyp(x - 16.5, Y); return r < 2.8 ? (hyp(x - 15, Y + 1.4) < 1.2 ? '#ffffff' : '#16181c') : r < 7 ? (hash(Math.floor(x / 3), 1, 893) > 0.55 && y > 6 && y < 11 ? '#ffffff' : A) : '#ffffff'; }, 'René Magritte, 1929', ['Iris', 'fab', '#9cc3ea'], '#2c2c32');
+good('popart', 'Four of you', 'art', 'wall', [44, 0, 46], ['First', 'fab', ''], ['Second', 'fab', '#f4e04a'], null, { by: 'Andy Warhol', who: 'mini', quad: 1, up: 42, flat: (A, B) => flatSpr(44, 46, (x, y) => { const a = x < 22, b = y < 23, q = Math.min(x, y, 43 - x, 45 - y); if (q < 1 || x === 21 || x === 22 || y === 22 || y === 23) return '#f1efe9'; return a === b ? (a ? A : B) : a ? '#ef6aa6' : '#f28a2e'; }) });
+
+const hand3 = (X, Y) => seg(X, Y, 0, 0, -3, -3.6) < 0.7 || seg(X, Y, 0, 0, 4.4, -3.4) < 0.6;      // ten past ten, when nothing moves
+good('ballclock', 'Ball clock', 'art', 'wall', [34, 0, 34], ['Balls', 'fab', '#d8343c'], ['Middle', 'metal', '#d8ac48'], null, by('Irving Harper for George Nelson, 1949', { up: 46, flat: (A, B) => flatSpr(34, 34, (x, y) => { const X = x - 16.5, Y = y - 16.5; if (!LESS && hand3(X, Y)) return '#222328'; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6, cx = Math.cos(a) * 14.2, cy = Math.sin(a) * 14.2, q = hyp(X - cx, Y - cy); if (q < 2.5) return X - cx < 0 && Y - cy < 0 ? tone(A, 0.4) : q > 1.9 ? tone(A, -0.2) : A; } const r = hyp(X, Y); if (r < 6.4) return r > 5.2 ? tone(B, -0.2) : Y < -2 ? tone(B, 0.3) : B; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; if (r < 13 && Math.abs(X * Math.sin(a) - Y * Math.cos(a)) < 0.5 && X * Math.cos(a) + Y * Math.sin(a) > 0) return '#b08a3a'; } return null; }) }));
+good('burstclock', 'Starburst clock', 'art', 'wall', [40, 0, 40], ['Points', 'wood', '#a8643c'], ['Face', 'fab', '#f1efe9'], null, { up: 44, flat: (A, B) => flatSpr(40, 40, (x, y) => { const X = x - 19.5, Y = y - 19.5, r = hyp(X, Y); if (r < 7.4) return !LESS && hand3(X, Y) ? '#222328' : r > 6.2 ? '#d8ac48' : B; const a = Math.atan2(Y, X), k = Math.round(a / (Math.PI / 8)), d = a - k * Math.PI / 8, L = k % 2 ? 14 : 20, w = k % 2 ? 1 : 2.3; return r < L && Math.abs(d) * r < w * Math.min(1, (L - r) / 7 + 0.2) ? (k % 2 ? '#d8ac48' : d < 0 ? tone(A, 0.24) : tone(A, -0.16)) : null; }) });
+good('wavymirror', 'Wavy mirror', 'art', 'wall', [34, 0, 58], ['Glow', 'fab', '#f49ab8'], null, null, by('Ettore Sottsass, 1970', { up: 35, lamp: 0, own: 1, flat: (A) => flatSpr(34, 58, (x, y) => { const wob = Math.sin(y * 0.44) * 1.7, X = Math.abs(x - 16.5), w = 15 + (y > 7 && y < 55 ? wob : 0), q = y < 9 ? 15.4 - hyp(X * 0.96, (9 - y) * 1.6) : Math.min(w - X, 57.5 - y); if (q <= 0) return null; if (q < 5.4) return [q < 1.2 ? tone(A, 0.1) : q < 3.4 ? tone(A, 0.66) : tone(A, 0.3)]; return mod(x + y * 0.8, 34) < 4 ? '#ffffff' : mod(x + y * 0.8, 34) < 7 ? '#dff2f5' : '#a8d4de'; }) }));
+good('puddle', 'Puddle mirror', 'art', 'wall', [40, 0, 44], ['Rim', 'metal', '#c9d2d6'], null, null, { up: 42, flat: (A) => flatSpr(40, 44, (x, y) => { const X = x - 19.5, Y = y - 21.5, a = Math.atan2(Y, X), R = 17.4 + Math.sin(a * 3 + 0.6) * 2.4 + Math.sin(a * 2 - 1) * 2.2, q = R - hyp(X, Y * 0.94); return q <= 0 ? null : q < 1.2 ? tone(A, 0.3) : q < 2.2 ? tone(A, -0.3) : mod(X * 1.1 + Y + 60, 36) < 5 ? '#ffffff' : mod(X * 1.1 + Y + 60, 36) < 8 ? '#dff2f5' : '#a8d4de'; }) });
+good('mobile', 'Mobile', 'art', 'ceil', [56, 10, 44], ['First', 'fab', '#d8343c'], ['Second', 'fab', '#f4c21e'], (A, B) => (x, y, z) => {
+  for (const [cx, cz, rx, rz, t, c] of [[-22, 21, 5, 3, 0.3, A], [-12, 13, 4.4, 2.6, -0.2, BLACK], [-3, 21, 3.4, 2.4, 0.4, B], [22, 26, 5.4, 3.2, -0.3, A], [10, 14, 4.4, 2.8, 0.3, BLUE], [19, 9, 3.6, 2.6, -0.3, A], [4, 6, 4, 2.6, 0.2, BLACK]]) { const X = (x - cx) * Math.cos(t) - (z - cz) * Math.sin(t), Z = (x - cx) * Math.sin(t) + (z - cz) * Math.cos(t); if (hyp(X / rx, Z / rz) < 1) return c + (Z > 0 ? '@3' : '@2'); }
+  return y < -4 && y > -7 && (Math.abs(x) < 0.6 && z > 35 || line(x, z, [[-22, 24], [-9, 32.4], [0, 35], [22, 29]]) < 0.6 || line(x, z, [[-12, 15], [-7, 23], [-3, 24]]) < 0.6 || line(x, z, [[-9, 32], [-7.4, 23]]) < 0.6 || line(x, z, [[13, 31], [14, 22], [10, 17]]) < 0.6 || line(x, z, [[14, 22], [19, 11]]) < 0.6 || line(x, z, [[10, 11], [4, 8]]) < 0.6) ? 'chrome@0' : null;
+}, by('Alexander Calder'));
+good('blackbird', 'Black bird', 'art', 'floor', [28, 12, 26], ['Bird', 'fab', '#2c2c32'], null, (A) => (x, y, z) => { const t = (x + 1) * 0.94 + (z - 14) * 0.34, n = -(x + 1) * 0.34 + (z - 14) * 0.94; if (hyp(t / 9, n / 5.6, (y + 6) / 4.4) < 1 || hyp(x - 6.4, z - 19.4) < 4) return hyp(x - 7.4, z - 20.4) < 0.9 && y > -4.4 ? 'pearl@4' : A + '~'; if (seg(x, z, 9.4, 19, 13, 17.6) < 0.9 && Math.abs(y + 6) < 1.4) return A; if (x < -7 && x > -13.4 && Math.abs(z - 8.6 - (x + 7) * 0.5) < 1.6 && Math.abs(y + 6) < 2.4) return A; return z < 9 && Math.abs(y + 6) < 3 && (Math.abs(x + 2 + (9 - z) * 0.1) < 0.7 || Math.abs(x - 2 - (9 - z) * 0.1) < 0.7 || (z < 1 && Math.abs(Math.abs(x) - 3) < 2)) ? 'chrome@1' : null; }, { low: 1 });
+good('bust', 'Marble bust', 'art', 'floor', [26, 16, 62], ['Marble', 'floor', '#f1efe9'], ['Plinth', 'floor', '#8fae99'], (A, B) => (x, y, z) => {
+  const ax = Math.abs(x), Y = y + 8; if (z < 30) return ax < (z < 3 || z > 27.4 ? 9 : 7.6) ? (z > 28.6 ? B + '@4' : vein(x + 20, z, 5) ? B + '@4' : ax > 6.4 && x > 0 ? B + '-' : B + '+') : null; const f = Y > 1;
+  if (z < 33) return hyp(x, Y) < 4.4 ? A + '-' : null; if (z < 41) { const w = z < 37 ? 5 + (z - 33) * 1.4 : 10.4 - (z - 37) * 1.5; return ax < w && Math.abs(Y) < 5 ? (ax > w - 1.4 ? A + '-' : z < 38 && Math.abs(ax - (40 - z)) < 0.7 ? A + '-' : A + '@4') : ax < 3 && Math.abs(Y) < 3 ? A : null; }
+  if (hyp(x / 5.6, (z - 48) / 7.4, Y / 6) < 1) { if (f && z < 51) { if (Math.abs(ax - 2.4) < 1.1 && Math.abs(z - 48.4) < 0.6) return A + '@1'; if (ax < 0.7 && z > 44.6 && z < 50) return A + '@2'; if (ax < 1.6 && Math.abs(z - 43.6) < 0.5) return A + '@1'; } return z < 51.4 ? A + '@4' : A + '@3'; }
+  for (const [cx, cz, r] of [[-4.6, 52, 2.6], [4.6, 52, 2.6], [-2, 55.4, 2.8], [2.4, 55.4, 2.8], [-5.8, 48, 2], [5.8, 48, 2], [0, 57, 2.4]]) if (hyp(ax === 0 ? 0 : x - cx, z - cz) < r) return hyp(x - cx - 0.6, z - cz + 0.6) < r - 1.2 ? A + '@4' : A + '@2'; return null;
+});
+good('leopard', 'Ceramic leopard', 'art', 'floor', [30, 14, 44], ['Glaze', 'fab', '#e8b85a'], ['Spots', 'fab', '#4a2c1c'], (A, B) => (x, y, z) => {
+  const Y = y + 7, sp = () => hash(Math.floor((x + 30) / 2.4), Math.floor(z / 2.4), 894) > 0.56 && hyp(mod(x + 30, 2.4) - 1.2, mod(z, 2.4) - 1.2) < 1.3 ? B : A + '~'; if (z < 2) return Math.abs(x) < 12 ? 'pearl@4' : null;
+  if (Y > 1 && hyp(x - 3, z - 35) < 6.4) { const X = Math.abs(x - 3); if (Math.abs(X - 2.6) < 1 && Math.abs(z - 36) < 1) return 'sprout@4'; if (X < 1.2 && Math.abs(z - 33.6) < 0.8) return BLACK; if (X < 3 && z < 34.4) return z < 31.6 && X < 2 ? A + '@1' : 'pearl@4'; return z > 37.4 ? sp() : A + '+'; } if (hyp(Math.abs(x - 3) - 4.6, z - 40.4) < 2) return hyp(Math.abs(x - 3) - 4.6, z - 40) < 1 ? PINK : A;
+  if (Y > 1 && z < 24 && (Math.abs(x - 0.4) < 1.9 || Math.abs(x - 6) < 1.9)) return z < 4.4 ? A + '@4' : sp(); if (z < 32 && Math.abs(x - 3) < 6.4 - Math.max(0, z - 24) * 0.3 && z > 14) return sp(); if (hyp((x + 3) * 0.86, z - 9) < 8.4) return sp(); return line(x, z, [[-9, 4], [-13, 8], [-12.4, 15], [-9.6, 18]]) < 1.5 ? (mod(z, 4) < 1.4 ? B : A) : null;
+});
+good('flamingo', 'Lawn flamingo', 'art', 'floor', [28, 10, 44], ['Flamingo', 'fab', '#ef6aa6'], null, (A) => (x, y, z) => {
+  const Y = Math.abs(y + 5); if (z < 19) return Y < 1 && (Math.abs(x + 1.6) < 0.7 || Math.abs(x - 2) < 0.7) ? 'chrome@1' : z < 1.4 && Math.abs(x) < 7 ? 'sprout@3' : z < 4 && Math.abs(x) < 6 && mod(x, 2) < 1 && y > -4 ? 'sprout@3' : null;
+  if (hyp((x + 1.4) / 9.4, (z - 23) / 5.6, Y / 4.6) < 1) return y > -3 && z < 26 && mod(x + z * 0.6 + 30, 4) < 0.9 ? A + '-' : A + '~'; if (x < -7 && Math.abs(z - 21.4 - (x + 7) * 0.4) < 2 && x > -13.4 && Y < 2) return A + '@4';
+  if (Y < 2 && line(x, z, [[6, 25], [9.6, 29], [8, 34], [4.6, 37], [5.6, 40.6], [8.4, 41]]) < 1.7) return hyp(x - 7.6, z - 41.4) < 0.7 && y > -4.4 ? BLACK : A + '~'; return Y < 1.4 && line(x, z, [[10, 40.6], [12.4, 38.4], [11.6, 36]]) < 1.2 ? (z < 38 ? BLACK : 'cream@4') : null;
+}, by('Don Featherstone, 1957'));
+good('plates', 'Plate wall', 'art', 'wall', [52, 0, 40], ['First', 'fab', ''], ['Second', 'fab', '#2b58b8'], null, { up: 42, flat: (A, B) => flatSpr(52, 40, (x, y) => { for (const [cx, cy, r, k] of [[10, 11, 9, 0], [27, 8, 7, 1], [42, 13, 8.6, 2], [20, 27, 8, 3], [37, 30, 7.4, 0], [7, 30, 6, 1]]) { const X = x - cx, Y = y - cy, q = hyp(X, Y) / r, c = [A, B, '#f28a2e', '#3a9a4e'][k]; if (q >= 1) continue; if (q > 0.88) return c; if (q > 0.66) return mod(Math.atan2(Y, X) * r * 0.5 + 20, 2) < 1 ? '#f1efe9' : c; if (q > 0.56) return '#dfe0da'; return k === 0 ? (hyp(Math.abs(X) - 1.7, Y + 0.6) < 2 || (Y > 0 && Math.abs(X) < 3.6 - Y) ? c : '#ffffff') : k === 1 ? (Math.abs(Y) < 1.6 - Math.abs(X) * 0.2 || (X > 2 && Math.abs(Y) < X - 1) ? c : '#ffffff') : k === 2 ? (q < 0.3 || mod(Math.atan2(Y, X) * 1.28, 1) < 0.4 ? c : '#ffffff') : Math.abs(X) < 0.6 || Math.abs(Math.abs(X) - Math.abs(mod(Y, 3))) < 0.7 ? c : '#ffffff'; } return null; }) });
+
+NEON('eye', 'Neon eye', 34, 24, (x, y) => { const X = (x - 16.5) / 15, Y = y - 12, lid = 8 * (1 - X * X), q = Math.min(Math.abs(Math.abs(Y) - lid) * 0.8, Math.abs(hyp(x - 16.5, Y) - 3.6), ...[-9, 0, 9].map(a => seg(x - 16.5, y, a, 4 - (a ? 0 : 1.6), a * 1.34, 0.6 - (a ? 0 : 0.4)))); return q < 0.6 && Math.abs(X) < 1.04 ? 2 : q < 1.5 && Math.abs(X) < 1.04 ? 1 : 0; });
+NEON('squiggle', 'Neon squiggle', 46, 20, (x, y) => { const q = Math.abs(y - 9.5 - Math.sin(x * 0.42) * 6.4) / hyp(1, Math.cos(x * 0.42) * 2.7); return x < 2 || x > 43 ? 0 : q < 0.7 ? 2 : q < 1.6 ? 1 : 0; });
+NEON('bolt', 'Neon bolt', 24, 34, (x, y) => { const q = line(x, y, [[14, 2], [5, 18], [11, 18], [8, 31], [19, 13], [12.4, 13], [14, 2]]); return q < 0.6 ? 2 : q < 1.5 ? 1 : 0; });
+
+// RUGS
+RUG('weave', 'Weaver’s rug', 92, 20, TRIM('#d8343c'), (u, v, x, y, A, B) => { if (x < 2 || x > 89) return mod(y, 2) ? '#efe2c4' : null; const i = Math.floor((x - 2) / 11), j = Math.floor(y / 5), h = (i * 5 + j * 3) % 8, X = mod(x - 2, 11), Y = mod(y, 5); return h === 0 ? B : h === 1 ? (X < 5 ? A : '#222328') : h === 2 ? (Y < 2 ? '#f4c21e' : '#efe2c4') : h === 3 ? (mod(X, 2) < 1 ? '#222328' : '#efe2c4') : h === 4 ? A : h === 5 ? (Y < 3 ? '#efe2c4' : B) : h === 6 ? '#efe2c4' : (X + Y * 2 < 11 ? '#f4c21e' : A); });
+RUG('circles', 'Prairie rug', 92, 22, TRIM('#d8343c'), (u, v, x, y, A, B) => { if (y < 1 || y > 20 || x < 1 || x > 90) return tone(A, -0.34); const c = [[22, 8, 16, B], [38, 14, 11, '#f4c21e'], [60, 7, 9, '#2b58b8'], [72, 13, 15, '#e8a33a'], [50, 17, 5, '#3a9a4e'], [10, 17, 5, '#2b58b8'], [84, 5, 5, B]]; for (const [cx, cy, r, k] of c) { const q = hyp(x - cx, (y - cy) * 2.1); if (Math.abs(q - r) < 1) return tone(A, -0.4); if (q < r) return q < r * 0.5 && r > 8 ? mix(k, '#ffffff', 0.4) : k; } return (x === 46 || x === 30 || y === 11) ? tone(A, -0.2) : A; });
+RUG('squig', 'Squiggle rug', 80, 22, TRIM('#2c2c32'), (u, v, x, y, A, B) => { const e = Math.min(x, y * 2, 79 - x, (21 - y) * 2); if (Math.pow(Math.abs(u), 6) + Math.pow(Math.abs(v), 6) > 1) return null; if (e < 3) return '#f49ab8'; const i = Math.floor(x / 8), j = Math.floor(y / 5), X = mod(x, 8), Y = mod(y, 5), k = Math.floor(hash(i, j, 895) * 4); return (k === 0 ? Math.abs(Y - 2 - Math.sin(X * 1.1) * 1.2) < 0.7 : k === 1 ? Math.abs(X - 3.5 - Math.sin(Y * 1.6) * 1.4) < 0.9 && Y < 4 : k === 2 ? Math.abs(hyp(X - 3.5, (Y - 2) * 1.6) - 2.4) < 0.7 && X > 2 : Math.abs(X - Y * 1.3) < 0.9) ? B : A; });
+RUG('warp', 'Wavy checks', 88, 22, TRIM(), (u, v, x, y, A, B) => { const X = x + Math.sin(y * 0.34) * 3.4, Y = y + Math.sin(x * 0.18) * 1.3; if ((y < 1 && Math.sin(x * 0.18) < -0.2) || (y > 20 && Math.sin(x * 0.18) > 0.2)) return null; return (Math.floor((X + 22) / 11) + Math.floor((Y + 11) / 5.5)) & 1 ? A : B; });
+GOODS['r.circles'].c = ['Color', 'fab', '#e9dfc8']; GOODS['r.squig'].by = 'Ettore Sottsass'; GOODS['r.weave'].by = 'Anni Albers'; GOODS['r.circles'].by = 'Frank Lloyd Wright';
+RUG('tiger', 'Tiger rug', 92, 22, TRIM('#3b2417'), (u, v, x, y, A, B) => {
+  const Y = Math.abs(y - 10.5), hx = x - 78, tail = x < 20 && Math.abs(y - 10.5 - Math.sin(x * 0.3) * 2) < 1.6, body = x >= 16 && x < 72 && Y < 6.4 + Math.sin((x - 16) * 0.056) * 1.4, leg = (Math.abs(x - 26) < 4.4 || Math.abs(x - 60) < 4.4) && Y < 10.6, head = hyp(hx / 9.6, (y - 10.5) / 7) < 1, ear = hyp(hx + 5, Y - 6.6) < 2.4;
+  if (!tail && !body && !leg && !head && !ear) return null; if (head) { if (hyp(hx - 1, Y - 2.8) < 1.3) return hyp(hx - 1, Y - 2.8) < 0.8 ? '#222328' : '#f4e04a'; if (hx > 4.6) return Y < 1 && hx > 6.4 ? '#ef6aa6' : '#f5ecd8'; if (Math.abs(hx + 4) < 2.4 && mod(hx + 20, 2.4) < 1 && Y < 3) return B; return A; }
+  if (ear) return hyp(hx + 5, Y - 6.6) < 1.1 ? '#f5ecd8' : B; if (leg && Y > 9.2) return '#f5ecd8'; return mod(x + Y * 0.7 + Math.sin(x * 0.9) * 0.8, 6) < 2.1 && (Y > 1.6 || mod(x, 12) < 6) ? B : A; });
+GOODS['r.tiger'].c = ['Coat', 'fab', '#f28a2e'];
+RUG('egg', 'Fried egg rug', 78, 22, TRIM('#f4b41e'), (u, v, x, y, A, B) => { const a = Math.atan2(v, u), R = 0.86 + Math.sin(a * 3 + 1) * 0.08 + Math.sin(a * 5) * 0.05, r = hyp(u, v) / R, q = hyp((x - 42) / 15, (y - 10) / 5.6); return q < 1 ? (hyp((x - 37) / 4, (y - 7.6) / 1.4) < 1 ? '#fff2b8' : q > 0.84 ? tone(B, -0.16) : B) : r > 1 ? null : r > 0.92 ? tone(A, -0.18) : q < 1.2 ? tone(A, -0.08) : A; });
+GOODS['r.egg'].c = ['White', 'fab', '#f1efe9'];
+RUG('pool', 'Puddle rug', 84, 22, null, (u, v, x, y, A) => { const a = Math.atan2(v, u), R = 0.84 + Math.sin(a * 2 + 0.7) * 0.1 + Math.sin(a * 3) * 0.07, r = hyp(u, v) / R; return r > 1 ? null : r > 0.9 ? tone(A, -0.24) : mod(r * 4.4 + Math.sin(a * 2) * 0.3, 1) < 0.24 ? tone(A, 0.3) : tone(A, r < 0.3 ? 0.14 : 0); });
+RUG('shag', 'Shag rug', 84, 22, null, (u, v, x, y, A) => { const h = hash(x, Math.floor(y / 2) + (x & 1) * 30, 896), e = Math.min(x, 83 - x) < 1 + h * 2 || (y < 1 && h > 0.5) || (y > 20 && h < 0.6); return e ? null : h > 0.78 ? tone(A, 0.38) : h > 0.5 ? tone(A, 0.16) : h > 0.22 ? A : tone(A, -0.2); });
+
+// WINDOWS: `tint` is the colour of the glass, or nothing where it is clear
+WIN('prairie', 'Art glass', 34, 54, boxIn(34, 54), (x, z) => { const ax = Math.abs(x); return Math.abs(ax - 11) < 0.6 || (Math.abs(ax - 6) < 0.6 && z > 4) || (Math.abs(z - 4) < 0.6 && ax < 11) || (z < 4 && Math.abs(ax + (z - 4) * 0.45) < 0.7 && z > -14) || (ax > 11 && mod(z + 27, 6.75) < 0.8) || (Math.abs(z - 18) < 0.6 && ax < 11) || ax < 0.5; }, { up: 32, tint: (x, z) => { const ax = Math.abs(x), k = Math.floor((z + 27) / 6.75); return ax > 11.5 ? (k % 2 ? '#e8a33a' : k % 4 === 0 ? '#5b8a3a' : null) : ax > 6.5 && z > 18.5 ? '#e8a33a' : ax < 5.5 && z > 18.5 ? '#b8503a' : z < 4 && z > -7 && ax < (4 - z) * 0.45 ? '#5b8a3a' : null; }, by: 'Frank Lloyd Wright' });
+WIN('confetti', 'Confetti glass', 36, 54, boxIn(36, 54), (x, z) => Math.abs(x + 7) < 0.5 || Math.abs(x - 9) < 0.5 || (z < -12 && Math.abs(z + 12.6) < 0.6) || (x < -7 && Math.abs(z - 8) < 0.5), { up: 32, tint: (x, z) => { for (const [cx, cz, r, c] of [[1, 16, 5.4, '#d8343c'], [-12, 18, 3.4, '#2b58b8'], [13, 7, 3.4, '#f4c21e'], [2, 2, 3, '#3a9a4e'], [-12, -2, 2.4, '#f28a2e'], [13, 20, 2, '#3a9a4e'], [4, -6, 2, '#2b58b8']]) if (hyp(x - cx, z - cz) < r) return c; return z < -13.2 && mod(Math.floor((x + 18) / 4) + Math.floor((z + 27) / 4), 2) ? ['#d8343c', '#222328', '#f4c21e'][mod(Math.floor((x + 18) / 4), 3)] : null; }, by: 'Frank Lloyd Wright, 1912' });
+WIN('ribbon', 'Ribbon', 92, 22, boxIn(92, 22), (x) => Math.abs(mod(x + 46, 23) - 0) < 0.7, { up: 46, by: 'Le Corbusier' });
+WIN('primary', 'Primary', 40, 44, boxIn(40, 44), (x, z) => Math.abs(x + 7) < 1 || Math.abs(z - 8) < 1 || (x > -7 && Math.abs(z + 10) < 1) || (x > -7 && z < -10 && Math.abs(x - 10) < 1), { tint: (x, z) => x < -8 && z > 9 ? '#d8343c' : x > 11 && z < -11 ? '#2b58b8' : x < -8 && z < 8 && z < -12 ? '#f4c21e' : null, up: 38, by: 'De Stijl' });
+WIN('factory', 'Factory', 60, 46, boxIn(60, 46), (x, z) => Math.abs(mod(x + 30, 10)) < 0.9 || Math.abs(mod(z + 23, 11.5)) < 0.9 || ((Math.abs(x + 10) < 1.2 || Math.abs(x - 10) < 1.2) && z < 12), { up: 38 });
+GOODS['w.factory'].c = ['Frame', 'wood', '#2c2c32'];
+WIN('gblock', 'Glass block', 40, 40, boxIn(40, 40), (x, z) => mod(x + 20, 8) < 0.9 || mod(z + 20, 8) < 0.9, { tint: (x, z) => { const X = mod(x + 20, 8), Z = mod(z + 20, 8); return X < 2.2 || Z > 6.8 ? '#eefafa' : X > 6.4 || Z < 2.2 ? '#7fc4cc' : hyp(X - 4.6, Z - 4.4) < 1.6 ? '#d4f2f2' : '#a8dfe2'; } });
+WIN('pebble', 'Pebble', 46, 40, (x, z) => { const a = Math.atan2(z, x * 0.86); return 18.6 + Math.sin(a * 2 + 0.6) * 1.7 + Math.sin(a * 3 - 0.5) * 1.3 - hyp(x * 0.86, z); }, () => false);
+WIN('keyhole', 'Keyhole', 30, 52, (x, z) => Math.max(14 - hyp(x, z - 11), Math.min(7 - z * 0.14 - 2.4 - Math.abs(x) + 2, z + 25, 4 - z)), () => false, { up: 34 });
+WIN('pills', 'Three pills', 56, 46, (x, z) => { const k = Math.max(-1, Math.min(1, Math.round(x / 19))), X = x - k * 19, h = k ? 11 : 15; return 7.6 - hyp(X, Math.max(0, Math.abs(z) - h)); }, () => false, { up: 38 });
+
+// FOR KIN
+good('kinlounge', 'Little lounge chair', 'kin', 'floor', [38, 20, 18], LEATHER('Cushion', '#33302f'), WOOD('Shell', '#8a4f2a'), (A, B) => (x, y, z) => { if (z < 1.8 && Math.abs(x) < 8) return 'chrome+'; if (Math.abs(x) < 1.2 && z < 5) return 'chrome@1'; if (y > -2 || y < -18) return null; for (const [a, b, c, d, r] of [[-11, 8.4, 13, 7.4, 2.7], [-13, 10.4, -15, 14, 2.5]]) if (seg(x, z, a, b, c, d) < r) return A + '~'; return seg(x, z, -11, 5, 14, 4.2) < 1.2 || seg(x, z, -14.4, 7.6, -17, 14.6) < 1.1 ? B + '+' : null; }, by('Charles and Ray Eames, for someone small', { low: 1 }));
+good('kinpod', 'Space pod', 'kin', 'floor', [32, 24, 36], ['Pod', 'fab', '#f1efe9'], ['Cushion', 'fab', ''], (A, B) => (x, y, z) => { const ax = Math.abs(x); if (z < 6) { for (const s of [-1, 1]) if (Math.abs(x - s * (8 + (6 - z) * 0.5)) < 1.1 && y > -8 && y < -4) return 'chrome'; return ax < 1.2 && y < -16 && y > -20 ? 'chrome@1' : null; } const r = hyp(x, (z - 20) * 1.02); if (r > 15) return null; if (r > 10.6) return y > -3 && r < 12 ? 'tria@4!' : y > -4 || r > 13 ? A + '~' : A; if (z < 14.4 && y > -14) return B + '~'; return y < -14 ? (hyp(x - 3, z - 24) < 2 ? 'aero@4' : 'solar@1') : null; }, { low: 1 });
+good('kinrocket', 'Scratch rocket', 'kin', 'floor', [34, 18, 62], ['Fins', 'fab', '#d8343c'], ['Rope', 'wood', '#e2c9a0'], (A, B) => (x, y, z) => { const Y = y + 9, ax = Math.abs(x), r = hyp(x, Y); if (z < 2.4) return ax < 14 && Math.abs(Y) < 8 ? 'pearl@4' : null; if (Math.abs(Y) < 1.6 && z < 24 && ax > 5 && ax < 5 + Math.min(9, (26 - z) * 0.62) && z > 2 + (ax - 5) * 0.2) return A + (x < 0 ? '+' : ''); const w = z > 42 ? 7.4 * Math.sqrt(Math.max(0, 1 - ((z - 42) / 19) ** 1.8)) : 7.4; if (r < w) { if (z > 50) return A + '~'; if (Y > 2 && hyp(x, z - 40) < 4.4) return hyp(x, z - 40) < 3 ? 'aero@' + (x + 40 - z > 1 ? 3 : 4) : 'gold@3'; if (z > 32) return 'pearl~+'; return mod(z, 2.2) < 0.9 ? B + '-' : B + '~'; } return null; });
+good('kintent', 'Little tent', 'kin', 'floor', [38, 22, 42], ['Stripes', 'fab', ''], WOOD('Poles', '#c99c62'), (A, B) => (x, y, z) => { const ax = Math.abs(x), e = (36 - z) * 0.45; if (z > 31 && (Math.abs(x - (z - 34) * 0.5) < 0.9 || Math.abs(x + (z - 34) * 0.5) < 0.9)) return B + '+'; if (z > 36 || ax > e) return null; if (ax < (26 - z) * 0.34) return y < -12 ? 'bark@0' : z < 4.4 && y > -12 && y < -4 ? 'gold~' : null; if (y > -2) return null; return ax > e - 1.2 ? A + '-' : mod(ax + z * 0.45, 5) < 2.5 ? 'pearl@4' : A + '+'; }, { low: 1 });
+good('kinsofa', 'Little sofa', 'kin', 'floor', [38, 18, 20], ['Cover', 'fab', '#f49ab8'], null, (A) => (x, y, z) => { const ax = Math.abs(x); if (ax > 17.6) return null; if (z < 2.4) return Math.abs(ax - 13) < 1.2 && y > -4 ? 'gold@4' : null; if (ax > 12.6) return rr(ax, z, 15, 7.6, 2.7, 5.4, 2.4) ? A + '~' : null; if (y < -11) { const top = 18.6 - ((mod(x + 12.6, 8.4) - 4.2) / 4.2) ** 2 * 2.4; return z < top ? (mod(x + 12.6, 8.4) < 0.9 ? A + '-' : A + '@3') : null; } return z < 9 ? (z > 7.6 ? A + '@4' : z < 4.4 ? A + '-' : A) : null; }, { low: 1 });
+}
+/* —— the end of THE DESIGN PIECES —— */
+
 /* ════ THE FURNITURE STORE, inside (Zoe, 2027-01-01: "also build a furniture store") ═══════════════════════════════
    Walked as the street is, by the same pad and the same camera: a department a section (`DEPTS`), off the end of the
    street where nobody else goes, and every kind of thing in THE GOODS standing in its own, so a piece added to the
@@ -9941,10 +10537,13 @@ const SHOP_HUE = '#00c9ce', STOCK = [], SHELF_Z = 64, SHOW = ['#f27a6a', '#e8a33
   let x = STORE_X;
   SHOP = DEPTS.map((D, i) => {
     const S = { ...D, i, id: 'shop-' + D.part, shop: true, x0: x, shelf: [] }, row = { floor: i ? 34 : 78, a: 44, b: 74 }, mine = STOCK.length; let n = 0, up = row.floor + 20;
-    for (const g of Object.values(GOODS)) {
-      if (g.part !== D.part || g.at === 'win') continue;
+    for (const g of goodsIn(D.part)) {
+      if (g.at === 'win') continue;
       const w = Math.max(g.w, 24); let at, z = 0;
-      if (g.at === 'floor') {
+      // a sculpture, a mobile or anything tall has a stretch of the gallery to itself, both rows of pictures making way
+      const alone = D.part === 'art' && (g.at !== 'wall' || g.z > 44);
+      if (alone) { at = x + Math.max(row.a, row.b) + w / 2; row.a = at - x + w / 2 + 26; row.b = row.a + 14; }
+      else if (g.at === 'floor') {
         // two rows, so a wall is full and a department is a short walk: the floor, and a shelf along the wall for what is
         // low enough, each stood between the two below it so your Mini is always nearer one
         const shelf = g.z <= 36 && up + w / 2 + 12 < row.floor + 30;
@@ -9955,9 +10554,9 @@ const SHOP_HUE = '#00c9ce', STOCK = [], SHELF_Z = 64, SHOW = ['#f27a6a', '#e8a33
       else if (g.at === 'rug' || D.part === 'art') { n = row.a <= row.b ? 0 : 1; const k = n ? 'b' : 'a'; at = x + row[k] + w / 2; row[k] += w + 26; }
       else { at = x + up + w / 2; up += w + 20; }
       // pictures hang at eye height, every other one lower; what hangs from the ceiling comes down to where you can see it
-      if (g.at === 'wall') z = Math.round((D.part === 'art' ? (n ? 44 : 84) : 82) - g.z / 2); else if (g.at === 'ceil') z = Math.round(STORE_H - 32 - g.z);
+      if (g.at === 'wall') z = Math.round((alone ? 66 : D.part === 'art' ? (n ? 44 : 84) : 82) - g.z / 2); else if (g.at === 'ceil') z = Math.round(STORE_H - 32 - g.z);
       // a colour each, off the city's palette, so a department is a showroom and not one colour; the one you see is the one you get
-      const c = g.c && STOCK.length % 4 ? { c: SHOW[(STOCK.length * 5) % SHOW.length] } : {};
+      const c = g.c && !g.by && STOCK.length % 4 ? { c: SHOW[(STOCK.length * 5) % SHOW.length] } : {};
       STOCK.push({ k: g.id, g, c, x: Math.round(at), d: g.at === 'rug' ? (n ? 66 : 32) : -1, z, S });
     }
     const wide = Math.round(Math.max(up, ...Object.values(row))) + 24; S.w = Math.max(340, wide);
@@ -10024,6 +10623,8 @@ function shopItems(add, vis) {
   for (const q of STOCK) {
     if (q.x + q.g.w < cam.x || q.x - q.g.w > cam.x + BW) continue;
     if (!q.s) { if (!stockMade) { frame.dirty = true; continue; } stockMade--; q.s = pieceSpr(newItem(q.k, q.c), SHOP_HUE); }
+    const of = q.g.who && home && (q.g.who === 'mini' ? home.mini : home.kin), who = of && q.of !== of && (q.g.who === 'mini' ? of : outKin(of));
+    if (who) { const s = pieceSpr(newItem(q.k, q.c), SHOP_HUE), c = canvasOf(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0); framed(g, q.g.who === 'mini' ? charmSpr(who) : kinSpr(who, 'f-sit', false), { x: 0, y: 0 }, s, q.g.quad); q.s = Object.assign(c, { ax: s.ax, ay: s.ay, glow: s.glow }); q.of = of; }      // whoever is looking is who is in the picture
     const p = onSt(q.x, q.d), z = q.g.at === 'rug' ? -(q.s.height >> 1) : q.z;
     if (vis(p.u, p.v, q.s, z)) { add({ kind: 'good', q, s: q.s, u: p.u, v: p.v, z, big: true, lay: q.g.at === 'rug' }); }
   }
@@ -10032,7 +10633,7 @@ const mineHas = (k) => { const R = home && cleanRoom(home.room); return R ? R.it
 function showGood(q) {
   const n = mineHas(q.k); cardGood = q;
   if (player) player.face = Math.abs(q.x - xOf(player)) < 10 ? 'up' : q.x > xOf(player) ? 'right' : 'left';      // you look at it
-  showCard(q.g.n, q.S.name, n ? `You have ${n === 1 ? 'one' : n} at home.` : 'Take it home, it’s yours.', [['take', n ? 'Take another' : 'Take it home'], ...(n ? [['decorate', 'Decorate']] : [])]);
+  showCard(q.g.n, q.S.name, (q.g.by ? `After ${esc(q.g.by)}. ` : '') + (n ? `You have ${n === 1 ? 'one' : n} at home.` : 'Take it home, it’s yours.'), [['take', n ? 'Take another' : 'Take it home'], ...(n ? [['decorate', 'Decorate']] : [])]);
 }
 let cardGood = null;
 // into your home as it stands, at the freest spot for it; a home nobody has touched is first made yours as it was dealt
@@ -10085,6 +10686,19 @@ const WALLS = {
   arc: ['Retro arcs', 'Arcs', '#e8a33a', (x, z, C) => { const q = hyp(mod(x, 30) - 15, mod(z, 15) ); return q < 3 ? C.b : q < 6 ? C.a : q < 9 ? C.b4 : q < 12 ? C.a2 : q < 15 ? C.b : C.a; }],
   hills: ['Hills', 'Hills', '#8fae99', (x, z, C) => { const a = 15 + Math.sin(x * 0.045 + 1) * 6, b = 26 + Math.sin(x * 0.032 + 3) * 8, c = 36 + Math.sin(x * 0.05) * 7; return z < a ? C.b2 : z < b ? C.b : z < c ? C.ab2 : hyp((x - 150), z - 54) < 7 ? C.a4 : C.a; }],
   garden: ['Living wall', 'Blooms', '', (x, z, C) => { const n = vnoise(x / 3, z / 3, 952), h = hash(x, z, 953); return z < 9 ? C.a : z < 11 ? C.a2 : n + Math.min(0, (z - 14) * 0.03) < 0.3 ? C.a : h > 0.97 ? C.b4 : h > 0.94 ? C.b : vnoise(x / 2, z / 2, 954) > 0.6 ? RAMP.sprout[3] : n > 0.6 ? RAMP.sprout[1] : RAMP.sprout[2]; }],
+  // more modern, and odder (2027-01-01)
+  concrete: ['Concrete', '', '', (x, z, C) => { const X = mod(x, 46), Z = mod(z - 2, 23), n = vnoise(x / 9, z / 7, 960) + vnoise(x / 3, z / 3, 961) * 0.4; return X < 1 || Z < 1 ? C.a2 : hyp(Math.abs(X - 23) - 15, Math.abs(Z - 12) - 6) < 1.3 ? C.a3 : X < 2 || Z > 22 ? C.a4 : n > 0.94 ? C.a4 : n > 0.72 ? C.aa : n < 0.36 ? C.a1 : C.a; }],
+  textile: ['Textile block', 'Relief', '', (x, z, C) => { const X = mod(x, 18), Z = mod(z, 18), q = Math.max(Math.abs(X - 9), Math.abs(Z - 9)); if (X < 1 || Z < 1) return C.b3; if (q > 7.4) return X < 2 || Z > 17 ? C.b4 : C.b; if (X > 9 && Z < 9) return X > 12 && Z < 6 ? C.b3 : X > 11 && Z < 7 ? C.b2 : C.b1; if (X < 9 && Z > 9) return Math.abs(X - 5) < 1.6 && Math.abs(Z - 13) < 1.6 ? C.b3 : C.b4; return mod(q, 3) < 1 ? C.b2 : C.b; }],
+  fluted: ['Fluted', '', '', (x, z, C) => [C.a2, C.a1, C.a, C.a4, C.aa, C.a, C.a1][Math.floor(mod(x, 7))]],
+  gblock: ['Glass block', 'Joints', '#f1efe9', (x, z, C) => { const X = mod(x, 13), Z = mod(z, 13); return X < 1 || Z < 1 ? C.b : X < 3 || Z > 11 ? C.a4 : X > 11 || Z < 3 ? C.a2 : hyp(X - 7, Z - 7) < 2.6 ? C.a4 : hyp(X - 7, Z - 7) < 3.8 ? C.a1 : C.a; }],
+  finger: ['Stacked tile', 'Grout', '#f1efe9', (x, z, C) => { const i = Math.floor(x / 4), j = Math.floor(z / 14), h = hash(i, j, 962); return mod(x, 4) < 1 || mod(z, 14) < 1 ? C.b : mod(z, 14) > 12.9 ? C.a4 : h > 0.72 ? C.a1 : h < 0.2 ? C.aa : C.a; }],
+  marble: ['Marble', 'Veins', '#b9b9b6', (x, z, C) => { const q = x * 0.8 + z * 0.6 + vnoise(x / 15, z / 15, 963) * 46, a = Math.abs(mod(q, 52) - 26), b = Math.abs(mod(q * 0.7 - z * 0.9 + 20, 61) - 30); return mod(x, 78) < 1 ? C.a2 : a < 0.7 ? C.b2 : a < 1.6 ? C.b : b < 0.6 ? C.b : vnoise(x / 12, z / 9, 964) > 0.66 ? C.a1 : C.a; }],
+  ply: ['Plywood', '', '', (x, z, C) => { const X = mod(x, 48), s = Math.floor(x / 48), q = mod(z * 0.9 + vnoise(x / 15 + s * 9, z / 7, 965) * 17, 6.4); return X < 1 ? C.a3 : hyp(Math.abs(X - 24.5) - 20, mod(z, 24) - 12) < 1 ? C.a3 : q < 0.9 ? C.a2 : q < 1.9 ? C.a1 : q > 5.4 ? C.aa : C.a; }],
+  primary: ['Color blocks', 'Block', '#d8343c', (x, z, C) => { const X = mod(x, 118), v = X < 2 || (X >= 40 && X < 42) || (X >= 84 && X < 86), h = z >= 24 && z < 26 || (z >= 50 && z < 52 && X > 40); return v || h ? '#222328' : X > 42 && X < 84 && z > 51 ? C.b : X < 40 && z < 24 ? '#2b58b8' : X > 86 && z > 25 && z < 50 ? '#f4c21e' : C.a; }],
+  checks: ['Checkerboard', 'Second', '#f1efe9', (x, z, C) => (Math.floor(x / 10) + Math.floor((z + 1) / 10)) & 1 ? C.a : C.b],
+  super: ['Supergraphic', 'Stripes', '#f28a2e', (x, z, C) => { const up = z >= 35, r = hyp(mod(x - 8 + (up ? 26 : -26), 104) - 52 + 0.5, z - 34.5), q = up ? r - 26 : 26 - r; return q < -10 || q >= 10 ? C.a : q < -5 ? C.b3 : q < 0 ? C.b : q < 5 ? C.b4 : C.ab; }],
+  squig: ['Squiggles', 'Squiggle', '#2c2c32', (x, z, C) => { const j = Math.floor((z + 3) / 12), xx = x + (j & 1) * 8, i = Math.floor(xx / 16), k = Math.floor(hash(i, j, 966) * 5), X = mod(xx, 16) - 7.5, Z = mod(z + 3, 12) - 5.5; return k < 2 ? (Math.abs(Z - Math.sin(X * 0.95) * 2) < 1.05 && Math.abs(X) < 6 ? C.b : C.a) : k === 2 ? (Math.abs(X - Math.sin(Z * 1.05) * 1.8) < 1.05 && Math.abs(Z) < 4.6 ? C.b : C.a) : k === 3 ? (hyp(X, Z) < 2.1 ? C.b : C.a) : Math.abs(X - Z * 1.4) < 1.2 && Math.abs(Z) < 3.4 ? C.b : C.a; }],
+  clouds: ['Clouds', 'Clouds', '#f1efe9', (x, z, C) => { for (const row of [0, 1, 2]) { const X = mod(x + row * 31, 62) - 31, Z = z - 12 - row * 23; for (const [cx, cz, r] of [[-10, 0, 6], [-2, 4, 8], [8, 2, 7], [15, -1, 4.6], [-16, -2, 4]]) if (Z > -5 && hyp(X - cx, Z - cz) < r) { const s = (X - cx - (Z - cz)) / r; return Z < -3.6 ? C.b2 : s > 0.9 ? C.b2 : s > 0.3 && mod(X + Z, 3) < 1 ? C.b1 : C.b; } } return C.a; }],
 };
 const FLOORS = {
   boards: ['Boards', 'Gaps', '', (x, r, C) => { const b = Math.floor(r / 5), q = mod(x + b * 31, 46); return mod(r, 5) < 1 || q < 1 ? C.a3 : hash(Math.floor((x + b * 31) / 46), b, 956) > 0.6 ? C.a1 : mod(r, 5) < 2 ? C.a4 : C.a; }],
@@ -10096,6 +10710,16 @@ const FLOORS = {
   terrazzo: ['Terrazzo', 'Chips', '', (x, r, C) => { const i = Math.floor(x / 7), j = Math.floor(r / 5), h = hash(i, j, 947); if (h < 0.4) return C.a; const dx = mod(x, 7) - 2 - hash(i, j, 948) * 3, dy = mod(r, 5) - 1.2 - hash(i, j, 949) * 2, w = h > 0.75 ? 1.6 : 1.1; return Math.abs(dx) < w && Math.abs(dy) < (h > 0.6 ? 1.1 : 0.7) ? (h > 0.88 ? C.b : h > 0.74 ? C.b3 : h > 0.62 ? '#e8b868' : C.a2) : C.a; }],
   carpet: ['Carpet', 'Flecks', '', (x, r, C) => { const h = hash(x, r, 945); return h > 0.86 ? C.a4 : h < 0.2 ? C.a1 : mod(x + r, 2) ? C.a : C.ac; }],
   tatami: ['Tatami', 'Border', '#3a9a4e', (x, r, C) => mod(x, 52) < 2 || mod(r, 13) < 1 ? C.b2 : mod(x, 2) < 1 ? C.a : C.a1],
+  // more modern, and odder (2027-01-01)
+  parquet: ['Parquet', '', '', (x, r, C) => { const i = Math.floor(x / 15), j = Math.floor(r / 8), X = mod(x, 15), Y = mod(r, 8); return X < 1 || Y < 1 ? C.a3 : (i + j) & 1 ? (mod(Y, 2.6) < 0.9 ? C.a2 : Y < 3.6 ? C.aa : C.a) : mod(X, 5) < 1 ? C.a2 : X < 6 ? C.a1 : C.ac; }],
+  hex: ['Hexagons', 'Grout', '#f1efe9', (x, r, C) => { const Y = r * 2, d = (a, b) => { const dx = Math.abs(mod(x - a + 7, 14) - 7), dy = Math.abs(mod(Y - b + 12, 24) - 12); return [Math.max(dx, dx * 0.5 + dy * 0.866), dx > 6.4 || dx * 0.5 + dy * 0.866 > 6.1]; }, p = d(0, 0), q = d(7, 12), a = p[0] < q[0]; return (a ? p : q)[1] ? C.b : [C.a, C.a, C.a1, C.a, C.aa][Math.floor(hash(Math.round((x - (a ? 0 : 7)) / 14), Math.round((Y - (a ? 0 : 12)) / 24) * 2 + (a ? 0 : 1), 967) * 5)]; }],
+  penny: ['Penny tile', 'Grout', '#f1efe9', (x, r, C) => { const j = Math.floor(r / 3), X = mod(x + (j & 1) * 2.5, 5), Y = mod(r, 3), h = hash(Math.floor((x + (j & 1) * 2.5) / 5), j, 968); return X >= 4 || (Y !== 1 && (X < 1 || X >= 3)) ? C.b2 : h > 0.84 ? C.a3 : h > 0.6 ? C.a1 : Y < 1 ? C.a4 : C.a; }],
+  marble: ['Marble slabs', 'Veins', '#9aa3a6', (x, r, C) => { const j = Math.floor(r / 11), X = mod(x + j * 30, 60), s = Math.floor((x + j * 30) / 60), q = X + r * 2.6 + vnoise(x / 9 + s * 5, r / 5, 969) * 30; return X < 1 || mod(r, 11) < 1 ? C.a2 : Math.abs(mod(q, 41) - 20) < 0.8 ? C.b : Math.abs(mod(q, 41) - 20) < 2 ? mix(C.a, C.b, 0.3) : mod(r, 11) < 2 ? C.a4 : C.a; }],
+  concrete: ['Scored concrete', '', '', (x, r, C) => { const n = vnoise(x / 13, r / 5, 970) + vnoise(x / 4, r / 2, 971) * 0.3; return mod(x + 8, 56) < 1 || mod(r, 12) < 1 ? C.a3 : n > 0.9 ? C.a4 : n > 0.72 ? C.aa : n < 0.38 ? C.a1 : C.a; }],
+  zig: ['Zigzag', 'Second', '#f1efe9', (x, r, C) => mod(r * 2 + Math.abs(mod(x, 20) - 10), 13) < 6.5 ? C.a : C.b],
+  wave: ['Wavy checks', 'Second', '#f1efe9', (x, r, C) => (Math.floor((x + Math.sin(r * 0.3) * 3.2) / 12) + Math.floor((r + 20 + Math.sin(x * 0.131) * 1.5) / 5.5)) & 1 ? C.a : C.b],
+  diamond: ['Harlequin', 'Second', '#f1efe9', (x, r, C) => { const q = Math.abs(mod(x, 24) - 12) / 12 + Math.abs(mod(r, 11) - 5.5) / 5.5; return Math.abs(q - 1) < 0.06 ? C.a2 : q < 1 ? C.a : C.b; }],
+  turf: ['Turf', 'Flowers', '#f49ab8', (x, r, C) => { const X = mod(x + 10, 44) - 22, q = hyp(X / 15, (mod(r + 1, 22) - 11) / 4.6); if (q < 1) return q > 0.86 ? C.a2 : mod(r + 1, 22) < 9 ? C.a4 : C.a; const h = hash(x, r, 972); return h > 0.985 ? C.b : h > 0.97 ? '#ffffff' : h > 0.7 ? RAMP.sprout[3] : h < 0.26 ? RAMP.sprout[2] : (x + r) & 1 ? '#4e9029' : '#57992e'; }],
 };
 // over a window's opening: a hex, [hex, alpha] for what you see through, or nothing. dx from its middle, dz from its
 // middle, W its half width, H its half height
@@ -10107,6 +10731,13 @@ const CURTAINS = {
   cafe: ['Café', (dx, dz, W, H, C) => { const ax = Math.abs(dx); if (Math.abs(dz - 1) < 0.8 && ax < W + 2) return '#d8ac48'; return dz < 0.4 && dz > -H - 1 && ax < W + 1 ? (mod(dx + 40, 5) < 1 ? C.a2 : mod(dz + 40, 6) < 1.4 ? C.a4 : C.a) : null; }],
   swag: ['Swags', (dx, dz, W, H, C) => { const ax = Math.abs(dx), w = W + 4; if (ax > w || dz > H + 3) return null; const q = mod(dx + w, (2 * w) / 3) / ((2 * w) / 3), dip = H - 3 - Math.sin(q * Math.PI) * 6; return dz > dip ? (mod(dz * 1.4 - Math.sin(q * Math.PI) * -8, 4) < 1.2 ? C.a2 : C.a) : dz > dip - 1.2 ? C.a3 : null; }],
   roman: ['Roman', (dx, dz, W, H, C) => { const ax = Math.abs(dx); if (ax > W + 1 || dz > H + 2 || dz < H * 0.3) return null; const q = mod(dz - H * 0.3, 7); return q < 1 ? C.a3 : q < 2 ? C.a4 : mod(dx + 40, 8) < 4 ? C.a : C.a1; }],
+  // more modern, and odder (2027-01-01)
+  vertical: ['Vertical blinds', (dx, dz, W, H, C) => { const ax = Math.abs(dx); if (ax > W + 2 || dz > H + 3 || dz < -H - 1) return null; if (dz > H + 1) return '#c9d2d6'; const q = mod(dx + 60, 5); return q < 3.4 ? (q < 1 ? C.a4 : q > 2.4 ? C.a2 : C.a) : [C.a1, 96]; }],
+  shoji: ['Paper screens', (dx, dz, W, H, C) => { const ax = Math.abs(dx); if (ax > W + 3 || dz > H + 3 || dz < -H - 2) return null; if (dz > H + 1) return '#5e3a28'; if (ax < W * 0.34) return null; const X = ax - W * 0.34; return X < 1.2 || ax > W + 1.6 || dz < -H - 0.6 || mod(X, 7) < 1 || mod(dz + 60, 9) < 1 ? '#7d5233' : [C.a4, 226]; }],
+  shutter: ['Shutters', (dx, dz, W, H, C) => { const X = Math.abs(dx) - W; if (X < 1 || X > 8.6 || Math.abs(dz) > H + 1) return null; return X < 2 || X > 7.6 || Math.abs(dz) > H - 0.4 || Math.abs(dz) < 1 ? C.a : mod(dz + 60, 3) < 1 ? C.a3 : mod(dz + 60, 3) < 2 ? C.a : C.a4; }],
+  beads: ['Beads', (dx, dz, W, H, C) => { const ax = Math.abs(dx); if (dz > H + 2 && dz < H + 4 && ax < W + 6) return '#d8ac48'; if (ax > W + 3 || dz > H + 2) return null; const k = Math.floor((dx + 60) / 4); if (mod(dx + 60, 4) >= 2 || dz < -H + Math.cos(dx * 0.2) * 6 - 4) return null; const q = mod(dz + 60 + (k & 1) * 2, 4); return q < 2 ? [C.a, C.a2, C.a4, '#f4c21e'][k % 4] : mod(dx + 60, 4) < 1 ? '#efe2c4' : null; }],
+  dip: ['Dip dyed', (dx, dz, W, H, C) => { const ax = Math.abs(dx); if (dz > H + 2 && dz < H + 4 && ax < W + 7) return dz > H + 3 ? '#4a4c52' : '#222328'; if (dz > H + 2 || dz < -H - 4) return null; const q = ax - (W - 4), t = Math.max(0, Math.min(1, (H * 0.5 - dz) / (H * 1.3))); if (q < 0 || ax > W + 6) return null; const k = Math.floor(mod(ax, 4)), c = mix('#f5f1e8', C.a, t); return k === 1 ? tone(c, -0.16) : k === 3 ? tone(c, 0.3) : c; }],
+  scallop: ['Scalloped', (dx, dz, W, H, C) => { const ax = Math.abs(dx); if (ax > W + 2 || dz > H + 3) return null; if (dz > H + 1) return C.a3; const q = Math.abs(mod(dx + 60, 8) - 4), hem = H * 0.28 - Math.sqrt(Math.max(0, 16 - q * q)); return dz > hem + 1.6 ? (mod(dx + 60, 8) < 1 ? C.a1 : dz > H * 0.28 + 1 && dz < H * 0.28 + 2.4 ? C.a4 : C.a) : dz > hem ? C.a4 : null; }],
 };
 
 /* —— THE RECORD: in memory a piece is { k, x, y, c, d, f }, kept it is a short row —— */
@@ -10169,20 +10800,37 @@ const LOOKS_IN = {
     win: ['w.square', 'w.half', 'w.arch'], bed: ['bed', 'cane'], seat: ['round', 'bench', 'bistro'], play: ['stove', 'counter'], tall: ['fridge', 'pantry'], low: ['cart', 'side'], plant: ['herbs', 'stand'], lamp: ['side'], hang: ['pendant', 'ivy'], art: ['clock', 'ledge', 'a.bloom', 'pockets'], rug: ['r.runner', 'r.round'], ink: ['', '', '#b8d65a', '#d8343c'], wood: '#c99c62', metal: '#d8ac48', pot: '#c8714a' },
   moon: { n: 'Moonlit', wall: [['star', '#24305a', '#ffe08a'], ['hills', '#d9d4ee', '#7a52b8'], ['star', '#d6cdf4', '#f1efe9']], floor: [['carpet', '#b7a4ea'], ['boards', '#3b2c27'], ['star', '#24305a', '#d6cdf4']], cur: [['sheer', '#d6cdf4'], ['drapes', '#24305a'], ['sheer', '']],
     win: ['w.round', 'w.attic', 'w.half', 'w.stain'], bed: ['canopy', 'tuft'], seat: ['egg', 'channel', 'cushions', 'hammock'], play: ['scope', 'globe', 'records', 'tank'], tall: ['ladder', 'wardrobe'], low: ['side', 'pouf', 'vanity'], plant: ['pampas', 'snake'], lamp: ['lava', 'tripod'], hang: ['paper', 'string'], art: ['n.moon', 'a.moon', 'sun', 'mirror'], rug: ['r.cloud', 'r.round'], ink: ['', '', '#b7a4ea', '#24305a', '#f2d98a'], wood: '#3b2c27', metal: '#c9d2d6', pot: '#f1efe9' },
+  // —— the design looks (2027-01-01), on the end: a home nobody has touched is still dealt from the eleven above (`DEALT`) ——
+  mid: { n: 'Midcentury', wall: [['ply', '#c98a4e', ''], ['half', '#f5ecd8', '#8fae99'], ['brick', '#f1efe9', '#e6dfd3'], ['super', '#f5ecd8', '#e8a33a']], floor: [['parquet', '#a8643c'], ['concrete', '#d8ccb4'], ['carpet', '#e2bb52']], cur: [['vertical', '#f1efe9'], ['scallop', '#e8a33a'], ['none', '']],
+    win: ['w.wide', 'w.ribbon', 'w.pills'], bed: ['moonbed', 'cane'], seat: ['eames', 'dots', 'pavilion', 'wishbone', 'sling'], play: ['swivel', 'records', 'elephant', 'plychair', 'shellrock'], tall: ['panels', 'credenza', 'strings'], low: ['surf', 'sculptor'], plant: ['bullet', 'snake', 'monstera', 'paradise'], lamp: ['threearm', 'hopper', 'arc'], hang: ['bublamp', 'sputnik', 'mobile'], art: ['ballclock', 'burstclock', 'hooks', 'a.cutout', 'sun'], rug: ['r.shag', 'r.sunny', 'r.weave'], ink: ['', '', '#e8a33a', '#8fae99', '#f28a2e'], wood: '#8a4f2a', metal: '#d8ac48', pot: '#f1efe9' },
+  prairie: { n: 'Prairie', wall: [['textile', '#d8c49a', '#d8c49a'], ['half', '#ecdcb4', '#a8643c'], ['half', '#e2bb52', '#9a5a30']], floor: [['concrete', '#a4512c'], ['boards', '#a8643c'], ['parquet', '#9a5a30']], cur: [['none', ''], ['shoji', '#f5ecd8']],
+    win: ['w.prairie', 'w.confetti'], bed: ['prairiebed'], seat: ['barrel', 'origami', 'prairie'], play: ['stream', 'records', 'barrel'], tall: ['shelf', 'blocks', 'column'], low: ['sculptor', 'trunk'], plant: ['bonsai', 'paradise', 'cloudtree'], lamp: ['blocks', 'leaded'], hang: ['bublamp', 'pendant', 'moss'], art: ['a.wave', 'ledge', 'a.peaks', 'pockets'], rug: ['r.circles', 'r.runner'], ink: ['', '', '#a4512c', '#8a9a4a', '#e8a33a'], wood: '#9a5a30', metal: '#d8ac48', pot: '#c8714a' },
+  bauhaus: { n: 'Bauhaus', wall: [['primary', '#f4f2ea', '#d8343c'], ['paint', '#f1efe9', '#2c2c32'], ['half', '#f1efe9', '#f4c21e'], ['paint', '#2b58b8', '#f1efe9']], floor: [['check', '#4a4c52', '#f1efe9'], ['diamond', '#24305a', '#f1efe9'], ['concrete', '#b9b9b6']], cur: [['blind', '#f1efe9'], ['none', '']],
+    win: ['w.factory', 'w.primary', 'w.ribbon', 'w.gblock'], bed: ['moonbed'], seat: ['tube', 'chaise', 'cube', 'redblue', 'pavilion', 'daybed'], play: ['canti', 'zigzag', 'studio', 'synth', 'easel'], tall: ['steel', 'cubes', 'nest'], low: ['sculptor', 'pouf'], plant: ['bullet', 'snake'], lamp: ['domelamp', 'mushroom', 'tripod'], hang: ['mobile', 'pendant', 'halo'], art: ['a.grid', 'a.squares', 'a.shapes', 'strings'], rug: ['r.weave', 'r.check'], ink: ['', '#d8343c', '#f4c21e', '#2b58b8'], wood: '#2c2c32', metal: '#c9d2d6', pot: '#f1efe9' },
+  memphis: { n: 'Memphis', wall: [['squig', '#f6c6d2', '#2c2c32'], ['checks', '#9fe0c0', '#f1efe9'], ['dots', '#f4e04a', '#ef6aa6'], ['stripe', '#9cc3ea', '#f4e04a']], floor: [['terrazzo', '#f1efe9', '#ef6aa6'], ['zig', '#2c2c32', '#f1efe9'], ['wave', '#3b6fd8', '#f1efe9']], cur: [['scallop', '#3b6fd8'], ['dip', '#ef6aa6'], ['none', '']],
+    win: ['w.primary', 'w.port', 'w.pills', 'w.gblock'], bed: ['ringbed'], seat: ['dots', 'proust', 'heart', 'lips'], play: ['pinball', 'gumball', 'ess', 'synth'], tall: ['totem', 'wavy', 'strapped'], low: ['pouf'], plant: ['cactus', 'headpot', 'bullet'], lamp: ['birdlamp', 'lava', 'totemtbl'], hang: ['string', 'disco', 'bulbs'], art: ['coil', 'wavymirror', 'n.squiggle', 'n.bolt', 'hooks'], rug: ['r.squig', 'r.warp'], ink: ['', '#ef6aa6', '#3b6fd8', '#f4e04a', '#f28a2e'], wood: '#f4c21e', metal: '#33383d', pot: '#9fe0c0' },
+  space: { n: 'Space age', wall: [['arc', '#f1efe9', '#f28a2e'], ['gblock', '#cfe4e6', '#f1efe9'], ['fluted', '#f1efe9', ''], ['super', '#f1efe9', '#d8343c']], floor: [['carpet', '#f28a2e'], ['penny', '#f1efe9', '#b9b9b6'], ['hex', '#f1efe9', '#c8d4d6']], cur: [['vertical', '#f1efe9'], ['none', '']],
+    win: ['w.pills', 'w.port', 'w.round', 'w.pebble'], bed: ['podbed'], seat: ['egg', 'heart', 'tulip', 'pillows'], play: ['swivel', 'ess', 'synth', 'scope'], tall: ['stacker', 'trolley'], low: ['pouf'], plant: ['terra', 'snake'], lamp: ['mushroom', 'globelamp', 'lava', 'domelamp'], hang: ['bubble', 'sputnik', 'disco', 'halo'], art: ['n.moon', 'puddle', 'hifi', 'ballclock'], rug: ['r.pool', 'r.round', 'r.cloud'], ink: ['', '', '#f28a2e', '#f1efe9', '#d8343c'], wood: '#f1efe9', metal: '#c9d2d6', pot: '#f1efe9' },
+  gallery: { n: 'Gallery', wall: [['concrete', '#b9b9b6', ''], ['marble', '#f1efe9', '#b9b9b6'], ['paint', '#f1efe9', '#f1efe9'], ['fluted', '#e6dfd3', '']], floor: [['concrete', '#8a9096'], ['marble', '#e6ecec', '#9aa3a6'], ['parquet', '#e2c9a0']], cur: [['none', ''], ['sheer', '#f1efe9']],
+    win: ['w.ribbon', 'w.factory', 'w.wide', 'w.keyhole'], bed: ['cloudbed', 'futon'], seat: ['daybed', 'chaise', 'eames', 'pillows'], play: ['grand', 'hand', 'espresso'], tall: ['bust', 'wavy', 'credenza'], low: ['sculptor', 'surf'], plant: ['cloudtree', 'bonsai', 'paradise'], lamp: ['papercol', 'arc', 'threearm'], hang: ['artichoke', 'halo', 'mobile'], art: ['a.field2', 'a.target', 'popart', 'a.oneline', 'a.cutout'], rug: ['r.shag', 'r.pool', 'r.weave'], ink: ['', '', '#f1efe9', '#4a4c52'], wood: '#3b2c27', metal: '#c9d2d6', pot: '#33383d' },
+  curious: { n: 'Curious', wall: [['clouds', '#9cc3ea', '#f1efe9'], ['checks', '#f49ab8', '#d8343c'], ['leaf', '#24305a', '#3a9a4e'], ['super', '#f6c6d2', '#d8343c']], floor: [['turf', '#e6dfd3', '#f49ab8'], ['diamond', '#2c2c32', '#f1efe9'], ['wave', '#3a9a4e', '#f1efe9']], cur: [['beads', '#ef6aa6'], ['drapes', '#d8343c'], ['dip', '']],
+    win: ['w.keyhole', 'w.stain', 'w.pebble', 'w.confetti'], bed: ['shellbed', 'cloudbed', 'ringbed'], seat: ['lips', 'hand', 'bigrass', 'proust', 'peacock'], play: ['gumball', 'jukebox', 'leopard', 'pizza'], tall: ['cactcoat', 'strapped', 'totem', 'bust'], low: ['pouf', 'elephant'], plant: ['headpot', 'column', 'lemon', 'flamingo'], lamp: ['leaded', 'birdlamp', 'globelamp'], hang: ['swing', 'notes', 'moss', 'disco'], art: ['a.eye', 'plates', 'n.eye', 'wavymirror', 'a.swirl'], rug: ['r.tiger', 'r.egg'], ink: ['', '', '#ef6aa6', '#3a9a4e', '#f4e04a'], wood: '#7d5233', metal: '#d8ac48', pot: '#f1efe9' },
 };
+const DEALT = 11;
 // bare walls and a floor, for someone who would rather start with nothing
 const bareRoom = () => ({ v: 2, wall: ['paint', '#f5ecd8', '#f1efe9'], floor: ['boards', '#c99c62', ''], cur: ['none', '', ''], items: [newItem('w.square')] });
 function dealRoom(id, kin, look) {
   const seed = strHash('home' + id) % 99991; let n = 0;
-  const rnd = () => hash(seed, ++n, 950), pick = (l) => l[Math.floor(rnd() * l.length)], keys = Object.keys(LOOKS_IN), first = rnd();
+  const rnd = () => hash(seed, ++n, 950), pick = (l) => l[Math.floor(rnd() * l.length)], keys = Object.keys(LOOKS_IN).slice(0, DEALT), first = rnd();
   const L = LOOKS_IN[look || keys[Math.floor(first * keys.length)]], R = { v: 2, items: [] };
   for (const k of ['wall', 'floor', 'cur']) { const a = pick(L[k]); R[k] = [a[0], a[1] || '', a[2] || '']; }
   // one of each, never a second of anything; what a look is made of, and what is in it painted theirs or the look's
   const had = new Set(), one = (l, fits) => { const q = l.filter(k => !had.has(k) && (!fits || fits(k))); if (!q.length) return null; const k = pick(q); had.add(k); return k; };
-  const ink = (c) => !c ? '' : c[1] === 'fab' ? pick(L.ink) : L[c[1]] || c[2], own = (g) => ['art', 'windows', 'lights'].includes(g.part);
+  const ink = (c) => !c ? '' : c[1] === 'fab' ? pick(L.ink) : typeof L[c[1]] === 'string' ? L[c[1]] : c[2], own = (g) => ['art', 'windows', 'lights'].includes(g.part);
   const add = (k, px, more) => {
     const g = GOODS[k]; let c = ink(g.c), d = ink(g.c2);
     if (own(g) && g.c && g.c[1] === 'fab') c = g.c[2];
+    if (g.by) { c = g.c ? g.c[2] : ''; d = g.c2 ? g.c2[2] : ''; }      // a design piece in the colours it is known by
     if (g.c2 && d === c) d = g.c2[2];
     R.items.push(newItem(k, { x: Math.round(px / ROOM_W * 1000), c, d, ...more }));
   };
@@ -10260,8 +10908,8 @@ function shellPx(R, hue, Z, px, W) {
     const w = GOODS[i.k]; if (w.at !== 'win') continue;
     const fr = stepsOf(inkOf(i.c, 'wood', hue), '#ffffff'), half = w.w / 2, tall = w.z / 2, cy = LINE - i.y, cx = Math.round(Math.max(Z.ox + half + 3, Math.min(Z.ox + Z.iw - half - 3, Z.ox + Z.iw * i.x / 1000)));
     for (let y = Math.max(0, Math.floor(cy - tall - 6)); y < Math.min(LINE, cy + tall + 7); y++) for (let x = Math.max(Z.ox, Math.floor(cx - half - 9)); x < Math.min(W, cx + half + 9); x++) {
-      const dx = x + 0.5 - cx, dz = cy - y - 0.5, q = w.inside(dx, dz); let h = null;   // null the wall as it is, 0 the sky
-      if (q > 0) h = w.bar(dx, dz) ? fr.a : q < 1 ? fr.a3 : w.tint ? [w.tint(dx, dz, hue), 190] : 0;
+      const dx = x + 0.5 - cx, dz = cy - y - 0.5, q = w.inside(dx, dz); let h = null, pane;   // null the wall as it is, 0 the sky
+      if (q > 0) h = w.bar(dx, dz) ? fr.a : q < 1 ? fr.a3 : w.tint && (pane = w.tint(dx, dz, hue)) ? [pane, 190] : 0;
       else if (q > -3) h = q > -1 ? fr.a : q > -2 ? (dz > 0 ? fr.a4 : fr.a1) : K;
       else if (dz > -tall - 5 && dz < -tall - 2 && Math.abs(dx) < half + 5) h = dz < -tall - 4 ? K : fr.a4;
       const c = curtain(dx, dz, half, tall, cc);
@@ -10290,7 +10938,7 @@ function drawHome(R, hue, Z, who = {}) {
       if (q.at === 'floor') { g.fillStyle = 'rgba(20,12,20,0.26)'; g.fillRect(p.cx - half + 1, LINE + i.y - 1, q.w - 2, 2); g.fillRect(p.cx - half + 3, LINE + i.y + 1, q.w - 6, 1); }
       if (q.at === 'ceil' && i.y > 0) { g.fillStyle = '#33383d'; for (const d of i.k === 'string' ? [-half, half] : [0]) g.fillRect(p.cx + d, 0, 1, i.y + 1); }
       if (!(L && L.sway)) g.drawImage(s, p.x, p.y);
-      if (q.who) framed(g, q.who === 'mini' ? who.mini && charmSpr(who.mini) : who.kin && kinSpr(who.kin, 'f-sit', false), p, s);
+      if (q.who) framed(g, q.who === 'mini' ? who.mini && charmSpr(who.mini) : who.kin && kinSpr(who.kin, 'f-sit', false), p, s, q.quad);
     }
     if (s.glow) shine.drawImage(s.glow, p.x, p.y);
     if (q.lamp !== undefined) H.lamps.push([p.cx + (q.dx || 0) * (i.f ? -1 : 1), q.at === 'floor' ? LINE + i.y - q.lamp : p.y + s.height / 2]);
@@ -10317,7 +10965,8 @@ function duskOver(g, { Z, lamps }, dx = 0, dy = 0) {
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 // whoever a portrait is of, head and shoulders, in its frame
-function framed(g, s, p, fr) {
+function framed(g, s, p, fr, quad) {
+  if (s && quad) { const B = s.ink0 ||= inkBox(s), h = Math.min(B.h, 20); for (const [x, y] of [[2, 2], [24, 2], [2, 25], [24, 25]]) { g.save(); g.beginPath(); g.rect(p.x + x, p.y + y, 20, 21); g.clip(); g.drawImage(s, B.x, B.y, B.w, h, Math.round(p.x + x + 10 - B.w / 2), p.y + y + 1 + Math.max(0, 20 - h), B.w, h); g.restore(); } return; }
   if (!s) return; const B = s.ink0 ||= inkBox(s), w = fr.width - 10, h = fr.height - 9, shown = Math.min(B.h, h - 2);
   g.save(); g.beginPath(); g.rect(p.x + 5, p.y + 4, w, h); g.clip(); g.drawImage(s, B.x, B.y, B.w, shown, Math.round(p.x + fr.width / 2 - B.w / 2), p.y + 4 + Math.max(2, h - B.h), B.w, shown); g.restore();
 }
@@ -10373,17 +11022,20 @@ function clockHands() {
   return clockPx;
 }
 const sways = (amp, hang) => ({ sway: amp, hang });
+// a television, its picture's top left corner at (x0, z0)
+const tvLife = (x0, z0) => ({ draw(P, T, i, c) {
+    const n = Math.floor(T / 6.5), into = mod(T, 6.5), R = (x, y, w, h, hex) => { const x1 = Math.min(30, x + w), y1 = Math.min(20, y + h); x = Math.max(0, x); y = Math.max(0, y); if (x1 > x && y1 > y) P(x0 + x, z0 - y, x1 - x, y1 - y, hex, 1); };
+    if (into < 0.3) { R(0, 0, 30, 20, '#8a9096'); for (let k = 0; k < 46; k++) { const h = hash(k, Math.floor(T * 10), 991); R(Math.floor(h * 97 % 1 * 15) * 2, Math.floor(h * 1009 % 1 * 20), 2, 1, k % 2 ? '#f1efe9' : '#33383d'); } }
+    else TV_SHOWS[Math.floor(hash(n, 7, 992) * TV_SHOWS.length)](R, T, c);
+    for (const [x, z] of [[x0, z0], [x0 + 29, z0], [x0, z0 - 19], [x0 + 29, z0 - 19]]) P(x, z, 1, 1, RAMP.chrome[0]);
+  } });
+const handsAt = (o) => ({ less: 1, draw(P) { for (const [x, y] of clockHands()) P.at(x + o, y + o, 1, 1, '#222328'); } });
 const LIVES = {
   tank: { less: 1, draw(P, T) {
     for (let k = 0; k < 3; k++) { const q = mod(T * 0.36 + k / 3, 1); P(-2 + Math.round(Math.sin(q * 9 + k) * 1.3), Math.round(21 + q * 14), q > 0.5 ? 2 : 1, q > 0.5 ? 2 : 1, '#e4fbff', 1); }
     for (const [k, z, sp, a, b] of [[0, 31, 0.11, RAMP.gold[4], RAMP.gold[2]], [1, 25, 0.15, RAMP.ember[4], RAMP.ember[2]], [2, 34, 0.08, RAMP.pearl[4], RAMP.pearl[2]]]) { const u = mod(T * sp + k * 0.6, 2), s = u < 1 ? 1 : -1, q = u < 1 ? u : 2 - u; liveFish(P, Math.round(-10 + (q - Math.sin(q * 6.283) * 0.1) * 20), z - 1 + Math.round(Math.sin(T * 1.1 + k * 2)), s, Math.floor(T * 5 + k) % 2, a, b); }
   } },
-  tv: { draw(P, T, i, c) {
-    const n = Math.floor(T / 6.5), into = mod(T, 6.5), R = (x, y, w, h, hex) => { const x1 = Math.min(30, x + w), y1 = Math.min(20, y + h); x = Math.max(0, x); y = Math.max(0, y); if (x1 > x && y1 > y) P(-16 + x, 38 - y, x1 - x, y1 - y, hex, 1); };
-    if (into < 0.3) { R(0, 0, 30, 20, '#8a9096'); for (let k = 0; k < 46; k++) { const h = hash(k, Math.floor(T * 10), 991); R(Math.floor(h * 97 % 1 * 15) * 2, Math.floor(h * 1009 % 1 * 20), 2, 1, k % 2 ? '#f1efe9' : '#33383d'); } }
-    else TV_SHOWS[Math.floor(hash(n, 7, 992) * TV_SHOWS.length)](R, T, c);
-    for (const [x, z] of [[-16, 38], [13, 38], [-16, 19], [13, 19]]) P(x, z, 1, 1, RAMP.chrome[0]);
-  } },
+  tv: tvLife(-16, 38), swivel: tvLife(-15, 47),
   arcade: { draw(P, T, i, c, d) {
     const on = P.on, sp = on ? 2.2 : 1.1, S = RAMP.solar[1], R = (x, z, w, h, hex) => P(-9 + x, z, w, h, hex, 1);
     P(-9, 42, 18, 12, S); P(-8, 43, 16, 1, S); P(-2, 30, 11, 2, S);
@@ -10422,6 +11074,19 @@ const LIVES = {
   // the portrait winks back, now and then
   portrait: { draw(P, T) { if (P.who.mini && mod(T, 6.1) < 0.2) P.face(charmSpr(P.who.mini, 'stand+blink')); } },
   mirror: { draw(P, T) { const q = mod(T, 7.5) / 1.1; if (q < 1) for (let y = 3; y < 37; y++) { const x = Math.round(q * 46 - 8 - y * 0.55); for (let k = 0; k < 3; k++) if (x + k > 2 && x + k < 21 && (y >= 12 || 12 - hyp(x + k - 11.5, y - 12) > 2.6)) P.at(x + k, y, 1, 1, '#ffffff'); } } },
+  // the design pieces (2027-01-01)
+  jukebox: { draw(P, T, i, c) { for (const x of [-14, 11]) for (let k = 0; k < 4; k++) P(x, 8 + Math.round(mod(T * (P.on ? 14 : 6) + k * 8.5, 33)), 3, 2, '#ffffff', 1); const a = T * 3; P(Math.round(Math.cos(a) * 4) - 1, 41 + Math.round(Math.sin(a) * 4), 2, 1, '#c9d2d6', 1); liveNote(P, 8, 56, T, ramp(c, 2), P.on ? 1.5 : 2.8); } },
+  pinball: { draw(P, T, i, c, d) { const n = Math.floor(T * (P.on ? 7 : 2)); [[-5, 35], [3, 35], [-1, 32]].forEach(([x, z], k) => { if (n % 3 === k) P(x, z, 2, 2, '#ffffff', 1); }); const q = T * (P.on ? 1.9 : 0.5), tri = (v) => Math.abs(mod(v, 2) - 1); P(Math.round(-8 + tri(q) * 15), Math.round(28 + tri(q * 1.37 + 0.4) * 9), 1, 1, '#ffffff', 1); for (let k = 0; k < 6; k++) if ((n + k) % 3 === 0) P(-12 + k * 4, 56, 3, 2, ramp(d, 4), 1); } },
+  synth: { draw(P, T, i, c) { P(-16, 33, 8, 5, RAMP.solar[1], 1); for (let x = -16; x < -8; x++) P(x, Math.round(31 + Math.sin(x * 1.1 + T * (P.on ? 11 : 4)) * (P.on ? 1.9 : 1.1)), 1, 1, RAMP.tria[4], 1); if (P.on) { liveNote(P, -6, 42, T, ramp(c, 2), 1.3); liveNote(P, 10, 40, T + 0.6, '#33383d', 1.7); } } },
+  drums: { draw(P, T, i, c) { if (P.on) { const f = Math.floor(T * 8) % 4; if (f === 0) P(-9, 33, 4, 1, '#ffffff'); if (f === 2) P(5, 33, 4, 1, '#ffffff'); liveNote(P, 0, 44, T, ramp(c, 2), 1.2); } } },
+  grand: { draw(P, T, i, c) { if (P.on) { liveNote(P, -16, 40, T, ramp(c, 2), 1.5); liveNote(P, -4, 44, T + 0.8, '#33383d', 1.9); } } },
+  hifi: { less: 1, draw(P, T, i, c) { for (const x of [-4.7, 4.7]) for (let k = 0; k < 3; k++) { const a = -T * 1.6 + k * 2.094; P(Math.round(x + Math.cos(a) * 2.5) - 1, Math.round(15.4 + Math.sin(a) * 2.5), 2, 2, RAMP.chrome[0]); } const v = Math.round(2 + Math.sin(T * 2.3) * 1.6 + Math.sin(T * 5.1)); P(14, 19, 14, 2, RAMP.pearl[3]); P(14, 19, Math.max(1, 7 + v), 2, ramp(c, 2)); } },
+  pizza: { less: 1, draw(P, T) { for (let x = -5; x < 5; x++) { const h = Math.round(3.6 - Math.abs(x + 0.5) * 0.4 + vnoise(x / 1.7 + T * 1.3, T * 3.4, 998) * 5 - 1); for (let z = 0; z < h; z++) P(x, 22 + z, 1, 1, z > h - 2 ? RAMP.ember[4] : z > h - 4 ? RAMP.gold[3] : RAMP.gold[4], 1); } P(-5, 21, 10, 1, RAMP.timber[1]); } },
+  disco: { draw(P, T) { const n = Math.floor(T * 5); for (let k = 0; k < 5; k++) { const a = hash(n, k, 999) * 6.283, r = hash(k, n, 999) * 9; P(Math.round(Math.cos(a) * r), 12 + Math.round(Math.sin(a) * r), 2, 1, '#ffffff', 1); } for (let k = 0; k < 9; k++) { const x = mod(hash(k, 1, 999) * 170 + T * (5 + k % 3 * 2), 170) - 85; P(Math.round(x), Math.round(8 - hash(k, 2, 999) * 44), 2, 2, `rgba(${k % 3 ? '255,255,255' : '255,190,220'},0.42)`, 1); } } },
+  terra: { draw(P, T) { for (let k = 0; k < 2; k++) if (Math.sin(T * 1.7 + k * 3) > -0.3) P(Math.round(Math.sin(T * 0.7 + k * 2) * 5), Math.round(19 + Math.cos(T * 0.9 + k * 3) * 5), 1, 1, '#ffe08a', 1); } },
+  longkit: { draw(P, T) { liveSteam(P, -15, 29, T); } }, range: { draw(P, T) { liveSteam(P, 0, 32, T); } }, espresso: { draw(P, T) { liveSteam(P, P.on ? 2 : -12, 27, T); } }, glass: { draw(P, T) { liveSteam(P, -4, 27, T); } },
+  ballclock: handsAt(7), burstclock: handsAt(10),
+  mobile: sways(1.2, 1), swing: sways(1.5, 1), bubble: sways(0.9, 1), moss: sways(1.1, 1), notes: sways(0.8, 1), paradise: sways(1.1), lemon: sways(0.7), column: sways(0.8), bullet: sways(0.6), bigrass: sways(1),
   ivy: sways(1.3, 1), fern: sways(1.3, 1), macrame: sways(0.9, 1), paper: sways(0.9, 1), bunting: sways(0.7, 1), palm: sways(1.2), monstera: sways(0.9), pampas: sways(1.4), tree: sways(0.8),
 };
 // a neon sign buzzes out for a blink, now and then
@@ -10430,9 +11095,12 @@ const lifeOf = (k) => Object.hasOwn(LIVES, k) ? LIVES[k] : k.startsWith('n.') ? 
 const dimOf = (s) => { if (s.dim) return s.dim; const c = s.dim = canvasOf(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(40,30,62,0.62)'; g.fillRect(0, 0, s.width, s.height); return c; };
 // one layer of what moves, by day or `dark`: in the order things stand, each cut out of what is behind it. After dark what
 // does not shine is under the same dusk and the same lamps as the picture it lies on
+const liveTop = document.createElement('canvas');
 function livePaint(H, V, list, T, dark, using) {
-  const g = V.getContext('2d'); g.clearRect(0, 0, V.width, V.height);
+  const all = V.getContext('2d'); all.clearRect(0, 0, V.width, V.height);
   for (const pass of dark ? [0, 1] : [2]) {
+    // (what shines is painted apart and laid on top: cut out of the same picture, a thing near another would rub itself out)
+    const top = pass === 1 ? (liveTop.width = V.width, liveTop.height = IH, liveTop) : null, g = top ? top.getContext('2d') : all;
     for (const p of list) {
       const L = p.life, s = p.s;
       if (p.over) { g.globalCompositeOperation = 'destination-out'; g.drawImage(s, p.x, p.y); g.globalCompositeOperation = 'source-over'; if (!L) continue; }
@@ -10449,7 +11117,7 @@ function livePaint(H, V, list, T, dark, using) {
       P.face = (m) => { if (pass !== 1) framed(g, m, p, s); }; P.dim = () => { if (pass !== 1) g.drawImage(dimOf(s), p.x, p.y); };
       P.who = H.who; P.mist = H.mist; P.on = using === p.i; L.draw(P, TT, p.i, p.c, p.d);
     }
-    if (pass === 0) duskOver(g, H);
+    if (pass === 0) duskOver(g, H); if (top) all.drawImage(top, 0, 0);
   }
 }
 // what there is to move in a home, sorted once when it is drawn: what it is painted on, and what stands before it
@@ -10483,8 +11151,11 @@ const USES = {
   piano: ['up', 0, 'note'], guitar: ['down', 13, 'note'], records: ['down', 12, 'note'], arcade: ['up', -2, 'sparkle'], tv: ['up', 0, 'heart'], tank: ['up', 9, 'heart'],
   easel: ['up', 9, 'sparkle'], scope: ['up', -7, 'sparkle'], stove: ['up', -9, 'heart'], counter: ['up', 2, 'sun'], desk: ['up', -4, 'dots'], studio: ['up', 0, 'sparkle'], sewing: ['up', 6, 'sparkle'], loom: ['up', 0, 'sparkle'],
   globe: ['up', 9, 'sparkle'], shelf: ['up', 0, 'dots'], ladder: ['up', 0, 'dots'], fridge: ['up', 0, 'heart'], pantry: ['up', 0, 'heart'], cart: ['up', 8, 'sun'], monstera: ['up', 8, 'sun'], palm: ['up', 8, 'sun'], tree: ['up', 8, 'sun'], herbs: ['up', 0, 'sun'], planter: ['up', 0, 'sun'], vanity: ['up', 0, 'sparkle'],
+  jukebox: ['up', 0, 'note'], pinball: ['up', 0, 'sparkle'], synth: ['up', -2, 'note'], drums: ['up', 0, 'note'], grand: ['up', -19, 'note'], swivel: ['up', 0, 'heart'], gumball: ['up', 0, 'heart'], elephant: ['up', -4, 'heart'],
+  longkit: ['up', -14, 'heart'], range: ['up', -5, 'heart'], espresso: ['up', -6, 'sun'], pizza: ['up', 0, 'heart'], bar: ['up', -1, 'sun'], stream: ['up', -5, 'dots'], totem: ['up', 0, 'dots'], panels: ['up', 0, 'dots'], strapped: ['up', 0, 'dots'],
+  bonsai: ['up', 9, 'sun'], lemon: ['up', 9, 'sun'], paradise: ['up', 10, 'sun'], bust: ['up', 10, 'dots'], leopard: ['up', 11, 'heart'], flamingo: ['up', 10, 'heart'],
 };
-const ACTIVE = new Set(['piano', 'guitar', 'arcade', 'stove', 'counter', 'desk', 'studio', 'sewing', 'loom', 'easel']);   // hands at it
+const ACTIVE = new Set(['piano', 'guitar', 'arcade', 'stove', 'counter', 'desk', 'studio', 'sewing', 'loom', 'easel', 'grand', 'synth', 'drums', 'pinball', 'stream', 'longkit', 'pizza', 'espresso']);   // hands at it
 // a line of light across a pane, now and then: `inside(x, y)` is the glass
 function glint(g, x0, y0, w, h, T, every, inside) {
   const q = mod(T, every) / 1.2; if (q >= 1) return;
@@ -18368,7 +19039,7 @@ function hmHold(i) {
 }
 function hmPic(i, H) {
   const s = pieceSpr(i, hmHue()), g = GOODS[i.k], who = hmWho();
-  return { i, s, g, pic: [false, true].map(dark => { const c = canvasOf(s.width, s.height), x = c.getContext('2d'), p = spotOf(i, s, HX.Z); x.drawImage(s, 0, 0); if (g.who) framed(x, g.who === 'mini' ? who.mini && charmSpr(who.mini) : who.kin && kinSpr(who.kin, 'f-sit', false), { x: 0, y: 0 }, s); if (dark) { duskOver(x, H, p.x, p.y); if (s.glow) x.drawImage(s.glow, 0, 0); } return c; }) };
+  return { i, s, g, pic: [false, true].map(dark => { const c = canvasOf(s.width, s.height), x = c.getContext('2d'), p = spotOf(i, s, HX.Z); x.drawImage(s, 0, 0); if (g.who) framed(x, g.who === 'mini' ? who.mini && charmSpr(who.mini) : who.kin && kinSpr(who.kin, 'f-sit', false), { x: 0, y: 0 }, s, g.quad); if (dark) { duskOver(x, H, p.x, p.y); if (s.glow) x.drawImage(s.glow, 0, 0); } return c; }) };
 }
 // a thing held up `up` pixels and squashed by (kx, ky) about where it stands, hangs or is pinned
 function hmFloat(g, H, dark, up, kx, ky, pic = H.pic[dark ? 1 : 0], s = H.s, i = H.i) {
@@ -18504,10 +19175,10 @@ function hmPicture(c, part, id) {
   else {
     const i = hmIn(id)[0] || newItem(id), s = pieceSpr({ ...i, f: 0 }, hue), B = s.ink0 ||= inkBox(s);
     c.width = B.w; c.height = B.h; c.getContext('2d').drawImage(s, -B.x, -B.y);
-    if (GOODS[id].who) { const w = hmWho(); framed(c.getContext('2d'), GOODS[id].who === 'mini' ? charmSpr(w.mini) : w.kin && kinSpr(w.kin, 'f-sit', false), { x: -B.x, y: -B.y }, s); }
+    if (GOODS[id].who) { const w = hmWho(); framed(c.getContext('2d'), GOODS[id].who === 'mini' ? charmSpr(w.mini) : w.kin && kinSpr(w.kin, 'f-sit', false), { x: -B.x, y: -B.y }, s, GOODS[id].quad); }
   }
   const room = (c.parentNode.clientWidth || 80) - 2, k = Math.max(1, Math.min(4 * dpr / 3, Math.floor(Math.min(room / c.width, 72 / c.height) * dpr + 0.01))) / dpr;
-  c.style.width = c.width * k + 'px'; c.style.height = c.height * k + 'px';
+  const fit = Math.min(k, room / c.width); c.style.width = c.width * fit + 'px'; c.style.height = c.height * fit + 'px';
 }
 function hmLook(c, key) {
   const put = (s) => { const dpr = devicePixelRatio || 1, k = Math.max(1, Math.floor((c.parentNode.clientWidth || 170) * dpr / s.width)) / dpr; c.width = s.width; c.height = s.height; c.style.width = s.width * k + 'px'; c.style.height = s.height * k + 'px'; c.getContext('2d').drawImage(s, 0, 0); };
@@ -18518,7 +19189,7 @@ function hmLook(c, key) {
 const hmLookOf = (key) => key === 'mine' ? cleanRoom(JSON.parse(HX.was)) : key === 'bare' ? bareRoom() : dealRoom(me.id, !!outKin(home.kin), key);
 // the looks there are: your home as it was when you came in (before you have made one it is one of the eleven, so that
 // one comes first), a bare one, then the rest
-const hmLooks = () => { const all = Object.entries(LOOKS_IN).map(([k, L]) => [k, L.n]), own = HX.kept ? ['mine', 'My home'] : all.find(([k]) => hmKey(hmLookOf(k)) === HX.was); return [...(own ? [own] : []), ['bare', 'Bare'], ...all.filter(l => l !== own)]; };
+const hmLooks = () => { const L0 = Object.entries(LOOKS_IN).map(([k, L]) => [k, L.n]), all = [...L0.slice(DEALT), ...L0.slice(0, DEALT)], own = HX.kept ? ['mine', 'My home'] : all.find(([k]) => hmKey(hmLookOf(k)) === HX.was); return [...(own ? [own] : []), ['bare', 'Bare'], ...all.filter(l => l !== own)]; };
 function hmPaint(fresh = true) {
   const part = hmPartNow(), box = $('#hmOpts'), y = box.scrollTop, xs = rowsAt(box), ps = HM_PARTS[HX.tab], sel = HX.sel, now = hmKey(HX.R);
   $('#homeMaker').classList.toggle('edit', !!sel);
@@ -18534,10 +19205,11 @@ function hmPaint(fresh = true) {
   if (same) { let one = false; for (const b of box.querySelectorAll('[role="radio"]')) { const on = b.dataset.look ? !one && hmKey(hmLookOf(b.dataset.look)) === now : sel ? sel.k === b.dataset.put : HX.R[part][0] === b.dataset.put; if (b.dataset.look) one ||= on; b.setAttribute('aria-checked', String(on)); } }
   else if (part === 'looks') { let one = false; box.innerHTML = '<div class="hm-looks" role="radiogroup" aria-label="Looks">' + hmLooks().map(([k, n]) => { const on = !one && hmKey(hmLookOf(k)) === now; one ||= on; return `<button class="fit" type="button" role="radio" aria-checked="${on}" data-look="${k}" aria-label="${esc(n)}"><span class="hm-look"><canvas aria-hidden="true"></canvas></span><span aria-hidden="true">${esc(n)}</span></button>`; }).join('') + '</div>'; }
   else if (hmFinish(part)) box.innerHTML = grid(Object.entries(FINISH[part][0]).map(([id, v]) => tile(id, v[0], HX.R[part][0] === id)).join(''), true);
-  else box.innerHTML = grid(Object.values(GOODS).filter(g => g.part === part).map(g => tile(g.id, g.n, sel ? sel.k === g.id : undefined)).join(''), !!sel);
+  else box.innerHTML = grid(goodsIn(part).map(g => tile(g.id, g.n, sel ? sel.k === g.id : undefined)).join(''), !!sel);
   hmHint();
   // the pictures, as many as fit in this frame and the rest in the next ones
-  HX.todo = (same && part === 'looks' ? [] : [...box.querySelectorAll('canvas')]).map(c => () => { if (!c.isConnected) return; const b = c.closest('button'); if (b.dataset.look) hmLook(c, b.dataset.look); else hmPicture(c, part, b.dataset.put); });
+  // (a look is the same picture whatever you have on, so one that is done stays; one still waiting its turn is still owed)
+  HX.todo = [...box.querySelectorAll('canvas')].filter(c => !(same && part === 'looks' && c.made)).map(c => () => { if (!c.isConnected) return; c.made = true; const b = c.closest('button'); if (b.dataset.look) hmLook(c, b.dataset.look); else hmPicture(c, part, b.dataset.put); });
   const until = performance.now() + (fresh ? 10 : 24); while (HX.todo.length && performance.now() < until) HX.todo.shift()(); if (HX.todo.length) hmWake();
   rowsBack(box, xs, fresh); paintCols($('#hmCols'), hmColsHtml(part), fresh);
   if (fresh) { box.scrollTop = 0; box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap'); } else box.scrollTop = y;
