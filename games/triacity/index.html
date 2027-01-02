@@ -13311,8 +13311,10 @@ function stepHome(A, G, dt, away) {
     } else if (A.wait > 0) A.wait -= dt;
     else if (A.on > 0 && !A.using) { /* down from it first */ }
     else if (!reduce) {
-      const dx = A.tx - A.x, s = Math.min(Math.abs(dx), (A.brisk || 17) * dt);
-      if (Math.abs(dx) < 0.5) { atRest(A, iw); if (Math.abs(A.tx - A.x) > 1 && !big) A.ask = true; }
+      const dx = A.tx - A.x, s = Math.min(Math.abs(dx), (A.brisk || 17) * dt), M = A.hail && A.F && A.F.greet;
+      // (home, and your Kin has reached you, or is about to: you stand for it)
+      if (M && M.pet && (M.stage === 'pet' || M.stage === 'come' && (M.hop != null || Math.abs(dx) < 0.5))) A.face = M.s < 0 ? 'left' : 'right';
+      else if (Math.abs(dx) < 0.5) { atRest(A, iw); if (Math.abs(A.tx - A.x) > 1 && !big) A.ask = true; }
       else if (a.wave <= 0 && !a.waveQ) { if (A.ask) { A.ask = false; greetKin(A, iw); } A.x += Math.sign(dx) * s; A.step += s * 1.5; A.moving = true; A.face = dx > 0 ? 'right' : 'left'; }
     }
     // inside the walls, and with a big Kin, never where it has to stand
@@ -13341,20 +13343,23 @@ function stepHome(A, G, dt, away) {
 }
 // their Kin before them on the way to `A.tx`: it backs up as they come (`kinGreet`), if there is room for it past where they
 // stop. `come`, it runs up first, as it does when you get home
+const PET_S = 1.3;                         // how long a pat lasts as you get home
+function petIt(A) { const a = A.act; a.wave = 0; a.waveQ = null; a.fid = null; a.pat = PET_S; A.petted = true; emote(a, 'heart', 1.8, 0.35); kinPlay(A.F, KIN_REACT[A.F.plan].pet, 'heart'); }
 function greetKin(A, iw, come) {
   const F = A.F; if (!F || reduce || F.zoom || F.treat || (!come && (F.seq || F.use))) return false; F.use = null; F.sink = 0;
   const x = F.u - F.v, s = come ? -1 : Math.sign(A.tx - A.x), q = kinSpr(F.k, F.plan === 'float' ? 's-swim0' : 's-stand', false), B = q.ink0 ||= inkBox(q), front = B.x + B.w - q.ax, back = q.ax - B.x, gap = 9 + front;
   if (!come && ((x - A.x) * s < 2 || (A.tx - x) * s < -gap)) return false;     // it is behind them, or well past where they are going
   const lo = back + 2, hi = iw - back - 2, end = A.tx + s * gap;
   if (end < lo || end > hi) { if (!come) return false; A.tx = Math.min(A.x, lo + gap); }
-  F.seq = F.pend = null; F.greet = { s, gap, lo, hi, t: 0, stage: come ? 'come' : 'back', turn: come ? 9 : 1.5 }; if (!come) F.step += 9600;
+  F.seq = F.pend = null; F.greet = { s, gap, lo, hi, t: 0, stage: come ? 'come' : 'back', turn: come ? 9 : 1.5, pet: come ? A : null };
+  if (come) { const r = kinSpr(F.k, F.plan === 'float' ? 's-swim0' : 'f-sit', false), b = r.ink0 ||= inkBox(r); F.greet.reach = 8 + Math.max(r.ax - b.x, b.x + b.w - r.ax); } if (!come) F.step += 9600;
   return true;
 }
 // where they got to: whatever they went over for, a moment with their Kin, or on to the next thing
 function atRest(A, iw) {
   const a = A.act, U = A.go && USES[A.go.k];
-  // home, with your Kin at your feet: you turn to it first
-  if (A.hail) { A.hail = false; A.brisk = 0; if (A.F) { A.face = A.F.u - A.F.v > A.x ? 'right' : 'left'; A.wait = 2.8; A.tx = A.x; emote(a, 'heart', 2, 0.2); if (!A.F.seq) kinPlay(A.F, KIN_REACT[A.F.plan].pet, 'heart'); return; } }
+  // home, with your Kin at your feet: you turn to it first (and pet it, if you didn't at the door)
+  if (A.hail) { A.hail = false; A.brisk = 0; if (A.F) { A.face = A.F.u - A.F.v > A.x ? 'right' : 'left'; A.tx = A.x; A.wait = A.petted ? 1.4 : 2.8; if (!A.petted && !A.F.seq) petIt(A); return; } }
   if (A.using) { A.using = null; a.talking = false; a.gest = 0; }
   if (U) { A.using = A.go; A.go = null; beginUse(A); emote(a, U[2], 2.2, 0.7); return; }
   A.face = 'down'; A.wait = 1.5 + Math.random() * 3.5; A.tx = 15 + Math.random() * (iw - 30);
@@ -13429,13 +13434,16 @@ function goOutside() {
   if (player && home) { Object.assign(player, { ...onSt(L.x, 26), face: 'down', moving: false, goal: null }); Object.assign(secCam, { S: null, q: 1, dir: 0, ahead: 0 }); cam.set = false; keepPos(); }
   buzz('pick'); goCity(); draw();
 }
-// out of the lift at your own door: in from its side, and your Kin runs over, glad
+// out of the lift at your own door: in from its side, and your Kin runs over, glad. You say hi to it as it comes, and pet it
 function stepOut(G, r) {
   const A = r && roomOf(r, G); if (!A || !A.up) return;
   // (a big Kin has the room on your left, so that is its side from here)
+  // (measured on its feet: a horse is narrow sitting, and was only found to be a big one halfway across the room)
+  if (A.F) for (const p of A.F.plan === 'float' ? ['s-swim0', 's-swim1'] : ['s-stand', 's-stand+happy+wag', 's-walk0', 's-walk1']) A.wide = Math.max(A.wide || 0, inkBox(kinSpr(A.F.k, p, false)).w);
   if (A.F && A.wide > KIN_WIDE) { A.side = A.F.side = -1; A.lo = Math.min(G.iw - 13, A.wide + 12); A.hi = G.iw - 13; }
   const hi = Math.min(G.iw - 13, A.hi || G.iw); A.tx = Math.min(hi, Math.max(A.lo || 13, hi - 74, Math.min(A.x, G.iw * 0.62))); A.x = hi; A.wait = 0; leaveUse(A); A.ask = false; A.brisk = 24; A.hail = true; A.act.talking = false; A.act.squash = 0;
-  greetKin(A, G.iw, true);
+  A.petted = false; A.act.pat = 0;
+  if (greetKin(A, G.iw, true)) { A.face = 'left'; waveOf(A.act, 1, true); emote(A.act, 'hi', 1.5); }
 }
 // the first and last storey on the screen
 const inView = (G) => [Math.max(0, Math.floor((IN.y - ROOF_H) / RH)), Math.min(G.n - 1, Math.floor((IN.y + BH - ROOF_H) / RH))];
@@ -20435,7 +20443,9 @@ function kinMove(F, gu, gv, sp, dt) {
    Mini ran through it, turned, and came after it. Now it never does (`F.greet`, { s: the side of its Mini it is on, gap,
    turn, lo, hi }): `come`, it trots up and stops a step short with a hop; `back`, as its Mini comes on it BACKS UP before
    it, its own walk run backwards, its eyes on its Mini, at its Mini's pace; `lead`, past `turn` seconds, it turns and goes
-   ahead. When its Mini stops it is right there beside it, looking up. Its steps are counted down going back, so every
+   ahead. When you come home there is `pet` between the two (Zoe: "the kin greets me and I should say hi and pet it too"):
+   you wave from the door as it comes (`stepOut`), stop when it reaches you, it comes in under your hand, and you pet it
+   (`petIt`) before the two of you walk in. When its Mini stops it is right there beside it, looking up. Its steps are counted down going back, so every
    rig's own walk plays in reverse. `lo` and `hi` are the walls. Started by `greetKin` */
 const KIN_HOP = [0, 2, 3, 2, 0];
 function kinGreet(F, L, dt) {
@@ -20443,8 +20453,8 @@ function kinGreet(F, L, dt) {
   const put = (to, back) => { const by = to - x; F.u += by / 2; F.v -= by / 2; F.step = Math.max(0, F.step + (back ? -1 : 1) * Math.abs(by) / Math.SQRT2); F.moving = Math.abs(by) > 0.01; };
   M.t += dt; F.pend = null; F.still = 0; F.crumbs.length = 0; F.settled = false;
   F.face = M.s < 0 ? 'right' : 'left';
-  // (a tap on it, or its Mini gone: that is the end of it)
-  if (F.seq || M.t > 14) { F.greet = null; return kinPoseF(F); }
+  // (a tap on it, something to do, or its Mini gone: that is the end of it)
+  if ((F.seq && M.stage !== 'pet') || F.treat || F.zoom || M.t > 14) { F.greet = null; return kinPoseF(F); }
   if (M.stage === 'come') {
     // up to a few steps off, slowing as it gets there, then a hop on the spot
     const to = near + M.s * 9, left = (to - x) * -M.s;
@@ -20452,7 +20462,16 @@ function kinGreet(F, L, dt) {
     if (M.hop == null) { M.hop = 0; emoteK(F, 'heart', 1.5); }
     M.hop += dt * 14;
     if (M.hop < KIN_HOP.length) { F.up = KIN_HOP[Math.floor(M.hop)]; return kinPoseF(F, (F.plan === 'float' ? 's-swim' + (Math.floor(M.hop) & 1) : 's-stand') + '+happy+wag'); }
-    M.stage = 'back'; M.t = 0; F.step += 9600;   // (room to count down in, a whole number of every walk)
+    M.stage = M.pet && L.act ? 'pet' : 'back'; M.t = 0; F.step += 9600;   // (room to count down in, a whole number of every walk)
+  }
+  // in under its Mini's hand, and petted
+  if (M.stage === 'pet') {
+    const by = lx + M.s * M.reach - x;
+    if (!M.petted && Math.abs(by) > 1 && M.t < 1.5) { put(x + Math.sign(by) * Math.min(Math.abs(by), 34 * dt), by * M.s > 0); return kinPoseF(F); }
+    if (!M.petted) { M.petted = true; M.t = 0; petIt(M.pet); }
+    if (F.seq && playOn(F, dt)) return F.pose;
+    if (M.t < PET_S) return kinPoseF(F, F.plan === 'float' ? 's-swim' + beatOf(M.t, 5) % 2 + '+happy' : 'f-sit+happy' + (beatOf(M.t, 6) % 2 ? '+wag' : ''));
+    M.stage = 'back'; M.t = 0; return kinPoseF(F);   // (its Mini sets off on the next frame)
   }
   // on its feet before its Mini, and never into the wall
   const over = (near - x) * M.s;

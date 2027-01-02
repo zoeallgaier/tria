@@ -54,6 +54,11 @@ turned, and flickered between standing and walking.
 - **The greeting** (`kinGreet`, started by `greetKin`): it trots up (`come`), hops with a heart a step short, then walks
   **backwards** before its Mini, facing it, at its pace (`back`), turns and goes ahead (`lead`), and settles beside it
   when it stops. `F.greet` is the whole state.
+- **You say hi and pet it** (2027-01-01, Zoe: "the kin greets me and I should say hi and pet it too"): out of the lift you
+  wave with a Hi as it runs up (`stepOut`), stop when it reaches you, it comes in under your hand (`pet`, `M.reach`), you
+  pet it (`petIt`, `PET_S`), and then you walk in with it backing up before you. If the greeting was cut short you pet it
+  where you stop (`A.petted`). Only at your own door, none under Reduce Motion. A treat or Play asked for ends the greeting.
+  A big Kin is measured on its feet first: a horse was narrow sitting, and swapped sides halfway across. Run with every species.
 - **Backwards is the same walk, run in reverse**: `F.step` counts down, so every rig has it with nothing to draw. Every
   kind was run through it (89), and none passes through its Mini or faces the wrong way.
 - **A Kin follows a slow Mini at its pace** (`F.lsp`), which is what stopped the flicker everywhere else too.

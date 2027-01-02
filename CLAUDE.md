@@ -287,7 +287,7 @@ The bullets below are what to know before you open it.
 - **The Cuttlefish, the Squid and the Trilobite** (2027-01-01): `kinCuttle`, `kinSquid` (Aquatic, at their own `rad`), `dinoTrilo` (a Marine breed, asleep in a ball). A form's `room` is how much
   further off it settles. 73 species.
 - **At home a Kin stays on the floor** (2027-01-01, `F.indoors`, `KIN_DEEP`): one line, never up the wall; Play is laps there (`kinLaps`), and what floats comes down to sleep (`F.low`).
-- **Meeting its Mini, a Kin walks backwards before it** (2027-01-01, `kinGreet`): the same walk with `F.step` counted down, so no rig draws one.
+- **Meeting its Mini, a Kin walks backwards before it** (2027-01-01, `kinGreet`): the same walk with `F.step` counted down, so no rig draws one. Home from the lift, you wave and pet it first (`petIt`).
 - **What they wear, redrawn** (2026-12-31): one `kinWearAt` for every rig; round the neck is measured off the picture
   (`kinNeck`), the pictures are `KIN_PINS` in two sizes, a bow finds its spot clear of the eyes (`spot`).
 - **The horse, redrawn** (2026-12-31): a long face, a neck, the mane in locks; facing you it stands (`HORSE`, `kinHorse*`, `kinLock`). The pony is the same, small.
