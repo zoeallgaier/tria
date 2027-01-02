@@ -138,8 +138,8 @@ Zoe's order, west to east: the Shore, Town Square, Gallery Row, Main Street, the
   `SECT.wilds` is still where the woods, the tarn and the animals are placed, every one of them kept. The places list sets you
   down at a section's `mid` where it has one (between the terminal and the Sunbird), else its middle.
 - Kept spots have a new number again (`triacity.pos5`, the card's `flat: 4`).
-- **Nothing in Mini City is italic** (Zoe: "non italics for menu and minis and eveerything"): names, cards, the list, the
-  plates, the makers and tips are the same serif upright. So are Tria's sheet titles (`.sheet-title`) everywhere and the name
+- **Nothing in Mini City is italic** (Zoe: "non italics for menu and minis and eveerything"): names, cards, the list,
+  the makers and tips are the same serif upright (the plates are the pixel face, upright too). So are Tria's sheet titles (`.sheet-title`) everywhere and the name
   on a neighbour's sheet (`.nb-name`). Her pick: the rest of Tria keeps its italics.
 
 ## No jelly on the makers' switch (2027-01-02)
@@ -626,13 +626,29 @@ city took no touch until it was opened again (found and fixed 2027-01-01).
 Write a box's buttons with `lay`, which writes only what changed and keeps focus where it was. Setting `innerHTML` on the
 dock or a maker's foot drops VoiceOver to the top of the page.
 
+## The pixel face (2027-01-02)
+
+Zoe: "lets make the room numbers and names micro font and any other mini city stuff can use that font too, but oxygen is best
+for legibility so just tastefully used on display and visual in game stuff", then "same font size no pills on names and room
+numbers". Micro 5, one of Tria's own Fonts, as `--font-pixel` (`'Mini Pixel'`, declared in the city's page, the same files).
+
+- **Where**: the name plates, the name over what you are by (`.prompt`), who you pass beside the lift, your coins and the
+  "+25" that lands under them. **Only what is in the picture and a word or two long.** What you read or press (buttons, cards, tips,
+  toasts, prices on tiles, the makers) is Oxygen, and the titles are the title font.
+- **A plate is one size, no plaque**: the name, and the room in the same ink a little lighter. Beside the lift they are white in the
+  art's own dark outline, no pill.
+- **Sharp**: a letter's pixel is 1/11 of Micro 5's em, at `size-adjust` 200% the font size over 5.5. Size it through `--fp`, one
+  letter pixel in whole device pixels (`paintPlates` sets the plates', about one and a half art pixels, so a name of some 19 letters
+  is all there), never with a font size. Regular only, no bold, no italic.
+- A letter it hasn't got (an emoji, another alphabet) is Oxygen's or the phone's. Before iOS 17 (no `size-adjust`) it is half the size.
+
 ## The name plates, redrawn (2027-01-01)
 
 Zoe: "I want a much prettier design for the name and apt labels below on both the card and the actual mini city". The
 slab under each home (`SLAB`, 18 art pixels, was 15) is a beam in a breath of its person's colour, a lit top edge and a
 shaded foot, slate after dark. At its end a round porch lamp, lit and haloed while they are in, grey when they aren't.
-The name is Tria's serif (`--font-title`, upright since 2027-01-02), the room a small enamel plaque in their colour. `drawInside` paints
-the beam and the lamp; `paintPlates` sets the type, sized by the art (`--u`, one art pixel; `--c`, their colour). A
+The name and the room are the pixel face, one size (above; they were the serif and an enamel plaque until 2027-01-02). `drawInside` paints
+the beam and the lamp; `paintPlates` sets the type, sized by the art (`--u`, one art pixel). A
 pinned home on a profile had one too, until Zoe took it off the same day ("remove this on profiles, just the apt is
 enough").
 

@@ -266,7 +266,8 @@ The bullets below are what to know before you open it.
 - **The pad and the button work in Mini Heights** (2027-01-02, THE PAD, INSIDE, `steer`, `stepLift`, `inTarget`): left and right walk you, up and down are the lift,
   the button uses what you are by, in a friend's home too. A new thing in `USES` wants its word (`VERB_HOW`, `VERB_OF`), or it says Look. Pin is in the Home maker's foot.
 - **The way out is the lobby** (2027-01-01, `takeOutside`), Go out on the button there. Friends out now over the city (citizens with none), residents inside (the homes lived in).
-- **The name plates** (2027-01-01) (`drawInside`, `paintPlates`) are the tower's only. A profile's pinned home (`?home`, `ONEHOME`) is just the apartment, no plate.
+- **The pixel face** (2027-01-02, `--font-pixel`, Micro 5): names and rooms, the name over a thing, coins. Only what is in the picture; anything read or pressed is Oxygen. Size it by `--fp`.
+- **The name plates** (2027-01-01) (`drawInside`, `paintPlates`) are the tower's only, one size, no pills. A profile's pinned home (`?home`, `ONEHOME`) is just the apartment, no plate.
 - **What moves in a home** (2027-01-01) is a row in `LIVES`, painted over the kept picture (`liveLayer`), never baked in; the makers' moves are `HM_FX` and `.pop`. None under Reduce Motion.
 - **Everything in a home is used** (2027-01-01): a seat is a row in `SITS`, what a Mini does `USES` and `HOW`, a Kin `KIN_USES` and `KIN_HOW`; **a new thing wants its row**. Before you move a Mini yourself, `A.using = null` (they hop down).
 - **You go in** (2027-01-01, `callOn`, `IN.call`): a hi, a pet, a treat or Play in a friend's home and your Mini walks in from the lift and does it, then goes back. It never holds you up; none under
