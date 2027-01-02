@@ -226,7 +226,7 @@ The bullets below are what to know before you open it.
 - **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, nine sections (no Farms, no Red Rocks since 2027-01-02); walking off a
   side of the screen slides to the next, no load. A place is `at: [section, x]`. Replaces the isometric town and THE GRID.
 - **The buildings, redrawn** (2027-01-01, `raise`, `FRONTS`): one big idea each and its name in `BOLD`, from one kit; **no sign floats over anything**. Keep a name's foot at 60 or higher.
-- **The Void** (2027-01-01, `voidness`, `VOID_KIT`, `VBOTS`): CyberDefense's own ground, always dark, between the Commons and the Wilds, and the Base is in it
+- **The Void** (2027-01-01, `voidness`, `VOID_KIT`, `VBOTS`): CyberDefense's own ground, always dark, the last section, and the Base is in it
   as it is in the game. The bots are sculpted solids (`BOT_RIGS`), their walk goes by distance. Purple is the Base's, green Lithium, blue the servers', **red only ever a bot's**; the bots never come near a Mini.
 - **Audited, use and looks** (2027-01-01): a name stands over what it names, a card never covers it (`liftForCard`), VoiceOver has buttons (`#here`),
   a pale name board is lit from behind, **never light letters on a pale board**, and anything drawn on the sea asks `seaEnd`.
@@ -265,7 +265,7 @@ The bullets below are what to know before you open it.
   Reduce Motion. `sheetTop` and `.sheet-scrim--neighbour .sheet`'s height are kept equal by hand.
 - **Saying hi opens a sheet with two tabs** (2027-01-01, `openNeighbourSheet`): their posts and your messages, swiped or tapped, the message bar only on the second. A sheet that `holds` lets menus open over it.
 - **The suggestion box** (2026-12-31, `suggestO`) stands before the sundial and is the daily's face too: after changing it run `node gen-daily-box.js`.
-- **Zoe's order** (2027-01-02): Shore, Town Square, Gallery Row, Main Street, Market, Commons, Void, Wilds, Airfield. **Nothing in Mini City is italic**, nor a sheet's title.
+- **Zoe's order** (2027-01-02): Shore, Town Square, Gallery Row, Main Street, Market, Commons, Airfield (the wilds are its far side, `LANDS`), Void. **Nothing in Mini City is italic**, nor a sheet's title.
 - **The name in the bar drops a list of every place** (2027-01-01, `openTravel`, `travelTo`), sections with their places under them, read off `SECTIONS` and `PLACES`, a line glyph on a section only (`SPOT_ICO`, a new one wants its line);
   a tap sets you down at the door. Put somebody down somewhere with `setDown`.
 - **No map** (2026-12-27, built and taken out that day); the city opens at its standard view and zooms out to one art pixel a device pixel (`NMIN` 1).

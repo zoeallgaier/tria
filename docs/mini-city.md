@@ -6,14 +6,18 @@ and Zoe's words; within a section, later notes override earlier ones, and
 
 ## The order, and no italics (2027-01-02)
 
-Zoe's order, west to east: the Shore, Town Square, Gallery Row, Main Street, the Market, the Commons, the Void, the Wilds, then
-the Airfield, which she chose to keep at the end. The Square is **Town Square** on screen since (`square` in code).
+Zoe's order, west to east: the Shore, Town Square, Gallery Row, Main Street, the Market, the Commons, the Airfield, the Void. The Square is **Town Square** on screen since (`square` in code).
 
 - **The list is the street**: its order is `SECTIONS`, so one never changes without the other.
 - **The sea shows behind the first two sections** (`SECTIONS[1].x1`), till the hills close it off, so Town Square's west end
-  looks out on it. The firs behind the Wilds stop where the Airfield starts, and what the seasons call wild goes by a section's
-  `kind`, never its place in the row. The birds' ways over the country end at the Wilds, as before.
-- Kept spots have a new number again (`triacity.pos4`, the card's `flat: 3`).
+  looks out on it. What the seasons call wild goes by a section's
+  `kind`, never its place in the row. The birds' ways over the country end at the woods, as before.
+- **The Wilds are the far side of the Airfield** (Zoe, the same day: "fold the wilds into the airfield as the last part of the
+  map, then put the void after"). One section, 2080 wide, with two grounds: `LANDS` is the street by what is underfoot, and
+  only the ground asks it (`landAt`). Everything else asks `sectAt`, and there is no Wilds to walk to, name or be paid for.
+  `SECT.wilds` is still where the woods, the tarn and the animals are placed, every one of them kept. The places list sets you
+  down at a section's `mid` where it has one (between the terminal and the Sunbird), else its middle.
+- Kept spots have a new number again (`triacity.pos5`, the card's `flat: 4`).
 - **Nothing in Mini City is italic** (Zoe: "non italics for menu and minis and eveerything"): names, cards, the list, the
   plates, the makers and tips are the same serif upright. So are Tria's sheet titles (`.sheet-title`) everywhere and the name
   on a neighbour's sheet (`.nb-name`). Her pick: the rest of Tria keeps its italics.
@@ -25,12 +29,12 @@ Zoe: "no jelly animations on the mini city switcher". The icon you land on in Mi
 
 ## No Farms, no Red Rocks (2027-01-02)
 
-Zoe: "remove the farms and redrocks from mini city". The street is nine sections (their order is above). The park walks straight into the Void.
+Zoe: "remove the farms and redrocks from mini city". The street was nine sections then (their order is above). The park walks straight into the Void.
 
 - **Gone with them**: the farmbots, the fields, the orchard and solar glass, the arch and its hoodoos, the `mesa` ramp, the
   mesas and the butte far behind. All in git before this date. A tree kind nobody plants (`fruit`, `juniper`) is kept in
   `TREE_KINDS` and never traced.
-- **The hawk circles over the Wilds now.** It lived only over the Red Rocks, and it is a charm and coins, so **an animal always
+- **The hawk circles over the woods now** (past the airfield)**.** It lived only over the Red Rocks, and it is a charm and coins, so **an animal always
   needs somewhere to be found.** The starlings' and geese's ways are shorter, at the speed they flew before.
 - **Coins**: what someone was paid for walking into the two is still theirs. Nothing in `coins.sql` names a section.
 - **Everything past the Commons moved west**, so a kept spot has a new number (`triacity.pos`, the card's `flat`): change
@@ -105,7 +109,7 @@ remember to keep things modern contemporary but playful." What holds now:
 
 Zoe: "make the red rocks look like the acctual cyberdefense biome, darker rock bots and stuff etc. make the base look as it
 is in the cuberdef game. do it good do it clean do it pretty!", then "put another area in the red rocks tho I still want
-those somewhere". So CyberDefense's ground is a section of its own, **the Void** (`void`, between the Commons and the Wilds,
+those somewhere". So CyberDefense's ground is a section of its own, **the Void** (`void`, the last one since 2027-01-02,
 952 wide), and the Base moved into it. The name is ours, easy to change: `name` and `sign` on its row in `SECTIONS`.
 
 - **It is always dark there**, whatever the hour. `voidness()` is how much of the screen is the Void, `inVoid` is that while
@@ -417,8 +421,8 @@ graphics mechanics and poproptica and other games as needed", and "reseaching ni
 the isometric town, THE GRID and the walks below**; the buildings, the trees, the animals and the people are the same
 models, seen straight on.
 
-**The street.** The city is one long street, seen from the front, in nine sections (`SECTIONS`), west to east: the Shore,
-Town Square, Gallery Row, Main Street, the Market, the Commons, the Void, the Wilds, the Airfield. You
+**The street.** The city is one long street, seen from the front, in eight sections (`SECTIONS`), west to east: the Shore,
+Town Square, Gallery Row, Main Street, the Market, the Commons, the Airfield (the woods on its far side), the Void. You
 walk left and right along it and a little up and down (`WALK0` to `WALK1`, the doors to the kerb). Walk off a side of the
 screen and the camera slides over to the next one (`CROSS`, 0.55s, a cut under Reduce Motion) while your Mini walks on
 in. Nothing loads in between. A signpost at each end names what is next (`SIGNS`); tapping it walks you there. The bar
