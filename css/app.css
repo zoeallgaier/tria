@@ -14198,6 +14198,97 @@ html[data-shell="installed"] *::-webkit-scrollbar { display: none; }
 }
 .charm-unlock-got { margin: 0; font-size: 0.98rem; color: var(--muted); }
 
+/* ── Mini City's coins (2027-01-01) ─────────────────────────────────────────
+   The sheet of ways to earn (openCoinsSheet), raised by the city's purse:
+   what you have, the invite as the one card on it with the one commit, then
+   plain rows. The coin is the city's own drawing (COIN_SVG) in its own gold,
+   the same in both themes. */
+.coin { flex: none; display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.22em; }
+.coins { padding: 0 1.25rem 0.75rem; }
+.coins p { margin: 0; }
+.coins-have {
+  display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+  font-size: 2rem; line-height: 1.2;
+  color: var(--text);
+}
+.coins-have b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.coins .coins-lede { margin-top: 0.15rem; text-align: center; font-size: 0.92rem; color: var(--muted); }
+.coins-invite {
+  margin-top: 1.1rem; padding: 1.15rem 1rem 1rem;
+  border-radius: var(--radius-soft);
+  background: var(--bg);
+  text-align: center;
+}
+.coins-invite h2 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-title); font-weight: 400;
+  font-size: 1.45rem; line-height: 1.15;
+  color: var(--text);
+}
+.coins-invite p { font-size: 0.95rem; line-height: 1.5; text-wrap: balance; color: var(--muted); }
+.coins-invite p b { font-weight: 700; color: var(--text); }
+.coins-invite .coin { margin-right: 0.25em; }
+.coins-share, .coins-show, .coins-typed {
+  width: 100%; min-height: 50px;
+  border-radius: var(--radius-pill);
+  font: inherit; font-size: 0.95rem; font-weight: 700;
+  cursor: pointer;
+}
+.coins-share { margin-top: 1rem; }
+.coins-show { margin-top: 0.55rem; }
+.coins-typed { margin-top: 0.8rem; }
+.coins-invite .coins-code { margin-top: 0.85rem; font-size: 0.88rem; }
+.coins-code b, .invite-code b { -webkit-user-select: text; user-select: text; white-space: nowrap; }
+.coins-head { margin: 1.4rem 0 0.1rem; font-family: inherit; font-size: 0.88rem; font-weight: 700; line-height: 1.3; color: var(--muted); }
+.coins-ways { margin: 0; padding: 0; list-style: none; }
+.coin-way {
+  display: flex; align-items: center; gap: 0.9rem;
+  width: 100%; min-height: 54px;
+  padding: 0.55rem 0;
+  border: 0; border-radius: 0; background: none;
+  font: inherit; text-align: start; color: var(--text);
+}
+button.coin-way { cursor: pointer; }
+.coins-ways li + li .coin-way { border-top: 1px solid color-mix(in srgb, var(--text) 10%, transparent); }
+.coin-way-words { flex: 1; min-width: 0; display: grid; gap: 0.1rem; overflow-wrap: anywhere; }
+.coin-way-words b { font-size: 1rem; font-weight: 400; }
+.coin-way-words small { font-size: 0.84rem; color: var(--muted); }
+.coin-way-pay { flex: none; display: inline-flex; align-items: center; gap: 0.32rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.coin-done { width: 20px; height: 20px; color: var(--muted); }
+@media (hover: hover) { button.coin-way:hover b { text-decoration: underline; text-underline-offset: 3px; } }
+
+/* Share Tria at Discover's foot says what a friend joining pays. */
+.friends-share .friends-share-coins { margin-top: 0.45rem; font-size: 0.92rem; color: var(--muted); }
+.friends-share-coins .coin { margin-right: 0.35em; }
+
+/* A friend's invite (#/i/<code>, renderInvite), in the guest pitch's column. */
+.invite-page .about-body { text-align: center; }
+.invite-face {
+  width: 112px; height: 112px; margin: 1.2rem auto 1.1rem;
+  display: grid; place-items: center;
+  border-radius: 50%; overflow: hidden;
+  background: var(--surface-2);
+  font-family: var(--font-title); font-size: 2.9rem; line-height: 1;
+}
+.invite-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.invite-head {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-title); font-weight: 400;
+  font-size: 2.1rem; line-height: 1.1;
+  text-wrap: balance; overflow-wrap: anywhere;
+  color: var(--text);
+}
+.invite-page .about-lede { text-wrap: balance; }
+.about-body .invite-code { margin: 1.3rem 0 0; font-size: 0.95rem; color: var(--muted); }
+/* The same code, on the two screens an account is made on. */
+.auth-invite-ask {
+  margin-top: 0.8rem; padding: 0.35rem 0;
+  border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: 0.88rem; color: var(--muted);
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.auth-invite .field[hidden] { display: none; }
+
 /* The one sheet an existing account gets. */
 .charm-welcome { padding: 0.2rem 1rem 0.8rem; text-align: center; }
 .charm-welcome-lede { margin: 0 auto 0.9rem; max-width: 30ch; line-height: 1.45; color: var(--muted); }

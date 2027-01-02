@@ -27,6 +27,41 @@ of all the locations all clean", a clean hierarchy.
   thirty frames, had never run (`!n % 30`), and does now.
 - **It is a list, not the map** (built and taken out on 2026-12-27, below).
 
+## Coins (2027-01-01)
+
+Zoe: "we need a point or coin system built into mini city to earn kin and mini extras, outfits, etc and especially
+apartment customization. The coins should be earned by interacting with the app and others. exploring the city and
+espeically just using and posting on tria and espeically espeacially sharing tria with a friend. a little healthy friction
+to encourage users. this is a priority." This replaces "no prices, no coins" everywhere it was written. What to know:
+
+- **The account keeps them**, in a ledger (`supabase/coins.sql`, `coin_ledger`): every coin in or out is a row, a balance
+  is their sum, and what you own is the same table. No client writes it. Posts, comments, friendships and the rest pay by
+  triggers on rows Tria already writes, and **a trigger swallows its own errors**: a fault costs ten coins, never a post.
+  Until it is run `Store.coinsReady` is false, and the city is as it was: no purse, no prices, everything free.
+- **What pays is one function, `coin_pay()`**, and the app's list of ways to earn is read from it (`COIN_WAYS` is only the
+  words). Bringing a friend is worth the most by a long way: 150 when they join, 100 more with their first post, and they get 100.
+  Then a new friend 20 (each of you), a post 10 (three a day), the daily 10 on top, comments 3 (five a day), a vote or a plan
+  answered 2, a chat 2 (three people a day), opening Tria 5, a CyberDefense run 5. In the city: a section walked to for the first time 10,
+  an animal found 15, and six coins on the street a day at 2 (`coinSpots`, `street`).
+- **What pays nothing, on purpose**: likes, being liked or commented on (a popularity score), a bare repost, coming back days in a
+  row. No streaks, nothing runs out, a day off costs nothing, and **coins are never sold for money**.
+- **Try everything, pay at Done** (`billOf`, `pay`). Nothing is locked or grey. A tile wears its price until it is yours, and Done says what
+  it all comes to, or how many more you need and opens the ways to earn. Tria takes the coins, all or none, before anything is saved.
+- **Once, for good**, in every colour and as many as you like. What you had before coins is yours (`coinKeep`, once), what you
+  came into a maker with is never on the bill, and a first Mini and its furnished home are free.
+- **Prices** (`priceOf`): a home's by the part a thing is (`PART_PRICE`) and how wide, more for the later ones and most for a
+  design piece (`by`), so **a new row in `GOODS` has a price by itself**. Finishes are `FINISH_PRICE`, each with a few that are
+  free; a few of everything is free (`FREE_GOODS`). A balcony is free, with a chair, flowers, lights and plain finishes, and
+  what you dress it with has prices. A Mini's clothes are `WEAR_PRICE`, a Kin is `KIN_PRICE`, and the everyday animals are free.
+- **Never for sale: anything about who someone is.** Skin, body, hair, faces, glasses, mobility and health, headwear of faith or
+  culture, pride pins, a service vest. A new one of those stays out of the price lists.
+- **The number lives in the city** (the purse, and the sheet it opens), never on a tab, the icon, a profile or a push. It is not
+  the count the no COUNT rule refuses: it doesn't climb at you, and nothing asks for it to be cleared. Nobody sees anyone else's.
+- **The bridge**: Tria sends `{tria: 'coins'}` (balance, what you own, where you've been, `news`) and `{tria: 'bought'}`; the city asks with
+  `{cd: 'coins'}` (open the sheet), `buy`, `earn` and `keep`. `COIN_SVG` in app.js and `COIN_I` in the city are equal by hand.
+- **Invites are how a friend counts** ([social-links.md](social-links.md), Stage 3): your link is `/i/<code>`, and the same code can be typed at sign up.
+
+
 ## The balcony, and things for it (2027-01-01)
 
 Zoe: "allow an option for a quarter of the mini heights apt to be a an outdoor balconcy type section. allow customization
@@ -264,7 +299,7 @@ the street is, a department a section (`DEPTS`, `SHOP`): Seats, Tables, Beds, St
 Rugs, For your Kin. Everything in `GOODS` but the windows stands in its department, on the floor, on a shelf or on the
 wall (`STOCK`), so **a new row in `GOODS` is in the store by itself**. Stand by a thing or tap it for its card: Take it
 home puts it in your home as it stands, in the colour you saw (`takeGood`), and Decorate opens the Home maker with it
-picked. **No prices, no coins, no stock that changes, nothing to come back for.** It keeps its lights on at night. Go out
+picked. A thing that isn't yours yet has its price on its card (Coins, above); **no stock that changes, no sales, no timers.** It keeps its lights on at night. Go out
 is at its door, or back, or Escape.
 
 **What the other games taught it.** Poptropica: a scene ends at the screen's edge, and a sign there says what is next.
@@ -372,7 +407,7 @@ tapping the tower go inside no card"; `tapTower`, its card is gone), or the hous
 back disc, Escape and the lobby (below) are the city again.
 
 **From Tiny Tower**: one named floor a storey in a side cutaway, a lift you run by hand
-with someone riding in it, decor you choose. **Left out on purpose**: coins, stock,
+with someone riding in it, decor you choose (bought with coins since 2027-01-01, above). **Left out on purpose**: stock,
 timers, missions, alerts. Nothing waits for you and nothing counts. Everything else is
 the city's: materials, outline, hour, weather, Minis and Kin.
 

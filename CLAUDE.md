@@ -232,7 +232,9 @@ The bullets below are what to know before you open it.
 - **The design pieces** (2027-01-01): 140 more `GOODS`, after Eames, Wright and the rest, credited in `by` and **never named as they are sold**;
   an untouched home is only ever dealt from the first eleven looks (`DEALT`), so add looks on the end.
 - **The Furniture Store** (2027-01-01, `SHOP`, `STOCK`, `takeGood`): walked like the street, a department a section, everything in `GOODS`
-  in it by itself. Take it home, no prices, no coins, nothing to come back for.
+  in it by itself. Prices are coins (below); no stock, no sales, no timers.
+- **Coins** (2027-01-01, `COIN`, `priceOf`, `pay`, `openCoinsSheet`, `coins.sql`, `Store.coinsReady`): earned by using Tria, walking the city and most of all
+  bringing a friend; spent on homes, outfits and Kin. Try anything, pay at Done. **Never price who someone is, never pay for likes or streaks, never sell coins.** A new `GOODS` row prices itself.
 - `games/triacity/`, Tria's own, edited in place. Voxel models traced from the front,
   lazily (`frontSteps`), sprites kept in IndexedDB keyed by a hash of the
   script: **a sprite is a pure function of the code, never bake the hour, the
@@ -242,7 +244,7 @@ The bullets below are what to know before you open it.
 - Mini Heights (two homes deep since 2026-12-27, `HOME_D`, the front's windows carried round the east end, a glass lift with a moving car at each end, `drawLifts`); you are at the top, Room 1, your friends with a Mini below in signup order (2027-01-01, `livedIn`, `settle`),
   top down; a lit window means they opened Tria today or yesterday, in their colour.
 - **Inside Mini Heights** (2026-12-31, `goInside`, `drawInside`): a tap on the tower (no card, 2027-01-01) or A at its door cuts it open, a home a storey, scrolled or
-  run by its lift, after Tiny Tower with no coins, timers or alerts. Straight on, only homes that are lived in. Furniture is a row in `GOODS`.
+  run by its lift, after Tiny Tower with no timers or alerts. Straight on, only homes that are lived in. Furniture is a row in `GOODS`.
 - **A tap on your own home is the Home maker** (2027-01-01, `askHome`, no card, no Share there). Write the dock's buttons with `lay`, never `innerHTML`: it keeps focus.
 - **The Home maker** (2027-01-01, `#homeMaker`, `hm*`): the third maker, from the house in the bar or a tap on your own home (no Decorate pill); walls, floor, windows, every thing and where it stands, kept in
   `home.room` (v2, no SQL). Untouched homes are dealt by id (`dealRoom`). **Nothing picked, a tap adds; a thing picked, the dock is its own and a tap swaps.** Keep those two states apart.
@@ -364,6 +366,7 @@ The bullets below are what to know before you open it.
 
 ### Elsewhere
 
+- **Invites** (2027-01-01, `#/i/<code>`, `renderInvite`): a link or a typed code makes you friends as they join, [docs/social-links.md](docs/social-links.md) Stage 3.
 - [docs/sign-in.md](docs/sign-in.md) — email, Apple (native), Google (browser
   sheet). A provider sign-in makes no profile row; `claim_profile` picks the
   handle. Never mint a provisional handle.
@@ -410,6 +413,7 @@ The bullets below are what to know before you open it.
   by looking. Zoe's call, 2026-09-09. See `updatesAreNew` in app.js and
   `setDots` in `TriaChromePlugin.swift`; the dot wears `--dot`, the reader's
   own colour.
+  Mini City's coins are a balance, shown only in the city and its sheet, never on any of those.
 - **Every control that awaits the network hands itself back on *every* path**,
   rejection included.
 - **Ask all three shells, not one** — `nativeShell()` vs `installedShell()`, and
@@ -433,7 +437,7 @@ The bullets below are what to know before you open it.
   `ICON_DEEPER` in app.js; Mini City's `.ld-word` and the boot splash's wordmark;
   the web fonts and their TTF copies (`oxygen-700-latin.ttf`,
   `instrument-serif-400i-latin.ttf`); `metrics.daily_season` and app.js's
-  `SEASON`; `ASK_FIRST_DAY` and `ASK_EVERY` in app.js and the 157 and 7 in
+  `SEASON`; `COIN_SVG` in app.js and `COIN_I` in Mini City; `ASK_FIRST_DAY` and `ASK_EVERY` in app.js and the 157 and 7 in
   `daily-questions.sql`.
 
 ## Copy style

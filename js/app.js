@@ -10481,6 +10481,7 @@
               `autocomplete="${isSignup ? 'new-password' : 'current-password'}" ` +
               `placeholder="${isSignup ? 'At least 6 characters' : '••••••'}">` +
           `</div>` +
+          (isSignup ? inviteFieldHtml() : '') +
           // Login only: a quiet way out for a forgotten password, mirroring the
           // #auth-toggle link's plain text-button treatment.
           (isSignup
@@ -10516,7 +10517,7 @@
 
     const errEl = document.getElementById('auth-error');
     const submitBtn = document.querySelector('.auth-submit');
-    if (isSignup) wireHandle(document.getElementById('auth-form'));
+    if (isSignup) { wireHandle(document.getElementById('auth-form')); wireInviteField(); }
     document.getElementById('auth-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const email = document.getElementById('f-email').value;
@@ -10533,7 +10534,7 @@
       // the same `.catch`: a dropped connection used to leave the form stuck on
       // "Logging in…" with no way back except a reload.
       const res = await (isSignup
-        ? Store.signup({ username: document.getElementById('f-user').value, email, password })
+        ? Store.signup({ username: document.getElementById('f-user').value, email, password, invite: document.getElementById('f-invite').value })
         : Store.login(email, password)).catch(() => null);
       if (!res || !res.ok) {
         // Signup with confirm-email on: the account exists, they just need to
@@ -10679,6 +10680,7 @@
             `</div>` +
           `</div>` +
           `<p class="field-hint field-hint--combo">Lowercase letters, numbers or _ for your @handle.</p>` +
+          inviteFieldHtml() +
           `<label class="auth-agree" for="f-agree">` +
             `<input id="f-agree" type="checkbox">` +
             `<span>I agree to Tria's <a href="#/about?open=guidelines">Community Guidelines</a> and <a href="#/about?open=privacy">Privacy Policy</a>.</span>` +
@@ -10692,6 +10694,7 @@
     const errEl = document.getElementById('auth-error');
     const submitBtn = document.querySelector('.auth-submit');
     wireHandle(document.getElementById('claim-form'), { suggested: true });
+    wireInviteField();
 
     document.getElementById('claim-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -10709,6 +10712,7 @@
         // Create your profile.
         name: hint.name || document.getElementById('f-user').value,
         username: document.getElementById('f-user').value,
+        invite: document.getElementById('f-invite').value,
       }).catch(() => null);
       if (!res || !res.ok) {
         errEl.textContent = (res && res.error) || 'Couldn’t reach Tria, try again.';
@@ -24198,11 +24202,23 @@
     }
 
     // Share Tria: native share sheet where it exists, clipboard copy otherwise.
+    // Signed in it is your invite (2027-01-01), so whoever joins with it is your
+    // friend at once and it pays. The link is asked for as the foot is drawn: a
+    // browser only shares inside the tap. And where there are coins, what it pays.
     function wireShare() {
       const shareBtn = squareFoot.querySelector('.friends-share-copy');
       if (!shareBtn) return;
+      let inv = null;
+      if (Store.isAuthed()) {
+        myInviteLink().then((l) => { inv = l; }, () => {});
+        Store.coins().then((c) => {
+          const n = c && c.pay && c.pay.invite && c.pay.invite[0];
+          if (n && shareBtn.isConnected) shareBtn.insertAdjacentHTML('beforebegin',
+            `<p class="friends-share-coins">${COIN_SVG}<span>${coinWord(n)} for Mini City when a friend joins.</span></p>`);
+        }, () => {});
+      }
       shareBtn.addEventListener('click', async () => {
-        const result = await shareOrCopy({ title: 'Tria', text: 'Join me on Tria', url: 'https://triaonline.com' });
+        const result = await shareOrCopy(invitePayload(inv));
         if (result === 'cancelled') return;
         // The receipt, and then the word back.
         const label = shareBtn.querySelector('span');
@@ -30988,6 +31004,7 @@
     // One song a week: the new one is out, so the old one comes down. Quiet
     // and best effort; a refusal leaves two up until the next try.
     if (replacing && replacing.id !== res.post.id) Store.deletePost(replacing.id).catch(() => {});
+    sayCoins(res.post);
     justPostedId = String(res.post.id);   // feed will sparkle this card in on arrival
     pubType = 'note';           // next compose opens as a plain Note until something's attached
     composingMoment = false;
@@ -31065,7 +31082,7 @@
     // The quote lands at the top of the home feed and sparkles in like any other
     // post — which is the whole reason this ends the same way createPost's path
     // does rather than just navigating.
-    if (res.post) justPostedId = String(res.post.id);
+    if (res.post) { justPostedId = String(res.post.id); sayCoins(res.post); }
     pubType = 'note';
     go('#/');
   }
@@ -34795,7 +34812,8 @@
     let kept = false;
     try { kept = !!localStorage.getItem(`triacity.home.${meU ? meU.id : 'local'}`); } catch { /* private */ }
     const later = setTimeout(() => send(null), kept ? 0 : 1000);
-    asked.homes.then((homes) => {
+    // (done when the account's home is in, which is when the coins may follow)
+    return asked.homes.then((homes) => {
       clearTimeout(later);
       if (!sent) send(homes);
       else if (homes) {
@@ -34804,6 +34822,360 @@
       }
     }, () => { clearTimeout(later); send(null); });
   }
+  /* ── MINI CITY'S COINS, AND BRINGING SOMEBODY IN (Zoe, 2027-01-01) ──────────
+     "we need a point or coin system built into mini city to earn kin and mini
+     extras, outfits, etc and especially apartment customization ... and
+     espeically espeacially sharing tria with a friend". The city holds the
+     purse, the prices and the coins on its street; THIS is the way to earn
+     them, a sheet over the city (`{cd: coins}`), and the invite it leads with.
+     docs/mini-city.md has the whole of it.
+
+     THE BALANCE IS SHOWN IN MINI CITY AND NOWHERE ELSE: no number on a tab, on
+     a profile or on a push, so the no-count rule stands. Nobody can see what
+     anybody has. Coins are never sold, and nothing runs out.
+
+     THE RATES ARE THE DATABASE'S (my_coins().pay, supabase/coins.sql's
+     coin_pay), read and never written here. A way that is done for today has a
+     tick where its coins were, and no tally. */
+  const COIN_SVG = '<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.2" fill="#8a5a14"/><circle cx="10" cy="10" r="8" fill="#f2c230"/><path d="M3.4 8.6A6.8 6.8 0 0 1 10 3.2" fill="none" stroke="#ffe99a" stroke-width="1.5" stroke-linecap="round"/><g fill="#8a5a14"><circle cx="10" cy="7.2" r="1.9"/><circle cx="7" cy="12.2" r="1.9"/><circle cx="13" cy="12.2" r="1.9"/></g></svg>';
+  const COIN_DONE = '<svg class="coin-done" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.6l4.6 4.6L19 7.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const coinWord = (n) => `${n} coin${n === 1 ? '' : 's'}`;
+  // kind, its words, the line under them, and where a tap goes. `%` is how many a day pay
+  const COIN_WAYS = [
+    ['On Tria', [
+      ['post', 'Share a post', 'Up to % a day', () => go('#/publish')],
+      ['daily', 'Answer the daily', 'On top of the post', () => openDailySheet()],
+      ['friend', 'Make a new friend', 'You both get them', () => go('#/discover')],
+      ['comment', 'Comment on someone’s post', 'Up to % a day', () => go('#/')],
+      ['join', 'Vote in a poll, answer a plan', 'Up to % a day', () => go('#/discover')],
+      ['message', 'Message a friend', 'Up to % chats a day', () => go('#/chats')],
+      ['open', 'Open Tria', 'Once a day'],
+      ['run', 'Play CyberDefense', 'Once a day', () => goKept('#/games/cyberdefense')],
+    ]],
+    ['In Mini City', [
+      ['animal', 'Spot an animal', 'Each one, the first time you tap it'],
+      ['place', 'Walk somewhere new', 'Each part of the city, the first time'],
+      ['street', 'Pick coins up off the street', '% a day, new ones in the morning'],
+    ]],
+  ];
+  const COUNTED = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  // a row of the ledger in words
+  function coinSaid(r) {
+    const u = Store.users().find(x => String(x.id) === String(r.ref));
+    const who = u ? u.name || '@' + u.username : 'A friend';
+    return {
+      invite: `${who} joined with your invite`, invite_post: `${who} shared a first post`, joined: `${who} invited you`,
+      friend: `You and ${u ? who : 'somebody'} are friends`, start: 'To get you going', post: 'Something you shared', daily: 'The daily',
+      comment: 'A comment', join: 'Joining in', message: 'A message', open: 'Opening Tria', run: 'CyberDefense',
+      place: 'Somewhere new in the city', animal: 'An animal you spotted',
+    }[r.kind] || 'Coins';
+  }
+  /* YOUR INVITE: your code (add-invites.sql), made the first time it's asked
+     for and kept for the session, and the link that holds it. Joining with it
+     makes the two of you friends at once, so IT ONLY LEAVES THROUGH THE SHARE
+     SHEET OR A CODE HELD UP IN PERSON, never onto a page or a post. */
+  let inviteKept = null;   // { who, code }
+  async function myInviteLink() {
+    const who = Store.session();
+    if (!who) return null;
+    if (!inviteKept || inviteKept.who !== who) {
+      const code = await Store.myInvite().catch(() => null);
+      if (!code) return null;
+      inviteKept = { who, code };
+    }
+    return { code: inviteKept.code, url: linkBase() + 'i/' + inviteKept.code };
+  }
+  const invitePayload = (inv) => ({ title: 'Tria', text: 'Join me on Tria', url: inv ? inv.url : 'https://triaonline.com' });
+
+  // `c` is the purse as the city last had it, `closed` runs as the sheet goes
+  function openCoinsSheet(c, closed) {
+    const me = Store.currentUser();
+    if (!c || !me || sheetOpen) return;
+    const pay = (k) => (c.pay && c.pay[k] && +c.pay[k][0]) || 0;
+    const most = (k) => (c.pay && c.pay[k] && c.pay[k][1]) || 0;
+    const wayHtml = ([k, name, line, run]) => {
+      if (!pay(k)) return '';
+      const done = most(k) && ((c.done || {})[k] || 0) >= most(k);
+      const under = done ? 'Done for today' : line.replace('%', COUNTED[most(k)] || most(k));
+      const inner =
+        `<span class="coin-way-words"><b>${name}</b><small>${under[0].toUpperCase() + under.slice(1)}</small></span>` +
+        `<span class="coin-way-pay">${done ? COIN_DONE : COIN_SVG + `<span>${pay(k)}</span>` + `<span class="visually-hidden"> coins</span>`}</span>`;
+      return run ? `<li><button type="button" class="coin-way" data-way="${k}">${inner}</button></li>`
+        : `<li><div class="coin-way">${inner}</div></li>`;
+    };
+    const lately = (c.lately || []).slice(0, 5);
+    // a code is for somebody new (the database asks too)
+    const fresh = Date.now() - (Date.parse(me.joined) || 0) < 14 * DAY_MS && !(c.lately || []).some(r => r.kind === 'joined');
+    openSheet({
+      title: 'Coins',
+      scrimClass: 'sheet-scrim--coins',
+      onClose: closed,
+      head:
+        `<div class="coins">` +
+          `<p class="coins-have">${COIN_SVG}<b>${c.balance}</b><span class="visually-hidden"> coins</span></p>` +
+          `<p class="coins-lede">For your home, your Mini and your Kin.</p>` +
+          `<section class="coins-invite" aria-labelledby="coins-invite-head">` +
+            `<h2 id="coins-invite-head">Bring a friend to Tria</h2>` +
+            `<p>${COIN_SVG}<b>${pay('invite')}</b> when they join with your link, and <b>${pay('invite_post')}</b> more with their first post. They get <b>${pay('joined')}</b> too.</p>` +
+            `<button type="button" class="coins-share publish-fill">Share your invite</button>` +
+            `<button type="button" class="coins-show pill-quiet">Show a QR code</button>` +
+            `<p class="coins-code" hidden>Or they can type <b></b> when they sign up.</p>` +
+          `</section>` +
+          (fresh ? `<button type="button" class="coins-typed pill-quiet">Have a friend’s code?</button>` : '') +
+          COIN_WAYS.map(([head, ways]) =>
+            `<h2 class="coins-head">${head}</h2><ul class="coins-ways">${ways.map(wayHtml).join('')}</ul>`).join('') +
+          (lately.length ? `<h2 class="coins-head">Lately</h2><ul class="coins-ways coins-lately">` + lately.map(r =>
+            `<li><div class="coin-way"><span class="coin-way-words"><span>${esc(coinSaid(r))}</span><small>${esc(niceAgo(r.at))}</small></span>` +
+              `<span class="coin-way-pay">${COIN_SVG}<span>${+r.amount || 0}</span><span class="visually-hidden"> coins</span></span></div></li>`).join('') + `</ul>` : '') +
+        `</div>`,
+      wire: (scrim, close) => {
+        const shareBtn = scrim.querySelector('.coins-share');
+        const code = scrim.querySelector('.coins-code');
+        const asked = myInviteLink().then((inv) => {
+          if (inv) { code.querySelector('b').textContent = inv.code; code.hidden = false; }
+          return inv;
+        });
+        const missed = () => toast('Couldn’t make your link, try again.');
+        let back = 0;
+        shareBtn.addEventListener('click', async () => {
+          if (shareBtn.disabled) return;
+          shareBtn.disabled = true;
+          try {
+            const inv = (await asked) || (await myInviteLink());
+            if (!inv) { missed(); return; }
+            const how = await shareOrCopy(invitePayload(inv));
+            if (how === 'cancelled') return;
+            shareBtn.textContent = how === 'copied' ? 'Link copied' : 'Shared';
+            clearTimeout(back);
+            back = setTimeout(() => { shareBtn.textContent = 'Share your invite'; }, 1600);
+          } catch { missed(); } finally { shareBtn.disabled = false; }
+        });
+        scrim.querySelector('.coins-show').addEventListener('click', async () => {
+          const inv = (await asked) || (await myInviteLink());
+          if (!inv) { missed(); return; }
+          close(() => qrShareSheet({
+            title: 'Your invite', label: 'QR code for your invite to Tria', name: 'Scan to join Tria', handle: inv.code, url: inv.url,
+            payload: invitePayload(inv),
+          }));
+        });
+        scrim.querySelector('.coins-typed')?.addEventListener('click', () => close(() => openCodeSheet(closed)));
+        scrim.querySelectorAll('.coin-way[data-way]').forEach((b) => b.addEventListener('click', () => {
+          const way = COIN_WAYS.flatMap(g => g[1]).find(w => w[0] === b.dataset.way);
+          close(() => way[3]());
+        }));
+        scrim.querySelector('.sheet-items').scrollTop = 0;
+      },
+    });
+  }
+
+  // A friend's code, typed from inside a new account: the suggest sheet's shape.
+  function openCodeSheet(closed) {
+    let unlift = () => {};
+    openSheet({
+      title: 'A friend’s code',
+      scrimClass: 'sheet-scrim--suggest',
+      onClose: () => { unlift(); closed?.(); },
+      head:
+        `<form class="daily-suggest" novalidate>` +
+          `<p class="daily-suggest-lede" id="code-lede">You’ll be friends, and you both get coins.</p>` +
+          `<input type="text" class="daily-ask-field" maxlength="80" placeholder="ada-4k2" aria-label="A friend’s code" aria-describedby="code-lede" ` +
+            `autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done">` +
+          `<p class="composer-error daily-ask-error" role="alert"></p>` +
+          `<button type="submit" class="daily-answer publish-fill">Add them</button>` +
+        `</form>`,
+      wire: (scrim, close) => {
+        const form = scrim.querySelector('form'), field = form.querySelector('input');
+        const btn = form.querySelector('.daily-answer'), errEl = form.querySelector('.daily-ask-error');
+        const refuse = (msg) => { errEl.textContent = msg; hapticEvent('ERROR'); };
+        const vv = window.visualViewport;
+        const lift = () => scrim.style.setProperty('--suggest-lift', Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px');
+        if (vv) {
+          vv.addEventListener('resize', lift);
+          vv.addEventListener('scroll', lift);
+          unlift = () => { vv.removeEventListener('resize', lift); vv.removeEventListener('scroll', lift); };
+        }
+        field.addEventListener('input', () => { errEl.textContent = ''; });
+        form.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          if (btn.disabled) return;
+          btn.disabled = true;
+          btn.textContent = 'Adding…';
+          const res = await takeInvite(field.value).catch(() => null);
+          btn.disabled = false;
+          btn.textContent = 'Add them';
+          if (!res || !res.ok) { refuse((res && res.error) || 'Couldn’t reach Tria, try again.'); return; }
+          hapticTwinkle();
+          toast(res.said);
+          if (form.isConnected) close();
+        });
+        field.focus({ preventScroll: true });
+      },
+    });
+  }
+  /* Somebody's code, used from inside an account: whoever it is, friends at
+     once. An account is only ever invited by one person, so a second code is an
+     ordinary friend request, and so is one from somebody you turned down before
+     (redeem_invite's own rule). { ok, said } or { ok: false, error } */
+  async function takeInvite(text) {
+    const code = Store.inviteCodeOf(text);
+    if (!code) return { ok: false, error: 'That doesn’t look like a code. They look like ada-4k2.' };
+    const who = await Store.resolveInvite(code);
+    if (who === null) return { ok: false, error: 'Couldn’t reach Tria, try again.' };
+    if (!who) return { ok: false, error: 'We don’t know that code. Ask them for a new one.' };
+    const name = who.name || '@' + who.username;
+    if (who.username === Store.session()) return { ok: false, error: 'That one’s yours. Send it to a friend.' };
+    if (Store.isFriend(who.username)) return { ok: true, who, said: `You and ${name} are friends already.` };
+    const used = await Store.redeemInvite(code);
+    if (!used.ok) return used;
+    if (Store.isFriend(who.username)) return { ok: true, who, said: `You and ${name} are friends.` };
+    const asked = await Store.addFriend(who.username);
+    if (asked && asked.ok === false) return { ok: false, error: asked.error || 'Couldn’t add them, try again.' };
+    return { ok: true, who, said: `Asked ${name} to be friends.` };
+  }
+
+  /* THE INVITE PAGE, #/i/<code> (triaonline.com/i/<code>). Signed out on the web
+     it is the warm one: whose it is, and the way in, the code held for the signup
+     (Store.holdInvite) and said out loud, since installing the app from the store
+     drops the link. Signed in it is one tap to be friends. In the app with nobody
+     signed in there is no page, route() goes straight to the form, which says
+     whose invite it holds (inviteFieldHtml). */
+  function renderInvite(raw) {
+    const code = Store.inviteCodeOf(raw);
+    const guest = !Store.isAuthed();
+    if (guest) Store.holdInvite(code, 'link'); else Store.dropInvite();
+    mountToolbar({ leading: toolbarBackEl(guest ? '#/discover' : '#/', guest ? 'Discover' : 'My Circle'), title: 'Invite' });
+    view.innerHTML = `<section class="view about guest-pitch invite-page"><div class="about-body" aria-busy="true"></div></section>`;
+    const body = view.querySelector('.about-body');
+    const guestActs =
+      `<div class="guest-acts">` +
+        `<a class="auth-submit publish-fill guest-join" href="#/join">Create an account</a>` +
+        `<div class="guest-pair">` +
+          `<a class="pill-quiet guest-alt" href="#/signin">Log in</a>` +
+          `<a class="pill-quiet guest-alt" href="${APP_STORE_URL}" target="_blank" rel="noopener">Get the iPhone app</a>` +
+        `</div>` +
+      `</div>`;
+    const show = (face, head, lede, acts) => {
+      body.removeAttribute('aria-busy');
+      body.innerHTML = face + `<h1 class="invite-head">${head}</h1><p class="about-lede">${lede}</p>` + acts;
+    };
+    const one = (label, href) => `<div class="guest-acts"><a class="auth-submit publish-fill guest-join" href="${href}">${label}</a></div>`;
+    (async () => {
+      const who = await Store.resolveInvite(code).catch(() => null);
+      if (!body.isConnected) return;
+      if (who === null) {
+        show('', 'Couldn’t reach Tria', 'Check your connection and try again.',
+          `<div class="guest-acts"><button type="button" class="auth-submit publish-fill">Try again</button></div>`);
+        body.querySelector('button').addEventListener('click', () => renderInvite(raw));
+        return;
+      }
+      if (!who) {
+        Store.dropInvite();
+        show('', 'This invite has run out', 'Ask your friend for a new one. ' + (guest ? 'You can still join without it.' : ''), guest ? guestActs : one('Go to My Circle', '#/'));
+        return;
+      }
+      const name = esc(who.name || '@' + who.username), page = '#/u/' + encodeURIComponent(who.username);
+      const face =
+        `<div class="invite-face" aria-hidden="true">` +
+          (who.avatar ? `<img src="${esc(sizedSrc(who.avatar, 130))}" alt="" decoding="async">` : `<span>${esc(initialOf(who.name || who.username))}</span>`) +
+        `</div>`;
+      if (guest) {
+        show(face, `${name} invited you to Tria`, `No algorithm, ad-free social. Join and you and ${name} are friends from the start.`,
+          guestActs + `<p class="invite-code">In the app, type <b>${esc(code)}</b> as you sign up.</p>`);
+        return;
+      }
+      if (who.username === Store.session()) {
+        show(face, 'This is your invite', 'Send it to a friend. When they join with it, you’re friends from the start.',
+          `<div class="guest-acts"><button type="button" class="auth-submit publish-fill">Share your invite</button></div>`);
+        body.querySelector('button').addEventListener('click', () => handOver(invitePayload({ code, url: linkBase() + 'i/' + code })));
+        return;
+      }
+      if (Store.isFriend(who.username)) {
+        show(face, `You and ${name} are friends`, 'Nothing left to do here.', one('See their profile', page));
+        return;
+      }
+      show(face, `${name} invited you`, 'Be friends, and you’ll see what they share with theirs.',
+        `<div class="guest-acts"><button type="button" class="auth-submit publish-fill">Add ${name}</button></div>` +
+        `<p class="auth-error" role="alert"></p>`);
+      const btn = body.querySelector('button'), errEl = body.querySelector('.auth-error');
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        const res = await takeInvite(code).catch(() => null);
+        btn.disabled = false;
+        if (!res || !res.ok) { errEl.textContent = (res && res.error) || 'Couldn’t reach Tria, try again.'; return; }
+        hapticTwinkle();
+        toast(res.said);
+        if (body.isConnected) replaceHash(page);
+      });
+    })();
+  }
+
+  /* AN INVITE CODE ON THE FORM, for the two screens an account is made on. Asked
+     for in one quiet line, open and filled in when a link brought them here. It
+     says whose it is as it is typed. What's typed is held as a link's is, so
+     Continue with Apple or Google carries it too. */
+  function inviteFieldHtml() {
+    const held = Store.heldInvite();
+    return `<div class="auth-invite">` +
+        (held ? '' : `<button type="button" class="auth-invite-ask">Have an invite code?</button>`) +
+        `<div class="field"${held ? '' : ' hidden'}>` +
+          `<label for="f-invite">Invite code</label>` +
+          `<input id="f-invite" type="text" maxlength="80" autocomplete="off" autocapitalize="none" autocorrect="off" ` +
+            `spellcheck="false" placeholder="ada-4k2" aria-describedby="invite-hint" value="${held ? esc(held.code) : ''}">` +
+          `<p class="field-hint" id="invite-hint" role="status"></p>` +
+        `</div>` +
+      `</div>`;
+  }
+  function wireInviteField() {
+    const box = document.querySelector('.auth-invite');
+    if (!box) return;
+    const field = box.querySelector('.field'), input = box.querySelector('input'), hint = box.querySelector('.field-hint');
+    const ask = box.querySelector('.auth-invite-ask');
+    let seq = 0, timer = 0;
+    const check = (wait) => {
+      clearTimeout(timer);
+      const mine = ++seq, typed = input.value.trim(), code = Store.inviteCodeOf(typed);
+      hint.textContent = typed ? '' : 'From a friend on Tria.';
+      if (!code) { Store.dropInvite(); return; }
+      if (Store.heldInvite()?.code !== code) Store.holdInvite(code, 'code');
+      timer = setTimeout(async () => {
+        const who = await Store.resolveInvite(code).catch(() => null);
+        if (mine !== seq) return;
+        hint.textContent = who ? `${who.name || '@' + who.username} invited you. You’ll be friends from the start.`
+          : who === false ? 'We don’t know that code. You can still join without it.' : '';
+      }, wait);
+    };
+    ask?.addEventListener('click', () => { ask.remove(); field.hidden = false; input.focus(); check(0); });
+    input.addEventListener('input', () => check(400));
+    if (!field.hidden) check(0);
+  }
+
+  /* WHAT A POST CAME TO, one quiet line once it's out, and nothing at all past
+     the day's three. The coins are given by the database as the post lands, so
+     this only reads what it did. */
+  function sayCoins(post) {
+    if (!post || !Store.isAuthed()) return;
+    setTimeout(async () => {
+      const c = await Store.coins().catch(() => null);
+      const row = c && (c.lately || []).find(r => r.kind === 'post' && String(r.ref) === String(post.id));
+      if (!row) return;
+      const daily = (c.lately || []).find(r => r.kind === 'daily' && r.id > row.id && (post.tags || []).includes(r.ref));
+      toast(`${coinWord(row.amount + (daily ? daily.amount : 0))} for Mini City.`);
+    }, 900);
+  }
+  /* SOMEBODY JOINED WITH YOUR INVITE, said once, the next time you're in the
+     city, in the city's own line (`news`; a toast of Tria's landed on the pad).
+     What was said last is kept on this phone by the ledger's own number. */
+  function coinNews(c) {
+    const me = Store.currentUser();
+    if (!me) return undefined;
+    const key = 'tria:coin-news:' + me.id, rows = (c.lately || []);
+    let last = null;
+    try { last = localStorage.getItem(key); if (rows.length) localStorage.setItem(key, String(rows[0].id)); } catch { return undefined; }
+    if (last === null) return undefined;
+    const news = rows.filter(r => (r.kind === 'invite' || r.kind === 'invite_post') && r.id > +last);
+    return news.length ? `${coinSaid(news[0])}. ${coinWord(news.reduce((n, r) => n + r.amount, 0))} for you.` : undefined;
+  }
+
   function renderGame(slug) {
     const g = gameOf(slug);
     if (!g || !g.live) { replaceHash('#/'); return; }
@@ -34818,12 +35190,48 @@
       if (navTrail[1]) history.back(); else go('#/');
     };
     const post = (m) => { try { frame?.contentWindow?.postMessage(m, location.origin); } catch { /* the frame is going */ } };
+    // the city's purse, my_coins()'s last answer. Without coins.sql there is none, and the city is told so: all of it free
+    let purse = null, pursed = 0;
+    async function freshCoins() {
+      pursed = Date.now();
+      const c = await Store.coins().catch(() => null);
+      if (c) { purse = c; post({ tria: 'coins', coins: c, news: coinNews(c) }); }
+      else if (!Store.coinsReady()) post({ tria: 'coins', coins: null });
+    }
+    // back from the share sheet, or from hours away: a friend may have joined, and it may be a new day
+    const wokeUp = () => { if (!document.hidden && Date.now() - pursed > 60e3) freshCoins(); };
+    if (g.city) document.addEventListener('visibilitychange', wokeUp);
     function onFrame(e) {
       if (!frame || e.source !== frame.contentWindow || e.origin !== location.origin) return;
       const m = e.data;
       if (!m || typeof m !== 'object') return;
       if (m.cd === 'ready' && g.city) {
-        cityInit(post);
+        // the coins after the homes, so what was in yours before there were any is kept (coinKeep)
+        cityInit(post).then(freshCoins);
+      } else if (m.cd === 'coins' && g.city) {
+        // the purse: the ways to earn, over the city. What was earned or spent meanwhile is read as it goes
+        openCoinsSheet(purse, freshCoins);
+      } else if (m.cd === 'buy' && g.city) {
+        // a maker's Done, or Take it home: answered whatever happens, since the button waits on it
+        const things = (Array.isArray(m.things) ? m.things : []).filter(x => x && typeof x.k === 'string' && Number.isFinite(x.c))
+          .map(x => ({ k: x.k, c: Math.round(x.c) }));
+        Store.buyWithCoins(things).catch(() => null).then((r) => {
+          if (r && purse && Number.isFinite(r.balance)) purse = { ...purse, balance: r.balance, have: Array.isArray(r.have) ? r.have : purse.have };
+          post({ tria: 'bought', id: m.id, ok: !!(r && r.ok), short: (r && r.short) || 0, coins: purse || undefined });
+        });
+      } else if (m.cd === 'earn' && g.city) {
+        // somewhere new, an animal, a coin off the street: the database says what it was worth, nought the second time
+        const kept = { place: 'been', animal: 'found', street: 'street' }[m.kind];
+        if (!kept || typeof m.ref !== 'string') return;
+        Store.cityCoins(m.kind, m.ref).catch(() => null).then((r) => {
+          if (!r || !purse) return;
+          purse = { ...purse, balance: r.balance, [kept]: [...(purse[kept] || []), m.ref] };
+          post({ tria: 'coins', coins: purse, got: r.got, kind: m.kind, ref: m.ref });
+        });
+      } else if (m.cd === 'keep' && g.city) {
+        // everything in your home from before there were coins is yours
+        Store.keepWithCoins((Array.isArray(m.keys) ? m.keys : []).filter(k => typeof k === 'string')).catch(() => null)
+          .then((c) => { if (c) { purse = c; post({ tria: 'coins', coins: purse }); } });
       } else if (m.cd === 'where' && g.city) {
         cityWhere(!!m.ask).then((w) => post({ tria: 'where', ask: !!m.ask, ...w }));
       } else if (m.cd === 'home' && g.city) {
@@ -34872,7 +35280,8 @@
         // Say hi: their profile and your DM in a sheet over the city (openNeighbourSheet)
         // (as it closes the city is told, so they wave goodbye: {tria: bye})
         // `hi` is their Mini waving, a strip of frames (the city's hiStrip)
-        if (m.act === 'hi') openNeighbourSheet(who, m.hi, () => post({ tria: 'bye', username: who }));
+        // (and a message or a comment left in there may have come to something)
+        if (m.act === 'hi') openNeighbourSheet(who, m.hi, () => { post({ tria: 'bye', username: who }); freshCoins(); });
         else if (m.act === 'message' && canMessage(who)) messageUser(who);
         else go('#/u/' + encodeURIComponent(who));
       } else if (m.cd === 'mini' && g.city) {
@@ -34951,6 +35360,7 @@
       gameAt = '';
       unmount();
       window.removeEventListener('message', onFrame);
+      document.removeEventListener('visibilitychange', wokeUp);
       document.body.classList.remove('game-live');
     };
   }
@@ -34985,6 +35395,7 @@
       return renderPost(decodeURIComponent(path.slice(4)), pane);
     }
     if (path.startsWith('#/u/')) return renderUser(decodeURIComponent(path.slice(4)));
+    if (path.startsWith('#/i/')) return renderInvite(path.slice(4));
     if (path.startsWith('#/daily/')) return renderDaily(decodeURIComponent(path.slice(8)));
     // A circle reads signed out as far as its door: the name, the about, and a
     // way to join Tria. Its posts are for members, and a guest is not one.
@@ -35151,6 +35562,7 @@
     if (!Store.isAuthed() && (nativeShell() || Store.isRecovering()
                               || Store.pendingProfile() || GUEST_GATE.has(gatePath))) {
       document.body.classList.add('gate');
+      if (gatePath.startsWith('#/i/')) Store.holdInvite(gatePath.slice(4), 'link');
       NativeChrome.forgetPages();
       // The signed-out front door is the ACCOUNT FORM, in every shell. It used to
       // be an install-first welcome ("add Tria to your home screen, then sign in
@@ -35192,6 +35604,9 @@
         if (gatePath === '#/confirmed') return renderConfirmed();
         if (gatePath === '#/join') return renderAuth('signup');
         if (gatePath === '#/signin') return renderAuth('login');
+        // A friend's link in the app with nobody signed in: the form, which
+        // says whose invite it is (the web has a page for it, renderInvite).
+        if (gatePath.startsWith('#/i/')) return renderAuth('signup');
         return renderAuth(authMode);
       }, () => restoreScroll(arriving));
       return;
@@ -35212,6 +35627,10 @@
       replaceHash('#/welcome');
       return;
     }
+    // A friend's invite followed before signing in to an account that was there
+    // already: its page, the once, which adds them (renderInvite lets go of it).
+    const invited = path === '#/' && Store.heldInvite();
+    if (invited) { replaceHash('#/i/' + invited.code); return; }
     // A copied post link USED to carry ?p=<id> onto the author's profile, and
     // links minted before 1.3 are still out there in messages and inboxes — so
     // the query is now a redirect to the post's own page rather than a spotlight.
@@ -35305,6 +35724,8 @@
         renderUser(decodeURIComponent(path.slice(4)));
         return;
       }
+      // A friend's invite, #/i/<code>: be friends, in one tap.
+      if (path.startsWith('#/i/')) { renderInvite(path.slice(4)); return; }
       // A single post lives at #/p/<id>. Like a profile and a daily it highlights
       // no nav tab: it is somewhere you went, not one of the four places you live.
       // ?edit=1 is the same post in its editor — a mode of this page rather than
