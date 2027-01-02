@@ -1,5 +1,32 @@
 # Kin, your Mini's companion
 
+## The Cuttlefish, the Squid and the Trilobite (2027-01-01)
+
+Zoe: "add trilobites and cuddlefish and squid kin". Two species in Aquatic beside the Octopus, and a breed of the Marine,
+where the other animals older than the dinosaurs are. 73 species.
+
+- **The Cuttlefish** (`kinCuttle`, `rad` 16 and 15): side on, a broad mantle over a frill in the second colour with a wave
+  running down it, a big dark eye, a beard of short arms, the top pair held up. Glad, bands of the second colour run along its
+  back whatever its pattern. Common and Flamboyant (`flam`: stubbier, soft horns, bright arm tips). Its line is "Call it
+  a cuddlefish. It doesn't mind." and Find an animal knows it by that word (`aka` on a species).
+- **The Squid** (`kinSquid`): upright and facing you, its fins at the top, four of its arms with air between them (six ran together
+  into a beard), two long ones ending in a paddle. It jets: the mantle squeezes as the arms draw in. Reef (`rad` 15), Bobtail (13,
+  `bob`: round, ear fins, no long arms) and Giant (19, `giant`).
+- Both are lit by `kinLit` and swim in eight (`KIN_BEATS`), and draw their own markings (`KIN_CEPH`), set on the body,
+  never noise. Their eyes are kinds of their own (`cuttle`, `orb`). An iris along the foot of a squid's eye read as tears: keep it inside the dark.
+- **The Trilobite** (`dinoTrilo`, `fx` `trilo`): a solid, seen from well over it (`dinoRoll` 0.98) or its bands don't show. A half
+  moon of a head with a spine off each cheek, seven jointed bands, a tail shield, legs that ripple, two feelers, the
+  Anomalocaris's glossy eyes. The middle lobe is the second colour, called that in the maker.
+- **Asleep it rolls up in a ball**, as a real one did. Its body is a chain of bands on a line that bends (`link`), so the ball is the
+  same drawing with every band turned half a radian.
+- Its patterns are its own (`pats`): Bands, Border, Spots, Solid. Stripes broke up between the bands and Belly never showed.
+- **`room` on a form** is how much further off it settles than its size asks. `kinCover` lets up to a third of a Kin stand
+  behind its Mini, and on a long one looking at its Mini that third was its face.
+
+Checked headless in WebKit: 12,825 drawings of the six breeds (every pattern, wear, eye and stroke), none threw, none cut off,
+and 5,192 of every other Kin the same pixel for pixel. In the city and the maker too. About 2 ms a drawing on a Mac, a
+trilobite's first stroke about 50, not timed on a phone.
+
 ## On the floor at home (2027-01-01)
 
 Zoe: "kin can walk/sleep etc higher up in apartments than they should, causes for weirdness visually when theyre playing
@@ -579,7 +606,7 @@ eleven species are five now, each animal a breed of its group, as the big cats a
 - **Sauropod**: Brachiosaurus, Diplodocus, Amargasaurus, Patagotitan
 - **Ornithischian**: Triceratops, Stegosaurus, Ankylosaurus, Maiasaura, Parasaurolophus, Pachycephalosaurus
 - **Pterosaur**: Pteranodon, Tupandactylus, Quetzalcoatlus, Tropeognathus
-- **Marine**: Ammonite, Mosasaurus, Plesiosaurus, Anomalocaris
+- **Marine**: Ammonite, Mosasaurus, Plesiosaurus, Anomalocaris, Trilobite
 
 A new animal is a form in its group. A form's `plan` and `flav` are its own where the
 group's differ (the Archaeopteryx flies to catch up, the Maiasaura wears what a biped does).
