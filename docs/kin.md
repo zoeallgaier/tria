@@ -743,7 +743,8 @@ treat next to the icons".
   "@sam's Kin" or "Your Kin" (`kinWhose`), and Treat (a bone) and Play (a ball), icon and word. No breed,
   line or status (the maker has them). Edit is gone: My Kin in the bar opens the maker.
 - **Anyone may treat and play with anyone's Kin.** The card stays up while you do; the
-  neighbour waits with theirs (`kinHold`); a treat flies from YOUR hand. The action
+  neighbour waits with theirs (`kinHold`); a treat flies from YOUR hand, in Mini Heights too since 2027-01-01, where you go
+  in to give it (`kinDo`, mini-city.md's Going in). The action
   button says Treat. It is only on your screen, nothing is sent.
 - **No stats.** Counted pats, treats and plays, with a table of their own, were built and
   taken out the same evening, never shipped (Zoe: "no sql or stats").
@@ -2015,7 +2016,7 @@ bubble, breathing). Now and then a stretch, a yawn, a scratch, a shake.
   does the zoomies, at most once a while so it never becomes a button to mash.
 - **Treat** (on your own Kin's card): your Mini kneels or reaches, a tiny treat
   is tossed and caught, a happy chew and crumbs. Every species has its own treat
-  drawn (a bone, a fish, seeds, a berry, a leaf). Unlimited, meaningless, a joy.
+  drawn (`TREAT_ART`, thirteen since 2027-01-01; a new species' is its `treat`, a dinosaur breed's a line in `TREAT_OF`). Unlimited, meaningless, a joy.
 - **Play** (the card's second button): fetch for `quad`, a hop and chase for
   `biped`, a loop through the air for `flutter` and `bird`.
 - **Chat** (its bubble): now and then it says something in its own glyph

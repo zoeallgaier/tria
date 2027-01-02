@@ -4,6 +4,37 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## Going in: a hi and a treat in someone else's home (2027-01-01)
+
+Zoe: "I want mini heights microanimations for going into others apt for giving treats and saying hi etc". Until then you
+never left the lift: a hi was a wave through its doors, and their Kin's treat came out of its own person's hand. Now your
+Mini goes in (`IN.call`, `callOn`, `stepCall`): the doors part, you walk in, you do what you came for, you wave and go back.
+
+- **Saying hi** (`sayHiHome`): they come a few steps to meet you (`aimCall`) and the two of you share a hello, one of
+  `HELLOS`, never the last one again: a high five, a laugh, a little dance, a heart. Then Tria's sheet rises under your
+  feet and you go on talking over it, in turns (`stepTalk`), until it closes (`{tria: bye}`), and you both wave.
+- **The two of you stay in sight over the sheet** (`visit`'s second argument, `sheetTop`, `IN.over`): their floor comes to
+  rest just above it, past the foot of the tower if it must for the lowest homes. **`sheetTop` knows the sheet's height,
+  74% or 680, kept equal by hand with `.sheet-scrim--neighbour .sheet` in app.css**, whose wash is a light 13% so they show.
+- **Their Kin** (`kinDo`): a tap and it runs to you and you pat it, once it is in reach (`+pat`); Treat, you carry its own treat in and
+  toss it; Play, you throw a ball (`throwBall`), it does its laps with it and gives it back. It minds you while you are
+  there (`leadOf`) and you stay while its card is up. A big Kin stays by its person, and you stand at its nose.
+- **Lights off, you tiptoe**: only the Kin wakes, and you and it are lifted a little over the dusk
+  (`overDusk`) so you can be seen.
+- **It never holds you up.** A second tap on the way in is the sheet at once. A drag on the tower, or the lift sent for
+  from another floor, calls it off: you hurry back and the lift waits about a third of a second. Your own Kin, asked for
+  from someone else's floor, takes you home first (`goDo`, `IN.later`). Another home goes straight on to it (`next`).
+- **Reduce Motion, or no Mini of your own: as it was**, the sheet or the card at once and nobody goes in.
+- Nothing is sent but the hi that always was. They don't see that you came by.
+
+**A treat is their own** (`TREAT_ART`, thirteen, `treatOf`, `TREAT_OF` for the dinosaurs by breed), held up in your hand,
+caught at the mouth (`kinMouth`, and off the snout for a dinosaur, `noseOf`), its crumbs its colour. The street's treat is
+the same one. **A Mini's new moves** are fields of its `act`: `hold`, `five`, `bop`, `pat`, and `hopOf` is how high it is
+off the ground, its shadow left on the floor (`drawMiniAt`'s `up`).
+
+Checked headless in WebKit on a phone, a small phone and an iPad, every way in and out above driven, with Kin from a
+Hamster to a Sauropod, and the hi and the street's treat in Chromium too. How it feels under a thumb, with the real sheet over it, only a phone can say.
+
 ## Music, play and hobbies, for people 20 to 50 (2027-01-01)
 
 Zoe: "now add more for hobbies and play etc. polish existing things. lets make sure everything (though varied) is cohesive",
@@ -275,7 +306,7 @@ marks, built, and taken out the same day ("no balcony"): don't bring it back.
   lobby still, and after a profile or a chat it is where you were (below).
 - **The lift** (`IN.car`) follows the view and stops at the nearest landing. You ride in it
   and step out at your own home. Stop where someone is up and you wave, and they wave back,
-  once a stop.
+  once a stop. Ask for them or their Kin and you go in (Going in, at the top).
 - **A quick swipe on the lift is home or out** (Zoe, the same day: "make the swipe up on the
   elevator lead into the apartment and outside easier"; `liftLands`, `SWIPE`, `SWIPE_MS`), by
   its way alone, never how far it got: **up is your own home**, or from there the next one
@@ -286,7 +317,7 @@ marks, built, and taken out the same day ("no balcony"): don't bring it back.
 - **A slow drag is any floor you like**: half a screen is the whole tower, the name you are
   passing beside it, a tick a landing, and always at least the next floor the way you went.
   Over the lobby the chip says Outside when letting go there leads out; only a drag down does.
-- **Taps**: a Mini says hi (the city's sheet, `{cd: person, act: hi}`), a Kin is petted,
+- **Taps**: a Mini and you go in and say hi (then the city's sheet, `{cd: person, act: hi}`), a Kin and you go in and pet it,
   elsewhere in a home is who lives there and your own is the Home maker, a landing calls the lift. The names on the
   slabs are real buttons for VoiceOver (`#plates`).
 - **The house in the bar** (`goMine`) goes home from anywhere, and once you are there
