@@ -10776,6 +10776,9 @@ html[data-chrome="native"] .sheet-scrim--thread .sheet-items {
    come up it gives its height back, down to the name, the handle and the
    stats. Their name is the way to their profile. */
 .sheet-scrim--neighbour .sheet { height: min(74dvh, 680px); }
+/* the city stays in the light over it: in Mini Heights the two of you go on talking just above the sheet
+   (2027-01-01, the game's `sheetTop` puts their floor there, and knows this height). A see-through's wash */
+.sheet-scrim--neighbour { background: color-mix(in srgb, #000 13%, transparent); }
 .nb-head {
   --nb-up: var(--kb-lift, 0px);
   position: relative; flex: 0 0 auto;

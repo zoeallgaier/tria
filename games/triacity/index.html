@@ -3617,8 +3617,9 @@ function miniPixels(m, pose = 'stand') {
   const reach = base === 'stretch' || base === 'dangle0' || base === 'dangle1';
   // THE WAVE'S FRAMES (2026-12-15): '+hi' the right arm up on any base (so a Mini can wave walking), '+sway' its
   // hand a pixel in and tipped (the wag, every other beat), '+lift' the hand up at the chin with the elbow out
-  // (a wave coming up or going down, and a talker's gesture). The base 'wave' is '+hi' on 'stand', as before
-  const sway = P.includes('sway'), lift = P.includes('lift');
+  // (a wave coming up or going down, and a talker's gesture). The base 'wave' is '+hi' on 'stand', as before.
+  // '+pat' (2027-01-01) the arm out and down with the hand flat, on a Kin's head; '+sway' lifts it off again
+  const sway = P.includes('sway'), lift = P.includes('lift'), pat = P.includes('pat');
   const wave = base === 'wave' || P.includes('hi') || reach, step = base === 'walk0' || base === 'dangle0' ? 0 : base === 'walk1' || base === 'dangle1' ? 1 : -1;
   const reachL = reach && !['Limb difference', 'Prosthetic arm'].includes(L.limb) && !['Cane', 'White cane', 'Crutches'].includes(L.mobility);
   const liftL = !chair && step === 0 ? 1 : 0, liftR = !chair && step === 1 ? 1 : 0;
@@ -3970,6 +3971,15 @@ function miniPixels(m, pose = 'stand') {
       region('cloth'); for (const [x, y] of arm) if (sleeveAt(x, y)) set(X(x), y, sleeveCol(x, y));
       region('skin'); for (const [x, y] of arm) if (!sleeveAt(x, y)) set(X(x), y, y === 21 && x > fx + 1 ? tone(skin, -0.1) : skin);
       for (let y = 11; y <= 13; y++) for (let x = Math.max(0, fx - 1); x <= fx + 1; x++) if (!(y === 11 && x === fx - 1)) set(X(x), y, y === 11 ? tone(skin, 0.06) : skin);
+      hands[side] = null;
+      continue;
+    }
+    if (side === 1 && pat) {
+      // out from the shoulder and down, the hand flat at the end of it (drawn as the left arm, mirrored)
+      const end = sway ? 22 : 24, out = (y) => Math.max(1, ax[0] - Math.round((y - 17) * (sway ? 0.8 : 0.58))), sl = L.long ? end - 1 : (L.top === 'Tank' || L.top === 'Cami') ? 16 : L.top === 'Baby tee' ? 18 : 19;
+      for (let y = 17; y <= end; y++) { region(y <= sl ? 'cloth' : 'skin'); for (let x = out(y); x <= out(y) + 1; x++) set(X(x), y, y <= sl ? sleeveCol(x, y) : skin); if (y > 17 && out(y) < out(y - 1)) set(X(out(y) + 2), y, y <= sl ? tone(sleeveCol(out(y), y), -0.12) : tone(skin, -0.1)); }
+      region('skin'); const hx = Math.max(0, out(end) - 2);
+      for (let y = end + 1; y <= end + 2; y++) for (let x = hx; x <= hx + 3; x++) if (!(y === end + 2 && x === hx + 3)) set(X(x), y, y === end + 2 ? tone(skin, -0.1) : skin);
       hands[side] = null;
       continue;
     }
@@ -6646,8 +6656,14 @@ function armOf(a) {
     const e = a.waveD - a.wave;
     return e < 0.12 || a.wave < 0.1 ? 'lift' : Math.floor(e * 6) % 2 ? 'hi+sway' : 'hi';
   }
+  if (a.hold) return 'lift';
+  if (a.five > 0) return 'hi';
+  if (a.pat > 0) return Math.floor(a.pat * 6.5) % 2 ? 'pat+sway' : 'pat';
+  if (a.bop > 0) return bopUp(a) ? 'hi' : 'lift';
   return a.gest > 0 && a.talking && !reduce ? 'lift' : '';
 }
+// a little dance on the spot, arm up and down and a hop on every other beat, `bopOff` a beat behind
+const bopUp = (a) => Math.floor(a.bop * 5.5 + (a.bopOff || 0)) % 2 === 1;
 // a bubble: its own length kept with it, so it pops in and out whatever that is; `after` holds it back a beat
 const emote = (a, kind, t = 2.4, after = 0) => { a.bubble = { kind, t, d: t, in: after }; };
 /* IDLE FIDGETS (after the Mii Plaza): a Mini that has stood a while now and then yawns, stretches both arms up,
@@ -6670,6 +6686,9 @@ function stepAct(a, dt, moving) {
   if (a.wave > 0) a.wave -= dt;
   if (a.laugh > 0) a.laugh -= dt;
   if (a.gest > 0) a.gest -= dt;
+  if (a.pat > 0) a.pat -= dt;
+  if (a.five > 0) a.five -= dt;
+  if (a.bop > 0) a.bop -= dt;
   if (a.backCd > 0) a.backCd -= dt;
   if (a.squash > 0) a.squash -= dt;
   if (a.shake > 0) a.shake -= dt;
@@ -6920,6 +6939,7 @@ function poseOf(face, moving, step, a, t0) {
   const nod = listening && mod(t0 * 0.8 + a.k * 0.41, 1.25) < 0.2;
   if (face !== 'up') {
     if (a.laugh > 0 && !reduce) mods.push('happy', ...(Math.floor(a.laugh * 7) % 2 ? ['talk'] : []));
+    else if (a.pat > 0 || a.five > 0 || a.bop > 0) mods.push('happy');
     else if (a.blink < 0) mods.push('blink');
     else if (a.wave > 0 && a.glad && !reduce) mods.push('happy');
     else if (fp && fp[1]) mods.push(fp[1]);
@@ -6933,7 +6953,9 @@ function poseOf(face, moving, step, a, t0) {
   return { pose: [base, ...mods].join('+'), flip: face === 'left' };
 }
 // a laugh's little hop, a pixel up every other beat
-const hopOf = (a) => a.laugh > 0 && !reduce && Math.floor(a.laugh * 7) % 2 === 0;
+// (and a high five's jump, and a dance's: a wheelchair's is a pixel)
+const FIVE = 0.62;
+const hopOf = (a) => reduce ? 0 : a.five > 0 ? Math.round((a.chair ? 1 : 4) * Math.max(0, Math.sin((1 - a.five / FIVE) * Math.PI * 1.5))) : a.bop > 0 ? (bopUp(a) ? (a.chair ? 1 : 2) : 0) : a.laugh > 0 && Math.floor(a.laugh * 7) % 2 === 0 ? 1 : 0;
 
 /* THE ROOM'S MINI: stands about, wanders now and then, walks where you tap, waves when you tap it (the city's wave,
    `waveOf` on its `act`, since 2026-12-15) */
@@ -12050,7 +12072,7 @@ function drawDust(g, x, y, half, age, dur = 0.34) {
    IT OPENS AT YOUR OWN DOOR (`goInside`) */
 const ROOF_H = 92, LOB_H = 96, SHAFT_W = 30, WALL_L = 4, WALL_M = 3, WALL_R = 4, FOOT = LINE + LANE, EYE = FOOT - (IH >> 1);
 const INSIDE_KEY = 'triacity.inside';
-const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, drag: null, rest: 0, met: -1, tick: 0, moving: false, open: 0, door: 1, land: 9, cheer: -1, leave: false, walk: null, rooms: new Map(), labels: [], spr: new Map() };
+const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, drag: null, rest: 0, met: -1, tick: 0, moving: false, open: 0, door: 1, land: 9, cheer: -1, leave: false, walk: null, call: null, over: null, later: null, rooms: new Map(), labels: [], spr: new Map() };
 // the tower's width on a screen this wide, and a home's in it: where the room begins, and the room
 // (a pinned home is the whole card across, its lift and walls past the edge)
 function homeSize(bw) { if (ONEHOME) return { tw: bw + WALL_M + SHAFT_W + WALL_R, ox: 0, iw: bw, W: bw }; const tw = Math.min(bw - 6, 300), ox = WALL_L, iw = tw - ox - WALL_M - SHAFT_W - WALL_R; return { tw, ox, iw, W: ox + iw }; }
@@ -12096,7 +12118,7 @@ function inLobby(W) {
 const homesIn = () => (lotsNow[0] ? lotsNow[0].people : []);
 function inGeo() {
   const Z = homeSize(BW), x0 = ONEHOME ? 0 : Math.round((BW - Z.tw) / 2), n = homesIn().length;
-  const lob = ROOF_H + n * RH, ground = lob + LOB_H, max = Math.round(ground + 18 + padArt - BH), min = Math.min(max, -Math.round(barArt + 4));
+  const lob = ROOF_H + n * RH, ground = lob + LOB_H, max = Math.max(Math.round(ground + 18 + padArt - BH), IN.over ?? -1e9), min = Math.min(max, -Math.round(barArt + 4));
   return { ...Z, x0, sx: x0 + Z.W + WALL_M, n, lob, ground, min, max, top: barArt, bot: BH - padArt };
 }
 // the row you stand on in a home (n is the lobby), and the scroll that sets that home in the middle of what shows
@@ -12114,10 +12136,14 @@ function rideTo(i, d) {
 /* A HOME YOU TAP IS WHERE THE LIFT GOES (2027-01-01, the audit): it comes to their landing, and the view moves only as far as
    it must for their home to stand clear between the bar and the card, which used to open right over them */
 const CARD_H = 158;                        // a card and the space it keeps, in points
-function visit(i) {
-  const G = inGeo(); if (i < 0 || i >= G.n) return;
+// (`sheet`, it is Tria's hi sheet that is coming, 74% of the screen: their floor goes just over it, so you are seen together
+// while you read and write, and the lowest homes may leave the ground behind for it, `IN.over`)
+const sheetTop = () => innerHeight - 6 - Math.min(innerHeight * 0.74, 680);
+function visit(i, sheet) {
+  IN.over = null; let G = inGeo(); if (i < 0 || i >= G.n) return;
   const y = ROOF_H + i * RH, top = IN.y + G.top + 5, bot = IN.y + G.bot - CARD_H / PX; let to = IN.y;
-  if (y < top) to += y - top; else if (y + RH > bot) to = Math.min(y - G.top - 5, to + y + RH - bot);
+  if (sheet) { to = Math.max(Math.min(IN.y, y - G.top - 5), Math.round(y + IH + 3 - sheetTop() / PX)); IN.over = to; G = inGeo(); }
+  else if (y < top) to += y - top; else if (y + RH > bot) to = Math.min(y - G.top - 5, to + y + RH - bot);
   to = Math.max(G.min, Math.min(G.max, to)); IN.vy = 0; IN.stop = i;
   if (Math.abs(to - IN.y) < 1 || reduce) { IN.y = to; IN.ride = null; frame.dirty = true; return; }
   IN.ride = { from: IN.y, to, t: 0, d: Math.min(1, 0.34 + Math.abs(to - IN.y) / 700), near: true };
@@ -12154,10 +12180,14 @@ function homeShot(A, G, until) {
   return A.H;
 }
 function stepHome(A, G, dt, away) {
-  const a = A.act, iw = G.iw, big = A.F && A.wide > KIN_WIDE;
+  const a = A.act, iw = G.iw, big = A.F && A.wide > KIN_WIDE, C = callAt(A);
   A.moving = false;
   if (A.up && !away) {
-    if (A.wait > 0) A.wait -= dt;
+    if (C) {
+      const dx = A.tx - A.x, s = Math.min(Math.abs(dx), 34 * dt);
+      if (Math.abs(dx) > 0.5) { A.x += Math.sign(dx) * s; A.step += s * 1.5; A.moving = IN.moving = true; A.face = dx > 0 ? 'right' : 'left'; } else A.face = C.x > A.x ? 'right' : 'left';
+      A.wait = Math.max(A.wait, 0.5); a.fidCd = Math.max(a.fidCd, 6);
+    } else if (A.wait > 0) A.wait -= dt;
     else if (!reduce) {
       const dx = A.tx - A.x, s = Math.min(Math.abs(dx), (A.brisk || 17) * dt);
       if (Math.abs(dx) < 0.5) { atRest(A, iw); if (Math.abs(A.tx - A.x) > 1 && !big) A.ask = true; }
@@ -12174,7 +12204,15 @@ function stepHome(A, G, dt, away) {
     // asleep: a z now and then
     if (a.bubble) { if ((a.bubble.t -= dt) < 0) a.bubble = null; } else if (!reduce && !A.F && (a.bubbleT -= dt) < 0) { a.bubbleT = 5 + Math.random() * 6; emote(a, 'z', 2.2); }
   }
-  if (A.F) { const L = A.L; L.u = A.x / 2; L.v = -A.x / 2; L.moving = A.moving; L.still = A.moving ? 0 : L.still + dt; L.act = A.up && !away ? a : null; stepKinF(A.F, L, dt); if (!A.up && A.mini && !A.F.seq && !A.F.treat && !A.F.zoom) A.F.still = Math.max(A.F.still, 61); }
+  if (A.F) {
+    const L = A.L; L.u = A.x / 2; L.v = -A.x / 2; L.moving = A.moving; L.still = A.moving ? 0 : L.still + dt; L.act = A.up && !away ? a : null;
+    const F = A.F, by = leadOf(A); if (by !== F.by) { if (F.by) Object.assign(F, { settled: false, spot: -1, at: null, greet: null }); F.by = by; F.crumbs.length = 0; }
+    // (said hi to, it keeps to their other side, out from between you)
+    if (C && C.why === 'hi' && !big && F.settled && F.side === C.s && A.x - C.s * 20 > 8) Object.assign(F, { side: -C.s, spot: 0, settled: false });
+    stepKinF(F, by, dt);
+  }
+  if (A.F) { if (!A.up && A.mini && !C && !A.F.seq && !A.F.treat && !A.F.zoom) A.F.still = Math.max(A.F.still, 61); }
+  stepBall(A, iw, dt);
   // asleep, one that floats comes down to just off the floor, not across the armchair (a bat hangs from its own perch)
   if (A.F) { const F = A.F, low = F.plan === 'float' && F.k.species !== 'Bat' && F.pose.startsWith('s-sleep') ? 1 : 0; F.low = F.low === undefined || reduce ? low : F.low + (low - F.low) * Math.min(1, dt * 2.5); }
 }
@@ -12220,13 +12258,13 @@ function stepInside(dt) {
   // THE LIFT: at the middle of the view (under your finger while you run it), then at the landing nearest
   const near = !!(IN.ride && IN.ride.near), going = !near && !!(D || IN.ride || Math.abs(IN.vy) > 60), here = IN.y + mid + EYE, lo = floorRow(G, 0), hi = floorRow(G, G.n);
   const nearest = IN.stop != null ? IN.stop : nearHome(G, here);
-  const goal = going ? Math.max(lo, Math.min(hi, D && D.lift ? IN.y + D.at + EYE : here)) : floorRow(G, nearest);
+  const goal = IN.call && IN.call.x != null ? floorRow(G, Math.max(0, homesIn().indexOf(IN.call.A.r))) : going ? Math.max(lo, Math.min(hi, D && D.lift ? IN.y + D.at + EYE : here)) : floorRow(G, nearest);
   if (!IN.carSet) { IN.car = goal; IN.carSet = true; }
   const c0 = IN.car; IN.car += (goal - IN.car) * (reduce ? 1 : 1 - Math.exp(-dt * (going ? 18 : 9))); if (Math.abs(goal - IN.car) < 0.4) IN.car = goal;
   if (Math.abs(IN.car - c0) > 0.05) IN.moving = true;
   const at = nearHome(G, IN.car);
   if (D && D.lift && at !== D.was) { D.was = at; if (performance.now() - IN.tick > 70) { IN.tick = performance.now(); buzz('select'); } }
-  IN.at = at; IN.rest = going || near || Math.abs(IN.car - floorRow(G, at)) > 1 ? 0 : IN.rest + dt;
+  IN.at = at; IN.rest = (IN.call ? IN.call.x == null && going : going || near) || Math.abs(IN.car - floorRow(G, at)) > 1 ? 0 : IN.rest + dt;
   const mine = myFloor(), ppl = homesIn();
   const inCar = IN.out; IN.out = !!home && home.mini && !(at === mine && IN.rest > 0.15) && !IN.walk;
   // it lands with a dip and a light, its doors open, and at your own floor you walk in from it
@@ -12236,7 +12274,9 @@ function stepInside(dt) {
   if (IN.leave && !IN.walk && at === G.n && IN.rest > 0.14) { if (reduce || !home || !home.mini) return goOutside(); IN.walk = { x: G.W - 8, y: 0, age: 0, step: 0 }; buzz('select'); }
   if (IN.walk && stepOutside(G, dt)) return;
   if (IN.cheer >= 0 && (IN.cheer += dt) > 1.6) IN.cheer = -1;
-  stepAct(inMe, dt, false); inMe.chair = !!home && optName('mobility', home.mini.mobility) === 'Wheelchair';
+  stepAct(inMe, dt, !!IN.call && IN.call.moving); inMe.chair = !!home && optName('mobility', home.mini.mobility) === 'Wheelchair';
+  stepCall(G, dt);
+  if (IN.later && !IN.out && at === mine && ppl[mine]) { const A = roomOf(ppl[mine], G); if (!A.hail && A.F && !A.F.greet && A.wait < 2) { const why = IN.later; IN.later = null; kinDo(A.F, why); } } else if (IN.later && IN.stop != null && IN.stop !== mine) IN.later = null;
   const [a, b] = inView(G); for (let i = a; i <= b; i++) stepHome(roomOf(ppl[i], G), G, dt, i === mine && IN.out);
   // stopped where someone is up: you wave, and they turn and wave back. Once a stop
   if (IN.rest > 0.35 && IN.met !== at) {
@@ -12277,13 +12317,221 @@ function stepOut(G, r) {
 const inView = (G) => [Math.max(0, Math.floor((IN.y - ROOF_H) / RH)), Math.min(G.n - 1, Math.floor((IN.y + BH - ROOF_H) / RH))];
 function hiFrom(A, after) { A.act.fid = null; A.go = A.using = null; A.act.talking = false; A.wait = Math.max(A.wait, 2.6); A.tx = A.x; A.face = 'down'; waveOf(A.act, 1.3, true, after); emote(A.act, 'hi', 2.2, after); }
 
+/* —— GOING IN (2027-01-01, Zoe: "I want mini heights microanimations for going into others apt for giving treats and saying
+   hi etc"). You waved from the lift and never left it, and their Kin's treat came out of its own person's hand. Now you go
+   in (`IN.call`): the lift's doors part, you walk in, you do what you came for, and when you are done you wave and go back.
+   HI (`sayHiHome`): they come a few steps to meet you, and you share a hello (`HELLOS`: a high five, a laugh, a little
+   dance, a heart), never the one from last time. Then Tria's sheet rises under your feet (`visit`'s `sheet`) and the two of
+   you go on talking over it, in turns, as on the street, till it closes ({tria: bye}).
+   THEIR KIN (`kinDo`): a tap and it runs to where you'll be, and you pat it; Treat, you bring its own treat and toss it; Play,
+   you throw a ball, it does its laps with it and gives it back. You stay while its card is up. Lights off, you tiptoe, and
+   nobody is woken but the Kin.
+   The stages: 'lift' (it is on its way), 'in' (you are), 'at' (there), 'bye' (a wave), 'out'. A finger on the tower, or the
+   lift sent for from anywhere else, and you hurry back to it: it waits for you (`goal`, above), a third of a second.
+   Tapping them again on your way in goes straight to the sheet. Without a Mini, or under Reduce Motion, nobody goes in and it
+   is all as it was —— */
+const CALL_GAP = 24, HELLOS = ['five', 'laugh', 'bop', 'heart'];
+let lastHello = '';
+const callAt = (A) => { const C = IN.call; return C && C.A === A && C.x != null ? C : null; };
+const within = (x, a, b) => Math.max(a, Math.min(b, x));
+// who their Kin is minding: you, once you have come to see it (a big one stays by its person, there is no room to swap)
+function leadOf(A) { const C = callAt(A); return C && C.why !== 'hi' && (C.stage === 'in' || C.stage === 'at') && !(A.wide > KIN_WIDE) ? C.L : A.L; }
+// where a Kin is seen to stand, across the room
+const kinSeen = (A) => { const k = A.kIt, F = A.F; return F.u - F.v + (k && k.F === F ? k.shift : 0); };
+function callOn(A, why) {
+  const i = homesIn().indexOf(A.r), was = IN.call;
+  if (reduce || ONEHOME || scene !== 'inside' || !home || !home.mini || i < 0 || A.r.id === me.id) return false;
+  IN.leave = false; IN.later = null; visit(i, why === 'hi' && inTria && !!A.r.username); IN.met = i;
+  if (was && was.A === A) { Object.assign(was, { why, told: false, did: false, next: null, fast: false, t: 0 }); endTalk(was); if (was.x != null) { was.stage = 'in'; aimCall(was, inGeo()); } return true; }
+  const C = { A, why, stage: 'lift', x: null, tx: 0, s: 1, step: 0, face: 'left', moving: false, t: 0, told: false, did: false, next: null, fast: false, front: false, talk: null, L: { u: 0, v: 0, moving: false, still: 2, act: null } };
+  if (was && was.x != null) { endTalk(was); Object.assign(was, { next: C, stage: 'out', fast: true }); } else IN.call = C;
+  return true;
+}
+// where you'll stand, and where they will: `s`, the side of them (or of their Kin) you are on, the lift's if there is room
+function aimCall(C, G) {
+  const A = C.A, F = A.F, iw = G.iw, big = !!F && A.wide > KIN_WIDE, lo = A.lo || 13, hi = A.hi || iw - 13, end = iw - 13;
+  C.s = 1; C.front = false;
+  if (C.why === 'hi' || !F) {
+    if (big && A.side > 0 && hi >= 13 + CALL_GAP) { C.s = -1; C.front = true; A.tx = within(A.x, 13 + CALL_GAP, hi); }      // (a big Kin is between you and them: round it, to their other side)
+    else A.tx = within(Math.max(Math.min(A.x + 30, end - CALL_GAP - 20), F && !big ? 36 : 13), lo, Math.max(lo, Math.min(hi, end - CALL_GAP)));
+    C.tx = within(A.tx + C.s * CALL_GAP, 12, iw - 11);
+  } else {
+    const q = kinSpr(F.k, F.plan === 'float' ? 's-swim0' : 'f-sit', false), w = (q.ink0 ||= inkBox(q)).w, x = kinSeen(A);
+    if (!A.up) {
+      // asleep: wherever it is curled up, from the lift's side if you can
+      const s = F.flip || F.plan ? kinSpr(F.k, F.pose, F.flip) : q, B = s.ink0 ||= inkBox(s), a = x - s.ax + B.x, b = a + B.w;
+      C.s = b + 11 <= end ? 1 : a - 11 >= 13 ? -1 : 1; C.front = C.s < 0; C.tx = within(C.s > 0 ? b + 11 : a - 11, 13, end);
+    } else if (!big) { A.tx = within(A.x, lo, Math.max(lo, end - w - 26)); C.tx = within(Math.max(x + w / 2 + 8, A.tx + w + 26), 13, end); }
+    else if (A.side > 0) { A.tx = within(Math.min(A.x, end - 29 - w), lo, hi); C.tx = Math.min(end, A.tx + 29 + w); }
+    else {
+      A.tx = within(Math.max(A.x, 42 + w), lo, hi); const a = A.tx - 29 - w;
+      if (a >= 12) { C.s = -1; C.front = true; C.tx = a; } else C.tx = within(A.tx + CALL_GAP, 13, iw - 11);
+    }
+  }
+  const L = C.L; L.u = C.tx / 2; L.v = -C.tx / 2; L.still = 2; L.act = inMe;
+}
+// you and them, talking: turns, a topic, nods, a laugh, as two people on the street do (stepChats)
+function stepTalk(C, dt) {
+  const a = inMe, b = C.A.act;
+  if (!C.talk) { C.talk = { lead: -1, swap: 0.5, turns: 0, laughed: 0, topic: CHAT_TOPICS[Math.floor(Math.random() * CHAT_TOPICS.length)] }; a.chat = b.chat = C.talk; }
+  const c = C.talk;
+  if ((c.swap -= dt) < 0) {
+    c.swap = 1.1 + Math.random() * 1.6; c.turns++; c.laughed -= 1; c.lead = c.lead < 0 ? 1 : Math.random() < 0.8 ? 1 - c.lead : c.lead;
+    const who = c.lead ? b : a, r = Math.random();
+    if (c.turns % 9 === 1) { if (c.turns > 1) c.topic = CHAT_TOPICS[Math.floor(Math.random() * CHAT_TOPICS.length)]; emote(who, c.topic, 1.7, 0.15); }
+    else if (r < 0.2 && c.laughed <= 0) { c.laughed = 5; a.laugh = b.laugh = 0.8; }
+    else if (r < 0.36 && !who.bubble) emote(who, Math.random() < 0.5 ? 'heart' : c.topic, 1.5, 0.1);
+    who.gest = Math.random() < 0.45 ? 0.35 + Math.random() * 0.5 : 0;
+  }
+  const mum = a.laugh > 0 || a.wave > 0 || b.wave > 0; a.talking = c.lead === 0 && !mum; b.talking = c.lead === 1 && !mum;
+}
+function endTalk(C) { if (!C.talk) return; C.talk = null; for (const a of [inMe, C.A.act]) Object.assign(a, { chat: null, talking: false, gest: 0 }); }
+// done: you wave, they wave, and you go
+function partCall(C) {
+  if (C.stage === 'bye' || C.stage === 'out') return;
+  endTalk(C); IN.over = null; C.stage = 'bye'; C.t = 0; inMe.hold = null;
+  waveOf(inMe, 0.9, true); if (C.A.up) waveOf(C.A.act, 1.5, true, 0.15);
+}
+function stepCall(G, dt) {
+  const C = IN.call; if (!C) return;
+  const i = homesIn().indexOf(C.A.r); if (i < 0 || !home || !home.mini) { dropCall(); return; }
+  const A = C.A = roomOf(C.A.r, G), a = inMe, door = G.sx + SHAFT_W / 2 - G.x0 - G.ox, quiet = !A.up;
+  C.t += dt; C.moving = false; if (C.spark != null) C.spark += dt;
+  // a finger on the tower, or the lift wanted somewhere else
+  const gone = IN.leave || !!IN.drag || Math.abs(IN.vy) > 40 || !!(IN.ride && !IN.ride.near) || (IN.stop != null && IN.stop !== i);
+  if (gone && IN.drag) C.next = null;
+  if (C.stage === 'lift') {
+    if (gone) { dropCall(); return; }
+    if (Math.abs(IN.car - floorRow(G, i)) > 1 || IN.door < 0.6) return;
+    C.x = door; C.stage = 'in'; C.t = 0; C.step = 0; aimCall(C, G); buzz('select');
+    if (C.why === 'treat' && A.F) a.hold = treatOf(A.F.k); else if (C.why === 'play' && A.F) a.hold = 'ball'; else if (!quiet) waveOf(a, 0.8, true);
+    if (C.why !== 'hi' && !quiet) hiFrom(A, 0.2), aimCall(C, G);
+  } else if (gone && C.stage !== 'out') { endTalk(C); C.stage = 'out'; C.fast = true; a.hold = null; if (!quiet) waveOf(A.act, 1, true); }
+  if (C.fast) IN.over = C.next ? IN.over : null;
+  // the walk, there or back: quick, and easing in beside them; on tiptoe where someone is asleep
+  const to = C.stage === 'out' ? door : C.tx, far = Math.abs(to - C.x);
+  if ((C.stage === 'in' || C.stage === 'out') && far > 0.4) {
+    if (C.fast && !C.rush) C.rush = Math.max(260, far / 0.32);
+    const sp = C.fast ? C.rush : quiet ? 46 : C.stage === 'out' ? Math.min(120, 40 + C.t * 260) : within(far * 5.5, 60, 185), d = Math.min(far, sp * dt);
+    C.face = to > C.x ? 'right' : 'left'; C.x += Math.sign(to - C.x) * d; C.step += d * (sp > 100 ? 0.55 : 0.8); C.moving = IN.moving = true; return;
+  }
+  if (C.stage === 'out') {
+    IN.call = C.next || null; if (!C.next) IN.over = null; A.wait = 1 + Math.random(); A.tx = A.x; a.hold = null; return;
+  }
+  if (C.stage === 'in') { C.x = C.tx; C.stage = 'at'; C.t = 0; }
+  if (C.stage === 'bye') { C.face = C.s > 0 ? 'left' : 'right'; if (C.t > 0.7) { C.stage = 'out'; C.t = 0; } return; }
+  C.face = C.why === 'hi' || !A.F ? (A.x > C.x ? 'right' : 'left') : kinSeen(A) > C.x + 3 ? 'right' : kinSeen(A) < C.x - 3 ? 'left' : C.face;
+  if (C.why === 'hi') {
+    if (!C.did && (Math.abs(A.tx - A.x) < 4 || C.t > 1)) { C.did = true; C.t = 0; if (!C.told) hello(C); }
+    if (C.did && !C.told && C.t > FIVE - 0.1) { C.told = true; openHi(A); }
+    if (C.told && C.did && C.t > FIVE + 0.3) stepTalk(C, dt);
+    // (the card, out of Tria, is put away; or a sheet that never came)
+    if (C.told && (IN.hi === A ? C.t > 180 : !cardOpen)) partCall(C);
+    return;
+  }
+  const F = A.F; if (!F) return partCall(C);
+  if (!C.did && (C.why !== 'pet' || Math.abs(kinSeen(A) - C.x) < 14 * F.g + 3 || A.wide > KIN_WIDE || C.t > 1.8)) { C.did = true; C.t = 0; kinDo(F, C.why); }
+  if (C.did && !cardOpen && !F.treat && !F.zoom && !A.ball && a.pat <= 0 && C.t > 0.9) partCall(C);
+}
+function dropCall() { const C = IN.call; if (!C) return; endTalk(C); IN.call = null; IN.over = null; if (inMe) inMe.hold = null; }
+// the hello you share: never the same one twice running
+function hello(C) {
+  const a = inMe, b = C.A.act, L = HELLOS.filter(h => h !== lastHello), h = lastHello = L[Math.floor(Math.random() * L.length)];
+  for (const q of [a, b]) { q.wave = 0; q.waveQ = null; q.fid = null; q.bubble = null; }
+  if (h === 'five') { a.five = b.five = FIVE; C.spark = -FIVE / 3; buzz('place'); }
+  else if (h === 'bop') { a.bop = b.bop = 1.1; a.bopOff = 0; b.bopOff = 1; emote(b, 'note', 1.6, 0.1); }
+  else if (h === 'laugh') { a.laugh = b.laugh = 1; emote(a, 'sun', 1.5, 0.15); }
+  else { emote(a, 'heart', 1.7); emote(b, 'heart', 1.7, 0.22); waveOf(a, 0.7, true); waveOf(b, 0.7, true, 0.15); }
+}
+function openHi(A) {
+  if (inTria && A.r.username) { closeCard(); IN.hi = A; A.wait = 30; say({ cd: 'person', username: A.r.username, act: 'hi', hi: hiStrip(A.mini) }); return; }
+  showResident(A.r);
+}
+/* WHAT YOU DO WITH A KIN IN HERE, you or whoever it lives with: `who` is them, and where their hand is */
+function handOf(F) {
+  const A = IN.rooms.get(F.owner); if (!A) return null;
+  const C = callAt(A), act = C ? inMe : A.up && !(F.mine && IN.out) ? A.act : null; if (!act) return null;
+  return { act, guest: !!C, A, x: () => (C ? C.x : A.x), at: () => { const s = (C ? C.face : A.face) === 'left' ? -1 : 1, x = (C ? C.x : A.x) + 10 * s; return [x / 2, -x / 2, act.chair ? 24 : 32]; } };
+}
+// (your own Kin, or a home you can't go into: whoever is there turns to it and does it from where they are)
+function kinDo(F, why) {
+  const H = handOf(F), A = H && H.A;
+  if (H && !H.guest) { Object.assign(A, { go: null, using: null, tx: A.x, wait: Math.max(A.wait, why === 'pet' ? 1.6 : 3.4) }); A.act.talking = false; A.act.fid = null; if (Math.abs(kinSeen(A) - A.x) > 2) A.face = kinSeen(A) > A.x ? 'right' : 'left'; }
+  if (why === 'treat') return giveTreat(F);
+  if (why === 'play') return zoomies(F);
+  if (H && !reduce && Math.abs(kinSeen(A) - H.x()) < Math.max(26, A.wide)) H.act.pat = 1.15;
+  kinPlay(F, KIN_REACT[F.plan].pet, 'heart');
+}
+// it is to be you that does it: in you go, or home first if it is your own. False, and it is done from here
+function goDo(F, why) {
+  if (scene !== 'inside' || reduce) return false;
+  if (F.mine && IN.out) { visit(myFloor()); IN.later = why; return true; }
+  const A = IN.rooms.get(F.owner), C = A && callAt(A); if (!A) return false;
+  if (C && C.stage === 'at' && C.why !== 'hi') { C.why = why; C.did = true; C.t = 0; return false; }
+  return callOn(A, why);
+}
+
+/* THE BALL (Play, at home): out of your hand to the far end of its laps, where it bounces about until the Kin has it by the
+   nose; round it goes with it, and back to your hand at the end. `x` across the room, `z` up off the floor */
+function throwBall(F, H) {
+  const A = H.A, Z = F.zoom, x = H.x(), q = Z.lap, aim = q.mid - Z.dir * q.half;
+  A.ball = { x, z: 30, vx: within((aim - x) / 0.5, -170, 170), vz: 70, age: 0, held: false, back: null, H }; H.act.hold = null; waveOf(H.act, 0.45, true);
+}
+function stepBall(A, iw, dt) {
+  const b = A.ball, F = A.F; if (!b) return; IN.moving = true; b.age += dt;
+  if (!F || b.age > 6) { A.ball = null; b.H.act.hold = null; return; }
+  if (b.back) {
+    // tossed back: up and over into the hand, held up a moment, gone
+    if ((b.back.t += dt) < 0.36) { const e = b.back.t / 0.36, [u, v, z] = b.H.at(), x1 = u - v; b.x = b.back.x + (x1 - b.back.x) * e; b.z = b.back.z + (z - b.back.z) * e + Math.sin(e * Math.PI) * 10; }
+    else if (!b.caught) { b.caught = true; b.H.act.hold = 'ball'; b.H.act.laugh = 0.9; if (b.H.guest && A.up) A.act.laugh = 0.9; }
+    else if (b.back.t > 1.15) { b.H.act.hold = null; A.ball = null; }
+    return;
+  }
+  if (!F.zoom) { b.back = { t: 0, x: b.x, z: b.z }; return; }
+  if (b.held) return;
+  b.vz -= 330 * dt; b.x += b.vx * dt; b.z += b.vz * dt;
+  if (b.z < 0) { b.z = 0; b.vz = b.vz < -26 ? -b.vz * 0.58 : 0; b.vx *= 0.74; }
+  if (b.x < 5 || b.x > iw - 5) { b.x = within(b.x, 5, iw - 5); b.vx *= -0.55; }
+}
+// its nose, off its own picture: the first ink you come to from the way it is going
+function noseOf(s, left) {
+  if (s.nose) return s.nose;
+  for (let k = 0; k < s.width; k++) { const x = left ? k : s.width - 1 - k; let a = -1, b = -1; for (let y = 0; y < s.height; y++) if (s.alpha[y * s.width + x]) { if (a < 0) a = y; b = y; } if (a >= 0) return (s.nose = [x, (a + b) >> 1]); }
+  return (s.nose = [0, 0]);
+}
+function drawBall(A, G, y, k) {
+  const b = A.ball; if (!b || b.caught) return;
+  const F = A.F, x0 = G.x0 + G.ox, ground = y + FOOT + 3;
+  if (k && F.zoom && !b.back && b.age > 0.3 && k.s && F.pose[0] === 's') {
+    const [nx, ny] = noseOf(k.s, F.face === 'left'), x = k.x + nx - x0, z = ground - (k.y + ny);
+    if (!b.held && Math.abs(x - b.x) < 9) b.held = true;
+    if (b.held) { b.x = x + (F.face === 'left' ? -1 : 1); b.z = z - 3; }
+  }
+  const X = Math.round(x0 + b.x), up = Math.round(b.z);
+  if (!b.back) { ctx.fillStyle = 'rgba(16,36,30,0.24)'; ctx.fillRect(X - 2, ground - 1, 5, 2); }
+  drawTreat('ball', X, ground - 3 - up, hueOf(A.r));
+}
+const duskCv = document.createElement('canvas');
+function overDusk(it, al, ...before) {
+  const g = duskCv.getContext('2d'); duskCv.width = it.s.width; duskCv.height = it.s.height; g.drawImage(it.s, 0, 0); g.globalCompositeOperation = 'destination-out';
+  for (const [c, x, y] of before) if (c) g.drawImage(c, x - it.x, y - it.y);
+  ctx.globalAlpha = al; ctx.drawImage(duskCv, it.x, it.y); ctx.globalAlpha = 1;
+}
+// you, in their home; or, from the lift's side of the wall, still in its door (`inDoor`)
+function drawCaller(C, G, foot) {
+  const { pose, flip } = poseOf(C.face, C.moving, C.step, inMe, t), s = miniSpr(home.mini, pose, flip, false), x = Math.round(G.x0 + G.ox + C.x), dip = C.front ? Math.round(3 * within((G.iw - C.x) / 20, 0, 1)) : 0, up = hopOf(inMe), at = foot + dip - up;
+  drawMiniAt(s, x, foot + dip, true, up); drawHeld(inMe, x, at, C.face, hueOf(C.A.r));
+  return (C.it = { kind: 'me', s, x: x - s.ax, y: at - s.ay, cx: x });
+}
+function drawHeld(a, x, foot, face, hue) { if (a.hold && !(a.wave > 0)) drawTreat(a.hold, x + (face === 'left' ? -10 : 10), foot - (a.chair ? 30 : 36), hue); }
+
 // what the city draws of a Kin (its shadow, bubble, treat, sparkles) asks `scr` where the ground is: lent a home's floor
 function onFloorOf(x, y, fn) { const was = [cam.x, cam.y]; cam.x = -x; cam.y = -y; try { fn(); } finally { [cam.x, cam.y] = was; } }
-function drawMiniAt(s, x, foot, mine) {
-  const fy = foot - (s.ay - soleRow(s));
+function drawMiniAt(s, x, foot, mine, up = 0) {
+  const fy = foot - (s.ay - soleRow(s));   // (`up`, off the floor: the shadow stays on it)
   ctx.fillStyle = 'rgba(16,36,30,0.28)'; ctx.fillRect(x - 9, fy - 1, 18, 2); ctx.fillRect(x - 6, fy - 2, 12, 4);
   if (mine) { ctx.fillStyle = 'rgba(0,201,206,0.7)'; ctx.fillRect(x - 10, fy + 1, 20, 1); }
-  ctx.drawImage(s, x - s.ax, foot - s.ay);
+  ctx.drawImage(s, x - s.ax, foot - up - s.ay);
 }
 // a Kin on its home's floor, kept inside its walls. A big one (a Theropod, a whale) stands beside its person and never
 // over them (but for the zoomies, which run past), or beside the bed they are asleep in: `stepHome` leaves it the room
@@ -12376,7 +12624,9 @@ function drawInside() {
     if (!lit) {
       ctx.save(); ctx.beginPath(); ctx.rect(G.x0, y, G.W, IH); ctx.clip();
       if (A.mini) drawAsleep(A, G, y, H);
-      if (A.F) kinAtHome(A, G, y, A.mini && H && H.bed ? H.bed.x + H.bed.s.ax - G.ox : 0);
+      const C = callAt(A); if (C && !C.front) drawCaller(C, G, y + FOOT);
+      if (A.F) drawBall(A, G, y, kinAtHome(A, G, y, A.mini && H && H.bed ? H.bed.x + H.bed.s.ax - G.ox : 0));
+      if (C && C.front) drawCaller(C, G, y + FOOT);
       if (H) ctx.drawImage(H.f, G.x0, y);
       ctx.restore();
     }
@@ -12403,14 +12653,19 @@ function drawInside() {
     if (!lit) {
       const [ra, rb] = sideSpan(false, A.R.out, G.iw); ctx.fillStyle = `rgba(14,20,48,${0.3 + night * 0.16})`; ctx.fillRect(G.x0 + G.ox + ra, y, rb - ra, IH); if (A.R.out && H) { ctx.globalAlpha = 0.3 + night * 0.16; ctx.drawImage(yardDim(H), G.x0, y); ctx.globalAlpha = 1; }
       if (A.mini && A.face0) { const q = A.face0; ctx.save(); ctx.beginPath(); ctx.rect(G.x0, y, G.W, q.to - y); ctx.clip(); ctx.globalAlpha = 0.34 + night * 0.12; ctx.drawImage(q.m, q.x, q.y); ctx.restore(); }
+      const C = callAt(A), k = A.kIt, f = H && [H.f, G.x0, y]; if (C && C.it) { if (k) overDusk(k, 0.34, f || [], C.front ? [C.it.s, C.it.x, C.it.y] : []); overDusk(C.it, 0.5, f || [], k && !C.front ? [k.s, k.x, k.y] : []); if (inMe.hold) drawHeld(inMe, C.it.cx, C.it.y + C.it.s.ay, C.face, hueOf(A.r)); }
       if (A.mini && A.headAt) bubbleOf(A.act, A.headAt[0], Math.max(y + 14, A.headAt[1]));
     }
     let it = null;
-    if (A.up && !away) { const { pose, flip } = poseOf(A.face, A.moving, A.step, A.act, t), s = miniSpr(A.mini, pose, flip, false), x = Math.round(G.x0 + G.ox + A.x); it = { s, x: x - s.ax, y: foot - s.ay - hopOf(A.act), cx: x }; drawMiniAt(s, x, it.y + s.ay, i === mine); }
-    const k = A.F ? (lit ? kinAtHome(A, G, y) : A.kIt) : null;
+    if (A.up && !away) { const { pose, flip } = poseOf(A.face, A.moving, A.step, A.act, t), s = miniSpr(A.mini, pose, flip, false), x = Math.round(G.x0 + G.ox + A.x); it = { s, x: x - s.ax, y: foot - s.ay - hopOf(A.act), cx: x }; drawMiniAt(s, x, foot, i === mine, hopOf(A.act)); drawHeld(A.act, x, it.y + s.ay, A.face, hueOf(A.r)); }
+    const C = callAt(A); if (C && lit && !C.front) drawCaller(C, G, foot);
+    const k = A.F ? (lit ? kinAtHome(A, G, y) : A.kIt) : null; if (lit) drawBall(A, G, y, k);
+    if (C && lit && C.front) drawCaller(C, G, foot);
+    if (C && C.spark >= 0 && C.spark < 0.4) drawSparkles(ctx, Math.round(G.x0 + G.ox + (C.x + A.x) / 2), foot - 42, C.spark, 0.4, hueOf(A.r));
     if (lit && H) { bright(H.f, y, fd); if (V && V.f.day && night < 0.9) bright(V.f.day, y, fd); bright(H.flit, y, litA * fd); if (V && V.f.lit) bright(V.f.lit, y, litA * fd); }
     if (it) { bubbleOf(A.act, it.cx, it.y - 1 + Math.max(0, 14 - (it.y - y))); drawList.push({ kind: 'mini', A, s: it.s, x: it.x, y: it.y }); }
     if (k) { onFloorOf(G.x0 + G.ox + k.shift, k.ground, () => drawKinOver(k, Math.max(k.y, y + 14))); drawList.push({ kind: 'kin', F: k.F, s: k.s, x: k.x, y: k.y }); }
+    if (C && C.it) { bubbleOf(inMe, C.it.cx, C.it.y - 1 + Math.max(0, 14 - (C.it.y - y))); drawList.push(C.it); }
     // a home just done up, or just come back to: sparkles across it
     if (i === mine && IN.cheer >= 0) for (let k = 0; k < 6; k++) { const age = IN.cheer - k * 0.14; if (age > 0 && age < 0.6) drawSparkles(ctx, G.x0 + G.ox + G.iw * (0.1 + hash(k, 1, 989) * 0.8), y + 14 + hash(k, 2, 989) * 52, age, 0.6, hueOf(A.r)); }
     ctx.restore();
@@ -12442,12 +12697,14 @@ function drawInside() {
   ctx.fillStyle = '#fbe9c4'; ctx.fillRect(cx + 1, ct + 2, cw - 2, ch - 2); ctx.fillStyle = '#f0d49a'; ctx.fillRect(cx + 1, cf - 18, cw - 2, 18); ctx.fillStyle = '#a37a4e'; ctx.fillRect(cx + 1, cf - 5, cw - 2, 5); ctx.fillStyle = '#00c9ce'; ctx.fillRect(cx + 1, ct + 1, cw - 2, 1);
   // (its light, on for a moment as it stops)
   if (IN.open && IN.land < 0.7 && !reduce) { ctx.fillStyle = '#ffe08a'; ctx.fillRect(cx + cw / 2 - 3, ct, 6, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(cx + cw / 2 - 1, ct, 2, 1); }
-  if (home && home.mini && IN.out) { const { pose, flip } = poseOf('down', false, 0, inMe, t), s = miniSpr(home.mini, pose, flip, false), x = cx + cw / 2; drawMiniAt(s, x, cf - 1, true); drawList.push({ kind: 'me', s, x: x - s.ax, y: cf - 1 - s.ay }); }
+  const inDoor = IN.call && IN.call.x != null ? IN.call : null;
+  if (inDoor) { if (inDoor.x > G.iw - 10) drawCaller({ ...inDoor, front: false }, G, cf - 1); }
+  else if (home && home.mini && IN.out) { const { pose, flip } = poseOf('down', false, 0, inMe, t), s = miniSpr(home.mini, pose, flip, false), x = cx + cw / 2; drawMiniAt(s, x, cf - 1, true); drawList.push({ kind: 'me', s, x: x - s.ax, y: cf - 1 - s.ay }); }
   // the doors, glass, shut while it runs: two halves that slide into its walls
   { const half = (cw - 2) / 2, w = Math.round(half * (1 - IN.door)); for (const s of [0, 1]) if (w > 0) { const x = s ? cx + cw - 1 - w : cx + 1; ctx.fillStyle = 'rgba(196,236,242,0.34)'; ctx.fillRect(x, ct + 2, w, ch - 2); ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(s ? x : x + w - 1, ct + 2, 1, ch - 2); if (w > 6) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; for (let y = 0; y < 14; y++) ctx.fillRect(x + 7 - (y >> 1) - (s ? 0 : 1), ct + 8 + y, 2, 1); } } }
   if (!(IN.drag && IN.drag.lift)) { ctx.fillStyle = '#8ff4ee'; const n = beat % 3 === 2 ? 1 : 0; for (let q = 0; q < 4; q++) { if (IN.at > 0) ctx.fillRect(cx + cw / 2 - 1 - q, ct - 9 - n + q, 2 * q + 2, 1); if (IN.at < G.n) ctx.fillRect(cx + cw / 2 - 1 - q, cf + 13 + n - q, 2 * q + 2, 1); } }
   ctx.restore();
-  if (IN.out) bubbleOf(inMe, cx + cw / 2, Math.max(G.top + 16, ct - 2));
+  if (IN.out && !inDoor) bubbleOf(inMe, cx + cw / 2, Math.max(G.top + 16, ct - 2));
   IN.view = { G, top, seen };
   paintPlates(G, seen, night > 0.5);
 }
@@ -12500,10 +12757,13 @@ function askHome(r) {
   sayHiHome(A);
 }
 function sayHiHome(A) {
+  // in you go (GOING IN). Tapped again on your way, or as you talk, it is the sheet you want, now
+  const was = IN.call; buzz('pick');
+  if (was && was.A === A && was.why === 'hi' && was.stage !== 'bye' && was.stage !== 'out') { if (!was.told) { was.told = true; openHi(A); } return; }
+  if (IN.out && callOn(A, 'hi')) { closeCard(); if (!callAt(A)) hiFrom(A, 0.1); return; }
   const i = homesIn().indexOf(A.r); visit(i); IN.met = i;   // (this is the hello, so stopping there isn't another)
   hiFrom(A, 0.28); if (IN.out) { waveOf(inMe, 1, true); }
-  if (inTria && A.r.username) { buzz('pick'); closeCard(); IN.hi = A; A.wait = 30; say({ cd: 'person', username: A.r.username, act: 'hi', hi: hiStrip(A.mini) }); return; }
-  showResident(A.r);
+  openHi(A);
 }
 function inDown(e) {
   if (!e.isPrimary) return;
@@ -12579,7 +12839,7 @@ function goInside(at) {
   if (scene === 'city') giveWay(true);
   closeCard(); keepPos(); scene = 'inside'; player.goal = null; input.pad.x = input.pad.y = 0;
   prompt.hidden = true; promptKey = ''; target = null;
-  Object.assign(IN, { vy: 0, ride: null, drag: null, hold: null, carSet: false, rest: 0, open: 0, door: 0, land: 9, cheer: -1, leave: false, walk: null, met: -1, stop: null, at: -1, decor: '' }); plates.hidden = false;
+  Object.assign(IN, { vy: 0, ride: null, drag: null, hold: null, carSet: false, rest: 0, open: 0, door: 0, land: 9, cheer: -1, leave: false, walk: null, call: null, over: null, later: null, hi: null, met: -1, stop: null, at: -1, decor: '' }); inMe = null; plates.hidden = false;
   setTitle(); setDock(); layout();
   const G = inGeo(), i = at ? homesIn().findIndex(r => r.id === at) : -1, mine = myFloor();
   IN.want = at && i < 0 ? at : '';   // (someone whose home the account hasn't said yet: resettle rides on to them)
@@ -12597,7 +12857,7 @@ function giveWay(into) {
   c.style.width = cv.style.width; c.style.height = cv.style.height; c.getContext('2d').drawImage(cv, 0, 0); cv.after(c);
   setTimeout(() => c.remove(), 320);
 }
-function leaveInside() { plates.hidden = true; prompt.hidden = true; prompt.classList.remove('ride'); prompt.laid = ''; IN.leave = false; IN.walk = null; IN.drag = IN.hold = IN.ride = null; IN.rooms.clear(); try { sessionStorage.removeItem(INSIDE_KEY); } catch { /* private */ } }
+function leaveInside() { plates.hidden = true; prompt.hidden = true; prompt.classList.remove('ride'); prompt.laid = ''; IN.leave = false; IN.walk = null; dropCall(); IN.later = null; IN.drag = IN.hold = IN.ride = null; IN.rooms.clear(); try { sessionStorage.removeItem(INSIDE_KEY); } catch { /* private */ } }
 // THE HOUSE in the bar (Zoe, 2027-01-01: "add home icon to the top bar instead of my home"): your own home from wherever
 // you are, and once you are in it, doing it up
 function goMine() {
@@ -18940,7 +19200,7 @@ function stepKinF(F, L, dt) {
   // too far, or lost: it catches up in a burst of sparkles
   if (far > KIN_FAR || F.crumbs.length >= 90) {
     const c = F.crumbs[F.crumbs.length - 1] || L;
-    F.u = c.u; F.v = c.v; F.crumbs = []; F.poof = 0; F.seq = null; F.zoom = null; F.treat = null;
+    F.u = c.u; F.v = c.v; F.crumbs = []; F.poof = 0; F.seq = null; F.zoom = null; if (F.treat && F.treat.H) F.treat.H.act.hold = null; F.treat = null;
   }
   // THE ZOOMIES: round its Mini twice, quick, then a happy pant
   if (F.zoom) {
@@ -18959,11 +19219,11 @@ function stepKinF(F, L, dt) {
       const ts = 6 * F.g;
       if (!T.s) { const sx = (F.u - F.v) - (L.u - L.v); T.s = sx < -1 ? -1 : 1; if (blocked(L.u + 5 + ts * T.s, L.v + 5 - ts * T.s)) T.s = -T.s; }
       const gu = L.u + 5 + ts * T.s, gv = L.v + 5 - ts * T.s, ok = !blocked(gu, gv);
-      if ((ok ? kinMove(F, gu, gv, WALK * 1.4, dt) : true) || T.t > 2.2) { T.stage = 'toss'; T.t = 0; F.face = T.s > 0 ? 'left' : 'right'; F.side = T.s; F.settled = true; F.spot = 0; F.fx.push({ kind: 'treat', age: 0, d: 0.45, from: player && scene === 'city' ? [player.u, player.v, 24] : [L.u, L.v, 24], to: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.rad + 2 : 14 * F.g] }); if (player) waveOf(player.act, 0.5, true); }
+      if ((ok ? kinMove(F, gu, gv, WALK * 1.4, dt) : true) || T.t > (T.H && T.H.A.wide > KIN_WIDE ? 0.45 : 2.2)) { T.stage = 'toss'; T.t = 0; F.face = T.H ? (T.H.x() < kinSeen(T.H.A) ? 'left' : 'right') : T.s > 0 ? 'left' : 'right'; F.side = T.s; F.settled = true; F.spot = 0; F.fx.push({ kind: 'treat', age: 0, d: 0.45, art: treatOf(F.k), from: T.H ? T.H.at() : player && scene === 'city' ? [player.u, player.v, 24] : [L.u, L.v, 24], to: () => { const [x, z] = kinMouth(F); return [F.u + x / 2, F.v - x / 2, z]; } }); if (T.H) { T.H.act.hold = null; waveOf(T.H.act, 0.5, true); } else if (player) waveOf(player.act, 0.5, true); }
       F.still = 0; return kinPoseF(F, F.moving ? null : (F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'));
     }
-    if (T.stage === 'toss') { if (T.t >= 0.45) { T.stage = 'eat'; T.t = 0; kinPlay(F, R.eat); for (let i = 0; i < 5; i++) F.fx.push({ kind: 'crumb', age: -0.4 - i * 0.12, d: 0.5, x: (Math.random() - 0.5) * 6, at: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.rad - 2 : 10 * F.g] }); } return kinPoseF(F, F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'); }
-    if (T.stage === 'eat' && !F.seq) { F.treat = null; emoteK(F, 'heart', 1.6); }
+    if (T.stage === 'toss') { if (T.t >= 0.45) { T.stage = 'eat'; T.t = 0; kinPlay(F, R.eat); for (let i = 0; i < 5; i++) F.fx.push({ kind: 'crumb', ink: TREAT_INK[(TREAT_ART[treatOf(F.k)] || TREAT_ART.bone).join('').replace(/\./g, '')[i * 3]], age: -0.4 - i * 0.12, d: 0.5, x: (Math.random() - 0.5) * 6, at: () => [F.u, F.v, F.plan === 'float' ? kinFloatZ(F) + F.rad - 2 : 10 * F.g] }); } return kinPoseF(F, F.plan === 'float' ? 's-swim0+open' : 'f-sit+open'); }
+    if (T.stage === 'eat' && !F.seq) { F.treat = null; emoteK(F, 'heart', 1.6); if (T.H) { emote(T.H.act, 'heart', 1.8, 0.2); if (T.H.guest && T.H.A.up) T.H.A.act.laugh = 0.9; } }
   }
   // a reaction plays where it stands (unless its Mini walks off)
   if (F.seq) {
@@ -19126,11 +19386,14 @@ function tapKin(F) {
   F.taps = F.taps.filter(x => t - x < 2.4); F.taps.push(t);
   F.still = Math.min(F.still, 1.2);
   if (F.zoom || F.treat) { if (!(cardOpen && cardKin === F)) showKinCard(F); return; }
-  if (F.taps.length >= 3 && F.loveCd <= 0 && !reduce) {
+  // in Mini Heights you go in to it (GOING IN): it perks up and comes running, and the pat is when you get there
+  const going = scene === 'inside' && goDo(F, 'pet');
+  if (going) kinPlay(F, R.hello, KIN_SPECIES[F.k.species].sound);
+  else if (F.taps.length >= 3 && F.loveCd <= 0 && !reduce) {
     F.taps = []; F.loveCd = 9;
     kinPlay(F, F.k.species === 'Pufferfish' ? R.puff : R.love, 'sparkle');
     buzz('place');
-  } else kinPlay(F, R.pet, 'heart');
+  } else if (scene === 'inside') kinDo(F, 'pet'); else kinPlay(F, R.pet, 'heart');
   if (!LIVE && !(cardOpen && cardKin === F)) showKinCard(F);
 }
 // EVERY KIN'S FACT (2026-12-28, Zoe: "add I fun facts for every kin"): one short line a breed, true, no numbers we'd have to
@@ -19252,17 +19515,25 @@ const kinWalker = (F) => walkers.find(w => w.kinF === F);
 // a neighbour stands with you while you're with their Kin
 const kinHold = (F) => { const w = kinWalker(F); if (w) w.wait = Math.max(w.wait, 8); };
 function kinTreat(F = myKinF) {
-  if (!F || F.treat) return;
+  if (!F || F.treat || goDo(F, 'treat')) return;
+  if (scene === 'inside') kinDo(F, 'treat'); else giveTreat(F);
+}
+function giveTreat(F) {
   F.seq = null; F.zoom = null;
   if (reduce) { kinPlay(F, KIN_REACT[F.plan].eat, 'heart'); return; }
-  F.treat = { stage: 'come', t: 0 };
+  const H = F.indoors ? handOf(F) : null; if (H) H.act.hold = treatOf(F.k);
+  F.treat = { stage: 'come', t: 0, H };
 }
 function kinZoomies(F = myKinF) {
-  const by = F && (scene === 'inside' ? (IN.rooms.get(F.owner) || {}).L : F.mine ? player : kinWalker(F)); if (!by || F.zoom) return;
+  if (!F || F.zoom || goDo(F, 'play')) return;
+  if (scene === 'inside') kinDo(F, 'play'); else zoomies(F);
+}
+function zoomies(F) {
+  const by = F && (scene === 'inside' ? IN.rooms.get(F.owner) && leadOf(IN.rooms.get(F.owner)) : F.mine ? player : kinWalker(F)); if (!by || F.zoom) return;
   F.seq = null; F.treat = null;
   if (reduce) { kinPlay(F, KIN_REACT[F.plan].hello, 'heart'); return; }
   F.zoom = { t: 0, d: 2.7, a: Math.atan2(F.v - by.v, F.u - by.u), dir: Math.random() < 0.5 ? 1 : -1, cu: by.u, cv: by.v };
-  if (F.indoors) F.zoom.lap = kinLaps(F, by);
+  if (F.indoors) { F.zoom.lap = kinLaps(F, by); const H = handOf(F); if (H) throwBall(F, H); }
   emoteK(F, KIN_SPECIES[F.k.species].sound, 1.2);
 }
 // at home: twice there and back past its Mini, as far each way as the walls leave it, and it ends where it began
@@ -19328,6 +19599,34 @@ function drawKinShadow(it) {
   }
   if (F.mine) { const x0 = Math.round(cx - w) - 1; ctx.fillStyle = 'rgba(0,201,206,0.45)'; ctx.fillRect(x0, foot - 1, Math.round(cx + w) + 1 - x0, 1); }
 }
+/* THE TREATS (2027-01-01): each Kin's own (`treat` on its row), which had been one brown crumb for everybody. Held in a
+   hand, tossed and eaten; the ball is Play's, in its home's colour. A letter is a colour, K the edge's own */
+const TREAT_INK = { w: '#fbf3e2', W: '#e2d2b4', o: '#f58a34', O: '#d96a1c', g: '#5fb64c', G: '#3c8f3c', r: '#e2384a', R: '#b8243a', y: '#ffd44f', Y: '#e8a92e', n: '#7a4a2a', b: '#8fc1dc', B: '#6a9fc0', p: '#f58fb4', P: '#e0648f', k: '#3a2a24', s: '#5a4a44', c: '#ffffff' };
+const TREAT_ART = {
+  bone: ['ww...ww', 'wwwwwww', '.WwwwW.', 'ww...ww'], fish: ['..bbb..b', '.bbbbbbb', 'bkbbbbbB', '.BbbbB.B', '..BBB...'], carrot: ['.....g.', '....gGg', '..oog..', '.ooOo..', 'ooOo...', 'oo.....'],
+  berry: ['.gGg.', 'rgrgr', 'rcrrr', 'rrrcR', '.rrR.', '..R..'], leaf: ['....g.', '..ggg.', '.gGgg.', 'ggGg..', 'gGg...', 'n.....'], honey: ['.wwwww.', '.YYYYY.', 'yycyyyY', 'ycyyyyY', 'yyyyyyY', '.YYYYY.'],
+  flake: ['.r..y', 'rr.yy', '..g..', '.gg.r', '....r'], apple: ['...ng.', '.rrnrr', 'rcrrrR', 'rrrrrR', 'rrrrrR', '.rR.R.'], seed: ['.kk.', 'kcsk', 'kcsk', 'kcsk', '.kk.'], banana: ['n....n', 'yy..yy', 'yyyyyY', '.yyyY.'],
+  bug: ['k...k', '.kkk.', 'GgGgG', 'gGkGg', 'GgGgG', '.gGg.'], nectar: ['.p.p.', 'ppypp', '.yYy.', 'ppypp', '.p.p.', '..g..'], krill: ['..ppp.', '.pPpPp', 'pk..pP', 'p...Pp', '..pP..'],
+};
+// (the dinosaurs are made with a leaf each, `kinDino`: what these would rather have)
+const TREAT_OF = { Theropod: 'bone', Pterosaur: 'fish', Marine: 'fish', Therizinosaurus: 'leaf', Archaeopteryx: 'bug', Anomalocaris: 'krill', Ammonite: 'krill' };
+const treatOf = (k) => TREAT_OF[kinForm(k)[0]] || TREAT_OF[k.species] || KIN_SPECIES[k.species].treat;
+const TREAT_SPR = new Map();
+function treatSpr(kind, hue) {
+  const key = kind + (kind === 'ball' ? hue : ''); let s = TREAT_SPR.get(key); if (s) return s;
+  const A = kind === 'ball' ? ['.hhh.', 'hchhh', 'hhhhH', 'hhhHH', '.HHH.'] : TREAT_ART[kind] || TREAT_ART.bone, W = A[0].length;
+  const ink = (q) => q === '.' ? null : q === 'h' ? hue : q === 'H' ? tone(hue, -0.24) : TREAT_INK[q];
+  s = pixCanvas({ W, H: A.length, px: A.flatMap(r => [...r].map(ink)) }, false, KIN_EDGE); TREAT_SPR.set(key, s); return s;
+}
+// one by its middle
+const drawTreat = (kind, x, y, hue) => { const s = treatSpr(kind, hue); ctx.drawImage(s, Math.round(x - s.width / 2), Math.round(y - s.height / 2)); };
+// a Kin's mouth, as it sits up for a treat: [across from its middle, up]. A dinosaur sits side on, so its mouth is its snout
+function kinMouth(F) {
+  if (F.plan === 'float') return [0, kinFloatZ(F) + F.rad + 2];
+  const s = kinSpr(F.k, 'f-sit+open', false), B = s.ink0 ||= inkBox(s);
+  if (!kinSculpted(F.k)) return [0, Math.round((s.ay - B.y) * 0.5)];
+  const [x, y] = noseOf(s, false); return [x - s.ax - 3, s.ay - y - 2];
+}
 // what's laid over a Kin once it's drawn: its bubble, a treat in the air, crumbs, and the sparkles of its catching up
 function drawKinOver(it, y) {
   const F = it.F, c = it.c;
@@ -19342,13 +19641,13 @@ function drawKinOver(it, y) {
   for (const x of F.fx) {
     if (x.age < 0) continue;
     if (x.kind === 'treat') {
-      const q = x.age / x.d, [u0, v0, z0] = x.from, [u1, v1, z1] = x.to(), z = z0 + (z1 - z0) * q + Math.sin(q * Math.PI) * 14;
+      // (at home a Kin kept inside its walls is drawn `shift` along from where it is, and the hand isn't)
+      const q = x.age / x.d, sh = (it.shift || 0) / 2, [u0, v0, z0] = [x.from[0] - sh, x.from[1] + sh, x.from[2]], [u1, v1, z1] = x.to(), z = z0 + (z1 - z0) * q + Math.sin(q * Math.PI) * 14;
       const p = scr(u0 + (u1 - u0) * q, v0 + (v1 - v0) * q, z);
-      ctx.fillStyle = KIN_EDGE; ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 1, 5, 3);
-      ctx.fillStyle = '#e8b86a'; ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y), 3, 1);
+      drawTreat(x.art, p.x, p.y);
     } else if (x.kind === 'crumb') {
       const [u, v, z] = x.at(), p = scr(u, v, z - x.age * 18);
-      ctx.fillStyle = '#c8955a'; ctx.fillRect(Math.round(p.x + x.x), Math.round(p.y), 1, 1);
+      ctx.fillStyle = x.ink || '#c8955a'; ctx.fillRect(Math.round(p.x + x.x), Math.round(p.y), 1, 1);
     }
   }
   if (F.poof >= 0) drawSparkles(ctx, c.x, y + 10, F.poof, 1, inkOfId(F.owner));
@@ -20654,7 +20953,7 @@ window.addEventListener('message', (e) => {
   }
   else if (m.tria === 'bye' && typeof m.username === 'string' && started) {
     // the Say hi sheet closed: they wave goodbye and go on, and you wave too
-    if (IN.hi) { const A = IN.hi; IN.hi = null; if (scene === 'inside') { A.wait = 1.6; waveOf(A.act, 1, true, 0.15); if (IN.out) waveOf(inMe, 0.9, true); } }
+    if (IN.hi) { const A = IN.hi; IN.hi = null; if (scene === 'inside') { const C = callAt(A); IN.over = null; if (C) partCall(C); else { dropCall(); A.wait = 1.6; waveOf(A.act, 1, true, 0.15); if (IN.out) waveOf(inMe, 0.9, true); } } }
     const w = walkers.find(q => q.r.username === m.username && q.hiHold);
     if (w) { w.hiHold = false; waveOf(w.act, 1, true, 0.15); w.wait = 1.4; }
     if (w && player) waveOf(player.act, 0.9, true);
@@ -20685,7 +20984,7 @@ wxStart();
 requestAnimationFrame(frame);
 }
 if (DEV) window.TC = {
-  IN, goInside, inGeo, rideTo, homesIn, yFor, scene: () => scene, GOODS, LOOKS_IN, dealRoom, cleanRoom, packRoom, HX, openHomeMaker, hmPick, hmAct, hmGo, resettle, drawFrame: () => draw(), LIVES, USES, GOODS, drawHome, liveLayer, newItem, hmStage, roomOf, canvasOf, moveYard, furnOf: (k, hue) => pieceSpr(newItem(k), hue), step: stepInside,
+  IN, goInside, inGeo, rideTo, homesIn, yFor, scene: () => scene, GOODS, LOOKS_IN, dealRoom, cleanRoom, packRoom, HX, openHomeMaker, hmPick, hmAct, hmGo, resettle, drawFrame: () => draw(), LIVES, USES, GOODS, drawHome, liveLayer, newItem, hmStage, roomOf, canvasOf, moveYard, furnOf: (k, hue) => pieceSpr(newItem(k), hue), step: stepInside, sayHiHome, askHome, callOn, treatSpr, TREAT_ART, hello: (h) => { HELLOS.splice(0, HELLOS.length, h, h); lastHello = ''; }, inMe: () => inMe, kinMouth, noseOf,
   miniSpr, seededMini, cleanMini, FITS, LISTS, applyFit, render, renderI, roomModel, ROOM_R, ROOM_Z,
   residents: () => residents, me: () => me, showResident, closeCard,
   seasonNow, seasonKeys, SEASON_NAMES, utahDoy, treeSpr,
