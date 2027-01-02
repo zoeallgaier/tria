@@ -246,6 +246,8 @@ The bullets below are what to know before you open it.
 - **A tap on your own home is the Home maker** (2027-01-01, `askHome`, no card, no Share there). Write the dock's buttons with `lay`, never `innerHTML`: it keeps focus.
 - **The Home maker** (2027-01-01, `#homeMaker`, `hm*`): the third maker, from the house in the bar or a tap on your own home (no Decorate pill); walls, floor, windows, every thing and where it stands, kept in
   `home.room` (v2, no SQL). Untouched homes are dealt by id (`dealRoom`). **Nothing picked, a tap adds; a thing picked, the dock is its own and a tap swaps.** Keep those two states apart.
+- **Mini Heights opens at your own door, and a quick swipe on the lift is home (up) or outside (down)** (2027-01-01, `goInside`, `liftLands`), by its way,
+  never how far it got; a slow drag is any floor.
 - **The way out is the lobby**, or Go outside at your own door (2027-01-01, `takeOutside`). Citizens over the city (everyone), residents inside (the homes lived in).
 - **The name plates** (2027-01-01) (`drawInside`, `paintPlates`) are the tower's only. A profile's pinned home (`?home`, `ONEHOME`) is just the apartment, no plate.
 - **What moves in a home** (2027-01-01) is a row in `LIVES`, painted over the kept picture (`liveLayer`), never baked in; the makers' moves are `HM_FX` and `.pop`. None under Reduce Motion.

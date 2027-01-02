@@ -304,10 +304,23 @@ marks, built, and taken out the same day ("no balcony"): don't bring it back.
 - **Lights on** (Tria today or yesterday): up and wandering, their Kin with them.
   **Lights off**: in bed, chin at the sheet, the duvet drawn again over them, the room
   dim, their face a little over the dusk so a sleeper of any colour can be seen.
-- **The lift** (`IN.car`) follows the view and stops at the nearest landing. Drag it and
-  half a screen is the whole tower, the name you are passing beside it, a tick a
-  landing. You ride in it and step out at your own home. Stop where someone is up and
-  you wave, and they wave back, once a stop.
+- **It opens at your own door** (Zoe, 2027-01-01: "make the default in mini heights the
+  users apartment"; `goInside`): you step out of the lift and your Kin runs over, and your
+  home is the first one drawn. It was the lobby and a ride up. With no Mini yet it is the
+  lobby still, and after a profile or a chat it is where you were (below).
+- **The lift** (`IN.car`) follows the view and stops at the nearest landing. You ride in it
+  and step out at your own home. Stop where someone is up and you wave, and they wave back,
+  once a stop.
+- **A quick swipe on the lift is home or out** (Zoe, the same day: "make the swipe up on the
+  elevator lead into the apartment and outside easier"; `liftLands`, `SWIPE`, `SWIPE_MS`), by
+  its way alone, never how far it got: **up is your own home**, or from there the next one
+  up; **down is outside**, or your own home from over it. It was whichever landing the car
+  had reached, and the car trails the finger, so a short swipe up from the lobby counted as
+  the lobby and put you out in the square. Timed by the finger's own clock (`e.timeStamp`),
+  so a frame busy drawing a home can't make a swipe a drag.
+- **A slow drag is any floor you like**: half a screen is the whole tower, the name you are
+  passing beside it, a tick a landing, and always at least the next floor the way you went.
+  Over the lobby the chip says Outside when letting go there leads out; only a drag down does.
 - **Taps**: a Mini says hi (the city's sheet, `{cd: person, act: hi}`), a Kin is petted,
   elsewhere in a home is who lives there and your own is the Home maker, a landing calls the lift. The names on the
   slabs are real buttons for VoiceOver (`#plates`).
@@ -317,8 +330,9 @@ marks, built, and taken out the same day ("no balcony"): don't bring it back.
   `takeOutside`): a tap on it or its landing, the lift let go there, or **Go outside**,
   in the pad beside Pin at your own door and alone at the lobby. The lift goes down if it has to, your Mini
   runs to the portal, its doors open (`stepOutside`, `drawLeaving`), and you are at the
-  tower's door in the square. Only scrolled down to, it waits to be asked. A finger on the
-  tower calls it off. Reduce Motion goes straight out.
+  tower's door in the square. Only scrolled down to, it waits to be asked. **Asking again on
+  the way** (a tap, another swipe down) is straight out; any other drag calls it off. Reduce
+  Motion goes straight out.
 - **A big Kin stands beside its person** (`KIN_WIDE`, 34 wide), never over them or over
   the bed.
 - It opens again where you were after a profile or a chat, for half an hour

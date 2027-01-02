@@ -11979,8 +11979,9 @@ function drawDust(g, x, y, half, age, dur = 0.34) {
    (`drawHome`). Lights on (Tria today or yesterday): they are up and about. Lights off: asleep, the room dim. It is drawn at the city's own scale, so a Mini is the size they are in
    the square.
    THE LIFT rides at the middle of the view and stops at the nearest landing; a finger on its shaft runs it, the whole
-   tower in half a screen, with the name of who you are passing. You ride in it, and step out when it stops at your own
-   home; stop at someone's who is up and the two of you wave */
+   tower in half a screen, with the name of who you are passing, and a quick swipe on it is home or out (`liftLands`).
+   You ride in it, and step out when it stops at your own home; stop at someone's who is up and the two of you wave.
+   IT OPENS AT YOUR OWN DOOR (`goInside`) */
 const ROOF_H = 92, LOB_H = 96, SHAFT_W = 30, WALL_L = 4, WALL_M = 3, WALL_R = 4, FOOT = LINE + LANE, EYE = FOOT - (IH >> 1);
 const INSIDE_KEY = 'triacity.inside';
 const IN = { y: 0, vy: 0, car: 0, carSet: false, ride: null, drag: null, rest: 0, met: -1, tick: 0, moving: false, open: 0, door: 1, land: 9, cheer: -1, leave: false, walk: null, rooms: new Map(), labels: [], spr: new Map() };
@@ -12168,7 +12169,7 @@ function stepInside(dt) {
   const open = IN.rest > 0.05 ? 1 : 0; if (open && !IN.open) { IN.land = 0; if (!reduce) inMe.squash = 0.12; } else if (!open && IN.open && !reduce) inMe.squash = 0.09;
   IN.open = open; IN.land += dt; IN.door = reduce ? open : Math.max(0, Math.min(1, IN.door + (open ? dt : -dt) * 4.5));
   if (inCar && !IN.out && at === mine && !reduce) stepOut(G, ppl[mine]);
-  if (IN.leave && !IN.walk && at === G.n && IN.rest > 0.22) { if (reduce || !home || !home.mini) return goOutside(); IN.walk = { x: G.W - 8, y: 0, age: 0, step: 0 }; buzz('select'); }
+  if (IN.leave && !IN.walk && at === G.n && IN.rest > 0.14) { if (reduce || !home || !home.mini) return goOutside(); IN.walk = { x: G.W - 8, y: 0, age: 0, step: 0 }; buzz('select'); }
   if (IN.walk && stepOutside(G, dt)) return;
   if (IN.cheer >= 0 && (IN.cheer += dt) > 1.6) IN.cheer = -1;
   stepAct(inMe, dt, false); inMe.chair = !!home && optName('mobility', home.mini.mobility) === 'Wheelchair';
@@ -12181,17 +12182,18 @@ function stepInside(dt) {
 }
 /* THE LOBBY IS THE WAY OUT (Zoe, 2027-01-01: "lobby should take you back outside"): a tap on it, or on its landing, the lift
    let go there, or Go outside, in the pad at your own door and in the lobby. The lift goes down if it has to, your Mini runs across to the
-   portal, its doors open, and you are in the square at the tower's door. Only scrolled down to, it waits to be asked. A
-   finger on the tower calls it off */
+   portal, its doors open, and you are in the square at the tower's door. Only scrolled down to, it waits to be asked. On
+   the way, asking again (a tap, a swipe down) is straight out, and any other drag calls it off */
 function takeOutside() {
+  if (IN.leave) return goOutside();
   const G = inGeo(); closeCard(); IN.leave = true; IN.walk = null;
-  if (IN.at !== G.n || IN.rest <= 0) rideTo(G.n, reduce ? 0 : Math.min(1.2, 0.45 + Math.abs(yFor(G, G.n) - IN.y) / 1400));
+  if (IN.at !== G.n || IN.rest <= 0) rideTo(G.n, reduce ? 0 : Math.min(0.9, 0.35 + Math.abs(yFor(G, G.n) - IN.y) / 1800));
 }
 const LOBBY_DOOR = 30;                     // the portal's middle, across from the tower's left wall
 function stepOutside(G, dt) {
   const W = IN.walk; W.age += dt; IN.moving = true;
-  const far = W.x - LOBBY_DOOR, s = Math.min(far, Math.max(80, Math.min(260, far * 5)) * dt); W.x -= s; W.step += s * 0.55; W.in = far < 2 ? (W.in || 0) + dt : 0;
-  W.y = Math.min(LANE, W.in * 40); if (W.in < 0.42) return false;
+  const far = W.x - LOBBY_DOOR, s = Math.min(far, Math.max(110, Math.min(330, far * 7)) * dt); W.x -= s; W.step += s * 0.55; W.in = far < 2 ? (W.in || 0) + dt : 0;
+  W.y = Math.min(LANE, W.in * 40); if (W.in < 0.3) return false;
   goOutside(); return true;
 }
 function goOutside() {
@@ -12301,6 +12303,7 @@ function drawInside() {
   if (roof) { ctx.drawImage(roof, G.x0 - 1, roofY - roof.ay); if (sun) [0.62, 0.4, 0.18].forEach((k, n) => { const w = Math.floor(G.tw * 0.1) - 2; glint(ctx, Math.round(G.x0 + G.tw / 2 - G.tw / 2 * k - w / 2), roofY - 25, w, 9, t - n * 0.35, 6.4); }); }
   if (lob) { ctx.drawImage(lob.c, G.x0, lobY); if (sun) glint(ctx, G.x0 + 17, lobY + LOB_H - FLOOR - 39, 26, 37, t, 5.2, (x, y) => y >= 12 || hyp(x - 12.5, y - 13) < 12); }
   const until = performance.now() + (IN.moving ? 5 : 12), hold = Math.abs(IN.vy) > 260 || !!(IN.drag && IN.drag.lift) || !!IN.ride, since = t - (IN.drawn || t); IN.drawn = t;
+  if (mine >= a && mine <= b) homeShot(roomOf(ppl[mine], G), G, until);   // (yours first: it is what you opened the door to)
   for (let i = a; i <= b; i++) {
     const r = ppl[i], A = roomOf(r, G), y = rowY(ROOF_H + i * RH), H = homeShot(A, G, until), lit = r.on !== false; seen.push([i, A, y, H]);
     if (H && A.fade < 1) A.fade = Math.min(1, A.fade + Math.min(0.1, since) * 4.5);
@@ -12417,7 +12420,7 @@ function paintPlates(G, seen, dark) {
   const D = IN.drag && IN.drag.lift, r = D ? homesIn()[IN.at] : null;
   paintLift(G);
   prompt.hidden = !D; prompt.classList.toggle('ride', !!D);
-  if (D) { const say = r ? `${esc(nameOf(r))}<span>${esc(aptName(places.get(r.id)))}</span>` : 'Lobby'; if (prompt.laid !== say) { prompt.laid = say; prompt.innerHTML = say; } prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
+  if (D) { const say = r ? `${esc(nameOf(r))}<span>${esc(aptName(places.get(r.id)))}</span>` : liftOut(G) ? 'Outside' : 'Lobby'; if (prompt.laid !== say) { prompt.laid = say; prompt.innerHTML = say; } prompt.style.transform = `translate(${(G.sx - 4) * PX}px,${(IN.car - IN.view.top - 27) * PX}px) translate(-100%,-50%)`; }
   // at your own door, the pad has Pin and the way out (no Decorate, Zoe, 2027-01-01: a tap on your home is that), and in the
   // lobby, the way out alone
   const spot = atHome() ? 'home' : atLobby() ? 'lobby' : ''; if (spot !== IN.decor) { IN.decor = spot; setDock(); }
@@ -12425,8 +12428,8 @@ function paintPlates(G, seen, dark) {
 const atLobby = () => scene === 'inside' && !!home && !IN.leave && IN.at === homesIn().length && IN.rest > 0.15;
 const atHome = () => scene === 'inside' && !!home && IN.at === myFloor() && IN.rest > 0.15;
 
-/* —— TOUCH: a drag is the tower under your finger and a flick lets it run; on the shaft it runs the lift. A tap on
-   someone says hi as it does in the city, on their Kin pets it, anywhere else in a home is who lives there —— */
+/* —— TOUCH: a drag is the tower under your finger and a flick lets it run; on the shaft it runs the lift, and a quick
+   swipe there is home or out (`liftLands`). A tap on someone says hi as it does in the city, on their Kin pets it, anywhere else in a home is who lives there —— */
 function askHome(r) {
   const A = roomOf(r, inGeo()), i = homesIn().indexOf(r); visit(i);
   // your own is the Home maker, no card between (Zoe, 2027-01-01: "remove the share card and make tapping the apt go to the
@@ -12443,10 +12446,11 @@ function sayHiHome(A) {
 }
 function inDown(e) {
   if (!e.isPrimary) return;
-  feelWake(); const G = inGeo(), x = e.clientX / PX, y = e.clientY / PX, lift = x >= G.sx - 2 && x < G.sx + SHAFT_W + 6 && y + IN.y > ROOF_H;
-  const stopped = Math.abs(IN.vy) > 40 || !!IN.ride;
-  IN.vy = 0; IN.ride = null; IN.leave = false; IN.walk = null;
-  IN.hold = { id: e.pointerId, x, y, y0: IN.y, lift, stopped, trail: [[performance.now(), y]] };
+  feelWake(); const G = inGeo(), x = e.clientX / PX, y = e.clientY / PX, lift = x >= G.sx - 6 && x < G.sx + SHAFT_W + 16 && y + IN.y > ROOF_H;
+  const stopped = Math.abs(IN.vy) > 40 || !!IN.ride, leaving = IN.leave, now = performance.now();
+  // (on your way out a finger down stops nothing: a tap is straight out, a drag says which, in inMove)
+  if (!leaving) { IN.vy = 0; IN.ride = null; }
+  IN.hold = { id: e.pointerId, x, y, y0: IN.y, lift, stopped, leaving, at: IN.at, t0: e.timeStamp, trail: [[now, y]] };
   cv.setPointerCapture?.(e.pointerId);
 }
 function inMove(e) {
@@ -12454,7 +12458,8 @@ function inMove(e) {
   const y = e.clientY / PX, G = inGeo();
   if (!IN.drag) {
     if (hyp(e.clientX / PX - P.x, y - P.y) * PX < 7) return;
-    closeCard(); IN.stop = null;
+    if (P.leaving && P.lift && y > P.y) return goOutside();
+    closeCard(); IN.stop = null; IN.vy = 0; IN.ride = null; IN.leave = false; IN.walk = null;
     IN.drag = P.lift ? { lift: true, from: y, at: y, y0: IN.y, was: IN.at, gain: Math.max(2, (G.max - G.min) / Math.max(60, (G.bot - G.top) * 0.5)) } : { y0: IN.y, from: y };
     if (P.lift) buzz('pick');
   }
@@ -12464,11 +12469,30 @@ function inMove(e) {
   let to = D.y0 - (y - D.from); const edge = Math.max(G.min, Math.min(G.max, to)); if (to !== edge) to = edge + (to - edge) * 0.42;
   IN.y = to; frame.dirty = true;
 }
+/* WHERE THE LIFT GOES WHEN YOU LET GO (2027-01-01, Zoe: "make the swipe up on the elevator lead into the apartment and outside
+   easier"). A QUICK SWIPE is an express, by its way alone, never by how far it got: up is your own home, or past it the
+   next one up; down is your own home from over it, or else outside. It used to be whichever landing the car had got to,
+   which trails the finger, so a short swipe up from the lobby counted as the lobby and put you out in the square. A SLOW
+   DRAG is the floor under your finger, and always at least the next one the way you went. Only going down leads out */
+const SWIPE = 20, SWIPE_MS = 450;          // a swipe: this far at least, in points, and over by then
+const swiped = (P) => { const d = (P.trail[P.trail.length - 1][1] - P.y) * PX; return Math.abs(d) < SWIPE ? 0 : Math.sign(d); };
+const liftOut = (G, P = IN.hold) => !!P && (P.at !== G.n || swiped(P) > 0);   // let go in the lobby: out, or only still there
+function liftLands(P, D, e) {
+  const G = inGeo(), way = swiped(P), mine = myFloor(), letGo = e.type === 'pointerup';
+  const to = (i, d) => { if (i === G.n && letGo && liftOut(G, P)) takeOutside(); else rideTo(i, d); };
+  if (letGo && way && e.timeStamp - P.t0 < SWIPE_MS) {   // (the finger's own clock: a frame busy drawing a home can't make a swipe a drag)
+    const i = way < 0 ? (mine >= 0 && mine < P.at ? mine : Math.max(0, P.at - 1)) : mine > P.at ? mine : G.n;
+    return to(i, Math.min(1.1, 0.4 + Math.abs(yFor(G, i) - IN.y) / 1600));
+  }
+  // (where the finger is asking for, not where the car has got to)
+  const i = nearHome(G, Math.max(G.min, Math.min(G.max, D.y0 + (D.at - D.from) * D.gain)) + D.at + EYE);
+  to(letGo && i === P.at ? Math.max(0, Math.min(G.n, i + way)) : i, 0.35);
+}
 function inUp(e) {
   const P = IN.hold; if (!P || e.pointerId !== P.id) return;
   const D = IN.drag; IN.hold = IN.drag = null;
-  if (!D) { if (e.type === 'pointerup' && !P.stopped) inTap(P.x, P.y); return; }
-  if (D.lift) { const G = inGeo(), i = nearHome(G, IN.car); if (i === G.n) takeOutside(); else rideTo(i, 0.35); return; }
+  if (!D) { if (e.type !== 'pointerup') return; if (P.leaving) { if (IN.leave) goOutside(); } else if (!P.stopped) inTap(P.x, P.y); return; }
+  if (D.lift) { if (e.type === 'pointerup') P.trail.push([performance.now(), e.clientY / PX]); return liftLands(P, D, e); }
   const [t0, y0] = P.trail[0], dt = (performance.now() - t0) / 1000, y = P.trail[P.trail.length - 1][1];
   IN.vy = e.type === 'pointerup' && dt > 0.01 && !reduce ? Math.max(-3200, Math.min(3200, (y0 - y) / dt)) : 0;
 }
@@ -12487,7 +12511,8 @@ function inTap(x, y) {
   if (V && y + V.top >= V.G.lob && y + V.top < V.G.ground && x >= V.G.x0 && x < V.G.x0 + V.G.tw) { buzz('select'); return takeOutside(); }
   closeCard();
 }
-// in from the square: the lobby first, then the lift takes you up to your own door (or `at`, where you were)
+// in from the square, at your own door (2027-01-01, Zoe: "make the default in mini heights the users apartment"; it was the
+// lobby and a ride up), or at `at`, where you were. With no Mini yet there is no door of yours, so it is the lobby
 function goInside(at) {
   if (WATCH || !lotsNow[0]) return;
   if (scene === 'city') giveWay(true);
@@ -12497,11 +12522,11 @@ function goInside(at) {
   setTitle(); setDock(); layout();
   const G = inGeo(), i = at ? homesIn().findIndex(r => r.id === at) : -1, mine = myFloor();
   IN.want = at && i < 0 ? at : '';   // (someone whose home the account hasn't said yet: resettle rides on to them)
-  if (i >= 0) { IN.y = yFor(G, i); IN.stop = i; } else { IN.y = G.max; if (mine >= 0) rideTo(mine, Math.min(2.2, 0.9 + G.n * 0.03)); }
+  IN.at = i >= 0 ? i : mine >= 0 ? mine : G.n; IN.y = IN.at < G.n ? yFor(G, IN.at) : G.max; IN.stop = IN.at;
   draw();
   // told once: how it works, or while there is nobody else to ride to, who will be
-  const alone = homesIn().length < 2, hint = alone ? 'triacity.hint.alone' : 'triacity.hint.lift';
-  try { if (!localStorage.getItem(hint)) { localStorage.setItem(hint, '1'); setTimeout(() => { if (scene === 'inside' && !cardOpen && MAKERS.every(m => $(m).hidden)) toast(alone ? 'Your friends move in here as they make a Mini.' : 'Drag the lift to ride. Tap someone to say hi.'); }, 1800); } } catch { /* private */ }
+  const alone = homesIn().length < 2, hint = alone ? 'triacity.hint.alone' : 'triacity.hint.swipe';
+  try { if (!localStorage.getItem(hint)) { localStorage.setItem(hint, '1'); setTimeout(() => { if (scene === 'inside' && !cardOpen && MAKERS.every(m => $(m).hidden)) toast(alone ? 'Your friends move in here as they make a Mini.' : 'Swipe the lift up for home, down to go outside. Tap someone to say hi.'); }, 1800); } } catch { /* private */ }
 }
 // the place you leave, as it was, going as the next one is there behind it
 function giveWay(into) {
@@ -12522,13 +12547,13 @@ function goMine() {
 }
 // the tower's homes changed (someone moved in, the account answered late): whoever you are beside stays beside you
 function resettle() {
-  const inside = scene === 'inside', was = inside && homesIn()[IN.at], off = inside ? IN.y - floorRow(inGeo(), IN.at) : 0;
+  const inside = scene === 'inside', was = inside && homesIn()[IN.at], off = inside ? IN.y - floorRow(inGeo(), IN.at) : 0, to = inside && IN.ride && IN.stop != null ? homesIn()[IN.stop] : null;
   settle(); setTitle();
   if (started) buildTowers();
   if (!inside) return;
   const i = was ? homesIn().indexOf(was) : -1, G = inGeo(), w = IN.want ? homesIn().findIndex(r => r.id === IN.want) : -1;
   IN.stop = null; IN.carSet = false; IN.met = i; IN.at = i >= 0 ? i : G.n;
-  if (!IN.ride) IN.y = Math.max(G.min, Math.min(G.max, floorRow(G, IN.at) + off)); else rideTo(myFloor());
+  if (!IN.ride) IN.y = Math.max(G.min, Math.min(G.max, floorRow(G, IN.at) + off)); else { const k = to ? homesIn().indexOf(to) : G.n; rideTo(k < 0 ? IN.at : k); }
   if (w >= 0) { IN.want = ''; rideTo(w); }
 }
 
