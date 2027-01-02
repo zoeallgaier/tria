@@ -1105,8 +1105,11 @@ end;
 $$;
 
 -- ── Out in the city ─────────────────────────────────────────────────────────
--- The three only the game can see. A part of the city and an animal are off a
--- fixed list, once each; the street's are numbered by the day.
+-- The three only the game can see. A part of the city and an animal pay once
+-- each, by name, up to 24 and 40 in a lifetime. Not off a list of their names:
+-- the city grows a section or an animal without this file knowing (The Void did,
+-- the day this was written), and the cap is what a made up name is worth. The
+-- street's are numbered by the day.
 create or replace function public.city_coins(p_kind text, p_ref text)
 returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
@@ -1114,13 +1117,12 @@ declare
   uid   uuid := auth.uid();
   v_ref text := btrim(coalesce(p_ref, ''));
   v_got int := 0;
+  v_cap int := case when p_kind = 'place' then 24 else 40 end;
 begin
   if uid is null then raise exception 'You need to be signed in.' using errcode = '28000'; end if;
-  if p_kind = 'place' and v_ref = any (array['shore', 'airfield', 'row', 'square', 'main', 'market', 'commons', 'farms', 'rocks', 'wilds']) then
-    v_got := public.give_coins(uid, 'place', v_ref);
-  elsif p_kind = 'animal' and v_ref = any (array['fox', 'rabbit', 'reindeer', 'mallard', 'magpie', 'heron', 'dolphin',
-                                                   'orca', 'humpback', 'gull', 'hawk', 'goose', 'starling']) then
-    v_got := public.give_coins(uid, 'animal', v_ref);
+  if p_kind in ('place', 'animal') and v_ref ~ '^[a-z]{2,16}$'
+     and (select count(*) from public.coin_ledger where user_id = uid and kind = p_kind) < v_cap then
+    v_got := public.give_coins(uid, p_kind, v_ref);
   elsif p_kind = 'street' and v_ref ~ '^[0-5]$' then
     v_got := public.give_coins(uid, 'street', public.coin_day()::text || ':' || v_ref);
   end if;
