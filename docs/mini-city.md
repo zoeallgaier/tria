@@ -4,10 +4,40 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The balcony, and things for it (2027-01-01)
+
+Zoe: "allow an option for a quarter of the mini heights apt to be a an outdoor balconcy type section. allow customization
+and add outdoor stuff". An option, so nobody has one until they ask: an untouched home is never dealt one (compared: 3,000
+homes, and the pixels of 40, the same before and after). What to know:
+
+- **A quarter of the home, at either end** (`BALC`, `balcW`, `R.out` `'l'` | `'r'` | `''`). The home is no wider: the room closes up
+  into the three quarters left, and opens out again when the balcony goes (`moveYard`, `spread`). Past the wall is the real
+  sky, its weather and its stars, so **nothing behind a railing is ever painted in**. A post and a glass door folded back
+  (`DOOR_W`) stand where it meets the room.
+- **Kept in the home's own record** as `out`, `rail`, `deck` and `shade` beside `wall` and `floor`, only when there is a
+  balcony. No SQL. An older Tria ignores them and shows the home without one, and drops them if that phone saves the home.
+- **Which side of the door a thing is on is only ever its `x`** (`isOut`, `sideSpan`): drag it through the door and it is out
+  there. What hangs on a wall stays in, and so does anything wider than the balcony (59). A bed fits, and may be slept in.
+- **Three finishes, each a rule as the walls are**: `RAILS` (18), `DECKS` (8 of their own and 13 of the floors), `OVERS` (12 and
+  none). `YARD_INK` is the colour each is first put in; a colour someone picked is kept through a change of style.
+- **`yard: 1`** is a thing made for out there (72 of them, 400 in all), in four parts and four departments: Patio, Garden, Fire and
+  water, Rail and lights. Adding one with no balcony opens one and says so (`hmOpens`), in the maker and in the store alike.
+  **`at: 'rail'`** hangs on the railing, its foot `drop` under the top of it, and is dropped with the balcony.
+- **Four looks** on the end of `LOOKS_IN`: Garden terrace, Sun deck, Cookout, Under the stars (`yard` in a look). `DEALT` is still 11.
+- **The maker's fifth tab** is Balcony. What was on a balcony you shut comes back with it until you leave or undo it all
+  (`HX.yard`), and a side picked and picked back is just as it was (`HX.memo`).
+- **After dark** the deck is darker than the room, lit from the door and by what shines out there. With the lights off it
+  is the things that dim and never the sky (`yardDim`). What shines on the railing is behind what stands before it.
+- **A pinned home is a little taller than a home**, and the top row of it goes on up to fill. Over a balcony that is the
+  slab (`H.cap`), never what hangs there.
+- In `LIVES`, `P(x, z, w, h)` hangs DOWN from `z`: an outline is one up and two longer, not one down.
+- **Used like everything else** (the next section's tables): a dozen seats in `SITS`, the cedar tub and the tank pool soaked in (`steep`,
+  `dip`, `HOW.soak` with their own rims), everything that grows out there watered, and a Kin at the fountain, the grasses and the stumps.
+
 ## Everything in a home is used, and stirs (2027-01-01)
 
 Zoe: "add microanimations for everything, especially kin using kin stuff and minis using their stuff". Before this a Mini
-stood in front of a dozen things with a bubble over them. Now all 328 things are used, or stir, or both; only a window has
+stood in front of a dozen things with a bubble over them. Now everything is used, or stirs, or both; only a window has
 nothing of its own, and the live sky goes by in it. What to know:
 
 - **Three tables, and a thing gets a row in one of them.** `SITS` is a seat: how high it is and where along it somebody fits
@@ -42,6 +72,7 @@ nothing of its own, and the live sky goes by in it. What to know:
   bed and its Kin in its own.
 - The marimba's mallets and the printer's print are the moving part and not in the picture when it lives (`less: 1`, `LESS`).
 
+
 ## Going in: a hi and a treat in someone else's home (2027-01-01)
 
 Zoe: "I want mini heights microanimations for going into others apt for giving treats and saying hi etc". Until then you
@@ -73,11 +104,12 @@ off the ground, its shadow left on the floor (`drawMiniAt`'s `up`).
 Checked headless in WebKit on a phone, a small phone and an iPad, every way in and out above driven, with Kin from a
 Hamster to a Sauropod, and the hi and the street's treat in Chromium too. How it feels under a thumb, with the real sheet over it, only a phone can say.
 
+
 ## Music, play and hobbies, for people 20 to 50 (2027-01-01)
 
 Zoe: "now add more for hobbies and play etc. polish existing things. lets make sure everything (though varied) is cohesive",
 "kin stuff too", "more than one lamp should be allowed. remove note chandelier", and **"less kid options audience 20-50"**.
-75 more things (328 in all) and four more looks. What to know:
+75 more things and four more looks. What to know:
 
 - **WHO IT IS FOR: people 20 to 50 with a place of their own.** Ask it of anything new. A card table, a hot tub, a sauna, a
   tarot table, an exercise bike, a scooter, fermenting jars, a pour-over stand, a record wall: yes. Drawn that day and taken
@@ -85,7 +117,7 @@ Zoe: "now add more for hobbies and play etc. polish existing things. lets make s
   planes, a kite, a trampoline, a claw machine, an ant farm, a chemistry set, hopscotch and toy road rugs, and the gumball
   machine from the design pieces. An arcade cabinet or a photo booth is a grown-up's fun and stays. **For your Kin may be as
   cute as it likes**: a Kin is not a grown-up.
-- **Three parts where Play was one**: Play (games), Music, Hobbies. The store has a department for each, thirteen in all.
+- **Three parts where Play was one**: Play (games), Music, Hobbies. The store has a department for each.
 - **Four looks**, last in `LOOKS_IN`: Music room, Game night, Workshop, Slow Sunday. `lead: 1` is a look that puts two of what it
   is about in before any shelves. Nobody's untouched home changed (compared again: 3,000).
 - **`keep: 1`** is a piece dealt in its own colours though it is after nobody (the Medallion and Lattice rugs).
@@ -142,7 +174,7 @@ beautiful!!!". What holds now:
 - **A card never covers what it is about** (`liftForCard`, `cardLift`): the street slides up by as much as it would hide,
   you or the thing in the store, and back as it shuts (a cut under Reduce Motion). On its side a phone puts the card
   between the pad and the button; on an iPad it is 520 wide at most.
-- **The store's departments are chips under the bar** (`#depts`, `goDept`): thirteen are too far to walk as the only way. Away
+- **The store's departments are chips under the bar** (`#depts`, `goDept`): seventeen are too far to walk as the only way. Away
   where the screen is under 480 high. The signs to the next department hang from the ceiling.
 - **Take it home can be undone** there and then (`putBack`, `tookFrom`): your home goes back exactly as it was.
 - **Taps**: a far one runs, a sign always runs, and one at the very side of the screen, at a section's end, walks on into
@@ -324,8 +356,9 @@ but people keep apts", "larger apts, smallerish minis, can be wider", "make all 
 customizable using the existing UI for customixing kin and minis", "add full
 customization for everything, wall, floor, decor, windows, placement etc", "it should
 just be straight on 2d to avoid awkward stretching", "add home icon to the top bar
-instead of my home and remove find someone". A balcony was asked for with three question
-marks, built, and taken out the same day ("no balcony"): don't bring it back.
+instead of my home and remove find someone". A balcony on every home was built and taken out
+the same day ("no balcony"). Later that day she asked for one as an option, which is the one there is
+(The balcony, at the top).
 
 - **Only homes that are lived in** (`livedIn`, `settle`): you and the friends who have
   made a Mini, in the order they joined Tria, numbered from 1. Someone moving in only shifts the ones who
