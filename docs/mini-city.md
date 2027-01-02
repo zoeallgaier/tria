@@ -4,6 +4,46 @@ Moved out of CLAUDE.md on 2026-12-12, word for word. Each section keeps its date
 and Zoe's words; within a section, later notes override earlier ones, and
 "history" means it no longer holds. CLAUDE.md keeps the one line summary.
 
+## The flat city, audited for use and for looks (2027-01-01)
+
+Zoe: "do a full uxui audit of the new mini city", then "perform a full visual design audit and make sure eerything is
+beautiful!!!". What holds now:
+
+**Use**
+- **A name stands over what it names** (`target.lab`, `paintPrompt`), never over your head: a thing in the store, a door,
+  a person, a sign. At a door it keeps clear of the building's lettering (`LAB_OVER`, `doorLab`); a rug's lies in front of it.
+- **A card never covers what it is about** (`liftForCard`, `cardLift`): the street slides up by as much as it would hide,
+  you or the thing in the store, and back as it shuts (a cut under Reduce Motion). On its side a phone puts the card
+  between the pad and the button; on an iPad it is 520 wide at most.
+- **The store's departments are chips under the bar** (`#depts`, `goDept`): eleven is too far to walk as the only way. Away
+  where the screen is under 480 high. The signs to the next department hang from the ceiling.
+- **Take it home can be undone** there and then (`putBack`, `tookFrom`): your home goes back exactly as it was.
+- **Taps**: a far one runs, a sign always runs, and one at the very side of the screen, at a section's end, walks on into
+  the next. A tap on the sun or moon is the weather's card (its chip had gone, so nothing opened it).
+- **The weather's card never takes the button** (`CARD_DOOR`), since it can come by itself: it was one press from asking for
+  your location. With it up, or a card with no door, the button waves and puts the card away.
+- **VoiceOver and a keyboard can use the city** (`#here`, `paintHere`, `#whereSay`): the street is a picture, so each
+  section's doors and the ways on, and each thing in a department, are buttons, unseen until focused. The section is said aloud.
+- **People keep off the doormats and off each other** (`onMat`, `roomy`), and only two at a time stop for you.
+
+**Looks** (NO FLOURISH still holds: no benches, lamps or flowers were added to the town, only its ground, sky and light)
+- **The clouds** are heaps of puffs in three tones of the hour (`cloudSpr`), lit from under at dusk. The low sun warms them,
+  never the weather's wash, which turned a snow sky's brown.
+- **The Shore has surf** (`drawSurf`), a wandering shoreline (`backAt`), and the moon's or the low sun's path on the water
+  (`drawGlitter`). `seaEnd` is where the hills end the sea; anything drawn on the water must ask it.
+- **The grass this side of the kerb** is in tufts, deeper toward you (`verge`); it was a flat green, the foot of every phone.
+- **The names after dark**: a pale board is lit from behind with dark letters, a coloured one has lit letters (`!!` on a
+  material, `LETTER_LIT`). **Never light letters on a pale board**: they vanish at dusk and in rain. The signposts shine, and the
+  Record Store, Thrift Store and Newsstand keep their windows lit.
+- **Windows come on all at once** (`smooth(0.1, 0.24, night)`), never half way: half a warm light over teal glass is green.
+- **Snow** leaves the paths trodden (`TRODDEN`), the pond ice, and drifts with a shape. The night's wash has more blue in it.
+- **The Red Rocks have an arch** and spires behind the Base (`ROCKS`, in the far country's nearest layer).
+- **The store** has a planted ledge over its walls (`LEDGE`) and its Lights are on. Terrazzo is round chips, at home too.
+- The Farms' fields keep back from the track, so no scrap of a crop shows along it.
+
+Checked headless only (both engines, 375 to 820 wide, on its side, light, dark, Reduce Motion, every weather): no frame
+over 100ms at a 4x slowed CPU. VoiceOver itself, and the glass over the new art, need a phone.
+
 ## Flat, a section at a time, and the Furniture Store (2027-01-01)
 
 Zoe: "redesign mini city wholly, lets make it 2d like mini heights, and have each side of the screen a new section of the

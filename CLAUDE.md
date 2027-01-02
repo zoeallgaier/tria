@@ -225,6 +225,8 @@ The bullets below are what to know before you open it.
 
 - **Flat, a section at a time** (2027-01-01, `SECTIONS`, `onSt`, `camIn`): one street seen from the front, ten sections; walking off a
   side of the screen slides to the next, no load. A place is `at: [section, x]`. Replaces the isometric town and THE GRID.
+- **Audited, use and looks** (2027-01-01): a name stands over what it names, a card never covers it (`liftForCard`), VoiceOver has buttons (`#here`),
+  a pale name board is lit from behind, **never light letters on a pale board**, and anything drawn on the sea asks `seaEnd`.
 - **The Furniture Store** (2027-01-01, `SHOP`, `STOCK`, `takeGood`): walked like the street, a department a section, everything in `GOODS`
   in it by itself. Take it home, no prices, no coins, nothing to come back for.
 - `games/triacity/`, Tria's own, edited in place. Voxel models traced from the front,

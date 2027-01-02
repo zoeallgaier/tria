@@ -871,14 +871,16 @@ const RAMP = {
 };
 const K = '#050c0d';
 // what each ramp shines as after dark: teal light, pink and gold bulbs, a warm window or lantern otherwise
+// (`!!` is a building's name, lit in an ink that reads on its board by day's gloom and by night)
+const LETTER_LIT = { tria: '#08b8bc', mint: '#08b8bc' };
 const EMIT = { tria: '#a6fff6', mint: '#a6fff6', blush: '#ffc0cc', gold: '#ffe9a0', lupin: '#d8ccff' };
 const MATS = [null], MAT_ID = new Map();
 function matId(key) {
   let id = MAT_ID.get(key);
   if (id === undefined) {
-    const m = /^([a-zA-Z]+)(~)?(?:@(\d))?([+-]*)(!)?(=)?$/.exec(key);
+    const m = /^([a-zA-Z]+)(~)?(?:@(\d))?([+-]*)(!!?)?(=)?$/.exec(key);
     const shift = m[4] ? (m[4][0] === '+' ? 1 : -1) * m[4].length : 0;
-    id = MATS.length; MATS.push({ ramp: m[1], round: !!m[2], idx: m[3] === undefined ? -1 : +m[3], shift, emit: m[5] ? (EMIT[m[1]] || '#ffd98a') : null, flat: !!m[6] }); MAT_ID.set(key, id);
+    id = MATS.length; MATS.push({ ramp: m[1], round: !!m[2], idx: m[3] === undefined ? -1 : +m[3], shift, emit: m[5] === '!!' ? LETTER_LIT[m[1]] || '#fff1d2' : m[5] ? (EMIT[m[1]] || '#ffd98a') : null, flat: !!m[6] }); MAT_ID.set(key, id);
   }
   return id;
 }
@@ -1429,7 +1431,8 @@ function towerModel(T, floors, every = 0) {
     if (f < 0) {
       if (y > 0) {
         if (z < 2 && y < 1.5 && ax < CYL_X) return 'chrome';
-        if (y < 1.5 && name.on(x, z)) return 'tria@2';
+        if (y < 1.5 && name.on(x, z)) return 'tria@1';
+        if (y < 0.8 && ax < name.w / 2 + 5 && z > LOBBY - 12.5 && z < LOBBY - 2) return 'pearl@4!';      // (a pale board's name is dark, and the board lit from behind)
         if (ax > 44 && ax < 78 && y < 9) return bedAt(x, y, z, 11, 440 + (x > 0 ? 1 : 0), 'pearl@3');
         if (vine(x, y, z)) return 'sprout~+';
         return null;
@@ -1732,7 +1735,8 @@ function podModel(S) {
       if (y < 3.4 && z >= H - 3 && z < H) return 'pearl@4';
       if (y > 0.4 && y < 3 && z >= H && z < H + 1.5 + vnoise(x / 3, 2, 473 + seed) * 3.5) return leafAt(x, z, 474 + seed);
       if (!kiosk && y > 2 && y < 3.4 && ax > wordHalf && z > G + 1 && !(P.clear && P.clear(x, z)) && strand(x, z, H - 3, seed + 3)) return 'sprout~+';
-      if (y < 1.6 && word.on(x, z)) return P.ink || 'pearl@4';
+      if (y < 1.6 && word.on(x, z)) return P.ink ? (P.board || P.ink.includes('!') ? P.ink : P.ink + '!!') : 'pearl@4!!';
+      if (P.board && y < 0.8 && ax < wordHalf + 1 && z > H - 14 && z < H - 3.5) return P.board;
       return null;
     }
     const s = rrIn(x, y + D / 2, 0, 0, hw, D / 2, rc), ex = hw - ax;
@@ -1840,8 +1844,8 @@ const LOOKS = {
   records: { wall: 'lupin@2', trim: 'pearl@4', canopy: 'lupin@4', ink: 'pearl@4', roof: 'green', living: -1, lit: true,
     goods: (x, z) => {
       if (z < 22) return mod(x, 16) < 1.2 ? 'timber@1' : 'timber@3';
-      if (z < 38) return mod(x, 3) < 0.8 || z > 36 ? 'aero@1' : SLEEVES[mod(Math.floor(x / 3) * 3 + Math.floor(z / 6), SLEEVES.length)];
-      return glassAt(x, z, 2);
+      if (z < 38) return mod(x, 3) < 0.8 || z > 36 ? 'aero@1!' : SLEEVES[mod(Math.floor(x / 3) * 3 + Math.floor(z / 6), SLEEVES.length)];
+      return glassAt(x, z, 2).replace(/^aero$/, 'aero@2!');
     },
     own: (x, y, z, S) => {
       const zc = S.H + 30, r = hyp(x - 8, z - zc), yb = -S.D * 0.6;
@@ -1861,7 +1865,7 @@ const LOOKS = {
       if (z > 41 && z < 43) return 'chrome@3';
       const k = Math.floor(x / 4);
       if (z > 18 && z <= 41 && mod(x, 4) < 3.3 && z > 41 - (12 + hash(k, 3, 174) * 10)) return CLOTHES[mod(k, CLOTHES.length)];
-      return z < 18 ? 'cream@2' : 'cream@3';
+      return z < 18 ? 'cream@2' : 'cream@3!';
     },
     own: (x, y, z, S) => {
       const yb = -S.D * 0.55;
@@ -1905,7 +1909,7 @@ const LOOKS = {
     boxes: (S) => [[-38, 38, -S.D / 2 - 18, -S.D / 2 + 18, S.H, S.H + 56]] },
   // THE CAFÉ: a round cream pavilion, the counter, the machine and the cakes in its window, a giant cup of
   // coffee on its roof with steam rising (drawAnim), tables out under parasols
-  cafe: { wall: 'cream@4', trim: 'mint@3', canopy: 'mint@3', ink: 'mint@2', roof: 'green',
+  cafe: { wall: 'cream@4', trim: 'mint@3', canopy: 'mint@3', ink: 'mint@1', board: 'cream@4!', roof: 'green',
     goods: (x, z) => {
       if (z < 22) return z > 19 ? 'timber@4' : 'timber@2';
       if (x > -30 && x < -12 && z < 38) return z > 35 ? 'chrome@4' : mod(x, 5) < 1 ? 'chrome@1' : 'chrome@2';
@@ -1927,8 +1931,8 @@ const LOOKS = {
   news: { wall: 'mint@2', trim: 'pearl@4', canopy: 'tria@4', ink: 'pearl@4', roof: 'flat',
     goods: (x, z) => {
       if (z < 20) return z > 17 ? 'pearl@4' : 'timber@3';
-      if (mod(x, 6) < 1) return 'aero@1';
-      return z > 20 + 6 + hash(Math.floor(x / 6), 1, 176) * 10 ? 'aero@1' : SLEEVES[mod(Math.floor(x / 6) * 5, SLEEVES.length)];
+      if (mod(x, 6) < 1) return 'aero@1!';
+      return z > 20 + 6 + hash(Math.floor(x / 6), 1, 176) * 10 ? 'aero@1!' : SLEEVES[mod(Math.floor(x / 6) * 5, SLEEVES.length)];
     },
     own: (x, y, z, S) => {
       if (z < S.H) return undefined;
@@ -1992,7 +1996,7 @@ function hallModel(S) {
       const yf = 13.5 - 1.6 * (1 + Math.sin(x / 17));
       if (y < yf && z >= 46 && z < 56) {
         if (z < 47.5) return 'tria@3!';
-        if (y > yf - 1.4) return word.on(x, z) ? 'tria@2' : 'pearl@4';
+        if (y > yf - 1.4) return word.on(x, z) ? 'tria@1' : ax < word.w / 2 + 5 ? 'pearl@4!' : 'pearl@4';
         return 'pearl@4';
       }
       if (y < yf - 1.5 && y > 2 && z >= 56 && z < 58 + vnoise(x / 3, 4, 482) * 4) return leafAt(x, z, 483);
@@ -2056,6 +2060,7 @@ function libraryModel(S) {
       if (ax > hw - 2) return null;
       if (z < 2 && y < 1.5) return 'chrome';
       if (y < 1.6 && word.on(x, z)) return 'timber@1';
+      if (y < 0.8 && ax < word.w / 2 + 4 && z > 37 && z < 48) return 'cream@4!';      // (dark letters on a board lit from behind, which reads at every hour)
       if (ax > 26 && ax < 50 && y < 8 && z < 12) return bedAt(x, y, z, 11, 486 + Math.sign(x), 'timber@2');
       return null;
     }
@@ -2230,7 +2235,7 @@ function galleryModel(S) {
       if (y < -3.5) return 'pearl';
       if (z < 2) return 'chrome';
       // the band between the floors, GALLERY along it, a teal line under it
-      if (z >= 30 && z < 42) { if (y > -1) return z < 31.5 ? 'tria@3!' : word.on(x + 56, z) ? 'solar@1' : 'pearl@4'; return 'pearl@4'; }
+      if (z >= 30 && z < 42) { if (y > -1) return z < 31.5 ? 'tria@3!' : word.on(x + 56, z) ? 'solar@1' : Math.abs(x + 56) < word.w / 2 + 5 ? 'pearl@4!' : 'pearl@4'; return 'pearl@4'; }
       if (x < AX0 + 4) return 'pearl@4';
       // upstairs: white fins over a ribbon of glass, lit in places
       if (z >= 42) {
@@ -2262,7 +2267,7 @@ function terminalModel(S) {
       if (z < 2 && y < 1.5 && ax < hw) return 'chrome';
       if (ax < 50 && y < 20 && z >= 56 && z < 59) return y > 18.6 ? 'tria@3' : 'pearl@4';              // the entrance canopy
       if (Math.abs(ax - 46) < 1.4 && y > 17.6 && y < 19.4 && z < 56) return 'chrome+';
-      if (y < 2.6 && ax < word.w / 2 + 7 && z >= 59 && z < 75) return y > 1.4 && word.on(x, z) ? 'tria@1' : y < 1.6 ? (z > 73.6 || z < 60 || ax > word.w / 2 + 6 ? 'tria@3' : 'pearl@4') : null;      // its name on a board over the doors
+      if (y < 2.6 && ax < word.w / 2 + 7 && z >= 59 && z < 75) return y > 1.4 && word.on(x, z) ? 'tria@1' : y < 1.6 ? (z > 73.6 || z < 60 || ax > word.w / 2 + 6 ? 'tria@3' : 'pearl@4!') : null;      // its name on a board over the doors
       if (ax > 62 && ax < hw - 8 && y < 8 && Math.abs(mod(x, 40) - 20) < 9) return bedAt(x, y, z, 9, 480, 'pearl@3');
       return null;
     }
@@ -2370,7 +2375,7 @@ function baseModel(P) {
     if (rim) {
       if (gate) {
         if (Math.min(x - G0, G1 - x) < 3 && z < GH) return z >= GH - 2 ? 'pearl@4' : 'pearl~';
-        if (z >= GH - 11 && z < GH) return r > 23.5 && word.on(x - GX, z) ? 'tria@3' : z < GH - 9.5 ? 'tria@3!' : 'pearl+';
+        if (z >= GH - 11 && z < GH) return r > 23.5 && word.on(x - GX, z) ? 'tria@1' : z < GH - 9.5 ? 'tria@3!' : 'pearl@4!';
         return null;
       }
       const w = aq > 23 ? y : x;
@@ -4890,7 +4895,7 @@ const DEPTS = [
   { part: 'beds', name: 'Beds', sign: 'BEDS', wall: ['star', '#d6cdf4', '#f1efe9'], floor: ['carpet', '#b7a4ea', ''] },
   { part: 'storage', name: 'Storage', sign: 'STORAGE', wall: ['panel', '#cfe4e6', '#f1efe9'], floor: ['boards', '#e2c9a0', ''] },
   { part: 'kitchen', name: 'Kitchen', sign: 'KITCHEN', wall: ['tile', '#f1efe9', '#c8d4d6'], floor: ['check', '#8fae99', '#f1efe9'] },
-  { part: 'play', name: 'Play', sign: 'PLAY', wall: ['arc', '#f5e3b3', '#e8a33a'], floor: ['terrazzo', '#f1efe9', '#a4512c'] },
+  { part: 'play', name: 'Play', sign: 'PLAY', wall: ['arc', '#f5e3b3', '#e8a33a'], floor: ['terrazzo', '#f1efe9', '#8fae99'] },
   { part: 'plants', name: 'Plants', sign: 'PLANTS', wall: ['garden', '#f5ecd8', '#8fae99'], floor: ['stone', '#d8ccb4', ''] },
   { part: 'lights', name: 'Lights', sign: 'LIGHTS', wall: ['star', '#24305a', '#ffe08a'], floor: ['boards', '#3b2c27', ''] },
   { part: 'art', name: 'Art', sign: 'ART', wall: ['paint', '#f1efe9', '#f1efe9'], floor: ['boards', '#e2c9a0', ''] },
@@ -4919,7 +4924,7 @@ const WILDFLOWERS = ['#e0452c', '#7b6fd6', '#f2c230', '#a9c4f5', '#f08a3a', '#d6
 const backAt = (x) => {
   const S = sectAt(x), L = SECTIONS[S.i - 1], R = SECTIONS[S.i + 1], E = 70, l = L && x - S.x0 < E ? 0.5 - 0.5 * (x - S.x0) / E : 0, r = R && S.x1 - x < E ? 0.5 - 0.5 * (S.x1 - x) / E : 0;
   const e = (q) => q * q * (3 - 2 * q) * 1, b = S.back + (l ? (L.back - S.back) * e(l) : 0) + (r ? (R.back - S.back) * e(r) : 0);
-  return b + (S.kind === 'sand' ? 0 : (vnoise(x / 34, 1, 651) - 0.5) * 7 + (vnoise(x / 6, 2, 651) - 0.5) * 2.4);
+  return b + (S.kind === 'sand' ? (1 - l) * ((vnoise(x / 62, 1, 654) - 0.5) * 12 + (vnoise(x / 15, 2, 654) - 0.5) * 3) : (vnoise(x / 34, 1, 651) - 0.5) * 7 + (vnoise(x / 6, 2, 651) - 0.5) * 2.4);
 };
 // which section's ground is underfoot: its own, but for a ragged seam where two meet
 const kindAt = (x, d) => sectAt(Math.max(0, Math.min(WORLD_X - 1, x + (vnoise(d / 8, x / 40, 652) - 0.5) * 30 + (vnoise(d / 2.5, x / 9, 653) - 0.5) * 7))).kind;
@@ -4927,6 +4932,20 @@ const kindAt = (x, d) => sectAt(Math.max(0, Math.min(WORLD_X - 1, x + (vnoise(d 
 const pathAt = (x, d, half, seed) => Math.abs(d - 44 - (vnoise(x / 90, 3, seed) - 0.5) * 14) - half + (vnoise(x / 5, d / 4, seed + 1) - 0.5) * 4;
 const meadow = (x, d, h, a = '#78b842', b = '#6aae38') => h > 0.982 ? '#4e8f2a' : h < 0.006 ? GC.grassL : vnoise(x / 30, d / 12, 21) + (bayer(Math.floor(x), Math.floor(d)) - 0.5) * 0.12 > 0.55 ? a : b;
 const trailInk = (q, h) => h > 0.9 ? '#8a7a5a' : h < 0.05 ? '#5a4a34' : q > -2 && h > 0.5 ? '#6e8e4e' : '#a89470';
+/* the grass this side of the street (the town keeps NO FLOURISH, so it is only grass): in tufts, catching the light along
+   the kerb and deeper toward you, so the foot of the screen is ground and not a flat green */
+const VERGE = ['#7cc046', '#6fb53c', '#62a734', '#55962d', '#4a8628'];
+function verge(x, d, edge) {
+  const z = d - edge; if (z < 2.5) return '#4a8628';
+  const k = Math.max(0, Math.min(4, Math.floor(z / 24 + (vnoise(x / 30, d / 11, 21) - 0.5) * 2.1 + (bayer(Math.floor(x), Math.floor(d)) - 0.5) * 0.8 + 0.5)));
+  for (const up of [0, 1]) {
+    const j = Math.floor(d / 7) + up, lean = (j % 2) * 5, i = Math.floor((x + lean) / 10); if (hash(i, j, 661) < 0.5) continue;
+    const foot = (j + 1) * 7 - 1 - Math.floor(hash(i, j, 663) * 4), tall = 3 + Math.floor(hash(i, j, 664) * 4), y = foot - Math.floor(d), dx = Math.floor(x - ((i + 0.5) * 10 - lean + (hash(i, j, 662) - 0.5) * 5));
+    if (y < 0 || y >= tall) continue;
+    for (const e of [-1, 0, 1]) if (dx === e + Math.round(e * y * 0.4) && y < tall - (e ? 1 : 0)) return y > tall - 3 ? (k < 2 ? '#a2d458' : VERGE[k - 2]) : VERGE[Math.min(4, k + 1)];
+  }
+  return VERGE[k];
+}
 function groundAt(x, d) {
   const hx = Math.floor(x), hd = Math.floor(d), h = hash(hx, hd, 22), S = sectAt(x);
   // THE DOORSTEPS: a mat at every door, the town's teal round it, where A goes in
@@ -4938,7 +4957,7 @@ function groundAt(x, d) {
   // the town is one street from Gallery Row to the Market, its square paved across
   if (k === 'street' || k === 'plaza') {
     if (d < 0) return meadow(x, d, h, '#68ae38', GC.grass);
-    if (d >= 92) return d < 94 ? GC.kerbLit : d < 95 ? GC.kerb : meadow(x, d, h, '#68ae38', GC.grass);
+    if (d >= 92) return d < 94 ? GC.kerbLit : d < 95 ? GC.kerb : verge(x, d, 95);
     if (S.kind === 'plaza') {
       // the square: big pearl flags in two tones, a band of stone framing them
       if (d < 2 || d >= 90) return GC.kerbLit;
@@ -4965,14 +4984,14 @@ function groundAt(x, d) {
       return h > 0.9 ? GC.tarL : h < 0.06 ? '#3e464e' : GC.tar;
     }
     if (d < 0) return meadow(x, d, h, '#7cba3e', '#6aae38');
-    if (d >= 92) return d < 94 ? GC.conJ : meadow(x, d, h, '#7cba3e', '#6aae38');
+    if (d >= 92) return d < 94 ? GC.conJ : verge(x, d, 94);
     if (Math.abs(d - 46) < 1) return '#e0b23a';                                          // the taxi line
     if ((Math.abs(d - 8) < 0.9 || Math.abs(d - 84) < 0.9) && mod(x, 46) < 2.5) return '#3b6fd8';
     return mod(x, 40) < 1 || mod(d, 23) < 1 ? GC.conJ : h > 0.9 ? '#cfd6d8' : GC.con;
   }
   if (k === 'sand') {
     // wet where the sea runs up it, then dry, a boardwalk along it, dune grass toward you
-    const dry = (d + 14) / 16 + (vnoise(x / 9, d / 3, 656) - 0.5) * 0.7, g = bayer(hx, hd) * 0.6 + h * 0.4;
+    const dry = (d + backAt(x) - 3) / 15 + (vnoise(x / 9, d / 3, 656) - 0.5) * 0.7, g = bayer(hx, hd) * 0.6 + h * 0.4;
     if (dry < g) return dry < g * 0.5 ? '#b8a67c' : '#cbbb92';
     if (d >= 26 && d < 64) { const y = d - 26; return y < 1 || y > 36.5 ? '#7a5534' : mod(x, 9) < 1 ? '#8a6238' : hash(Math.floor(x / 9), 1, 657) > 0.6 ? '#c9a06a' : mod(y * 3 + hash(Math.floor(x / 9), 2, 657) * 40, 23) < 1 ? '#a37a4e' : '#bd9460'; }
     const q = vnoise(x / 3.5, d / 2.5, 4) * 0.65 + h * 0.35;
@@ -4994,7 +5013,7 @@ function groundAt(x, d) {
   if (k === 'farm') {
     const q = pathAt(x, d, 22, 236);
     if (q < 0) return h > 0.9 ? '#8a7a5a' : Math.abs(Math.abs(d - 44) - 10) < 3 ? '#9c865e' : '#b8a47c';
-    return farmAt(x, d, h);
+    return d > 0 && (d < 44 || q < 9) ? meadow(x, d, h) : farmAt(x, d, h);
   }
   if (k === 'rock') {
     const q = pathAt(x, d, 22, 336), n = vnoise(x / 26, d / 8, 337) + (h - 0.5) * 0.3;
@@ -6452,8 +6471,10 @@ function tilesSeen(more) {
    a far layer moves less, by whole pixels): the mountains, the foothills, the trees at the edge of things. Each is one
    picture as long as the street, and a place in it is drawn for what is in front of it there (`farX`): the sea has
    nothing behind it, the rocks have mesas, the wilds have firs to the sky —— */
-const FAR = [null, { p: 0.12, h: 110 }, { p: 0.3, h: 92 }, { p: 0.55, h: 74 }];
+const FAR = [null, { p: 0.12, h: 110 }, { p: 0.3, h: 92 }, { p: 0.55, h: 130 }];
+const ROCKS = [[486, 0, 30, 112], [392, 1, 6, 92], [150, 1, 7, 98], [174, 1, 5, 80]];      // [where along the section, a spire, half as wide, as high]
 const farX = (l, lx) => (lx - BW / 2) / FAR[l].p + BW / 2;
+const hillAt = (lx) => 52 + (vnoise(lx / 64, 1.5, 821) * 0.7 + vnoise(lx / 21, 2.5, 822) * 0.3) * 38;
 function farTile(l, tx) {
   const c = document.createElement('canvas'), H = FAR[l].h, S = seasonNow(), day = (hex) => greenOf(hex, true); c.width = GT; c.height = H;
   const g = c.getContext('2d'), put = (x, y, hex, n = 1) => { g.fillStyle = hex; g.fillRect(x, y, 1, n); };
@@ -6470,7 +6491,7 @@ function farTile(l, tx) {
       }
     } else if (l === 2) {
       const land = smooth(520, 900, X); if (land < 0.02) continue;
-      const n = vnoise(lx / 64, 1.5, 821) * 0.7 + vnoise(lx / 21, 2.5, 822) * 0.3, green = 52 + n * 38;
+      const green = hillAt(lx);
       // mesas: flat tops and steep sides, in bands
       const m = vnoise(lx / 46, 4.5, 823), mesa = m > 0.56 ? 91 : m > 0.5 ? 58 + (m - 0.5) * 540 : 52 + m * 12, red = rock > hash(Math.floor(lx / 3), 1, 824) * 0.6 + 0.2;
       const h = Math.round((green + (mesa - green) * smooth(0.1, 0.9, rock)) * land);
@@ -6487,6 +6508,17 @@ function farTile(l, tx) {
       const round = crown(lx, 17, 15, 12, 831), fa = wild > 0.02 ? Math.max(fir(lx, 13, 833), crown(lx, 15, 16, 8, 834)) : 0, scrub = crown(lx, 12, 4, 5, 835);
       let h = round + (fa - round) * smooth(0.2, 0.7, wild); h += (scrub - h) * smooth(0.15, 0.8, rock); h = Math.round(h * land);
       const inner = crown(lx + 7, 14, 4, 9, 832);
+      // (the arch and the spires: how high the stone stands in this column, and the hole under it)
+      let top = 0, hole = 0;
+      for (const [at, kind, hw, hh] of ROCKS) {
+        const q = (X - SECT.rocks.x0 - at) * FAR[3].p + (vnoise(lx / 5, 3, 838) - 0.5) * 3; if (Math.abs(q) >= hw) continue;
+        if (kind) { top = Math.max(top, hh * (Math.abs(q) < hw * 0.55 ? 1 : 0.78) - Math.abs(q) * 0.6 + vnoise(lx / 2, 4, 838) * 3); continue; }
+        top = Math.max(top, 50 + (hh - 50) * Math.sqrt(1 - (q / hw) ** 2)); hole = Math.abs(q - 2) < hw * 0.55 ? 50 + (hh - 62) * Math.sqrt(1 - ((q - 2) / (hw * 0.55)) ** 2) : 0;
+      }
+      for (let z = Math.round(hole) + 1; z <= top && z < H; z++) {
+        const band = mod(z + vnoise(lx / 14, 5, 838) * 5, 11), lit = vnoise(lx / 4, z / 9, 839);
+        put(x, H - z, top - z < 2 ? '#f0b488' : hole && z - hole < 2 ? '#8a4028' : band < 2 ? '#a8553a' : lit > 0.6 ? '#b8643c' : lit > 0.3 ? '#cc7a50' : '#dc8e60');
+      }
       for (let y = Math.max(0, H - h); y < H; y++) {
         const z = H - y, top = h - z, q = hash(lx, y, 836), front = z < inner;
         const col = rock > 0.5 ? (top < 2 ? '#a8a870' : '#8a8a58') : front ? (inner - z < 2 ? '#5c9e48' : q > 0.9 ? '#4f8f42' : '#43803a') : top < 2 ? '#56964a' : top < 6 && q > 0.6 ? '#4a8a44' : q > 0.92 ? '#468442' : '#3a743a';
@@ -7252,8 +7284,8 @@ function drawBubble(x, y, kind, age, left = 1) {
 // the light after dark: a pool under each lamp, a spill from each door and lobby, the plaza's and the fountain's
 function poolsNow() {
   const P = [];
-  for (const Q of PLACES) P.push([Q.x + Q.door, 14, Q.kiosk ? 26 : 34, '#ffd98a']);
-  lotsNow.forEach((lot, li) => { if (SPR.towers[li]) P.push([lot.L.x, 16, 44, '#ffd98a']); });
+  for (const Q of PLACES) { P.push([Q.x + Q.door, 14, Q.kiosk ? 26 : 34, '#ffd98a']); if (!Q.kiosk && Q.id !== 'base') for (const e of [-0.3, 0.3]) P.push([Q.x + e * Q.W, 8, 30, '#7a5c34']); }
+  lotsNow.forEach((lot, li) => { if (!SPR.towers[li]) return; P.push([lot.L.x, 16, 44, '#ffd98a']); for (const e of [-0.4, -0.25, 0.25, 0.4]) P.push([lot.L.x + e * towerW(lot.L), 8, 38, '#8a683a']); });
   return P;
 }
 
@@ -7278,7 +7310,7 @@ function signArt(G) {
   s = flatSpr(w, hung ? 21 : 38, (x, y) => {
     if (hung) { if (y < 6) return Math.abs(Math.abs(x - mid) - w * 0.28) < 0.6 ? '#86949a' : null; y -= 6; }
     const e = G.dir > 0 ? w - 1 - x : x;                                      // in from its point
-    if (y < 15) { if (e < Math.abs(y - 7)) return null; return y < 1 ? '#8ff4ee' : y > 13 ? '#00767a' : word.on(x + 0.5 - mid + G.dir * 3, 3.5 - y) ? '#ffffff' : '#00a3a6'; }
+    if (y < 15) { if (e < Math.abs(y - 7)) return null; return y < 1 ? ['#8ff4ee'] : y > 13 ? '#00767a' : word.on(x + 0.5 - mid + G.dir * 3, 3.5 - y) ? ['#ffffff'] : ['#00979b']; }
     return Math.abs(x - mid) < 2 ? (x < mid ? '#ffffff' : y > 35 ? '#86949a' : '#c0d0d4') : null;
   });
   SIGN_ART.set(key, s); return s;
@@ -7303,6 +7335,7 @@ function drawCity() {
     drawSea(hz, L); drawHaze(hz, L);
     drawPodsGulls(L);
   } : null);
+  if (!shop && cx < SECT.shore.x1) drawSurf(cx, cy, hz);
   // THE SHADE at everything's feet
   ctx.globalAlpha = 0.16 + 0.08 * (1 - night); ctx.fillStyle = '#0a2a30';
   const inX = (x, r) => x + r > cx && x - r < cx + BW;
@@ -7322,6 +7355,7 @@ function drawCity() {
   }
   if (!shop) washLayer(L);                      // (the store keeps its lights on)
   ctx = main; ctx.drawImage(off, 0, 0);
+  if (!shop && cx < SECT.shore.x1) drawGlitter(L, cx, cy, hz);
   if (night > 0.04) {
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = night * 0.8;
     for (const [x, d, r, hex] of shop ? [] : poolsNow()) { if (!inX(x, 2 * r)) continue; const c = scrS(x, d), s = poolSpr(Math.round(r * 0.75), hex); ctx.drawImage(s, c.x - s.ax, c.y - s.ay); }
@@ -7415,7 +7449,7 @@ function drawCity() {
   ctx = main; ctx.drawImage(off, 0, 0);
   // after dark, what shines (each behind whatever stands in front of it): lived-in windows warm, yours teal,
   // the lobbies, the lamps, the signs
-  if (glowing) { ctx.globalAlpha = Math.min(1, night * 1.1); ctx.drawImage(glowCv, 0, 0); ctx.globalAlpha = 1; }
+  if (glowing) { ctx.globalAlpha = smooth(0.1, 0.24, night); ctx.drawImage(glowCv, 0, 0); ctx.globalAlpha = 1; }   // (on together, never half way: half a warm light over teal glass is green)
   // your storey, marked: the heart bubble floating over its middle window
   const mine = lotOfId(me.id);
   if (!shop && mine && home && SPR.towers[mine.lot] && SPR.towers[mine.lot].floors >= mine.f) {
@@ -7498,6 +7532,12 @@ function drawItem(it, L, beat, glows, glowing) {
     // what's in front hides what shines behind it, then its own light
     cutGlow(it);
     if (s.glow) { gctx.globalAlpha = a; if (it.flip) { gctx.save(); gctx.translate(c.x, 0); gctx.scale(-1, 1); gctx.drawImage(s.glow, -s.ax, y); gctx.restore(); } else gctx.drawImage(s.glow, x, y); gctx.globalAlpha = 1; }
+  }
+  // the Lights department has its lights on, a halo round each
+  if (it.kind === 'good' && it.q.S.part === 'lights') {
+    const g = it.q.g, cy = y + (g.at === 'floor' ? Math.min(s.height - 6, Math.max(6, s.height - (g.lamp || s.height * 0.8))) : s.height / 2), h = poolSpr(15, '#ffcf7a');
+    if (s.glow) ctx.drawImage(s.glow, x, y);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(h, 0, 0, h.width, h.height, c.x + (g.dx || 0) - 22, Math.round(cy) - 22, 44, 44); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
   if (it.kind === 'plane') jetLights(it.F, glowing);
   if (it.kind === 'tower') {
@@ -7584,7 +7624,7 @@ function moonAt(date, sun) {
 // the light by the sun's height: the sky's five bands (top to horizon) and a wash over the land and sea,
 // Frutiger Aero's day, a golden hour, a sunset, the blue hour, night
 const SKIES = [
-  { alt: -14, sky: ['#040918', '#071027', '#0b1836', '#102044', '#172a52'], wash: [8, 14, 46, 0.66] },
+  { alt: -14, sky: ['#040918', '#071027', '#0b1836', '#102044', '#172a52'], wash: [10, 18, 74, 0.64] },
   { alt: -7, sky: ['#141b48', '#24275c', '#45346e', '#744678', '#a85a74'], wash: [44, 40, 104, 0.42] },
   { alt: -1, sky: ['#3a4a92', '#6c5c9c', '#b86e88', '#ec8f72', '#ffb878'], wash: [190, 90, 90, 0.2] },
   { alt: 6, sky: ['#6e9fd6', '#98b4dc', '#dcc2b4', '#f4cc98', '#fde0b0'], wash: [255, 160, 90, 0.1] },
@@ -7756,7 +7796,7 @@ function wxStart() {
     // (never in the middle of a walk, or over the store or another card: it waits until you are standing in the street)
     const ask = () => {
       if (document.hidden || !wxGoal.label) return;   // next open, then
-      if (cardOpen || scene !== 'city' || !player || player.moving || inShop() || $('#toast').classList.contains('show') || !MAKERS.every(m => $(m).hidden)) return void setTimeout(ask, 2500);
+      if (cardOpen || scene !== 'city' || !player || player.moving || inShop() || !$('#kinTip').hidden || $('#toast').classList.contains('show') || !MAKERS.every(m => $(m).hidden)) return void setTimeout(ask, 2500);
       try { localStorage.setItem('triacity.wxAsked', '1'); } catch { /* private */ }
       wxCard();
     };
@@ -7986,6 +8026,7 @@ function treeSpr(k, wild) {
    months; fallen leaves under the wild crowns and a few on the town's grass in autumn; then the snow lying,
    in drifts, on grass, earth and sand, never on the heated walks */
 const WATERS = new Map([['#5ccad8', 0.15], [GC.near, 0.4], [GC.mid, 0.65], [GC.deep, 0.88]]);
+const TRODDEN = new Set(['#e6dcc2', '#cfc6ae', '#b8a47c', '#9c865e', '#e0a878', '#a89470', '#6e8e4e']);
 const LITTER = ['#e0b23a', '#d9542a', '#a8321c', '#c9a24a', '#a8801c', '#f48a3a'];
 const EARTHS = new Set([GC.soil, GC.soilL, GC.sand, GC.sandD, '#cbbb92', '#f6ecd6', '#b4a88c', '#cfc6ae', '#d8cfb8', '#9c9478', '#a89c6c', '#b8ac7c',
   '#7a6a3a', '#4e4a2c', '#5e5634', '#6b6240', '#6e6a32', '#80763a', '#8e8444', '#c9a24a', '#e6dcc2', '#6a4e38', '#8a7a5a', '#5a4a34', '#a89470', '#7a5534']);
@@ -8025,13 +8066,15 @@ function seasonGround(hex, u, v, wild) {
   const cover = S.cover;
   const snowAt = () => {
     if (cover < 0.01) return null;
+    // (a path people walk is trodden, never lost under it)
+    if (TRODDEN.has(hex)) return hash(hu, hv, 912) < 1 - cover * 0.9 ? null : bayer(hu, hv) * 0.5 + vnoise(u / 9, v / 5, 913) > 0.72 ? '#dbe6ee' : '#c6d5e1';
     const n = vnoise(u / 18, v / 18, 901) * 0.72 + vnoise(u / 5, v / 5, 902) * 0.28, th = cover * 1.12 - 0.06;
-    return n < th ? (th - n < 0.03 ? '#d9e4ec' : hash(hu, hv, 907) > 0.93 ? '#e2ebf2' : '#f2f7fa') : null;
+    return n < th ? (th - n < 0.03 ? '#d9e4ec' : vnoise(u / 44, v / 9, 914) + (bayer(hu, hv) - 0.5) * 0.16 > 0.6 ? '#e3ecf4' : hash(hu, hv, 907) > 0.95 ? '#e2ebf2' : '#f4f8fb') : null;
   };
   if (cat === 'water') {
     if (S.ice < WATERS.get(hex)) return hex;
     if (mod(u * 0.7 + v * 1.3 + vnoise(u / 12, v / 12, 903) * 20, 34) < 0.8) return '#a9c8d4';     // a crack in the ice
-    return (cover > 0.3 && snowAt()) || (hash(hu, hv, 904) > 0.5 ? '#d6eaf0' : '#c8e0ea');
+    return (cover > 0.3 && vnoise(u / 26, v / 7, 915) > 0.66 && snowAt()) || (hash(hu, hv, 904) > 0.5 ? '#d6eaf0' : '#c8e0ea');
   }
   let out = hex;
   if (cat === 'flower' && hash(hu, hv, 905) > S.flowers) out = '#6aae38';
@@ -8278,6 +8321,44 @@ function drawSea(horizon, L) {
     }
   }
 }
+// how high the hills that end the sea stand in this column of the screen: what is lower than that is behind them
+const seaEnd = (x, cx) => { const lx = Math.round(cx * FAR[2].p) + x; return hillAt(lx) * smooth(520, 900, farX(2, lx)); };
+/* THE SURF (2027-01-01: the sea met the sand in a ruled line): three swells coming in, whitening as they near, and the last
+   one's wash running up the sand, a bright lip on it, and back. Under Reduce Motion it is a still */
+const SURF = [];                             // (what doesn't move, by column)
+function drawSurf(cx, cy, hz) {
+  const T = reduce ? 1.1 : t;
+  for (let x = 0; x < BW; x++) {
+    const X = x + cx; if (X < 0 || X >= SECT.shore.x1 + 20) continue;
+    const at = SURF[X] || (SURF[X] = [Math.ceil(-backAt(X + 0.5)), vnoise(X / 38, 1, 871) * 5, (vnoise(X / 6, 2, 871) - 0.5) * 2.5, [0, 1, 2].map(k => [(vnoise(X / 26 + k * 9, 3, 872) - 0.5) * 6, vnoise(X / 11 + k * 31, 4, 873)])]);
+    const y0 = at[0] - cy, low = -cy - seaEnd(x, cx); if (y0 > low) continue;
+    const run = Math.round((0.5 + 0.5 * Math.sin(T * 0.8 + at[1])) * 8 + at[2]);
+    if (run > 0) { ctx.globalAlpha = 0.42; ctx.fillStyle = '#8fd6dc'; ctx.fillRect(x, y0, 1, run); ctx.globalAlpha = 0.9; ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y0 + run, 1, 1); }
+    ctx.globalAlpha = 0.75; ctx.fillStyle = '#eefafa'; ctx.fillRect(x, y0 - 1, 1, hash(X, Math.floor(T * 1.5), 874) > 0.3 ? 2 : 1);
+    for (let k = 0; k < 3; k++) {
+      const q = mod(T * 0.09 + k / 3, 1), y = Math.round(y0 - 2 - (1 - q) ** 1.3 * 26 + at[3][k][0]);
+      if (y <= hz + 9 || y >= y0 - 1 || y > low || at[3][k][1] < 0.62 - q * 0.42) continue;
+      ctx.globalAlpha = 0.25 + 0.65 * q; ctx.fillStyle = '#f4fbfa'; ctx.fillRect(x, y, 1, q > 0.66 ? 2 : 1);
+      ctx.globalAlpha = 0.3 * q; ctx.fillStyle = '#15627a'; ctx.fillRect(x, y + (q > 0.66 ? 2 : 1), 1, 1);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+// the moon's path on the water, and the low sun's
+function drawGlitter(L, cx, cy, hz) {
+  const b = L.night > 0.4 && L.moonXY ? L.moonXY : L.sun.alt > -3 && L.sun.alt < 16 ? L.sunXY : null; if (!b) return;
+  ctx.fillStyle = b === L.moonXY ? '#dfe8ff' : '#ffe6b0';
+  for (let y = Math.max(0, hz + 1), y1 = -cy - 26; y < y1; y++) {
+    const dd = y - hz, w = 3 + dd * 0.42, step = reduce ? 0 : Math.floor(t * 2.2 + hash(y, 1, 876) * 3);
+    for (let k = 0; k < 3; k++) {
+      if (hash(y, step * 3 + k, 877) < 0.42) continue;
+      const off = (hash(y, step * 3 + k, 878) - 0.5) * 2, x = Math.round(b.x + off * w), len = 1 + Math.round(hash(y, k + step, 879) * (1 + dd * 0.12));
+      if (x < 0 || x >= BW || y > -cy - seaEnd(x, cx)) continue;
+      ctx.globalAlpha = (1 - Math.abs(off) * 0.55) * 0.8; ctx.fillRect(x, y, len, 1);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
 const haze2 = (L) => mix(L.sky[4], '#ffffff', 0.25);
 // on the screen, over the ground: the horizon's bright line and the haze lying on the far water under it
 function drawHaze(horizon, L) {
@@ -8290,7 +8371,29 @@ function drawHaze(horizon, L) {
 
 // the sky: the hour's bands, dithered where they meet; the stars and a moon after dark; the sun when it's
 // up (rising on the left and setting on the right, looking south); a few pixel clouds drifting in the hour's colour
-const CLOUDS = [[0.12, 0.1, 1.0], [0.58, 0.05, 0.8], [0.86, 0.18, 1.2], [0.34, 0.24, 0.7]];
+/* THE CLOUDS (2027-01-01's visual audit: they were four slivers in half a screen of sky): heaps of round puffs on a flat
+   foot, lit from over your left shoulder in three tones of the hour. Big ones sail high, small ones bank toward the
+   horizon and go slower; the same few shapes, kept till the hour's colours change */
+const CLOUD_W = [88, 66, 50, 38, 28, 20], cloudArt = new Map();
+function cloudSpr(n, top, body, foot) {
+  const key = n + top + body + foot; let c = cloudArt.get(key); if (c) return c;
+  if (cloudArt.size > 40) cloudArt.clear();
+  const W = CLOUD_W[n % 6], H = Math.round(W * (n % 6 < 3 ? 0.4 : 0.3)), N = 4 + Math.round(W / 12), P = [];
+  for (let i = 0; i < N; i++) {
+    const q = (i + 0.5) / N, m = Math.sin(q * Math.PI) ** 0.8 * (0.72 + hash(n, i, 861) * 0.42), R = Math.max(2, H * (0.16 + 0.24 * m));
+    P.push([W * (0.07 + q * 0.86), H - R * 0.5 - Math.max(0, H - 1.5 * R) * m * 0.72, R]);
+    if (m > 0.5) P.push([W * (0.07 + q * 0.86) + (hash(n, i, 863) - 0.5) * 5, H - R * 0.6, R * 1.05]);      // what fills it under the heaps
+  }
+  P.sort((a, b) => a[1] - b[1]);
+  c = canvasOf(W, H); const g = c.getContext('2d');
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let on = null; for (const q of P) if ((x + 0.5 - q[0]) ** 2 + (y + 0.5 - q[1]) ** 2 < q[2] ** 2) on = q;
+    if (!on) continue;
+    const l = -(y + 0.5 - on[1]) / on[2] * 0.8 - (x + 0.5 - on[0]) / on[2] * 0.45 - (y / H) * 0.55 + (bayer(x, y) - 0.5) * 0.3;
+    g.fillStyle = l > -0.02 ? top : l > -0.72 ? body : foot; g.fillRect(x, y, 1, 1);
+  }
+  cloudArt.set(key, c); return c;
+}
 let skyImg = null, skyFor = '';
 function drawSky(at) {
   // the sky is always drawn at its resting height and only slides up whole as you pan to the island's front
@@ -8343,15 +8446,17 @@ function paintSky(h) {
   // the clouds: a few on a fair day, the sky filling and greying as the cover grows, darker in a storm, and
   // drifting with the wind
   const W = L.wx, gloom = W.gloom;
-  let cloud = L.dark > 0.5 ? mix('#ffffff', '#2c3666', L.dark) : mix('#ffffff', '#ffd8b8', Math.min(0.8, L.wash[3] * 4));
-  if (gloom > 0.02) cloud = mix(cloud, L.dark > 0.5 ? '#1c2236' : '#7c868e', Math.min(0.85, gloom * 1.1));
-  const many = CLOUDS.length + Math.round(W.cloud * 12), drift = reduce ? 0 : windT;
-  for (let q = 0; q < many; q++) {
-    const [fx, fy, s] = q < CLOUDS.length ? CLOUDS[q] : [hash(q, 1, 95), hash(q, 2, 95) * 0.5, 0.8 + hash(q, 3, 95) * (0.6 + W.cloud)];
-    const w = Math.round(30 * s), x0 = Math.round(mod(fx * (BW + 60) + drift * 1.2 * s * (wxSlant(true) < 0 ? -1 : 1), BW + 60) - 30), y0 = Math.round(fy * Math.max(60, h));
-    ctx.fillStyle = cloud;
-    ctx.fillRect(x0, y0 + 3, w, 3); ctx.fillRect(x0 + 4, y0, Math.round(w * 0.45), 3); ctx.fillRect(x0 + Math.round(w * 0.45), y0 + 1, Math.round(w * 0.3), 2);
-    ctx.fillStyle = mix(cloud, L.sky[2], 0.35); ctx.fillRect(x0 + 2, y0 + 6, w - 4, 1);
+  // (the low sun warms them, never the weather's own wash: a snow sky's went brown)
+  let cloud = L.dark > 0.5 ? mix('#ffffff', '#2e3a6c', L.dark) : mix('#ffffff', '#ffd2ae', 0.8 * (1 - smooth(1, 17, sun.alt)));
+  if (gloom > 0.02) cloud = mix(cloud, L.dark > 0.5 ? '#1c2236' : W.snow > 0.3 ? '#c2ccd8' : '#8d99a5', Math.min(0.85, gloom * 1.1));
+  // (when the sun is at the horizon its colour comes up under them)
+  const under = smooth(-13, -4, sun.alt) * (1 - smooth(3, 11, sun.alt)) * (1 - gloom), small = h < 120;
+  const body = mix(mix(cloud, L.sky[2], 0.3), L.sky[3], 0.55 * under), foot = mix(mix(cloud, L.sky[1], 0.55), L.sky[4], 0.75 * under);
+  const many = Math.round(5 * Math.max(1, Math.min(2.6, BW / 240))) + Math.round(W.cloud * 14), drift = reduce ? 0 : windT, span = BW + 190;
+  for (let q = many - 1; q >= 0; q--) {
+    const big = q % 5 < 2, n = (big && !small ? [0, 1, 2][(q * 2 + (q > 4 ? 1 : 0)) % 3] : 3 + q % 3) + 6 * (q % 4), c = cloudSpr(n, cloud, body, foot);
+    const x = Math.round(mod((q * 0.618 + 0.16) * span + drift * (big ? 1.3 : 0.6) * (wxSlant(true) < 0 ? -1 : 1), span) - 95), y = Math.round((big ? 0.12 + hash(q, 2, 95) * 0.22 : 0.36 + hash(q, 2, 95) * 0.22) * h);
+    ctx.drawImage(c, x, y);
   }
 }
 
@@ -8966,7 +9071,7 @@ function tap(x, y) {
   const side = x * PX < 30 ? -1 : (BW - x) * PX < 30 ? 1 : 0, here = player && sectAt(xOf(player)), on = side && here && SIGNS.find(G => G.S === here && G.dir === side);
   if (on && Math.abs((side > 0 ? here.x1 - BW : here.x0) - cam.x) < 3) return walkTo(on);
   const g = unscr(x, y), gx = xOf(g), L = inShop() ? SHOP : SECTIONS, d = Math.max(WALK0 + 2, Math.min(WALK1 - 2, dOf(g)));
-  if (player && !inShop() || Math.abs(gx - SHOP_DOOR) > 16 || dOf(g) > 0 || dOf(g) < -56) { player.goal = { ...onSt(Math.max(L[0].x0 + 18, Math.min(L[L.length - 1].x1 - 18, gx)), d), run: Math.abs(gx - xOf(player)) > 90 }; buzz('select'); }
+  if (player && !inShop() || Math.abs(gx - SHOP_DOOR) > 16 || dOf(g) > 0 || dOf(g) < -56) { player.goal = { ...onSt(Math.max(L[0].x0 + 18, Math.min(L[L.length - 1].x1 - 18, gx)), d), run: Math.abs(gx - xOf(player)) > 55 }; buzz('select'); }
   else { buzz('pick'); goStore(true); }
 }
 // what a tap at an art pixel asks, front first, or null (or 'ground', for an animal) for the ground. `only` keeps to what a tap means to reach
@@ -9862,13 +9967,13 @@ const SHOP_HUE = '#00c9ce', STOCK = [], SHELF_Z = 64, SHOW = ['#f27a6a', '#e8a33
 }
 const SHOP_DOOR = STORE_X + 40;
 const inShop = () => !!player && xOf(player) >= STORE_X - 200;
-const shopWalls = new Map();
+const shopWalls = new Map(), LEDGE = 12;
 // a department's walls and floor, painted once: the home's own wallpapers and floors, its name over it in the town's
 // letters, a pier where the next one starts, and the way out by the first
 function deptArt(S) {
   const key = S.id + BH; let c = shopWalls.get(key); if (c) return c;
-  const down = BH + camRest() + 154, W = S.w, H = STORE_H + down; c = canvasOf(W, H);
-  const g = c.getContext('2d'), im = g.createImageData(W, H), out = new Uint32Array(im.data.buffer), C = {}, set = (x, y, hex) => { out[y * W + x] = C[hex] || (C[hex] = u32(hex)); };
+  const down = BH + camRest() + 154, W = S.w, H = LEDGE + STORE_H + down; c = canvasOf(W, H);
+  const g = c.getContext('2d'), im = g.createImageData(W, H), out = new Uint32Array(im.data.buffer), C = {}, set = (x, y, hex) => { out[(y + LEDGE) * W + x] = C[hex] || (C[hex] = u32(hex)); };
   const ink = (v, set1) => stepsOf(inkOf(v[1], set1, SHOP_HUE), inkOf(v[2], set1, SHOP_HUE)), wc = ink(S.wall, 'wall'), fc = ink(S.floor, 'floor'), wall = WALLS[S.wall[0]][3], floor = FLOORS[S.floor[0]][3];
   const word = lettering(S.name.toUpperCase(), STORE_H - 17), signs = Math.max(1, Math.round(W / 420)), shade = new Map(), dim = (hex, q) => { const k = hex + q; let v = shade.get(k); if (!v) shade.set(k, v = tone(hex, -q)); return v; };
   for (let x = 0; x < W; x++) {
@@ -9881,6 +9986,12 @@ function deptArt(S) {
       set(x, y, h);
     }
     for (let r = 0; r < down; r++) { const h = floor(x, r, fc); set(x, STORE_H + r, r < 2 ? dim(h, 0.26) : r >= 92 && r < 94 ? '#00c9ce' : r >= 94 ? dim(h, 0.16) : h); }
+  }
+  // the ledge over the walls, planted as the town's roofs are, a strand or two let down over the beam
+  for (let x = 0; x < W; x++) {
+    const X = S.x0 - STORE_X + x, n = Math.round(3 + vnoise(X / 9, 1, 864) * 6 + vnoise(X / 3, 2, 864) * 3);
+    for (let y = 1; y <= Math.min(LEDGE, n); y++) { const q = hash(X, y, 865); set(x, -y, y === n ? (q > 0.5 ? '#a2d458' : '#7cc046') : q > 0.965 ? '#f0a0b4' : q > 0.94 ? '#f2d98a' : q > 0.6 ? '#6fb53c' : q > 0.25 ? '#55962d' : '#3a7522'); }
+    const v = hash(Math.floor(X / 3), 3, 866); if (mod(X, 3) < 1 && v > 0.55) for (let y = 0; y < 2 + (v - 0.55) * 16; y++) set(x, y, hash(X, y, 867) > 0.5 ? '#6fb53c' : '#4a8628');
   }
   // the shelves: a board of pale oak, its shade on the wall under it, two brackets
   for (const [a, b] of S.shelf) for (let x = Math.round(a); x < b; x++) for (let k = 0; k < 9; k++) {
@@ -9905,7 +10016,7 @@ function drawShop(L) {
   ctx.fillStyle = '#dde8ea'; for (let x = -mod(cx, 58); x < BW; x += 58) ctx.fillRect(x, 0, 3, Math.max(0, y0));
   for (let y = y0 - 52; y > -4; y -= 52) ctx.fillRect(0, y, BW, 2);
   ctx.fillStyle = '#eaf2f2'; ctx.fillRect(0, y0, BW, BH);
-  for (const S of SHOP) if (S.x1 > cx && S.x0 < cx + BW) ctx.drawImage(deptArt(S), S.x0 - cx, y0);
+  for (const S of SHOP) if (S.x1 > cx && S.x0 < cx + BW) ctx.drawImage(deptArt(S), S.x0 - cx, y0 - LEDGE);
 }
 let stockMade = 0;
 function shopItems(add, vis) {
@@ -9982,7 +10093,7 @@ const FLOORS = {
   tile: ['Tiles', 'Grout', '#f1efe9', (x, r, C) => mod(x, 16) < 1 || mod(r, 7) < 1 ? C.b : mod(r, 7) < 2 ? C.a4 : hash(Math.floor(x / 16), Math.floor(r / 7), 955) > 0.7 ? C.a1 : C.a],
   star: ['Patterned tile', 'Pattern', '#f1efe9', (x, r, C) => { const X = Math.abs(mod(x, 18) - 9), Y = Math.abs(mod(r, 9) - 4.5) * 2; return X + Y < 4 ? C.b : Math.abs(X - Y) < 1.4 && X + Y < 15 ? C.b : X > 8 || Y > 8 ? C.a2 : X + Y > 15 ? C.b1 : C.a; }],
   stone: ['Flagstone', 'Joints', '', (x, r, C) => { const b = Math.floor(r / 7), q = mod(x + (b % 3) * 13, 30), h = hash(Math.floor((x + (b % 3) * 13) / 30), b, 955); return mod(r, 7) < 1 || q < 1 || (q > 17 && q < 18 && h > 0.5) ? C.a2 : h > 0.6 ? C.a1 : h < 0.25 ? C.a4 : C.a; }],
-  terrazzo: ['Terrazzo', 'Chips', '', (x, r, C) => { const h = hash(Math.floor(x / 2), r, 947); return h > 0.95 ? C.b : h > 0.91 ? C.b3 : h > 0.87 ? '#e8a33a' : h > 0.82 ? C.a2 : C.a; }],
+  terrazzo: ['Terrazzo', 'Chips', '', (x, r, C) => { const i = Math.floor(x / 7), j = Math.floor(r / 5), h = hash(i, j, 947); if (h < 0.4) return C.a; const dx = mod(x, 7) - 2 - hash(i, j, 948) * 3, dy = mod(r, 5) - 1.2 - hash(i, j, 949) * 2, w = h > 0.75 ? 1.6 : 1.1; return Math.abs(dx) < w && Math.abs(dy) < (h > 0.6 ? 1.1 : 0.7) ? (h > 0.88 ? C.b : h > 0.74 ? C.b3 : h > 0.62 ? '#e8b868' : C.a2) : C.a; }],
   carpet: ['Carpet', 'Flecks', '', (x, r, C) => { const h = hash(x, r, 945); return h > 0.86 ? C.a4 : h < 0.2 ? C.a1 : mod(x + r, 2) ? C.a : C.ac; }],
   tatami: ['Tatami', 'Border', '#3a9a4e', (x, r, C) => mod(x, 52) < 2 || mod(r, 13) < 1 ? C.b2 : mod(x, 2) < 1 ? C.a : C.a1],
 };
@@ -11534,7 +11645,7 @@ function saveMaker() {
   if (canShareMini()) {
     const p = first && lotOfId(me.id);
     showCard(first ? 'Welcome home' : (me.name || 'You'), first ? '' : 'New look',
-      (p ? `You live in <b class="you">${esc(LOTS[p.lot].name + ', ' + aptName(p))}</b>. ` : '') + 'Post your Mini, send it to friends, or make it your photo.',
+      (p ? `You live in <b class="you">${esc(LOTS[p.lot].name + ', ' + aptName(p))}</b>. ` : '') + 'Post your Mini, or send it to friends.',
       [['share', 'Share']], false, true);
   }
 }
